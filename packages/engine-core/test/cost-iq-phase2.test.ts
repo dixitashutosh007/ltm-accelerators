@@ -176,7 +176,10 @@ describe('2.4 feasibility recorded after scoring, with the measured figures', ()
 
   it('places a later rating on the finding, over one in the answers, and sizes the practical value from it', () => {
     const i = input({ ...BASE, 'FEAS:F-029': 'HIGH' });
-    const merged = { ...i, result: withConsultantFeasibility(i.result, { 'F-029': 'BLOCKED' }) };
+    const rated = { ...i, result: withConsultantFeasibility(i.result, { 'F-029': 'BLOCKED' }) };
+    // C5: without its named evidence the rated finding has no practical value.
+    expect(indicativeFor(rated).lines.find(x => x.findingId === 'F-029')!.practicalShareHigh).toBeNull();
+    const merged = { ...rated, result: withSuppliedEvidence(rated.result, F029_EVIDENCE, i.answers) };
     const l = indicativeFor(merged).lines.find(x => x.findingId === 'F-029')!;
     expect(l.feasibility).toBe('BLOCKED');
     expect(l.practicalShareHigh).toBe(0);

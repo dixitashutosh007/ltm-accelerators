@@ -800,10 +800,13 @@ function indicativeRow(c: Ctx, f: Finding): Seg[][][] {
       ? `Low. The rate and the split by category are LTM planning assumptions (A-12, A-13), not measured.${c.ind.categoriesAssumed ? ' The client did not say which categories the spend includes, so every category is assumed.' : ''} Supplying the evidence below allows a measured calculation; it does not by itself replace the range.`
       : `${upperFirst(conf)} in the finding: the consultant marked the answers behind it as ${conf === 'high' ? 'validated against data' : 'backed by documents seen'}. The rate${split ? ' is an LTM planning assumption (A-13)' : ' and the split by category are LTM planning assumptions (A-12, A-13)'}, so the range stays an indicative estimate until a measured opportunity is calculated from the client's own data.`;
     const mp = (k: 'practicalLow' | 'practicalHigh', v: number) => traced(`${p}.${k}`, v, 'currency', [], IND_ASM, c.ind.currency);
-    const practical: Seg[][][] = l.feasibility == null ? [] : [[['Practical value'], [
+    // C5: the practical amount only for a finding with its named evidence supplied and a feasibility rating; otherwise say what is missing.
+    const eligible = l.evidenceStatus === 'supplied' && l.feasibility != null && l.practicalShareHigh != null;
+    const missingFor = [l.evidenceStatus === 'supplied' ? '' : 'all its named evidence supplied', l.feasibility != null ? '' : 'a feasibility rating'].filter(Boolean).join(' and ');
+    const practical: Seg[][][] = !eligible ? (l.feasibility != null || l.evidenceStatus !== 'hypothesis' ? [[['Practical estimate'], [ref(`Not calculated: a practical estimate needs ${missingFor} (A-16).`)]]] : []) : [[['Practical value'], [
       ...(hasMoney(c) && (l.practicalLow != null || l.practicalHigh != null) ? [...(l.practicalHigh == null ? ['at least ', mp('practicalLow', l.practicalLow!)] : !l.practicalLow ? ['up to ', mp('practicalHigh', l.practicalHigh)] : [mp('practicalLow', l.practicalLow), ' to ', mp('practicalHigh', l.practicalHigh)]), ' a year, '] : []),
       share(`${p}.practicalShareLow`, l.practicalShareLow!), ' to ', share(`${p}.practicalShareHigh`, l.practicalShareHigh!), ' of spend in scope, ',
-      ref(`after the consultant's feasibility view: ${(FEAS_LABEL[l.feasibility] ?? l.feasibility).toLowerCase()} (A-16).`)
+      ref(`after the consultant's feasibility view: ${(FEAS_LABEL[l.feasibility!] ?? l.feasibility).toLowerCase()} (A-16).`)
     ]]];
     return [
       l.baseKind === 'recorded' ? [['Addressable base'], [ref('Recorded '), quoted(((INDICATIVE_LIBRARY as any).recordedBase?.[f.id]?.label) ?? 'spend'), ': ', traced(`${p}.recordedSpend`, l.recordedSpend!, 'currency', [], IND_ASM, c.ind.currency), ' a year, entered by the consultant and not verified by LTM', ...(l.ownedShare < 1 ? ['; Cost IQ sizes only the directly contracted part, ', m('baseLow', l.baseLow!), ', because the rest is on the cloud bill FinOps IQ sizes'] : []), ref('. The general data category is not used for this range (A-19).')]] :

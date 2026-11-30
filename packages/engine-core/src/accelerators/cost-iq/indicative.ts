@@ -68,7 +68,7 @@ export interface IndicativeResult {
   /** True when the client did not say which categories the spend figure includes, so every category is assumed. */
   categoriesAssumed: boolean;
   lines: IndicativeLine[];
-  notSized: Array<{ findingId: string; reason: 'cloud' | 'enabler' | 'excluded' | 'measured' | 'finops' | 'overlap-unknown' | 'unquantified' | 'base-missing' | 'base-no-reference' | 'base-exceeds-spend' }>;
+  notSized: Array<{ findingId: string; reason: 'cloud' | 'enabler' | 'excluded' | 'measured' | 'finops' | 'overlap-unknown' | 'unquantified' | 'base-missing' | 'base-no-reference' | 'base-exceeds-spend' | 'base-below-open-band' }>;
   /** Every counted indicative range: hypotheses until their evidence is supplied (VM1). */
   total: Range | null;
   /** VM1: the counted ranges whose named evidence has all been supplied; null when none has. */
@@ -202,27 +202,34 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
       const cur = String(reportingCurrency ?? answers['CTX-01'] ?? '');
       if (!band || !cur || band.currency !== cur || !(band.low > 0 || (band.high ?? 0) > 0)) { out.notSized.push({ findingId: id, reason: 'base-no-reference' }); continue; }
       if (band.high != null && amount > band.high) { out.notSized.push({ findingId: id, reason: 'base-exceeds-spend' }); continue; }
+      // C4: an open band ("above X") gives no upper end to set a smaller amount against, so one below its floor is not sized.
+      if (band.high == null && amount < band.low) { out.notSized.push({ findingId: id, reason: 'base-below-open-band' }); continue; }
       recorded = amount;
       const owned$ = amount * owned;
-      // A fixed amount against a band: the share of spend in scope is widest at the band's ends.
-      const refHigh = band.high ?? band.low, refLow = band.low > 0 ? band.low : refHigh;
+      // A fixed amount against a band. The spend in scope is at least the band's floor and at least the full recorded amount
+      // (before ownership), so the smallest plausible spend is the greater of the two (C4); the largest is the band's top,
+      // or for an open band the same greater value. Ownership applies to the numerator only. The money is unchanged.
+      const denHigh = band.high ?? Math.max(band.low, amount), denLow = Math.max(band.low, amount);
       baseLow = baseHigh = round(owned$); low = round(owned$ * rateLow); high = round(owned$ * rateHigh);
-      share = owned$ / refHigh; shareLow = owned$ * rateLow / refHigh; shareHigh = owned$ * rateHigh / refLow;
+      share = owned$ / denHigh; shareLow = owned$ * rateLow / denHigh; shareHigh = owned$ * rateHigh / denLow;
     } else {
       share = Math.min(1, shares[f.category] / sum) * owned;
       shareLow = share * rateLow; shareHigh = share * rateHigh;
       low = band ? round(band.low * shareLow) : null; high = band && band.high != null ? round(band.high * shareHigh) : null;
       baseLow = band ? round(band.low * share) : null; baseHigh = band && band.high != null ? round(band.high * share) : null;
     }
-    const factor = z.feasibility && Object.prototype.hasOwnProperty.call(FEAS, z.feasibility) ? FEAS[z.feasibility] : null;
+    const rated = z.feasibility && Object.prototype.hasOwnProperty.call(FEAS, z.feasibility) ? FEAS[z.feasibility] : null;
+    // C5: a finding has a practical estimate only with its named evidence supplied and a rating, as in the aggregate (C2).
+    const evidenceStatus = z.evidenceStatus ?? 'hypothesis';
+    const factor = rated != null && evidenceStatus === 'supplied' ? rated : null;
     out.lines.push({
       findingId: id, category: f.category, lever: f.lever,
       baseShare: share, baseLow, baseHigh,
       shareLow, shareHigh, low, high,
-      counted: false, rateLow, rateHigh, confidence: z.confidence ?? null, feasibility: factor == null ? null : z.feasibility!,
+      counted: false, rateLow, rateHigh, confidence: z.confidence ?? null, feasibility: rated == null ? null : z.feasibility!,
       practicalShareLow: factor == null ? null : shareLow * factor, practicalShareHigh: factor == null ? null : shareHigh * factor,
       practicalLow: factor == null || low == null ? null : round(low * factor), practicalHigh: factor == null || high == null ? null : round(high * factor),
-      evidenceStatus: z.evidenceStatus ?? 'hypothesis', ownedShare: owned,
+      evidenceStatus, ownedShare: owned,
       baseKind: recorded == null ? 'category' : 'recorded', recordedSpend: recorded
     });
   }

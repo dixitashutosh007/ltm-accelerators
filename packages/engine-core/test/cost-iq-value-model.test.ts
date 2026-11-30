@@ -409,3 +409,119 @@ describe('C3 financial terms in the report and the CIO brief', () => {
     expect(briefText(j)).toContain('Every range is a hypothesis');
   });
 });
+
+describe('C4 F-033 share of spend: denominators against the spend band', () => {
+  const K = INPUTS.keys;
+  const [r0, r1] = library.findings['F-033'].rate as [number, number];
+  // Severity fixed at the middle so the rate used is known: lower and upper quarter points of the rate.
+  const rateLow = r0 + (r1 - r0) * 0.25, rateHigh = r0 + (r1 - r0) * 0.75;
+  const sized = (band: string, amount: number, extra: Record<string, unknown> = {}, finopsQuantified = false) => {
+    const answers = { ...BASE, 'CORE-04': band, [K.dataPlatformSpend]: amount, ...extra };
+    return evaluateIndicative(answers, ['F-033'], 'GBP', [], { 'F-033': { severityPosition: 0.5, triggerQuestions: ['ADP-79'] } }, { finopsQuantified });
+  };
+  const l = (r: ReturnType<typeof sized>) => r.lines.find(x => x.findingId === 'F-033');
+  const reason = (r: ReturnType<typeof sized>) => r.notSized.find(n => n.findingId === 'F-033')?.reason;
+
+  it('an amount below the floor of an open-ended band ("above GBP 750M") is not sized', () => {
+    expect(l(sized('GT1B', 500e6))).toBeUndefined();
+    expect(reason(sized('GT1B', 500e6))).toBe('base-below-open-band');
+    const above = l(sized('GT1B', 800e6))!;
+    expect(above.shareHigh).toBeCloseTo(800e6 * rateHigh / 800e6, 12);
+    expect(above.shareLow).toBeCloseTo(800e6 * rateLow / 800e6, 12);
+  });
+
+  it('an amount within a closed band, below its floor, is kept, with the floor as the smallest spend', () => {
+    const x = l(sized('25M_50M', 10e6))!;   // band GBP 19M to 37M
+    expect(x.shareHigh).toBeCloseTo(10e6 * rateHigh / 19e6, 12);
+    expect(x.shareLow).toBeCloseTo(10e6 * rateLow / 37e6, 12);
+  });
+
+  it('an amount between the floor and the top: the full recorded amount is the smallest spend (the correction)', () => {
+    const x = l(sized('25M_50M', 25e6))!;
+    const before = 25e6 * rateHigh / 19e6;   // the old denominator, the band's floor
+    expect(x.shareHigh).toBeCloseTo(25e6 * rateHigh / 25e6, 12);
+    expect(x.shareHigh).toBeLessThan(before);
+    expect(x.shareHigh).toBeLessThanOrEqual(rateHigh + 1e-12);   // never more than the rate itself
+    expect(x.shareLow).toBeCloseTo(25e6 * rateLow / 37e6, 12);
+  });
+
+  it('an amount equal to the top is kept; above the top is not sized', () => {
+    expect(l(sized('25M_50M', 37e6))!.shareHigh).toBeCloseTo(rateHigh, 12);
+    expect(reason(sized('25M_50M', 37.5e6))).toBe('base-exceeds-spend');
+  });
+
+  it('mixed ownership: the owned share is the numerator, the full recorded amount the denominator', () => {
+    const x = l(sized('25M_50M', 25e6, { [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
+    expect(x.ownedShare).toBe(0.4);
+    expect(x.shareHigh).toBeCloseTo(10e6 * rateHigh / 25e6, 12);
+    expect(x.shareHigh).not.toBeCloseTo(10e6 * rateHigh / 10e6, 6);
+  });
+
+  it('the money range is unchanged by the correction', () => {
+    for (const [band, amount] of [['25M_50M', 10e6], ['25M_50M', 25e6], ['25M_50M', 37e6], ['GT1B', 800e6]] as const) {
+      const x = l(sized(band, amount))!;
+      expect([x.low, x.high, x.baseLow]).toEqual([Math.round(amount * rateLow), Math.round(amount * rateHigh), Math.round(amount)]);
+    }
+    const m = l(sized('25M_50M', 25e6, { [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
+    expect([m.low, m.high]).toEqual([Math.round(10e6 * rateLow), Math.round(10e6 * rateHigh)]);
+  });
+});
+
+describe('C5 practical value on each finding follows the same gate as the total', () => {
+  const F029 = gate.requirementsFor('F-029');
+  const build = (ratings: Record<string, string>, evidence: Record<string, string[]>) => {
+    const i = input(BASE);
+    const j = { ...i, result: withConsultantFeasibility(withSuppliedEvidence(i.result, evidence, i.answers), ratings) };
+    return { j, ind: indicativeFor(j), text: checkReportInput(j, 'client').text.replace(/\s+/g, ' '), failures: checkReportInput(j, 'client').failures };
+  };
+  const line = (ind: ReturnType<typeof indicativeFor>, id: string) => ind.lines.find(l => l.findingId === id)!;
+
+  it('rated, no evidence: no practical value on the finding, and the reason is given', () => {
+    const { ind, text, failures } = build({ 'F-029': 'HIGH' }, {});
+    expect(failures).toEqual([]);
+    expect(line(ind, 'F-029')).toMatchObject({ feasibility: 'HIGH', practicalShareHigh: null, practicalHigh: null });
+    expect(text).not.toContain('after the consultant\'s feasibility view');
+    expect(text).toContain('Not calculated: a practical estimate needs all its named evidence supplied (A-16).');
+  });
+
+  it('partially evidenced and rated: no practical value', () => {
+    const { ind, text } = build({ 'F-009': 'HIGH' }, { 'F-009': [F009[0]] });
+    expect(line(ind, 'F-009')).toMatchObject({ evidenceStatus: 'partial', practicalShareHigh: null });
+    expect(text).not.toContain('after the consultant\'s feasibility view');
+    expect(text).toContain('Not calculated: a practical estimate needs all its named evidence supplied (A-16).');
+  });
+
+  it('evidence supplied, not rated: no practical value', () => {
+    const { ind, text } = build({}, { 'F-029': F029 });
+    expect(line(ind, 'F-029')).toMatchObject({ evidenceStatus: 'supplied', feasibility: null, practicalShareHigh: null });
+    expect(text).toContain('Not calculated: a practical estimate needs a feasibility rating (A-16).');
+  });
+
+  it('evidence supplied and rated: the practical value is shown on the finding', () => {
+    const { ind, text, failures } = build({ 'F-029': 'MEDIUM' }, { 'F-029': F029 });
+    expect(failures).toEqual([]);
+    const l = line(ind, 'F-029');
+    expect(l.practicalShareHigh).toBeCloseTo(l.shareHigh * 0.75, 12);
+    expect(text).toContain('Practical value');
+    expect(text).toContain('after the consultant\'s feasibility view: some constraints (A-16).');
+  });
+
+  it('finding rows and the total agree, for every mix of evidence and rating', () => {
+    const ids = indicativeFor(input(BASE)).lines.filter(l => l.counted).map(l => l.findingId);
+    const mixes: Array<[Record<string, string>, Record<string, string[]>]> = [
+      [Object.fromEntries(ids.map(id => [id, 'HIGH'])), {}],
+      [Object.fromEntries(ids.map(id => [id, 'LOW'])), Object.fromEntries(ids.map(id => [id, gate.requirementsFor(id)]))],
+      [{ [ids[0]]: 'MEDIUM', [ids[1]]: 'HIGH' }, { [ids[0]]: gate.requirementsFor(ids[0]), [ids[2]]: gate.requirementsFor(ids[2]) }],
+      [{ 'F-009': 'HIGH' }, { 'F-009': [F009[0]] }]
+    ];
+    for (const [ratings, evidence] of mixes) {
+      const { ind } = build(ratings, evidence);
+      for (const l of ind.lines) expect(l.practicalShareHigh != null, l.findingId).toBe(l.evidenceStatus === 'supplied' && l.feasibility != null);
+      const withPractical = ind.lines.filter(l => l.counted && l.practicalShareHigh != null);
+      expect(withPractical.length).toBe(ind.practicalCoverage.eligible);
+      if (!withPractical.length) { expect(ind.practicalTotal).toBeNull(); continue; }
+      expect(ind.practicalTotal!.shareHigh).toBeCloseTo(withPractical.reduce((t, l) => t + l.practicalShareHigh!, 0), 12);
+      expect(ind.practicalTotal!.high).toBe(withPractical.reduce((t, l) => t + l.practicalHigh!, 0));
+    }
+  });
+});
