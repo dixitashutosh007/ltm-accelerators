@@ -1125,8 +1125,8 @@
           0,
           100
         ],
-        "min": 33,
-        "max": 80,
+        "min": 28,
+        "max": 71,
         "outOfScale": 0,
         "nulls": 0
       },
@@ -1136,8 +1136,8 @@
           0,
           100
         ],
-        "min": 32,
-        "max": 91,
+        "min": 29,
+        "max": 84,
         "outOfScale": 0,
         "nulls": 0
       }
@@ -1148,52 +1148,52 @@
         "top": [
           {
             "qid": "CORE-34",
-            "swing": 13
+            "swing": 10
           },
           {
             "qid": "CORE-40",
-            "swing": 11
-          },
-          {
-            "qid": "ADP-42",
-            "swing": 9
+            "swing": 10
           },
           {
             "qid": "ADP-62",
-            "swing": 9
+            "swing": 8
           },
           {
-            "qid": "ADP-63",
-            "swing": 9
+            "qid": "CORE-28",
+            "swing": 7
+          },
+          {
+            "qid": "ADP-42",
+            "swing": 4
           }
         ],
-        "share": 0.2765957446808511
+        "share": 0.23255813953488372
       },
       {
         "headline": "Value IQ (0-100)",
         "top": [
           {
+            "qid": "CORE-21",
+            "swing": 12
+          },
+          {
             "qid": "CORE-34",
-            "swing": 25
-          },
-          {
-            "qid": "ADP-32",
-            "swing": 20
-          },
-          {
-            "qid": "ADP-61",
-            "swing": 20
+            "swing": 10
           },
           {
             "qid": "CORE-20",
-            "swing": 16
+            "swing": 8
           },
           {
-            "qid": "ADP-67",
-            "swing": 16
+            "qid": "ADP-32",
+            "swing": 8
+          },
+          {
+            "qid": "ADP-61",
+            "swing": 8
           }
         ],
-        "share": 0.423728813559322
+        "share": 0.21818181818181817
       }
     ],
     "dead": [
@@ -1223,13 +1223,13 @@
     "missing": [
       {
         "headline": "Cost IQ (0-100)",
-        "meanShift": -0.96,
-        "worstProfileShift": 1
+        "meanShift": -12.005,
+        "worstProfileShift": 0
       },
       {
         "headline": "Value IQ (0-100)",
-        "meanShift": -0.51,
-        "worstProfileShift": 2
+        "meanShift": -9.68,
+        "worstProfileShift": 0
       }
     ]
   },

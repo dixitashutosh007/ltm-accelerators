@@ -148,6 +148,19 @@ Pilots                          ▲(1)    ▲(2)
 4. **Hosting:** Mumbai only, or an EU-region option from day 1? Recommended: EU option, because the data notice currently tells EU and UK clients their data goes to India.
 5. **Practice lead and pilot clients:** names and dates.
 
+### Decided (30 Nov 2026)
+
+The owner: "go with your recommendations", and "keep repo public for today".
+
+| # | Decision |
+|---|---|
+| 1 | Weighting: cost dimensions weighted by the client's tower split where given; equal weights otherwise; the report says which was used. Value dimensions stay equal. |
+| 2 | Several stakeholders answering is in 2.0. |
+| 3 | The light vendor and renewal upload (3.4) is built before the pilots. |
+| 4 | An EU-region hosting option from day 1 of the LTM account move. |
+| 5 | Practice lead and pilot clients: names and dates still to come from the owner. |
+| 0.1 | The repository stays public for now (owner, 30 Nov 2026). Making it private remains a go-live gate (5.2). |
+
 ## 6. What Claude can start now
 
 Phase 0 items 0.2 and 0.3, and the Phase 1 question drafts, which need no decision.
