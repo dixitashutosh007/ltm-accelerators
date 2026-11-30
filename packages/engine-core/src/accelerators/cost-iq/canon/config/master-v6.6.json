@@ -8749,7 +8749,7 @@
       "description": "Recurring work done by hand costs effort that automation or standard services would remove.",
       "severity": "medium",
       "recommendationIds": [
-        "R-006"
+        "R-020"
       ],
       "active": true,
       "version": 1
@@ -8761,8 +8761,7 @@
       "description": "Material spend outside the central technology organisation escapes visibility, aggregated buying and enterprise standards.",
       "severity": "high",
       "recommendationIds": [
-        "R-002",
-        "R-001"
+        "R-002"
       ],
       "active": true,
       "version": 1
@@ -8786,8 +8785,7 @@
       "description": "AI spend without a consistent view of cost, value and scale economics cannot be prioritised or scaled on evidence.",
       "severity": "medium",
       "recommendationIds": [
-        "R-009",
-        "R-010"
+        "R-013"
       ],
       "active": true,
       "version": 1
@@ -8799,8 +8797,8 @@
       "description": "Overlapping platforms, contracts or teams left after an acquisition keep paying twice for the same capability.",
       "severity": "high",
       "recommendationIds": [
-        "R-008",
-        "R-007"
+        "R-007",
+        "R-008"
       ],
       "active": true,
       "version": 1
@@ -8848,7 +8846,7 @@
       "description": "When technology and finance classify spend differently, the CIO and CFO argue about the numbers instead of the decisions, and the running cost that projects leave behind goes unplanned.",
       "severity": "medium",
       "recommendationIds": [
-        "R-001"
+        "R-011"
       ],
       "active": true,
       "version": 1
@@ -8860,7 +8858,7 @@
       "description": "Overspend found at year end cannot be corrected, and underspend found late cannot be redirected to value.",
       "severity": "medium",
       "recommendationIds": [
-        "R-002"
+        "R-011"
       ],
       "active": true,
       "version": 1
@@ -8884,7 +8882,7 @@
       "description": "AI seats bought broadly and metered AI use without budgets grow cost faster than the value they show.",
       "severity": "high",
       "recommendationIds": [
-        "R-004"
+        "R-013"
       ],
       "active": true,
       "version": 1
@@ -8896,7 +8894,7 @@
       "description": "An unreconciled licence position turns a vendor audit or true-up into an unbudgeted cost, often at the vendor's list price.",
       "severity": "high",
       "recommendationIds": [
-        "R-004"
+        "R-012"
       ],
       "active": true,
       "version": 1
@@ -8908,7 +8906,7 @@
       "description": "Without an inventory reconciled to invoices, unused circuits, lines and plans keep being paid for.",
       "severity": "medium",
       "recommendationIds": [
-        "R-007"
+        "R-014"
       ],
       "active": true,
       "version": 1
@@ -8920,7 +8918,7 @@
       "description": "Tools added for each new threat overlap in capability; retiring the overlaps lowers cost and operating effort without reducing protection.",
       "severity": "medium",
       "recommendationIds": [
-        "R-008"
+        "R-015"
       ],
       "active": true,
       "version": 1
@@ -8932,7 +8930,7 @@
       "description": "Vendor support renewed for everything, whatever its criticality, pays premium rates for systems that need less.",
       "severity": "medium",
       "recommendationIds": [
-        "R-005"
+        "R-016"
       ],
       "active": true,
       "version": 1
@@ -8944,7 +8942,7 @@
       "description": "Capacity-based charges and workload choices move mainframe cost; treating it as fixed leaves one of the largest single lines unmanaged.",
       "severity": "high",
       "recommendationIds": [
-        "R-005"
+        "R-017"
       ],
       "active": true,
       "version": 1
@@ -8956,7 +8954,7 @@
       "description": "Consumption-priced data platforms grow with every query and copy; without owners and budgets, cost rises faster than use.",
       "severity": "medium",
       "recommendationIds": [
-        "R-003"
+        "R-019"
       ],
       "active": true,
       "version": 1
@@ -8964,11 +8962,11 @@
     {
       "id": "F-034",
       "dimension": "Workforce Economics",
-      "title": "Organisation design (spans, layers and location) is not managed",
+      "title": "Spans, layers and location of technology work are not managed",
       "description": "Layers, narrow spans and work kept where it has always been done raise workforce cost without adding capacity.",
       "severity": "medium",
       "recommendationIds": [
-        "R-006"
+        "R-018"
       ],
       "active": true,
       "version": 1
@@ -8995,8 +8993,7 @@
       "findingIds": [
         "F-001",
         "F-002",
-        "F-022",
-        "F-024"
+        "F-022"
       ],
       "active": true,
       "version": 1
@@ -9008,8 +9005,7 @@
       "ltmService": "Technology Operating Model",
       "findingIds": [
         "F-003",
-        "F-017",
-        "F-025"
+        "F-017"
       ],
       "active": true,
       "version": 1
@@ -9021,8 +9017,7 @@
       "ltmService": "FinOps & Cloud Cost Optimization",
       "findingIds": [
         "F-005",
-        "F-006",
-        "F-033"
+        "F-006"
       ],
       "active": true,
       "version": 1
@@ -9034,9 +9029,7 @@
       "ltmService": "SaaS & Software Optimization",
       "findingIds": [
         "F-007",
-        "F-008",
-        "F-027",
-        "F-028"
+        "F-008"
       ],
       "active": true,
       "version": 1
@@ -9048,8 +9041,6 @@
       "ltmService": "Infrastructure & Technology Optimization",
       "findingIds": [
         "F-009",
-        "F-031",
-        "F-032",
         "F-035"
       ],
       "active": true,
@@ -9061,9 +9052,7 @@
       "description": "Align demand, skills, sourcing and automation to improve productivity and reduce avoidable run effort.",
       "ltmService": "Technology Operating Model",
       "findingIds": [
-        "F-010",
-        "F-016",
-        "F-034"
+        "F-010"
       ],
       "active": true,
       "version": 1
@@ -9076,8 +9065,7 @@
       "findingIds": [
         "F-011",
         "F-020",
-        "F-026",
-        "F-029"
+        "F-026"
       ],
       "active": true,
       "version": 1
@@ -9090,8 +9078,7 @@
       "findingIds": [
         "F-012",
         "F-013",
-        "F-020",
-        "F-030"
+        "F-020"
       ],
       "active": true,
       "version": 1
@@ -9104,8 +9091,7 @@
       "findingIds": [
         "F-004",
         "F-014",
-        "F-018",
-        "F-019"
+        "F-018"
       ],
       "active": true,
       "version": 1
@@ -9117,9 +9103,120 @@
       "ltmService": "Technology Investment Strategy",
       "findingIds": [
         "F-015",
-        "F-019",
         "F-021",
         "F-023"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-011",
+      "title": "Put Technology Financial Management on One Footing with Finance",
+      "description": "Agree one capitalisation policy with finance, plan capital and operating spend together, and run a rolling forecast with variance actions.",
+      "ltmService": "Technology Financial Management",
+      "findingIds": [
+        "F-024",
+        "F-025"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-012",
+      "title": "Establish the Software Licence Position and Audit Readiness",
+      "description": "Reconcile the effective licence position for the largest vendors, quantify any shortfall and prepare for audits and true-ups.",
+      "ltmService": "SaaS & Software Optimization",
+      "findingIds": [
+        "F-028"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-013",
+      "title": "Set Up AI Cost and Value Management",
+      "description": "Give AI seats and metered AI use an owner, a budget and a use measure, and tie each AI investment to a defined outcome.",
+      "ltmService": "AI Value and Cost Management",
+      "findingIds": [
+        "F-019",
+        "F-027"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-014",
+      "title": "Review Telecom and Mobile Services Against Use",
+      "description": "Build one inventory of circuits, lines and mobile plans, reconcile it to invoices and contracts, and cancel what is not used.",
+      "ltmService": "Vendor & Commercial Optimization",
+      "findingIds": [
+        "F-029"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-015",
+      "title": "Rationalise the Security Tool Estate Without Losing Coverage",
+      "description": "Map security tools to the controls they serve, find overlaps and retire tools whose controls are covered elsewhere.",
+      "ltmService": "Application & Technology Rationalization",
+      "findingIds": [
+        "F-030"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-016",
+      "title": "Match Support and Maintenance to Criticality",
+      "description": "Decide support for each estate by business criticality: vendor support, third-party support or self-support, with the risk accepted in writing.",
+      "ltmService": "Infrastructure & Technology Optimization",
+      "findingIds": [
+        "F-031"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-017",
+      "title": "Optimise Mainframe Cost and Plan Each Workload",
+      "description": "Track capacity and software charges by workload, manage peaks, and decide for each workload whether to keep, optimise or move it.",
+      "ltmService": "Infrastructure & Technology Optimization",
+      "findingIds": [
+        "F-032"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-018",
+      "title": "Reset Technology Organisation Design",
+      "description": "Measure spans, layers and the location of technology work, set a design, and plan the move to it.",
+      "ltmService": "Technology Operating Model",
+      "findingIds": [
+        "F-034"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-019",
+      "title": "Govern Data Platform Consumption",
+      "description": "Give data-platform consumption owners, budgets and alerts, fix heavy workloads and idle compute, and apply retention policy.",
+      "ltmService": "Data Platform Cost Governance",
+      "findingIds": [
+        "F-033"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-020",
+      "title": "Automate and Standardise Recurring Operations",
+      "description": "Find the recurring manual work that costs most, standardise it and automate it in waves.",
+      "ltmService": "Operations Automation",
+      "findingIds": [
+        "F-016"
       ],
       "active": true,
       "version": 1

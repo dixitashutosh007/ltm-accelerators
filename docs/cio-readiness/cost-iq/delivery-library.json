@@ -1,7 +1,7 @@
 {
   "schema": "cost-iq-delivery-library/1",
-  "version": "0.2-draft",
-  "statusAsOf": "2026-11-04",
+  "version": "0.3-draft",
+  "statusAsOf": "2026-11-30",
   "packages": [
     {
       "recommendationId": "R-001",
@@ -1120,7 +1120,6 @@
       "outcome": "A workforce and operations baseline, a prioritised automation and sourcing plan and a pilot with measured results.",
       "prerequisites": [
         "Evidence for F-010 (Technology workforce capacity is not matched to demand), to be supplied by the client before work starts: demand/capacity data; skills inventory; sourcing/workforce cost data.",
-        "Evidence for F-016 (Recurring technology operations rely on manual work), to be supplied by the client before work starts: process inventory; manual effort/time evidence; automation candidates.",
         "Named client sponsor and a nominated data owner for each evidence item",
         "HR and finance agreement to share role and cost data in anonymised or aggregated form"
       ],
@@ -1693,7 +1692,6 @@
         "Evidence for F-004 (Technology investment benefits are not measured after go-live), to be supplied by the client before work starts: benefit baselines; benefit targets; post-delivery KPI evidence.",
         "Evidence for F-014 (Business perception of technology value is weak or mixed), to be supplied by the client before work starts: business stakeholder evidence; service/product KPIs; satisfaction trend.",
         "Evidence for F-018 (Transformation spend lacks measurable outcomes), to be supplied by the client before work starts: transformation business cases; outcome baselines/targets; post-delivery benefits evidence.",
-        "Evidence for F-019 (AI investment has no defined cost and value case), to be supplied by the client before work starts: AI workload/use-case cost data; unit economics; business outcome evidence.",
         "Named client sponsor and a nominated data owner for each evidence item",
         "List of current major investments and their business cases"
       ],
@@ -1881,7 +1879,6 @@
       "outcome": "A sequenced roadmap with dependencies, funding view, flexibility analysis and decision points.",
       "prerequisites": [
         "Evidence for F-015 (Technology investment is difficult to redirect), to be supplied by the client before work starts: contractual commitments; funding model; dependency/criticality evidence.",
-        "Evidence for F-019 (AI investment has no defined cost and value case), to be supplied by the client before work starts: AI workload/use-case cost data; unit economics; business outcome evidence.",
         "Named client sponsor and a nominated data owner for each evidence item",
         "Strategic priorities from the executive team and the current budget"
       ],
@@ -2026,6 +2023,1458 @@
         ],
         "acceptance": [
           "Roadmap presented to and accepted by the CIO and CFO",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-011",
+      "offeringType": "implementation",
+      "offeringName": "Technology Financial Management Set-up",
+      "scope": "LTM works with technology finance and the finance function to agree the capitalisation policy as it applies to technology, set up a joint capital and operating plan, and run the first rolling forecast cycle. It does not set accounting policy or give accounting advice.",
+      "outcome": "One agreed policy, a joint plan and a working monthly forecast with variance actions.",
+      "prerequisites": [
+        "Evidence for F-024 (Capital and operating spend are not planned and reported consistently), to be supplied by the client before work starts: The capitalisation policy, the capital and operating split for the last two years, and the reconciliation between technology and finance figures..",
+        "Evidence for F-025 (Technology spend is not forecast closely enough to act in time), to be supplied by the client before work starts: Budget against actual by month for the last year, the forecast history, and the variance actions taken..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to the general ledger extracts, the budget and the project portfolio"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Policy and current state",
+          "activities": [
+            "Collect the capitalisation policy and how each team applies it",
+            "Reconcile technology and finance figures for the last year",
+            "List differences and their causes"
+          ],
+          "ownerRole": "Head of technology finance",
+          "ltmRole": "Technology finance consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Current-state reconciliation agreed",
+          "kpis": [
+            "Differences explained",
+            "Teams applying the policy the same way"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Joint plan",
+          "activities": [
+            "Agree how technology applies the policy with finance",
+            "Build the capital and operating plan by service, including the running cost each project leaves behind",
+            "Agree owners for each line"
+          ],
+          "ownerRole": "Head of technology finance and the finance controller",
+          "ltmRole": "Technology finance consultant",
+          "durationWeeks": [
+            3,
+            5
+          ],
+          "effortFteWeeks": [
+            3,
+            6
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Joint plan signed off",
+          "kpis": [
+            "Lines with an owner",
+            "Projects with a running-cost line"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Rolling forecast",
+          "activities": [
+            "Set up a monthly forecast by service or owner",
+            "Run the first two cycles with variance explanations",
+            "Hand over the cycle to the client team"
+          ],
+          "ownerRole": "Head of technology finance",
+          "ltmRole": "Technology finance consultant",
+          "durationWeeks": [
+            6,
+            9
+          ],
+          "effortFteWeeks": [
+            3,
+            6
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Two forecast cycles run by the client",
+          "kpis": [
+            "Variances explained within the month",
+            "Forecast submitted on time"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Finance and technology disagree on the policy",
+          "mitigation": "Escalate to the CFO and CIO early; the client's auditors confirm the accounting treatment"
+        },
+        {
+          "risk": "Forecast owners lack time",
+          "mitigation": "Keep the forecast to the material lines first"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Reconcile technology and finance figures",
+          "steps": [
+            "Take the general ledger extract for technology cost centres",
+            "Map it to the technology budget lines",
+            "List each difference with its cause"
+          ],
+          "verification": "Finance and technology agree the reconciled total.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        },
+        {
+          "topic": "Run a variance review",
+          "steps": [
+            "Compare actual with forecast by line",
+            "Ask the owner to explain each material difference",
+            "Record the action and its owner"
+          ],
+          "verification": "Every material variance has an explanation and an action.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Agree how the capitalisation policy applies to technology",
+          "Plan capital and operating spend together",
+          "Run a rolling forecast"
+        ],
+        "deliverables": [
+          "Reconciliation",
+          "Joint plan",
+          "Forecast process and two cycles"
+        ],
+        "assumptions": [
+          "Finance owns the accounting policy",
+          "Owners are available monthly",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Accounting, tax or audit advice",
+          "Changes to finance systems"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-012",
+      "offeringType": "advisory",
+      "offeringName": "Licence Position and Audit Readiness Review",
+      "scope": "LTM reconciles entitlements with deployment and use for the largest software vendors in scope, quantifies any shortfall or surplus, and prepares an audit response approach. It does not negotiate with vendors or give legal advice on contracts.",
+      "outcome": "An effective licence position per vendor, the exposure stated, and an audit response approach.",
+      "prerequisites": [
+        "Evidence for F-028 (Software licence audit exposure is not known or provided for), to be supplied by the client before work starts: The effective licence position for the largest vendors, recent audit or true-up letters, and any provision in the budget..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to contracts, entitlement records and deployment or discovery data"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Entitlements and deployment",
+          "activities": [
+            "Collect contracts and entitlement records for the vendors in scope",
+            "Collect deployment and use data",
+            "Agree the licence metrics that apply"
+          ],
+          "ownerRole": "Software asset manager",
+          "ltmRole": "Licensing consultant",
+          "durationWeeks": [
+            2,
+            4
+          ],
+          "effortFteWeeks": [
+            3,
+            5
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Data pack complete",
+          "kpis": [
+            "Vendors with entitlement and deployment data"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Effective licence position",
+          "activities": [
+            "Reconcile entitlement with deployment per product",
+            "Quantify shortfall and surplus",
+            "Review the position with each product owner"
+          ],
+          "ownerRole": "Software asset manager",
+          "ltmRole": "Licensing consultant",
+          "durationWeeks": [
+            3,
+            5
+          ],
+          "effortFteWeeks": [
+            4,
+            7
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Positions reviewed with owners",
+          "kpis": [
+            "Products reconciled",
+            "Exposure stated per vendor"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Audit readiness",
+          "activities": [
+            "Prepare an audit response approach and roles",
+            "Recommend provision for any exposure",
+            "Plan remediation before the next renewal"
+          ],
+          "ownerRole": "CIO and head of procurement",
+          "ltmRole": "Licensing consultant",
+          "durationWeeks": [
+            1,
+            2
+          ],
+          "effortFteWeeks": [
+            1,
+            2
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Audit approach accepted",
+          "kpis": [
+            "Vendors with a response owner"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Discovery data is incomplete",
+          "mitigation": "State coverage per vendor; do not state a position where coverage is low"
+        },
+        {
+          "risk": "An audit starts during the review",
+          "mitigation": "Route vendor contact through the agreed owner; involve counsel"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Effective licence position",
+          "steps": [
+            "List entitlements by product and metric",
+            "List deployment and use by the same metric",
+            "Compare and record each difference with its evidence"
+          ],
+          "verification": "Each product line traces to a contract and a deployment record.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Reconcile the licence position for the largest vendors",
+          "State the exposure",
+          "Prepare for audits"
+        ],
+        "deliverables": [
+          "Effective licence position per vendor",
+          "Exposure summary",
+          "Audit response approach"
+        ],
+        "assumptions": [
+          "Discovery data covers the estate in scope",
+          "Product owners are available for review",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Vendor negotiation",
+          "Legal advice on contracts or audits"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-013",
+      "offeringType": "advisory",
+      "offeringName": "AI Cost and Value Review",
+      "scope": "LTM inventories AI seats, metered AI use and AI investments, sets up allocation and use measures, and defines the outcome and cost case for each material investment. Cloud and model consumption cost is sized in FinOps IQ; this step does not size it again.",
+      "outcome": "An AI cost and value register with owners, budgets, use measures and an outcome for each material investment.",
+      "prerequisites": [
+        "Evidence for F-019 (AI investment has no defined cost and value case), to be supplied by the client before work starts: AI workload/use-case cost data; unit economics; business outcome evidence.",
+        "Evidence for F-027 (AI seats and AI usage cost are not matched to use), to be supplied by the client before work starts: AI seat counts by product, active-use reports for the last quarter, and renewal dates.; AI model and API invoices for the last quarter, by account, and any cost allocation by application..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to AI seat reports, AI provider invoices and the investment list"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Inventory",
+          "activities": [
+            "List AI seats by product and team",
+            "List metered AI use by account and application",
+            "List AI investments and their sponsors"
+          ],
+          "ownerRole": "Head of AI or data",
+          "ltmRole": "AI value consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "AI register drafted",
+          "kpis": [
+            "Seats with an owner",
+            "Accounts with an owner"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Use and allocation",
+          "activities": [
+            "Compare seats paid for with active use",
+            "Allocate metered use to applications and teams",
+            "Agree budgets and alerts"
+          ],
+          "ownerRole": "Head of AI or data and the FinOps lead",
+          "ltmRole": "AI value consultant",
+          "durationWeeks": [
+            2,
+            4
+          ],
+          "effortFteWeeks": [
+            2,
+            5
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Allocation and budgets agreed",
+          "kpis": [
+            "Use allocated to an application",
+            "Budgets set"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Outcome cases",
+          "activities": [
+            "Define the outcome and adoption target for each material investment",
+            "Agree how cost per outcome is measured",
+            "Set the review cycle"
+          ],
+          "ownerRole": "Investment sponsors",
+          "ltmRole": "AI value consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Outcome cases accepted",
+          "kpis": [
+            "Investments with a defined outcome"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Use data is spread across products",
+          "mitigation": "Start with the products that carry most of the cost"
+        },
+        {
+          "risk": "Outcomes are hard to measure",
+          "mitigation": "Use a leading indicator agreed with the sponsor"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Seat use review",
+          "steps": [
+            "Export active-use reports per AI product",
+            "Compare with seats paid for",
+            "List unused seats for the owner to confirm before renewal"
+          ],
+          "verification": "Owners confirm the unused-seat list.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Inventory AI cost",
+          "Allocate and budget AI use",
+          "Define outcomes for AI investments"
+        ],
+        "deliverables": [
+          "AI cost and value register",
+          "Allocation and budgets",
+          "Outcome cases"
+        ],
+        "assumptions": [
+          "FinOps IQ sizes cloud and model consumption",
+          "Sponsors are available",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Model selection or vendor choice",
+          "Sizing of cloud or model consumption savings",
+          "Legal, tax or accounting advice"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-014",
+      "offeringType": "advisory",
+      "offeringName": "Telecom and Mobile Expense Review",
+      "scope": "LTM builds the telecom and mobile inventory, reconciles it to invoices and contracts, and lists unused or mispriced services for the client to cancel or change. It does not place orders or negotiate with carriers.",
+      "outcome": "A reconciled inventory and a list of services to cancel or change, each confirmed by its owner.",
+      "prerequisites": [
+        "Evidence for F-029 (Telecom and mobile services are not matched to use), to be supplied by the client before work starts: The telecom and mobile inventory, a year of invoices by carrier, and the contract terms..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to carrier invoices, contracts and the network inventory"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Inventory and invoices",
+          "activities": [
+            "Collect carrier invoices and contracts",
+            "Collect the network and mobile inventory",
+            "Match invoice lines to inventory items"
+          ],
+          "ownerRole": "Head of network",
+          "ltmRole": "Infrastructure consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Matched inventory",
+          "kpis": [
+            "Invoice lines matched"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Use and fit",
+          "activities": [
+            "Check use for circuits, lines and plans",
+            "Compare plan and contract terms with use",
+            "List services to cancel or change"
+          ],
+          "ownerRole": "Head of network",
+          "ltmRole": "Infrastructure consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Change list reviewed",
+          "kpis": [
+            "Services with use data"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Owner confirmation and handover",
+          "activities": [
+            "Confirm each change with its owner",
+            "Sequence changes with contract notice dates",
+            "Hand over a quarterly reconciliation routine"
+          ],
+          "ownerRole": "Head of network and procurement",
+          "ltmRole": "Infrastructure consultant",
+          "durationWeeks": [
+            1,
+            2
+          ],
+          "effortFteWeeks": [
+            1,
+            2
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Change list accepted",
+          "kpis": [
+            "Changes with an owner and a date"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "A circuit looks idle but supports a critical service",
+          "mitigation": "Owner confirmation before any cancellation"
+        },
+        {
+          "risk": "Contract notice periods",
+          "mitigation": "Sequence by notice date"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Invoice to inventory reconciliation",
+          "steps": [
+            "List each invoice line with its service identifier",
+            "Match to the inventory",
+            "Flag unmatched lines on either side"
+          ],
+          "verification": "Every invoice line is matched or flagged.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Reconcile telecom and mobile services",
+          "List services to cancel or change"
+        ],
+        "deliverables": [
+          "Reconciled inventory",
+          "Change list",
+          "Reconciliation routine"
+        ],
+        "assumptions": [
+          "Carriers supply invoice detail",
+          "Owners are available",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Carrier negotiation or ordering",
+          "Network redesign",
+          "Legal, tax or accounting advice"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-015",
+      "offeringType": "advisory",
+      "offeringName": "Security Tool Rationalisation Review",
+      "scope": "LTM maps the security tool estate to the client's control framework, finds overlapping capability and proposes tools to retire, with the security team confirming that coverage is kept. It does not change security controls.",
+      "outcome": "A tool-to-control map and a retirement list with coverage confirmed by the security owner.",
+      "prerequisites": [
+        "Evidence for F-030 (Overlapping security tools are not retired), to be supplied by the client before work starts: The security tool inventory with cost and contract dates, mapped to the control framework in use..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to the security tool inventory, contracts and the control framework"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Inventory and controls",
+          "activities": [
+            "List security tools with cost and contract dates",
+            "Agree the control framework to map against",
+            "Map each tool to the controls it serves"
+          ],
+          "ownerRole": "Chief information security officer",
+          "ltmRole": "Security architect",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Tool-to-control map drafted",
+          "kpis": [
+            "Tools mapped"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Overlap analysis",
+          "activities": [
+            "Find controls served by more than one tool",
+            "Assess each overlap for coverage and operating effort",
+            "Propose tools to retire"
+          ],
+          "ownerRole": "Chief information security officer",
+          "ltmRole": "Security architect",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Retirement list reviewed",
+          "kpis": [
+            "Overlaps assessed"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Coverage confirmation and sequencing",
+          "activities": [
+            "Confirm coverage for each retirement with the security owner",
+            "Sequence with contract dates",
+            "Record residual risk decisions"
+          ],
+          "ownerRole": "Chief information security officer",
+          "ltmRole": "Security architect",
+          "durationWeeks": [
+            1,
+            2
+          ],
+          "effortFteWeeks": [
+            1,
+            2
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Retirement plan accepted",
+          "kpis": [
+            "Retirements with coverage confirmed"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Coverage loss",
+          "mitigation": "No retirement without the security owner's written confirmation"
+        },
+        {
+          "risk": "Tools serve unrecorded purposes",
+          "mitigation": "Interview tool owners before listing"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Tool-to-control mapping",
+          "steps": [
+            "List controls in the framework",
+            "For each tool, record the controls it serves",
+            "Mark controls served by more than one tool"
+          ],
+          "verification": "The security owner confirms the map.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Map security tools to controls",
+          "Propose tools to retire"
+        ],
+        "deliverables": [
+          "Tool-to-control map",
+          "Retirement plan"
+        ],
+        "assumptions": [
+          "The security owner reviews each change",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Changes to security controls",
+          "Security assurance or testing",
+          "Legal, tax or accounting advice"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-016",
+      "offeringType": "advisory",
+      "offeringName": "Support Sourcing Review",
+      "scope": "LTM lists support and maintenance contracts, classifies what each covers by criticality, and sets out support options with their risk for the client to decide. It does not select a support provider.",
+      "outcome": "A support decision per estate with the risk recorded and an owner.",
+      "prerequisites": [
+        "Evidence for F-031 (Support for mature systems is renewed at vendor terms by default), to be supplied by the client before work starts: The support and maintenance contract list with cost, renewal dates and the criticality of what each covers..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to the support and maintenance contract list and the asset inventory"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Contracts and coverage",
+          "activities": [
+            "List support contracts with renewal dates",
+            "Map each to the assets and applications it covers",
+            "Record criticality with owners"
+          ],
+          "ownerRole": "Head of infrastructure",
+          "ltmRole": "Infrastructure consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            3
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Coverage map complete",
+          "kpis": [
+            "Contracts mapped to assets"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Options",
+          "activities": [
+            "Set out vendor, third-party and self-support options per estate",
+            "State the risk of each option",
+            "Align options with renewal dates"
+          ],
+          "ownerRole": "Head of infrastructure",
+          "ltmRole": "Infrastructure consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            3
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Options reviewed",
+          "kpis": [
+            "Estates with options"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Decisions",
+          "activities": [
+            "Record the decision and risk owner per estate",
+            "Plan changes at each renewal",
+            "Set a yearly review"
+          ],
+          "ownerRole": "CIO and head of infrastructure",
+          "ltmRole": "Infrastructure consultant",
+          "durationWeeks": [
+            1,
+            2
+          ],
+          "effortFteWeeks": [
+            1,
+            2
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Decisions recorded",
+          "kpis": [
+            "Estates with a decision"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Third-party support affects vendor relationships or upgrade rights",
+          "mitigation": "Record the effect in each option; client and counsel decide"
+        },
+        {
+          "risk": "Criticality is overstated",
+          "mitigation": "Use the business impact assessment where one exists"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Support coverage map",
+          "steps": [
+            "List each contract and what it covers",
+            "Link to the asset inventory",
+            "Mark assets with no support or double support"
+          ],
+          "verification": "Every critical asset has a support decision.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Map support to criticality",
+          "Set out support options",
+          "Record decisions"
+        ],
+        "deliverables": [
+          "Coverage map",
+          "Options paper",
+          "Decision log"
+        ],
+        "assumptions": [
+          "Owners confirm criticality",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Selection of a support provider",
+          "Legal advice on contract terms"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-017",
+      "offeringType": "advisory",
+      "offeringName": "Mainframe Cost and Workload Review",
+      "scope": "LTM analyses mainframe capacity and software charges by workload, identifies peak and capacity drivers, and sets out a keep, optimise or move option for each workload. It does not migrate workloads.",
+      "outcome": "A cost view by workload, peak-management actions and a workload plan.",
+      "prerequisites": [
+        "Evidence for F-032 (Mainframe cost is treated as fixed), to be supplied by the client before work starts: Monthly capacity and software charge reports for the last year, the contract, and the workload list..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to capacity and charge reports, contracts and the workload list"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Cost by workload",
+          "activities": [
+            "Collect capacity and charge reports for a representative period",
+            "Attribute charges to workloads",
+            "Identify peak drivers"
+          ],
+          "ownerRole": "Head of mainframe",
+          "ltmRole": "Mainframe consultant",
+          "durationWeeks": [
+            2,
+            4
+          ],
+          "effortFteWeeks": [
+            3,
+            5
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Cost by workload agreed",
+          "kpis": [
+            "Charges attributed to workloads"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Peak and capacity actions",
+          "activities": [
+            "List actions that reduce peaks or capacity charges",
+            "Assess each for risk and effort",
+            "Agree owners"
+          ],
+          "ownerRole": "Head of mainframe",
+          "ltmRole": "Mainframe consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Action list agreed",
+          "kpis": [
+            "Actions with an owner"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Workload plan",
+          "activities": [
+            "Set out keep, optimise or move per workload",
+            "Record dependencies and contract dates",
+            "Sequence the plan"
+          ],
+          "ownerRole": "CIO and head of mainframe",
+          "ltmRole": "Mainframe consultant and enterprise architect",
+          "durationWeeks": [
+            3,
+            5
+          ],
+          "effortFteWeeks": [
+            3,
+            6
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Workload plan accepted",
+          "kpis": [
+            "Workloads with a decision"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Charge reports do not attribute to workloads",
+          "mitigation": "Use the closest proxy and state it"
+        },
+        {
+          "risk": "Hidden dependencies",
+          "mitigation": "Application owner confirmation per workload"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Peak driver analysis",
+          "steps": [
+            "Plot capacity use over the period",
+            "Identify the workloads running at peak",
+            "List scheduling or tuning options with owners"
+          ],
+          "verification": "Owners confirm the peak drivers.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Show mainframe cost by workload",
+          "Reduce peak-driven charges",
+          "Plan each workload"
+        ],
+        "deliverables": [
+          "Cost by workload",
+          "Action list",
+          "Workload plan"
+        ],
+        "assumptions": [
+          "Capacity reports cover a representative period",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Workload migration",
+          "Contract negotiation",
+          "Legal, tax or accounting advice"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-018",
+      "offeringType": "transformation",
+      "offeringName": "Technology Organisation Design",
+      "scope": "LTM measures spans, layers and the location of internal and supplier work, proposes an organisation design and a location strategy with the CIO, and plans the transition. Employment matters are for the client and its advisers.",
+      "outcome": "A target organisation design, a location strategy and a transition plan.",
+      "prerequisites": [
+        "Evidence for F-034 (Spans, layers and location of technology work are not managed), to be supplied by the client before work starts: The technology organisation chart with headcount by layer and the number of direct reports per manager.; The technology workforce and supplier effort by location, with loaded cost, and any location strategy document..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to the organisation chart, headcount and supplier effort by location"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Current organisation",
+          "activities": [
+            "Measure spans and layers",
+            "Map internal and supplier effort by location",
+            "Collect loaded cost by role and location"
+          ],
+          "ownerRole": "CIO and head of HR for technology",
+          "ltmRole": "Operating model consultant",
+          "durationWeeks": [
+            2,
+            4
+          ],
+          "effortFteWeeks": [
+            3,
+            5
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Current-state pack agreed",
+          "kpis": [
+            "Roles mapped",
+            "Effort mapped by location"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Design and location strategy",
+          "activities": [
+            "Propose the organisation design",
+            "Propose which work is done where",
+            "Test both with the leadership team"
+          ],
+          "ownerRole": "CIO",
+          "ltmRole": "Operating model consultant",
+          "durationWeeks": [
+            3,
+            5
+          ],
+          "effortFteWeeks": [
+            4,
+            7
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Design accepted",
+          "kpis": [
+            "Design principles agreed"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Transition plan",
+          "activities": [
+            "Plan the transition in waves",
+            "Agree consultation steps with HR",
+            "Set measures for each wave"
+          ],
+          "ownerRole": "CIO and head of HR for technology",
+          "ltmRole": "Operating model consultant",
+          "durationWeeks": [
+            2,
+            4
+          ],
+          "effortFteWeeks": [
+            2,
+            5
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Transition plan accepted",
+          "kpis": [
+            "Waves with owners and dates"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Employment and consultation obligations",
+          "mitigation": "Client HR and counsel lead; LTM advises on design only"
+        },
+        {
+          "risk": "Disruption to delivery",
+          "mitigation": "Sequence waves around critical delivery"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Spans and layers measurement",
+          "steps": [
+            "Build the reporting tree from the organisation chart",
+            "Count direct reports per manager and layers to the CIO",
+            "Review outliers with leaders"
+          ],
+          "verification": "Leaders confirm the tree.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Measure the current organisation",
+          "Agree a design and location strategy",
+          "Plan the transition"
+        ],
+        "deliverables": [
+          "Current-state pack",
+          "Design and location strategy",
+          "Transition plan"
+        ],
+        "assumptions": [
+          "HR data is available",
+          "Leaders are available",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Employment, consultation or legal advice",
+          "Recruitment or redundancy execution"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-019",
+      "offeringType": "implementation",
+      "offeringName": "Data Platform Consumption Governance",
+      "scope": "LTM allocates data-platform consumption to teams and workloads, sets budgets and alerts, and works with data teams to fix the heaviest workloads and apply retention. Where FinOps IQ covers data cloud platforms for this client, this step follows its figures and does not size again.",
+      "outcome": "Consumption with owners and budgets, the heaviest workloads fixed, and retention applied.",
+      "prerequisites": [
+        "Evidence for F-033 (Consumption of data platforms is not governed), to be supplied by the client before work starts: Data platform invoices and usage reports for the last half-year, by team or workload..",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to data-platform usage reports and administration consoles"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Allocation",
+          "activities": [
+            "Collect usage by team and workload",
+            "Allocate consumption to owners",
+            "Agree budgets and alerts"
+          ],
+          "ownerRole": "Head of data",
+          "ltmRole": "Data platform consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Allocation agreed",
+          "kpis": [
+            "Consumption with an owner"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Workload fixes",
+          "activities": [
+            "Find the heaviest queries and idle compute",
+            "Agree fixes with data teams",
+            "Track the effect"
+          ],
+          "ownerRole": "Head of data",
+          "ltmRole": "Data platform consultant",
+          "durationWeeks": [
+            3,
+            5
+          ],
+          "effortFteWeeks": [
+            3,
+            6
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "First fixes in place",
+          "kpis": [
+            "Workloads reviewed",
+            "Fixes made"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Retention and routine",
+          "activities": [
+            "Apply retention policy to stored data",
+            "Hand over a monthly review routine",
+            "Set the measures"
+          ],
+          "ownerRole": "Head of data and the data owners",
+          "ltmRole": "Data platform consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            3
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "Routine handed over",
+          "kpis": [
+            "Data sets with a retention rule"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Fixes break reports",
+          "mitigation": "Test each change with the report owner"
+        },
+        {
+          "risk": "Retention conflicts with legal holds",
+          "mitigation": "Data owners and counsel confirm before deletion"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Heaviest workload review",
+          "steps": [
+            "Rank workloads by consumption for the period",
+            "Review the top workloads with their owners",
+            "Record a fix or an accepted reason"
+          ],
+          "verification": "Each top workload has a fix or an accepted reason.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Allocate data-platform consumption",
+          "Fix the heaviest workloads",
+          "Apply retention"
+        ],
+        "deliverables": [
+          "Allocation and budgets",
+          "Workload fixes",
+          "Retention and review routine"
+        ],
+        "assumptions": [
+          "Usage reports are available",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Platform migration",
+          "Legal advice on data retention"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
+          "Open items are recorded with an owner",
+          "Deliverables reviewed in a session with the client sponsor"
+        ]
+      }
+    },
+    {
+      "recommendationId": "R-020",
+      "offeringType": "implementation",
+      "offeringName": "Operations Automation Programme",
+      "scope": "LTM identifies recurring manual operations work, ranks it by effort and risk, and standardises and automates it in waves with the operations teams. Tool choices are the client's.",
+      "outcome": "Recurring work standardised, the first automation wave live, and a backlog for the next.",
+      "prerequisites": [
+        "Evidence for F-016 (Recurring technology operations rely on manual work), to be supplied by the client before work starts: process inventory; manual effort/time evidence; automation candidates.",
+        "Named client sponsor and a nominated data owner for each evidence item",
+        "Access to service-management data, run books and team time records"
+      ],
+      "workstreams": [
+        {
+          "id": "WS1",
+          "name": "Work analysis",
+          "activities": [
+            "Collect ticket and task data for recurring work",
+            "Estimate effort per task type with teams",
+            "Rank by effort and risk"
+          ],
+          "ownerRole": "Head of operations",
+          "ltmRole": "Automation consultant",
+          "durationWeeks": [
+            2,
+            3
+          ],
+          "effortFteWeeks": [
+            2,
+            4
+          ],
+          "dependsOn": [
+            "Prerequisites"
+          ],
+          "milestone": "Ranked backlog",
+          "kpis": [
+            "Task types with effort estimates"
+          ]
+        },
+        {
+          "id": "WS2",
+          "name": "Standardise",
+          "activities": [
+            "Write standard procedures for the top tasks",
+            "Remove steps that add no value",
+            "Agree owners"
+          ],
+          "ownerRole": "Head of operations",
+          "ltmRole": "Automation consultant",
+          "durationWeeks": [
+            2,
+            4
+          ],
+          "effortFteWeeks": [
+            3,
+            5
+          ],
+          "dependsOn": [
+            "WS1"
+          ],
+          "milestone": "Standards agreed",
+          "kpis": [
+            "Tasks standardised"
+          ]
+        },
+        {
+          "id": "WS3",
+          "name": "Automate the first wave",
+          "activities": [
+            "Automate the standardised tasks with the client's tools",
+            "Test and hand over",
+            "Measure effort before and after"
+          ],
+          "ownerRole": "Head of operations",
+          "ltmRole": "Automation engineer",
+          "durationWeeks": [
+            4,
+            8
+          ],
+          "effortFteWeeks": [
+            4,
+            10
+          ],
+          "dependsOn": [
+            "WS2"
+          ],
+          "milestone": "First wave live",
+          "kpis": [
+            "Tasks automated",
+            "Effort released"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "risk": "Automating a broken process",
+          "mitigation": "Standardise before automating"
+        },
+        {
+          "risk": "Teams resist",
+          "mitigation": "Involve the teams that do the work in each wave"
+        }
+      ],
+      "playbook": [
+        {
+          "topic": "Recurring work analysis",
+          "steps": [
+            "Group tickets by task type",
+            "Estimate effort and frequency",
+            "Rank by effort and risk with the team"
+          ],
+          "verification": "The team confirms the ranking.",
+          "options": [
+            "Client's existing tools",
+            "Spreadsheet"
+          ]
+        }
+      ],
+      "sow": {
+        "objectives": [
+          "Find recurring manual work",
+          "Standardise it",
+          "Automate the first wave"
+        ],
+        "deliverables": [
+          "Ranked backlog",
+          "Standard procedures",
+          "First automation wave"
+        ],
+        "assumptions": [
+          "Operations teams are available",
+          "Automation tools are the client's",
+          "Durations and effort are planning heuristics and are confirmed in the statement of work"
+        ],
+        "exclusions": [
+          "Tool procurement",
+          "Changes outside the agreed wave",
+          "Legal, tax or accounting advice"
+        ],
+        "acceptance": [
+          "Deliverables accepted by the named client owner",
           "Open items are recorded with an owner",
           "Deliverables reviewed in a session with the client sponsor"
         ]

@@ -242,7 +242,7 @@
 | F-031 | Support for mature systems is renewed at vendor terms by default | Vendor & Commercial Economics | medium | R-005 Optimize Infrastructure Footprint | INFRA 3% to 8% |
 | F-032 | Mainframe cost is treated as fixed | Infrastructure Economics | high | R-005 Optimize Infrastructure Footprint | INFRA 3% to 10% |
 | F-033 | Consumption of data platforms is not governed | Architecture & Technology Economics | medium | R-003 Run a Cloud Economics Diagnostic | DATA 5% to 12% |
-| F-034 | Organisation design (spans, layers and location) is not managed | Workforce Economics | medium | R-006 Optimize Workforce & Operations | PEOPLE 2% to 5% |
+| F-034 | Spans, layers and location of technology work are not managed | Workforce Economics | medium | R-006 Optimize Workforce & Operations | PEOPLE 2% to 5% |
 | F-035 | Data-centre energy use is not measured or managed | Infrastructure Economics | medium | R-005 Optimize Infrastructure Footprint | no: enabler or risk |
 
 Existing findings with a new trigger: F-014 (ADP-82), F-021 (ADP-83).

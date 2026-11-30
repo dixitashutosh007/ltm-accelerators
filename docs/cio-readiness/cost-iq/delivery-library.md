@@ -63,3 +63,14 @@ Caveats on the sources:
 - **Oracle products other than the database feature-usage view, Microsoft contract programmes, other vendors:** no entries.
 - **R-001, R-006, R-007, R-009:** no platform-specific entries added; no verified platform page supports a step for them.
 - Whether `app.oauth2.signon` and `user.authentication.sso` together cover all of a client's Okta applications was not verified.
+
+## Draft 0.3 (30 Nov 2026): 20 packages (production plan 1b)
+
+Prepared by Claude for the product owner and practice lead (Ashutosh Dixit). Advisory only.
+
+- Ten recommendations added, R-011 to R-020, each with a package, so unrelated findings no longer share one generic step:
+  R-011 Technology Financial Management Set-up (F-024, F-025; implementation), R-012 Licence Position and Audit Readiness Review (F-028; advisory), R-013 AI Cost and Value Review (F-019, F-027; advisory), R-014 Telecom and Mobile Expense Review (F-029; advisory), R-015 Security Tool Rationalisation Review (F-030; advisory), R-016 Support Sourcing Review (F-031; advisory), R-017 Mainframe Cost and Workload Review (F-032; advisory), R-018 Technology Organisation Design (F-034; transformation), R-019 Data Platform Consumption Governance (F-033; implementation), R-020 Operations Automation Programme (F-016; implementation).
+- Moved findings leave their old step: F-016 from R-006; F-019 from R-009 and R-010; F-024 from R-001; F-025 from R-002; F-027 and F-028 from R-004; F-029 from R-007; F-030 from R-008; F-031, F-032 from R-005; F-033 from R-003; F-034 from R-006. Their "Evidence for" lines moved with them.
+- Every duration and effort range in the new packages is an LTM planning heuristic, like the first ten. The playbooks are generic practice with no platform-specific step, so no vendor source is needed; any platform step added later needs a dated vendor source (test rule).
+- R-013 and R-019 defer to FinOps IQ for any cloud or model consumption figure.
+- Employment (R-018), legal hold (R-019), contract and audit (R-012, R-016) points are left to the client and counsel.

@@ -423,7 +423,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-006"
+        "R-020"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -449,8 +449,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-002",
-        "R-001"
+        "R-002"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -503,8 +502,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-009",
-        "R-010"
+        "R-013"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -531,8 +529,8 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-008",
-        "R-007"
+        "R-007",
+        "R-008"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -634,7 +632,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-001"
+        "R-011"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -659,7 +657,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-002"
+        "R-011"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -710,7 +708,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-004"
+        "R-013"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -735,7 +733,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-004"
+        "R-012"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -760,7 +758,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-007"
+        "R-014"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -785,7 +783,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-008"
+        "R-015"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -810,7 +808,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-005"
+        "R-016"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -835,7 +833,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-005"
+        "R-017"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -860,7 +858,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-003"
+        "R-019"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -886,7 +884,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-006"
+        "R-018"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },

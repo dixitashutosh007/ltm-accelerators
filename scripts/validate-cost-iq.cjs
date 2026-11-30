@@ -13,7 +13,7 @@ const checks=[
  ['questions',q.questions.length===m.baseline.questions&&m.baseline.questions===adapter.RELEASE_MANIFEST.baseline.questions],
  ['dimensions',q.dimensions.length===16&&m.baseline.dimensions===adapter.RELEASE_MANIFEST.baseline.dimensions],
  ['findings',m.baseline.findings===35&&m.baseline.findings===adapter.RELEASE_MANIFEST.baseline.findings],
- ['recommendations',m.baseline.recommendations===10&&m.baseline.recommendations===adapter.RELEASE_MANIFEST.baseline.recommendations],
+ ['recommendations',m.baseline.recommendations===20&&m.baseline.recommendations===adapter.RELEASE_MANIFEST.baseline.recommendations],
  ['no-finops-questions',!q.questions.some(x=>/^FIN-/.test(x.id))]
 ];
 for(const [name,ok] of checks){if(!ok)throw new Error('Cost IQ validation failed: '+name);}
