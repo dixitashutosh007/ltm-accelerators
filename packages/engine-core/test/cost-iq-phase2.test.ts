@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { costIqReport, indicativeFor, checkReportInput, type CostIqReportInput, type CostIqResult } from './support/cost-iq-phase2-support';
-import { withConsultantFeasibility } from '../src/accelerators/cost-iq/report';
+import { withConsultantFeasibility, withSuppliedEvidence } from '../src/accelerators/cost-iq/report';
+const F029_EVIDENCE = { 'F-029': ['The telecom and mobile inventory, a year of invoices by carrier, and the contract terms.'] };
 import { parseNonCloudEvidence } from '../src/accelerators/cost-iq/non-cloud-levers';
 
 const require = createRequire(import.meta.url);
@@ -102,7 +103,9 @@ describe('2.3 evidence levels', () => {
 describe('2.4 practical figure', () => {
   it('scales each rated range by its factor, never above the economic range, and blocked gives nothing', () => {
     for (const [k, factor] of Object.entries(INPUTS.feasibility.factors as Record<string, number>)) {
-      const ind = indicativeFor(input({ ...BASE, 'FEAS:F-029': k }));
+      // C2: the practical estimate needs the finding's named evidence supplied as well as a rating.
+      const i = input({ ...BASE, 'FEAS:F-029': k });
+      const ind = indicativeFor({ ...i, result: withSuppliedEvidence(i.result, F029_EVIDENCE, i.answers) });
       const l = ind.lines.find(x => x.findingId === 'F-029')!;
       expect(l.practicalShareHigh!).toBeCloseTo(l.shareHigh * factor, 12);
       expect(l.practicalShareHigh!).toBeLessThanOrEqual(l.shareHigh);
@@ -134,13 +137,14 @@ describe('the report with every consultant input', () => {
   const answers = { ...BASE, ...SPLIT, 'BASE:SPEND': 40_000_000, 'EV:ADP-75': 'VALIDATED', 'EV:CORE-33': 'EVIDENCED', 'FEAS:F-029': 'MEDIUM', 'FEAS:F-009': 'LOW' };
   for (const view of ['client', 'consultant'] as const) {
     it(`${view}: passes the report checks, states the weighting, the practical value and the assumptions, and shows no input key`, () => {
-      const i = input(answers);
+      // C2: F-029 is rated and has its evidence supplied; F-009 is rated without evidence, so it stays out of the practical estimate.
+      const i0 = input(answers);
+      const i = { ...i0, result: withSuppliedEvidence(i0.result, F029_EVIDENCE, i0.answers) };
       const { doc, failures, text } = checkReportInput(i, view);
       expect(failures).toEqual([]);
       expect(text).toContain('weights each spend-linked dimension by the client\'s own split of spend');
       expect(text).toContain('Practical value');
-      // VM4: two of the sized findings are rated, so the practical value is provisional and covers those two only.
-      expect(text).toContain('Provisional practical value, for the');
+      expect(text).toContain('Provisional practical estimate, covering only findings with named evidence supplied and a feasibility rating');
       for (const a of ['A-15', 'A-16', 'A-17']) expect(text, a).toContain(a);
       expect(text).not.toMatch(/\b(?:BASE:|EV:|FEAS:)/);
       expect(doc.sections.length).toBeGreaterThan(5);

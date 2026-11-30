@@ -40,6 +40,10 @@ export interface IndicativeLine {
   evidenceStatus: 'hypothesis' | 'partial' | 'supplied';
   /** VM2: the share of the base Cost IQ owns when part of it may be sized by FinOps IQ (1 when Cost IQ owns it all). */
   ownedShare: number;
+  /** C1: `category` is a share of in-scope spend; `recorded` is an annual amount the consultant recorded for this finding alone. */
+  baseKind: 'category' | 'recorded';
+  /** C1: the recorded amount before ownership, in the reporting currency; null for a category base. */
+  recordedSpend: number | null;
 }
 
 /** What the engine result carries per finding for sizing (Phase 2); older saved results have none. */
@@ -64,15 +68,15 @@ export interface IndicativeResult {
   /** True when the client did not say which categories the spend figure includes, so every category is assumed. */
   categoriesAssumed: boolean;
   lines: IndicativeLine[];
-  notSized: Array<{ findingId: string; reason: 'cloud' | 'enabler' | 'excluded' | 'measured' | 'finops' | 'overlap-unknown' | 'unquantified' }>;
+  notSized: Array<{ findingId: string; reason: 'cloud' | 'enabler' | 'excluded' | 'measured' | 'finops' | 'overlap-unknown' | 'unquantified' | 'base-missing' | 'base-no-reference' | 'base-exceeds-spend' }>;
   /** Every counted indicative range: hypotheses until their evidence is supplied (VM1). */
   total: Range | null;
   /** VM1: the counted ranges whose named evidence has all been supplied; null when none has. */
   supportedTotal: Range | null;
-  /** VM4: rated findings only, at their practical range; null when no sized finding is rated. Unrated findings are never in it. */
+  /** VM4 and C2: counted findings with named evidence supplied and a feasibility rating, at their practical range; null when none qualifies. */
   practicalTotal: Range | null;
-  /** VM4: how many counted findings the practical total covers; complete only when every one is rated. */
-  practicalCoverage: { rated: number; sized: number; complete: boolean };
+  /** C2: of the counted findings, how many have evidence supplied, a rating, and both; complete only when every one has both. */
+  practicalCoverage: { counted: number; evidenceSupplied: number; rated: number; eligible: number; complete: boolean };
   /** VM2: ownership decisions for spend FinOps IQ may also size. */
   ownership: OwnershipDecision[];
   /** What the money rests on (2.6): the band, or an exact figure the consultant recorded; assumed shares, or the client's split. */
@@ -98,6 +102,9 @@ const FINDINGS = library.findings as unknown as Record<string, { category: strin
 const ELSEWHERE = library.elsewhere as Record<string, string>;
 const OVERLAP = ((library as any).finopsOverlap ?? {}) as Record<string, { billingKey: string; directShareKey: string }>;
 const SIZING_TRIGGERS = ((library as any).sizingTriggers ?? {}) as Record<string, { questions: string[] }>;
+const RECORDED_BASE = ((library as any).recordedBase ?? {}) as Record<string, { spendKey: string }>;
+/** C1: a total in money, summed from its lines; null at an end where any line has no amount. */
+const moneySum = (ls: Array<number | null>): number | null => (ls.some(v => v == null) ? null : ls.reduce((t: number, v) => t + (v as number), 0));
 
 /**
  * VM2: who sizes a finding's spend when FinOps IQ may also reach it. FinOps IQ's summary does not say whether a platform is on
@@ -162,7 +169,7 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
   const scope = split.status === 'valid' ? CATEGORIES.filter(k => shares[k] > 0) : assumed ? CATEGORIES : inc;
   const sum = scope.reduce((t, k) => t + shares[k], 0);
   const out: IndicativeResult = {
-    schema: INDICATIVE_SCHEMA, libraryVersion: library.libraryVersion, currency: band?.currency ?? String(reportingCurrency ?? 'USD'), spend: band ? { low: band.low, high: band.high } : null, categoriesAssumed: assumed, lines: [], notSized: [], total: null, supportedTotal: null, practicalTotal: null, practicalCoverage: { rated: 0, sized: 0, complete: false }, ownership: [],
+    schema: INDICATIVE_SCHEMA, libraryVersion: library.libraryVersion, currency: band?.currency ?? String(reportingCurrency ?? 'USD'), spend: band ? { low: band.low, high: band.high } : null, categoriesAssumed: assumed, lines: [], notSized: [], total: null, supportedTotal: null, practicalTotal: null, practicalCoverage: { counted: 0, evidenceSupplied: 0, rated: 0, eligible: 0, complete: false }, ownership: [],
     basis: { spend: exact != null && exact > 0 ? 'exact' : banded ? 'band' : 'none', shares: split.status === 'valid' ? 'split' : 'assumed', splitStatus: split.status }
   };
   for (const id of raisedFindingIds) {
@@ -183,22 +190,40 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
       if (d.owner === 'unknown') { out.notSized.push({ findingId: id, reason: 'overlap-unknown' }); continue; }
       owned = d.costIqShare;
     }
-    const share = Math.min(1, shares[f.category] / sum) * owned;
     // Severity (2.2): the lower half of the rate at position 0, the upper half at 1; the whole rate for results saved before Phase 2.
     const z = sizing[id] ?? {}, p = typeof z.severityPosition === 'number' ? Math.min(1, Math.max(0, z.severityPosition)) : null;
     const [r0, r1] = f.rate, span = r1 - r0;
     const rateLow = p == null ? r0 : r0 + span * p / 2, rateHigh = p == null ? r1 : r0 + span * (0.5 + p / 2);
-    const shareLow = share * rateLow, shareHigh = share * rateHigh;
+    let share: number, shareLow: number, shareHigh: number, low: number | null, high: number | null, baseLow: number | null, baseHigh: number | null, recorded: number | null = null;
+    if (RECORDED_BASE[id]) {
+      // C1: sized only on the annual spend the consultant recorded for this finding (reporting currency), never on a category share.
+      const amount = asNumber(answers[RECORDED_BASE[id].spendKey]);
+      if (amount == null || !(amount > 0)) { out.notSized.push({ findingId: id, reason: 'base-missing' }); continue; }
+      const cur = String(reportingCurrency ?? answers['CTX-01'] ?? '');
+      if (!band || !cur || band.currency !== cur || !(band.low > 0 || (band.high ?? 0) > 0)) { out.notSized.push({ findingId: id, reason: 'base-no-reference' }); continue; }
+      if (band.high != null && amount > band.high) { out.notSized.push({ findingId: id, reason: 'base-exceeds-spend' }); continue; }
+      recorded = amount;
+      const owned$ = amount * owned;
+      // A fixed amount against a band: the share of spend in scope is widest at the band's ends.
+      const refHigh = band.high ?? band.low, refLow = band.low > 0 ? band.low : refHigh;
+      baseLow = baseHigh = round(owned$); low = round(owned$ * rateLow); high = round(owned$ * rateHigh);
+      share = owned$ / refHigh; shareLow = owned$ * rateLow / refHigh; shareHigh = owned$ * rateHigh / refLow;
+    } else {
+      share = Math.min(1, shares[f.category] / sum) * owned;
+      shareLow = share * rateLow; shareHigh = share * rateHigh;
+      low = band ? round(band.low * shareLow) : null; high = band && band.high != null ? round(band.high * shareHigh) : null;
+      baseLow = band ? round(band.low * share) : null; baseHigh = band && band.high != null ? round(band.high * share) : null;
+    }
     const factor = z.feasibility && Object.prototype.hasOwnProperty.call(FEAS, z.feasibility) ? FEAS[z.feasibility] : null;
-    const low = band ? round(band.low * shareLow) : null, high = band && band.high != null ? round(band.high * shareHigh) : null;
     out.lines.push({
       findingId: id, category: f.category, lever: f.lever,
-      baseShare: share, baseLow: band ? round(band.low * share) : null, baseHigh: band && band.high != null ? round(band.high * share) : null,
+      baseShare: share, baseLow, baseHigh,
       shareLow, shareHigh, low, high,
       counted: false, rateLow, rateHigh, confidence: z.confidence ?? null, feasibility: factor == null ? null : z.feasibility!,
       practicalShareLow: factor == null ? null : shareLow * factor, practicalShareHigh: factor == null ? null : shareHigh * factor,
       practicalLow: factor == null || low == null ? null : round(low * factor), practicalHigh: factor == null || high == null ? null : round(high * factor),
-      evidenceStatus: z.evidenceStatus ?? 'hypothesis', ownedShare: owned
+      evidenceStatus: z.evidenceStatus ?? 'hypothesis', ownedShare: owned,
+      baseKind: recorded == null ? 'category' : 'recorded', recordedSpend: recorded
     });
   }
   // One range per category: the finding with the largest upper share carries it (ties to the first raised).
@@ -209,13 +234,17 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
   const counted = out.lines.filter(l => l.counted);
   if (counted.length) {
     const shareLow = counted.reduce((t, l) => t + l.shareLow, 0), shareHigh = counted.reduce((t, l) => t + l.shareHigh, 0);
-    out.total = { shareLow, shareHigh, low: band ? round(band.low * shareLow) : null, high: band && band.high != null ? round(band.high * shareHigh) : null };
-    // VM4: only rated findings enter the practical total; an unrated one is never taken at its economic value.
-    const rated = counted.filter(l => l.feasibility != null);
-    out.practicalCoverage = { rated: rated.length, sized: counted.length, complete: rated.length === counted.length };
-    if (rated.length) {
-      const pl = rated.reduce((t, l) => t + l.practicalShareLow!, 0), ph = rated.reduce((t, l) => t + l.practicalShareHigh!, 0);
-      out.practicalTotal = { shareLow: pl, shareHigh: ph, low: band ? round(band.low * pl) : null, high: band && band.high != null ? round(band.high * ph) : null };
+    out.total = { shareLow, shareHigh, low: band ? moneySum(counted.map(l => l.low)) : null, high: band ? moneySum(counted.map(l => l.high)) : null };
+    // VM4 and C2: a finding enters the practical total only with its named evidence supplied and a feasibility rating; an
+    // unrated finding is never taken at its economic value, and a rated hypothesis is not taken at all.
+    const eligible = counted.filter(l => l.evidenceStatus === 'supplied' && l.feasibility != null);
+    out.practicalCoverage = {
+      counted: counted.length, evidenceSupplied: counted.filter(l => l.evidenceStatus === 'supplied').length,
+      rated: counted.filter(l => l.feasibility != null).length, eligible: eligible.length, complete: eligible.length === counted.length
+    };
+    if (eligible.length) {
+      const pl = eligible.reduce((t, l) => t + l.practicalShareLow!, 0), ph = eligible.reduce((t, l) => t + l.practicalShareHigh!, 0);
+      out.practicalTotal = { shareLow: pl, shareHigh: ph, low: band ? moneySum(eligible.map(l => l.practicalLow)) : null, high: band ? moneySum(eligible.map(l => l.practicalHigh)) : null };
     }
   }
   // VM1: the evidence-supported total counts, per category, the largest range whose named evidence is all supplied.
@@ -223,7 +252,7 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
   if (supported.length) {
     const top = [...new Set(supported.map(l => l.category))].map(cat => supported.filter(l => l.category === cat).reduce((m, l) => (l.shareHigh > m.shareHigh ? l : m)));
     const sl = top.reduce((t, l) => t + l.shareLow, 0), sh = top.reduce((t, l) => t + l.shareHigh, 0);
-    out.supportedTotal = { shareLow: sl, shareHigh: sh, low: band ? round(band.low * sl) : null, high: band && band.high != null ? round(band.high * sh) : null };
+    out.supportedTotal = { shareLow: sl, shareHigh: sh, low: band ? moneySum(top.map(l => l.low)) : null, high: band ? moneySum(top.map(l => l.high)) : null };
   }
   return out;
 }
@@ -241,6 +270,7 @@ export function indicativeFigures(r: IndicativeResult): Map<string, number> {
     if (l.low != null) m.set(`${p}.low`, l.low);
     if (l.high != null) m.set(`${p}.high`, l.high);
     m.set(`${p}.rateLow`, l.rateLow); m.set(`${p}.rateHigh`, l.rateHigh);
+    if (l.recordedSpend != null) m.set(`${p}.recordedSpend`, l.recordedSpend);
     if (l.practicalShareLow != null) { m.set(`${p}.practicalShareLow`, l.practicalShareLow); m.set(`${p}.practicalShareHigh`, l.practicalShareHigh!); }
     if (l.practicalLow != null) m.set(`${p}.practicalLow`, l.practicalLow);
     if (l.practicalHigh != null) m.set(`${p}.practicalHigh`, l.practicalHigh);
@@ -255,7 +285,9 @@ export function indicativeFigures(r: IndicativeResult): Map<string, number> {
     if (r.supportedTotal.low != null) m.set('indicative.supported.low', r.supportedTotal.low);
     if (r.supportedTotal.high != null) m.set('indicative.supported.high', r.supportedTotal.high);
   }
-  m.set('indicative.practical.rated', r.practicalCoverage.rated); m.set('indicative.practical.sized', r.practicalCoverage.sized);
+  const cov = r.practicalCoverage;
+  m.set('indicative.practical.counted', cov.counted); m.set('indicative.practical.evidenceSupplied', cov.evidenceSupplied);
+  m.set('indicative.practical.rated', cov.rated); m.set('indicative.practical.eligible', cov.eligible);
   if (r.practicalTotal) {
     m.set('indicative.practical.shareLow', r.practicalTotal.shareLow); m.set('indicative.practical.shareHigh', r.practicalTotal.shareHigh);
     if (r.practicalTotal.low != null) m.set('indicative.practical.low', r.practicalTotal.low);

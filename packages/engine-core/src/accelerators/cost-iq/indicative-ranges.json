@@ -160,7 +160,10 @@
     "excluded": "The spend figure given does not include this category, so there is no base to size against.",
     "finops": "The consultant recorded that this spend is billed through the cloud provider, which FinOps IQ sizes, so it is not sized again here.",
     "overlap-unknown": "A FinOps IQ figure is linked and where this spend is billed is not recorded, so it is not counted here in case FinOps IQ already sizes it.",
-    "unquantified": "Raised by answers that do not concern the spend its range would be measured against, so it is a hypothesis without an amount until its evidence sets the base."
+    "unquantified": "Raised by answers that do not concern the spend its range would be measured against, so it is a hypothesis without an amount until its evidence sets the base.",
+    "base-missing": "Sized only on the annual spend on consumption-priced data platforms the consultant records; none was recorded (or it was zero or not a number), so no range is given. The general data category is not used in its place.",
+    "base-no-reference": "The recorded data-platform spend cannot be set against the spend in scope (no spend band, or a band in another currency), so no range is given.",
+    "base-exceeds-spend": "The recorded data-platform spend is larger than the technology spend in scope, so it is listed to confirm and no range is given."
   },
   "proposed": "Rates for F-029 to F-034 were proposed on 30 Nov 2026 (production plan Phase 1) as LTM planning rates, within the span already used for comparable levers; the practice lead calibrates them at workshop 2 before external use.",
   "finopsOverlap": {
@@ -179,6 +182,13 @@
         "ADP-36"
       ],
       "rationale": "F-011 is sized against external services and systems integrators (EXTERNAL). Managed-service and outsourcing answers (ADP-14, ADP-35, ADP-36) concern that spend. Cloud and SaaS commitment flexibility (CORE-28) concerns spend FinOps IQ sizes (it also raises F-006). Vendor governance, contract flexibility and procurement answers (CORE-37, ADP-44, ADP-47, ADP-48) concern every supplier, so no single category is a defensible base for them."
+    }
+  },
+  "recordedBase": {
+    "note": "C1 (30 Nov 2026): findings sized on an annual amount the consultant records for that finding alone, in the reporting currency, instead of a share of a spend category. The planning rate is unchanged and applies only to the share of that amount Cost IQ owns (finopsOverlap). No amount, or an amount that is zero, negative, not a number, larger than the in-scope spend or not in the currency of the spend band, gives no range.",
+    "F-033": {
+      "spendKey": "BASE:DATA_PLATFORM_SPEND",
+      "label": "annual spend on consumption-priced data platforms (cloud data warehouses, lakehouses and analytics services)"
     }
   }
 }

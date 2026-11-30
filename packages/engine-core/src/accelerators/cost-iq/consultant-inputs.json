@@ -9,7 +9,8 @@
     "evidencePrefix": "EV:",
     "feasibilityPrefix": "FEAS:",
     "dataPlatformBilling": "BASE:DATA_PLATFORM_BILLING",
-    "dataPlatformDirectShare": "BASE:DATA_PLATFORM_DIRECT_SHARE"
+    "dataPlatformDirectShare": "BASE:DATA_PLATFORM_DIRECT_SHARE",
+    "dataPlatformSpend": "BASE:DATA_PLATFORM_SPEND"
   },
   "spendSplit": {
     "note": "The client's split of the in-scope spend by the CORE-05 categories, in percent. Valid when the parts sum to between 95 and 105; otherwise it is ignored and the report says so.",

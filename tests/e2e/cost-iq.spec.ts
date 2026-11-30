@@ -163,7 +163,11 @@ test.describe('Cost IQ', () => {
     const withEvidence = posted.filter(b => b.action === 'set_lever_evidence').pop();
     expect(withEvidence.evidence.evidence).toEqual({ [fid!]: [item] });
     // VM2: where data-platform spend is billed, recorded under ADP-79 for consultants.
-    expect(await page.evaluate(() => questionHTML(allQuestions.find((q: any) => q.id === 'ADP-79'), 1, 1))).toContain('Where is this spend billed?');
+    const adp79 = await page.evaluate(() => questionHTML(allQuestions.find((q: any) => q.id === 'ADP-79'), 1, 1));
+    expect(adp79).toContain('Where is this spend billed?');
+    // C1: the specific base for the data-platform finding, in the reporting currency.
+    expect(adp79).toContain('Annual spend on these platforms, in GBP');
+    expect(adp79).toContain('without it no range is given');
     await page.evaluate(() => { setBilling('MIXED'); });
     expect(await page.evaluate(() => answers['BASE:DATA_PLATFORM_BILLING'])).toBe('MIXED');
     expect(world.pageErrors).toEqual([]);

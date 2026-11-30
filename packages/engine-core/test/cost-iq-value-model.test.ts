@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { checkReportInput, indicativeFor, type CostIqReportInput } from './support/cost-iq-phase2-support';
-import { withSuppliedEvidence, withConsultantFeasibility } from '../src/accelerators/cost-iq/report';
+import { withSuppliedEvidence, withConsultantFeasibility, costIqBrief } from '../src/accelerators/cost-iq/report';
+import { walkSegments } from '../src/report/model';
 import { evaluateIndicative, type FindingSizingInputs } from '../src/accelerators/cost-iq/indicative';
 import { parseNonCloudEvidence } from '../src/accelerators/cost-iq/non-cloud-levers';
 
@@ -119,68 +120,113 @@ describe('VM1 evidence gating', () => {
   });
 });
 
-describe('VM2 F-033 and FinOps IQ', () => {
+describe('VM2 and C1: F-033 ownership and its recorded data-platform base', () => {
   const K = INPUTS.keys;
+  const DP = { 'BASE:DATA_PLATFORM_SPEND': 2_000_000 };
   const sizing = (answers: Record<string, unknown>) => {
     const r = run(answers);
     return Object.fromEntries(r.findings.map((f: any) => [f.id, { ...f.consultant, evidenceStatus: 'hypothesis', triggerQuestions: (f.activation?.evidenceSignals ?? []).map((s: any) => s.questionId) } as FindingSizingInputs]));
   };
   const ind = (answers: Record<string, unknown>, finopsQuantified: boolean) => evaluateIndicative(answers, run(answers).findings.map((f: any) => f.id), 'GBP', [], sizing(answers), { finopsQuantified });
+  const f033 = (r: ReturnType<typeof ind>) => r.lines.find(l => l.findingId === 'F-033');
+  const reason = (r: ReturnType<typeof ind>) => r.notSized.find(n => n.findingId === 'F-033')?.reason;
 
   it('uses the keys the page records', () => {
     expect(library.finopsOverlap['F-033']).toEqual({ billingKey: K.dataPlatformBilling, directShareKey: K.dataPlatformDirectShare });
+    expect(library.recordedBase['F-033'].spendKey).toBe(K.dataPlatformSpend);
   });
 
-  it('FinOps IQ owns the spend: F-033 is not sized again, and the decision is recorded', () => {
-    const r = ind({ ...BASE, [K.dataPlatformBilling]: 'CLOUD_BILL' }, true);
-    expect(r.lines.some(l => l.findingId === 'F-033')).toBe(false);
-    expect(r.notSized).toContainEqual({ findingId: 'F-033', reason: 'finops' });
-    expect(r.ownership).toEqual([expect.objectContaining({ findingId: 'F-033', owner: 'finops-iq', costIqShare: 0 })]);
+  it('missing data-platform spend: no range, and never the general data category in its place', () => {
+    for (const fin of [false, true]) {
+      const r = ind({ ...BASE, [K.dataPlatformBilling]: 'DIRECT' }, fin);
+      expect(f033(r)).toBeUndefined();
+      expect(reason(r)).toBe('base-missing');
+    }
+    // The general data category is still in scope for other findings; F-033 simply has no base.
+    expect(ind(BASE, false).lines.some(l => l.findingId === 'F-033')).toBe(false);
   });
 
-  it('Cost IQ owns the spend: the whole range stays', () => {
-    const r = ind({ ...BASE, [K.dataPlatformBilling]: 'DIRECT' }, true);
-    expect(r.lines.find(l => l.findingId === 'F-033')!.ownedShare).toBe(1);
-    expect(r.ownership[0]).toMatchObject({ owner: 'cost-iq', costIqShare: 1 });
+  it('valid direct-contract spend: the existing rate applied to that amount alone', () => {
+    const r = ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'DIRECT' }, true), l = f033(r)!;
+    expect(l).toMatchObject({ baseKind: 'recorded', recordedSpend: 2_000_000, ownedShare: 1, baseLow: 2_000_000, baseHigh: 2_000_000 });
+    expect(l.rateLow).toBeGreaterThanOrEqual(library.findings['F-033'].rate[0]); expect(l.rateHigh).toBeLessThanOrEqual(library.findings['F-033'].rate[1]);
+    expect(l.low).toBe(Math.round(2_000_000 * l.rateLow)); expect(l.high).toBe(Math.round(2_000_000 * l.rateHigh));
+    expect(library.findings['F-033'].rate).toEqual([0.05, 0.12]);
   });
 
-  it('partial overlap: only the directly contracted share is sized', () => {
-    const whole = ind({ ...BASE, [K.dataPlatformBilling]: 'DIRECT' }, true).lines.find(l => l.findingId === 'F-033')!;
-    const part = ind({ ...BASE, [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true).lines.find(l => l.findingId === 'F-033')!;
-    expect(part.ownedShare).toBe(0.4);
-    expect(part.baseShare).toBeCloseTo(whole.baseShare * 0.4, 12);
-    expect(part.shareHigh).toBeCloseTo(whole.shareHigh * 0.4, 12);
+  it('cloud-bill ownership: FinOps IQ sizes it and Cost IQ does not', () => {
+    const r = ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'CLOUD_BILL' }, true);
+    expect(f033(r)).toBeUndefined();
+    expect(reason(r)).toBe('finops');
+    expect(r.ownership[0]).toMatchObject({ owner: 'finops-iq', costIqShare: 0 });
   });
 
-  it('unknown overlap (FinOps IQ linked, billing not recorded or share missing): not counted here', () => {
-    for (const extra of [{}, { [K.dataPlatformBilling]: 'MIXED' }, { [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 140 }]) {
-      const r = ind({ ...BASE, ...extra }, true);
-      expect(r.lines.some(l => l.findingId === 'F-033')).toBe(false);
-      expect(r.notSized).toContainEqual({ findingId: 'F-033', reason: 'overlap-unknown' });
-      expect(r.ownership[0].owner).toBe('unknown');
+  it('mixed spend with a valid direct share: only the directly contracted part is sized', () => {
+    const l = f033(ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
+    expect(l).toMatchObject({ ownedShare: 0.4, recordedSpend: 2_000_000, baseLow: 800_000 });
+    expect(l.high).toBe(Math.round(800_000 * l.rateHigh));
+  });
+
+  it('mixed spend with an invalid or missing share: unknown ownership, not sized', () => {
+    for (const sh of [undefined, 140, -5, 'x']) {
+      const r = ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'MIXED', ...(sh === undefined ? {} : { [K.dataPlatformDirectShare]: sh }) }, true);
+      expect(f033(r), String(sh)).toBeUndefined();
+      expect(reason(r), String(sh)).toBe('overlap-unknown');
     }
   });
 
-  it('no quantified FinOps IQ result: Cost IQ owns it, whatever billing says', () => {
+  it('unknown overlap (FinOps IQ linked, billing not recorded): not sized, even with an amount', () => {
+    const r = ind({ ...BASE, ...DP }, true);
+    expect(reason(r)).toBe('overlap-unknown');
+  });
+
+  it('zero, negative or non-numeric amounts give no range', () => {
+    for (const v of [0, -1_000_000, 'two million', '', null]) {
+      const r = ind({ ...BASE, [K.dataPlatformSpend]: v, [K.dataPlatformBilling]: 'DIRECT' }, false);
+      expect(f033(r), String(v)).toBeUndefined();
+      expect(reason(r), String(v)).toBe('base-missing');
+    }
+  });
+
+  it('an amount larger than the in-scope spend, or with no spend band, gives no range', () => {
+    expect(reason(ind({ ...BASE, [K.dataPlatformSpend]: 90_000_000 }, false))).toBe('base-exceeds-spend');
+    const { 'CORE-04': _, ...noBand } = BASE;
+    expect(reason(ind({ ...noBand, ...DP }, false))).toBe('base-no-reference');
+  });
+
+  it('no FinOps IQ result linked: Cost IQ owns the recorded amount, whatever billing says', () => {
     for (const extra of [{}, { [K.dataPlatformBilling]: 'CLOUD_BILL' }]) {
-      const r = ind({ ...BASE, ...extra }, false);
-      expect(r.lines.find(l => l.findingId === 'F-033')!.ownedShare).toBe(1);
-      expect(r.ownership[0]).toMatchObject({ owner: 'cost-iq' });
+      const l = f033(ind({ ...BASE, ...DP, ...extra }, false))!;
+      expect(l).toMatchObject({ ownedShare: 1, recordedSpend: 2_000_000 });
     }
-    expect(indicativeFor(input(BASE, {}, null)).lines.some(l => l.findingId === 'F-033')).toBe(true);
   });
 
-  it('suppressing F-033 leaves every other finding and the data category itself untouched', () => {
-    const a = ind({ ...BASE, [K.dataPlatformBilling]: 'DIRECT' }, true), b = ind({ ...BASE, [K.dataPlatformBilling]: 'CLOUD_BILL' }, true);
-    const others = (r: typeof a) => r.lines.filter(l => l.findingId !== 'F-033').map(l => [l.findingId, l.shareLow, l.shareHigh]);
+  it('suppressing or re-basing F-033 leaves every other finding untouched', () => {
+    const a = ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'DIRECT' }, true), b = ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'CLOUD_BILL' }, true);
+    const others = (r: typeof a) => r.lines.filter(l => l.findingId !== 'F-033').map(l => [l.findingId, l.shareLow, l.shareHigh, l.low, l.high]);
     expect(others(b)).toEqual(others(a));
-    expect(b.lines.length).toBe(a.lines.length - 1);
+    expect(others(ind(BASE, false))).toEqual(others(a));
   });
 
-  it('the report states who sizes the spend', () => {
-    const i = input(BASE);
-    const { text } = checkReportInput(i, 'client');
+  it('totals add the recorded amount exactly, in money', () => {
+    const r = ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'DIRECT' }, true);
+    const counted = r.lines.filter(l => l.counted);
+    expect(r.total!.low).toBe(counted.reduce((t, l) => t + l.low!, 0));
+    expect(r.total!.high).toBe(counted.reduce((t, l) => t + l.high!, 0));
+  });
+
+  it('the report states the recorded base, its owner and its limits, and passes the checks', () => {
+    const i = input({ ...BASE, ...DP });
+    const { text, failures } = checkReportInput(i, 'client');
+    expect(failures).toEqual([]);
+    expect(text).toContain('Recorded');
+    expect(text).toContain('entered by the consultant and not verified by LTM');
+    expect(text).toContain('The general data category is not used for this range');
+    expect(text).toContain('A-19');
     expect(text).toContain('No FinOps IQ figure is linked to this assessment, so nothing else sizes this spend.');
+    const missing = checkReportInput(input(BASE), 'client');
+    expect(missing.failures).toEqual([]);
+    expect(missing.text).toContain('none was recorded');
   });
 });
 
@@ -224,64 +270,142 @@ describe('VM3 F-011 activation and sizing', () => {
   });
 });
 
-describe('VM4 practical total', () => {
+
+describe('C2 practical estimate: evidence supplied and a feasibility rating', () => {
   const answers = { ...BASE };
-  const sized = () => indicativeFor(input(answers)).lines.filter(l => l.counted).map(l => l.findingId);
-  const withRatings = (ratings: Record<string, string>, evidence: Record<string, string[]> = {}) => {
-    const i = input(answers, evidence);
-    return { i: { ...i, result: withConsultantFeasibility(i.result, ratings) }, ind: indicativeFor({ ...i, result: withConsultantFeasibility(i.result, ratings) }) };
+  const counted = () => indicativeFor(input(answers)).lines.filter(l => l.counted).map(l => l.findingId);
+  const evidenceFor = (ids: string[]) => Object.fromEntries(ids.map(id => [id, gate.requirementsFor(id)]));
+  const build = (ratings: Record<string, string>, evidence: Record<string, string[]>) => {
+    const i = input(answers);
+    const result = withConsultantFeasibility(withSuppliedEvidence(i.result, evidence, i.answers), ratings);
+    const j = { ...i, result };
+    return { i: j, ind: indicativeFor(j) };
   };
 
-  it('all rated: complete, and the sum of the rated practical ranges', () => {
-    const ids = sized();
+  it('all counted findings with evidence supplied and rated: complete', () => {
+    const ids = counted();
     expect(ids.length).toBeGreaterThan(2);
-    const { ind } = withRatings(Object.fromEntries(ids.map(id => [id, 'MEDIUM'])));
-    expect(ind.practicalCoverage).toEqual({ rated: ids.length, sized: ids.length, complete: true });
+    const { ind } = build(Object.fromEntries(ids.map(id => [id, 'MEDIUM'])), evidenceFor(ids));
+    expect(ind.practicalCoverage).toEqual({ counted: ids.length, evidenceSupplied: ids.length, rated: ids.length, eligible: ids.length, complete: true });
     expect(ind.practicalTotal!.shareHigh).toBeCloseTo(ind.total!.shareHigh * 0.75, 12);
   });
 
-  it('some rated: provisional, and unrated findings are not in it at their economic value', () => {
-    const ids = sized();
-    const { i, ind } = withRatings({ [ids[0]]: 'HIGH' });
-    const rated = ind.lines.find(l => l.findingId === ids[0])!;
-    expect(ind.practicalCoverage).toEqual({ rated: 1, sized: ids.length, complete: false });
-    expect(ind.practicalTotal!.shareHigh).toBeCloseTo(rated.shareHigh, 12);
-    expect(ind.practicalTotal!.shareHigh).toBeLessThan(ind.total!.shareHigh);
+  it('evidence supplied but not rated: not in the practical estimate', () => {
+    const ids = counted();
+    const { ind } = build({}, evidenceFor(ids));
+    expect(ind.practicalTotal).toBeNull();
+    expect(ind.practicalCoverage).toMatchObject({ evidenceSupplied: ids.length, rated: 0, eligible: 0, complete: false });
+  });
+
+  it('rated but no evidence supplied: not in the practical estimate, and the report says why', () => {
+    const ids = counted();
+    const { i, ind } = build(Object.fromEntries(ids.map(id => [id, 'HIGH'])), {});
+    expect(ind.practicalTotal).toBeNull();
+    expect(ind.practicalCoverage).toMatchObject({ evidenceSupplied: 0, rated: ids.length, eligible: 0 });
     const { text, failures } = checkReportInput(i, 'client');
     expect(failures).toEqual([]);
-    expect(text.replace(/\s+/g, ' ')).toContain(`Provisional practical value, for the 1 of ${ids.length} sized findings`);
-    expect(text).toContain('Practical value, provisional');
+    expect(text).toContain('No practical estimate is given yet: it needs a finding with its named evidence supplied and a feasibility rating');
   });
 
-  it('none rated: no practical total', () => {
-    const { ind } = withRatings({});
+  it('partial evidence with a rating: not in the practical estimate', () => {
+    const { ind } = build({ 'F-009': 'HIGH' }, { 'F-009': [F009[0]] });
+    expect(ind.lines.find(l => l.findingId === 'F-009')!.evidenceStatus).toBe('partial');
     expect(ind.practicalTotal).toBeNull();
-    expect(ind.practicalCoverage).toMatchObject({ rated: 0, complete: false });
   });
 
-  it('zero feasibility: a practical total of zero, complete when all are blocked', () => {
-    const ids = sized();
-    const { ind } = withRatings(Object.fromEntries(ids.map(id => [id, 'BLOCKED'])));
-    expect(ind.practicalTotal).toMatchObject({ shareLow: 0, shareHigh: 0 });
+  it('mixed states: only findings with both count, the total is provisional, and its coverage is stated', () => {
+    const ids = counted();
+    const [both, ratedOnly, evidenceOnly] = ids;
+    const { i, ind } = build({ [both]: 'LOW', [ratedOnly]: 'HIGH' }, evidenceFor([both, evidenceOnly]));
+    const l = ind.lines.find(x => x.findingId === both)!;
+    expect(ind.practicalCoverage).toEqual({ counted: ids.length, evidenceSupplied: 2, rated: 2, eligible: 1, complete: false });
+    expect(ind.practicalTotal!.shareHigh).toBeCloseTo(l.shareHigh * 0.5, 12);
+    expect(ind.practicalTotal!.high).toBe(l.practicalHigh);
+    const { text, failures } = checkReportInput(i, 'client');
+    expect(failures).toEqual([]);
+    const t = text.replace(/\s+/g, ' ');
+    expect(t).toContain('Provisional practical estimate, covering only findings with named evidence supplied and a feasibility rating');
+    expect(t).toContain(`of the ${ids.length} counted findings, 2 have their named evidence supplied, 2 are rated for feasibility, and 1 have both`);
+    expect(t).toContain('Practical estimate, provisional');
+  });
+
+  it('no finding satisfies both: no practical estimate', () => {
+    const ids = counted();
+    const { ind } = build({ [ids[0]]: 'HIGH' }, evidenceFor([ids[1]]));
+    expect(ind.practicalTotal).toBeNull();
+    expect(ind.practicalCoverage.eligible).toBe(0);
+  });
+
+  it('zero feasibility: a practical estimate of zero, complete when every counted finding has both', () => {
+    const ids = counted();
+    const { ind } = build(Object.fromEntries(ids.map(id => [id, 'BLOCKED'])), evidenceFor(ids));
+    expect(ind.practicalTotal).toMatchObject({ shareLow: 0, shareHigh: 0, low: 0, high: 0 });
     expect(ind.practicalCoverage.complete).toBe(true);
   });
 
-  it('a rating on a finding with no economic range adds nothing and is not counted as coverage', () => {
+  it('old saved results without an evidence status: hypotheses, so ratings give no practical estimate', () => {
+    const ids = counted();
+    const i = input(answers);
+    const old = { ...i.result, findings: i.result.findings.map(({ consultant, ...f }: any) => f) };
+    const j = { ...i, result: withConsultantFeasibility(old as any, Object.fromEntries(ids.map(id => [id, 'HIGH']))) };
+    const r = indicativeFor(j);
+    expect(r.lines.every(l => l.evidenceStatus === 'hypothesis')).toBe(true);
+    expect(r.practicalTotal).toBeNull();
+    expect(r.practicalCoverage).toMatchObject({ rated: ids.length, eligible: 0 });
+    expect(checkReportInput(j, 'client').failures).toEqual([]);
+  });
+
+  it('a rating on a finding with no economic range adds nothing and is not counted', () => {
     const a2 = { ...answers, 'ADP-69': 'INCONSISTENT' };
     const i = input(a2);
     expect(indicativeFor(i).notSized).toContainEqual({ findingId: 'F-024', reason: 'enabler' });
-    const ind = indicativeFor({ ...i, result: withConsultantFeasibility(i.result, { 'F-024': 'HIGH' }) });
-    expect(ind.practicalTotal).toBeNull();
-    expect(ind.practicalCoverage.rated).toBe(0);
+    const r = indicativeFor({ ...i, result: withConsultantFeasibility(withSuppliedEvidence(i.result, evidenceFor(['F-024']), a2), { 'F-024': 'HIGH' }) });
+    expect(r.practicalTotal).toBeNull();
+    expect(r.practicalCoverage.rated).toBe(0);
+  });
+});
+
+describe('C3 financial terms in the report and the CIO brief', () => {
+  const ids = () => indicativeFor(input(BASE)).lines.filter(l => l.counted).map(l => l.findingId);
+  const all = (view: 'client' | 'consultant', evidence: Record<string, string[]>) => {
+    const i = input(BASE);
+    const j = { ...i, result: withSuppliedEvidence(i.result, evidence, i.answers) };
+    return { j, text: checkReportInput(j, view).text.replace(/\s+/g, ' ') };
+  };
+  const briefText = (j: CostIqReportInput) => {
+    const doc = costIqBrief(j, { client: 'Example Client', preparedBy: 'LTM', dataProvidedBy: 'Example Client' });
+    const out: string[] = [];
+    walkSegments(doc, (s: any) => out.push(typeof s === 'string' ? s : s.text));
+    return out.join(' ').replace(/\s+/g, ' ');
+  };
+  const OLD = [/replaces? (?:a|the|its) range with a measured figure/i, /measured figure replaces/i, /turns its range into a measured figure/i, /replaced by a measured figure/i, /measured figures that replace the indicative ranges/i, /until the evidence below gives a measured figure/i];
+
+  for (const view of ['client', 'consultant'] as const) {
+    it(`${view} report: no wording says supplied evidence produces a measured figure, and the terms are defined`, () => {
+      const { text } = all(view, Object.fromEntries(ids().map(id => [id, gate.requirementsFor(id)])));
+      for (const re of OLD) expect(text, String(re)).not.toMatch(re);
+      expect(text).toContain('An indicative range is replaced only by a measured opportunity calculated from the client\'s own data');
+      expect(text).toContain('the software-licence lever outside SaaS (from the client\'s licence reconciliation)');
+      expect(text).toContain('it does not by itself make the range a measured saving, and LTM does not verify the evidence');
+      expect(text).toContain('Evidence supplied is not evidence verified: LTM does not audit it');
+      expect(text).toContain('Named evidence supplied: all');
+      expect(text).toContain('The range is still an indicative estimate');
+      expect(text).toContain('It is still an indicative estimate, not a measured saving');
+      expect(text).not.toMatch(/\bmeasured opportunit(?:y|ies) (?:is|are) \w+ (?:GBP|USD)/);
+    });
+  }
+
+  it('the CIO brief uses the same terms', () => {
+    const { j } = all('client', Object.fromEntries(ids().map(id => [id, gate.requirementsFor(id)])));
+    const t = briefText(j);
+    for (const re of OLD) expect(t, String(re)).not.toMatch(re);
+    expect(t).toContain('Only a measured opportunity from the client\'s own data replaces a range; supplied evidence is not verified by LTM and is not a measured saving');
+    expect(t).toContain('It is still an indicative estimate, not a measured saving');
   });
 
-  it('mixed evidence and feasibility: the practical total follows ratings, the supported total follows evidence', () => {
-    const ids = sized();
-    const unratedSupplied = 'F-009', ratedHypothesis = ids.find(id => id !== 'F-009')!;
-    const { i, ind } = withRatings({ [ratedHypothesis]: 'LOW' }, { 'F-009': F009 });
-    const sup = ind.lines.find(l => l.findingId === unratedSupplied)!, rated = ind.lines.find(l => l.findingId === ratedHypothesis)!;
-    expect(ind.supportedTotal!.shareHigh).toBeCloseTo(sup.shareHigh, 12);
-    expect(ind.practicalTotal!.shareHigh).toBeCloseTo(rated.shareHigh * 0.5, 12);
-    expect(checkReportInput(i, 'consultant').failures).toEqual([]);
+  it('with no evidence, every range is called a hypothesis, in the report and the brief', () => {
+    const { j, text } = all('client', {});
+    expect(text).toContain('Every range is a hypothesis');
+    expect(briefText(j)).toContain('Every range is a hypothesis');
   });
 });

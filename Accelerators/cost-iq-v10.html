@@ -281,7 +281,8 @@ function consultantExtras(q){if(!CINPUTS||!isConsultantUser())return '';return (
 function billingHTML(){const K=CINPUTS.keys,o=CINPUTS.dataPlatformBilling||{},v=String(answers[K.dataPlatformBilling]||''),sh=answers[K.dataPlatformDirectShare];
   return '<div class="baseline" style="margin-top:14px"><label for="dpBilling"><b>Where is this spend billed? (consultant)</b></label><select class="input" id="dpBilling" onchange="setBilling(this.value)"><option value="">Not recorded</option>'+Object.keys(o).map(function(k){return '<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(o[k])+'</option>'}).join('')+'</select>'+
   (v==='MIXED'?'<label for="dpShare" class="muted" style="display:block;margin-top:8px">Share contracted directly, %</label><input class="input" id="dpShare" type="number" min="0" max="100" step="any" value="'+(sh==null?'':esc(sh))+'" onchange="setBase(\''+K.dataPlatformDirectShare+'\',this.value)">':'')+
-  '<p class="muted" style="margin-top:8px">If a FinOps IQ result is linked and this is not recorded, the data-platform range is left out of the totals so it is not counted twice.</p></div>'}
+  '<label for="dpSpend" class="muted" style="display:block;margin-top:8px">Annual spend on these platforms, in '+esc(String(answers['CTX-01']||'the reporting currency'))+'</label><input class="input" id="dpSpend" type="number" min="0" step="any" inputmode="decimal" value="'+(answers[K.dataPlatformSpend]==null?'':esc(answers[K.dataPlatformSpend]))+'" onchange="setBase(\''+K.dataPlatformSpend+'\',this.value)">'+
+  '<p class="muted" style="margin-top:8px">The data-platform range is sized only on this amount (and only on the part Cost IQ owns); without it no range is given. If a FinOps IQ result is linked and the billing is not recorded, the range is left out so it is not counted twice.</p></div>'}
 function setBilling(v){const K=CINPUTS.keys;if(v)answers[K.dataPlatformBilling]=v;else delete answers[K.dataPlatformBilling];if(v!=='MIXED')delete answers[K.dataPlatformDirectShare];scheduleProgressSave();renderAssessment()}
 const EV_LABEL={STATED:'Stated',EVIDENCED:'Document seen',VALIDATED:'Checked against data'};
 function evidenceHTML(q){const k=CINPUTS.keys.evidencePrefix+q.id,cur=answers[k]||'STATED';return '<div class="actions" role="group" aria-label="Evidence seen for this answer (consultant)" style="margin-top:10px;align-items:center"><span class="mini">Evidence seen (consultant):</span>'+CINPUTS.evidenceLevels.map(function(L){return '<button type="button" class="btn '+(cur===L?'primary':'')+'" aria-pressed="'+(cur===L)+'" onclick="setEvidence(\''+q.id+'\',\''+L+'\')">'+esc(EV_LABEL[L]||L)+'</button>'}).join('')+'</div>'}
@@ -451,7 +452,7 @@ async function saveEvidence(patch){
 function feasibilityPanelHtml(){
   if(!CINPUTS||!isConsultantUser()||!(assessment&&(assessment.findings||[]).length))return '';
   const cur=/^(?:[A-Z]{3}|OTHER)$/.test(String(answers['CTX-01']||''));
-  return '<div class="card" id="feasCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><h2>Feasibility of each finding</h2><p class="muted">Rate what the client\'s contracts, regulation, dependencies and change capacity allow. The report shows a practical value beside each indicative range; unrated findings keep their whole range.</p>'+(cur?'<div id="feasBody"><p class="muted">Loading…</p></div>':'<p class="muted" role="status">Choose the reporting currency in the context questions first.</p>')+'</div>';
+  return '<div class="card" id="feasCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><h2>Feasibility of each finding</h2><p class="muted">Rate what the client\'s contracts, regulation, dependencies and change capacity allow. A finding enters the practical estimate only when its named evidence is supplied and it is rated; the estimate stays an estimate, not a measured saving.</p>'+(cur?'<div id="feasBody"><p class="muted">Loading…</p></div>':'<p class="muted" role="status">Choose the reporting currency in the context questions first.</p>')+'</div>';
 }
 async function loadFeasibility(){
   const host=$('feasBody');if(!host)return;
@@ -462,7 +463,7 @@ async function loadFeasibility(){
     '<div class="actions"><button class="btn primary" type="button" id="feasSave">Save feasibility</button></div><p class="muted" id="feasMsg" role="status"></p>';
   $('feasSave').onclick=async function(){
     const map={};host.querySelectorAll('select[data-finding]').forEach(function(s){if(s.value)map[s.getAttribute('data-finding')]=s.value});
-    try{await saveEvidence({feasibility:map});$('feasMsg').textContent='Saved. The next report shows the practical value for the rated findings.'}catch(e){$('feasMsg').textContent='Not saved: '+e.message}
+    try{await saveEvidence({feasibility:map});$('feasMsg').textContent='Saved. The next report includes rated findings in the practical estimate once their named evidence is supplied.'}catch(e){$('feasMsg').textContent='Not saved: '+e.message}
   };
 }
 // VM1 (consultant only): which of each finding's named evidence items the client has supplied. Only these open the evidence
@@ -471,7 +472,7 @@ function requirementsOf(f){const g=f.consultant&&f.consultant.evidenceGate;if(g&
 function evidencePanelHtml(){
   if(!isConsultantUser()||!(assessment&&(assessment.findings||[]).some(function(f){return requirementsOf(f).length})))return '';
   const cur=/^(?:[A-Z]{3}|OTHER)$/.test(String(answers['CTX-01']||''));
-  return '<div class="card" id="evCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><h2>Evidence supplied for each finding</h2><p class="muted">Tick each item the client has supplied. A finding\'s range counts as evidence-supported only when every item is ticked; until then the report shows it as a hypothesis. Markers on answers do not count here.</p>'+(cur?'<div id="evBody"><p class="muted">Loading…</p></div>':'<p class="muted" role="status">Choose the reporting currency in the context questions first.</p>')+'</div>';
+  return '<div class="card" id="evCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><h2>Evidence supplied for each finding</h2><p class="muted">Tick each item the client has supplied. Ticking records that it was supplied; LTM does not verify it, and it does not turn the range into a measured saving. A finding counts as evidence-supported only when every item is ticked; until then the report shows it as a hypothesis. Markers on answers do not count here.</p>'+(cur?'<div id="evBody"><p class="muted">Loading…</p></div>':'<p class="muted" role="status">Choose the reporting currency in the context questions first.</p>')+'</div>';
 }
 async function loadSuppliedEvidence(){
   const host=$('evBody');if(!host)return;
