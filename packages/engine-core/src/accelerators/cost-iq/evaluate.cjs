@@ -6,6 +6,70 @@ const calibration = require('./canon/config/finding-activation-calibration-v7.1.
 const opportunityGates = require('./canon/config/opportunity-recommendation-gates-v7.1.0.json');
 const RELEASE_MANIFEST = require('./canon/RELEASE_MANIFEST.json');
 const { cioContext } = require('./cio-context.cjs');
+const INPUTS = require('./consultant-inputs.json');
+
+const K = INPUTS.keys;
+const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+
+/** The client's split of in-scope spend by category, in percent, when it is valid (production plan 2.1 and 2.6); otherwise null. */
+function spendSplit(answers) {
+  const parts = {};
+  for (const [k, v] of Object.entries(answers || {})) if (k.startsWith(K.sharePrefix)) { const n = num(v); if (n != null && n >= 0) parts[k.slice(K.sharePrefix.length)] = n; }
+  const total = Object.values(parts).reduce((t, n) => t + n, 0);
+  if (!Object.keys(parts).length) return { status: 'none', parts: null, total: 0 };
+  if (total < INPUTS.spendSplit.minTotal || total > INPUTS.spendSplit.maxTotal) return { status: 'invalid', parts: null, total };
+  return { status: 'valid', parts, total };
+}
+
+/** Dimension weights (decision 1, 30 Nov 2026): by share of spend where a valid split is given, otherwise all 1. */
+function dimensionWeights(dimensions, split) {
+  const w = Object.fromEntries(dimensions.map(d => [d.id, 1]));
+  if (split.status !== 'valid') return { method: 'equal', weights: w };
+  const map = INPUTS.weighting.dimensionCategories, [lo, hi] = INPUTS.weighting.bounds;
+  const share = id => (map[id] || []).reduce((t, c) => t + (split.parts[c] || 0), 0);
+  const tied = dimensions.filter(d => map[d.id] && d.score !== null);
+  const avg = tied.length ? tied.reduce((t, d) => t + share(d.id), 0) / tied.length : 0;
+  if (avg <= 0) return { method: 'equal', weights: w };
+  for (const d of tied) w[d.id] = Math.round(Math.min(hi, Math.max(lo, share(d.id) / avg)) * 100) / 100;
+  return { method: 'spend-split', weights: w };
+}
+
+function weightedHeadline(dimensions, weights, type) {
+  const x = dimensions.filter(d => d.type === type && d.score !== null);
+  const total = x.reduce((n, d) => n + weights[d.id], 0);
+  return total ? Math.round(x.reduce((n, d) => n + d.score * weights[d.id], 0) / total) : null;
+}
+
+const LEVELS = INPUTS.evidence.levels;
+const levelOf = (answers, qid) => (LEVELS.includes(answers[K.evidencePrefix + qid]) ? answers[K.evidencePrefix + qid] : 'STATED');
+
+/** Per finding: where its rate sits (severity, 2.2), the weakest evidence behind it (2.3), and the consultant's feasibility (2.4). */
+function findingInputs(finding, answers) {
+  const qs = [...new Set((finding.activation?.evidenceSignals || []).map(s => s.questionId))];
+  const sv = INPUTS.severity, positions = [];
+  for (const qid of qs) {
+    const q = config.questions.find(x => x.id === qid);
+    if (!q) continue;
+    if (answers[qid] === 'UNKNOWN' || (Array.isArray(answers[qid]) && answers[qid].includes('UNKNOWN'))) { positions.push(sv.unknownPosition); continue; }
+    const s = canon.scoreQuestion(q, answers[qid], {});
+    if (s === null) continue;
+    positions.push(Math.min(1, Math.max(0, (sv.bestScore - s) / (sv.bestScore - sv.worstScore))));
+  }
+  const severityPosition = positions.length ? Math.round(positions.reduce((t, p) => t + p, 0) / positions.length * 100) / 100 : sv.unknownPosition;
+  const evidenceLevel = qs.length ? qs.map(q => levelOf(answers, q)).reduce((m, l) => (LEVELS.indexOf(l) < LEVELS.indexOf(m) ? l : m), 'VALIDATED') : 'STATED';
+  const f = answers[K.feasibilityPrefix + finding.id];
+  return { severityPosition, evidenceLevel, confidence: INPUTS.evidence.confidence[evidenceLevel], feasibility: Object.prototype.hasOwnProperty.call(INPUTS.feasibility.factors, f) ? f : null };
+}
+
+/** How many scored answers carry each evidence level (2.3). */
+function evidenceLevels(answers) {
+  const out = { answered: 0, STATED: 0, EVIDENCED: 0, VALIDATED: 0 };
+  for (const q of config.questions) {
+    if (!q.scoring?.dimensionIds?.length || answers[q.id] == null || answers[q.id] === '') continue;
+    out.answered++; out[levelOf(answers, q.id)]++;
+  }
+  return out;
+}
 
 function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibilityEvidence = {}, options = {} } = {}) {
   const result = canon.evaluate(config, {
@@ -15,8 +79,18 @@ function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibility
     selectedAreas: Array.isArray(scope?.selectedAreas) ? scope.selectedAreas : null,
     options: { ...options, evidence, feasibilityEvidence }
   });
+  // Production plan Phase 2: spend-split weighting, and the consultant's evidence and feasibility per finding.
+  const split = spendSplit(answers);
+  const weighting = dimensionWeights(result.dimensions, split);
+  const headlines = weighting.method === 'equal' ? result.headlines : { costIQ: weightedHeadline(result.dimensions, weighting.weights, 'cost'), valueIQ: weightedHeadline(result.dimensions, weighting.weights, 'value') };
+  const findings = result.findings.map(f => ({ ...f, consultant: findingInputs(f, answers) }));
   // What the client said about their context, priorities and hotspots, set against the findings (CQ12 slice 2). Moves no score.
-  return { ...result, cio: cioContext(answers, result.findings) };
+  return {
+    ...result, headlines, findings,
+    weighting: { ...weighting, split: split.status, splitTotal: split.total },
+    evidence: { ...result.evidence, levels: evidenceLevels(answers) },
+    cio: cioContext(answers, findings)
+  };
 }
 
 function metadata() {
@@ -38,7 +112,9 @@ function questions() {
     manifest: config.manifest,
     questions: config.questions,
     dimensions: config.dimensions,
-    selection: config.settings.selection
+    selection: config.settings.selection,
+    // Production plan Phase 2: the consultant inputs the page records, with their labels, from one definition.
+    consultantInputs: { keys: INPUTS.keys, evidenceLevels: INPUTS.evidence.levels, feasibility: INPUTS.feasibility.labels, spendSplit: INPUTS.spendSplit }
   };
 }
 
@@ -49,4 +125,4 @@ function scopeCounts({ answers = {}, scope = null } = {}) {
   return { shown: shown.size, answered: [...shown].filter(has).length };
 }
 
-module.exports = { evaluateCostIq, metadata, questions, scopeCounts, RELEASE_MANIFEST };
+module.exports = { evaluateCostIq, metadata, questions, scopeCounts, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS };

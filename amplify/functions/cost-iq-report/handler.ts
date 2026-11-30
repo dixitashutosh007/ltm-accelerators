@@ -15,7 +15,7 @@ import { authorized, canAccess } from '../_shared/resilience-data';
 import { withAcceleratorAccess, isConsultant } from '../_shared/access';
 import { checkCostIqReport } from '../../../packages/engine-core/src/report-checks/accelerators';
 import { failureMessage } from '../../../packages/engine-core/src/report-checks';
-import { costIqBacklog, costIqBrief, costIqReport, type CostIqReportInput, type CostIqResult } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
+import { costIqBacklog, costIqBrief, costIqReport, withConsultantFeasibility, type CostIqReportInput, type CostIqResult } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
 import { evaluateNonCloud, parseNonCloudEvidence, reportingCurrency } from '../../../packages/engine-core/src/accelerators/cost-iq/non-cloud-levers';
 import { COST_IQ_SUMMARY_SCHEMA, type CostIqSummary } from '../../../packages/engine-core/src/accelerators/finops-iq/v3/cost-iq-summary';
 import { scopeCounts } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
@@ -72,6 +72,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       const stored = parse<unknown>(item.leverEvidenceJson, null);
       const evidence = stored ? parseNonCloudEvidence(stored) : null;
       input.nonCloud = evidence?.ok ? evaluateNonCloud(evidence.value, input.result.findings.map(f => f.id), input.finops) : null;
+      // Production plan 2.4: feasibility ratings recorded with the measured figures size the practical value.
+      if (evidence?.ok) input.result = withConsultantFeasibility(input.result, evidence.value.feasibility);
       const client = item.clientName || 'the organisation';
       if (format === 'csv') {
         return {

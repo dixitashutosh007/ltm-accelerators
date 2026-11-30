@@ -110,6 +110,66 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
+  test('a consultant records the spend baseline and the evidence behind answers, sends them with the answers, and rates feasibility after scoring (Phase 2)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
+    world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
+    const posted: any[] = [];
+    world.on('POST', ASSESSMENT, ({ body }) => { posted.push(body); return { body: { ok: true, data: body.snapshot ? { ...body.snapshot, respondentEmail: 'consultant@ltm.com' } : { assessmentId: body.assessmentId } } }; });
+    const evaluated: any[] = [];
+    world.on('POST', '/api/evaluate/cost-iq', ({ body }) => { evaluated.push(body); return { body: evaluateCostIq({ answers: body.answers, scope: body.scope }) }; });
+    await page.goto('/cost-iq-v10');
+    await page.getByLabel('Organisation this assessment is for').fill('Example Bank plc');
+    await page.getByRole('button', { name: /Start the assessment/ }).click();
+    await expect(page.locator('.q-card').first()).toBeVisible();
+    await page.evaluate(() => { answers['CTX-01'] = 'GBP'; answers['CORE-04'] = '25M_50M'; sectionIndex = sections().indexOf('Enterprise Context'); renderAssessment(); });
+    // The baseline sits under the categories question; the split total says whether it will be used.
+    await page.getByLabel('Exact annual technology spend in scope, in GBP').fill('40000000');
+    await page.getByLabel('Exact annual technology spend in scope, in GBP').blur();
+    await page.locator('#share-INFRA').fill('60'); await page.locator('#share-INFRA').blur();
+    await expect(page.locator('#shareTotal')).toContainText('It is used only when');
+    await page.locator('#share-PEOPLE').fill('40'); await page.locator('#share-PEOPLE').blur();
+    await expect(page.locator('#shareTotal')).toContainText('Split total 100%. It will be used.');
+    // Evidence seen, on a scored question; "Stated" is the default.
+    const card = page.locator('.q-card').filter({ hasText: await page.evaluate(() => vq().find((x: any) => x.id === 'CORE-06').prompt) });
+    await expect(card.getByRole('button', { name: 'Stated' })).toHaveAttribute('aria-pressed', 'true');
+    await card.getByRole('button', { name: 'Document seen' }).click();
+    await expect(page.locator('.q-card').filter({ hasText: await page.evaluate(() => vq().find((x: any) => x.id === 'CORE-06').prompt) }).getByRole('button', { name: 'Document seen' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => [answers['BASE:SPEND'], answers['BASE:SHARE:INFRA'], answers['EV:CORE-06']])).toEqual([40000000, 60, 'EVIDENCED']);
+    { const { violations } = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); expect(violations.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.html.slice(0, 100)).join(' | ')}`), 'question screen, consultant').toEqual([]); }
+    // Complete: the inputs go to the engine with the answers.
+    await page.evaluate(() => { vq().forEach((q: any) => { if (answers[q.id] !== undefined) return; answers[q.id] = q.options && q.options.length ? (q.interaction === 'multi-select' ? [q.options[0].id] : q.options[q.options.length - 1].id) : (q.interaction === 'stars' ? 1 : 50); }); sectionIndex = sections().length - 1; renderAssessment(); });
+    await page.getByRole('button', { name: /Complete assessment/ }).click();
+    const anyway = page.getByRole('button', { name: 'Complete anyway' });
+    if (await anyway.isVisible().catch(() => false)) await anyway.click();
+    await expect(page.getByText('Your technology cost & value snapshot')).toBeVisible({ timeout: 20_000 });
+    expect(evaluated[0].answers).toMatchObject({ 'BASE:SPEND': 40000000, 'BASE:SHARE:INFRA': 60, 'BASE:SHARE:PEOPLE': 40, 'EV:CORE-06': 'EVIDENCED' });
+    // Feasibility, after scoring, saved with the measured figures.
+    await expect(page.getByRole('heading', { name: 'Feasibility of each finding' })).toBeVisible();
+    const first = page.locator('#feasBody select').first();
+    await first.selectOption('LOW');
+    await page.getByRole('button', { name: 'Save feasibility' }).click();
+    await expect(page.locator('#feasMsg')).toContainText('Saved');
+    { const { violations } = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); expect(violations.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.html.slice(0, 100)).join(' | ')}`), 'result screen, consultant').toEqual([]); }
+    const saved = posted.find(b => b.action === 'set_lever_evidence');
+    expect(saved.evidence).toMatchObject({ currency: 'GBP', levers: {} });
+    expect(Object.values(saved.evidence.feasibility)).toEqual(['LOW']);
+    expect(world.pageErrors).toEqual([]);
+  });
+
+  test('a user outside the Consultant group sees no evidence, baseline or feasibility controls (Phase 2)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
+    world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
+    world.on('POST', ASSESSMENT, ({ body }) => ({ body: { ok: true, data: { ...body.snapshot, respondentEmail: 'consultant@ltm.com' } } }));
+    await page.goto('/cost-iq-v10');
+    await page.getByLabel('Organisation this assessment is for').fill('Example Bank plc');
+    await page.getByRole('button', { name: /Start the assessment/ }).click();
+    await page.evaluate(() => { sectionIndex = sections().indexOf('Enterprise Context'); renderAssessment(); });
+    await expect(page.locator('.q-card').first()).toBeVisible();
+    await expect(page.getByText('Evidence seen (consultant):')).toHaveCount(0);
+    await expect(page.locator('#baseSpend')).toHaveCount(0);
+    expect(world.pageErrors).toEqual([]);
+  });
+
   test('stars and sliders offer Don’t know, a slider is not answered until moved, and blanks are named before completing (CQ12)', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));

@@ -1,0 +1,47 @@
+{
+  "schema": "cost-iq-consultant-inputs/1",
+  "version": "1.0.0",
+  "statusAsOf": "2026-11-30",
+  "purpose": "Production plan Phase 2 (30 Nov 2026): what the consultant records beside the client's answers, and how the engine and the report use it. Stored as flat keys in the saved answers, so no new data field is needed. None of these keys is a question; the engine never scores them as one. Every rule and number here is an LTM heuristic, for practice-lead calibration.",
+  "keys": {
+    "spend": "BASE:SPEND",
+    "sharePrefix": "BASE:SHARE:",
+    "evidencePrefix": "EV:",
+    "feasibilityPrefix": "FEAS:"
+  },
+  "spendSplit": {
+    "note": "The client's split of the in-scope spend by the CORE-05 categories, in percent. Valid when the parts sum to between 95 and 105; otherwise it is ignored and the report says so.",
+    "minTotal": 95,
+    "maxTotal": 105
+  },
+  "weighting": {
+    "note": "Decision 1 (30 Nov 2026). With a valid split, each cost dimension tied to spend categories is weighted by its categories' share of spend divided by the average share across those dimensions, bounded so no dimension counts less than half or more than twice an equal weight. Dimensions that cut across all spend keep weight 1. Value dimensions stay equal. Without a valid split every weight is 1.",
+    "bounds": [0.5, 2],
+    "dimensionCategories": {
+      "COST-03": ["CLOUD"],
+      "COST-04": ["SAAS", "SOFTWARE"],
+      "COST-05": ["INFRA", "NETWORK", "END_USER"],
+      "COST-06": ["PEOPLE"],
+      "COST-07": ["EXTERNAL"],
+      "COST-09": ["DATA", "SECURITY"],
+      "COST-10": ["APPS"]
+    },
+    "crossCutting": ["COST-01", "COST-02", "COST-08"]
+  },
+  "evidence": {
+    "note": "The consultant's view of each answer: stated (the respondent's word), evidenced (a document or extract was seen) or validated (the figure or practice was checked against data). An unmarked answer counts as stated. A finding's confidence follows the weakest answer that raised it.",
+    "levels": ["STATED", "EVIDENCED", "VALIDATED"],
+    "confidence": { "STATED": "low", "EVIDENCED": "medium", "VALIDATED": "high" }
+  },
+  "severity": {
+    "note": "Where a finding's planning rate sits within its range: the mean score of the scored answers that raised it, mapped from 0 at a score of 70 or above to 1 at a score of 20 or below. The range used is the lower half of the rate at 0 and the upper half at 1. Don't know counts as the midpoint, so not knowing does not enlarge the money.",
+    "bestScore": 70,
+    "worstScore": 20,
+    "unknownPosition": 0.5
+  },
+  "feasibility": {
+    "note": "The consultant's view, per finding, of how much of the economic range can be realised given contracts, regulation, dependencies and change capacity. The practical figure is the economic range times the factor.",
+    "factors": { "HIGH": 1, "MEDIUM": 0.75, "LOW": 0.5, "BLOCKED": 0 },
+    "labels": { "HIGH": "No material constraint", "MEDIUM": "Some constraints", "LOW": "Major constraints", "BLOCKED": "Not realisable now" }
+  }
+}
