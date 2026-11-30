@@ -163,8 +163,7 @@
     "unquantified": "Raised by answers that do not concern the spend its range would be measured against, so it is a hypothesis without an amount until its evidence sets the base.",
     "base-missing": "Sized only on the annual spend on consumption-priced data platforms the consultant records; none was recorded (or it was zero or not a number), so no range is given. The general data category is not used in its place.",
     "base-no-reference": "The recorded data-platform spend cannot be set against the spend in scope (no spend band, or a band in another currency), so no range is given.",
-    "base-exceeds-spend": "The recorded data-platform spend is larger than the technology spend in scope, so it is listed to confirm and no range is given.",
-    "base-below-open-band": "The spend band chosen is open-ended and the recorded data-platform spend is below its lower end, so there is no upper end to set it against and no range is given. Recording the exact technology spend in scope allows it to be sized."
+    "base-exceeds-spend": "The recorded data-platform spend is larger than the technology spend in scope, so it is listed to confirm and no range is given."
   },
   "proposed": "Rates for F-029 to F-034 were proposed on 30 Nov 2026 (production plan Phase 1) as LTM planning rates, within the span already used for comparable levers; the practice lead calibrates them at workshop 2 before external use.",
   "finopsOverlap": {

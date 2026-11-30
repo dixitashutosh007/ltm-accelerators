@@ -422,12 +422,46 @@ describe('C4 F-033 share of spend: denominators against the spend band', () => {
   const l = (r: ReturnType<typeof sized>) => r.lines.find(x => x.findingId === 'F-033');
   const reason = (r: ReturnType<typeof sized>) => r.notSized.find(n => n.findingId === 'F-033')?.reason;
 
-  it('an amount below the floor of an open-ended band ("above GBP 750M") is not sized', () => {
-    expect(l(sized('GT1B', 500e6))).toBeUndefined();
-    expect(reason(sized('GT1B', 500e6))).toBe('base-below-open-band');
-    const above = l(sized('GT1B', 800e6))!;
-    expect(above.shareHigh).toBeCloseTo(800e6 * rateHigh / 800e6, 12);
-    expect(above.shareLow).toBeCloseTo(800e6 * rateLow / 800e6, 12);
+  // Open band "above GBP 750M": no finite largest spend, so the lowest share is 0%; the highest divides by max(floor, amount).
+  it('open band, recorded amount below the floor: sized, not rejected (a component of the total)', () => {
+    const x = l(sized('GT1B', 500e6))!;
+    expect(x).toBeDefined();
+    expect(reason(sized('GT1B', 500e6))).toBeUndefined();
+    expect(x.shareLow).toBe(0);
+    expect(x.shareHigh).toBeCloseTo(500e6 * rateHigh / 750e6, 12);
+  });
+
+  it('open band, recorded amount equal to the floor', () => {
+    const x = l(sized('GT1B', 750e6))!;
+    expect(x.shareLow).toBe(0);
+    expect(x.shareHigh).toBeCloseTo(rateHigh, 12);
+  });
+
+  it('open band, recorded amount above the floor: the upper share divides by the recorded amount', () => {
+    const x = l(sized('GT1B', 800e6))!;
+    expect(x.shareLow).toBe(0);
+    expect(x.shareHigh).toBeCloseTo(800e6 * rateHigh / Math.max(750e6, 800e6), 12);
+    expect(x.shareHigh).toBeLessThan(800e6 * rateHigh / 750e6);
+  });
+
+  it('open band: the lowest share is 0%, never the recorded amount over itself, so the minimum is not overstated', () => {
+    for (const amount of [100e6, 500e6, 750e6, 800e6, 2e9]) {
+      const x = l(sized('GT1B', amount))!;
+      expect(x.shareLow, String(amount)).toBe(0);
+      expect(x.shareLow, String(amount)).toBeLessThan(amount * rateLow / amount);
+      expect(x.baseShare, String(amount)).toBe(0);
+      expect(x.shareHigh, String(amount)).toBeCloseTo(amount * rateHigh / Math.max(750e6, amount), 12);
+      expect(x.shareHigh, String(amount)).toBeLessThanOrEqual(rateHigh + 1e-12);
+    }
+  });
+
+  it('open band, mixed ownership: the owned amount is the numerator, the full recorded amount constrains the denominator', () => {
+    const extra = { [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 };
+    const below = l(sized('GT1B', 500e6, extra, true))!, above = l(sized('GT1B', 1e9, extra, true))!;
+    expect(below.shareHigh).toBeCloseTo(200e6 * rateHigh / 750e6, 12);
+    expect(above.shareHigh).toBeCloseTo(400e6 * rateHigh / 1e9, 12);
+    expect(above.shareHigh).not.toBeCloseTo(400e6 * rateHigh / 750e6, 6);
+    expect([below.shareLow, above.shareLow]).toEqual([0, 0]);
   });
 
   it('an amount within a closed band, below its floor, is kept, with the floor as the smallest spend', () => {
@@ -458,12 +492,26 @@ describe('C4 F-033 share of spend: denominators against the spend band', () => {
   });
 
   it('the money range is unchanged by the correction', () => {
-    for (const [band, amount] of [['25M_50M', 10e6], ['25M_50M', 25e6], ['25M_50M', 37e6], ['GT1B', 800e6]] as const) {
+    for (const [band, amount] of [['25M_50M', 10e6], ['25M_50M', 25e6], ['25M_50M', 37e6], ['GT1B', 500e6], ['GT1B', 750e6], ['GT1B', 800e6]] as const) {
       const x = l(sized(band, amount))!;
       expect([x.low, x.high, x.baseLow]).toEqual([Math.round(amount * rateLow), Math.round(amount * rateHigh), Math.round(amount)]);
     }
     const m = l(sized('25M_50M', 25e6, { [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
     expect([m.low, m.high]).toEqual([Math.round(10e6 * rateLow), Math.round(10e6 * rateHigh)]);
+    const mo = l(sized('GT1B', 500e6, { [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
+    expect([mo.low, mo.high]).toEqual([Math.round(200e6 * rateLow), Math.round(200e6 * rateHigh)]);
+  });
+});
+
+describe('C4 open band in the report', () => {
+  it('a recorded amount under an open band reports, passes the checks, and shows 0% as its lowest share', () => {
+    const answers = { ...BASE, 'CORE-04': 'GT1B', [INPUTS.keys.dataPlatformSpend]: 500e6 };
+    const i = input(answers);
+    const l = indicativeFor(i).lines.find(x => x.findingId === 'F-033')!;
+    expect(l).toMatchObject({ baseKind: 'recorded', shareLow: 0 });
+    const { failures, text } = checkReportInput(i, 'client');
+    expect(failures).toEqual([]);
+    expect(text).not.toContain('base-below-open-band');
   });
 });
 

@@ -68,7 +68,7 @@ export interface IndicativeResult {
   /** True when the client did not say which categories the spend figure includes, so every category is assumed. */
   categoriesAssumed: boolean;
   lines: IndicativeLine[];
-  notSized: Array<{ findingId: string; reason: 'cloud' | 'enabler' | 'excluded' | 'measured' | 'finops' | 'overlap-unknown' | 'unquantified' | 'base-missing' | 'base-no-reference' | 'base-exceeds-spend' | 'base-below-open-band' }>;
+  notSized: Array<{ findingId: string; reason: 'cloud' | 'enabler' | 'excluded' | 'measured' | 'finops' | 'overlap-unknown' | 'unquantified' | 'base-missing' | 'base-no-reference' | 'base-exceeds-spend' }>;
   /** Every counted indicative range: hypotheses until their evidence is supplied (VM1). */
   total: Range | null;
   /** VM1: the counted ranges whose named evidence has all been supplied; null when none has. */
@@ -202,16 +202,17 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
       const cur = String(reportingCurrency ?? answers['CTX-01'] ?? '');
       if (!band || !cur || band.currency !== cur || !(band.low > 0 || (band.high ?? 0) > 0)) { out.notSized.push({ findingId: id, reason: 'base-no-reference' }); continue; }
       if (band.high != null && amount > band.high) { out.notSized.push({ findingId: id, reason: 'base-exceeds-spend' }); continue; }
-      // C4: an open band ("above X") gives no upper end to set a smaller amount against, so one below its floor is not sized.
-      if (band.high == null && amount < band.low) { out.notSized.push({ findingId: id, reason: 'base-below-open-band' }); continue; }
       recorded = amount;
       const owned$ = amount * owned;
-      // A fixed amount against a band. The spend in scope is at least the band's floor and at least the full recorded amount
-      // (before ownership), so the smallest plausible spend is the greater of the two (C4); the largest is the band's top,
-      // or for an open band the same greater value. Ownership applies to the numerator only. The money is unchanged.
-      const denHigh = band.high ?? Math.max(band.low, amount), denLow = Math.max(band.low, amount);
+      // The recorded amount is a component of the spend in scope, so the smallest plausible spend is the greater of the band's
+      // floor and the full recorded amount (before ownership). A closed band's largest is its top; an open band ("above X") has
+      // no finite largest, so its lowest share of spend is 0%. Ownership applies to the numerator only. The money is unchanged.
+      const minSpend = Math.max(band.low, amount);
       baseLow = baseHigh = round(owned$); low = round(owned$ * rateLow); high = round(owned$ * rateHigh);
-      share = owned$ / denHigh; shareLow = owned$ * rateLow / denHigh; shareHigh = owned$ * rateHigh / denLow;
+      shareHigh = owned$ * rateHigh / minSpend;
+      if (band.high != null) { share = owned$ / band.high; shareLow = owned$ * rateLow / band.high; }
+      // Open band: the base share has no honest single value, so the conservative 0 is used; the report shows the recorded amount instead.
+      else { share = 0; shareLow = 0; }
     } else {
       share = Math.min(1, shares[f.category] / sum) * owned;
       shareLow = share * rateLow; shareHigh = share * rateHigh;
