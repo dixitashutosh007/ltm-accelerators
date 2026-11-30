@@ -1125,8 +1125,8 @@
           0,
           100
         ],
-        "min": 28,
-        "max": 71,
+        "min": 26,
+        "max": 76,
         "outOfScale": 0,
         "nulls": 0
       },
@@ -1136,8 +1136,8 @@
           0,
           100
         ],
-        "min": 29,
-        "max": 84,
+        "min": 24,
+        "max": 82,
         "outOfScale": 0,
         "nulls": 0
       }
@@ -1160,40 +1160,40 @@
           },
           {
             "qid": "CORE-28",
-            "swing": 7
+            "swing": 6
           },
           {
             "qid": "ADP-42",
             "swing": 4
           }
         ],
-        "share": 0.23255813953488372
+        "share": 0.2
       },
       {
         "headline": "Value IQ (0-100)",
         "top": [
           {
-            "qid": "CORE-21",
-            "swing": 12
+            "qid": "ADP-82",
+            "swing": 14
           },
           {
             "qid": "CORE-34",
-            "swing": 10
+            "swing": 9
           },
           {
             "qid": "CORE-20",
-            "swing": 8
+            "swing": 7
+          },
+          {
+            "qid": "CORE-21",
+            "swing": 7
           },
           {
             "qid": "ADP-32",
-            "swing": 8
-          },
-          {
-            "qid": "ADP-61",
-            "swing": 8
+            "swing": 7
           }
         ],
-        "share": 0.21818181818181817
+        "share": 0.2413793103448276
       }
     ],
     "dead": [
@@ -1223,12 +1223,12 @@
     "missing": [
       {
         "headline": "Cost IQ (0-100)",
-        "meanShift": -12.005,
+        "meanShift": -11.415,
         "worstProfileShift": 0
       },
       {
         "headline": "Value IQ (0-100)",
-        "meanShift": -9.68,
+        "meanShift": -8.48,
         "worstProfileShift": 0
       }
     ]

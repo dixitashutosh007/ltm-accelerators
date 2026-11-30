@@ -206,15 +206,15 @@ How to read it:
 
 | Headline | Scale | Observed min | Observed max | Out of scale | Null |
 |---|---|---|---|---|---|
-| Cost IQ (0-100) | 0–100 | 28 | 71 | 0 | 0 |
-| Value IQ (0-100) | 0–100 | 29 | 84 | 0 | 0 |
+| Cost IQ (0-100) | 0–100 | 26 | 76 | 0 | 0 |
+| Value IQ (0-100) | 0–100 | 24 | 82 | 0 | 0 |
 
 **Sensitivity**
 
 | Headline | Largest single-answer swing (question: swing) | Share of range |
 |---|---|---|
-| Cost IQ (0-100) | CORE-34: 10, CORE-40: 10, ADP-62: 8, CORE-28: 7, ADP-42: 4 | 0.23 |
-| Value IQ (0-100) | CORE-21: 12, CORE-34: 10, CORE-20: 8, ADP-32: 8, ADP-61: 8 | 0.22 |
+| Cost IQ (0-100) | CORE-34: 10, CORE-40: 10, ADP-62: 8, CORE-28: 6, ADP-42: 4 | 0.20 |
+| Value IQ (0-100) | ADP-82: 14, CORE-34: 9, CORE-20: 7, CORE-21: 7, ADP-32: 7 | 0.24 |
 
 **Dead questions** (no effect on any headline): CORE-02, CTX-01, CORE-03, CORE-04, CTX-02, CTX-03, CTX-05, CTX-04, CORE-05, CORE-07, CORE-08, CORE-09, CORE-10, CORE-14, CORE-19, CORE-32, CORE-39, CORE-42, ADP-10, ADP-12, ADP-21, ADP-28
 
@@ -222,8 +222,8 @@ How to read it:
 
 | Headline | Mean shift, 30% unanswered | Worst profile, half unanswered |
 |---|---|---|
-| Cost IQ (0-100) | -12 | +0 |
-| Value IQ (0-100) | -9.68 | +0 |
+| Cost IQ (0-100) | -11.41 | +0 |
+| Value IQ (0-100) | -8.48 | +0 |
 
 ## Sovereign IQ
 

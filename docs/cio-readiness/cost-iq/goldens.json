@@ -11,6 +11,14 @@
   {
    "id": "profile: on-premises-heavy",
    "answers": {
+    "ADP-68": "ESTIMATED",
+    "ADP-69": "UNKNOWN",
+    "ADP-70": "ROLLING",
+    "ADP-71": "KNOWN",
+    "ADP-77": "LAPSED",
+    "ADP-82": "SURVEYED_USED",
+    "ADP-83": "TECH_LED",
+    "ADP-84": "HIDDEN",
     "CORE-01": [
      "ON_PREM",
      "VMWARE",
@@ -88,18 +96,18 @@
    },
    "expected": {
     "headlines": {
-     "costIQ": 61,
-     "valueIQ": 68
+     "costIQ": 59,
+     "valueIQ": 70
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 42,
-      "answered": 3
+      "score": 37,
+      "answered": 4
      },
      "COST-02": {
-      "score": 58,
-      "answered": 5
+      "score": 65,
+      "answered": 6
      },
      "COST-03": {
       "score": null,
@@ -110,16 +118,16 @@
       "answered": 0
      },
      "COST-05": {
-      "score": 63,
-      "answered": 7
+      "score": 58,
+      "answered": 8
      },
      "COST-06": {
       "score": 80,
       "answered": 2
      },
      "COST-07": {
-      "score": 73,
-      "answered": 3
+      "score": 62,
+      "answered": 5
      },
      "COST-08": {
       "score": 59,
@@ -134,12 +142,12 @@
       "answered": 4
      },
      "VALUE-01": {
-      "score": 61,
-      "answered": 2
+      "score": 54,
+      "answered": 3
      },
      "VALUE-02": {
-      "score": 67,
-      "answered": 3
+      "score": 61,
+      "answered": 4
      },
      "VALUE-03": {
       "score": 80,
@@ -150,12 +158,12 @@
       "answered": 2
      },
      "VALUE-05": {
-      "score": 61,
-      "answered": 2
+      "score": 54,
+      "answered": 3
      },
      "VALUE-06": {
-      "score": null,
-      "answered": 0
+      "score": 100,
+      "answered": 1
      }
     },
     "findings": [
@@ -165,7 +173,9 @@
      "F-013",
      "F-011",
      "F-009",
-     "F-021"
+     "F-021",
+     "F-024",
+     "F-035"
     ],
     "recommendations": [
      "R-001",
@@ -179,6 +189,12 @@
   {
    "id": "profile: cloud-heavy",
    "answers": {
+    "ADP-68": "UNKNOWN",
+    "ADP-69": "ALIGNED",
+    "ADP-70": "ANNUAL",
+    "ADP-71": "MANAGED",
+    "ADP-82": "NOT_GATHERED",
+    "ADP-83": "JOINT_ANNUAL",
     "CORE-01": [
      "PUBLIC_CLOUD",
      "SAAS",
@@ -253,18 +269,18 @@
    },
    "expected": {
     "headlines": {
-     "costIQ": 60,
-     "valueIQ": 76
+     "costIQ": 64,
+     "valueIQ": 62
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 46,
-      "answered": 4
+      "score": 56,
+      "answered": 5
      },
      "COST-02": {
-      "score": 59,
-      "answered": 5
+      "score": 56,
+      "answered": 6
      },
      "COST-03": {
       "score": 71,
@@ -283,8 +299,8 @@
       "answered": 0
      },
      "COST-07": {
-      "score": 42,
-      "answered": 1
+      "score": 71,
+      "answered": 2
      },
      "COST-08": {
       "score": 97,
@@ -299,12 +315,12 @@
       "answered": 4
      },
      "VALUE-01": {
-      "score": 91,
-      "answered": 2
+      "score": 84,
+      "answered": 3
      },
      "VALUE-02": {
-      "score": 81,
-      "answered": 4
+      "score": 69,
+      "answered": 5
      },
      "VALUE-03": {
       "score": 80,
@@ -315,12 +331,12 @@
       "answered": 2
      },
      "VALUE-05": {
-      "score": 61,
-      "answered": 3
+      "score": 51,
+      "answered": 4
      },
      "VALUE-06": {
-      "score": null,
-      "answered": 0
+      "score": 20,
+      "answered": 1
      }
     },
     "findings": [
@@ -330,8 +346,11 @@
      "F-013",
      "F-006",
      "F-011",
+     "F-014",
      "F-017",
-     "F-022"
+     "F-022",
+     "F-023",
+     "F-025"
     ],
     "recommendations": [
      "R-001",
@@ -339,13 +358,22 @@
      "R-008",
      "R-003",
      "R-007",
-     "R-002"
+     "R-009",
+     "R-002",
+     "R-010"
     ]
    }
   },
   {
    "id": "profile: SaaS-heavy",
    "answers": {
+    "ADP-68": "MEASURED",
+    "ADP-69": "FINANCE_ONLY",
+    "ADP-70": "ROLLING",
+    "ADP-71": "MANAGED",
+    "ADP-77": "DECIDED",
+    "ADP-82": "SURVEYED_USED",
+    "ADP-83": "SPONSOR_LED",
     "CORE-01": [
      "SAAS",
      "END_USER",
@@ -419,18 +447,18 @@
    },
    "expected": {
     "headlines": {
-     "costIQ": 48,
-     "valueIQ": 53
+     "costIQ": 52,
+     "valueIQ": 58
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 57,
-      "answered": 4
+      "score": 54,
+      "answered": 5
      },
      "COST-02": {
-      "score": 65,
-      "answered": 5
+      "score": 71,
+      "answered": 6
      },
      "COST-03": {
       "score": 42,
@@ -449,8 +477,8 @@
       "answered": 0
      },
      "COST-07": {
-      "score": 42,
-      "answered": 1
+      "score": 81,
+      "answered": 3
      },
      "COST-08": {
       "score": 2,
@@ -465,12 +493,12 @@
       "answered": 4
      },
      "VALUE-01": {
-      "score": 80,
-      "answered": 2
+      "score": 60,
+      "answered": 3
      },
      "VALUE-02": {
-      "score": 54,
-      "answered": 3
+      "score": 58,
+      "answered": 4
      },
      "VALUE-03": {
       "score": 20,
@@ -481,12 +509,12 @@
       "answered": 2
      },
      "VALUE-05": {
-      "score": 81,
-      "answered": 3
+      "score": 78,
+      "answered": 4
      },
      "VALUE-06": {
-      "score": null,
-      "answered": 0
+      "score": 100,
+      "answered": 1
      }
     },
     "findings": [
@@ -497,7 +525,9 @@
      "F-013",
      "F-011",
      "F-008",
-     "F-016"
+     "F-016",
+     "F-021",
+     "F-024"
     ],
     "recommendations": [
      "R-001",
@@ -506,13 +536,21 @@
      "R-004",
      "R-008",
      "R-007",
-     "R-006"
+     "R-006",
+     "R-010"
     ]
    }
   },
   {
    "id": "profile: outsourced",
    "answers": {
+    "ADP-68": "ESTIMATED",
+    "ADP-69": "INCONSISTENT",
+    "ADP-70": "ANNUAL",
+    "ADP-71": "UNKNOWN",
+    "ADP-77": "DECIDED",
+    "ADP-82": "NOT_GATHERED",
+    "ADP-83": "JOINT",
     "CORE-01": [
      "EXTERNAL",
      "SOFTWARE",
@@ -583,18 +621,18 @@
    },
    "expected": {
     "headlines": {
-     "costIQ": 55,
-     "valueIQ": 64
+     "costIQ": 53,
+     "valueIQ": 58
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 57,
-      "answered": 3
+      "score": 48,
+      "answered": 4
      },
      "COST-02": {
-      "score": 53,
-      "answered": 5
+      "score": 51,
+      "answered": 6
      },
      "COST-03": {
       "score": null,
@@ -613,8 +651,8 @@
       "answered": 2
      },
      "COST-07": {
-      "score": 87,
-      "answered": 3
+      "score": 76,
+      "answered": 5
      },
      "COST-08": {
       "score": 33,
@@ -629,12 +667,12 @@
       "answered": 4
      },
      "VALUE-01": {
-      "score": 78,
-      "answered": 2
+      "score": 85,
+      "answered": 3
      },
      "VALUE-02": {
-      "score": 48,
-      "answered": 3
+      "score": 46,
+      "answered": 4
      },
      "VALUE-03": {
       "score": 100,
@@ -646,11 +684,11 @@
      },
      "VALUE-05": {
       "score": 38,
-      "answered": 2
+      "answered": 3
      },
      "VALUE-06": {
-      "score": null,
-      "answered": 0
+      "score": 20,
+      "answered": 1
      }
     },
     "findings": [
@@ -660,7 +698,11 @@
      "F-013",
      "F-008",
      "F-016",
-     "F-010"
+     "F-010",
+     "F-014",
+     "F-024",
+     "F-025",
+     "F-026"
     ],
     "recommendations": [
      "R-001",
@@ -668,13 +710,23 @@
      "R-010",
      "R-008",
      "R-004",
-     "R-006"
+     "R-006",
+     "R-009",
+     "R-007"
     ]
    }
   },
   {
    "id": "profile: mixed",
    "answers": {
+    "ADP-68": "MEASURED",
+    "ADP-69": "UNKNOWN",
+    "ADP-70": "ANNUAL",
+    "ADP-71": "PARTIAL",
+    "ADP-77": "DECIDED",
+    "ADP-82": "INFORMAL",
+    "ADP-83": "JOINT",
+    "ADP-84": "MANAGED",
     "CORE-01": [
      "ON_PREM",
      "PUBLIC_CLOUD",
@@ -768,12 +820,12 @@
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 61,
-      "answered": 4
+      "score": 52,
+      "answered": 5
      },
      "COST-02": {
-      "score": 58,
-      "answered": 5
+      "score": 55,
+      "answered": 6
      },
      "COST-03": {
       "score": 23,
@@ -784,16 +836,16 @@
       "answered": 6
      },
      "COST-05": {
-      "score": 55,
-      "answered": 5
+      "score": 62,
+      "answered": 6
      },
      "COST-06": {
       "score": 80,
       "answered": 1
      },
      "COST-07": {
-      "score": 51,
-      "answered": 4
+      "score": 58,
+      "answered": 6
      },
      "COST-08": {
       "score": 83,
@@ -808,12 +860,12 @@
       "answered": 4
      },
      "VALUE-01": {
-      "score": 48,
-      "answered": 2
+      "score": 65,
+      "answered": 3
      },
      "VALUE-02": {
-      "score": 56,
-      "answered": 4
+      "score": 59,
+      "answered": 5
      },
      "VALUE-03": {
       "score": 70,
@@ -824,12 +876,12 @@
       "answered": 2
      },
      "VALUE-05": {
-      "score": 47,
-      "answered": 3
+      "score": 53,
+      "answered": 4
      },
      "VALUE-06": {
-      "score": null,
-      "answered": 0
+      "score": 40,
+      "answered": 1
      }
     },
     "findings": [
@@ -842,8 +894,12 @@
      "F-011",
      "F-008",
      "F-009",
+     "F-014",
      "F-017",
-     "F-021"
+     "F-021",
+     "F-024",
+     "F-025",
+     "F-026"
     ],
     "recommendations": [
      "R-001",
@@ -852,6 +908,7 @@
      "R-008",
      "R-007",
      "R-005",
+     "R-009",
      "R-002",
      "R-010"
     ]
@@ -938,7 +995,15 @@
     "ADP-64": "PER_PERSONA",
     "ADP-65": "GOVERNED",
     "ADP-66": "UNIT_COMPARED",
-    "ADP-67": "UNIT_USED"
+    "ADP-67": "UNIT_USED",
+    "ADP-68": "MANAGED",
+    "ADP-69": "ALIGNED",
+    "ADP-70": "ROLLING",
+    "ADP-71": "MANAGED",
+    "ADP-77": "DECIDED",
+    "ADP-82": "SURVEYED_USED",
+    "ADP-83": "JOINT",
+    "ADP-84": "MANAGED"
    },
    "expected": {
     "headlines": {
@@ -949,11 +1014,11 @@
     "dimensions": {
      "COST-01": {
       "score": 100,
-      "answered": 4
+      "answered": 5
      },
      "COST-02": {
       "score": 100,
-      "answered": 5
+      "answered": 6
      },
      "COST-03": {
       "score": 100,
@@ -965,7 +1030,7 @@
      },
      "COST-05": {
       "score": 100,
-      "answered": 9
+      "answered": 10
      },
      "COST-06": {
       "score": 100,
@@ -973,7 +1038,7 @@
      },
      "COST-07": {
       "score": 100,
-      "answered": 4
+      "answered": 6
      },
      "COST-08": {
       "score": 100,
@@ -989,11 +1054,11 @@
      },
      "VALUE-01": {
       "score": 100,
-      "answered": 2
+      "answered": 3
      },
      "VALUE-02": {
       "score": 100,
-      "answered": 4
+      "answered": 5
      },
      "VALUE-03": {
       "score": 100,
@@ -1005,11 +1070,11 @@
      },
      "VALUE-05": {
       "score": 100,
-      "answered": 3
+      "answered": 4
      },
      "VALUE-06": {
-      "score": null,
-      "answered": 0
+      "score": 100,
+      "answered": 1
      }
     },
     "findings": [],
@@ -1097,22 +1162,30 @@
     "ADP-64": "UNKNOWN",
     "ADP-65": "UNKNOWN",
     "ADP-66": "UNKNOWN",
-    "ADP-67": "UNKNOWN"
+    "ADP-67": "UNKNOWN",
+    "ADP-68": "NOT_SPLIT",
+    "ADP-69": "INCONSISTENT",
+    "ADP-70": "LATE",
+    "ADP-71": "NOT_CONSOLIDATED",
+    "ADP-77": "LAPSED",
+    "ADP-82": "NOT_GATHERED",
+    "ADP-83": "SPONSOR_LED",
+    "ADP-84": "HIDDEN"
    },
    "expected": {
     "headlines": {
-     "costIQ": 13,
+     "costIQ": 14,
      "valueIQ": 19
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 5,
-      "answered": 4
+      "score": 8,
+      "answered": 5
      },
      "COST-02": {
       "score": 22,
-      "answered": 5
+      "answered": 6
      },
      "COST-03": {
       "score": 18,
@@ -1124,7 +1197,7 @@
      },
      "COST-05": {
       "score": 17,
-      "answered": 9
+      "answered": 10
      },
      "COST-06": {
       "score": 20,
@@ -1132,7 +1205,7 @@
      },
      "COST-07": {
       "score": 19,
-      "answered": 4
+      "answered": 6
      },
      "COST-08": {
       "score": 0,
@@ -1147,12 +1220,12 @@
       "answered": 4
      },
      "VALUE-01": {
-      "score": 25,
-      "answered": 2
+      "score": 23,
+      "answered": 3
      },
      "VALUE-02": {
       "score": 20,
-      "answered": 4
+      "answered": 5
      },
      "VALUE-03": {
       "score": 20,
@@ -1163,12 +1236,12 @@
       "answered": 2
      },
      "VALUE-05": {
-      "score": 22,
-      "answered": 3
+      "score": 21,
+      "answered": 4
      },
      "VALUE-06": {
-      "score": null,
-      "answered": 0
+      "score": 20,
+      "answered": 1
      }
     },
     "findings": [
@@ -1186,8 +1259,15 @@
      "F-009",
      "F-016",
      "F-012",
+     "F-014",
      "F-017",
-     "F-019"
+     "F-019",
+     "F-021",
+     "F-023",
+     "F-024",
+     "F-025",
+     "F-026",
+     "F-035"
     ],
     "recommendations": [
      "R-001",

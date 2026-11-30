@@ -2,10 +2,10 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "6.7.1",
-    "releaseId": "COSTIQ-1.1.0",
-    "releaseStatus": "approved",
-    "lastUpdated": "2026-11-10",
+    "masterVersion": "7.0.0",
+    "releaseId": "COSTIQ-2.0.0-DRAFT",
+    "releaseStatus": "draft",
+    "lastUpdated": "2026-11-30",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
     "methodologyOwner": "Infrastructure Technology Advisory",
@@ -207,6 +207,10 @@
         {
           "id": "AI",
           "label": "AI platforms, models and AI-enabled services"
+        },
+        {
+          "id": "MAINFRAME",
+          "label": "Mainframe platforms and their software"
         },
         {
           "id": "OTHER",
@@ -7053,6 +7057,1012 @@
       "recommendationIds": [],
       "questionDesignVersion": "6.6",
       "answerGuidance": "Pick the rung that matches what is routinely reported today, not what could be calculated if asked."
+    },
+    {
+      "id": "ADP-68",
+      "section": "Cost Governance & Investment",
+      "prompt": "How well do you know, and manage, the split of technology spend between running the business and changing it (new capability and transformation)?",
+      "intent": "Whether the CIO can show how much of the budget is free to invest, and is moving run savings into change.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": null,
+      "valueDimension": "Investment Effectiveness",
+      "evidenceImplication": "Validate with: the run and change split for the last two years, its definition, and the decision record that moved funds between them.",
+      "findingImplication": "F-023",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "The run and change split is measured at least quarterly, has a target agreed with the business, and run savings are deliberately moved into change."
+        },
+        {
+          "id": "MEASURED",
+          "label": "The split is measured at least once a year and reported to leadership, but there is no target and no deliberate shift."
+        },
+        {
+          "id": "ESTIMATED",
+          "label": "The split is estimated when the budget is set, but actual spend is not tracked against it."
+        },
+        {
+          "id": "NOT_SPLIT",
+          "label": "Technology spend is not split between run and change."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "VALUE-02",
+          "VALUE-05"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "MEASURED": 70.0,
+          "ESTIMATED": 40.0,
+          "NOT_SPLIT": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The run and change split is a common way to describe technology investment capacity; Cost IQ scores whether it is known and managed, not what it should be."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-023"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Run means keeping current services going (operations, support, maintenance, licences). Change means new capability, enhancement and transformation."
+    },
+    {
+      "id": "ADP-69",
+      "section": "Spend & Financial Visibility",
+      "prompt": "How consistently is technology spend planned and reported as capital and operating spend, under a capitalisation policy that technology and finance apply the same way?",
+      "intent": "Whether the CFO and CIO see the same numbers, and whether the move to subscription and cloud (operating spend) is planned.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Spend Transparency",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the capitalisation policy, the capital and operating split for the last two years, and the reconciliation between technology and finance figures.",
+      "findingImplication": "F-024",
+      "options": [
+        {
+          "id": "ALIGNED",
+          "label": "A written capitalisation policy is applied the same way by technology and finance; capital and operating spend are planned and reported together, including the running cost a capital project leaves behind."
+        },
+        {
+          "id": "REPORTED",
+          "label": "Capital and operating spend are reported separately and reconcile, but the running cost a capital project leaves behind is not planned."
+        },
+        {
+          "id": "FINANCE_ONLY",
+          "label": "Finance classifies spend after the fact; technology plans without the split."
+        },
+        {
+          "id": "INCONSISTENT",
+          "label": "Classification differs between teams or changes from year to year, and technology and finance figures do not reconcile."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-01"
+        ],
+        "defaultMap": {
+          "ALIGNED": 100.0,
+          "REPORTED": 70.0,
+          "FINANCE_ONLY": 40.0,
+          "INCONSISTENT": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Capital and operating treatment is set by each organisation's accounting policy; Cost IQ scores consistency and planning, not the accounting answer, and gives no accounting advice."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-024"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Think about how a subscription replacing a perpetual licence, or cloud replacing owned hardware, moves cost from capital to operating spend."
+    },
+    {
+      "id": "ADP-70",
+      "section": "Cost Governance & Investment",
+      "prompt": "How accurately is technology spend forecast, and how quickly are differences from budget acted on?",
+      "intent": "Financial discipline: whether overspend and underspend are seen early enough to act.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Cost Governance",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: budget against actual by month for the last year, the forecast history, and the variance actions taken.",
+      "findingImplication": "F-025",
+      "options": [
+        {
+          "id": "ROLLING",
+          "label": "Spend is forecast at least monthly by service or owner; differences from budget are explained and acted on within the month, and the year ends close to forecast."
+        },
+        {
+          "id": "QUARTERLY",
+          "label": "Spend is forecast quarterly; large differences are explained, but action often comes late."
+        },
+        {
+          "id": "ANNUAL",
+          "label": "The budget is set once a year and actual spend is compared with it, but there is no rolling forecast."
+        },
+        {
+          "id": "LATE",
+          "label": "Overspend or underspend is usually found late, often at year end."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-02"
+        ],
+        "defaultMap": {
+          "ROLLING": 100.0,
+          "QUARTERLY": 70.0,
+          "ANNUAL": 40.0,
+          "LATE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Forecasting and variance management are standard financial controls; the levels and their order are LTM's."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-025"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Answer for the technology budget as a whole, including spend held by business functions where it is material."
+    },
+    {
+      "id": "ADP-71",
+      "section": "Spend & Financial Visibility",
+      "prompt": "How well do you know how concentrated technology spend is across suppliers, and is that concentration managed?",
+      "intent": "Commercial leverage and dependency risk: the first view a procurement or CFO review asks for.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Vendor & Commercial Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: technology spend by supplier for the last year, the top suppliers' share, and exit or contingency plans for critical suppliers.",
+      "findingImplication": "F-026",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "The share of spend with the largest suppliers is known, reviewed at least once a year, and managed for both leverage and dependency risk, with exit plans for critical suppliers."
+        },
+        {
+          "id": "KNOWN",
+          "label": "The share with the largest suppliers is known and reported, but it is not used to plan leverage or exit."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "Supplier spend is consolidated for some categories or business units only."
+        },
+        {
+          "id": "NOT_CONSOLIDATED",
+          "label": "Technology spend is not consolidated by supplier across the organisation."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-07"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "KNOWN": 70.0,
+          "PARTIAL": 40.0,
+          "NOT_CONSOLIDATED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Supplier concentration is a standard procurement view; Cost IQ scores whether it is known and managed, with no target share."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-026"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Include spend by business functions and through resellers or systems integrators where you can."
+    },
+    {
+      "id": "ADP-72",
+      "section": "AI",
+      "prompt": "For paid AI assistant seats (for example assistants built into productivity, development or customer-service tools), how well is the number of seats matched to the people who actually use them?",
+      "intent": "AI seats are a fast-growing licence line, often bought broadly and used unevenly.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": "AI=Yes",
+      "costDimension": "SaaS & Software Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: aI seat counts by product, active-use reports for the last quarter, and renewal dates.",
+      "findingImplication": "F-027",
+      "options": [
+        {
+          "id": "MATCHED",
+          "label": "Seat use is measured monthly; unused seats are removed or reassigned before each renewal, and new seats need a stated use."
+        },
+        {
+          "id": "REVIEWED",
+          "label": "Use is reviewed at renewal and some unused seats are removed."
+        },
+        {
+          "id": "BROAD",
+          "label": "Seats were bought for broad groups, and use is not compared with the seats paid for."
+        },
+        {
+          "id": "NOT_KNOWN",
+          "label": "We do not know how many AI seats we pay for across the organisation."
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "We do not pay for AI assistant seats."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-04"
+        ],
+        "defaultMap": {
+          "MATCHED": 100.0,
+          "REVIEWED": 70.0,
+          "BROAD": 40.0,
+          "NOT_KNOWN": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Matching licences to use is the same practice as for any subscription; the AI seat case is named because it is new and growing. Sized by FinOps IQ, which owns SaaS and AI consumption, so Cost IQ does not size it. NOT_APPLICABLE is not scored (as ADP-49), so a client without this cost is neither rewarded nor penalised."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-027"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Count seats bought by business functions as well as by technology."
+    },
+    {
+      "id": "ADP-73",
+      "section": "AI",
+      "prompt": "How is the cost of metered AI model use (tokens, inference and API calls) tracked and controlled?",
+      "intent": "Metered AI cost can grow without a ceiling; this asks whether anyone can see and steer it.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": "AI=Yes",
+      "costDimension": "Cloud Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: aI model and API invoices for the last quarter, by account, and any cost allocation by application.",
+      "findingImplication": "F-027",
+      "options": [
+        {
+          "id": "CONTROLLED",
+          "label": "Cost is tracked by application and team, with budgets, alerts and a cost per business outcome (for example per case or per document)."
+        },
+        {
+          "id": "TRACKED",
+          "label": "Cost is tracked by application or team and reviewed monthly, without budgets or unit costs."
+        },
+        {
+          "id": "INVOICE",
+          "label": "Cost is seen only as a total on the provider's invoice."
+        },
+        {
+          "id": "UNTRACKED",
+          "label": "Cost is not tracked; use is spread across teams' own accounts or cards."
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "We do not pay for metered AI model use."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-03"
+        ],
+        "defaultMap": {
+          "CONTROLLED": 100.0,
+          "TRACKED": 70.0,
+          "INVOICE": 40.0,
+          "UNTRACKED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Cost allocation and unit cost follow the FinOps Framework's approach for any metered cost; the levels are LTM's. FinOps IQ sizes this cost. NOT_APPLICABLE is not scored (as ADP-49), so a client without this cost is neither rewarded nor penalised."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-027"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Include model use through cloud providers, model providers and software that bills AI use separately."
+    },
+    {
+      "id": "ADP-74",
+      "section": "Software & Licensing",
+      "prompt": "How well do you know your exposure to a licence audit or true-up from your largest software vendors?",
+      "intent": "Unbudgeted audit settlements are a common source of unplanned technology cost.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": "Software=Yes",
+      "costDimension": "SaaS & Software Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the effective licence position for the largest vendors, recent audit or true-up letters, and any provision in the budget.",
+      "findingImplication": "F-028",
+      "options": [
+        {
+          "id": "PROVIDED",
+          "label": "The licence position is reconciled at least once a year for the largest vendors, any shortfall is quantified, and it is provided for in the budget."
+        },
+        {
+          "id": "RECONCILED",
+          "label": "The position is reconciled for the largest vendors, but any shortfall is not quantified or provided for."
+        },
+        {
+          "id": "ON_NOTICE",
+          "label": "The position is reconciled for some vendors, or only when an audit is announced."
+        },
+        {
+          "id": "NOT_RECONCILED",
+          "label": "The position is not reconciled; audits and true-ups arrive as surprises."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-04"
+        ],
+        "defaultMap": {
+          "PROVIDED": 100.0,
+          "RECONCILED": 70.0,
+          "ON_NOTICE": 40.0,
+          "NOT_RECONCILED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Software asset management practice; the levels are LTM's. Exposure is a risk to budget, not a saving, so it is not sized."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-028"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Common areas are database, ERP indirect or digital access, virtualisation and desktop licences."
+    },
+    {
+      "id": "ADP-75",
+      "section": "Network",
+      "prompt": "How actively are telecom and mobile services (circuits, lines, mobile plans, calling and collaboration services) matched to use and to current contracts?",
+      "intent": "Telecom estates accumulate unused circuits and plans; inventory against invoice is the usual first check.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": "Network=Yes",
+      "costDimension": "Infrastructure Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the telecom and mobile inventory, a year of invoices by carrier, and the contract terms.",
+      "findingImplication": "F-029",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "One inventory of circuits, lines and mobile plans is reconciled to invoices at least quarterly, and unused services are cancelled."
+        },
+        {
+          "id": "REVIEWED",
+          "label": "Inventory and invoices are reviewed once a year or at contract renewal."
+        },
+        {
+          "id": "INVOICE_ONLY",
+          "label": "Invoices are paid as received, and the inventory is incomplete."
+        },
+        {
+          "id": "UNMANAGED",
+          "label": "There is no inventory; services are ordered and paid for by different teams or countries."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-05"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "REVIEWED": 70.0,
+          "INVOICE_ONLY": 40.0,
+          "UNMANAGED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Inventory reconciliation is standard telecom expense management practice; the levels are LTM's."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-029"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Include services bought locally by countries or business units."
+    },
+    {
+      "id": "ADP-76",
+      "section": "Security",
+      "prompt": "How often is the security tool estate reviewed for overlapping capability, and are overlapping tools retired?",
+      "intent": "Security estates grow tool by tool; consolidation can lower cost without reducing protection.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": "Security=Yes",
+      "costDimension": "Architecture & Technology Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the security tool inventory with cost and contract dates, mapped to the control framework in use.",
+      "findingImplication": "F-030",
+      "options": [
+        {
+          "id": "RATIONALISED",
+          "label": "Security tools are mapped to a control framework at least once a year; overlaps are found and tools are retired without losing coverage."
+        },
+        {
+          "id": "MAPPED",
+          "label": "Tools are mapped to a framework, but overlapping tools are rarely retired."
+        },
+        {
+          "id": "AD_HOC",
+          "label": "The estate is reviewed only when a contract renews or a tool fails."
+        },
+        {
+          "id": "NOT_REVIEWED",
+          "label": "Tools are added for each new threat or audit finding and are not reviewed for overlap."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-09"
+        ],
+        "defaultMap": {
+          "RATIONALISED": 100.0,
+          "MAPPED": 70.0,
+          "AD_HOC": 40.0,
+          "NOT_REVIEWED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Mapping tools to controls follows common security architecture practice; the levels are LTM's. Consolidation must not reduce protection."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-030"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "A control framework could be the organisation's own, or a published one it follows."
+    },
+    {
+      "id": "ADP-77",
+      "section": "Infrastructure & Operations",
+      "prompt": "For hardware and software that is stable or near the end of the vendor's main support period, how is support bought?",
+      "intent": "Support renewed at vendor terms by default is a common avoidable cost; the alternatives carry risk that must be decided.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Vendor & Commercial Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the support and maintenance contract list with cost, renewal dates and the criticality of what each covers.",
+      "findingImplication": "F-031",
+      "options": [
+        {
+          "id": "DECIDED",
+          "label": "At each renewal, each estate is assessed for vendor support, third-party support or self-support by business criticality, and the choice is reviewed yearly."
+        },
+        {
+          "id": "SELECTIVE",
+          "label": "Third-party or reduced support is used for some estates, case by case."
+        },
+        {
+          "id": "DEFAULT",
+          "label": "Vendor support is renewed by default for everything, on the vendor's terms."
+        },
+        {
+          "id": "LAPSED",
+          "label": "Some systems run without any support contract and without an agreed risk decision."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-07"
+        ],
+        "defaultMap": {
+          "DECIDED": 100.0,
+          "SELECTIVE": 70.0,
+          "DEFAULT": 40.0,
+          "LAPSED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Support sourcing is a standard commercial lever; the levels are LTM's. Lapsed support scores lowest because it is an unmanaged risk, and is not a saving."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-031"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Third-party support means support from a provider other than the original vendor.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "MAINFRAME",
+          "SOFTWARE"
+        ]
+      }
+    },
+    {
+      "id": "ADP-78",
+      "section": "On-Prem",
+      "prompt": "How actively is mainframe cost managed, including software charges tied to capacity and a plan for each workload?",
+      "intent": "Mainframe cost is often treated as fixed although capacity-based charges and workload choices move it.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Infrastructure Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: monthly capacity and software charge reports for the last year, the contract, and the workload list.",
+      "findingImplication": "F-032",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "Capacity and software charges are tracked monthly by workload; peak use is managed to limit charges, and each workload has a decision to keep, optimise or move."
+        },
+        {
+          "id": "TRACKED",
+          "label": "Charges are tracked by workload, but there is no plan by workload."
+        },
+        {
+          "id": "CONTRACT",
+          "label": "Cost is known only as the outsourcing or vendor contract total."
+        },
+        {
+          "id": "FIXED",
+          "label": "Cost is not tracked; the mainframe is treated as a fixed cost."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-05"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "TRACKED": 70.0,
+          "CONTRACT": 40.0,
+          "FIXED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's. No published source was opened for this question."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-032"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Software charges on many mainframes depend on peak capacity used, so peaks matter as much as averages.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "MAINFRAME"
+        ]
+      }
+    },
+    {
+      "id": "ADP-79",
+      "section": "Data",
+      "prompt": "For consumption-priced data platforms (cloud data warehouses, lakehouses and analytics services), how is consumption governed?",
+      "intent": "Consumption-priced data platforms grow with every query and copy; ownership of the total is often missing.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": "Data=Yes",
+      "costDimension": "Architecture & Technology Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: data platform invoices and usage reports for the last half-year, by team or workload.",
+      "findingImplication": "F-033",
+      "options": [
+        {
+          "id": "GOVERNED",
+          "label": "Consumption is tracked by team and workload with budgets and alerts; heavy queries and idle compute are found and fixed, and retention follows policy."
+        },
+        {
+          "id": "TRACKED",
+          "label": "Consumption is tracked by team and reviewed monthly, without budgets or workload fixes."
+        },
+        {
+          "id": "INVOICE",
+          "label": "Consumption is seen only as the provider's invoice total."
+        },
+        {
+          "id": "UNGOVERNED",
+          "label": "Teams create compute and storage freely, and nobody owns the total."
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "We do not use consumption-priced data platforms."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-09"
+        ],
+        "defaultMap": {
+          "GOVERNED": 100.0,
+          "TRACKED": 70.0,
+          "INVOICE": 40.0,
+          "UNGOVERNED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The FinOps Framework names data cloud platforms as a technology category; the levels are LTM's. If FinOps IQ is linked and sizes data platforms, Cost IQ's range for this finding should be dropped (to confirm with the practice lead). NOT_APPLICABLE is not scored (as ADP-49), so a client without this cost is neither rewarded nor penalised."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-033"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Answer for the platforms that carry most of the cost."
+    },
+    {
+      "id": "ADP-80",
+      "section": "People",
+      "prompt": "How actively are management spans and layers in the technology organisation reviewed?",
+      "intent": "Organisation design is a workforce cost lever that a questionnaire on capacity alone misses.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": "Workforce=Yes",
+      "costDimension": "Workforce Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the technology organisation chart with headcount by layer and the number of direct reports per manager.",
+      "findingImplication": "F-034",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "Spans and layers are measured at least once a year against a stated design, and changes follow."
+        },
+        {
+          "id": "MEASURED",
+          "label": "Spans and layers are measured, but no design target is set or acted on."
+        },
+        {
+          "id": "ON_REORG",
+          "label": "Spans and layers are looked at only during a reorganisation."
+        },
+        {
+          "id": "NOT_MEASURED",
+          "label": "Spans and layers are not measured."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-06"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "MEASURED": 70.0,
+          "ON_REORG": 40.0,
+          "NOT_MEASURED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's; Cost IQ sets no target span or number of layers."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-034"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "A span is the number of people reporting to a manager; a layer is a level of management."
+    },
+    {
+      "id": "ADP-81",
+      "section": "People",
+      "prompt": "How is the location of technology work (onshore, nearshore or offshore; own centres or suppliers) decided?",
+      "intent": "Location is a large workforce cost lever; Cost IQ records the onshore share as context and here scores how it is decided.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": "Workforce=Yes",
+      "costDimension": "Workforce Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the technology workforce and supplier effort by location, with loaded cost, and any location strategy document.",
+      "findingImplication": "F-034",
+      "options": [
+        {
+          "id": "STRATEGY",
+          "label": "A location strategy sets which work is done where, by cost, skills, risk and time zone; it is reviewed yearly and applied to new work and suppliers."
+        },
+        {
+          "id": "CASE_BY_CASE",
+          "label": "Location is decided case by case on cost and skills, without an overall strategy."
+        },
+        {
+          "id": "SUPPLIER_LED",
+          "label": "Location is left to suppliers' delivery models."
+        },
+        {
+          "id": "HISTORIC",
+          "label": "Work stays where it has always been done, and location is not reviewed."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-06"
+        ],
+        "defaultMap": {
+          "STRATEGY": 100.0,
+          "CASE_BY_CASE": 70.0,
+          "SUPPLIER_LED": 40.0,
+          "HISTORIC": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's; Cost IQ recommends no location."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-034"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Include internal staff, contractors and supplier teams."
+    },
+    {
+      "id": "ADP-82",
+      "section": "Cost Governance & Investment",
+      "prompt": "How is business leaders' satisfaction with the value of technology measured, and is it used?",
+      "intent": "Business Satisfaction had only two questions, both outside the baseline; this gives it a baseline question.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": null,
+      "valueDimension": "Business Satisfaction",
+      "evidenceImplication": "Validate with: the latest business satisfaction survey, its results by service, and decisions that followed it.",
+      "findingImplication": "F-014",
+      "options": [
+        {
+          "id": "SURVEYED_USED",
+          "label": "A structured survey of business leaders runs at least once a year, results are reported by service, and they change funding or service priorities."
+        },
+        {
+          "id": "SURVEYED",
+          "label": "Leaders are surveyed at least once a year and results are reported, but they rarely change priorities."
+        },
+        {
+          "id": "INFORMAL",
+          "label": "Satisfaction is gathered informally, through relationship managers or steering meetings."
+        },
+        {
+          "id": "NOT_GATHERED",
+          "label": "Satisfaction is not gathered."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "VALUE-06"
+        ],
+        "defaultMap": {
+          "SURVEYED_USED": 100.0,
+          "SURVEYED": 70.0,
+          "INFORMAL": 40.0,
+          "NOT_GATHERED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-014"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Answer for how it is measured, not for how satisfied leaders are."
+    },
+    {
+      "id": "ADP-83",
+      "section": "Cost Governance & Investment",
+      "prompt": "Who decides the order of technology investment, and against what?",
+      "intent": "Business Alignment had only two questions; this asks how priorities are actually set.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": null,
+      "valueDimension": "Business Alignment",
+      "evidenceImplication": "Validate with: terms of reference and minutes of the investment board, and the ranked investment list.",
+      "findingImplication": "F-021",
+      "options": [
+        {
+          "id": "JOINT",
+          "label": "A joint business and technology board ranks all material investment against named strategy objectives and expected value, and revisits it at least quarterly."
+        },
+        {
+          "id": "JOINT_ANNUAL",
+          "label": "A joint board ranks investment once a year, in the budget round."
+        },
+        {
+          "id": "TECH_LED",
+          "label": "Technology ranks investment, with business input on request."
+        },
+        {
+          "id": "SPONSOR_LED",
+          "label": "Investment follows the strongest sponsor or the most pressing demand."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "VALUE-01"
+        ],
+        "defaultMap": {
+          "JOINT": 100.0,
+          "JOINT_ANNUAL": 70.0,
+          "TECH_LED": 40.0,
+          "SPONSOR_LED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-021"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Material means large enough to need executive approval in your organisation."
+    },
+    {
+      "id": "ADP-84",
+      "section": "Data Center",
+      "prompt": "How well is data-centre energy use known and managed?",
+      "intent": "Energy is a rising data-centre cost and a board sustainability topic; it is often hidden in facilities or colocation charges.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Infrastructure Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: energy and metering reports by site for the last year, and colocation invoices showing power charges.",
+      "findingImplication": "F-035",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "Energy use and cost are metered by site or hall and reported monthly with an efficiency measure (such as power usage effectiveness), and there is a reduction plan."
+        },
+        {
+          "id": "METERED",
+          "label": "Energy use is metered and reported, without a reduction plan."
+        },
+        {
+          "id": "BILLED",
+          "label": "Energy is known only from utility or colocation bills."
+        },
+        {
+          "id": "HIDDEN",
+          "label": "Energy cost is not separated from facilities or colocation charges."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-05"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "METERED": 70.0,
+          "BILLED": 40.0,
+          "HIDDEN": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Power usage effectiveness is defined in ISO/IEC 30134-2 (not opened in this review); the levels are LTM's."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-035"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "7.0",
+      "answerGuidance": "Power usage effectiveness compares total facility energy with the energy used by IT equipment.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "COLO"
+        ]
+      }
     }
   ],
   "rules": [
@@ -7818,6 +8828,162 @@
       ],
       "active": true,
       "version": 1
+    },
+    {
+      "id": "F-023",
+      "dimension": "Investment Effectiveness",
+      "title": "The split between running and changing the business is not managed",
+      "description": "Without a measured run and change split, the CIO cannot show how much of the budget is free to invest or move run savings into change.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-010"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-024",
+      "dimension": "Spend Transparency",
+      "title": "Capital and operating spend are not planned and reported consistently",
+      "description": "When technology and finance classify spend differently, the CIO and CFO argue about the numbers instead of the decisions, and the running cost that projects leave behind goes unplanned.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-001"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-025",
+      "dimension": "Cost Governance",
+      "title": "Technology spend is not forecast closely enough to act in time",
+      "description": "Overspend found at year end cannot be corrected, and underspend found late cannot be redirected to value.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-002"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-026",
+      "dimension": "Vendor & Commercial Economics",
+      "title": "Supplier concentration is not known or managed",
+      "description": "Without spend consolidated by supplier, leverage in negotiations is lost and dependency on critical suppliers is not planned for.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-007"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-027",
+      "dimension": "SaaS & Software Economics",
+      "title": "AI seats and AI usage cost are not matched to use",
+      "description": "AI seats bought broadly and metered AI use without budgets grow cost faster than the value they show.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-004"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-028",
+      "dimension": "SaaS & Software Economics",
+      "title": "Software licence audit exposure is not known or provided for",
+      "description": "An unreconciled licence position turns a vendor audit or true-up into an unbudgeted cost, often at the vendor's list price.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-004"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-029",
+      "dimension": "Infrastructure Economics",
+      "title": "Telecom and mobile services are not matched to use",
+      "description": "Without an inventory reconciled to invoices, unused circuits, lines and plans keep being paid for.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-007"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-030",
+      "dimension": "Architecture & Technology Economics",
+      "title": "Overlapping security tools are not retired",
+      "description": "Tools added for each new threat overlap in capability; retiring the overlaps lowers cost and operating effort without reducing protection.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-008"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-031",
+      "dimension": "Vendor & Commercial Economics",
+      "title": "Support for mature systems is renewed at vendor terms by default",
+      "description": "Vendor support renewed for everything, whatever its criticality, pays premium rates for systems that need less.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-005"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-032",
+      "dimension": "Infrastructure Economics",
+      "title": "Mainframe cost is treated as fixed",
+      "description": "Capacity-based charges and workload choices move mainframe cost; treating it as fixed leaves one of the largest single lines unmanaged.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-005"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-033",
+      "dimension": "Architecture & Technology Economics",
+      "title": "Consumption of data platforms is not governed",
+      "description": "Consumption-priced data platforms grow with every query and copy; without owners and budgets, cost rises faster than use.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-003"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-034",
+      "dimension": "Workforce Economics",
+      "title": "Organisation design (spans, layers and location) is not managed",
+      "description": "Layers, narrow spans and work kept where it has always been done raise workforce cost without adding capacity.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-006"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-035",
+      "dimension": "Infrastructure Economics",
+      "title": "Data-centre energy use is not measured or managed",
+      "description": "Energy hidden in facilities or colocation charges cannot be reduced or reported, at a time when its price and board interest are both rising.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-005"
+      ],
+      "active": true,
+      "version": 1
     }
   ],
   "recommendations": [
@@ -7829,7 +8995,8 @@
       "findingIds": [
         "F-001",
         "F-002",
-        "F-022"
+        "F-022",
+        "F-024"
       ],
       "active": true,
       "version": 1
@@ -7841,7 +9008,8 @@
       "ltmService": "Technology Operating Model",
       "findingIds": [
         "F-003",
-        "F-017"
+        "F-017",
+        "F-025"
       ],
       "active": true,
       "version": 1
@@ -7853,7 +9021,8 @@
       "ltmService": "FinOps & Cloud Cost Optimization",
       "findingIds": [
         "F-005",
-        "F-006"
+        "F-006",
+        "F-033"
       ],
       "active": true,
       "version": 1
@@ -7865,7 +9034,9 @@
       "ltmService": "SaaS & Software Optimization",
       "findingIds": [
         "F-007",
-        "F-008"
+        "F-008",
+        "F-027",
+        "F-028"
       ],
       "active": true,
       "version": 1
@@ -7876,7 +9047,10 @@
       "description": "Validate capacity, utilization, lifecycle and facility/network economics to identify optimization and avoidance opportunities.",
       "ltmService": "Infrastructure & Technology Optimization",
       "findingIds": [
-        "F-009"
+        "F-009",
+        "F-031",
+        "F-032",
+        "F-035"
       ],
       "active": true,
       "version": 1
@@ -7888,7 +9062,8 @@
       "ltmService": "Technology Operating Model",
       "findingIds": [
         "F-010",
-        "F-016"
+        "F-016",
+        "F-034"
       ],
       "active": true,
       "version": 1
@@ -7900,7 +9075,9 @@
       "ltmService": "Vendor & Commercial Optimization",
       "findingIds": [
         "F-011",
-        "F-020"
+        "F-020",
+        "F-026",
+        "F-029"
       ],
       "active": true,
       "version": 1
@@ -7913,7 +9090,8 @@
       "findingIds": [
         "F-012",
         "F-013",
-        "F-020"
+        "F-020",
+        "F-030"
       ],
       "active": true,
       "version": 1
@@ -7940,7 +9118,8 @@
       "findingIds": [
         "F-015",
         "F-019",
-        "F-021"
+        "F-021",
+        "F-023"
       ],
       "active": true,
       "version": 1

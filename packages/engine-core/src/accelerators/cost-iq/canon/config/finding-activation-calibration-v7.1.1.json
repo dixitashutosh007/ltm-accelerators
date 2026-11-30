@@ -1,5 +1,5 @@
 {
-  "version": "7.2.0",
+  "version": "7.3.0",
   "source": "v6.6 deterministic scoring maps; CQ12 slice 3 (8 Nov 2026) adds option-level triggers for the focus-area questions: the options scored 48 or below (the two weakest levels, as v7.1.1), never Unknown; stars 1 or 2; inverted sliders above 50",
   "rule": "Only explicitly calibrated scored questions can activate an existing finding; signal/hypothesis/tradeoff/constraint questions remain evidence signals unless separately configured.",
   "findingActivation": {
@@ -671,6 +671,15 @@
           "ESCALATION",
           "RARE"
         ]
+      },
+      {
+        "questionId": "ADP-82",
+        "type": "option",
+        "triggerOptions": [
+          "INFORMAL",
+          "NOT_GATHERED",
+          "UNKNOWN"
+        ]
       }
     ],
     "F-020": [
@@ -789,6 +798,15 @@
         "triggerOptions": [
           "ASSERTED"
         ]
+      },
+      {
+        "questionId": "ADP-83",
+        "type": "option",
+        "triggerOptions": [
+          "TECH_LED",
+          "SPONSOR_LED",
+          "UNKNOWN"
+        ]
       }
     ],
     "F-022": [
@@ -798,6 +816,238 @@
         "triggerOptions": [
           "NOT_TRACKED"
         ]
+      }
+    ],
+    "F-023": [
+      {
+        "questionId": "ADP-68",
+        "type": "option",
+        "triggerOptions": [
+          "NOT_SPLIT",
+          "UNKNOWN"
+        ]
+      }
+    ],
+    "F-024": [
+      {
+        "questionId": "ADP-69",
+        "type": "option",
+        "triggerOptions": [
+          "FINANCE_ONLY",
+          "INCONSISTENT",
+          "UNKNOWN"
+        ]
+      }
+    ],
+    "F-025": [
+      {
+        "questionId": "ADP-70",
+        "type": "option",
+        "triggerOptions": [
+          "ANNUAL",
+          "LATE",
+          "UNKNOWN"
+        ]
+      }
+    ],
+    "F-026": [
+      {
+        "questionId": "ADP-71",
+        "type": "option",
+        "triggerOptions": [
+          "PARTIAL",
+          "NOT_CONSOLIDATED",
+          "UNKNOWN"
+        ]
+      }
+    ],
+    "F-027": [
+      {
+        "questionId": "ADP-72",
+        "type": "option",
+        "triggerOptions": [
+          "BROAD",
+          "NOT_KNOWN",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "AI"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-73",
+        "type": "option",
+        "triggerOptions": [
+          "INVOICE",
+          "UNTRACKED",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "AI"
+          ]
+        }
+      }
+    ],
+    "F-028": [
+      {
+        "questionId": "ADP-74",
+        "type": "option",
+        "triggerOptions": [
+          "ON_NOTICE",
+          "NOT_RECONCILED",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "SOFTWARE"
+          ]
+        }
+      }
+    ],
+    "F-029": [
+      {
+        "questionId": "ADP-75",
+        "type": "option",
+        "triggerOptions": [
+          "INVOICE_ONLY",
+          "UNMANAGED",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "NETWORK"
+          ]
+        }
+      }
+    ],
+    "F-030": [
+      {
+        "questionId": "ADP-76",
+        "type": "option",
+        "triggerOptions": [
+          "AD_HOC",
+          "NOT_REVIEWED",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "SECURITY"
+          ]
+        }
+      }
+    ],
+    "F-031": [
+      {
+        "questionId": "ADP-77",
+        "type": "option",
+        "triggerOptions": [
+          "DEFAULT",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "MAINFRAME",
+            "SOFTWARE"
+          ]
+        }
+      }
+    ],
+    "F-032": [
+      {
+        "questionId": "ADP-78",
+        "type": "option",
+        "triggerOptions": [
+          "CONTRACT",
+          "FIXED",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "MAINFRAME"
+          ]
+        }
+      }
+    ],
+    "F-033": [
+      {
+        "questionId": "ADP-79",
+        "type": "option",
+        "triggerOptions": [
+          "INVOICE",
+          "UNGOVERNED",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "DATA"
+          ]
+        }
+      }
+    ],
+    "F-034": [
+      {
+        "questionId": "ADP-80",
+        "type": "option",
+        "triggerOptions": [
+          "ON_REORG",
+          "NOT_MEASURED",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "WORKFORCE"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-81",
+        "type": "option",
+        "triggerOptions": [
+          "SUPPLIER_LED",
+          "HISTORIC",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "WORKFORCE",
+            "EXTERNAL"
+          ]
+        }
+      }
+    ],
+    "F-035": [
+      {
+        "questionId": "ADP-84",
+        "type": "option",
+        "triggerOptions": [
+          "BILLED",
+          "HIDDEN",
+          "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "COLO"
+          ]
+        }
       }
     ]
   }

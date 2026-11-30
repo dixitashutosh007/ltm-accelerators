@@ -1,23 +1,23 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-1.1.0",
-  "status": "APPROVED_WITH_ACCEPTED_PARTIALS",
+  "releaseId": "COSTIQ-2.0.0-DRAFT",
+  "status": "DRAFT_PENDING_PRACTICE_LEAD",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "6.7.1",
-    "findingCalibrationVersion": "7.2.0",
+    "masterVersion": "7.0.0",
+    "findingCalibrationVersion": "7.3.0",
     "opportunityGateVersion": "7.1.0"
   },
   "baseline": {
     "dimensions": 16,
-    "findings": 22,
+    "findings": 35,
     "recommendations": 10,
-    "questions": 106
+    "questions": 123
   },
   "deployment": {
     "platform": "AWS Amplify Gen 2",
@@ -32,9 +32,9 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "approvedBy": "Product owner",
-    "approvedOn": "2026-11-05",
-    "decision": "docs/cio-readiness/cost-iq/RELEASE-DECISION.md",
-    "acceptedPartials": "docs/cio-readiness/cost-iq/CQ11-REVIEW.md"
+    "approvedBy": null,
+    "approvedOn": null,
+    "decision": null,
+    "note": "Bank 7.0 (production plan Phase 1, 30 Nov 2026) is a draft: practice-lead workshop 1 reviews the wording and option maps; the release decision follows the pilots."
   }
 }
