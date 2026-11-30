@@ -443,7 +443,7 @@ function answerTiles(c: Ctx): Block {
  */
 function first100(c: Ctx): Block[] {
   if (!c.findings.length) return [];
-  const first = activePackages(c).slice(0, 3);
+  const first = first100Packages(c);
   const rows: Seg[][][] = [[[strong('Days 1 to 30')], [ref(`Name an owner for each finding and release the evidence it lists${first.length ? ', starting with the findings the first steps address' : ''}. Agree the scope of the first steps with LTM.`)], ['CIO or head of technology finance']]];
   for (const { r, p } of first) {
     const [lo, hi] = elapsed(p);
@@ -454,7 +454,7 @@ function first100(c: Ctx): Block[] {
   return [
     { kind: 'subheading', text: 'The first 100 days' },
     { kind: 'table', head: ['When', 'What happens', 'Client owner'], widths: [62, '*', 110], small: true, rows },
-    { kind: 'paragraph', style: 'small', segs: ['Days run from receipt of this report. ', ...(first.length ? [`The steps shown are those for the most severe findings, in order; the ${c.brief ? 'full report\'s ' : ''}roadmap lists every step. `, `Durations are LTM planning ranges, not commitments (${c.brief ? 'the full report lists the assumptions' : 'see the assumptions'}).`] : ['No delivery step is recommended yet; the roadmap explains why.'])] }
+    { kind: 'paragraph', style: 'small', segs: ['Days run from receipt of this report. ', ...(first.length ? [`The steps shown are those that carry the largest indicative value first, then those for the most severe findings; the ${c.brief ? 'full report\'s ' : ''}roadmap lists every step. `, `Durations are LTM planning ranges, not commitments (${c.brief ? 'the full report lists the assumptions' : 'see the assumptions'}).`] : ['No delivery step is recommended yet; the roadmap explains why.'])] }
   ];
 }
 
@@ -818,6 +818,27 @@ function pkg(c: Ctx, id: string): Package | undefined {
     playbook: [{ topic: 'Review of the linked result', steps: ['Compare the finding with the linked cloud line and capability ratings', 'Record what is explained and what is not', 'Name the owner of each missing evidence item'], verification: 'The review note lists each gap with a holder and a date.', options: [] }],
     sow: { ...base.sow, objectives: ['Review the linked FinOps IQ result against the finding', 'Name evidence holders for any gap', 'Give the CIO a documented basis for the next decision'], deliverables: ['Review note'], assumptions: ['The linked FinOps IQ assessment is current and covers the in-scope cloud estate', 'Client owners are available for validation sessions', 'Durations and effort are planning heuristics and are confirmed in the statement of work'], exclusions: ['A new FinOps IQ assessment', 'Sizing of opportunities', 'Technical changes to any cloud environment'] }
   };
+}
+/**
+ * The delivery steps for the first 100 days (production plan 0.3, 30 Nov 2026): the steps that address the sized moves
+ * come first, largest upper share first, so the plan always acts on the value the summary states; the rest follow in
+ * roadmap order (most severe findings first). At most three.
+ */
+function first100Packages(c: Ctx): { r: Recommendation; p: Package }[] {
+  const act = activePackages(c);
+  const sized = c.ind.lines.filter(l => l.counted).sort((a, b) => b.shareHigh - a.shareHigh).map(l => l.findingId);
+  const picked: { r: Recommendation; p: Package }[] = [];
+  for (const id of sized) {
+    const hit = act.find(x => x.r.findingIds.includes(id));
+    if (hit && !picked.includes(hit)) picked.push(hit);
+  }
+  for (const x of act) if (!picked.includes(x)) picked.push(x);
+  return picked.slice(0, 3);
+}
+/** Recommendation IDs of the first-100-days steps, in order (for tests and the consultant view). */
+export function costIqFirst100(input: CostIqReportInput): string[] {
+  const c: Ctx = { i: input, client: true, opts: { client: '', preparedBy: '', dataProvidedBy: '', view: 'client' }, scored: [], findings: byClientPriority(input.result), ind: indicativeFor(input) };
+  return first100Packages(c).map(x => x.r.id);
 }
 const activePackages = (c: Ctx) => orderedRecs(c).map(r => ({ r, p: pkg(c, r.id) })).filter((x): x is { r: Recommendation; p: Package } => !!x.p);
 

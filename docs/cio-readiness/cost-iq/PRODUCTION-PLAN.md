@@ -164,3 +164,10 @@ The owner: "go with your recommendations", and "keep repo public for today".
 ## 6. What Claude can start now
 
 Phase 0 items 0.2 and 0.3, and the Phase 1 question drafts, which need no decision.
+
+## 7. Progress
+
+| Date | Item | Result |
+|---|---|---|
+| 30 Nov 2026 | 0.2 `main` green | Three Sovereign IQ claims past their 20 Nov review date (CLM-SOV-096, -097, -161) failed the claims check and made the Sovereign IQ report service refuse client editions (R4). Reviewed from a web search (primary pages not reachable from the review environment; 096 lowered from V to S); the sovereignty-compliance-lead should confirm. Engine audit re-run: Cost IQ missing-answer worst profile now +0. Full suite: 1,405 tests pass. |
+| 30 Nov 2026 | 0.3 first 100 days | The first-100-days steps now start with those that address the sized moves, largest first, then follow roadmap order (`report.ts`, `first100Packages`). `cost-iq-first100.test.ts` checks 200 random clients and fails on the old ordering. |
