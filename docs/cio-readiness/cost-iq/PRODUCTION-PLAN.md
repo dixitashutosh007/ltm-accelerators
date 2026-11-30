@@ -1,0 +1,153 @@
+# Cost IQ: production plan (consultant-led, CIO-ready diagnostic)
+
+**Date:** 30 Nov 2026. **Asked by:** the product owner: "suggest a phase-wise plan to make it a consulting-led, production-ready, CIO-presentable diagnostic accelerator. Ensure we move fast."
+
+**Builds on:** `PRODUCT-GRADE-PLAN.md` (12 Nov 2026). Phase A and items B1 and B2 of that plan are done. This plan replaces its order for everything still open (B3 to B5, C, D, E and F) and adds the content and engine gaps found in the review of 30 Nov 2026.
+
+**Target:** release `COSTIQ-2.0.0`, in the LTM AWS account, signed off by a practice lead, proven in two pilots. **About 10 weeks** if the people-dependent items in Phase 0 start this week.
+
+## 1. Where we start (review of 30 Nov 2026)
+
+| Area | State | Gap to close |
+|---|---|---|
+| Report builder | Strong: built on the server, traced figures, branded, client and consultant editions, two-page brief | Slides, charts on the brief, scenarios, business case |
+| Question bank | 106 questions, 68 scored, good adaptive follow-ups | Missing CFO and 2026 topics (section 3); three dimensions rest on 2 questions |
+| Engine | 16 dimensions, equal weights, simple means | Weighting not justified; industry and size change nothing; answers carry no evidence level |
+| Value | Category share × 5–15% planning rate × spend band; 8 of 22 findings sized | Rate does not depend on severity; feasibility ("practical") half not fed; not calibrated |
+| Benchmarks | One cross-industry spend-to-revenue figure | Industry, size, tower and unit-cost references |
+| Consultant workflow | One respondent, self-reported | No workshop mode, no evidence capture, no multi-stakeholder input |
+| Go-live | Personal development account (Mumbai), counsel not read, goldens not approved, no pilots, repository public, `main` not green | All of it |
+
+## 2. How we move fast
+
+- **Three tracks in parallel from week 1:** content (questions, findings, recommendations), engine and value, and outputs. Go-live gates run alongside from day 1, because they depend on people, not code.
+- **People-dependent items start this week.** Counsel, the practice lead, the LTM account and pilot clients are the critical path, not the code.
+- **One practice-lead workshop per phase**, not a review at the end. Claude drafts, the practice lead calibrates in a single two-hour session, the owner decides.
+- **Ship behind a version flag.** Methodology 7.0 runs beside 6.7 until the pilots finish; saved assessments keep the release they were made under.
+- **Same quality bar as before:** traced figures, claims registered, report checks, engine audit (missing answers never flatter), goldens updated with the diff explained, unit and browser tests.
+
+## 3. Phases
+
+### Phase 0: unblock (week 1)
+
+| # | Item | Owner | Exit check |
+|---|---|---|---|
+| 0.1 | Make the repository private | Owner | GitHub reports `private: true` |
+| 0.2 | Get `main` green: fix the Sovereign report handler test and the overdue claims (CLM-SOV); re-run and commit `audit:engines` (Cost IQ range is 28–71 now, 33–80 committed) | Claude | CI green on `main` |
+| 0.3 | Coherence fix: the 100-day plan must lead with the steps that carry the sized value (today the sized finding can be absent from it) | Claude | Test: every sized finding is addressed in the first 100 days |
+| 0.4 | Start the LTM AWS account move, with an EU-region option | Owner, LTM cloud team | Account and region agreed |
+| 0.5 | Engage counsel: data notice, disclaimer, benchmark-dataset consent clause, pilot terms | Owner | Counsel booked |
+| 0.6 | Name the practice lead and book three workshops (weeks 3, 5 and 8) | Owner | Named, dates in the diary |
+| 0.7 | Recruit two pilot clients, in at least two regions; ask each for a vendor list, a tower split and a renewal register | Owner | Two pilots agreed in principle |
+
+### Phase 1: content depth, question bank 7.0 (weeks 1 to 3)
+
+**1a. New questions** (about 16, each with an option map, "Don't know" scored lowest, basis and source registered):
+
+| Topic | Scored into | Why a CIO or CFO expects it |
+|---|---|---|
+| Run versus change share of spend | Investment Effectiveness, Strategic Agility | The first CIO metric |
+| Capex versus opex mix and capitalisation policy | Spend Transparency | The CFO's first lens |
+| Budget against actual and forecast accuracy | Cost Governance | Financial discipline |
+| Vendor concentration (top 5 and top 10 share) | Vendor & Commercial | Leverage and risk |
+| AI and copilot seats: share actively used | SaaS & Software | The largest new licence waste in 2026 |
+| AI model and token cost: tracked and capped | Cloud Economics | Consumption cost with no ceiling |
+| Licence audit exposure (Oracle, SAP indirect access, Microsoft true-up) | SaaS & Software | Unbudgeted cost risk |
+| Telecom and mobile expense management | Infrastructure | Classic quick win |
+| Security tool overlap | Vendor & Commercial | Tool sprawl |
+| Mainframe cost and MIPS trend (gated on footprint) | Infrastructure | Large fixed cost where present |
+| Third-party maintenance for out-of-support hardware and software | Infrastructure | Quick win |
+| Data platform consumption (consumption-priced warehouses and lakehouses) | Architecture & Technology | Fast-growing line |
+| Spans and layers in the technology organisation | Workforce | Organisation design lever |
+| Location strategy (scored, not only context) | Workforce | Sourcing lever |
+| Data-centre energy cost and sustainability reporting | Infrastructure | Rising cost and board interest |
+| Business Satisfaction and Business Alignment: one more question each | Value dimensions | No dimension rests on 2 questions |
+
+**1b. Findings and recommendations.** Add a finding for each new topic where the answer warrants one (about 22 to 30 findings). Split the 10 recommendations into about 20, so no two unrelated findings share a generic step. Each recommendation gets a delivery-library entry.
+
+**1c. Feasibility questions** (consultant-only, asked per raised finding: contract lock-in, regulatory constraint, change capacity). These feed the engine's existing "practical" opportunity model, which nothing feeds today.
+
+**Exit:** bank 7.0 merged behind the version flag; every dimension has at least 3 scored questions; no dead non-context question in the audit; practice-lead workshop 1 (week 3) has reviewed the wording and option maps.
+
+### Phase 2: engine and value 7.0 (weeks 2 to 5)
+
+| # | Item | Exit check |
+|---|---|---|
+| 2.1 | **Weighting.** Recommended: weight cost dimensions by the client's tower split where given (Phase 3.1), equal weights otherwise, and say which was used. Value dimensions stay equal. | Owner decision recorded; audit; goldens diff explained |
+| 2.2 | **Severity-scaled value.** The planning rate moves within its range by how weak the answers behind the finding are (weak end for "partly", strong end for "not at all"). | Monotonic test: worse answers never give a smaller range |
+| 2.3 | **Evidence level per answer.** The consultant marks each answer as stated, evidenced or validated. Confidence in each range and in the headline follows the evidence, not only completeness. | Traced; shown in both editions |
+| 2.4 | **Practical figure.** With feasibility answered, each range shows economic and practical values; the headline uses practical. | Practical ≤ economic, tested |
+| 2.5 | **Industry and size routing.** Industry and size select the published reference shown (Phase 3) and adjust which follow-up questions appear (for example the regulated-industry follow-ups). | Industry and size no longer dead in the audit |
+| 2.6 | **Narrower ranges.** When the consultant gives an exact spend figure or a tower split, ranges use it, not the band edges. | Tests per band and currency |
+
+**Exit:** goldens regenerated and approved at practice-lead workshop 2 (week 5), with the planning rates calibrated in the same session.
+
+### Phase 3: baseline and benchmarks (weeks 3 to 6)
+
+| # | Item | Exit check |
+|---|---|---|
+| 3.1 | **Tower split.** Optional split of spend across TBM-aligned towers, as percentages, with "Don't know" per tower. Replaces the assumed category shares when given. | Mapping documented; feeds 2.1 and the value ranges |
+| 3.2 | **Unit measures.** Employees, technology users, servers, applications (ranges allowed). Gives spend per employee and per user. | Traced; covered by the plausibility checks |
+| 3.3 | **Published references by industry.** Only free, citable sources with year, sample and region, registered as claims. Where no verified industry split exists, the report says so. | Claims registered; banned-phrase check; no invented peers |
+| 3.4 | **Light evidence upload.** One XLSX template the consultant fills with the client: top 20 vendors with annual spend and renewal date, plus the tower split. Gives vendor concentration, spend renewing in 12 months and the realisable base for licence and vendor levers. Full ledger mapping waits for the pilot extracts (Phase 6). | Totals reconcile with the upload; deleted with the assessment |
+| 3.5 | **LTM benchmark dataset: design only.** Consent clause (counsel), k-anonymity threshold of 10 per cell, enforced in code before the first contribution. | Consent text approved |
+
+### Phase 4: consultant-led workflow and CIO outputs (weeks 4 to 7)
+
+| # | Item | Exit check |
+|---|---|---|
+| 4.1 | **Workshop mode.** The consultant runs the assessment live with the client: section notes, evidence level, "challenge this" prompts from the plausibility checks, and a parking lot of open evidence. | Browser test of a full workshop run |
+| 4.2 | **Several stakeholders.** Send short sections to the CFO, the head of infrastructure, the head of applications and procurement; the consultant reconciles differing answers before scoring. | Disagreements shown to the consultant; one answer scored |
+| 4.3 | **Answer-first results screen.** The value range and the three moves lead; scores and the radar move below. | Browser test on the order |
+| 4.4 | **Charts on the brief:** opportunity waterfall, value-against-ease matrix, spend against the reference, dimension heat map. | Drawn only from traced figures |
+| 4.5 | **Slide export (PPTX)** in an LTM master: the answer, baseline and benchmark, opportunities, priorities, first 100 days, roadmap, the asks. About 10 slides. | Opens in PowerPoint and Keynote; figures match the PDF |
+| 4.6 | **Scenario panel.** A target reduction (for example 10%), with the protected capabilities excluded; shows which levers reach it and with what confidence. | Never shown as a commitment |
+| 4.7 | **Business case per lever.** One-off cost from the delivery library's effort × rate, run-rate saving, payback month, three-year net. | Traced; tests |
+| 4.8 | **Method paper, consultant playbook, demo client, 20-minute walkthrough.** | Practice lead has read the method paper |
+
+### Phase 5: pilots and go-live (weeks 6 to 10)
+
+| # | Item | Owner | Exit check |
+|---|---|---|---|
+| 5.1 | Deploy to the LTM AWS account; verify data deletion at 24 months, IAM, the asynchronous narrative and the API time limit in the real account | Owner, Claude | Checklist signed |
+| 5.2 | Security: independent penetration test; roles check; procurement pack | Owner | No High open |
+| 5.3 | Counsel sign-off on the notice, disclaimer, pilot terms and consent clause | Counsel | Written sign-off |
+| 5.4 | Pilot 1 (week 6) and pilot 2 (week 8): timed workshop, CIO readout with the brief and slides, client feedback | Owner, consultants | Feedback recorded |
+| 5.5 | Recalibrate the planning rates and wording against what the pilots found; practice-lead workshop 3 (week 8) | Practice lead | Rates and goldens approved in writing |
+| 5.6 | AI narrative: run the live eval in the LTM account; switch on per engagement only if it passes | Owner | Eval passes |
+| 5.7 | Release `COSTIQ-2.0.0`, with every scorecard area Pass or an accepted Partial in writing | Owner | Release decision recorded |
+
+### Phase 6: scale (after go-live)
+
+- Full ledger and payables upload with mapping to towers, built on the pilot extracts.
+- First contributions to the LTM benchmark dataset; peer medians shown once a cell reaches 10 contributors.
+- Re-assessment comparison and a planned-against-realised savings tracker.
+- One integrated CIO view across Cost IQ, FinOps IQ, Sovereign IQ and Resilience IQ.
+
+## 4. Timeline
+
+```
+Week        1   2   3   4   5   6   7   8   9  10
+Phase 0     ████
+Phase 1     ████████████
+Phase 2         ████████████████
+Phase 3             ████████████████
+Phase 4                 ████████████████
+Phase 5                         ████████████████████
+Workshops           ▲(1)    ▲(2)        ▲(3)
+Pilots                          ▲(1)    ▲(2)
+```
+
+**The critical path is people:** the practice lead, counsel, the LTM account and pilot clients. Code is not the constraint. If any of them slips, Phases 1 to 4 still ship behind the version flag; only the release waits.
+
+## 5. Decisions for the owner (this week)
+
+1. **Weighting (2.1):** tower-split weighting with equal weights as the fallback (recommended), or equal weights kept and justified in writing?
+2. **Multi-stakeholder input (4.2):** in 2.0, or after the pilots? Recommended: in 2.0, because it is what makes the tool consultant-led rather than a survey.
+3. **Light upload (3.4) before the pilots:** recommended yes, because the pilots then produce real vendor and renewal data.
+4. **Hosting:** Mumbai only, or an EU-region option from day 1? Recommended: EU option, because the data notice currently tells EU and UK clients their data goes to India.
+5. **Practice lead and pilot clients:** names and dates.
+
+## 6. What Claude can start now
+
+Phase 0 items 0.2 and 0.3, and the Phase 1 question drafts, which need no decision.
