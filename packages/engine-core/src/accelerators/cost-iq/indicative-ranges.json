@@ -157,7 +157,28 @@
   "notSizedReason": {
     "cloud": "Sized by FinOps IQ as the cloud line, so that cloud and SaaS savings are counted once.",
     "enabler": "Governance or value management: it makes the other savings measurable and lasting, or raises the value of spend, and is not sized as a saving on its own.",
-    "excluded": "The spend figure given does not include this category, so there is no base to size against."
+    "excluded": "The spend figure given does not include this category, so there is no base to size against.",
+    "finops": "The consultant recorded that this spend is billed through the cloud provider, which FinOps IQ sizes, so it is not sized again here.",
+    "overlap-unknown": "A FinOps IQ figure is linked and where this spend is billed is not recorded, so it is not counted here in case FinOps IQ already sizes it.",
+    "unquantified": "Raised by answers that do not concern the spend its range would be measured against, so it is a hypothesis without an amount until its evidence sets the base."
   },
-  "proposed": "Rates for F-029 to F-034 were proposed on 30 Nov 2026 (production plan Phase 1) as LTM planning rates, within the span already used for comparable levers; the practice lead calibrates them at workshop 2 before external use."
+  "proposed": "Rates for F-029 to F-034 were proposed on 30 Nov 2026 (production plan Phase 1) as LTM planning rates, within the span already used for comparable levers; the practice lead calibrates them at workshop 2 before external use.",
+  "finopsOverlap": {
+    "note": "VM2 (30 Nov 2026): spend FinOps IQ may also size. FinOps IQ's summary does not say whether a platform sits on the cloud bill it sizes, so the consultant records where the spend is billed. With a quantified FinOps IQ result linked: DIRECT keeps the whole range here; CLOUD_BILL leaves it to FinOps IQ; MIXED keeps only the directly contracted share; anything else is not counted here, so nothing is counted twice. With no quantified FinOps IQ result linked, Cost IQ owns it.",
+    "F-033": {
+      "billingKey": "BASE:DATA_PLATFORM_BILLING",
+      "directShareKey": "BASE:DATA_PLATFORM_DIRECT_SHARE"
+    }
+  },
+  "sizingTriggers": {
+    "note": "VM3 (30 Nov 2026): a finding is sized only when at least one of these questions raised it, because only they concern the spend its category measures. Otherwise it is an unquantified hypothesis. Practice lead to confirm.",
+    "F-011": {
+      "questions": [
+        "ADP-14",
+        "ADP-35",
+        "ADP-36"
+      ],
+      "rationale": "F-011 is sized against external services and systems integrators (EXTERNAL). Managed-service and outsourcing answers (ADP-14, ADP-35, ADP-36) concern that spend. Cloud and SaaS commitment flexibility (CORE-28) concerns spend FinOps IQ sizes (it also raises F-006). Vendor governance, contract flexibility and procurement answers (CORE-37, ADP-44, ADP-47, ADP-48) concern every supplier, so no single category is a defensible base for them."
+    }
+  }
 }

@@ -276,7 +276,13 @@ function questionHTML(q,n,total){
 // Production plan Phase 2 (consultant only): the evidence seen behind each scored answer, and the spend baseline under the
 // categories question. Stored as flat keys beside the answers (see consultant-inputs.json); none is a question or a score.
 function isScoredQ(q){return !!(q.scoring&&Array.isArray(q.scoring.dimensionIds)&&q.scoring.dimensionIds.length)}
-function consultantExtras(q){if(!CINPUTS||!isConsultantUser())return '';return (q.id==='CORE-05'?baselineHTML():'')+(isScoredQ(q)?evidenceHTML(q):'')}
+function consultantExtras(q){if(!CINPUTS||!isConsultantUser())return '';return (q.id==='CORE-05'?baselineHTML():'')+(q.id==='ADP-79'?billingHTML():'')+(isScoredQ(q)?evidenceHTML(q):'')}
+// VM2: where data-platform spend is billed, so FinOps IQ and Cost IQ never both size it.
+function billingHTML(){const K=CINPUTS.keys,o=CINPUTS.dataPlatformBilling||{},v=String(answers[K.dataPlatformBilling]||''),sh=answers[K.dataPlatformDirectShare];
+  return '<div class="baseline" style="margin-top:14px"><label for="dpBilling"><b>Where is this spend billed? (consultant)</b></label><select class="input" id="dpBilling" onchange="setBilling(this.value)"><option value="">Not recorded</option>'+Object.keys(o).map(function(k){return '<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(o[k])+'</option>'}).join('')+'</select>'+
+  (v==='MIXED'?'<label for="dpShare" class="muted" style="display:block;margin-top:8px">Share contracted directly, %</label><input class="input" id="dpShare" type="number" min="0" max="100" step="any" value="'+(sh==null?'':esc(sh))+'" onchange="setBase(\''+K.dataPlatformDirectShare+'\',this.value)">':'')+
+  '<p class="muted" style="margin-top:8px">If a FinOps IQ result is linked and this is not recorded, the data-platform range is left out of the totals so it is not counted twice.</p></div>'}
+function setBilling(v){const K=CINPUTS.keys;if(v)answers[K.dataPlatformBilling]=v;else delete answers[K.dataPlatformBilling];if(v!=='MIXED')delete answers[K.dataPlatformDirectShare];scheduleProgressSave();renderAssessment()}
 const EV_LABEL={STATED:'Stated',EVIDENCED:'Document seen',VALIDATED:'Checked against data'};
 function evidenceHTML(q){const k=CINPUTS.keys.evidencePrefix+q.id,cur=answers[k]||'STATED';return '<div class="actions" role="group" aria-label="Evidence seen for this answer (consultant)" style="margin-top:10px;align-items:center"><span class="mini">Evidence seen (consultant):</span>'+CINPUTS.evidenceLevels.map(function(L){return '<button type="button" class="btn '+(cur===L?'primary':'')+'" aria-pressed="'+(cur===L)+'" onclick="setEvidence(\''+q.id+'\',\''+L+'\')">'+esc(EV_LABEL[L]||L)+'</button>'}).join('')+'</div>'}
 function setEvidence(id,L){const k=CINPUTS.keys.evidencePrefix+id;if(L==='STATED')delete answers[k];else answers[k]=L;scheduleProgressSave();renderAssessment()}
@@ -438,7 +444,7 @@ async function loadLeverEvidence(){
 async function saveEvidence(patch){
   let ev=null;try{const rec=await window.CostIqPersistence.get(savedAssessment.assessmentId);ev=rec&&rec.leverEvidenceJson?JSON.parse(rec.leverEvidenceJson):null}catch(e){ev=null}
   const next=JSON.parse(JSON.stringify({...(ev||{levers:{}}),...patch,currency:answers['CTX-01']}));
-  const empty=!Object.keys(next.levers||{}).length&&!Object.keys(next.feasibility||{}).length;
+  const empty=!Object.keys(next.levers||{}).length&&!Object.keys(next.feasibility||{}).length&&!Object.keys(next.evidence||{}).length;
   return window.CostIqPersistence.setLeverEvidence(savedAssessment.assessmentId,empty?null:{...next,levers:next.levers||{}});
 }
 // Production plan 2.4 (consultant only): how much of each finding's range contracts, regulation, dependencies and change capacity allow.
@@ -459,6 +465,26 @@ async function loadFeasibility(){
     try{await saveEvidence({feasibility:map});$('feasMsg').textContent='Saved. The next report shows the practical value for the rated findings.'}catch(e){$('feasMsg').textContent='Not saved: '+e.message}
   };
 }
+// VM1 (consultant only): which of each finding's named evidence items the client has supplied. Only these open the evidence
+// gate; the answer markers above do not. Saved with the measured figures; LTM does not audit them.
+function requirementsOf(f){const g=f.consultant&&f.consultant.evidenceGate;if(g&&Array.isArray(g.required))return g.required;const o=((assessment&&assessment.opportunities)||[]).find(function(x){return x.findingId===f.id});return (o&&o.economic&&o.economic.missingEvidence)||[]}
+function evidencePanelHtml(){
+  if(!isConsultantUser()||!(assessment&&(assessment.findings||[]).some(function(f){return requirementsOf(f).length})))return '';
+  const cur=/^(?:[A-Z]{3}|OTHER)$/.test(String(answers['CTX-01']||''));
+  return '<div class="card" id="evCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><h2>Evidence supplied for each finding</h2><p class="muted">Tick each item the client has supplied. A finding\'s range counts as evidence-supported only when every item is ticked; until then the report shows it as a hypothesis. Markers on answers do not count here.</p>'+(cur?'<div id="evBody"><p class="muted">Loading…</p></div>':'<p class="muted" role="status">Choose the reporting currency in the context questions first.</p>')+'</div>';
+}
+async function loadSuppliedEvidence(){
+  const host=$('evBody');if(!host)return;
+  if(!savedAssessment||!window.CostIqPersistence?.configured()){host.innerHTML='<p class="muted">Sign in and save the assessment to record evidence.</p>';return}
+  let ev=null;try{const rec=await window.CostIqPersistence.get(savedAssessment.assessmentId);ev=rec&&rec.leverEvidenceJson?JSON.parse(rec.leverEvidenceJson):null}catch(e){ev=null}
+  const have=(ev&&ev.evidence)||{};let n=0;
+  host.innerHTML=(assessment.findings||[]).filter(function(f){return requirementsOf(f).length}).map(function(f){return '<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0"><legend><b>'+esc(f.title)+'</b></legend>'+requirementsOf(f).map(function(r){const id='evr-'+(n++);return '<div><input type="checkbox" id="'+id+'" data-finding="'+esc(f.id)+'" data-item="'+esc(r)+'"'+((have[f.id]||[]).includes(r)?' checked':'')+'> <label for="'+id+'">'+esc(r)+'</label></div>'}).join('')+'</fieldset>'}).join('')+
+    '<div class="actions"><button class="btn primary" type="button" id="evSave">Save evidence supplied</button></div><p class="muted" id="evMsg" role="status"></p>';
+  $('evSave').onclick=async function(){
+    const map={};host.querySelectorAll('input[type=checkbox][data-finding]').forEach(function(c){if(c.checked){const f=c.getAttribute('data-finding');(map[f]=map[f]||[]).push(c.getAttribute('data-item'))}});
+    try{await saveEvidence({evidence:map});$('evMsg').textContent='Saved. The next report shows which ranges rest on supplied evidence.'}catch(e){$('evMsg').textContent='Not saved: '+e.message}
+  };
+}
 // A4: answers that look unlikely or contradict each other, for the consultant to confirm with the respondent. Scores are unchanged.
 function confirmCard(){
   const list=(assessment&&assessment.plausibility)||[];
@@ -473,11 +499,13 @@ function preliminary(){
   $('app').insertAdjacentHTML('beforeend',cloudPanelHtml());
   $('app').insertAdjacentHTML('beforeend',leverPanelHtml());
   $('app').insertAdjacentHTML('beforeend',feasibilityPanelHtml());
+  $('app').insertAdjacentHTML('beforeend',evidencePanelHtml());
   if(reportReady())$('app').insertAdjacentHTML('beforeend',narrativePanelHtml());
   initVisuals();
   loadCloudLine();
   loadLeverEvidence();
   loadFeasibility();
+  loadSuppliedEvidence();
   loadNarrative();
 }
 // AI narrative (CQ8): off unless the consultant switches it on for this engagement. The service writes it from the scores, findings and recommendations only and rejects anything that fails the grounding check.

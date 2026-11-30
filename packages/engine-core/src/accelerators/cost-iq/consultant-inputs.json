@@ -7,7 +7,9 @@
     "spend": "BASE:SPEND",
     "sharePrefix": "BASE:SHARE:",
     "evidencePrefix": "EV:",
-    "feasibilityPrefix": "FEAS:"
+    "feasibilityPrefix": "FEAS:",
+    "dataPlatformBilling": "BASE:DATA_PLATFORM_BILLING",
+    "dataPlatformDirectShare": "BASE:DATA_PLATFORM_DIRECT_SHARE"
   },
   "spendSplit": {
     "note": "The client's split of the in-scope spend by the CORE-05 categories, in percent. Valid when the parts sum to between 95 and 105; otherwise it is ignored and the report says so.",
@@ -16,22 +18,55 @@
   },
   "weighting": {
     "note": "Decision 1 (30 Nov 2026). With a valid split, each cost dimension tied to spend categories is weighted by its categories' share of spend divided by the average share across those dimensions, bounded so no dimension counts less than half or more than twice an equal weight. Dimensions that cut across all spend keep weight 1. Value dimensions stay equal. Without a valid split every weight is 1.",
-    "bounds": [0.5, 2],
+    "bounds": [
+      0.5,
+      2
+    ],
     "dimensionCategories": {
-      "COST-03": ["CLOUD"],
-      "COST-04": ["SAAS", "SOFTWARE"],
-      "COST-05": ["INFRA", "NETWORK", "END_USER"],
-      "COST-06": ["PEOPLE"],
-      "COST-07": ["EXTERNAL"],
-      "COST-09": ["DATA", "SECURITY"],
-      "COST-10": ["APPS"]
+      "COST-03": [
+        "CLOUD"
+      ],
+      "COST-04": [
+        "SAAS",
+        "SOFTWARE"
+      ],
+      "COST-05": [
+        "INFRA",
+        "NETWORK",
+        "END_USER"
+      ],
+      "COST-06": [
+        "PEOPLE"
+      ],
+      "COST-07": [
+        "EXTERNAL"
+      ],
+      "COST-09": [
+        "DATA",
+        "SECURITY"
+      ],
+      "COST-10": [
+        "APPS"
+      ]
     },
-    "crossCutting": ["COST-01", "COST-02", "COST-08"]
+    "crossCutting": [
+      "COST-01",
+      "COST-02",
+      "COST-08"
+    ]
   },
   "evidence": {
     "note": "The consultant's view of each answer: stated (the respondent's word), evidenced (a document or extract was seen) or validated (the figure or practice was checked against data). An unmarked answer counts as stated. A finding's confidence follows the weakest answer that raised it.",
-    "levels": ["STATED", "EVIDENCED", "VALIDATED"],
-    "confidence": { "STATED": "low", "EVIDENCED": "medium", "VALIDATED": "high" }
+    "levels": [
+      "STATED",
+      "EVIDENCED",
+      "VALIDATED"
+    ],
+    "confidence": {
+      "STATED": "low",
+      "EVIDENCED": "medium",
+      "VALIDATED": "high"
+    }
   },
   "severity": {
     "note": "Where a finding's planning rate sits within its range: the mean score of the scored answers that raised it, mapped from 0 at a score of 70 or above to 1 at a score of 20 or below. The range used is the lower half of the rate at 0 and the upper half at 1. Don't know counts as the midpoint, so not knowing does not enlarge the money.",
@@ -41,7 +76,25 @@
   },
   "feasibility": {
     "note": "The consultant's view, per finding, of how much of the economic range can be realised given contracts, regulation, dependencies and change capacity. The practical figure is the economic range times the factor.",
-    "factors": { "HIGH": 1, "MEDIUM": 0.75, "LOW": 0.5, "BLOCKED": 0 },
-    "labels": { "HIGH": "No material constraint", "MEDIUM": "Some constraints", "LOW": "Major constraints", "BLOCKED": "Not realisable now" }
+    "factors": {
+      "HIGH": 1,
+      "MEDIUM": 0.75,
+      "LOW": 0.5,
+      "BLOCKED": 0
+    },
+    "labels": {
+      "HIGH": "No material constraint",
+      "MEDIUM": "Some constraints",
+      "LOW": "Major constraints",
+      "BLOCKED": "Not realisable now"
+    }
+  },
+  "dataPlatformBilling": {
+    "note": "VM2: where consumption-priced data platform spend (ADP-79) is billed, so that Cost IQ and FinOps IQ never both size it. Recorded by the consultant.",
+    "options": {
+      "DIRECT": "Contracted directly with the platform vendor, outside the cloud bill",
+      "CLOUD_BILL": "Billed through the cloud provider (marketplace or native service)",
+      "MIXED": "Both: give the share contracted directly"
+    }
   }
 }

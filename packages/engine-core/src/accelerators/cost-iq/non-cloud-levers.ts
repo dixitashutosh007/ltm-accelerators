@@ -10,6 +10,7 @@
  * base exceeds the spend it draws from is refused, so a lever can never be larger than its addressable base.
  */
 import consultantInputs from './consultant-inputs.json' with { type: 'json' };
+import { parseSuppliedEvidence } from './evidence-gate.cjs';
 import library from './non-cloud-levers.json' with { type: 'json' };
 import type { CostIqSummary } from '../finops-iq/v3/cost-iq-summary';
 
@@ -35,6 +36,8 @@ export interface NonCloudEvidence {
   levers: Record<string, LeverEvidence>;
   /** Production plan 2.4: the consultant's feasibility rating per finding, recorded after scoring with the measured figures. */
   feasibility?: Record<string, string>;
+  /** VM1: for each finding, the named evidence items the client has supplied, recorded by the consultant after scoring. */
+  evidence?: Record<string, string[]>;
 }
 
 export interface Figure { field: string; value: number; unit: 'currency'; claimIds: string[]; assumptionIds: string[] }
@@ -143,7 +146,9 @@ export function parseNonCloudEvidence(raw: unknown): { ok: true; value: NonCloud
       feasibility[id] = v;
     }
   }
-  return { ok: true, value: { currency: o.currency, ...(o.internalRatePerFteMonth !== undefined ? { internalRatePerFteMonth: o.internalRatePerFteMonth } : {}), ...(o.effortTier !== undefined ? { effortTier: o.effortTier } : {}), levers, ...(feasibility ? { feasibility } : {}) } };
+  const ev = parseSuppliedEvidence(o.evidence);
+  if (!ev.ok) return { ok: false, error: ev.error };
+  return { ok: true, value: { currency: o.currency, ...(o.internalRatePerFteMonth !== undefined ? { internalRatePerFteMonth: o.internalRatePerFteMonth } : {}), ...(o.effortTier !== undefined ? { effortTier: o.effortTier } : {}), levers, ...(feasibility ? { feasibility } : {}), ...(ev.value ? { evidence: ev.value } : {}) } };
 }
 
 /** The assessment's reporting currency: the one saved with it, else the answer to the currency question (CTX-01). */

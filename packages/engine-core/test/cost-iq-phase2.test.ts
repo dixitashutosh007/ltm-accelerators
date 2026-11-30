@@ -139,7 +139,8 @@ describe('the report with every consultant input', () => {
       expect(failures).toEqual([]);
       expect(text).toContain('weights each spend-linked dimension by the client\'s own split of spend');
       expect(text).toContain('Practical value');
-      expect(text).toContain('the practical value is');
+      // VM4: two of the sized findings are rated, so the practical value is provisional and covers those two only.
+      expect(text).toContain('Provisional practical value, for the');
       for (const a of ['A-15', 'A-16', 'A-17']) expect(text, a).toContain(a);
       expect(text).not.toMatch(/\b(?:BASE:|EV:|FEAS:)/);
       expect(doc.sections.length).toBeGreaterThan(5);

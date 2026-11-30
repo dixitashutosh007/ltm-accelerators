@@ -153,6 +153,19 @@ test.describe('Cost IQ', () => {
     const saved = posted.find(b => b.action === 'set_lever_evidence');
     expect(saved.evidence).toMatchObject({ currency: 'GBP', levers: {} });
     expect(Object.values(saved.evidence.feasibility)).toEqual(['LOW']);
+    // VM1: named evidence per finding, ticked item by item, saved with the feasibility already recorded.
+    await expect(page.getByRole('heading', { name: 'Evidence supplied for each finding' })).toBeVisible();
+    const box = page.locator('#evBody input[type=checkbox]').first();
+    const item = await box.getAttribute('data-item'), fid = await box.getAttribute('data-finding');
+    await box.check();
+    await page.getByRole('button', { name: 'Save evidence supplied' }).click();
+    await expect(page.locator('#evMsg')).toContainText('Saved');
+    const withEvidence = posted.filter(b => b.action === 'set_lever_evidence').pop();
+    expect(withEvidence.evidence.evidence).toEqual({ [fid!]: [item] });
+    // VM2: where data-platform spend is billed, recorded under ADP-79 for consultants.
+    expect(await page.evaluate(() => questionHTML(allQuestions.find((q: any) => q.id === 'ADP-79'), 1, 1))).toContain('Where is this spend billed?');
+    await page.evaluate(() => { setBilling('MIXED'); });
+    expect(await page.evaluate(() => answers['BASE:DATA_PLATFORM_BILLING'])).toBe('MIXED');
     expect(world.pageErrors).toEqual([]);
   });
 

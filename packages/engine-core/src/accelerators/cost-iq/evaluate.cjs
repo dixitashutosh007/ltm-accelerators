@@ -6,6 +6,7 @@ const calibration = require('./canon/config/finding-activation-calibration-v7.1.
 const opportunityGates = require('./canon/config/opportunity-recommendation-gates-v7.1.0.json');
 const RELEASE_MANIFEST = require('./canon/RELEASE_MANIFEST.json');
 const { cioContext } = require('./cio-context.cjs');
+const { applyEvidenceGate } = require('./evidence-gate.cjs');
 const INPUTS = require('./consultant-inputs.json');
 
 const K = INPUTS.keys;
@@ -83,10 +84,13 @@ function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibility
   const split = spendSplit(answers);
   const weighting = dimensionWeights(result.dimensions, split);
   const headlines = weighting.method === 'equal' ? result.headlines : { costIQ: weightedHeadline(result.dimensions, weighting.weights, 'cost'), valueIQ: weightedHeadline(result.dimensions, weighting.weights, 'value') };
-  const findings = result.findings.map(f => ({ ...f, consultant: findingInputs(f, answers) }));
+  // VM1: the evidence gate per finding. Only requirement items recorded per finding (`evidence`) open it; answer markers
+  // (`EV:` keys) set confidence and are shown, but never count as a requirement supplied.
+  const gated = applyEvidenceGate({ findings: result.findings.map(f => ({ ...f, consultant: findingInputs(f, answers) })), opportunities: result.opportunities }, evidence && Object.keys(evidence).length ? evidence : (answers._evidence || {}), answers);
+  const findings = gated.findings;
   // What the client said about their context, priorities and hotspots, set against the findings (CQ12 slice 2). Moves no score.
   return {
-    ...result, headlines, findings,
+    ...result, headlines, findings, opportunities: gated.opportunities,
     weighting: { ...weighting, split: split.status, splitTotal: split.total },
     evidence: { ...result.evidence, levels: evidenceLevels(answers) },
     cio: cioContext(answers, findings)
@@ -114,7 +118,7 @@ function questions() {
     dimensions: config.dimensions,
     selection: config.settings.selection,
     // Production plan Phase 2: the consultant inputs the page records, with their labels, from one definition.
-    consultantInputs: { keys: INPUTS.keys, evidenceLevels: INPUTS.evidence.levels, feasibility: INPUTS.feasibility.labels, spendSplit: INPUTS.spendSplit }
+    consultantInputs: { keys: INPUTS.keys, evidenceLevels: INPUTS.evidence.levels, feasibility: INPUTS.feasibility.labels, spendSplit: INPUTS.spendSplit, dataPlatformBilling: INPUTS.dataPlatformBilling.options }
   };
 }
 
