@@ -24,7 +24,7 @@ import references from './published-references.json' with { type: 'json' };
 import { plausibilityChecks, spendShareOfRevenue, type PlausibilityCheck } from './plausibility';
 import { scopeCounts } from './evaluate.cjs';
 import config from './canon/config/master-v6.6.json' with { type: 'json' };
-import { indicativeFor, withConsultantFeasibility, withSuppliedEvidence, type CostIqCalculationContext, type CostIqReportInput, type CostIqResult } from './report';
+import { finopsReviewPackage, indicativeFor, withConsultantFeasibility, withSuppliedEvidence, type CostIqCalculationContext, type CostIqReportInput, type CostIqResult } from './report';
 import { evaluateNonCloud, parseNonCloudEvidence, type NonCloudResult } from './non-cloud-levers';
 import { COST_IQ_SUMMARY_SCHEMA, type CostIqSummary } from '../finops-iq/v3/cost-iq-summary';
 import type { IndicativeResult } from './indicative';
@@ -52,7 +52,11 @@ export interface CalculationReportContext {
   references: { version: string; spendToRevenue: unknown };
   benchmark: { low: number | null; high: number | null } | null;
   plausibility: PlausibilityCheck[];
-  delivery: { version: string; packages: unknown[] };
+  /**
+   * `resolved` (final corrections): delivery packages the report resolves for this assessment rather than taking from the
+   * library as written. Today only R-003 with a quantified FinOps IQ line linked; empty otherwise, so nothing is duplicated.
+   */
+  delivery: { version: string; packages: unknown[]; resolved?: Record<string, unknown> };
 }
 
 export interface CostIqCalculation {
@@ -114,6 +118,15 @@ const digestOf = (raw: string | null | undefined) => (raw == null ? null : sha(r
 const parse = <T>(raw: string | null | undefined, fallback: T): T => { try { return raw ? (JSON.parse(raw) as T) : fallback; } catch { return fallback; } };
 const contentDigest = (c: Omit<CostIqCalculation, 'digest'>) => sha(stableJson(c));
 
+/** The delivery packages of this assessment's recommendations, and any the report resolves for it (R-003 beside FinOps IQ). */
+function deliveryContext(recommended: Set<string>, raised: string[], finops: CostIqSummary | null) {
+  const packages = ((delivery as any).packages as any[]).filter(p => recommended.has(p.recommendationId));
+  const resolved: Record<string, unknown> = {};
+  const base = packages.find(p => p.recommendationId === 'R-003');
+  if (base && finops?.status === 'quantified') resolved['R-003'] = finopsReviewPackage(base, raised);
+  return { version: (delivery as any).version, packages, resolved };
+}
+
 /** The reporting currency: the record's, else the one answered in the assessment. */
 const currencyOf = (r: CalculationRecord, answers: Record<string, unknown>) => (r.clientCurrency || (typeof answers['CTX-01'] === 'string' ? (answers['CTX-01'] as string) : '') || null);
 
@@ -140,7 +153,7 @@ export function buildCalculation(record: CalculationRecord, ctx: {
   if (evidence?.ok) result = withSuppliedEvidence(result, evidence.value.evidence, answers);
   const currency = currencyOf(record, answers);
   const selectedAreas = parse<string[]>(record.selectedAreasJson, []);
-  const recommended = new Set((Array.isArray(raw.recommendations) ? raw.recommendations : []).map((r: any) => r.id));
+  const recommended = new Set<string>((Array.isArray(raw.recommendations) ? raw.recommendations : []).map((r: any) => String(r.id)));
   const indicative = indicativeFor({ result, answers, selectedAreas: [], scope: { shown: 0, answered: 0 }, assessmentDate: '', currency: currency ?? undefined, finops, nonCloud });
   const body: Omit<CostIqCalculation, 'digest'> = {
     schema: CALCULATION_SCHEMA, assessmentId: record.assessmentId, revision: ctx.revision, previousRevision: ctx.previousRevision,
@@ -158,7 +171,7 @@ export function buildCalculation(record: CalculationRecord, ctx: {
       references: { version: (references as any).version, spendToRevenue: (references as any).spendToRevenue },
       benchmark: spendShareOfRevenue(answers),
       plausibility: plausibilityChecks(answers),
-      delivery: { version: (delivery as any).version, packages: ((delivery as any).packages as any[]).filter(p => recommended.has(p.recommendationId)) }
+      delivery: deliveryContext(recommended, result.findings.map(f => f.id), finops)
     })),
     calculation: JSON.parse(JSON.stringify({
       findings: result.findings.map(f => ({ id: f.id, consultant: f.consultant ?? {} })),
@@ -190,6 +203,7 @@ function packRevisions(revisions: CostIqCalculation[]): { shared: Record<string,
   });
   return { shared, packed };
 }
+class HistoryError extends Error {}
 function unpackRevisions(packed: any[], shared: Record<string, unknown> | undefined): CostIqCalculation[] {
   return packed.map(r => {
     const copy: any = { ...r, ...(r?.report ? { report: { ...r.report } } : {}) };
@@ -197,7 +211,9 @@ function unpackRevisions(packed: any[], shared: Record<string, unknown> | undefi
       const holder = b ? copy[a] : copy, key = b ?? a;
       const ref = holder?.[key]?.$shared;
       if (typeof ref !== 'string') continue;
-      if (!shared || !(ref in shared)) throw new Error('shared block missing');
+      if (!shared || !(ref in shared)) throw new HistoryError('a referenced shared block is missing');
+      // Final corrections: a shared block must still be the content its reference names.
+      if (sha(stableJson(shared[ref])) !== ref) throw new HistoryError('a shared block does not match its reference');
       holder[key] = JSON.parse(JSON.stringify(shared[ref]));
     }
     return copy;
@@ -218,6 +234,10 @@ function historyProblem(env: any, revisions: any[]): string | null {
     if (r.previousRevision !== (k === 0 ? null : k)) return `revision ${k + 1} does not follow revision ${k === 0 ? 'none' : k}`;
     if (k === 0 ? !['completion', 'retrospective'].includes(r.basis) : r.basis !== 'revision') return `revision ${k + 1}: basis ${r.basis} not allowed here`;
     if (r.assessmentId !== revisions[0].assessmentId) return `revision ${k + 1} belongs to another assessment`;
+    // Final corrections: every revision, not only the one a report asks for, must match its own digest. One altered
+    // revision invalidates the whole history.
+    const { digest, ...body } = r;
+    if (typeof digest !== 'string' || contentDigest(body) !== digest) return `revision ${k + 1}: digest does not match its content`;
   }
   if (env.current !== revisions.length) return 'current revision does not match the last one stored';
   if (env.count !== revisions.length) return 'revision count does not match the revisions stored';
@@ -237,8 +257,8 @@ export function readCalculations(record: Pick<CalculationRecord, 'calculationsJs
     const problem = historyProblem(env, revisions);
     if (problem) return { ok: false, error: `calculation store: ${problem}` };
     return { ok: true, current: env.current, revisions };
-  } catch {
-    return { ok: false, error: 'calculation store: unreadable' };
+  } catch (err) {
+    return { ok: false, error: err instanceof HistoryError ? `calculation store: ${err.message}` : 'calculation store: unreadable' };
   }
 }
 

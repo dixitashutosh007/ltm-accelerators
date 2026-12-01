@@ -9,7 +9,9 @@
  *
  * ENGINE_VERSION covers the calculation and report code (the canonical engine, the adapter, the evidence gate, the indicative
  * and non-cloud sizing, the CIO context, the calculation snapshot, the report builder, the plausibility checks and the shared
- * figure formatting). 10.3.0: the Increment 1 follow-up records the report context with each calculation. The version lock (component-versions.lock.json) fails a
+ * figure formatting); the report renderer's version is this one too. 10.3.0: the Increment 1 follow-up records the report
+ * context with each calculation. 10.4.0: final corrections (every revision verified on read, the resolved R-003 package
+ * stored, renderer version shown). The version lock (component-versions.lock.json) fails a
  * test when that code or any versioned library changes without its version changing.
  */
 const manifest = require('./canon/RELEASE_MANIFEST.json');
@@ -24,7 +26,7 @@ const delivery = require('./delivery-library.json');
 const references = require('./published-references.json');
 
 /** The calculation code's version. Bump it with any change to the files the lock lists under `engine`. */
-const ENGINE_VERSION = '10.3.0';
+const ENGINE_VERSION = '10.4.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';

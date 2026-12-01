@@ -66,8 +66,8 @@
       ]
     },
     "engine": {
-      "version": "10.3.0",
-      "sha256": "2ab8a9cd64a9b5270e2ebc1579f87b0e202dd5aba2ad871e6b7736f1cb249d3d",
+      "version": "10.4.0",
+      "sha256": "56be1f6017b075f59938b67e2496e1cc701ba30b34ba6632acb67174ee174161",
       "files": [
         "canon/costiq-engine-v10.cjs",
         "evaluate.cjs",

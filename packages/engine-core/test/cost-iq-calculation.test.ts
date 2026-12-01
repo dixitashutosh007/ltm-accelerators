@@ -8,7 +8,8 @@ import { createRequire } from 'node:module';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { appendCalculation, buildCalculation, calculationFor, readCalculations, reportInputFromCalculation, MAX_CALCULATIONS_BYTES, type CalculationRecord } from '../src/accelerators/cost-iq/calculation';
+import { appendCalculation, buildCalculation, calculationFor, calculationSummary, readCalculations, reportInputFromCalculation, stableJson, MAX_CALCULATIONS_BYTES, type CalculationRecord } from '../src/accelerators/cost-iq/calculation';
+import { createHash } from 'node:crypto';
 import { costIqBacklog, costIqBrief, costIqReport, indicativeFor, resolveCostIqField, withConsultantFeasibility, withSuppliedEvidence, type CostIqReportInput } from '../src/accelerators/cost-iq/report';
 import { indicativeFigures, INDICATIVE_LIBRARY } from '../src/accelerators/cost-iq/indicative';
 import CONSULTANT_INPUTS from '../src/accelerators/cost-iq/consultant-inputs.json' with { type: 'json' };
@@ -230,7 +231,8 @@ describe('D2 revisions, and what is refused', () => {
     expect(calculationFor({ ...r, calculationsJson: 'not json' })).toMatchObject({ ok: false, error: 'calculation_invalid' });
     expect(calculationFor({ ...r, calculationsJson: JSON.stringify({ schema: 'other' }) })).toMatchObject({ ok: false, error: 'calculation_invalid' });
     // A figure changed after the fact breaks the digest.
-    expect(calculationFor(tamper(r, revs => { revs[0].calculation.indicative.total.high *= 2; }))).toMatchObject({ ok: false, error: 'calculation_invalid', detail: 'calculation digest does not match its content' });
+    // Caught while reading the history (final corrections), before any revision is selected.
+    expect(calculationFor(tamper(r, revs => { revs[0].calculation.indicative.total.high *= 2; }))).toMatchObject({ ok: false, error: 'calculation_invalid', detail: expect.stringMatching(/digest does not match its content/) });
     expect(calculationFor(tamper(r, revs => { revs[0].parameters.indicativeLibrary.findings['F-033'].rate = [0.5, 0.9]; }))).toMatchObject({ ok: false, error: 'calculation_invalid' });
     // Inputs other than the ones it was made from.
     expect(calculationFor({ ...r, answersJson: JSON.stringify({ ...ANSWERS, 'CORE-04': 'GT1B' }) })).toMatchObject({ ok: false, error: 'calculation_invalid' });
@@ -433,5 +435,149 @@ describe('Follow-up: history written by Increment 1 stays readable (7)', () => {
     const after = (readCalculations({ calculationsJson: a.calculationsJson }) as any).revisions;
     expect(after.slice(0, 2)).toEqual(before);
     expect(after[2].report).toBeDefined();
+  });
+});
+
+/**
+ * Final corrections: every revision and every shared block is verified whenever the history is read, so one altered revision
+ * invalidates the whole history; the R-003 package resolved beside a linked FinOps IQ result is stored and reused.
+ */
+describe('Final corrections: the whole history is verified on read', () => {
+  const two = () => {
+    const r1 = completed();
+    const a = appendCalculation(r1, buildCalculation(r1, ctx({ revision: 2, previousRevision: 1, basis: 'revision', reason: 'lever_evidence' }))) as any;
+    return { ...r1, calculationsJson: a.calculationsJson } as CalculationRecord;
+  };
+  /** Edits the stored (deduplicated) body as written, then re-encodes it. */
+  const editStored = (record: CalculationRecord, edit: (body: any) => void): CalculationRecord => {
+    const env = JSON.parse(record.calculationsJson!);
+    const body = JSON.parse(gunzipSync(Buffer.from(env.revisions, 'base64')).toString('utf8'));
+    edit(body);
+    return { ...record, calculationsJson: JSON.stringify({ ...env, revisions: gzipSync(Buffer.from(JSON.stringify(body))).toString('base64') }) };
+  };
+  const failsClosed = (bad: CalculationRecord, why: RegExp) => {
+    const read = readCalculations(bad);
+    expect(read.ok).toBe(false);
+    expect((read as any).error).toMatch(why);
+    expect(calculationFor(bad)).toMatchObject({ ok: false, error: 'calculation_invalid' });
+    expect(calculationFor(bad, 1)).toMatchObject({ ok: false, error: 'calculation_invalid' });
+    expect(calculationFor(bad, 2)).toMatchObject({ ok: false, error: 'calculation_invalid' });
+    expect(calculationSummary(bad)).toMatchObject({ status: 'invalid' });
+    expect(appendCalculation(bad, buildCalculation(bad, ctx({ revision: 3, previousRevision: 2, basis: 'revision', reason: 'lever_evidence' }))).ok).toBe(false);
+  };
+
+  it('the untouched history reads, and both revisions verify', () => {
+    const r = two();
+    expect(readCalculations(r).ok).toBe(true);
+    expect(calculationSummary(r)).toMatchObject({ status: 'recorded', current: 2 });
+  });
+
+  it('1, 5, 6. revision 1 altered while revision 2 is intact: the whole history, the current revision and any append are refused', () => {
+    const bad = editStored(two(), body => { body.revisions[0].calculation.indicative.total.high += 1; });
+    failsClosed(bad, /revision 1: digest does not match its content/);
+  });
+
+  it('2. an altered shared parameter block is refused', () => {
+    const bad = editStored(two(), body => { body.shared[body.revisions[0].parameters.$shared].indicativeLibrary.findings['F-033'].rate = [0.5, 0.9]; });
+    failsClosed(bad, /shared block does not match its reference/);
+  });
+
+  it('3. an altered shared delivery block is refused', () => {
+    const bad = editStored(two(), body => { body.shared[body.revisions[0].report.delivery.$shared].packages[0].workstreams[0].durationWeeks = [40, 50]; });
+    failsClosed(bad, /shared block does not match its reference/);
+  });
+
+  it('4. a referenced shared block that is missing is refused', () => {
+    const bad = editStored(two(), body => { delete body.shared[body.revisions[1].report.references.$shared]; });
+    failsClosed(bad, /referenced shared block is missing/);
+  });
+
+  it('an altered shared block stored under a fresh reference still fails, on the revisions\' own digests', () => {
+    const bad = editStored(two(), body => {
+      const old = body.revisions[0].parameters.$shared;
+      const block = body.shared[old];
+      block.consultantInputs.feasibility.factors.MEDIUM = 0.99;
+      const id = createHash('sha256').update(stableJson(block), 'utf8').digest('hex');
+      body.shared[id] = block; delete body.shared[old];
+      for (const r of body.revisions) r.parameters.$shared = id;
+    });
+    failsClosed(bad, /revision 1: digest does not match its content/);
+  });
+
+  it('the plain-list history written by Increment 1 still reads and verifies in full', () => {
+    const rec = JSON.parse(readFileSync(join(__dirname, 'fixtures/cost-iq-calculation-increment1.json'), 'utf8')).record;
+    expect(readCalculations(rec)).toMatchObject({ ok: true, current: 2 });
+  });
+});
+
+describe('Final corrections: the R-003 review package resolved beside FinOps IQ is stored', () => {
+  const g = JSON.parse(readFileSync(join(__dirname, '../../../docs/cio-readiness/cost-iq/goldens.json'), 'utf8')).clients.find((c: any) => c.id === 'profile: cloud-heavy');
+  const answers = { ...g.answers, 'CTX-01': 'GBP' };
+  const base = (finops: any): CalculationRecord => {
+    const areas = Object.keys(MASTER.settings.selection.areas);
+    const result = adapter.evaluateCostIq({ answers, scope: { selectedAreas: areas } });
+    expect(result.recommendations.some((x: any) => x.id === 'R-003')).toBe(true);
+    const record: CalculationRecord = { assessmentId: 'CIQ-R003-0001', answersJson: JSON.stringify(answers), selectedAreasJson: JSON.stringify(areas), resultJson: JSON.stringify(result), finopsSummaryJson: finops ? JSON.stringify(finops) : null, finopsAssessmentId: finops ? 'FIQ-1' : null, clientCurrency: 'GBP', completedAt: '2026-12-01T10:00:00Z', releaseId: check.versions.releaseId, methodologyVersion: check.versions.methodologyVersion };
+    const a = appendCalculation({ calculationsJson: null }, buildCalculation(record, ctx())) as any;
+    return { ...record, calculationsJson: a.calculationsJson };
+  };
+  const first = (r: CalculationRecord) => (readCalculations(r) as any).revisions[0];
+  const input = (r: CalculationRecord) => { const f = calculationFor(r) as any; return reportInputFromCalculation(r, f.calc, { scope: { shown: 0, answered: 0 }, assessmentDate: '2026-12-01' }); };
+  /** The calculation as an earlier version of the R-003 logic would have stored it, re-hashed as the server would have. */
+  const madeEarlier = (r: CalculationRecord): CalculationRecord => {
+    const calc = JSON.parse(JSON.stringify(first(r)));
+    const p = calc.report.delivery.resolved['R-003'];
+    p.offeringName = 'FinOps IQ Result Review (earlier wording)';
+    p.workstreams[0].durationWeeks = [2, 3]; p.workstreams[0].effortFteWeeks = [1, 2];
+    p.sow.deliverables = ['Review note', 'Evidence register'];
+    const { digest, ...body } = calc;
+    calc.digest = createHash('sha256').update(stableJson(body), 'utf8').digest('hex');
+    const a = appendCalculation({ calculationsJson: null }, calc) as any;
+    return { ...r, calculationsJson: a.calculationsJson };
+  };
+
+  it('stores the resolved package when a quantified FinOps IQ result is linked, and nothing extra when it is not', () => {
+    const linked = first(base(SUMMARY));
+    expect(linked.calculation.finops).toMatchObject({ status: 'quantified' });
+    expect(Object.keys(linked.report.delivery.resolved)).toEqual(['R-003']);
+    expect(linked.report.delivery.resolved['R-003']).toMatchObject({ recommendationId: 'R-003', offeringName: 'Review of the Linked FinOps IQ Result', sow: { deliverables: ['Review note'] } });
+    expect(first(base(null)).report.delivery.resolved).toEqual({});
+  });
+
+  it('historical reports and backlogs use the stored package, not today\'s R-003 logic', () => {
+    const r = madeEarlier(base(SUMMARY));
+    const i = input(r);
+    const consultant = JSON.stringify(costIqReport(i, { ...opts, view: 'consultant' }));
+    expect(consultant).toContain('FinOps IQ Result Review (earlier wording)');
+    expect(consultant).toContain('Evidence register');
+    expect(consultant).not.toContain('Review of the Linked FinOps IQ Result');
+    expect(JSON.stringify(costIqBacklog(i, 'consultant'))).toContain('FinOps IQ Result Review (earlier wording)');
+    // A report built without a calculation uses today's code.
+    const live: CostIqReportInput = { ...i, calculation: null };
+    expect(JSON.stringify(costIqReport(live, { ...opts, view: 'consultant' }))).toContain('Review of the Linked FinOps IQ Result');
+    for (const view of ['client', 'consultant'] as const) expect(checkCostIqReport(costIqReport(i, { ...opts, view }), i, view, '2026-12-01').failures).toEqual([]);
+  });
+
+  it('a change to the live delivery library\'s R-003 entry leaves the stored resolved package as it was', () => {
+    const r = base(SUMMARY);
+    const before = JSON.stringify(costIqReport(input(r), { ...opts, view: 'consultant' }));
+    const lib = DELIVERY.packages.find((p: any) => p.recommendationId === 'R-003');
+    const saved = JSON.stringify(lib);
+    try { lib.sow.objectives = ['Changed']; lib.offeringType = 'other'; expect(JSON.stringify(costIqReport(input(r), { ...opts, view: 'consultant' }))).toEqual(before); }
+    finally { Object.assign(lib, JSON.parse(saved)); }
+  });
+});
+
+describe('Final corrections: calculation and renderer versions are named separately', () => {
+  it('the consultant edition names the stored calculation engine and the current report renderer; the client edition stays short', () => {
+    const r = completed();
+    const f = calculationFor(r) as any;
+    const i = reportInputFromCalculation(r, f.calc, { scope: { shown: 0, answered: 0 }, assessmentDate: '2026-12-01' });
+    const older = { ...i, calculation: { ...i.calculation!, versions: { ...i.calculation!.versions, engineVersion: '10.2.0' } } };
+    const v = costIqReport(older, { ...opts, view: 'consultant' }).meta.version;
+    expect(v).toContain('calculation engine 10.2.0');
+    expect(v).toContain(`report renderer ${release.ENGINE_VERSION}`);
+    expect(v).not.toMatch(/(^|· )engine /);
+    expect(costIqReport(older, { ...opts, view: 'client' }).meta.version).toBe(`Cost IQ methodology ${check.versions.methodologyVersion}`);
   });
 });

@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { setActivityStore } from '../_shared/activity-recorder.mjs';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
 import { createRequire } from 'node:module';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { createHandler as reportHandler } from '../cost-iq-report/handler';
 import { readCalculations } from '../../../packages/engine-core/src/accelerators/cost-iq/calculation';
 import { INDICATIVE_LIBRARY } from '../../../packages/engine-core/src/accelerators/cost-iq/indicative';
@@ -460,5 +461,19 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
     const r = await post(lever({ 'F-009': 'LOW' }));
     expect(r).toMatchObject({ status: 409, body: { error: 'assessment_changed' } });
     expect((await revisions()).map(x => x.revision)).toEqual([1]);
+  });
+
+  it('Final corrections: a corrupted older revision invalidates the history for the report, the summary and any change', async () => {
+    await post({ action: 'complete', snapshot: snap() });
+    await post(lever({ 'F-009': 'MEDIUM' }));
+    expect((await csv()).status).toBe(200);
+    const env = JSON.parse((await get()).calculationsJson!);
+    const body = JSON.parse(gunzipSync(Buffer.from(env.revisions, 'base64')).toString('utf8'));
+    body.revisions[0].createdBy = 'someone-else@example.com';
+    await store.update({ assessmentId: ID, calculationsJson: JSON.stringify({ ...env, revisions: gzipSync(Buffer.from(JSON.stringify(body))).toString('base64') }) });
+    expect(JSON.parse((await csv()).body)).toMatchObject({ error: 'calculation_invalid' });
+    expect(JSON.parse((await csv({ revision: '2' })).body)).toMatchObject({ error: 'calculation_invalid' });
+    expect((await call(event('GET', { query: { assessmentId: ID } }))).body.data.calculation).toMatchObject({ status: 'invalid' });
+    expect((await post(lever({ 'F-009': 'LOW' }))).body.error).toBe('calculation_invalid');
   });
 });

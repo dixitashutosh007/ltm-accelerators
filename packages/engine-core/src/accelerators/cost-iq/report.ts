@@ -23,6 +23,7 @@ import CONSULTANT_INPUTS from './consultant-inputs.json' with { type: 'json' };
 import { applyEvidenceGate, type EvidenceGate } from './evidence-gate.cjs';
 import { evaluateIndicative, indicativeFigures, INDICATIVE_LIBRARY, type IndicativeResult, type FindingSizingInputs } from './indicative';
 import { plausibilityChecks, spendShareOfRevenue } from './plausibility';
+import { ENGINE_VERSION as RENDERER_VERSION } from './release.cjs';
 
 const PLATFORM = 'LTM Vantage · Responsible Advisory';
 const PRODUCT = 'Cost IQ';
@@ -95,7 +96,7 @@ export interface CostIqCalculationContext {
     references: { version: string; spendToRevenue: any };
     benchmark: { low: number | null; high: number | null } | null;
     plausibility: ReturnType<typeof plausibilityChecks>;
-    delivery: { version: string; packages: any[] };
+    delivery: { version: string; packages: any[]; resolved?: Record<string, any> };
   } | null;
 }
 
@@ -232,13 +233,18 @@ function versionLine(i: CostIqReportInput, client: boolean): string {
   if (client) return `Cost IQ methodology ${completedUnder ? `${completedUnder}, sized under ${v.methodologyVersion}` : v.methodologyVersion}`;
   const parts = [`Cost IQ ${v.methodologyVersion}`, `release ${v.releaseId}`];
   if (k) {
-    parts.push(`engine ${k.versions.engineVersion}`, `sizing library ${k.versions.indicativeLibraryVersion}`);
+    // Final corrections: the figures come from the calculation engine stored with the calculation; the wording and layout come
+    // from the report renderer running now. The consultant edition names both, so neither is taken for the other.
+    parts.push(`calculation engine ${k.versions.engineVersion}`, `sizing library ${k.versions.indicativeLibraryVersion}`);
     // Increment 1 follow-up: the delivery and reference versions recorded with the calculation, or a plain statement that an
     // older calculation did not record them and the report uses the current ones.
     parts.push(k.report ? `delivery library ${k.report.delivery.version} · references ${k.report.references.version}` : 'delivery, references and scope counts from the current libraries (not recorded with this calculation)');
+    // A revision made before resolved packages were stored rebuilds R-003's FinOps IQ review with the current code; say so.
+    if (k.report && !k.report.delivery.resolved && i.finops?.status === 'quantified' && i.result.recommendations.some(r => r.id === 'R-003')) parts.push('FinOps IQ review package from the current renderer (not recorded with this calculation)');
     parts.push(`calculation ${k.revision}${k.basis === 'retrospective' ? ' (recorded after completion)' : ''}`);
     if (k.completion.releaseId && k.completion.releaseId !== v.releaseId) parts.push(`completed under ${k.completion.releaseId}`);
   }
+  parts.push(`report renderer ${RENDERER_VERSION}`);
   return parts.join(' · ');
 }
 
@@ -969,12 +975,29 @@ const bullets = (c: Ctx, items: string[]): Seg[] => items.flatMap((t, k) => [k ?
  * short review of that result, so the report never asks the client to scope what it says is done (H4).
  */
 function pkg(c: Ctx, id: string): Package | undefined {
+  // Final corrections: a package the stored calculation resolved (R-003 beside a linked FinOps IQ result) is used as stored,
+  // never rebuilt with today's code.
+  const stored = c.i.calculation?.report?.delivery.resolved?.[id];
+  if (stored) return stored as Package;
   const found = packagesOf(c.i).get(id);
   if (!found) return undefined;
+  const raised = c.findings.map(f => f.id);
+  if (id === 'R-003' && c.i.finops?.status === 'quantified') return finopsReviewPackage(found, raised);
+  return withRaisedPrerequisites(found, raised);
+}
+/** The package as written, with prerequisites kept only for raised findings. */
+function withRaisedPrerequisites(found: Package, raised: string[]): Package {
   const base = { ...found, offeringName: uk(found.offeringName) };
-  const raised = new Set(c.findings.map(f => f.id));
-  const prerequisites = base.prerequisites.filter(t => { const m = /^Evidence for (F-\d{3})\b/.exec(t); return !m || raised.has(m[1]); });
-  if (id !== 'R-003' || c.i.finops?.status !== 'quantified') return { ...base, prerequisites };
+  const set = new Set(raised);
+  return { ...base, prerequisites: base.prerequisites.filter(t => { const m = /^Evidence for (F-\d{3})\b/.exec(t); return !m || set.has(m[1]); }) };
+}
+/**
+ * R-003 when a quantified FinOps IQ result is linked: a short review of that result instead of a new FinOps IQ assessment. The
+ * calculation stores the package this returns (calculation.ts), so a historical report keeps it whatever this code becomes.
+ */
+export function finopsReviewPackage(found: Package, raised: string[]): Package {
+  const base = withRaisedPrerequisites(found, raised);
+  const prerequisites = base.prerequisites;
   return {
     ...base,
     offeringName: 'Review of the Linked FinOps IQ Result',
