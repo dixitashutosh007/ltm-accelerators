@@ -125,6 +125,10 @@ const schema = a.schema({
       // AI narrative (CQ8): the consultant's per-engagement switch and the last narrative that passed the grounding check.
       aiEnabled: a.boolean(),
       narrativeJson: a.string(),
+      // Phase 2 increment 1 (D2): the calculation revisions the reports are built from, written by the server at completion
+      // and with each later change to the sizing inputs (compressed JSON, calculation.ts). Kept on the record so it shares
+      // its retention and deletion.
+      calculationsJson: a.string(),
       // Epoch seconds 24 months after the last change; DynamoDB time to live deletes the record then.
       expiresAt: a.integer()
     })

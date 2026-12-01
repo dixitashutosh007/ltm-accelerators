@@ -31,6 +31,11 @@ export interface CostIqAssessmentRecord {
   /** The consultant's per-engagement AI switch (off unless set) and the last narrative that passed the grounding check (CQ8). */
   aiEnabled?: boolean | null;
   narrativeJson?: string | null;
+  /**
+   * Phase 2 increment 1 (D2): the calculation revisions, compressed (calculation.ts). Written by the server at completion and
+   * with every later change to the sizing inputs; never sent to the browser, which gets a short list of revisions instead.
+   */
+  calculationsJson?: string | null;
   /** Epoch seconds 24 months after the last change; DynamoDB time to live deletes the record then. */
   expiresAt?: number | null;
 }
@@ -40,12 +45,16 @@ export interface CostIqAssessmentStore {
   /** Newest first, without answers and result. */
   listByRespondent(email: string): Promise<CostIqAssessmentRecord[]>;
   create(record: CostIqAssessmentRecord): Promise<CostIqAssessmentRecord>;
-  update(record: Partial<CostIqAssessmentRecord> & { assessmentId: string }): Promise<CostIqAssessmentRecord>;
+  /** With `expectedUpdatedAt`, writes only if the record still has that updatedAt; otherwise throws a concurrent-change error. */
+  update(record: Partial<CostIqAssessmentRecord> & { assessmentId: string }, opts?: { expectedUpdatedAt?: string }): Promise<CostIqAssessmentRecord>;
   delete(assessmentId: string): Promise<void>;
 }
 
 export const SUMMARY_FIELDS = 'assessmentId acceleratorId releaseId methodologyVersion status respondentEmail clientName clientSector clientCurrency startedAt updatedAt completedAt expiresAt resultJson finopsAssessmentId';
-export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson aiEnabled narrativeJson`;
+export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson aiEnabled narrativeJson calculationsJson`;
+
+/** A conditional write that lost to another change (DynamoDB's conditional check, or the in-memory store's). */
+export const isConcurrentChange = (err: unknown) => /ConditionalCheckFailed|conditional check failed: changed/i.test(String((err as any)?.message ?? err ?? ''));
 const PAGE_SIZE = 200, MAX_PAGES = 50;
 
 /** TTL deletes within days, not at once: a record past expiresAt counts as already deleted. */
@@ -76,7 +85,11 @@ export const appSyncStore: CostIqAssessmentStore = {
     const data = await graphql(`mutation CreateCostIqAssessment($input: CreateCostIqAssessmentInput!) { createCostIqAssessment(input:$input) { ${FIELDS} } }`, { input: record });
     return data.createCostIqAssessment;
   },
-  async update(record) {
+  async update(record, opts) {
+    if (opts?.expectedUpdatedAt) {
+      const data = await graphql(`mutation UpdateCostIqAssessment($input: UpdateCostIqAssessmentInput!, $condition: ModelCostIqAssessmentConditionInput) { updateCostIqAssessment(input:$input, condition:$condition) { ${FIELDS} } }`, { input: record, condition: { updatedAt: { eq: opts.expectedUpdatedAt } } });
+      return data.updateCostIqAssessment;
+    }
     const data = await graphql(`mutation UpdateCostIqAssessment($input: UpdateCostIqAssessmentInput!) { updateCostIqAssessment(input:$input) { ${FIELDS} } }`, { input: record });
     return data.updateCostIqAssessment;
   },
@@ -94,15 +107,16 @@ export function memoryStore(persist?: { load: () => CostIqAssessmentRecord[]; sa
     async get(id) { const r = items.get(id); return isLive(r) ? copy(r) : null; },
     async listByRespondent(email) {
       return newestFirst([...items.values()].filter(r => r.respondentEmail === email && isLive(r)))
-        .map(({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, ...rest }) => copy(rest) as CostIqAssessmentRecord);
+        .map(({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, calculationsJson, ...rest }) => copy(rest) as CostIqAssessmentRecord);
     },
     async create(record) {
       if (items.has(record.assessmentId)) throw new Error('conditional check failed: record exists');
       items.set(record.assessmentId, copy(record)); save(); return copy(record);
     },
-    async update(record) {
+    async update(record, opts) {
       const existing = items.get(record.assessmentId);
       if (!existing) throw new Error('conditional check failed: no record');
+      if (opts?.expectedUpdatedAt && existing.updatedAt !== opts.expectedUpdatedAt) throw new Error('conditional check failed: changed since read');
       const r = { ...existing, ...record };
       items.set(r.assessmentId, r); save(); return copy(r);
     },

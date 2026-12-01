@@ -7,6 +7,10 @@ import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { handler } from './handler';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
 
+// These tests cover the service, not release control (cost-iq-release.spec.ts): they run as a development environment,
+// where the draft Cost IQ release is permitted (Phase 2 increment 1, D4).
+process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
+
 process.env.ALLOWED_ORIGINS = 'https://app.example.com';
 let permitted = true;
 setPermissionSource(async () => (permitted ? { take: ['cost-iq'] } : { take: ['strategy-iq'] }));

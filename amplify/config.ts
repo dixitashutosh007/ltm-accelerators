@@ -71,3 +71,11 @@ export const SIGNUP_ALLOWED_DOMAINS = env('LTM_SIGNUP_ALLOWED_DOMAINS', 'ltm.com
  */
 export const PROTECTED_DOMAINS = env('LTM_PROTECTED_DOMAINS', 'ltm.com');
 export const ACCESS_CONTACT_EMAIL = env('LTM_ACCESS_CONTACT_EMAIL', 'ashutosh.dixit@ltm.com');
+
+/**
+ * Cost IQ release control (Phase 2, increment 1: D4). A draft Cost IQ release runs for everyone only where this says
+ * "development"; anywhere else (the default) only for the addresses in LTM_COST_IQ_DRAFT_RELEASE_USERS. An approved release
+ * runs for every caller with Cost IQ access. Set both in the Amplify console; neither is kept in the repository.
+ */
+export const COST_IQ_RELEASE_ENVIRONMENT = env('LTM_COST_IQ_RELEASE_ENVIRONMENT', 'production');
+export const COST_IQ_DRAFT_RELEASE_USERS = env('LTM_COST_IQ_DRAFT_RELEASE_USERS', '');

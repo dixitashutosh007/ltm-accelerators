@@ -5,8 +5,12 @@
  *                          &format=csv                      the backlog CSV
  *                          &format=brief                    the two-page CIO brief (PDF, always client edition)
  *                          &view=client                     client edition
- * Only a completed assessment has a report, built from the result the server stored at completion and the FinOps IQ
- * summary as it was when linked. A record belongs to its respondent (Admins may read any). Read-only.
+ *                          &revision=N                      an earlier calculation revision (default: the current one)
+ * Only a completed assessment has a report. Phase 2, increment 1 (D2, D3): it is built from the result stored at completion
+ * and the calculation the server stored with it (calculation.ts): the money, evidence gates, feasibility, ownership, FinOps
+ * IQ summary, sizing parameters and versions as calculated then, never recomputed with today's rules. A completed
+ * assessment with no calculation, or one that fails verification, has no report until a consultant records one; nothing
+ * falls back to the current rules. A record belongs to its respondent (Admins may read any). Read-only.
  */
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomUUID } from 'node:crypto';
@@ -15,10 +19,10 @@ import { authorized, canAccess } from '../_shared/resilience-data';
 import { withAcceleratorAccess, isConsultant } from '../_shared/access';
 import { checkCostIqReport } from '../../../packages/engine-core/src/report-checks/accelerators';
 import { failureMessage } from '../../../packages/engine-core/src/report-checks';
-import { costIqBacklog, costIqBrief, costIqReport, withConsultantFeasibility, withSuppliedEvidence, type CostIqReportInput, type CostIqResult } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
-import { evaluateNonCloud, parseNonCloudEvidence, reportingCurrency } from '../../../packages/engine-core/src/accelerators/cost-iq/non-cloud-levers';
-import { COST_IQ_SUMMARY_SCHEMA, type CostIqSummary } from '../../../packages/engine-core/src/accelerators/finops-iq/v3/cost-iq-summary';
+import { costIqBacklog, costIqBrief, costIqReport } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
+import { calculationFor, reportInputFromCalculation } from '../../../packages/engine-core/src/accelerators/cost-iq/calculation';
 import { scopeCounts } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
+import { costIqRelease } from '../_shared/cost-iq-release';
 import { renderPdf } from '../../../packages/engine-core/src/report/pdf';
 import { toCsv } from '../../../packages/engine-core/src/report/csv';
 import { appSyncStore, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
@@ -33,11 +37,14 @@ const parse = <T>(json: string | null | undefined, fallback: T): T => { try { re
 export function createHandler(store: CostIqAssessmentStore, now: () => Date = () => new Date()) {
   return async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
     const requestId = event.requestContext?.requestId || randomUUID();
-    const headers = { ...corsHeaders(event, 'OPTIONS,GET', 'X-Request-Id'), 'X-Request-Id': requestId, 'Access-Control-Expose-Headers': 'Content-Disposition,X-Request-Id' };
+    const headers = { ...corsHeaders(event, 'OPTIONS,GET', 'X-Request-Id'), 'X-Request-Id': requestId, 'Access-Control-Expose-Headers': 'Content-Disposition,X-Request-Id,X-Cost-Iq-Calculation' };
     const respond = (statusCode: number, body: Record<string, unknown>): APIGatewayProxyResultV2 => ({ statusCode, headers, body: JSON.stringify({ ...body, requestId }) });
     const method = event.requestContext?.http?.method || 'GET';
     if (method === 'OPTIONS') return respond(200, {});
     if (!authorized(event)) return respond(403, { ok: false, error: 'forbidden' });
+    // D4: the report renderer is part of the release; a draft serves permitted callers only.
+    const gate = costIqRelease(event);
+    if (!gate.ok) return respond(gate.status, { ok: false, error: gate.error, message: gate.message });
     if (method !== 'GET') return respond(405, { ok: false, error: 'method_not_allowed' });
 
     const q = event.queryStringParameters ?? {};
@@ -49,38 +56,32 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
     const view = q.view === 'client' || !consultant ? 'client' : 'consultant';
     if (!q.assessmentId) return respond(400, { ok: false, error: 'assessmentId is required' });
     if (!FORMATS.has(format)) return respond(400, { ok: false, error: 'format: expected pdf, brief or csv' });
+    if (q.revision !== undefined && !/^[1-9]\d{0,3}$/.test(q.revision)) return respond(400, { ok: false, error: 'revision: expected a calculation revision number' });
     try {
       const item = await store.get(q.assessmentId);
       if (!item) return respond(404, { ok: false, error: 'assessment_not_found' });
       if (!canAccess(event, item.respondentEmail)) return respond(403, { ok: false, error: 'assessment_access_denied' });
       if (item.status !== 'completed' || !item.resultJson) return respond(409, { ok: false, error: 'assessment_not_completed', message: 'Complete the assessment to produce its report.' });
 
+      // D2: the stored, verified calculation, or no report. Never the current rules in its place.
+      const found = calculationFor(item, q.revision ? Number(q.revision) : null);
+      if (!found.ok) {
+        console.error('[CostIqReport] no usable calculation', { requestId, assessmentId: q.assessmentId, error: found.error, detail: found.detail });
+        const message = found.error === 'calculation_missing'
+          ? 'This assessment was completed before calculations were stored. A consultant must record its calculation before a report can be issued; it will be marked as recorded after completion.'
+          : found.error === 'calculation_revision_not_found' ? 'That calculation revision does not exist for this assessment.'
+            : 'The stored calculation for this assessment could not be verified, so no report is issued.';
+        return respond(found.error === 'calculation_revision_not_found' ? 404 : 409, { ok: false, error: found.error, message });
+      }
       const answers = parse<Record<string, unknown>>(item.answersJson, {});
       const selectedAreas = parse<string[]>(item.selectedAreasJson, []);
-      const summary = parse<CostIqSummary | null>(item.finopsSummaryJson, null);
       const date = String(item.completedAt ?? now().toISOString()).slice(0, 10);
-      const input: CostIqReportInput = {
-        result: JSON.parse(item.resultJson) as CostIqResult,
-        answers, selectedAreas,
-        scope: scopeCounts({ answers, scope: { selectedAreas } }),
-        assessmentDate: date,
-        currency: reportingCurrency(item),
-        // A summary this build does not know is left out, and the report says the cloud line is not quantified.
-        finops: summary && summary.schema === COST_IQ_SUMMARY_SCHEMA ? summary : null
-      };
-      // Sized here, from the stored evidence and the findings raised, so a later link or unlink moves the total with it.
-      const stored = parse<unknown>(item.leverEvidenceJson, null);
-      const evidence = stored ? parseNonCloudEvidence(stored) : null;
-      input.nonCloud = evidence?.ok ? evaluateNonCloud(evidence.value, input.result.findings.map(f => f.id), input.finops) : null;
-      // Production plan 2.4: feasibility ratings recorded with the measured figures size the practical value.
-      if (evidence?.ok) input.result = withConsultantFeasibility(input.result, evidence.value.feasibility);
-      // VM1: named evidence recorded after scoring opens each finding's gate; without it every range stays a hypothesis.
-      if (evidence?.ok) input.result = withSuppliedEvidence(input.result, evidence.value.evidence, answers);
+      const input = reportInputFromCalculation(item, found.calc, { scope: scopeCounts({ answers, scope: { selectedAreas } }), assessmentDate: date });
       const client = item.clientName || 'the organisation';
       if (format === 'csv') {
         return {
           statusCode: 200,
-          headers: { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fileName(client, date, view, 'csv')}"`, 'Cache-Control': 'no-store' },
+          headers: { ...headers, 'X-Cost-Iq-Calculation': String(found.calc.revision), 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fileName(client, date, view, 'csv')}"`, 'Cache-Control': 'no-store' },
           body: toCsv(costIqBacklog(input, view))
         };
       }
@@ -102,7 +103,7 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       const pdf = await renderPdf(doc);
       return {
         statusCode: 200,
-        headers: { ...headers, 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileName(client, date, edition, 'pdf', brief ? 'brief-' : '')}"`, 'Cache-Control': 'no-store', 'X-Report-Checks': `pass ${checked.checks.join(' ')}` },
+        headers: { ...headers, 'X-Cost-Iq-Calculation': String(found.calc.revision), 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileName(client, date, edition, 'pdf', brief ? 'brief-' : '')}"`, 'Cache-Control': 'no-store', 'X-Report-Checks': `pass ${checked.checks.join(' ')}` },
         body: pdf.toString('base64'),
         isBase64Encoded: true
       };

@@ -32,7 +32,8 @@ import { costIqNarrativeWorkerFunction } from './functions/cost-iq-narrative-wor
 import { finopsIqReportFunction } from './functions/finops-iq-report/resource';
 import {
   ADMIN_GROUP, API_GATEWAY_CORS_ORIGINS, API_BURST_LIMIT, API_RATE_LIMIT, KEEP_LEGACY_API,
-  REGION, REPORTS_BUCKET, SUPER_ADMIN_EMAILS, SIGNUP_ALLOWED_DOMAINS, SIGNUP_ALLOWED_EMAILS, PROTECTED_DOMAINS
+  REGION, REPORTS_BUCKET, SUPER_ADMIN_EMAILS, SIGNUP_ALLOWED_DOMAINS, SIGNUP_ALLOWED_EMAILS, PROTECTED_DOMAINS,
+  COST_IQ_RELEASE_ENVIRONMENT, COST_IQ_DRAFT_RELEASE_USERS
 } from './config';
 
 export const backend = defineBackend({
@@ -143,6 +144,12 @@ for (const fn of [
     actions: ['s3:GetObject'],
     resources: [`arn:aws:s3:::${REPORTS_BUCKET}/config/rbac-permissions.json`, `arn:aws:s3:::${REPORTS_BUCKET}/config/domain-rules.json`]
   }));
+}
+
+// Cost IQ release control (Phase 2, increment 1: D4): every Cost IQ service checks the release against these (fail closed).
+for (const fn of [backend.evaluateCostIqFunction, backend.manageCostAssessmentFunction, backend.costIqReportFunction, backend.costIqNarrativeFunction]) {
+  fn.addEnvironment('COST_IQ_RELEASE_ENVIRONMENT', COST_IQ_RELEASE_ENVIRONMENT);
+  fn.addEnvironment('COST_IQ_DRAFT_RELEASE_USERS', COST_IQ_DRAFT_RELEASE_USERS);
 }
 
 // The services that record assessment activity (P2) write one item per assessment; only those that can delete an

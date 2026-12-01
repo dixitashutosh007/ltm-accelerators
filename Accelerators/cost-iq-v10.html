@@ -573,11 +573,15 @@ async function downloadReport(format,view,btn){
   if(btn)btn.disabled=true;say('Preparing the report…');
   try{
     const r=await authedFetch(window.CostIqPersistence.base()+'/api/cost-iq/report?assessmentId='+encodeURIComponent(savedAssessment.assessmentId)+'&format='+format+'&view='+view);
-    if(!r.ok){let m='HTTP '+r.status;try{const d=await r.json();m=d.message||d.error||m}catch(e){}throw Error(m)}
+    if(!r.ok){let m='HTTP '+r.status,code='';try{const d=await r.json();m=d.message||d.error||m;code=d.error||''}catch(e){}const err=Error(m);err.code=code;throw err}
     const blob=await r.blob();const m=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||'');
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=m?m[1]:'cost-iq-report.'+(format==='brief'?'pdf':format);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     say('Downloaded.');
-  }catch(e){say('Not downloaded: '+e.message)}
+  }catch(e){
+    say('Not downloaded: '+e.message);
+    // Phase 2 increment 1 (D2): completed before calculations were stored. A consultant may record one now, marked as recorded after completion.
+    if(e.code==='calculation_missing'&&isConsultantUser()&&note){note.insertAdjacentHTML('beforeend',' <button class="btn" id="recordCalc">Record its calculation now</button>');$('recordCalc').onclick=async function(){this.disabled=true;try{savedAssessment=await window.CostIqPersistence.recordCalculation(savedAssessment.assessmentId);say('Calculation recorded under the current release, marked as recorded after completion. Download the report again.')}catch(x){say('Not recorded: '+x.message)}}}
+  }
   finally{if(btn)btn.disabled=false}
 }
 function fail(m){$('app').innerHTML='<div class="card"><h2>Cost IQ is temporarily unavailable</h2><p class="muted">'+esc(m)+'</p><button class="btn primary" onclick="boot()">Retry</button></div>'}

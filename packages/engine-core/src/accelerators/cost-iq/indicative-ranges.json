@@ -1,6 +1,7 @@
 {
   "schema": "cost-iq-indicative/1",
-  "libraryVersion": "1.1.0",
+  "libraryVersion": "1.2.0",
+  "versionHistory": "1.2.0 (1 Dec 2026, Phase 2 increment 1): versions the content the Phase 1 corrections added without a bump: the F-033 recorded base (C1, C4), the FinOps IQ overlap rules (VM2), the F-011 sizing triggers (VM3) and the practical rules they feed (VM4, C2, C5). No rate, share or threshold changed. 1.1.0: bank 7.0 (30 Nov 2026).",
   "statusAsOf": "2026-11-30",
   "owner": "finops-cost-lead (agent); approver: product owner; calibration: LTM practice lead before external use",
   "decision": "Owner decision of 12 Nov 2026 (PRODUCT-GRADE-PLAN.md, A1): size each cost finding with an LTM planning range, labelled as such, because no public source gives a savings range for these levers (non-cloud-lever-sources.md). Measured figures replace a range where the client supplies them.",

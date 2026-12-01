@@ -12,6 +12,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setActivityStore } from '../_shared/activity-recorder.mjs';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
+import { createRequire } from 'node:module';
+import { createHandler as reportHandler } from '../cost-iq-report/handler';
+import { readCalculations } from '../../../packages/engine-core/src/accelerators/cost-iq/calculation';
+import { INDICATIVE_LIBRARY } from '../../../packages/engine-core/src/accelerators/cost-iq/indicative';
+
+const require = createRequire(import.meta.url);
+const engine = require('../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
+
+// These tests cover the service, not release control (cost-iq-release.spec.ts): they run as a development environment,
+// where the draft Cost IQ release is permitted (Phase 2 increment 1, D4).
+process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
 
 const ME = 'consultant@example.com';
 const NOW = new Date('2026-11-04T10:00:00Z');
@@ -131,7 +142,7 @@ describe('Cost IQ assessment API', () => {
 
   it('validates the snapshot', async () => {
     expect((await save({ assessmentId: 'x' })).status).toBe(400);
-    expect((await save({ releaseId: '' })).status).toBe(400);
+    // D1 (Phase 2 increment 1): version fields from the browser are no longer required; the server stamps its own (tests below).
     expect((await save({ selectedAreasJson: '{}' })).status).toBe(400);
     expect((await save({ answersJson: '[1]' })).status).toBe(400);
     expect((await save({ answersJson: 'not json' })).status).toBe(400);
@@ -269,3 +280,175 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
   });
 });
 
+
+/**
+ * Phase 2, increment 1 (D1, D2) at the service: the server stamps the versions, completion stores calculation revision 1,
+ * later supported changes append revisions without rewriting earlier ones, and the report is reproduced from them. Runs the
+ * real engine and the real report service against the in-memory store.
+ */
+describe('Cost IQ release integrity: versions and calculations (Phase 2, increment 1)', () => {
+  const releaseLib = require('../../../packages/engine-core/src/accelerators/cost-iq/release.cjs');
+  const SERVER = releaseLib.validateRelease().versions;
+  const AREAS = ['Infrastructure', 'Applications', 'Network', 'Data', 'Vendors & Commercials'];
+  const ANSWERS = {
+    'CORE-01': ['ON_PREM', 'NETWORK', 'DATA', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA', 'NETWORK', 'DATA', 'EXTERNAL', 'APPS'],
+    'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-35': 'FIXED', 'BASE:DATA_PLATFORM_SPEND': 2_000_000
+  };
+  const F009 = ['asset inventory', 'utilization/capacity data', 'refresh/lifecycle plan'];
+  const ID = 'CIQ-0009-calc';
+  let report: ReturnType<typeof reportHandler>;
+  const snap = (over: Record<string, unknown> = {}) => ({ assessmentId: ID, clientName: 'Example Bank', clientCurrency: 'GBP', selectedAreasJson: JSON.stringify(AREAS), answersJson: JSON.stringify(ANSWERS), ...over });
+  const post = (body: unknown, claims?: Record<string, unknown>) => call(event('POST', { body, claims }));
+  const get = async () => (await store.get(ID))!;
+  const revisions = async () => (readCalculations(await get()) as any).revisions as any[];
+  const csv = async (query: Record<string, string> = {}) => {
+    const r = (await report(event('GET', { query: { assessmentId: ID, format: 'csv', view: 'consultant', ...query }, claims: { email: ME, sub: 's1', 'cognito:groups': '[Consultant]' } }))) as APIGatewayProxyStructuredResultV2;
+    return { status: r.statusCode, body: String(r.body), revision: (r.headers as any)?.['X-Cost-Iq-Calculation'] };
+  };
+  const lever = (feasibility: Record<string, string>, evidence: Record<string, string[]> = { 'F-009': F009 }) => ({ action: 'set_lever_evidence', assessmentId: ID, evidence: { currency: 'GBP', levers: {}, feasibility, evidence } });
+
+  beforeEach(() => {
+    handler = createHandler(store, () => NOW, undefined, finopsStore);
+    report = reportHandler(store, () => NOW);
+  });
+
+  it('D1: stamps the server\'s release and methodology; tampered, invalid or missing browser values change nothing', async () => {
+    for (const versions of [{ releaseId: 'COSTIQ-9.9.9', methodologyVersion: '99.0.0' }, { releaseId: 42, methodologyVersion: { v: 1 } }, {}, { releaseId: '', methodologyVersion: '' }]) {
+      const saved = await post({ action: 'save', snapshot: snap(versions) });
+      expect(saved.status, JSON.stringify(versions)).toBe(200);
+      expect(saved.body.data).toMatchObject({ releaseId: SERVER.releaseId, methodologyVersion: SERVER.methodologyVersion });
+    }
+    const done = await post({ action: 'complete', snapshot: snap({ releaseId: 'COSTIQ-0.0.1', methodologyVersion: '1.0.0' }) });
+    expect(done.status).toBe(200);
+    expect(await get()).toMatchObject({ releaseId: SERVER.releaseId, methodologyVersion: SERVER.methodologyVersion });
+    const [r1] = await revisions();
+    expect(r1).toMatchObject({ revision: 1, basis: 'completion', reason: 'completed', createdBy: ME, versions: SERVER, completion: { releaseId: SERVER.releaseId, methodologyVersion: SERVER.methodologyVersion } });
+  });
+
+  it('D1: a completed record keeps the versions it was completed under; a later save cannot restamp it', async () => {
+    await post({ action: 'complete', snapshot: snap() });
+    await store.update({ assessmentId: ID, releaseId: 'COSTIQ-1.1.0', methodologyVersion: '6.7.1' });
+    expect((await post({ action: 'save', snapshot: snap() })).body.error).toBe('assessment_immutable');
+    expect(await get()).toMatchObject({ releaseId: 'COSTIQ-1.1.0', methodologyVersion: '6.7.1' });
+  });
+
+  it('D2: the page gets a list of revisions, never the stored calculations', async () => {
+    await post({ action: 'save', snapshot: snap() });
+    expect((await call(event('GET', { query: { assessmentId: ID } }))).body.data.calculation).toBeUndefined();
+    const done = await post({ action: 'complete', snapshot: snap() });
+    expect(done.body.data.calculationsJson).toBeUndefined();
+    const one = (await call(event('GET', { query: { assessmentId: ID } }))).body.data;
+    expect(one.calculationsJson).toBeUndefined();
+    expect(one.calculation).toMatchObject({ status: 'recorded', current: 1, revisions: [{ revision: 1, basis: 'completion', releaseId: SERVER.releaseId }] });
+    expect(JSON.stringify((await call(event('GET'))).body.data)).not.toContain('calculations');
+  });
+
+  it('D2: evidence before completion makes no revision; completion calculates with it', async () => {
+    await post({ action: 'save', snapshot: snap() });
+    expect((await post(lever({ 'F-009': 'MEDIUM' }))).status).toBe(200);
+    expect((await get()).calculationsJson ?? null).toBeNull();
+    await post({ action: 'complete', snapshot: snap() });
+    const [r1] = await revisions();
+    expect(r1.calculation.findings.find((f: any) => f.id === 'F-009').consultant).toMatchObject({ feasibility: 'MEDIUM', evidenceGate: { status: 'supplied' } });
+  });
+
+  it('D2: each change after completion appends a revision; earlier ones are kept and still reported as they were', async () => {
+    await post({ action: 'complete', snapshot: snap() });
+    const first = await csv();
+    expect(first).toMatchObject({ status: 200, revision: '1' });
+    expect((await post(lever({ 'F-009': 'MEDIUM' }))).status).toBe(200);
+    expect((await post(lever({ 'F-009': 'LOW' }))).status).toBe(200);
+    expect((await post({ action: 'set_lever_evidence', assessmentId: ID, evidence: null })).status).toBe(200);
+    const revs = await revisions();
+    expect(revs.map(r => [r.revision, r.previousRevision, r.basis, r.reason])).toEqual([[1, null, 'completion', 'completed'], [2, 1, 'revision', 'lever_evidence'], [3, 2, 'revision', 'lever_evidence'], [4, 3, 'revision', 'lever_evidence']]);
+    const f009 = (r: any) => r.calculation.findings.find((f: any) => f.id === 'F-009').consultant;
+    expect([f009(revs[1]).feasibility, f009(revs[2]).feasibility, f009(revs[3]).evidenceGate.status]).toEqual(['MEDIUM', 'LOW', 'hypothesis']);
+    expect((await csv()).revision).toBe('4');
+    // Revision 1 is reported exactly as it was before any later change.
+    expect(await csv({ revision: '1' })).toEqual(first);
+    expect((await csv({ revision: '9' })).status).toBe(404);
+    expect((await csv({ revision: 'x' })).status).toBe(400);
+  });
+
+  it('D2: a completed report keeps its figures when the sizing rates change afterwards', async () => {
+    await post({ action: 'complete', snapshot: snap() });
+    await post(lever({ 'F-009': 'MEDIUM', 'F-033': 'HIGH' }));
+    const before = await csv();
+    expect(before.status).toBe(200);
+    expect(before.body).toMatch(/\d{4,}/);
+    const saved = JSON.stringify(INDICATIVE_LIBRARY.findings);
+    try {
+      for (const f of Object.values<any>(INDICATIVE_LIBRARY.findings)) f.rate = [f.rate[0] * 3, f.rate[1] * 3];
+      expect(await csv()).toEqual(before);
+    } finally {
+      for (const [id, f] of Object.entries<any>(JSON.parse(saved))) (INDICATIVE_LIBRARY.findings as any)[id].rate = f.rate;
+    }
+  });
+
+  it('D2: linking and unlinking FinOps IQ after completion are revisions too, with the summary as it was', async () => {
+    const SCENARIOS: any[] = JSON.parse(readFileSync(join(__dirname, '../../../docs/cio-readiness/finops-iq/design/reference-scenarios.json'), 'utf8')).scenarios;
+    const CODE: Record<string, string> = { R: 'run', W: 'walk', C: 'crawl', N: 'not_yet', U: 'unknown' };
+    const REPORTS = ['cost_by_owner', 'forecast', 'anomaly_alerts', 'unit_cost_trend', 'commitment_coverage'];
+    const UN08: Record<string, any> = { run: REPORTS, walk: REPORTS.slice(0, 3), crawl: REPORTS.slice(0, 1), not_yet: [], unknown: 'unknown' };
+    const result = SCENARIOS.map(sc => evaluateFinOpsIqV3({ mode: sc.mode, facts: sc.inputs.facts, answers: Object.fromEntries(Object.entries<string>(sc.inputs.answers).map(([q, c]) => [q, q === 'UN-08' ? UN08[CODE[c]] : CODE[c]])) as any, assessmentDate: '2026-10-14' })).find(r => r.value.moneyShown && r.value.status === 'quantified')!;
+    await finopsStore.create({ assessmentId: 'FIQ-0009-done', clientName: 'Example Bank', respondentEmail: ME, status: 'completed', mode: 'workshop', engineVersion: 'x', requestJson: '{}', startedAt: '2026-10-14T00:00:00Z', completedAt: '2026-10-14T01:00:00Z', resultJson: JSON.stringify(result) } as any);
+    await post({ action: 'complete', snapshot: snap() });
+    expect((await post({ action: 'link_finops', assessmentId: ID, finopsAssessmentId: 'FIQ-0009-done' })).status).toBe(200);
+    expect((await post({ action: 'unlink_finops', assessmentId: ID })).status).toBe(200);
+    const revs = await revisions();
+    expect(revs.map(r => r.reason)).toEqual(['completed', 'finops_link', 'finops_unlink']);
+    expect(revs[1].calculation.finops).toMatchObject({ status: 'quantified' });
+    expect(revs[1].inputs.finopsAssessmentId).toBe('FIQ-0009-done');
+    expect(revs[2].calculation.finops).toBeNull();
+    // With a quantified FinOps IQ line and no billing recorded, F-033 is not counted here (VM2), and that decision is kept.
+    expect(revs[1].calculation.indicative.ownership).toEqual([expect.objectContaining({ findingId: 'F-033', owner: 'unknown' })]);
+    expect(revs[2].calculation.indicative.ownership).toEqual([expect.objectContaining({ findingId: 'F-033', owner: 'cost-iq' })]);
+  });
+
+  it('D2: an assessment completed before calculations has no report until one is recorded, and that one says it is retrospective', async () => {
+    await post({ action: 'save', snapshot: snap() });
+    expect((await post({ action: 'record_calculation', assessmentId: ID })).body.error).toBe('assessment_not_completed');
+    // Completed before this increment: a result and no calculation.
+    await store.update({ assessmentId: ID, status: 'completed', completedAt: NOW.toISOString(), releaseId: 'COSTIQ-1.1.0', methodologyVersion: '6.7.1', resultJson: JSON.stringify(engine.evaluateCostIq({ answers: ANSWERS, scope: { selectedAreas: AREAS } })) });
+    const refused = await csv();
+    expect(refused.status).toBe(409);
+    expect(JSON.parse(refused.body)).toMatchObject({ error: 'calculation_missing' });
+    expect((await post({ action: 'record_calculation', assessmentId: ID }, OTHER)).status).toBe(403);
+    const recorded = await post({ action: 'record_calculation', assessmentId: ID });
+    expect(recorded.status).toBe(200);
+    expect(recorded.body.data.calculation).toMatchObject({ current: 1, revisions: [{ revision: 1, basis: 'retrospective', reason: 'recorded' }] });
+    const [r1] = await revisions();
+    expect(r1).toMatchObject({ basis: 'retrospective', versions: SERVER, completion: { releaseId: 'COSTIQ-1.1.0', methodologyVersion: '6.7.1' } });
+    expect((await csv()).status).toBe(200);
+    expect((await post({ action: 'record_calculation', assessmentId: ID })).body.error).toBe('calculation_exists');
+  });
+
+  it('D2: evidence recorded on an assessment completed before calculations makes a retrospective revision 1', async () => {
+    await post({ action: 'save', snapshot: snap() });
+    await store.update({ assessmentId: ID, status: 'completed', completedAt: NOW.toISOString(), resultJson: JSON.stringify(engine.evaluateCostIq({ answers: ANSWERS, scope: { selectedAreas: AREAS } })) });
+    expect((await post(lever({ 'F-009': 'HIGH' }))).status).toBe(200);
+    expect((await revisions()).map(r => [r.revision, r.basis, r.reason])).toEqual([[1, 'retrospective', 'lever_evidence']]);
+  });
+
+  it('D2: a stored calculation that fails verification is refused, never replaced with today\'s rules', async () => {
+    await post({ action: 'complete', snapshot: snap() });
+    await store.update({ assessmentId: ID, leverEvidenceJson: JSON.stringify({ currency: 'GBP', levers: {}, feasibility: { 'F-009': 'HIGH' } }) });
+    const r = await csv();
+    expect(r.status).toBe(409);
+    expect(JSON.parse(r.body)).toMatchObject({ error: 'calculation_invalid' });
+    await store.update({ assessmentId: ID, leverEvidenceJson: null, calculationsJson: '{"schema":"cost-iq-calculations/1","encoding":"gzip-base64","current":1,"revisions":"AAAA"}' });
+    expect(JSON.parse((await csv()).body)).toMatchObject({ error: 'calculation_invalid' });
+    // And no action builds on a corrupt history.
+    expect((await post(lever({ 'F-009': 'LOW' }))).body.error).toBe('calculation_invalid');
+  });
+
+  it('D2: a change that raced another one is refused, so no revision is lost', async () => {
+    await post({ action: 'complete', snapshot: snap() });
+    const real = store;
+    const stale = { ...real, get: async (id: string) => { const r = await real.get(id); await real.update({ assessmentId: id, updatedAt: '2026-11-04T10:59:59Z' }); return r; } } as CostIqAssessmentStore;
+    handler = createHandler(stale, () => NOW, undefined, finopsStore);
+    const r = await post(lever({ 'F-009': 'LOW' }));
+    expect(r).toMatchObject({ status: 409, body: { error: 'assessment_changed' } });
+    expect((await revisions()).map(x => x.revision)).toEqual([1]);
+  });
+});

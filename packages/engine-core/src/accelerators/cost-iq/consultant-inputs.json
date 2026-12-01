@@ -1,6 +1,7 @@
 {
   "schema": "cost-iq-consultant-inputs/1",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "versionHistory": "1.1.0 (1 Dec 2026, Phase 2 increment 1): versions the data platform keys and billing options added by VM2 and C1 without a bump. No factor, bound or threshold changed. 1.0.0: production plan Phase 2 (30 Nov 2026).",
   "statusAsOf": "2026-11-30",
   "purpose": "Production plan Phase 2 (30 Nov 2026): what the consultant records beside the client's answers, and how the engine and the report use it. Stored as flat keys in the saved answers, so no new data field is needed. None of these keys is a question; the engine never scores them as one. Every rule and number here is an LTM heuristic, for practice-lead calibration.",
   "keys": {
