@@ -51,9 +51,23 @@
         "cio-context.json"
       ]
     },
+    "deliveryLibrary": {
+      "version": "0.3-draft",
+      "sha256": "9c7378d6180e4a2232ee51e92a63b2e0608f0c8fea2c78ac84fad5cb1d3fd7cd",
+      "files": [
+        "delivery-library.json"
+      ]
+    },
+    "publishedReferences": {
+      "version": "1.0.0",
+      "sha256": "5231feba34e73fd96248a52179cba9e7eb0d61f6fa1532bff6a382bf32d92d41",
+      "files": [
+        "published-references.json"
+      ]
+    },
     "engine": {
-      "version": "10.2.0",
-      "sha256": "536b7447b9cf252bdc90db3d2b3873ffd1b77732671812d51baef35f30fa3abc",
+      "version": "10.3.0",
+      "sha256": "2ab8a9cd64a9b5270e2ebc1579f87b0e202dd5aba2ad871e6b7736f1cb249d3d",
       "files": [
         "canon/costiq-engine-v10.cjs",
         "evaluate.cjs",
@@ -62,7 +76,10 @@
         "non-cloud-levers.ts",
         "cio-context.cjs",
         "calculation.ts",
-        "release.cjs"
+        "release.cjs",
+        "report.ts",
+        "plausibility.ts",
+        "../../report/model.ts"
       ]
     }
   }

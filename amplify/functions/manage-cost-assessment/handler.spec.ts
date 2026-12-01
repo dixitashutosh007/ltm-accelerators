@@ -442,6 +442,16 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
     expect((await post(lever({ 'F-009': 'LOW' }))).body.error).toBe('calculation_invalid');
   });
 
+  it('Follow-up: a history whose envelope and revisions disagree is refused by the report and by every change', async () => {
+    await post({ action: 'complete', snapshot: snap() });
+    await post(lever({ 'F-009': 'MEDIUM' }));
+    const env = JSON.parse((await get()).calculationsJson!);
+    await store.update({ assessmentId: ID, calculationsJson: JSON.stringify({ ...env, count: 7 }) });
+    expect(JSON.parse((await csv()).body)).toMatchObject({ error: 'calculation_invalid' });
+    expect(JSON.parse((await csv({ revision: '1' })).body)).toMatchObject({ error: 'calculation_invalid' });
+    expect((await post(lever({ 'F-009': 'LOW' }))).body.error).toBe('calculation_invalid');
+  });
+
   it('D2: a change that raced another one is refused, so no revision is lost', async () => {
     await post({ action: 'complete', snapshot: snap() });
     const real = store;

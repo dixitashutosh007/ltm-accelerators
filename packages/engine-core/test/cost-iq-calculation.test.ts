@@ -9,10 +9,12 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { appendCalculation, buildCalculation, calculationFor, readCalculations, reportInputFromCalculation, MAX_CALCULATIONS_BYTES, type CalculationRecord } from '../src/accelerators/cost-iq/calculation';
-import { costIqBacklog, costIqBrief, costIqReport, indicativeFor, withConsultantFeasibility, withSuppliedEvidence, type CostIqReportInput } from '../src/accelerators/cost-iq/report';
+import { costIqBacklog, costIqBrief, costIqReport, indicativeFor, resolveCostIqField, withConsultantFeasibility, withSuppliedEvidence, type CostIqReportInput } from '../src/accelerators/cost-iq/report';
 import { indicativeFigures, INDICATIVE_LIBRARY } from '../src/accelerators/cost-iq/indicative';
 import CONSULTANT_INPUTS from '../src/accelerators/cost-iq/consultant-inputs.json' with { type: 'json' };
 import MASTER_CONFIG from '../src/accelerators/cost-iq/canon/config/master-v6.6.json' with { type: 'json' };
+import DELIVERY_LIBRARY from '../src/accelerators/cost-iq/delivery-library.json' with { type: 'json' };
+import PUBLISHED_REFERENCES from '../src/accelerators/cost-iq/published-references.json' with { type: 'json' };
 import { checkCostIqReport } from '../src/report-checks/accelerators';
 import { evaluateFinOpsIqV3 } from '../src/accelerators/finops-iq/v3/evaluate';
 import { costIqSummary } from '../src/accelerators/finops-iq/v3/cost-iq-summary';
@@ -24,6 +26,8 @@ const release = require('../src/accelerators/cost-iq/release.cjs');
 const library = INDICATIVE_LIBRARY as any;
 const INPUTS = CONSULTANT_INPUTS as any;
 const MASTER = MASTER_CONFIG as any;
+const DELIVERY = DELIVERY_LIBRARY as any;
+const REFERENCES = PUBLISHED_REFERENCES as any;
 // The evidence gate is CommonJS and reads the gates through require.
 const GATES = require('../src/accelerators/cost-iq/canon/config/opportunity-recommendation-gates-v7.1.0.json');
 const K = INPUTS.keys;
@@ -192,10 +196,11 @@ describe('D3 the versions on the report are the calculation\'s', () => {
 });
 
 describe('D2 revisions, and what is refused', () => {
-  const tamper = (record: CalculationRecord, edit: (revs: any[]) => void): CalculationRecord => {
+  /** Rewrites the stored history (expanded, then stored as a plain list, the format written before the follow-up). */
+  const tamper = (record: CalculationRecord, edit: (revs: any[], env: any) => void): CalculationRecord => {
     const env = JSON.parse(record.calculationsJson!);
-    const revs = JSON.parse(gunzipSync(Buffer.from(env.revisions, 'base64')).toString('utf8'));
-    edit(revs);
+    const revs = JSON.parse(JSON.stringify((readCalculations(record) as any).revisions));
+    edit(revs, env);
     return { ...record, calculationsJson: JSON.stringify({ ...env, revisions: gzipSync(Buffer.from(JSON.stringify(revs))).toString('base64') }) };
   };
 
@@ -240,7 +245,15 @@ describe('D2 revisions, and what is refused', () => {
     const r = completed();
     const next = buildCalculation(r, ctx({ revision: 2, previousRevision: 1, basis: 'revision', reason: 'lever_evidence' }));
     expect(appendCalculation(r, next, 100)).toEqual({ ok: false, error: 'calculation_history_full' });
-    expect(MAX_CALCULATIONS_BYTES).toBeGreaterThan(r.calculationsJson!.length * 10);
+    // Room for a working history: ten revisions fit, because unchanged parameters and delivery packages are stored once.
+    let rec = r;
+    for (let n = 2; n <= 10; n++) {
+      const a = appendCalculation(rec, buildCalculation(rec, ctx({ revision: n, previousRevision: n - 1, basis: 'revision', reason: 'lever_evidence' })));
+      expect(a.ok, `revision ${n}`).toBe(true);
+      rec = { ...rec, calculationsJson: (a as any).calculationsJson };
+    }
+    expect(rec.calculationsJson!.length).toBeLessThan(MAX_CALCULATIONS_BYTES);
+    expect((readCalculations(rec) as any).revisions).toHaveLength(10);
   });
 });
 
@@ -262,5 +275,163 @@ describe('Phase 1 corrections survive in the stored calculation (C1 to C5)', () 
     const text = JSON.stringify(costIqReport(reportInput(completed()), { ...opts, view: 'client' }));
     expect(text).toMatch(/not (verified|audited)/i);
     expect(text).not.toMatch(/measured saving from the evidence/i);
+  });
+});
+
+/**
+ * Increment 1 follow-up: the report values beyond the sizing (delivery durations and effort, the published reference and the
+ * benchmark range, the answers to confirm, the scope counts) are fixed with the calculation; the history must be an
+ * unbroken chain; and history written by Increment 1 stays readable.
+ */
+describe('Follow-up: delivery, references and scope are fixed with the calculation', () => {
+  const WITH_REVENUE = { ...ANSWERS, 'CORE-03': '500M_1B' };
+  const record = () => completed({ answersJson: JSON.stringify(WITH_REVENUE), resultJson: JSON.stringify(adapter.evaluateCostIq({ answers: WITH_REVENUE, scope: { selectedAreas: AREAS } })) });
+  const input = (r: CalculationRecord, scope = { shown: 0, answered: 0 }) => { const f = calculationFor(r) as any; return reportInputFromCalculation(r, f.calc, { scope, assessmentDate: '2026-12-01' }); };
+  const consultant = (i: CostIqReportInput) => JSON.stringify(costIqReport(i, { ...opts, view: 'consultant' }));
+  const live = (r: CalculationRecord): CostIqReportInput => ({ ...liveInput(r), answers: WITH_REVENUE, result: withSuppliedEvidence(withConsultantFeasibility(JSON.parse(r.resultJson!), LEVERS.feasibility), LEVERS.evidence, WITH_REVENUE) });
+
+  it('records them: scope counts, reference, benchmark range, answers to confirm, and the packages of this assessment\'s recommendations only', () => {
+    const r = record(), calc = (readCalculations(r) as any).revisions[0];
+    const recs = JSON.parse(r.resultJson!).recommendations.map((x: any) => x.id);
+    expect(calc.report.scope).toEqual({ ...adapter.scopeCounts({ answers: WITH_REVENUE, scope: { selectedAreas: AREAS } }), areasAvailable: Object.keys(MASTER.settings.selection.areas).length });
+    expect(calc.report.references).toEqual({ version: REFERENCES.version, spendToRevenue: REFERENCES.spendToRevenue });
+    expect(calc.report.benchmark).toMatchObject({ low: expect.any(Number) });
+    expect(calc.report.delivery.version).toBe(DELIVERY.version);
+    expect(calc.report.delivery.packages.map((p: any) => p.recommendationId).sort()).toEqual(recs.filter((id: string) => DELIVERY.packages.some((p: any) => p.recommendationId === id)).sort());
+    expect(calc.report.delivery.packages.length).toBeLessThan(DELIVERY.packages.length);
+  });
+
+  it('1. a change to the live delivery library does not change historical durations, effort or offerings', () => {
+    const r = record();
+    const before = { report: consultant(input(r)), backlog: JSON.stringify(costIqBacklog(input(r), 'consultant')) };
+    const saved = JSON.stringify(DELIVERY.packages);
+    try {
+      for (const p of DELIVERY.packages) { p.offeringName = `${p.offeringName} (renamed)`; for (const w of p.workstreams) { w.durationWeeks = w.durationWeeks.map((n: number) => n * 5); w.effortFteWeeks = w.effortFteWeeks.map((n: number) => n * 5); } }
+      expect(consultant(live(r))).toContain('(renamed)');
+      expect(consultant(input(r))).toEqual(before.report);
+      expect(JSON.stringify(costIqBacklog(input(r), 'consultant'))).toEqual(before.backlog);
+    } finally { DELIVERY.packages.splice(0, Infinity, ...JSON.parse(saved)); }
+  });
+
+  it('2. a change to the published references does not change the historical benchmark', () => {
+    const r = record();
+    const before = consultant(input(r));
+    const fig = (i: CostIqReportInput, f: string) => resolveCostIqField(i, f);
+    const was = [fig(input(r), 'benchmark.average'), fig(input(r), 'benchmark.low'), fig(input(r), 'benchmark.high')];
+    const saved = JSON.stringify({ s: REFERENCES.spendToRevenue, b: REFERENCES.bandsUsd });
+    try {
+      REFERENCES.spendToRevenue.averagePercent = 42; REFERENCES.spendToRevenue.source = 'Another publisher';
+      for (const k of Object.keys(REFERENCES.bandsUsd.revenue)) REFERENCES.bandsUsd.revenue[k] = REFERENCES.bandsUsd.revenue[k].map((n: number | null) => (n == null ? n : n * 3));
+      expect(fig(live(r), 'benchmark.average')).toBe(42);
+      expect(fig(live(r), 'benchmark.low')).not.toBe(was[1]);
+      expect([fig(input(r), 'benchmark.average'), fig(input(r), 'benchmark.low'), fig(input(r), 'benchmark.high')]).toEqual(was);
+      expect(consultant(input(r))).toEqual(before);
+    } finally { const x = JSON.parse(saved); Object.assign(REFERENCES.spendToRevenue, x.s); REFERENCES.bandsUsd = x.b; }
+  });
+
+  it('3. a change to the current scope-count logic does not change the historical scope counts', () => {
+    const r = record(), calc = (readCalculations(r) as any).revisions[0];
+    // The report service passes the counts the current logic gives today; the calculation's own are used instead.
+    const i = input(r, { shown: 999, answered: 998 });
+    expect(i.scope).toEqual(calc.report.scope);
+    expect(resolveCostIqField(i, 'scope.shown')).toBe(calc.report.scope.shown);
+    const saved = JSON.stringify(MASTER.settings.selection.areas);
+    try {
+      MASTER.settings.selection.areas['A new area'] = { label: 'A new area' };
+      expect(resolveCostIqField(i, 'scope.areasAvailable')).toBe(calc.report.scope.areasAvailable);
+      expect(consultant(input(r, { shown: 1, answered: 1 }))).toEqual(consultant(input(r)));
+    } finally { MASTER.settings.selection.areas = JSON.parse(saved); }
+  });
+
+  it('names the delivery and reference versions in the consultant edition', () => {
+    const v = costIqReport(input(record()), { ...opts, view: 'consultant' }).meta.version;
+    expect(v).toContain(`delivery library ${DELIVERY.version}`);
+    expect(v).toContain(`references ${REFERENCES.version}`);
+  });
+});
+
+describe('Follow-up: the revision history must be an unbroken chain', () => {
+  const two = () => {
+    const r1 = completed();
+    const a = appendCalculation(r1, buildCalculation(r1, ctx({ revision: 2, previousRevision: 1, basis: 'revision', reason: 'lever_evidence' }))) as any;
+    return { ...r1, calculationsJson: a.calculationsJson };
+  };
+  const rewrite = (record: CalculationRecord, edit: (revs: any[], env: any) => void): CalculationRecord => {
+    const env = JSON.parse(record.calculationsJson!);
+    const revs = JSON.parse(JSON.stringify((readCalculations(record) as any).revisions));
+    edit(revs, env);
+    return { ...record, calculationsJson: JSON.stringify({ ...env, revisions: gzipSync(Buffer.from(JSON.stringify(revs))).toString('base64') }) };
+  };
+  const cases: Array<[string, (revs: any[], env: any) => void, RegExp]> = [
+    ['a gap in the numbering', revs => { revs[1].revision = 3; }, /not numbered in sequence/],
+    ['revision 1 following another', revs => { revs[0].previousRevision = 0; }, /revision 1 does not follow/],
+    ['a later revision not following the one before', revs => { revs[1].previousRevision = null; }, /revision 2 does not follow revision 1/],
+    ['a later revision claiming to be the completion', revs => { revs[1].basis = 'completion'; }, /revision 2: basis completion/],
+    ['revision 1 that is neither completion nor retrospective', revs => { revs[0].basis = 'revision'; }, /revision 1: basis revision/],
+    ['a revision of another assessment', revs => { revs[1].assessmentId = 'CIQ-OTHER-01'; }, /belongs to another assessment/],
+    ['a current revision that is not the last', (_r, env) => { env.current = 1; }, /current revision does not match/],
+    ['a count that does not match', (_r, env) => { env.count = 5; }, /count does not match/],
+    ['a revision dropped from the middle', (revs, env) => { revs.splice(0, 1); env.count = 1; env.current = 2; }, /not numbered in sequence/],
+    ['an unknown revision schema', revs => { revs[1].schema = 'other'; }, /schema not recognised/]
+  ];
+  it.each(cases)('6. rejects %s, and the report fails closed', (_name, edit, why) => {
+    const bad = rewrite(two(), edit);
+    const read = readCalculations(bad);
+    expect(read.ok).toBe(false);
+    expect((read as any).error).toMatch(why);
+    expect(calculationFor(bad)).toMatchObject({ ok: false, error: 'calculation_invalid' });
+    expect(appendCalculation(bad, buildCalculation(bad, ctx({ revision: 3, previousRevision: 2, basis: 'revision', reason: 'lever_evidence' }))).ok).toBe(false);
+  });
+
+  it('rejects a stored block that is referenced but missing', () => {
+    const r = two();
+    const env = JSON.parse(r.calculationsJson!);
+    const body = JSON.parse(gunzipSync(Buffer.from(env.revisions, 'base64')).toString('utf8'));
+    body.shared = {};
+    const bad = { ...r, calculationsJson: JSON.stringify({ ...env, revisions: gzipSync(Buffer.from(JSON.stringify(body))).toString('base64') }) };
+    expect(calculationFor(bad)).toMatchObject({ ok: false, error: 'calculation_invalid' });
+  });
+
+  it('stores each unchanged block once, and every revision still verifies on its own digest', () => {
+    const r = two();
+    const env = JSON.parse(r.calculationsJson!);
+    const body = JSON.parse(gunzipSync(Buffer.from(env.revisions, 'base64')).toString('utf8'));
+    expect(Object.keys(body.shared)).toHaveLength(3);
+    expect(body.revisions.every((x: any) => typeof x.parameters.$shared === 'string')).toBe(true);
+    expect(calculationFor(r, 1).ok).toBe(true);
+    expect(calculationFor(r, 2).ok).toBe(true);
+  });
+});
+
+describe('Follow-up: history written by Increment 1 stays readable (7)', () => {
+  const FIXTURE = JSON.parse(readFileSync(join(__dirname, 'fixtures/cost-iq-calculation-increment1.json'), 'utf8'));
+  const rec: CalculationRecord = FIXTURE.record;
+
+  it('reads both revisions, verifies them, and reports the figures it reported then', () => {
+    const read = readCalculations(rec) as any;
+    expect(read.ok).toBe(true);
+    expect(read.revisions.map((r: any) => [r.revision, r.previousRevision, r.basis])).toEqual([[1, null, 'completion'], [2, 1, 'revision']]);
+    expect(read.revisions[0].report).toBeUndefined();
+    for (const n of [1, 2]) expect(calculationFor(rec, n).ok, `revision ${n}`).toBe(true);
+    const f = calculationFor(rec) as any;
+    const i = reportInputFromCalculation(rec, f.calc, { scope: FIXTURE.scopeThen, assessmentDate: '2026-12-01' });
+    expect([...indicativeFigures(indicativeFor(i))]).toEqual(FIXTURE.figuresThen);
+    for (const view of ['client', 'consultant'] as const) expect(checkCostIqReport(costIqReport(i, { ...opts, view }), i, view, '2026-12-01').failures).toEqual([]);
+  });
+
+  it('says in the consultant edition that delivery, references and scope come from the current libraries', () => {
+    const f = calculationFor(rec) as any;
+    const i = reportInputFromCalculation(rec, f.calc, { scope: FIXTURE.scopeThen, assessmentDate: '2026-12-01' });
+    expect(costIqReport(i, { ...opts, view: 'consultant' }).meta.version).toContain('delivery, references and scope counts from the current libraries (not recorded with this calculation)');
+    expect(i.scope).toEqual(FIXTURE.scopeThen);
+  });
+
+  it('takes a new revision on top, written in the current format, with the old revisions unchanged', () => {
+    const before = (readCalculations(rec) as any).revisions;
+    const a = appendCalculation(rec, buildCalculation(rec, ctx({ revision: 3, previousRevision: 2, basis: 'revision', reason: 'lever_evidence' }))) as any;
+    expect(a.ok).toBe(true);
+    const after = (readCalculations({ calculationsJson: a.calculationsJson }) as any).revisions;
+    expect(after.slice(0, 2)).toEqual(before);
+    expect(after[2].report).toBeDefined();
   });
 });

@@ -77,3 +77,50 @@ describe('D5 version discipline', () => {
     expect(JSON.parse(readFileSync(fake, 'utf8')).components.indicativeLibrary.sha256).toBe('0'.repeat(64));
   });
 });
+
+/**
+ * Increment 1 follow-up: the lock covers the report code and the report data. A file is changed as the lock reads it (the
+ * file on disk is untouched), and the lock must call it unversioned until its version moves.
+ */
+describe('Follow-up: version-lock coverage of the report code and data', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const DIR = path.join(ROOT, 'packages/engine-core/src/accelerators/cost-iq');
+  /** The lock's view of the tree with some files' text changed. */
+  function withFiles(change: Record<string, (text: string) => string>) {
+    const real = fs.readFileSync;
+    fs.readFileSync = (f: any, ...rest: any[]) => {
+      const text = real.call(fs, f, ...rest);
+      const rel = path.relative(DIR, String(f)).split(path.sep).join('/');
+      return change[rel] && typeof text === 'string' ? change[rel](text) : text;
+    };
+    try { return lock.compare(lock.readLock(), lock.current()); } finally { fs.readFileSync = real; }
+  }
+
+  it('covers report.ts, plausibility.ts and the shared figure formatting under the engine, and the delivery and reference data as components', () => {
+    expect(lock.COMPONENTS.engine.files).toEqual(expect.arrayContaining(['report.ts', 'plausibility.ts', '../../report/model.ts', 'calculation.ts']));
+    expect(lock.COMPONENTS.deliveryLibrary.files).toEqual(['delivery-library.json']);
+    expect(lock.COMPONENTS.publishedReferences.files).toEqual(['published-references.json']);
+    expect(lock.readLock().components).toMatchObject({ deliveryLibrary: { version: release.componentVersions().deliveryLibraryVersion }, publishedReferences: { version: release.componentVersions().publishedReferencesVersion } });
+  });
+
+  it('4. a change to the report logic without an engine version bump is detected; with a bump it is not', () => {
+    expect(withFiles({ 'report.ts': t => t + '\n// changed' }).unversioned).toEqual(['engine']);
+    expect(withFiles({ 'plausibility.ts': t => t.replace('export function', 'export  function') }).unversioned).toEqual(['engine']);
+    expect(withFiles({ '../../report/model.ts': t => t + '\n' }).unversioned).toEqual(['engine']);
+    const bumped = withFiles({ 'report.ts': t => t + '\n// changed', 'release.cjs': t => t.replace(/const ENGINE_VERSION = '[^']+'/, "const ENGINE_VERSION = '99.0.0'") });
+    expect(bumped.unversioned).toEqual([]);
+    expect(bumped.stale).toEqual(['engine']);
+  });
+
+  it('5. a change to delivery or reference data without a version bump is detected; with a bump it is not', () => {
+    const longer = (t: string) => t.replace(/"durationWeeks": \[\s*(\d+)/, (_m, n) => `"durationWeeks": [${Number(n) + 1}`);
+    expect(longer(fs.readFileSync(path.join(DIR, 'delivery-library.json'), 'utf8'))).not.toEqual(fs.readFileSync(path.join(DIR, 'delivery-library.json'), 'utf8'));
+    expect(withFiles({ 'delivery-library.json': longer }).unversioned).toEqual(['deliveryLibrary']);
+    expect(withFiles({ 'delivery-library.json': t => longer(t).replace(/"version": "[^"]+"/, '"version": "0.4-draft"') }).unversioned).toEqual([]);
+    const average = (t: string) => t.replace(/"averagePercent": [\d.]+/, '"averagePercent": 9.9');
+    expect(withFiles({ 'published-references.json': average }).unversioned).toEqual(['publishedReferences']);
+    expect(withFiles({ 'published-references.json': t => average(t).replace(/"version": "[^"]+"/, '"version": "1.1.0"') }).unversioned).toEqual([]);
+  });
+});
+

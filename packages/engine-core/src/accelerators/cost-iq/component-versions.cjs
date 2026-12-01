@@ -25,9 +25,14 @@ const COMPONENTS = {
   consultantInputs: { files: ['consultant-inputs.json'], version: () => read('consultant-inputs.json').version },
   nonCloudLibrary: { files: ['non-cloud-levers.json'], version: () => read('non-cloud-levers.json').libraryVersion },
   cioContext: { files: ['cio-context.json'], version: () => read('cio-context.json').version },
-  // The calculation code. A comment-only change still needs a bump: the lock cannot tell it from a change in behaviour.
+  // Report data a reader acts on: delivery durations, effort and dependencies (A-11); the published spend reference.
+  deliveryLibrary: { files: ['delivery-library.json'], version: () => read('delivery-library.json').version },
+  publishedReferences: { files: ['published-references.json'], version: () => read('published-references.json').version },
+  // The calculation and report code: everything that computes, selects or formats a figure a report shows. A comment-only
+  // change still needs a bump: the lock cannot tell it from a change in behaviour.
   engine: {
-    files: ['canon/costiq-engine-v10.cjs', 'evaluate.cjs', 'evidence-gate.cjs', 'indicative.ts', 'non-cloud-levers.ts', 'cio-context.cjs', 'calculation.ts', 'release.cjs'],
+    files: ['canon/costiq-engine-v10.cjs', 'evaluate.cjs', 'evidence-gate.cjs', 'indicative.ts', 'non-cloud-levers.ts', 'cio-context.cjs', 'calculation.ts', 'release.cjs',
+      'report.ts', 'plausibility.ts', '../../report/model.ts'],
     version: () => { const m = /const ENGINE_VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'release.cjs'), 'utf8')); return m ? m[1] : null; }
   }
 };

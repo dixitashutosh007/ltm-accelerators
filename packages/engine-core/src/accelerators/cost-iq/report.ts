@@ -85,6 +85,18 @@ export interface CostIqCalculationContext {
   completion: { completedAt: string | null; releaseId: string | null; methodologyVersion: string | null };
   indicative: IndicativeResult;
   parameters: { indicativeLibrary: typeof INDICATIVE_LIBRARY; consultantInputs: typeof CONSULTANT_INPUTS };
+  /**
+   * Increment 1 follow-up: scope counts, the published reference and benchmark range, the answers to confirm and the delivery
+   * packages, as recorded with the calculation. Null on a revision made before they were recorded: the report then uses the
+   * current libraries for these and says so in the consultant edition.
+   */
+  report?: {
+    scope: { shown: number; answered: number; areasAvailable: number };
+    references: { version: string; spendToRevenue: any };
+    benchmark: { low: number | null; high: number | null } | null;
+    plausibility: ReturnType<typeof plausibilityChecks>;
+    delivery: { version: string; packages: any[] };
+  } | null;
 }
 
 export interface CostIqReportOptions {
@@ -176,6 +188,22 @@ interface Package {
 }
 /** The delivery library (draft, owner review): one package per recommendation. Durations and effort are LTM planning ranges. */
 const PACKAGES = new Map<string, Package>(((delivery as any).packages as Package[]).map(p => [p.recommendationId, p]));
+/**
+ * Increment 1 follow-up: the values a reader acts on beyond the sizing, from the stored calculation when it recorded them
+ * (delivery durations and effort, the published reference, the benchmark range, the answers to confirm); the live libraries
+ * only for a report built without one (tests, previews) or from a revision made before they were recorded.
+ */
+const packagesCache = new WeakMap<object, Map<string, Package>>();
+const packagesOf = (i: CostIqReportInput): Map<string, Package> => {
+  const d = i.calculation?.report?.delivery;
+  if (!d) return PACKAGES;
+  if (!packagesCache.has(d)) packagesCache.set(d, new Map((d.packages as Package[]).map(p => [p.recommendationId, p])));
+  return packagesCache.get(d)!;
+};
+const refOf = (i: CostIqReportInput) => (i.calculation?.report?.references.spendToRevenue ?? REF);
+const benchmarkOf = (i: CostIqReportInput) => (i.calculation?.report ? i.calculation.report.benchmark : spendShareOfRevenue(i.answers));
+const plausibilityOf = (i: CostIqReportInput) => (i.calculation?.report ? i.calculation.report.plausibility : plausibilityChecks(i.answers));
+const areasAvailableOf = (i: CostIqReportInput) => i.calculation?.report?.scope.areasAvailable ?? Object.keys((config as any).settings.selection.areas).length;
 const TYPE_LABEL: Record<string, string> = { advisory: 'Advisory', implementation: 'Implementation', transformation: 'Transformation' };
 const weeks = (r: [number, number]) => (r[0] === r[1] ? `${r[0]} ${r[0] === 1 ? 'week' : 'weeks'}` : `${r[0]} to ${r[1]} weeks`);
 const andList = (xs: Array<string | number>) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : String(xs[0] ?? ''));
@@ -204,7 +232,11 @@ function versionLine(i: CostIqReportInput, client: boolean): string {
   if (client) return `Cost IQ methodology ${completedUnder ? `${completedUnder}, sized under ${v.methodologyVersion}` : v.methodologyVersion}`;
   const parts = [`Cost IQ ${v.methodologyVersion}`, `release ${v.releaseId}`];
   if (k) {
-    parts.push(`engine ${k.versions.engineVersion}`, `sizing library ${k.versions.indicativeLibraryVersion}`, `calculation ${k.revision}${k.basis === 'retrospective' ? ' (recorded after completion)' : ''}`);
+    parts.push(`engine ${k.versions.engineVersion}`, `sizing library ${k.versions.indicativeLibraryVersion}`);
+    // Increment 1 follow-up: the delivery and reference versions recorded with the calculation, or a plain statement that an
+    // older calculation did not record them and the report uses the current ones.
+    parts.push(k.report ? `delivery library ${k.report.delivery.version} · references ${k.report.references.version}` : 'delivery, references and scope counts from the current libraries (not recorded with this calculation)');
+    parts.push(`calculation ${k.revision}${k.basis === 'retrospective' ? ' (recorded after completion)' : ''}`);
     if (k.completion.releaseId && k.completion.releaseId !== v.releaseId) parts.push(`completed under ${k.completion.releaseId}`);
   }
   return parts.join(' · ');
@@ -246,8 +278,8 @@ export function indicativeFor(i: CostIqReportInput): IndicativeResult {
 export function resolveCostIqField(i: CostIqReportInput, field: string): number | undefined {
   const dim = /^dimensions\[([\w-]+)\]\.(score|answered|unanswered)$/.exec(field);
   if (dim) { const d = i.result.dimensions.find(x => x.id === dim[1]); return d ? (d[dim[2] as 'score' | 'answered' | 'unanswered'] ?? undefined) : undefined; }
-  if (field === 'benchmark.average') return REF.averagePercent;
-  if (field === 'benchmark.low' || field === 'benchmark.high') { const b = spendShareOfRevenue(i.answers); return b ? (b[field === 'benchmark.low' ? 'low' : 'high'] ?? undefined) : undefined; }
+  if (field === 'benchmark.average') return refOf(i).averagePercent;
+  if (field === 'benchmark.low' || field === 'benchmark.high') { const b = benchmarkOf(i); return b ? (b[field === 'benchmark.low' ? 'low' : 'high'] ?? undefined) : undefined; }
   if (field.startsWith('cio.')) {
     const x = i.result.cio; if (!x) return undefined;
     const named = [...x.expectations, ...x.costHypotheses];
@@ -266,7 +298,7 @@ export function resolveCostIqField(i: CostIqReportInput, field: string): number 
   if (field === 'scope.shown') return i.scope.shown;
   if (field === 'scope.answered') return i.scope.answered;
   if (field === 'scope.areas') return i.selectedAreas.length;
-  if (field === 'scope.areasAvailable') return Object.keys((config as any).settings.selection.areas).length;
+  if (field === 'scope.areasAvailable') return areasAvailableOf(i);
   const ans = /^answers\[([\w-]+)\]$/.exec(field);
   if (ans) { const v = Number(i.answers[ans[1]]); return Number.isFinite(v) ? v : undefined; }
   if (i.nonCloud && /^(levers\[|total\.)/.test(field)) return nonCloudFigures(i.nonCloud).get(field);
@@ -327,7 +359,7 @@ function valueLead(c: Ctx): Block[] {
   segs.push(...practicalSentence(c));
   return [
     { kind: 'paragraph', style: 'lead', segs },
-    { kind: 'paragraph', style: 'small', segs: ['An LTM planning estimate, not a published benchmark and not a savings commitment: the annual run rate once delivered, before the cost to deliver it. ', ref(c.brief ? 'The full report' : 'Section 2'), ' shows each range and how it is worked out. ', REPLACES_SHORT, ref('A-18'), '). ', scopeNote(c), ...(plausibilityChecks(c.i.answers).some(k => k.id === 'P-01' || k.id === 'P-02') ? [' The spend band is unusual against revenue and is listed to confirm under "Scope and context"; every range scales with it.'] : [])] }
+    { kind: 'paragraph', style: 'small', segs: ['An LTM planning estimate, not a published benchmark and not a savings commitment: the annual run rate once delivered, before the cost to deliver it. ', ref(c.brief ? 'The full report' : 'Section 2'), ' shows each range and how it is worked out. ', REPLACES_SHORT, ref('A-18'), '). ', scopeNote(c), ...(plausibilityOf(c.i).some(k => k.id === 'P-01' || k.id === 'P-02') ? [' The spend band is unusual against revenue and is listed to confirm under "Scope and context"; every range scales with it.'] : [])] }
   ];
 }
 
@@ -634,7 +666,7 @@ function summary(c: Ctx): ReportSection {
 
 /** A4: answers that are unlikely on their own or contradict each other. They change nothing in the scoring; they are checked first. */
 function toConfirm(c: Ctx): Block[] {
-  const checks = plausibilityChecks(c.i.answers);
+  const checks = plausibilityOf(c.i);
   if (!checks.length) return [];
   return [
     { kind: 'subheading', text: 'Answers to confirm' },
@@ -657,7 +689,7 @@ function profile(c: Ctx): ReportSection {
     { kind: 'kpis', items: [
       { label: 'Questions asked', value: [count('scope.shown', i.scope.shown)], note: ['From the focus areas chosen and the estate described'] },
       { label: 'Questions answered', value: [count('scope.answered', i.scope.answered)], note: [traced('evidence.assessmentCompleteness', i.result.evidence.assessmentCompleteness, 'percent', []), ' of those asked'] },
-      { label: 'Focus areas assessed', value: [count('scope.areas', i.selectedAreas.length), ' of ', count('scope.areasAvailable', Object.keys(sel.areas).length)], note: ['The rest are outside this report'] }
+      { label: 'Focus areas assessed', value: [count('scope.areas', i.selectedAreas.length), ' of ', count('scope.areasAvailable', areasAvailableOf(i))], note: ['The rest are outside this report'] }
     ] }
   ];
   const ctxNote = 'Questions answered counts every question asked, including context questions that are recorded but not scored; the scores below use the scored answers only, and one question can feed two dimensions.';
@@ -702,7 +734,8 @@ function yourView(c: Ctx): ReportSection | null {
   }
 
   // Spend against a published average (CQ12 slice 5): a cross-industry reference, placed only when the bands allow it.
-  const b = spendShareOfRevenue(i.answers);
+  const b = benchmarkOf(i);
+  const REF = refOf(i);
   if (b) {
     const avg = REF.averagePercent as number;
     const pct = (f: string, v: number) => traced(f, v, 'percent', REF.enabled ? [REF.claimId] : []);
@@ -936,7 +969,7 @@ const bullets = (c: Ctx, items: string[]): Seg[] => items.flatMap((t, k) => [k ?
  * short review of that result, so the report never asks the client to scope what it says is done (H4).
  */
 function pkg(c: Ctx, id: string): Package | undefined {
-  const found = PACKAGES.get(id);
+  const found = packagesOf(c.i).get(id);
   if (!found) return undefined;
   const base = { ...found, offeringName: uk(found.offeringName) };
   const raised = new Set(c.findings.map(f => f.id));
@@ -1168,7 +1201,7 @@ function sources(c: Ctx): ReportSection {
       [[ref('TBM Council, TBM Taxonomy (https://www.tbmcouncil.org/taxonomy/)')], ['Closest reference for cost pools and towers behind the cost dimensions; reference only, not an endorsement'], [ref('2025')]],
       [[ref('US Government Accountability Office, Information Technology Investment Management (GAO-04-394G, https://www.gao.gov/products/gao-04-394g)')], ['Closest reference for investment selection, control and benefits review'], [ref('2004')]],
       ...(c.i.finops?.status === 'quantified' ? [[[ref(clean(c.i.finops.globalCap.source.citation))], ['Ceiling on the cloud line, applied by FinOps IQ'], [ref(c.i.finops.globalCap.source.year)]] as Seg[][], [[ref(`LTM FinOps IQ assessment dated ${c.i.finops.assessmentDate ?? 'not stated'}`)], ['The cloud line shown in this report'], [ref((c.i.finops.assessmentDate ?? '').slice(0, 4) || 'n/a')]] as Seg[][]] : []),
-      ...(REF.enabled ? [[[ref(`${REF.source} (${REF.url})`)], ['Published average of technology spend as a share of revenue; a cross-industry reference, not a peer benchmark'], [ref(REF.year)]] as Seg[][]] : []),
+      ...((R => (R.enabled ? [[[ref(`${R.source} (${R.url})`)], ['Published average of technology spend as a share of revenue; a cross-industry reference, not a peer benchmark'], [ref(R.year)]] as Seg[][]] : []))(refOf(c.i))),
       ...(c.client ? [] : playbookSources(c)),
       [[ref('European Central Bank, euro foreign exchange reference rates (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)')], ['Converting size bands into the reporting currency; for information only'], [ref('2026')]]
     ] },
@@ -1264,7 +1297,7 @@ export function costIqBacklog(input: CostIqReportInput, view: 'client' | 'consul
   const ind = indicativeFor(input);
   const rows = orderedFindings(byClientPriority(input.result)).map((f, k) => {
     const r = rec.get(f.recommendationIds[0]);
-    return [...(view === 'consultant' ? [f.id] : []), k + 1, f.title, f.dimension, SEVERITY[f.severity] ?? f.severity, f.description, (opp.get(f.id)?.economic.missingEvidence ?? []).join('; '), r?.title ?? '', (r && pkg({ i: input, findings: input.result.findings } as Ctx, r.id)?.offeringName) || r?.ltmService || '', r && PACKAGES.get(r.id) ? TYPE_LABEL[PACKAGES.get(r.id)!.offeringType] : 'Not mapped', ...((l => [l?.low ?? '', l?.high ?? '', l && (l.low != null || l.high != null) ? ind.currency : ''])(ind.lines.find(x => x.findingId === f.id))), 'Open'];
+    return [...(view === 'consultant' ? [f.id] : []), k + 1, f.title, f.dimension, SEVERITY[f.severity] ?? f.severity, f.description, (opp.get(f.id)?.economic.missingEvidence ?? []).join('; '), r?.title ?? '', (r && pkg({ i: input, findings: input.result.findings } as Ctx, r.id)?.offeringName) || r?.ltmService || '', r && packagesOf(input).get(r.id) ? TYPE_LABEL[packagesOf(input).get(r.id)!.offeringType] : 'Not mapped', ...((l => [l?.low ?? '', l?.high ?? '', l && (l.low != null || l.high != null) ? ind.currency : ''])(ind.lines.find(x => x.findingId === f.id))), 'Open'];
   });
   return { header, rows };
 }

@@ -19,6 +19,11 @@ import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import library from './indicative-ranges.json' with { type: 'json' };
 import inputs from './consultant-inputs.json' with { type: 'json' };
+import delivery from './delivery-library.json' with { type: 'json' };
+import references from './published-references.json' with { type: 'json' };
+import { plausibilityChecks, spendShareOfRevenue, type PlausibilityCheck } from './plausibility';
+import { scopeCounts } from './evaluate.cjs';
+import config from './canon/config/master-v6.6.json' with { type: 'json' };
 import { indicativeFor, withConsultantFeasibility, withSuppliedEvidence, type CostIqCalculationContext, type CostIqReportInput, type CostIqResult } from './report';
 import { evaluateNonCloud, parseNonCloudEvidence, type NonCloudResult } from './non-cloud-levers';
 import { COST_IQ_SUMMARY_SCHEMA, type CostIqSummary } from '../finops-iq/v3/cost-iq-summary';
@@ -35,6 +40,20 @@ export type CalculationReason = 'completed' | 'lever_evidence' | 'finops_link' |
 
 /** The parameters the sizing used, copied whole so a later change to the libraries cannot reach this calculation. */
 export interface CalculationParameters { indicativeLibrary: typeof library; consultantInputs: typeof inputs }
+
+/**
+ * Increment 1 follow-up: the report values outside the sizing that a reader acts on, fixed with the calculation. Scope counts,
+ * the published reference and the benchmark range worked from it, the answers flagged to confirm, and the delivery packages
+ * (durations, effort, dependencies, offerings) for this assessment's recommendations only. Absent on revisions made before
+ * the follow-up; a report of one of those says these come from the current libraries.
+ */
+export interface CalculationReportContext {
+  scope: { shown: number; answered: number; areasAvailable: number };
+  references: { version: string; spendToRevenue: unknown };
+  benchmark: { low: number | null; high: number | null } | null;
+  plausibility: PlausibilityCheck[];
+  delivery: { version: string; packages: unknown[] };
+}
 
 export interface CostIqCalculation {
   schema: typeof CALCULATION_SCHEMA;
@@ -53,6 +72,8 @@ export interface CostIqCalculation {
   /** SHA-256 of each input as stored, so a report can prove it reads the inputs this calculation was made from. */
   inputs: { answers: string; selectedAreas: string; result: string; leverEvidence: string | null; finopsSummary: string | null; finopsAssessmentId: string | null; currency: string | null };
   parameters: CalculationParameters;
+  /** Optional only for revisions made before the follow-up; every new revision has it. */
+  report?: CalculationReportContext;
   calculation: {
     /** Per finding: the consultant inputs the sizing used (severity, confidence, feasibility, evidence gate). */
     findings: Array<{ id: string; consultant: Record<string, unknown> }>;
@@ -118,6 +139,8 @@ export function buildCalculation(record: CalculationRecord, ctx: {
   // engine placed at completion stands.
   if (evidence?.ok) result = withSuppliedEvidence(result, evidence.value.evidence, answers);
   const currency = currencyOf(record, answers);
+  const selectedAreas = parse<string[]>(record.selectedAreasJson, []);
+  const recommended = new Set((Array.isArray(raw.recommendations) ? raw.recommendations : []).map((r: any) => r.id));
   const indicative = indicativeFor({ result, answers, selectedAreas: [], scope: { shown: 0, answered: 0 }, assessmentDate: '', currency: currency ?? undefined, finops, nonCloud });
   const body: Omit<CostIqCalculation, 'digest'> = {
     schema: CALCULATION_SCHEMA, assessmentId: record.assessmentId, revision: ctx.revision, previousRevision: ctx.previousRevision,
@@ -130,6 +153,13 @@ export function buildCalculation(record: CalculationRecord, ctx: {
       leverEvidence: digestOf(record.leverEvidenceJson), finopsSummary: digestOf(record.finopsSummaryJson), finopsAssessmentId: record.finopsAssessmentId ?? null, currency
     },
     parameters: JSON.parse(JSON.stringify({ indicativeLibrary: library, consultantInputs: inputs })),
+    report: JSON.parse(JSON.stringify({
+      scope: { ...scopeCounts({ answers, scope: { selectedAreas } }), areasAvailable: Object.keys((config as any).settings.selection.areas).length },
+      references: { version: (references as any).version, spendToRevenue: (references as any).spendToRevenue },
+      benchmark: spendShareOfRevenue(answers),
+      plausibility: plausibilityChecks(answers),
+      delivery: { version: (delivery as any).version, packages: ((delivery as any).packages as any[]).filter(p => recommended.has(p.recommendationId)) }
+    })),
     calculation: JSON.parse(JSON.stringify({
       findings: result.findings.map(f => ({ id: f.id, consultant: f.consultant ?? {} })),
       opportunities: result.opportunities, indicative, nonCloud, finops
@@ -139,14 +169,73 @@ export function buildCalculation(record: CalculationRecord, ctx: {
 }
 
 /** The revisions stored on a record, oldest first; none for a record without any. */
+/**
+ * Storage only: large blocks that are usually the same in every revision (the sizing parameters, the delivery packages, the
+ * references) are kept once in the envelope under their SHA-256 and referenced from each revision. Each revision is expanded
+ * on read and checked against its own digest, so this changes nothing a reader sees. Envelopes written without it still read.
+ */
+const SHARED_PATHS: Array<[string, string?]> = [['parameters'], ['report', 'delivery'], ['report', 'references']];
+function packRevisions(revisions: CostIqCalculation[]): { shared: Record<string, unknown>; packed: unknown[] } {
+  const shared: Record<string, unknown> = {};
+  const packed = revisions.map(r => {
+    const copy: any = { ...r, ...(r.report ? { report: { ...r.report } } : {}) };
+    for (const [a, b] of SHARED_PATHS) {
+      const holder = b ? copy[a] : copy, key = b ?? a;
+      if (!holder || holder[key] === undefined) continue;
+      const id = sha(stableJson(holder[key]));
+      shared[id] = holder[key];
+      holder[key] = { $shared: id };
+    }
+    return copy;
+  });
+  return { shared, packed };
+}
+function unpackRevisions(packed: any[], shared: Record<string, unknown> | undefined): CostIqCalculation[] {
+  return packed.map(r => {
+    const copy: any = { ...r, ...(r?.report ? { report: { ...r.report } } : {}) };
+    for (const [a, b] of SHARED_PATHS) {
+      const holder = b ? copy[a] : copy, key = b ?? a;
+      const ref = holder?.[key]?.$shared;
+      if (typeof ref !== 'string') continue;
+      if (!shared || !(ref in shared)) throw new Error('shared block missing');
+      holder[key] = JSON.parse(JSON.stringify(shared[ref]));
+    }
+    return copy;
+  });
+}
+
+/**
+ * Increment 1 follow-up: the history must be one unbroken chain. Revisions are numbered 1, 2, 3 with no gap; revision 1
+ * follows nothing and is the completion or a retrospective calculation; each later one is a revision that follows the one
+ * before it; all belong to one assessment; and the envelope's current revision and count match what is stored.
+ */
+function historyProblem(env: any, revisions: any[]): string | null {
+  if (!Array.isArray(revisions) || revisions.length === 0) return 'no revisions';
+  for (let k = 0; k < revisions.length; k++) {
+    const r = revisions[k];
+    if (!r || r.schema !== CALCULATION_SCHEMA) return `revision ${k + 1}: schema not recognised`;
+    if (r.revision !== k + 1) return `revisions are not numbered in sequence at position ${k + 1}`;
+    if (r.previousRevision !== (k === 0 ? null : k)) return `revision ${k + 1} does not follow revision ${k === 0 ? 'none' : k}`;
+    if (k === 0 ? !['completion', 'retrospective'].includes(r.basis) : r.basis !== 'revision') return `revision ${k + 1}: basis ${r.basis} not allowed here`;
+    if (r.assessmentId !== revisions[0].assessmentId) return `revision ${k + 1} belongs to another assessment`;
+  }
+  if (env.current !== revisions.length) return 'current revision does not match the last one stored';
+  if (env.count !== revisions.length) return 'revision count does not match the revisions stored';
+  return null;
+}
+
 export function readCalculations(record: Pick<CalculationRecord, 'calculationsJson'>): { ok: true; current: number | null; revisions: CostIqCalculation[] } | { ok: false; error: string } {
   if (record.calculationsJson == null || record.calculationsJson === '') return { ok: true, current: null, revisions: [] };
   try {
     const env = JSON.parse(record.calculationsJson);
     if (env?.schema !== CALCULATIONS_SCHEMA || env.encoding !== 'gzip-base64' || typeof env.revisions !== 'string') return { ok: false, error: 'calculation store: unknown format' };
-    const revisions = JSON.parse(gunzipSync(Buffer.from(env.revisions, 'base64')).toString('utf8'));
-    if (!Array.isArray(revisions) || revisions.length === 0) return { ok: false, error: 'calculation store: no revisions' };
-    if (env.current !== revisions[revisions.length - 1]?.revision) return { ok: false, error: 'calculation store: current revision does not match the last one stored' };
+    const body = JSON.parse(gunzipSync(Buffer.from(env.revisions, 'base64')).toString('utf8'));
+    // Written before the follow-up: a plain list. Since: { shared, revisions }.
+    const packed = Array.isArray(body) ? body : body?.revisions;
+    if (!Array.isArray(packed)) return { ok: false, error: 'calculation store: unknown format' };
+    const revisions = unpackRevisions(packed, Array.isArray(body) ? undefined : body.shared);
+    const problem = historyProblem(env, revisions);
+    if (problem) return { ok: false, error: `calculation store: ${problem}` };
     return { ok: true, current: env.current, revisions };
   } catch {
     return { ok: false, error: 'calculation store: unreadable' };
@@ -159,7 +248,8 @@ export function appendCalculation(record: Pick<CalculationRecord, 'calculationsJ
   if (!read.ok) return read;
   const last = read.revisions[read.revisions.length - 1];
   if (calc.revision !== (last ? last.revision + 1 : 1)) return { ok: false, error: 'calculation revision out of order' };
-  const revisions = gzipSync(Buffer.from(JSON.stringify([...read.revisions, calc]), 'utf8')).toString('base64');
+  const { shared, packed } = packRevisions([...read.revisions, calc]);
+  const revisions = gzipSync(Buffer.from(JSON.stringify({ shared, revisions: packed }), 'utf8')).toString('base64');
   const calculationsJson = JSON.stringify({ schema: CALCULATIONS_SCHEMA, encoding: 'gzip-base64', current: calc.revision, count: read.revisions.length + 1, revisions });
   if (calculationsJson.length > maxBytes) return { ok: false, error: 'calculation_history_full' };
   return { ok: true, calculationsJson };
@@ -229,11 +319,12 @@ export function reportInputFromCalculation(record: CalculationRecord, calc: Cost
   });
   const context: CostIqCalculationContext = {
     revision: calc.revision, basis: calc.basis, createdAt: calc.createdAt, versions: calc.versions, completion: calc.completion,
-    indicative: calc.calculation.indicative, parameters: calc.parameters
+    indicative: calc.calculation.indicative, parameters: calc.parameters, report: (calc.report ?? null) as CostIqCalculationContext['report']
   };
   return {
     result: { ...raw, findings, opportunities: calc.calculation.opportunities as CostIqResult['opportunities'] },
-    answers, selectedAreas, scope: extra.scope, assessmentDate: extra.assessmentDate,
+    // The scope counts recorded with the calculation; only a revision made before they were recorded uses the ones passed in.
+    answers, selectedAreas, scope: calc.report ? { ...calc.report.scope } : extra.scope, assessmentDate: extra.assessmentDate,
     currency: calc.inputs.currency ?? undefined, finops: calc.calculation.finops, nonCloud: calc.calculation.nonCloud,
     calculation: context
   };

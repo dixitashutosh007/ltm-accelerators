@@ -7,8 +7,9 @@
  * with it: a manifest naming one methodology while the engine loads another is an invalid release, and every Cost IQ
  * service refuses to run on it (fail closed).
  *
- * ENGINE_VERSION covers the calculation code (the canonical engine, the adapter, the evidence gate, the indicative and
- * non-cloud sizing, the CIO context and the calculation snapshot). The version lock (component-versions.lock.json) fails a
+ * ENGINE_VERSION covers the calculation and report code (the canonical engine, the adapter, the evidence gate, the indicative
+ * and non-cloud sizing, the CIO context, the calculation snapshot, the report builder, the plausibility checks and the shared
+ * figure formatting). 10.3.0: the Increment 1 follow-up records the report context with each calculation. The version lock (component-versions.lock.json) fails a
  * test when that code or any versioned library changes without its version changing.
  */
 const manifest = require('./canon/RELEASE_MANIFEST.json');
@@ -19,9 +20,11 @@ const indicative = require('./indicative-ranges.json');
 const inputs = require('./consultant-inputs.json');
 const nonCloud = require('./non-cloud-levers.json');
 const cioContext = require('./cio-context.json');
+const delivery = require('./delivery-library.json');
+const references = require('./published-references.json');
 
 /** The calculation code's version. Bump it with any change to the files the lock lists under `engine`. */
-const ENGINE_VERSION = '10.2.0';
+const ENGINE_VERSION = '10.3.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';
@@ -43,7 +46,10 @@ function componentVersions() {
     indicativeLibraryVersion: str(indicative.libraryVersion),
     consultantInputsVersion: str(inputs.version),
     nonCloudLibraryVersion: str(nonCloud.libraryVersion),
-    cioContextVersion: str(cioContext.version)
+    cioContextVersion: str(cioContext.version),
+    // Increment 1 follow-up: the report data a reader acts on (delivery durations and effort; the published reference).
+    deliveryLibraryVersion: str(delivery.version),
+    publishedReferencesVersion: str(references.version)
   };
 }
 

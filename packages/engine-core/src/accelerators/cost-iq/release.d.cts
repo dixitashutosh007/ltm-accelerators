@@ -9,6 +9,8 @@ export interface CostIqComponentVersions {
   consultantInputsVersion: string;
   nonCloudLibraryVersion: string;
   cioContextVersion: string;
+  deliveryLibraryVersion: string;
+  publishedReferencesVersion: string;
 }
 export interface CostIqRelease { releaseId: string; status: string; approved: boolean; failClosedBeforeApprovedBundle: boolean }
 export type CostIqReleaseCheck = { ok: true; release: CostIqRelease; versions: CostIqComponentVersions } | { ok: false; error: string };
