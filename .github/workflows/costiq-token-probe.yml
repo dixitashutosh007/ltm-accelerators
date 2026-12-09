@@ -1,0 +1,77 @@
+# LP1 token probe for the Cost IQ governance workflow (temporary; this branch is deleted after the run).
+# Each job uses exactly the permissions of one job in costiq-methodology-approval.yml and calls each API the script uses.
+# Result per endpoint = one check run named "<job> / <endpoint> expect <code>". Read-only; the write probe targets a label
+# that does not exist, so it changes nothing whatever the answer.
+name: costiq-token-probe
+on:
+  push:
+    branches: [claude/costiq-token-probe]
+permissions: {}
+jobs:
+  audit-perms:
+    name: audit ${{ matrix.ep }} expect ${{ matrix.expect }}
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: read, issues: read, actions: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ep: repository, path: "", expect: "200" }
+          - { ep: contents, path: "/contents/.github/CODEOWNERS?ref=8cccf4a531ea00b8c2feb5386081e09f047ecb9f", expect: "200" }
+          - { ep: commits-path, path: "/commits?sha=8cccf4a531ea00b8c2feb5386081e09f047ecb9f&path=.github/CODEOWNERS&per_page=1", expect: "200" }
+          - { ep: compare, path: "/compare/a54eff032cf46770f0acd7380da55c81fa67d075...8cccf4a531ea00b8c2feb5386081e09f047ecb9f", expect: "200" }
+          - { ep: commit, path: "/commits/8cccf4a531ea00b8c2feb5386081e09f047ecb9f", expect: "200" }
+          - { ep: commit-pulls, path: "/commits/8cccf4a531ea00b8c2feb5386081e09f047ecb9f/pulls", expect: "200" }
+          - { ep: pull, path: "/pulls/125", expect: "200" }
+          - { ep: pull-files, path: "/pulls/125/files?per_page=100&page=1", expect: "200" }
+          - { ep: issue-comments, path: "/issues/125/comments?per_page=100&page=1", expect: "200" }
+          - { ep: codeowners-errors, path: "/codeowners/errors?ref=8cccf4a531ea00b8c2feb5386081e09f047ecb9f", expect: "200" }
+          - { ep: actions-run, path: "/actions/runs/RUN_ID", expect: "200" }
+          - { ep: write-denied, path: "/labels/costiq-token-probe-nonexistent", method: DELETE, expect: "403" }
+    steps:
+      - name: call
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EP_PATH: ${{ matrix.path }}
+          EP_METHOD: ${{ matrix.method || 'GET' }}
+          EXPECT: ${{ matrix.expect }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          url="https://api.github.com/repos/${REPO}${EP_PATH//RUN_ID/$RUN_ID}"
+          code=$(curl -s -o body.json -w '%{http_code}' -X "$EP_METHOD" -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "$url")
+          echo "HTTP $code for $EP_METHOD $EP_PATH (expected $EXPECT)"; head -c 300 body.json; echo
+          test "$code" = "$EXPECT"
+  pr-perms:
+    name: pr ${{ matrix.ep }} expect ${{ matrix.expect }}
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: read, issues: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ep: repository, path: "", expect: "200" }
+          - { ep: contents, path: "/contents/.github/CODEOWNERS?ref=8cccf4a531ea00b8c2feb5386081e09f047ecb9f", expect: "200" }
+          - { ep: commits-path, path: "/commits?sha=8cccf4a531ea00b8c2feb5386081e09f047ecb9f&path=.github/CODEOWNERS&per_page=1", expect: "200" }
+          - { ep: compare, path: "/compare/a54eff032cf46770f0acd7380da55c81fa67d075...8cccf4a531ea00b8c2feb5386081e09f047ecb9f", expect: "200" }
+          - { ep: commit, path: "/commits/8cccf4a531ea00b8c2feb5386081e09f047ecb9f", expect: "200" }
+          - { ep: pull, path: "/pulls/125", expect: "200" }
+          - { ep: pull-files, path: "/pulls/125/files?per_page=100&page=1", expect: "200" }
+          - { ep: issue-comments, path: "/issues/125/comments?per_page=100&page=1", expect: "200" }
+          - { ep: codeowners-errors, path: "/codeowners/errors?ref=8cccf4a531ea00b8c2feb5386081e09f047ecb9f", expect: "200" }
+          - { ep: actions-denied, path: "/actions/runs/RUN_ID", expect: "403" }
+          - { ep: write-denied, path: "/labels/costiq-token-probe-nonexistent", method: DELETE, expect: "403" }
+    steps:
+      - name: call
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EP_PATH: ${{ matrix.path }}
+          EP_METHOD: ${{ matrix.method || 'GET' }}
+          EXPECT: ${{ matrix.expect }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          url="https://api.github.com/repos/${REPO}${EP_PATH//RUN_ID/$RUN_ID}"
+          code=$(curl -s -o body.json -w '%{http_code}' -X "$EP_METHOD" -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" "$url")
+          echo "HTTP $code for $EP_METHOD $EP_PATH (expected $EXPECT)"; head -c 300 body.json; echo
+          test "$code" = "$EXPECT"
