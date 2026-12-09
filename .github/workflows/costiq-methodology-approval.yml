@@ -1,0 +1,82 @@
+# Cost IQ methodology governance (Revision 8: owner-approved, AI-advised; not independently reviewed).
+# docs/cio-readiness/cost-iq/METHODOLOGY-GOVERNANCE.md describes the rules this workflow checks.
+#
+# Security model:
+# - Every job is read-only. Workflow-level permissions are empty; each job asks only for the reads it needs.
+# - pr-check runs on pull_request_target and issue_comment, both of which run this file and the script from the
+#   default branch. Pull request code is never checked out or run: the script reads pull request data through the API.
+# - push-audit runs on main only. The job condition and the script's own main-branch check are conveniences, not a
+#   security boundary (a branch can change its copy of this file); an audit counts as evidence only when GitHub's run
+#   metadata shows it ran this workflow on main (see the governance document, "Evidence acceptance").
+# - Third-party actions are pinned to commit SHAs. Event data reaches the script through the event file and env only.
+name: costiq-methodology-approval
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+  issue_comment:
+    types: [created, edited, deleted]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "main merge commit to re-verify (40 hex characters); empty means the commit this run executes"
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: costiq-methodology-approval-${{ github.event.pull_request.number || github.event.issue.number || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  pr-check:
+    if: github.event_name == 'pull_request_target' || (github.event_name == 'issue_comment' && github.event.issue.pull_request)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - name: Check owner decision and advisory review
+        run: node scripts/verify-cost-iq-approvals.cjs pr
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  push-audit:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - name: Audit the merge to main
+        run: node scripts/verify-cost-iq-approvals.cjs audit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          INPUT_SHA: ${{ inputs.sha }}
+      - name: Keep the evidence record
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: costiq-evidence-record
+          path: evidence-record.json
+          if-no-files-found: warn
+          retention-days: 90
