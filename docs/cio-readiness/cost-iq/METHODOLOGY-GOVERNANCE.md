@@ -66,7 +66,7 @@ The `costiq-methodology-approval` workflow checks these on every governed pull r
 | D2 | The decision names this pull request and its current head SHA, and was posted after the head commit. The advisory review is of the head, or of an ancestor of it with `post-advisory-changes` described. |
 | D3 | Recorded, not checked: the decider and the implementer act on the same account. There is no independent review. |
 | D4 | The latest decision governs and must be `APPROVE`; an edited decision comment fails. |
-| D5 | Times are GitHub's: the decision comment's `created_at` and the pull request's `merged_at`. |
+| D5 | Times are GitHub's: the decision comment's `created_at` and the pull request's `merged_at`. The push audit requires the decision's `created_at` to be strictly earlier than `merged_at`, and fails if either is missing or unreadable. The pull request check runs before the merge, when there is no `merged_at`, and does not apply this comparison. |
 | D6 | A governed pull request needs D1, D2, D4 and D5 and a valid advisory review, posted from the owner's account, not changed after the decision, with every finding given a disposition. |
 | V1 | If `.github/CODEOWNERS` changes, GitHub must report no CODEOWNERS errors at the head. |
 

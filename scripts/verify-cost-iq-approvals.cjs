@@ -227,7 +227,7 @@ async function checkD1(api, { baseSha, introSha, decider, deciderType }) {
  * The owner decision and advisory review for one pull request, against its final head and its pre-merge main commit.
  * Returns { ok, results: [{rule, ok, detail}], evidence }.
  */
-async function evaluateDecision(api, { prNumber, baseSha, headSha, introSha }) {
+async function evaluateDecision(api, { prNumber, baseSha, headSha, introSha, postMerge = false, mergedAt = null }) {
   const results = [];
   const pass = (rule, detail) => results.push({ rule, ok: true, detail });
   const comments = await api.issueComments(prNumber);
@@ -264,7 +264,14 @@ async function evaluateDecision(api, { prNumber, baseSha, headSha, introSha }) {
   }
   pass('D2', `decision is for head ${headSha}, posted after it; advisory head ${adv.head}`);
   pass('D6', `advisory ${adv.id} (${adv.findings.length} findings, all with a disposition; transcribed by ${adv.transcribedBy})`);
-  pass('D5', `decision posted ${latest.createdAt}`);
+  // D5: after the merge, the decision must predate the merge. Before the merge (pr mode) there is no merged_at to compare.
+  if (postMerge) {
+    const decidedAt = Date.parse(latest.createdAt), mergedTime = Date.parse(mergedAt);
+    if (typeof latest.createdAt !== 'string' || !Number.isFinite(decidedAt)) throw new CheckError(`D5: decision ${latest.id} has no readable created_at`);
+    if (typeof mergedAt !== 'string' || !Number.isFinite(mergedTime)) throw new CheckError(`D5: pull request #${prNumber} has no readable merged_at`);
+    if (!(decidedAt < mergedTime)) throw new CheckError(`D5: decision ${latest.id} (${latest.createdAt}) was not posted before the merge (${mergedAt})`);
+    pass('D5', `decision posted ${latest.createdAt}, before the merge at ${mergedAt}`);
+  } else pass('D5', `decision posted ${latest.createdAt}; not merged yet`);
   return {
     ok: true, results,
     evidence: {
@@ -351,7 +358,7 @@ async function auditMode(api, env, event) {
     governedFiles: governed
   };
   if (!governed.length) return { ok: true, notApplicable: 'no governed files changed', record: { ...record, results: [] } };
-  const out = await evaluateDecision(api, { prNumber: pr.number, baseSha: firstParent, headSha: pr.head.sha, introSha: auditedSha });
+  const out = await evaluateDecision(api, { prNumber: pr.number, baseSha: firstParent, headSha: pr.head.sha, introSha: auditedSha, postMerge: true, mergedAt: pr.merged_at });
   if (files.includes(CODEOWNERS_PATH)) { await checkCodeowners(api, pr.head.sha); out.results.push({ rule: 'V1', ok: true, detail: 'no CODEOWNERS errors at the final head' }); }
   return { ok: true, results: out.results, record: { ...record, ...out.evidence, results: out.results } };
 }
