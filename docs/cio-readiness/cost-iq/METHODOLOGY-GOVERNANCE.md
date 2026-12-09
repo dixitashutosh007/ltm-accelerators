@@ -70,7 +70,7 @@ The `costiq-methodology-approval` workflow checks these on every governed pull r
 | D6 | A governed pull request needs D1, D2, D4 and D5 and a valid advisory review, posted from the owner's account, not changed after the decision, with every finding given a disposition. |
 | V1 | If `.github/CODEOWNERS` changes, GitHub must report no CODEOWNERS errors at the head. |
 
-Anything missing, malformed, unexpected or unreadable fails. A 403 from the GitHub API fails and names the permission the job may lack.
+Anything missing, malformed, unexpected or unreadable fails. A 403 from the GitHub API fails and names the permission the job may lack. Every check also requires the repository API to report `main` as the default branch, because the pull request check runs the default branch's copy of the workflow; any other answer fails.
 
 ## 6. Push audit and the evidence record
 
@@ -81,7 +81,7 @@ Anything missing, malformed, unexpected or unreadable fails. A 403 from the GitH
 - A governed pull request must pass D1 to D6 as of that pre-merge commit and its final head.
 - The run writes an evidence record (`evidence-record.json`, kept as a run artifact for 90 days, and the job summary): assurance line; mode (`original` or `reverification`); execution and audited SHAs; run id, attempt, event and URL; the blob SHAs of this workflow and the script at the execution commit, and the pinned actions; pull request number, title, author, base, head and merge SHAs, `merged_at`, `merged_by`; decision and advisory comment ids, times and body SHA-256s; whether D1 used the roster or the anchor; each rule's result. The record states that these fields show what GitHub recorded under the owner's account and do not show that a human, rather than an automated agent using the same credentials, took each step. After 90 days the record can be re-derived by a dispatch on `main`.
 
-**Evidence acceptance.** A record counts only when GitHub's own run metadata shows: `head_branch` is `main`; the workflow path is `.github/workflows/costiq-methodology-approval.yml`; the event is `push` (original) or `workflow_dispatch` (re-verification); the conclusion is `success`; and the run's `head_sha` equals the record's execution SHA. An original audit must audit its own commit; a re-verification's audited commit must be at or before its execution commit; and the verifier blob SHAs in the record must match the files at the execution commit (`verify-cost-iq-approvals.cjs accept`). A re-verification under a later verifier supplements the original record and never replaces it.
+**Evidence acceptance.** A record counts only when GitHub's own run metadata shows: `head_branch` is `main`; the workflow path is `.github/workflows/costiq-methodology-approval.yml`; the conclusion is `success`; the run's `head_sha` equals the record's execution SHA; and the run's `run_attempt` equals the record's attempt. The record's mode must be `original` or `reverification`, and both the record and GitHub's run must show the matching event: `push` for `original`, `workflow_dispatch` for `reverification`. `main` must be the default branch. An original audit must audit its own commit; a re-verification's audited commit must be at or before its execution commit; and the verifier blob SHAs in the record must match the files at the execution commit (`verify-cost-iq-approvals.cjs accept`). A re-verification under a later verifier supplements the original record and never replaces it.
 
 ## 7. Trust anchor (first roster only)
 

@@ -179,6 +179,16 @@ function parseRoster(text, where) {
 const activeOwners = r => r.owners.filter(o => o.active === true && o.roles.includes('methodology-owner'));
 const sameLogin = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 
+/**
+ * The whole model assumes main is the default branch: pull_request_target and issue_comment run the default branch's
+ * copy of this workflow, and the audit and evidence rules are about main. Anything else fails closed.
+ */
+async function requireMainDefault(api) {
+  const repo = await api.repository();
+  if (typeof repo?.default_branch !== 'string') throw new CheckError('default branch not reported by the repository API');
+  if (repo.default_branch !== 'main') throw new CheckError(`the default branch is ${repo.default_branch}, not main: these checks do not apply`);
+}
+
 const isGoverned = filename => GOVERNED_FILES.includes(filename) || GOVERNED_PREFIXES.some(p => filename.startsWith(p));
 
 /* ------------------------------------------------------------------ D1 ------------------------------------------------------------------ */
@@ -281,6 +291,7 @@ async function prMode(api, env, event) {
   else if (name === 'issue_comment') { if (!event?.issue?.pull_request) return { ok: true, notApplicable: 'comment is not on a pull request' }; number = event.issue.number; }
   else throw new CheckError(`pr mode does not handle the ${name} event`);
   if (!Number.isInteger(number)) throw new CheckError('pull request number missing from the event');
+  await requireMainDefault(api);
   const pr = await api.pull(number);
   if (pr?.base?.ref !== 'main') return { ok: true, notApplicable: `pull request #${number} does not target main` };
   if (pr.state !== 'open') return { ok: true, notApplicable: `pull request #${number} is ${pr.state}` };
@@ -300,6 +311,7 @@ const actionPins = text => [...String(text).matchAll(/uses:\s*([^\s@]+)@([0-9a-f
 async function auditMode(api, env, event) {
   // E1: main only. A convenience, not the security boundary (evidence acceptance is).
   if (env.GITHUB_REF !== 'refs/heads/main') throw new CheckError(`E1: the audit runs on main only (ref ${env.GITHUB_REF})`);
+  await requireMainDefault(api);
   const executionSha = env.GITHUB_SHA;
   if (!SHA40.test(String(executionSha))) throw new CheckError('GITHUB_SHA missing');
   const eventName = env.GITHUB_EVENT_NAME;
@@ -351,13 +363,20 @@ async function auditMode(api, env, event) {
  */
 async function acceptEvidence(api, record, run) {
   const fail = m => { throw new CheckError(`evidence not accepted: ${m}`); };
+  await requireMainDefault(api);
   if (record?.schema !== 'cost-iq-evidence-record/1' || record.assurance !== ASSURANCE) fail('unknown record format');
   if (!SHA40.test(String(record.executionSha)) || !SHA40.test(String(record.auditedSha))) fail('SHAs missing');
   if (run?.id !== record.run?.id) fail('run id does not match');
+  // Each mode has exactly one event: original audits come from a push, re-verifications from a dispatch.
+  const EVENT_FOR_MODE = { original: 'push', reverification: 'workflow_dispatch' };
+  if (!Object.prototype.hasOwnProperty.call(EVENT_FOR_MODE, record.mode)) fail(`unknown record mode ${record.mode}`);
+  if (record.run?.event !== EVENT_FOR_MODE[record.mode]) fail(`a ${record.mode} record must name the ${EVENT_FOR_MODE[record.mode]} event`);
+  if (run.event !== EVENT_FOR_MODE[record.mode]) fail(`run event was ${run.event}; a ${record.mode} record needs ${EVENT_FOR_MODE[record.mode]}`);
+  // The attempt recorded must be the attempt GitHub reports for this run.
+  if (!Number.isInteger(record.run?.attempt) || record.run.attempt < 1) fail('record run attempt missing');
+  if (run.run_attempt !== record.run.attempt) fail(`run attempt ${run.run_attempt} does not match the record's attempt ${record.run.attempt}`);
   if (run.head_branch !== 'main') fail(`run was on ${run.head_branch}, not main`);
   if (run.path !== WORKFLOW_PATH) fail(`run used ${run.path}`);
-  if (!['push', 'workflow_dispatch'].includes(run.event)) fail(`run event was ${run.event}`);
-  if ((run.event === 'push') !== (record.mode === 'original')) fail('run event does not match the record mode');
   if (run.conclusion !== 'success') fail(`run conclusion was ${run.conclusion}`);
   if (run.head_sha !== record.executionSha) fail('run head SHA is not the record\'s execution SHA');
   if (record.mode === 'original' && record.auditedSha !== record.executionSha) fail('an original audit must audit its own commit');
@@ -405,5 +424,5 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
   return error ? 1 : 0;
 }
 
-module.exports = { main, createApi, parseBlock, parseDecision, parseAdvisory, parseRoster, isGoverned, checkD1, evaluateDecision, prMode, auditMode, acceptEvidence, actionPins, CheckError, ASSURANCE, ROSTER_PATH, WORKFLOW_PATH, SCRIPT_PATH };
+module.exports = { main, createApi, requireMainDefault, parseBlock, parseDecision, parseAdvisory, parseRoster, isGoverned, checkD1, evaluateDecision, prMode, auditMode, acceptEvidence, actionPins, CheckError, ASSURANCE, ROSTER_PATH, WORKFLOW_PATH, SCRIPT_PATH };
 if (require.main === module) main().then(code => { process.exitCode = code; });
