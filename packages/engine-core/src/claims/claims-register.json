@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "updated": "2026-11-06",
+  "updated": "2026-12-10",
   "claims": [
     {
       "id": "CLM-SOV-001",
@@ -1143,13 +1143,13 @@
         "article": "amended Art. 113"
       },
       "verification": "V",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-10",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-11-06",
-      "nextReview": "2026-12-04",
-      "notes": "Next review shortened to just after 2 Dec 2026 so that the registry date can be moved to in force. Read in full on 6 Nov 2026 from the EUR-Lex Official Journal text of Regulation (EU) 2026/1744 (OJ L, 24.7.2026) and the original Regulation (EU) 2024/1689 (https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng); the Commission AI Act page (https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai, last update 19 Oct 2026) agrees. Counsel review before external use is still required."
+      "lastReviewed": "2026-12-10",
+      "nextReview": "2027-01-08",
+      "notes": "Renewed 10 Dec 2026: the 2 Dec 2026 dates have passed and now apply. Confirmed against the Commission AI Act page (https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai, last update 27 Nov 2026), read 10 Dec 2026, which lists the AI Omnibus as in force since 27 Jul 2026 and gives no later change to these dates; its 2 Dec 2026 press item is headed \"EU ban on AI 'nudification' apps starts to apply\". EUR-Lex returned a bot challenge (HTTP 202, empty) to the scripted fetch, so the Official Journal text was not re-read; the statement rests on the 6 Nov reading of that text. Next review shortened to 8 Jan 2027 to re-read EUR-Lex. Earlier note (6 Nov 2026): Next review shortened to just after 2 Dec 2026 so that the registry date can be moved to in force. Read in full on 6 Nov 2026 from the EUR-Lex Official Journal text of Regulation (EU) 2026/1744 (OJ L, 24.7.2026) and the original Regulation (EU) 2024/1689 (https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng); the Commission AI Act page (https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai, last update 19 Oct 2026) agrees. Counsel review before external use is still required."
     },
     {
       "id": "CLM-SOV-051",
@@ -1209,13 +1209,13 @@
         "article": "amended Art. 5"
       },
       "verification": "V",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-10",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-11-06",
-      "nextReview": "2026-12-04",
-      "notes": "Next review shortened to just after 2 Dec 2026. Read in full on 6 Nov 2026 from the EUR-Lex Official Journal text of Regulation (EU) 2026/1744 (OJ L, 24.7.2026) and the original Regulation (EU) 2024/1689 (https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng); the Commission AI Act page (https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai, last update 19 Oct 2026) agrees. Counsel review before external use is still required."
+      "lastReviewed": "2026-12-10",
+      "nextReview": "2027-01-08",
+      "notes": "Renewed 10 Dec 2026: the two prohibitions apply since 2 Dec 2026. Confirmed against the Commission AI Act page (https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai, last update 27 Nov 2026), read 10 Dec 2026 (\"Prohibition 9 was introduced as a part of the AI Omnibus and it is applicable from 02 December 2026\"). EUR-Lex not re-read (bot challenge); next review 8 Jan 2027 to re-read it. Earlier note (6 Nov 2026): Next review shortened to just after 2 Dec 2026. Read in full on 6 Nov 2026 from the EUR-Lex Official Journal text of Regulation (EU) 2026/1744 (OJ L, 24.7.2026) and the original Regulation (EU) 2024/1689 (https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng); the Commission AI Act page (https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai, last update 19 Oct 2026) agrees. Counsel review before external use is still required."
     },
     {
       "id": "CLM-SOV-054",
@@ -2164,7 +2164,7 @@
       ],
       "kind": "regulation",
       "jurisdiction": "UK",
-      "statement": "The Cyber Security and Resilience (Network and Information Systems) Bill (Bill 4035) completed Lords committee stage on 7 September 2026, Lords report stage on 26 October 2026 and Lords third reading on 2 November 2026. It has returned to the Commons for consideration of Lords amendments (no sitting date set on 5 November 2026). On 4 November 2026 the Commons agreed a carry-over motion so that the Bill lapses at the end of 29 April 2027 rather than 11 November 2026. It had not received Royal Assent as of 5 November 2026.",
+      "statement": "The Cyber Security and Resilience (Network and Information Systems) Bill (Bill 4035) completed its Lords stages on 2 November 2026 (third reading). The Commons considered the Lords amendments on 24 November 2026 and disagreed with some of them; on 7 December 2026 the Lords considered the Commons reasons and the Bill returned to the Commons with a Lords non-insistence and amendment in lieu (printed as Bill 201, 8 December 2026). The Commons has not yet considered it (no sitting date on 10 December 2026). A carry-over motion of 4 November 2026 means the Bill lapses at the end of 29 April 2027 if not passed. It had not received Royal Assent as of 10 December 2026.",
       "source": {
         "url": "https://bills.parliament.uk/bills/4035",
         "title": "UK Parliament: Cyber Security and Resilience (Network and Information Systems) Bill, stages and news (Bills API)",
@@ -2176,13 +2176,13 @@
         ]
       },
       "verification": "V",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-10",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-11-06",
-      "nextReview": "2026-11-20",
-      "notes": "Volatile (D8). Read 6 Nov 2026 from the UK Parliament Bills API (bills-api.parliament.uk, the data behind bills.parliament.uk, which returns 403 to scripted fetches): Stages lists Lords 1st reading 17 Jun, 2nd reading 14 Jul, committee 1, 3 and 7 Sep, report stage 26 Oct, 3rd reading 2 Nov, Commons carry-over motion 4 Nov 2026 and 'Consideration of Lords amendments' with no sitting; Bill record: isAct false, isDefeated false, billWithdrawn null, currentHouse Commons, last update 5 Nov 2026. The News item quotes the carry-over motion (lapse date 29 April 2027 instead of 11 November 2026). Lords amendments are printed as Bill 175 (3 Nov 2026) but publications.parliament.uk is behind a bot challenge, so the amended text was not read. Corrects the 23 Oct statement, which gave report stage as scheduled. Next review 20 Nov 2026 (Commons consideration and possible Royal Assent). Check legislation.gov.uk for a 2026 Act before any quotation."
+      "lastReviewed": "2026-12-10",
+      "nextReview": "2026-12-24",
+      "notes": "Re-read 10 Dec 2026 from the UK Parliament Bills API: Bill record isAct false, isDefeated false, billWithdrawn null, currentHouse Commons, current stage \"Consideration of Lords amendments\" (no sittings), lastUpdate 8 Dec 2026; Stages lists Commons programme motion and consideration of Lords amendments 24 Nov 2026 and Lords \"Consideration of Commons amendments and / or reasons\" 7 Dec 2026; Publications list \"HL Bill 68 Commons Disagreement and Reasons\" (25 Nov 2026) and \"Bill 201 2026-27 Lords Non-Insistence and Amendment in Lieu\" (8 Dec 2026). The amended text sits on publications.parliament.uk, which was not read. Next review 24 Dec 2026 (Commons consideration and possible Royal Assent). Earlier note (6 Nov 2026): Volatile (D8). Read 6 Nov 2026 from the UK Parliament Bills API (bills-api.parliament.uk, the data behind bills.parliament.uk, which returns 403 to scripted fetches): Stages lists Lords 1st reading 17 Jun, 2nd reading 14 Jul, committee 1, 3 and 7 Sep, report stage 26 Oct, 3rd reading 2 Nov, Commons carry-over motion 4 Nov 2026 and 'Consideration of Lords amendments' with no sitting; Bill record: isAct false, isDefeated false, billWithdrawn null, currentHouse Commons, last update 5 Nov 2026. The News item quotes the carry-over motion (lapse date 29 April 2027 instead of 11 November 2026). Lords amendments are printed as Bill 175 (3 Nov 2026) but publications.parliament.uk is behind a bot challenge, so the amended text was not read. Corrects the 23 Oct statement, which gave report stage as scheduled. Next review 20 Nov 2026 (Commons consideration and possible Royal Assent). Check legislation.gov.uk for a 2026 Act before any quotation."
     },
     {
       "id": "CLM-SOV-097",
@@ -2191,7 +2191,7 @@
       ],
       "kind": "regulation",
       "jurisdiction": "UK",
-      "statement": "As introduced (Bill 329, 12 November 2025), the Bill would bring data centres and medium and large managed service providers into the NIS regime and raise the maximum penalty to the higher of GBP 17 million or 4% of annual turnover; most duties are expected to apply through secondary legislation. The House of Lords has since amended the Bill (printed as Bill 175, 3 November 2026); the amended scope and penalties have not been confirmed here and may differ.",
+      "statement": "As introduced (Bill 329, 12 November 2025), the Bill would bring data centres and medium and large managed service providers into the NIS regime and raise the maximum penalty to the higher of GBP 17 million or 4% of annual turnover; most duties are expected to apply through secondary legislation. The Bill has since been amended in the Lords (Bill 175, 3 November 2026) and is in exchanges between the Houses (Lords amendment in lieu, Bill 201, 8 December 2026); the final scope and penalties have not been confirmed here and may differ.",
       "source": {
         "url": "https://bills.parliament.uk/bills/4035",
         "title": "Cyber Security and Resilience (NIS) Bill",
@@ -2202,13 +2202,13 @@
         ]
       },
       "verification": "S",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-10",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-11-06",
-      "nextReview": "2026-11-20",
-      "notes": "Volatile (D8). 6 Nov 2026: the Bills API shows the Bill passed the Lords on 2 Nov 2026 with amendments (Bill 175, Lords amendments, and its explanatory notes, published 3 Nov 2026); isAct false. Bill 175 and its notes sit on publications.parliament.uk, which returns a bot challenge to scripted fetches, so the amended scope and penalty clauses were not read. A secondary report (VinciWorks, search result) says the Government lost two Lords votes on the scope of the Bill; this is unconfirmed. The statement is limited to the Bill as introduced, which remains accurate, and now flags that the Lords changed it. Next review 20 Nov 2026: read Bill 175 or the Commons Library briefing, then restate scope and penalty."
+      "lastReviewed": "2026-12-10",
+      "nextReview": "2026-12-24",
+      "notes": "Re-checked 10 Dec 2026 against the Bills API (see CLM-SOV-096): still not an Act. The amended texts (Bill 175, Bill 201) are on publications.parliament.uk and were not read, so the statement stays limited to the Bill as introduced and verification stays S. Next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8). 6 Nov 2026: the Bills API shows the Bill passed the Lords on 2 Nov 2026 with amendments (Bill 175, Lords amendments, and its explanatory notes, published 3 Nov 2026); isAct false. Bill 175 and its notes sit on publications.parliament.uk, which returns a bot challenge to scripted fetches, so the amended scope and penalty clauses were not read. A secondary report (VinciWorks, search result) says the Government lost two Lords votes on the scope of the Bill; this is unconfirmed. The statement is limited to the Bill as introduced, which remains accurate, and now flags that the Lords changed it. Next review 20 Nov 2026: read Bill 175 or the Commons Library briefing, then restate scope and penalty."
     },
     {
       "id": "CLM-SOV-098",
@@ -2337,7 +2337,7 @@
       ],
       "kind": "date",
       "jurisdiction": "US",
-      "statement": "The statutory authority for FISA Section 702 lapsed on 12 June 2026: Public Law 119-87 (30 April 2026) was the last extension of the Title VII repeal date and Congress has enacted no reauthorisation since. Orders, authorisations and directives issued before the repeal continue until they expire, so collection continues for now under existing certifications.",
+      "statement": "The statutory authority for FISA Section 702 lapsed on 12 June 2026: Public Law 119-87 (30 April 2026) was the last extension of the Title VII repeal date and Congress had enacted no reauthorisation as of 10 December 2026. Orders, authorisations and directives issued before the repeal continue until they expire, so collection continues for now under existing certifications.",
       "source": {
         "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ87/html/PLAW-119publ87.htm",
         "title": "Public Law 119-87 (S. 4465), approved 30 April 2026: Title VII repeal date moved to 12 June 2026",
@@ -2349,13 +2349,13 @@
         ]
       },
       "verification": "V",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-10",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-11-06",
-      "nextReview": "2026-12-04",
-      "notes": "Volatile (D8). Closes S11 D7(c): the news source (NPR, 12 Jun 2026) is replaced by primary sources. Read 6 Nov 2026: (1) Public Law 119-87 on govinfo.gov: Sec. 1(a) replaces 'April 30, 2026' with 'June 12, 2026' in s.403(b)(1) and (2) of the FISA Amendments Act of 2008; (2) CRS Legal Sidebar LSB11444, 'The Impact of FISA Section 702's Repeal', 22 Jun 2026 (congress.gov returns 403 to scripted fetches, so read through the EveryCRSReport.com mirror, whose publisher field is CRS): 'automatically repealed on June 12, 2026, pursuant to the FISA Amendment Act of 2008, as amended by Public Law 119-87'; transition procedures keep orders and directives in effect until they expire; lawmakers say the FISC authorised surveillance for one year in March 2026; (3) api.congress.gov law list for the 119th Congress, read 6 Nov 2026, runs to Public Law 119-138 (3 Nov 2026), the 140 laws listed include no FISA law after PL 119-87 (PL 119-84 and 119-87 are the extensions). Not found: any later law. Next review 4 Dec 2026 (action reportedly sought before the certifications end in March 2027)."
+      "lastReviewed": "2026-12-10",
+      "nextReview": "2026-12-24",
+      "notes": "Re-checked 10 Dec 2026 at the primary law list: the govinfo.gov public and private laws feed (https://www.govinfo.gov/rss/plaw.xml), read 10 Dec 2026, lists laws of the 119th Congress up to Public Law 119-151 (posted 9 Dec 2026); none after Public Law 119-87 concerns FISA or Section 702. CRS LSB11444 (EveryCRSReport mirror) re-read: unchanged. Congress is actively considering reauthorisation (see CLM-SOV-104), so next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8). Closes S11 D7(c): the news source (NPR, 12 Jun 2026) is replaced by primary sources. Read 6 Nov 2026: (1) Public Law 119-87 on govinfo.gov: Sec. 1(a) replaces 'April 30, 2026' with 'June 12, 2026' in s.403(b)(1) and (2) of the FISA Amendments Act of 2008; (2) CRS Legal Sidebar LSB11444, 'The Impact of FISA Section 702's Repeal', 22 Jun 2026 (congress.gov returns 403 to scripted fetches, so read through the EveryCRSReport.com mirror, whose publisher field is CRS): 'automatically repealed on June 12, 2026, pursuant to the FISA Amendment Act of 2008, as amended by Public Law 119-87'; transition procedures keep orders and directives in effect until they expire; lawmakers say the FISC authorised surveillance for one year in March 2026; (3) api.congress.gov law list for the 119th Congress, read 6 Nov 2026, runs to Public Law 119-138 (3 Nov 2026), the 140 laws listed include no FISA law after PL 119-87 (PL 119-84 and 119-87 are the extensions). Not found: any later law. Next review 4 Dec 2026 (action reportedly sought before the certifications end in March 2027)."
     },
     {
       "id": "CLM-SOV-104",
@@ -2364,7 +2364,7 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US",
-      "statement": "As of 6 November 2026 no Section 702 reauthorisation had been enacted: the House passed a three-year reauthorisation on 29 April 2026 (press reports, 235 to 191), the Senate failed a procedural vote on 5 June 2026 (reported), and Title VII was repealed on 12 June 2026. Existing orders continue until they expire; certifications approved in March 2026 are reported to run to about March 2027, after which Title I of FISA would govern.",
+      "statement": "As of 10 December 2026 no Section 702 reauthorisation had been enacted: the House passed a three-year reauthorisation on 29 April 2026 (press reports), the Senate failed a procedural vote on 5 June 2026 (reported), and Title VII was repealed on 12 June 2026. In December 2026 reauthorisation was being pursued through year-end legislation, including a proposal to renew Section 702 in the National Defense Authorization Act (reported). Existing orders continue until they expire; certifications approved in March 2026 are reported to run to 17 March 2027, after which Title I of FISA would govern.",
       "source": {
         "url": "https://www.congress.gov/crs-product/LSB11444",
         "title": "Congressional Research Service LSB11444: The Impact of FISA Section 702's Repeal (22 Jun 2026)",
@@ -2377,13 +2377,13 @@
         ]
       },
       "verification": "S",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-10",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-11-06",
-      "nextReview": "2026-12-04",
-      "notes": "Volatile (D8), 90-day review. 6 Nov 2026: 'none enacted' rests on the primary law list (see CLM-SOV-103). The House vote and the 5 June Senate vote rest on press and advocacy pages (Roll Call 29 Apr 2026; Brennan Center resource page, updated 27 Oct 2026, whose latest congressional item is the 5 Jun Senate vote); the House-passed bill's number was not identified and api.congress.gov was rate-limited, so its latest congressional action date could not be read: UNSOURCED beyond 'no law enacted'. Removed from the statement: the 14 Oct claim that the intelligence community asked Congress to act by late November 2026 (S11 could not confirm it; the Brennan one-pager of 22 Sep 2026 says reauthorisation in November is not required). The certification expiry ('about March 2027') is from CRS (one year from March 2026) and the Brennan Center (17 Mar 2027, advocacy). Verification stays S. To settle: congress.gov bill status for the House-passed bill and ODNI/FISC statements."
+      "lastReviewed": "2026-12-10",
+      "nextReview": "2026-12-24",
+      "notes": "Re-checked 10 Dec 2026: \"none enacted\" rests on the govinfo.gov law list (see CLM-SOV-103). The Brennan Center Section 702 page (advocacy, updated 9 Dec 2026) lists \"Section 702 Renewal in NDAA Would Preserve Warrantless Access ... for Three Years\" (9 Dec 2026) and \"Section 702 Surveillance Will Not Lapse if Reauthorized by March 17, 2027\" (16 Nov 2026). The bill numbers and congressional actions were not read at congress.gov (403 to the scripted fetch; api.congress.gov rate-limited), so verification stays S. Next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8), 90-day review. 6 Nov 2026: 'none enacted' rests on the primary law list (see CLM-SOV-103). The House vote and the 5 June Senate vote rest on press and advocacy pages (Roll Call 29 Apr 2026; Brennan Center resource page, updated 27 Oct 2026, whose latest congressional item is the 5 Jun Senate vote); the House-passed bill's number was not identified and api.congress.gov was rate-limited, so its latest congressional action date could not be read: UNSOURCED beyond 'no law enacted'. Removed from the statement: the 14 Oct claim that the intelligence community asked Congress to act by late November 2026 (S11 could not confirm it; the Brennan one-pager of 22 Sep 2026 says reauthorisation in November is not required). The certification expiry ('about March 2027') is from CRS (one year from March 2026) and the Brennan Center (17 Mar 2027, advocacy). Verification stays S. To settle: congress.gov bill status for the House-passed bill and ODNI/FISC statements."
     },
     {
       "id": "CLM-SOV-105",
@@ -3659,7 +3659,7 @@
       ],
       "kind": "date",
       "jurisdiction": "IN",
-      "statement": "India's Digital Personal Data Protection Rules 2025 were notified on 13 November 2025 (the government press note gives 14 November): Rules 1, 2 and 17-21 (Data Protection Board) apply on publication; Rule 4 (consent managers) after one year; Rules 3, 5-16, 22 and 23 (notice, security safeguards, breach intimation, rights, transfers outside India and others) after eighteen months, i.e. 13 May 2027 (14 May 2027 on the later reading).",
+      "statement": "India's Digital Personal Data Protection Rules 2025 were notified on 13 November 2025 (the government press note gives 14 November): Rules 1, 2 and 17-21 (Data Protection Board) apply on publication; Rule 4 (consent managers) applies from 13 November 2026 (14 November on the later reading), one year after publication; Rules 3, 5-16, 22 and 23 (notice, security safeguards, breach intimation, rights, transfers outside India and others) apply after eighteen months, i.e. 13 May 2027 (14 May 2027 on the later reading).",
       "source": {
         "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf",
         "title": "Press Information Bureau: DPDP Rules 2025",
@@ -3671,13 +3671,13 @@
         ]
       },
       "verification": "S",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-10",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-11-06",
-      "nextReview": "2026-11-20",
-      "notes": "Volatile (D8). Re-read 6 Nov 2026: the PIB explainer of 17 Nov 2025 (official, static.pib.gov.in PDF, 7 pages) says the Rules were notified on 14 November 2025 and 'introduce an eighteen-month period for phased compliance'; it is the source of the 14 November reading. The 13 November reading rests on the Gazette date reported by law firms. Gazette G.S.R. text itself not opened (MeitY pages return only a script shell). No notified amendment shortening the window was found; reports of discussions about shortening are not a notification. Rule 4 (consent managers) falls 13 or 14 November 2026, after this review, so its status stays 'future'. Next review set to 20 Nov 2026 to move Rule 4 to in force and to read the Gazette text. Counsel review before external use is still required. Earlier note: the Digital Personal Data Protection (Removal of Difficulties) Order, 2026 (S.O. 5458(E), 5 Oct 2026) corrects wording in s.9(1) and s.10(2)(c)(ii) of the Act and does not change any commencement date."
+      "lastReviewed": "2026-12-10",
+      "nextReview": "2027-02-10",
+      "notes": "Renewed 10 Dec 2026: Rule 4 moved to in force (13 or 14 Nov 2026). PIB explainer of 17 Nov 2025 re-read 10 Dec 2026 (\"notified the Digital Personal Data Protection (DPDP) Rules, 2025 on 14\" November; \"The Rules introduce an eighteen-month period for phased compliance\"). The MeitY page returned only a script shell, so the Gazette text and any amendment were not read; a web search on 10 Dec 2026 found no notified amendment changing the periods. Verification stays S. Next review 10 Feb 2027. Earlier note (6 Nov 2026): Volatile (D8). Re-read 6 Nov 2026: the PIB explainer of 17 Nov 2025 (official, static.pib.gov.in PDF, 7 pages) says the Rules were notified on 14 November 2025 and 'introduce an eighteen-month period for phased compliance'; it is the source of the 14 November reading. The 13 November reading rests on the Gazette date reported by law firms. Gazette G.S.R. text itself not opened (MeitY pages return only a script shell). No notified amendment shortening the window was found; reports of discussions about shortening are not a notification. Rule 4 (consent managers) falls 13 or 14 November 2026, after this review, so its status stays 'future'. Next review set to 20 Nov 2026 to move Rule 4 to in force and to read the Gazette text. Counsel review before external use is still required. Earlier note: the Digital Personal Data Protection (Removal of Difficulties) Order, 2026 (S.O. 5458(E), 5 Oct 2026) corrects wording in s.9(1) and s.10(2)(c)(ii) of the Act and does not change any commencement date."
     },
     {
       "id": "CLM-SOV-162",
