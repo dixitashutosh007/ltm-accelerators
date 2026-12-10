@@ -323,6 +323,8 @@ check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.Att
       check(!permits('dynamodb:UpdateItem', [...OUTCOME, tamper]), `the narrative worker can write ${tamper} alongside the narrative`);
     }
     check(!permits('dynamodb:UpdateItem', OUTCOME, 'ALL_OLD'), 'the narrative worker can read other fields back through ReturnValues');
+    // Not checked here, because IAM cannot express it: ReturnValuesOnConditionCheckFailure has no condition key. The worker's
+    // code sets it to NONE, and amplify/functions/cost-iq-wp3-review4.spec.ts tests that (WP3 review finding 6).
     for (const a of ['dynamodb:PutItem', 'dynamodb:DeleteItem', 'dynamodb:BatchWriteItem', 'dynamodb:GetItem']) check(!permits(a, ['assessmentId']), `the narrative worker may call ${a}`);
   }
   // The table name reaches the worker through Amplify's SSM-backed environment entry.

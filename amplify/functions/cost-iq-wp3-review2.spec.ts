@@ -178,7 +178,7 @@ describe('finding 2 (code side): the narrative worker sets narrativeJson and not
     expect(worker).not.toMatch(/appSyncStore|updateCostIqAssessment|\.update\(/);
     expect(worker).toMatch(/deployedNarrativeWorkerStore\(\)/);
     const outcome = readFileSync(join(__dirname, 'cost-iq-narrative/outcome-store.ts'), 'utf8');
-    expect(outcome).not.toMatch(/updateCostIqAssessment|graphql\(/);
+    expect(outcome).not.toMatch(/updateCostIqAssessment|graphql\(|`mutation|mutation [A-Z]\w*\(/);
     const narrative = readFileSync(join(__dirname, 'cost-iq-narrative/handler.ts'), 'utf8');
     const body = narrative.slice(narrative.indexOf('export async function runGeneration'), narrative.indexOf('export function createHandler'));
     expect(body).not.toMatch(/\.update\(|\.create\(/);

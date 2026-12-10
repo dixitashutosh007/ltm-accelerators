@@ -135,8 +135,12 @@ backend.data.resources.cfnResources.amplifyDynamoDbTables['SavedSession'].timeTo
  *     whose every governed change goes through commitWithAudit; never deleted (soft delete only).
  * The narrative worker keeps read access and gets no Cost IQ mutation at all: it records the narrative outcome straight to
  * the table with dynamodb:UpdateItem, allowed only when the request names no attribute but assessmentId, narrativeJson
- * and narrativeGenerationId (the pending generation's token, which the write requires and clears: finding 5) and returns
- * nothing, so it cannot touch the answers, result, calculations, AI switch, status, deletion fields, retention or audit outbox.
+ * and narrativeGenerationId (the pending generation's token, which the write requires and clears: finding 5) and when
+ * ReturnValues is absent or NONE, so it cannot touch the answers, result, calculations, AI switch, status, deletion fields,
+ * retention or audit outbox. What IAM does not cover (finding 6): DynamoDB has no condition key for
+ * ReturnValuesOnConditionCheckFailure, so this policy alone does not stop a request that asks for ALL_OLD when its
+ * condition fails. The worker's code sets it to NONE (outcome-store.ts, with tests); that is a code-enforced control. Its
+ * reads are narrowed in code too (finding 7): the role keeps the Data API's Query access, as every Cost IQ function does.
  * The table name reaches it as an SSM-backed environment entry (Amplify's own mechanism), so the function stack gains no
  * dependency on the data stack. These policies sit in the data stack, next to Amplify's own grants, for the same reason.
  * scripts/check-backend-synth.cjs evaluates the synthesized result for every role.
