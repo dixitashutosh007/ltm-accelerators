@@ -103,17 +103,17 @@ describe('Cost IQ assessment API', () => {
 
   it("does not let another user read, overwrite, list or delete an assessment", async () => {
     await save();
-    expect((await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' }, claims: OTHER }))).status).toBe(403);
+    expect((await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' }, claims: OTHER }))).status).toBe(404);   // L-1
     expect((await save({ clientName: 'Hijack' }, 'save', OTHER)).status).toBe(403);
     expect((await call(event('GET', { claims: OTHER }))).body.data).toEqual([]);
-    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd' }, claims: OTHER }))).status).toBe(403);
+    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd' }, claims: OTHER }))).status).toBe(404);   // L-1
     expect(await store.get('CIQ-0001-abcd')).not.toBeNull();
   });
 
   it('refuses a normal user records saved before CQ1, which have no owner', async () => {
     await store.create({ assessmentId: 'CIQ-legacy-01', acceleratorId: 'cost-iq', releaseId: 'r', methodologyVersion: 'm', status: 'in_progress', selectedAreasJson: '[]', answersJson: '{}', startedAt: 'x', updatedAt: 'x' });
-    expect((await call(event('GET', { query: { assessmentId: 'CIQ-legacy-01' } }))).status).toBe(403);
-    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-legacy-01', reason: 'Not mine to delete' } }))).status).toBe(403);
+    expect((await call(event('GET', { query: { assessmentId: 'CIQ-legacy-01' } }))).status).toBe(404);   // L-1
+    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-legacy-01', reason: 'Not mine to delete' } }))).status).toBe(404);   // L-1
     // An Admin can read it and soft-delete it, but not save it: saving is a Consultant's (WP3, OD-5), and there is no owner.
     expect((await call(event('GET', { query: { assessmentId: 'CIQ-legacy-01' }, claims: ADMIN }))).status).toBe(200);
     expect((await save({ assessmentId: 'CIQ-legacy-01' }, 'save', ADMIN)).body.error).toBe('consultant_role_required');
@@ -220,7 +220,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
     await save();
     await finopsStore.create(finopsRecord());
     await finopsStore.create(finopsRecord({ assessmentId: 'FIQ-0004-oth2', respondentEmail: OTHER.email }));
-    expect((await link(OTHER, { f: 'FIQ-0004-oth2' })).status).toBe(403);
+    expect((await link(OTHER, { f: 'FIQ-0004-oth2' })).status).toBe(404);   // L-1: the Cost IQ record is not disclosed
   });
 
   it('links after completion without touching the answers or the Cost IQ result', async () => {
@@ -272,7 +272,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
 
     it('refuses someone else\'s assessment', async () => {
       await save({ clientCurrency: 'GBP' });
-      expect((await setEv(evidence(), OTHER)).status).toBe(403);
+      expect((await setEv(evidence(), OTHER)).status).toBe(404);   // L-1
     });
   });
 
@@ -420,7 +420,7 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
     const refused = await csv();
     expect(refused.status).toBe(409);
     expect(JSON.parse(refused.body)).toMatchObject({ error: 'calculation_missing' });
-    expect((await post({ action: 'record_calculation', reason: 'Recorded in a test', assessmentId: ID }, OTHER)).status).toBe(403);
+    expect((await post({ action: 'record_calculation', reason: 'Recorded in a test', assessmentId: ID }, OTHER)).status).toBe(404);   // L-1
     const recorded = await post({ action: 'record_calculation', reason: 'Recorded in a test', assessmentId: ID });
     expect(recorded.status).toBe(200);
     expect(recorded.body.data.calculation).toMatchObject({ current: 1, revisions: [{ revision: 1, basis: 'retrospective', reason: 'recorded' }] });

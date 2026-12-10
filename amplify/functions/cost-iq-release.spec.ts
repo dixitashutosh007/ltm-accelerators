@@ -148,7 +148,7 @@ describe('D4 a draft release in development', () => {
     // Another user reaches the services; ownership still keeps them out of the pilot's record.
     const other = routes(OTHER);
     expect((await other.questions()).status).toBe(200);
-    expect((await other['read one']()).status).toBe(403);
+    expect((await other['read one']()).status).toBe(404);   // L-1: not disclosed
   });
 });
 

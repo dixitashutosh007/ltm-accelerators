@@ -64,7 +64,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
     try {
       const item = await store.get(q.assessmentId);
       if (!item) return respond(404, { ok: false, error: 'assessment_not_found' });
-      if (!canRead(who, item)) return respond(403, { ok: false, error: 'assessment_access_denied' });
+      // L-1: an assessment the caller may not read answers as one that does not exist.
+      if (!canRead(who, item)) return respond(404, { ok: false, error: 'assessment_not_found' });
       if (item.deletedAt) return respond(410, { ok: false, error: 'assessment_deleted', message: 'This assessment has been deleted, so it has no report.' });
       // D-4: an Admin-only user oversees another user's assessment through the Tier A and B views, not its documents.
       if (!canClientDocuments(who, item)) return respond(403, { ok: false, error: 'report_access_denied', message: 'Reports of another user\'s assessment are for consultants who are also administrators.' });

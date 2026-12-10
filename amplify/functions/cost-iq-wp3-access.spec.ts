@@ -219,7 +219,7 @@ describe('T-AC: §5.2 rows 2 to 8, create, read and tiers', () => {
     expect(ac.status).toBe(200);
     expect(JSON.parse(ac.body.data.answersJson)['EV:ADP-75']).toBe('VALIDATED');
     const other = await get(C2, { assessmentId: COMPLETED });
-    expect(other.status).toBe(403);
+    expect(other.status).toBe(404);   // L-1: not disclosed
     expect(other.raw).not.toContain('Example Bank');
   });
   it('rows 4-5: lists are own-only, and the oversight list is for Admins, without Tier C for an Admin alone', async () => {
@@ -279,9 +279,10 @@ describe('T-AC: §5.2 rows 9 to 14 and 20 to 23, consulting actions, audit reads
     for (const who of [AC, C2]) {
       for (const [name, body] of [...Object.entries(actions(COMPLETED)), ...Object.entries(actions(DRAFT))]) {
         const r = await post(who, body);
-        expect(r.status, `${name} as ${who.email}`).toBe(403);
+        // AC may read the record, so D-1 refuses with 403; C2 may not, so it answers 404 (L-1), except save (id collision: 403).
+        expect(r.status, `${name} as ${who.email}`).toBe(who === AC || name === 'save over it' ? 403 : 404);
       }
-      for (const action of ['enable', 'disable', 'generate']) expect((await ai(who, { action, assessmentId: COMPLETED })).status).toBe(403);
+      for (const action of ['enable', 'disable', 'generate']) expect((await ai(who, { action, assessmentId: COMPLETED })).status).toBe(who === AC ? 403 : 404);
     }
     expect(JSON.stringify([await store.get(COMPLETED), await store.get(DRAFT)])).toBe(before);
     expect(jobs).toEqual([]);
@@ -316,7 +317,7 @@ describe('T-AC: §5.2 rows 9 to 14 and 20 to 23, consulting actions, audit reads
     for (const f of ['pdf', 'brief', 'csv']) expect(await status(A, f), f).toBe(403);
     expect(await status(A, 'pdf', 'consultant')).toBe(403);
     // Another Consultant: nothing.
-    for (const f of ['pdf', 'brief', 'csv']) expect(await status(C2, f), f).toBe(403);
+    for (const f of ['pdf', 'brief', 'csv']) expect(await status(C2, f), f).toBe(404);   // L-1
   });
 });
 
@@ -409,7 +410,7 @@ describe('T-DEL: soft delete, restore and the immutable audit trail (OWN-3, OD-2
   });
   it('row 16: a Consultant cannot delete another\'s draft; an Admin can (D-2)', async () => {
     await seedDraft();
-    expect((await post(C2, { action: 'delete', assessmentId: DRAFT, reason })).status).toBe(403);
+    expect((await post(C2, { action: 'delete', assessmentId: DRAFT, reason })).status).toBe(404);   // L-1
     expect((await post(AC, { action: 'delete', assessmentId: DRAFT, reason: 'Abandoned engagement' })).status).toBe(200);
   });
   it('a missing reason is refused, and a second delete answers 409', async () => {
@@ -430,8 +431,8 @@ describe('T-DEL: soft delete, restore and the immutable audit trail (OWN-3, OD-2
     for (const action of ['enable', 'generate']) expect((await ai(C, { action, assessmentId: COMPLETED })).status, action).toBe(410);
     expect((await run(M, ev('GET', C))).body.data).toEqual([]);
     expect(jobs).toEqual([]);
-    // Someone who could never read it still gets 403, not 410: deletion is not disclosed.
-    expect((await get(C2, { assessmentId: COMPLETED })).status).toBe(403);
+    // Someone who could never read it gets 404, not 410: neither the record nor its deletion is disclosed (L-1).
+    expect((await get(C2, { assessmentId: COMPLETED })).status).toBe(404);
     // The Admin oversight list still shows it, marked deleted.
     expect((await get(A, { scope: 'all' })).body.data[0]).toMatchObject({ assessmentId: COMPLETED, deletedBy: A.email });
   });

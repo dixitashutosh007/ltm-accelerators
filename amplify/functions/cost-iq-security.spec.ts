@@ -74,7 +74,8 @@ describe('Cost IQ routes: who can reach a record', () => {
     const before = JSON.stringify(await store.get('CIQ-0001-sec'));
     for (const [name, go] of Object.entries(routes)) {
       const r = await go(OTHER);
-      expect(r.status, name).toBe(403);
+      // L-1: a record the caller may not read answers as one that does not exist; save and complete keep 403 (id collision).
+      expect(r.status, name).toBe(name === 'save over it' || name === 'complete it' ? 403 : 404);
       expect(r.body, name).not.toContain('Example Bank');
     }
     expect(JSON.stringify(await store.get('CIQ-0001-sec'))).toBe(before);
@@ -98,11 +99,11 @@ describe('Cost IQ routes: who can reach a record', () => {
 
   it('a record saved before owners were recorded is Admin-only, and read-only even for an Admin', async () => {
     await seed('CIQ-0001-sec', null);
-    expect((await routes['read one'](OWNER)).status).toBe(403);
+    expect((await routes['read one'](OWNER)).status).toBe(404);   // L-1
     expect((await routes['read one'](ADMIN)).status).toBe(200);
     // WP3: an Admin-only user does no consulting work at all (OD-5), so these are refused before the record is looked at.
     for (const name of ['record lever evidence', 'unlink FinOps', 'AI switch on']) expect((await routes[name](ADMIN)).body, name).toContain('consultant_role_required');
-    expect((await routes['AI switch on'](OWNER)).status).toBe(403);
+    expect((await routes['AI switch on'](OWNER)).status).toBe(404);   // L-1: an ownerless record is not theirs to read
     expect((await store.get('CIQ-0001-sec'))!.aiEnabled).toBeFalsy();
   });
 

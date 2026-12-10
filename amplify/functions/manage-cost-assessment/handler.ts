@@ -37,10 +37,10 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { createHash, randomUUID } from 'node:crypto';
 import { corsHeaders } from '../_shared/http';
-import { canAccess, parseBody } from '../_shared/resilience-data';
+import { parseBody } from '../_shared/resilience-data';
 import { holdsPermission } from '../_shared/access';
 import {
-  canChange, canOversee, canRead, canReadTierC, canRestore, canSoftDelete, costIqIdentity, isStaff, parseReason, withCostIqStaff,
+  canChange, canLinkFinOpsSource, canOversee, canRead, canReadTierC, canRestore, canSoftDelete, costIqIdentity, isStaff, parseReason, withCostIqStaff,
   withoutTierC, CONSULTANT_KEY, type CostIqIdentity
 } from '../_shared/cost-iq-access';
 import {
@@ -158,15 +158,16 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       catch (error: any) { console.error('[ManageCostAssessment] activity not recorded; the committed change stands', { requestId, what, error: String(error?.message ?? error) }); }
     };
     /**
-     * Loads a record for an action on it. Someone who may not read it gets 403 whether or not it was deleted; a deleted record
-     * gets 410 unless `allowDeleted`.
+     * Loads a record for an action on it. Someone who may not read it gets the same 404 as for a record that does not exist,
+     * whether or not it was deleted (review finding L-1: no disclosure that the id exists); a deleted record gets 410 unless
+     * `allowDeleted`.
      */
     const load = async (id: unknown, label: string, opts: { allowDeleted?: boolean } = {}):
       Promise<{ ok: true; item: CostIqAssessmentRecord } | { ok: false; res: APIGatewayProxyResultV2 }> => {
       if (typeof id !== 'string' || !id) return { ok: false, res: respond(400, { ok: false, error: `${label} requires assessmentId.` }) };
       const item = await store.get(id);
       if (!item) return { ok: false, res: respond(404, { ok: false, error: 'assessment_not_found' }) };
-      if (!canRead(who, item)) return { ok: false, res: respond(403, { ok: false, error: 'assessment_access_denied' }) };
+      if (!canRead(who, item)) return { ok: false, res: respond(404, { ok: false, error: 'assessment_not_found' }) };
       if (item.deletedAt && !opts.allowDeleted) return { ok: false, res: respond(410, { ok: false, error: 'assessment_deleted', message: 'This assessment has been deleted. An administrator can restore it.' }) };
       return { ok: true, item };
     };
@@ -296,7 +297,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         if (!(await holdsPermission(event, 'finops-iq'))) return respond(403, { ok: false, error: 'finops_access_denied' });
         const source = await finops.get(fid);
         if (!source) return respond(404, { ok: false, error: 'finops_assessment_not_found' });
-        if (!canAccess(event, source.respondentEmail)) return respond(403, { ok: false, error: 'finops_assessment_access_denied' });
+        // L-2 (owner decision, Option A): the caller's own FinOps IQ result only, by the canonical Cost IQ identity.
+        if (!canLinkFinOpsSource(who, source)) return respond(403, { ok: false, error: 'finops_assessment_access_denied' });
         if (source.status !== 'completed' || !source.resultJson) return respond(409, { ok: false, error: 'finops_assessment_not_completed' });
         const summary = costIqSummary(JSON.parse(source.resultJson));
         const rev = withRevision(item, { finopsAssessmentId: fid, finopsSummaryJson: JSON.stringify(summary) }, 'finops_link', at);

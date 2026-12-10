@@ -118,7 +118,8 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
     try {
       const item = await store.get(body.assessmentId);
       if (!item) return respond(404, { ok: false, error: 'assessment_not_found' });
-      if (!canRead(who, item)) return respond(403, { ok: false, error: 'assessment_access_denied' });
+      // L-1: an assessment the caller may not read answers as one that does not exist.
+      if (!canRead(who, item)) return respond(404, { ok: false, error: 'assessment_not_found' });
       if (item.deletedAt) return respond(410, { ok: false, error: 'assessment_deleted', message: 'This assessment has been deleted.' });
 
       // Saved before owners were recorded: read-only, so no AI switch or narrative on it (as in the assessment service).

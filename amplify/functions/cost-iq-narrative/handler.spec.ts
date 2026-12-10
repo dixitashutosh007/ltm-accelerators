@@ -152,7 +152,7 @@ describe('Cost IQ narrative service', () => {
   it('refuses other people\'s assessments, long focus text and assessments that are not completed', async () => {
     await seed(); await seed('CIQ-2', 'draft');
     const h = handler(stub([]).model);
-    expect((await call(h, event({ action: 'enable', assessmentId: 'CIQ-1' }, { email: 'someone@example.com', sub: 's2', 'cognito:groups': ['Consultant'] }))).status).toBe(403);
+    expect((await call(h, event({ action: 'enable', assessmentId: 'CIQ-1' }, { email: 'someone@example.com', sub: 's2', 'cognito:groups': ['Consultant'] }))).status).toBe(404);   // L-1
     expect((await call(h, event({ action: 'generate', assessmentId: 'CIQ-1', focus: 'x'.repeat(301) }))).status).toBe(400);
     await call(h, event({ action: 'enable', assessmentId: 'CIQ-2' }));
     expect((await call(h, event({ action: 'generate', assessmentId: 'CIQ-2' }))).body.error).toBe('assessment_not_completed');

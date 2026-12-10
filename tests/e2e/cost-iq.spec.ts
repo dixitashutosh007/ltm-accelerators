@@ -517,6 +517,10 @@ test.describe('Cost IQ', () => {
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
     const posted: any[] = [];
     world.on('POST', ASSESSMENT, ({ body }) => { posted.push(body); return { status: 403, body: { ok: false, error: 'consultant_role_required' } }; });
+    // L-3: the service sends an Admin-only caller the question bank without the consultant-only input definitions.
+    world.on('GET', QUESTIONS, () => { const { consultantInputs: _omitted, ...bank } = questions() as any; return { body: bank }; });
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(String(e)));
     await page.goto('/cost-iq-v10');
     await expect(page.locator('#adminOnlyNote')).toContainText('needs the Consultant role');
     await expect(page.locator('#adminOnlyNote')).toContainText('available through the Cost IQ assessment service only');
@@ -531,7 +535,9 @@ test.describe('Cost IQ', () => {
     await page.evaluate('begin()');
     await expect(page.locator('.q-card')).toHaveCount(0);
     expect(posted).toEqual([]);
+    expect(errors).toEqual([]);
     // An Admin who is also a Consultant starts assessments as before, and sees no note.
+    world.on('GET', QUESTIONS, () => ({ body: questions() }));
     await signedIn(context, permitted(makeIdToken('admin@ltm.com', 3600, { 'cognito:groups': ['Admin', 'Consultant'] })));
     await page.goto('/cost-iq-v10');
     await expect(page.getByRole('button', { name: /Start the assessment/ })).toBeVisible();

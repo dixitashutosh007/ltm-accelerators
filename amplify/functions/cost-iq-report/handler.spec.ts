@@ -97,11 +97,11 @@ describe('Cost IQ report service', () => {
 
   it('refuses another consultant and an Admin-only user (D-4), allows an Admin + Consultant, and refuses an ownerless record to everyone else', async () => {
     await seed();
-    expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'other@example.com', sub: 's2', 'cognito:groups': ['Consultant'] }))).statusCode).toBe(403);
+    expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'other@example.com', sub: 's2', 'cognito:groups': ['Consultant'] }))).statusCode).toBe(404);   // L-1
     expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'admin@example.com', sub: 's3', 'cognito:groups': ['Admin'] }))).statusCode).toBe(403);
     expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'admin@example.com', sub: 's3', 'cognito:groups': ['Admin', 'Consultant'] }))).statusCode).toBe(200);
     await seed({ assessmentId: 'CIQ-2', respondentEmail: null });
-    expect((await call(event({ assessmentId: 'CIQ-2' }))).statusCode).toBe(403);
+    expect((await call(event({ assessmentId: 'CIQ-2' }))).statusCode).toBe(404);   // L-1
   });
 
   it('has no report until the assessment is completed, and rejects bad requests', async () => {

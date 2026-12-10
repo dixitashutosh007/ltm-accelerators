@@ -75,6 +75,13 @@ export const canRestore = (who: CostIqIdentity) => who.admin;
 /** Consultant edition (§5.2 row 21): Tier C rule. */
 export const canConsultantEdition = canReadTierC;
 
+/**
+ * The FinOps IQ result linked to a Cost IQ assessment (owner decision on review finding L-2, Option A): the caller's own
+ * only, whatever their groups. Admin access to another user's Cost IQ assessment does not extend to importing another
+ * user's FinOps IQ engagement, so an Admin + Consultant is held to the same rule as any Consultant.
+ */
+export const canLinkFinOpsSource = (who: CostIqIdentity, source: { respondentEmail?: string | null }) => owns(who, source);
+
 /** Client PDF, CIO brief and CSV (§5.2 rows 22, 23): the owner, or an Admin + Consultant on another's record (D-4). */
 export const canClientDocuments = (who: CostIqIdentity, record: { respondentEmail?: string | null }) => owns(who, record) || (who.admin && who.consultant);
 
