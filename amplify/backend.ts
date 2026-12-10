@@ -134,8 +134,9 @@ backend.data.resources.cfnResources.amplifyDynamoDbTables['SavedSession'].timeTo
  *   - assessments: created only by manage-cost-assessment; updated only by manage-cost-assessment and cost-iq-narrative,
  *     whose every governed change goes through commitWithAudit; never deleted (soft delete only).
  * The narrative worker keeps read access and gets no Cost IQ mutation at all: it records the narrative outcome straight to
- * the table with dynamodb:UpdateItem, allowed only when the request names no attribute but assessmentId and narrativeJson
- * and returns nothing, so it cannot touch the answers, result, calculations, deletion fields, retention or audit outbox.
+ * the table with dynamodb:UpdateItem, allowed only when the request names no attribute but assessmentId, narrativeJson
+ * and narrativeGenerationId (the pending generation's token, which the write requires and clears: finding 5) and returns
+ * nothing, so it cannot touch the answers, result, calculations, AI switch, status, deletion fields, retention or audit outbox.
  * The table name reaches it as an SSM-backed environment entry (Amplify's own mechanism), so the function stack gains no
  * dependency on the data stack. These policies sit in the data stack, next to Amplify's own grants, for the same reason.
  * scripts/check-backend-synth.cjs evaluates the synthesized result for every role.
@@ -170,7 +171,7 @@ backend.data.resources.cfnResources.amplifyDynamoDbTables['SavedSession'].timeTo
     statements: [new PolicyStatement({ effect: Effect.DENY, actions: ['appsync:GraphQL'], resources: deniedFor(fn) })]
   }));
 
-  // The narrative worker's one write: narrativeJson on an existing assessment (outcome-store.ts).
+  // The narrative worker's one write: narrativeJson on an existing assessment, while its generation token still matches (outcome-store.ts).
   const worker = backend.costIqNarrativeWorkerFunction;
   const table = backend.data.resources.tables['CostIqAssessment'];
   const outcome = new Policy(dataStack, 'CostIqNarrativeWorkerOutcome', {
@@ -179,7 +180,7 @@ backend.data.resources.cfnResources.amplifyDynamoDbTables['SavedSession'].timeTo
       actions: ['dynamodb:UpdateItem'],
       resources: [table.tableArn],
       conditions: {
-        'ForAllValues:StringEquals': { 'dynamodb:Attributes': ['assessmentId', 'narrativeJson'] },
+        'ForAllValues:StringEquals': { 'dynamodb:Attributes': ['assessmentId', 'narrativeJson', 'narrativeGenerationId'] },
         StringEqualsIfExists: { 'dynamodb:ReturnValues': ['NONE'] }
       }
     })]

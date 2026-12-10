@@ -300,7 +300,8 @@ check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.Att
   for (const n of ['managecostassessment', 'costiqnarrative', 'costiqnarrativeworker', 'costiqreport']) check(named(n).every(r => can(r, 'Query/getCostIqAssessment')), `${n} cannot read assessments`);
   check(named('managefinopsassessment').every(r => can(r, 'Mutation/updateFinOpsIqAssessment')), 'manage-finops-assessment lost its own Data API access');
 
-  // The worker's one direct write: dynamodb:UpdateItem on the assessment table naming only assessmentId and narrativeJson.
+  // The worker's one direct write: dynamodb:UpdateItem on the assessment table naming only assessmentId, narrativeJson and
+  // narrativeGenerationId (the generation token its write is conditional on and clears: WP3 review finding 5).
   const tableGrants = policies.filter(p => !/dataamplifyDataCostIqAssessment/.test(p.file))
     .flatMap(p => (p.Properties.PolicyDocument?.Statement || []).map(st => ({ st, roles: (p.Properties.Roles || []).map(roleKey) })))
     .filter(({ st }) => /dynamodb:/.test([].concat(st.Action).join(',')) && /CostIqAssessment/.test(JSON.stringify(st.Resource)));
@@ -314,12 +315,14 @@ check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.Att
     const returns = [].concat(st.Condition?.StringEqualsIfExists?.['dynamodb:ReturnValues'] || []);
     // Simulate requests against the condition keys (ForAllValues: every attribute named must be listed).
     const permits = (action, named, ret = 'NONE') => action === 'dynamodb:UpdateItem' && attrs.length > 0 && named.every(a => attrs.includes(a)) && returns.includes(ret);
-    check(permits('dynamodb:UpdateItem', ['assessmentId', 'narrativeJson']), 'the worker cannot record the narrative outcome');
+    const OUTCOME = ['assessmentId', 'narrativeJson', 'narrativeGenerationId'];
+    check(attrs.length === OUTCOME.length && OUTCOME.every(a => attrs.includes(a)), `the worker's table grant names ${attrs.join(', ')}, not exactly ${OUTCOME.join(', ')}`);
+    check(permits('dynamodb:UpdateItem', OUTCOME), 'the worker cannot record the narrative outcome');
     for (const tamper of ['auditOutboxJson', 'answersJson', 'resultJson', 'calculationsJson', 'deletedAt', 'deletedBy', 'deletionReason', 'respondentEmail', 'status', 'expiresAt', 'updatedAt', 'aiEnabled', 'leverEvidenceJson', 'finopsSummaryJson']) {
       check(!permits('dynamodb:UpdateItem', ['assessmentId', tamper]), `the narrative worker can write ${tamper} directly`);
-      check(!permits('dynamodb:UpdateItem', ['assessmentId', 'narrativeJson', tamper]), `the narrative worker can write ${tamper} alongside the narrative`);
+      check(!permits('dynamodb:UpdateItem', [...OUTCOME, tamper]), `the narrative worker can write ${tamper} alongside the narrative`);
     }
-    check(!permits('dynamodb:UpdateItem', ['assessmentId', 'narrativeJson'], 'ALL_OLD'), 'the narrative worker can read other fields back through ReturnValues');
+    check(!permits('dynamodb:UpdateItem', OUTCOME, 'ALL_OLD'), 'the narrative worker can read other fields back through ReturnValues');
     for (const a of ['dynamodb:PutItem', 'dynamodb:DeleteItem', 'dynamodb:BatchWriteItem', 'dynamodb:GetItem']) check(!permits(a, ['assessmentId']), `the narrative worker may call ${a}`);
   }
   // The table name reaches the worker through Amplify's SSM-backed environment entry.

@@ -50,22 +50,32 @@ export interface CostIqAssessmentRecord {
    * to the audit table. Never sent to the browser.
    */
   auditOutboxJson?: string | null;
+  /**
+   * WP3 review (finding 5): the token of the narrative generation now pending (cost-iq-narrative/handler.ts). Set with the
+   * pending state; cleared by the outcome, a newer generation, switching AI off and deletion. Never sent to the browser.
+   */
+  narrativeGenerationId?: string | null;
 }
+
+export interface UpdateConditions { expectedUpdatedAt?: string; expectedNarrativeGenerationId?: string }
 
 export interface CostIqAssessmentStore {
   get(assessmentId: string): Promise<CostIqAssessmentRecord | null>;
   /** Newest first, without answers and result. */
   listByRespondent(email: string): Promise<CostIqAssessmentRecord[]>;
   create(record: CostIqAssessmentRecord): Promise<CostIqAssessmentRecord>;
-  /** With `expectedUpdatedAt`, writes only if the record still has that updatedAt; otherwise throws a concurrent-change error. */
-  update(record: Partial<CostIqAssessmentRecord> & { assessmentId: string }, opts?: { expectedUpdatedAt?: string }): Promise<CostIqAssessmentRecord>;
+  /**
+   * With `expectedUpdatedAt`, writes only if the record still has that updatedAt; with `expectedNarrativeGenerationId`, only
+   * if the pending narrative generation is still that one. Otherwise throws a concurrent-change error.
+   */
+  update(record: Partial<CostIqAssessmentRecord> & { assessmentId: string }, opts?: UpdateConditions): Promise<CostIqAssessmentRecord>;
   /** Every live record, newest first, without answers and result: the Admin's oversight list (§5.2 row 5). */
   listAll(): Promise<CostIqAssessmentRecord[]>;
   // No delete: deletion is a soft delete through update (WP3, OWN-3). Permanent purge is a separate retention process.
 }
 
 export const SUMMARY_FIELDS = 'assessmentId acceleratorId releaseId methodologyVersion status respondentEmail clientName clientSector clientCurrency startedAt updatedAt completedAt expiresAt resultJson finopsAssessmentId deletedAt deletedBy deletionReason';
-export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson aiEnabled narrativeJson calculationsJson auditOutboxJson`;
+export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson aiEnabled narrativeJson calculationsJson auditOutboxJson narrativeGenerationId`;
 
 /** A conditional write that lost to another change (DynamoDB's conditional check, or the in-memory store's). */
 export const isConcurrentChange = (err: unknown) => /ConditionalCheckFailed|conditional check failed: changed/i.test(String((err as any)?.message ?? err ?? ''));
@@ -100,8 +110,13 @@ export const appSyncStore: CostIqAssessmentStore = {
     return data.createCostIqAssessment;
   },
   async update(record, opts) {
-    if (opts?.expectedUpdatedAt) {
-      const data = await graphql(`mutation UpdateCostIqAssessment($input: UpdateCostIqAssessmentInput!, $condition: ModelCostIqAssessmentConditionInput) { updateCostIqAssessment(input:$input, condition:$condition) { ${FIELDS} } }`, { input: record, condition: { updatedAt: { eq: opts.expectedUpdatedAt } } });
+    const conditions = [
+      ...(opts?.expectedUpdatedAt ? [{ updatedAt: { eq: opts.expectedUpdatedAt } }] : []),
+      ...(opts?.expectedNarrativeGenerationId ? [{ narrativeGenerationId: { eq: opts.expectedNarrativeGenerationId } }] : [])
+    ];
+    if (conditions.length) {
+      const condition = conditions.length === 1 ? conditions[0] : { and: conditions };
+      const data = await graphql(`mutation UpdateCostIqAssessment($input: UpdateCostIqAssessmentInput!, $condition: ModelCostIqAssessmentConditionInput) { updateCostIqAssessment(input:$input, condition:$condition) { ${FIELDS} } }`, { input: record, condition });
       return data.updateCostIqAssessment;
     }
     const data = await graphql(`mutation UpdateCostIqAssessment($input: UpdateCostIqAssessmentInput!) { updateCostIqAssessment(input:$input) { ${FIELDS} } }`, { input: record });
@@ -127,7 +142,7 @@ export function memoryStore(persist?: { load: () => CostIqAssessmentRecord[]; sa
   const items = new Map<string, CostIqAssessmentRecord>((persist?.load() ?? []).map(r => [r.assessmentId, r]));
   const save = () => persist?.save([...items.values()]);
   const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
-  const summary = ({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, calculationsJson, auditOutboxJson, ...rest }: CostIqAssessmentRecord) => copy(rest) as CostIqAssessmentRecord;
+  const summary = ({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, calculationsJson, auditOutboxJson, narrativeGenerationId, ...rest }: CostIqAssessmentRecord) => copy(rest) as CostIqAssessmentRecord;
   return {
     async get(id) { const r = items.get(id); return isLive(r) ? copy(r) : null; },
     async listByRespondent(email) {
@@ -142,6 +157,7 @@ export function memoryStore(persist?: { load: () => CostIqAssessmentRecord[]; sa
       const existing = items.get(record.assessmentId);
       if (!existing) throw new Error('conditional check failed: no record');
       if (opts?.expectedUpdatedAt && existing.updatedAt !== opts.expectedUpdatedAt) throw new Error('conditional check failed: changed since read');
+      if (opts?.expectedNarrativeGenerationId && existing.narrativeGenerationId !== opts.expectedNarrativeGenerationId) throw new Error('conditional check failed: changed since read');
       const r = { ...existing, ...record };
       items.set(r.assessmentId, r); save(); return copy(r);
     }

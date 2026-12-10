@@ -130,7 +130,8 @@ describe('Cost IQ narrative service', () => {
     expect([r.status, r.body.error]).toEqual([502, 'narrative_failed']);
     expect(JSON.parse((await store.get('CIQ-1'))!.narrativeJson!).status).toBe('error');
     const boom: NarrativeModel = { id: 'x', async generate() { throw new Error('down'); } };
-    await work(boom, { assessmentId: 'CIQ-1', requestId: 'r' });
+    await call(handler(boom), event({ action: 'generate', assessmentId: 'CIQ-1' }));
+    await work(boom);
     const stored = JSON.parse((await store.get('CIQ-1'))!.narrativeJson!);
     expect([stored.status, stored.narrative]).toEqual(['error', null]);
     void m;

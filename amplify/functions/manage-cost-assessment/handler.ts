@@ -81,7 +81,7 @@ function parseJson(raw: unknown, kind: 'array' | 'object', field: string): { ok:
 export function publicRecord(r: CostIqAssessmentRecord | null, who?: CostIqIdentity): Record<string, unknown> | null {
   if (!r) return r;
   const visible = who && !canReadTierC(who, r) ? withoutTierC(r) : r;
-  const { calculationsJson, auditOutboxJson, ...rest } = visible;
+  const { calculationsJson, auditOutboxJson, narrativeGenerationId, ...rest } = visible;
   return r.calculationsJson === undefined ? rest : { ...rest, calculation: calculationSummary(r) };
 }
 
@@ -234,7 +234,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         const reason = parseReason(body?.reason);
         if (!reason.ok) return respond(400, { ok: false, error: reason.error, message: 'Give a reason for deleting this assessment (5 to 500 characters).' });
         const at = now();
-        await commit(item, { assessmentId: item.assessmentId, deletedAt: at.toISOString(), deletedBy: who.email, deletionReason: reason.reason, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
+        // WP3 review (finding 5): deletion also cancels a pending narrative generation (its worker then writes nothing).
+        await commit(item, { assessmentId: item.assessmentId, deletedAt: at.toISOString(), deletedBy: who.email, deletionReason: reason.reason, narrativeGenerationId: null, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
           [ev('soft_deleted', item, at, { reason: reason.reason, before: { status: item.status, deletedAt: null }, after: { status: item.status, deletedAt: at.toISOString(), deletedBy: who.email } })]);
         if (item.respondentEmail) await afterCommit('activity removal', () => removeAssessmentActivity(item.respondentEmail!, 'cost-iq', item.assessmentId));
         console.info('[ManageCostAssessment] soft-deleted', { requestId, assessmentId: item.assessmentId });

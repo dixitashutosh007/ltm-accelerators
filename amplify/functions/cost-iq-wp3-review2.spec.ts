@@ -2,7 +2,7 @@
  * Cost IQ WP3, independent review round 2.
  *   Finding 2 (code side): the narrative worker can read an assessment and set its narrativeJson, nothing else. The IAM side
  *     (no Data API mutation for the worker or any unrelated function; a table write limited by dynamodb:Attributes to
- *     assessmentId and narrativeJson) is checked on the synthesized templates by scripts/check-backend-synth.cjs.
+ *     assessmentId and narrativeJson, and since round 3 the generation token narrativeGenerationId) is checked on the synthesized templates by scripts/check-backend-synth.cjs.
  *   Finding 4: once a change and its audit events are committed, a failure to record user activity does not turn the
  *     response into an error.
  * Finding 1 (audit reads) is IAM only and is checked by scripts/check-backend-synth.cjs; finding 3 by tests/e2e/cost-iq.spec.ts.
@@ -136,39 +136,42 @@ describe('finding 2 (code side): the narrative worker sets narrativeJson and not
   const boom: NarrativeModel = { id: 'x', async generate() { throw new Error('model down'); } };
   const strict = (inner: NarrativeWorkerStore) => new Proxy(inner, { get(t, k) { if (k !== 'get' && k !== 'recordOutcome' && k !== 'then') throw new Error(`worker used ${String(k)}`); return (t as any)[k]; } });
 
-  it('the outcome write names only assessmentId and narrativeJson, needs the record to exist, and returns nothing', () => {
-    const u = narrativeOutcomeUpdate('CostIqAssessment-abc-NONE', ID, '{"status":"ok"}');
+  it('the outcome write names only assessmentId, narrativeJson and the generation token, needs the record and the token, and returns nothing', () => {
+    const u = narrativeOutcomeUpdate('CostIqAssessment-abc-NONE', ID, 'gen-1', '{"status":"ok"}');
     const named = new Set([...Object.keys(u.Key!), ...Object.values(u.ExpressionAttributeNames!)]);
     expect([...named].sort()).toEqual([...NARRATIVE_OUTCOME_ATTRIBUTES].sort());
-    expect(u.UpdateExpression).toBe('SET #narrative = :narrative');
-    expect(u.ConditionExpression).toBe('attribute_exists(#id)');
+    expect(NARRATIVE_OUTCOME_ATTRIBUTES).toEqual(['assessmentId', 'narrativeJson', 'narrativeGenerationId']);
+    expect(u.UpdateExpression).toBe('SET #narrative = :narrative REMOVE #generation');
+    expect(u.ConditionExpression).toBe('attribute_exists(#id) AND #generation = :generation');
     expect(u.ReturnValues).toBe('NONE');
-    expect(Object.keys(u.ExpressionAttributeValues!)).toEqual([':narrative']);
+    expect(u.ExpressionAttributeValues).toEqual({ ':narrative': { S: '{"status":"ok"}' }, ':generation': { S: 'gen-1' } });
   });
-  it('the deployed worker store sends exactly that request to the configured table, and refuses without one', async () => {
+  it('the deployed worker store sends exactly that request to the configured table, reports a failed condition as stale, and refuses without a table', async () => {
     const sent: any[] = [];
     const s = deployedNarrativeWorkerStore({ COST_IQ_ASSESSMENT_TABLE: 'CostIqAssessment-abc-NONE' } as any, async i => { sent.push(i); });
-    await s.recordOutcome(ID, '{"status":"error"}');
-    expect(sent).toEqual([narrativeOutcomeUpdate('CostIqAssessment-abc-NONE', ID, '{"status":"error"}')]);
-    await expect(deployedNarrativeWorkerStore({} as any, async () => {}).recordOutcome(ID, '{}')).rejects.toThrow(/COST_IQ_ASSESSMENT_TABLE/);
+    expect(await s.recordOutcome(ID, 'gen-1', '{"status":"error"}')).toBe('recorded');
+    expect(sent).toEqual([narrativeOutcomeUpdate('CostIqAssessment-abc-NONE', ID, 'gen-1', '{"status":"error"}')]);
+    const failed = Object.assign(new Error('The conditional request failed'), { name: 'ConditionalCheckFailedException' });
+    expect(await deployedNarrativeWorkerStore({ COST_IQ_ASSESSMENT_TABLE: 't' } as any, async () => { throw failed; }).recordOutcome(ID, 'gen-1', '{}')).toBe('stale');
+    await expect(deployedNarrativeWorkerStore({ COST_IQ_ASSESSMENT_TABLE: 't' } as any, async () => { throw new Error('throttled'); }).recordOutcome(ID, 'gen-1', '{}')).rejects.toThrow(/throttled/);
+    await expect(deployedNarrativeWorkerStore({} as any, async () => {}).recordOutcome(ID, 'gen-1', '{}')).rejects.toThrow(/COST_IQ_ASSESSMENT_TABLE/);
   });
-  it('a worker run changes narrativeJson only: answers, result, calculations, deletion, retention, updatedAt and the audit outbox are untouched', async () => {
-    await seedCompleted({ aiEnabled: true, auditOutboxJson: JSON.stringify([{ eventId: 'pending-1', assessmentId: ID, action: 'narrative_requested' }]) });
+  it('a worker run changes narrativeJson and clears its own token only: answers, result, calculations, deletion, retention, updatedAt and the audit outbox are untouched', async () => {
+    await seedCompleted({ aiEnabled: true, narrativeGenerationId: 'gen-1', auditOutboxJson: JSON.stringify([{ eventId: 'pending-1', assessmentId: ID, action: 'narrative_requested' }]) });
     const before = (await store.get(ID))!;
-    for (const model of [boom]) await runGeneration(strict(narrativeWorkerStoreOver(store)), { model: () => model, now: () => NOW }, { assessmentId: ID, requestId: 'r' });
+    for (const model of [boom]) await runGeneration(strict(narrativeWorkerStoreOver(store)), { model: () => model, now: () => NOW }, { assessmentId: ID, requestId: 'r', generationId: 'gen-1' });
     const after = (await store.get(ID))!;
-    const { narrativeJson: nb, ...restBefore } = before;
-    const { narrativeJson: na, ...restAfter } = after;
+    const { narrativeJson: nb, narrativeGenerationId: gb, ...restBefore } = before;
+    const { narrativeJson: na, narrativeGenerationId: ga, ...restAfter } = after;
     expect(restAfter).toEqual(restBefore);
+    expect([gb, ga]).toEqual(['gen-1', null]);
     expect(JSON.parse(na!)).toMatchObject({ status: 'error' });
   });
-  it('a deleted or switched-off assessment also gets only the outcome field', async () => {
-    await seedCompleted({ aiEnabled: false, deletedAt: '2026-12-05T00:00:00Z' });
+  it('a deleted or switched-off assessment is not changed at all by the worker (finding 5), even with a matching token', async () => {
+    await seedCompleted({ aiEnabled: false, deletedAt: '2026-12-05T00:00:00Z', narrativeGenerationId: 'gen-1' });
     const before = (await store.get(ID))!;
-    await runGeneration(strict(narrativeWorkerStoreOver(store)), { model: () => boom, now: () => NOW }, { assessmentId: ID, requestId: 'r' });
-    const { narrativeJson, ...rest } = (await store.get(ID))!;
-    expect(rest).toEqual((({ narrativeJson: _, ...r }) => r)(before));
-    expect(JSON.parse(narrativeJson!)).toMatchObject({ status: 'error', error: 'not_generatable' });
+    expect(await runGeneration(strict(narrativeWorkerStoreOver(store)), { model: () => boom, now: () => NOW }, { assessmentId: ID, requestId: 'r', generationId: 'gen-1' })).toBeNull();
+    expect(await store.get(ID)).toEqual(before);
   });
   it('the worker does not use the Data API to write, and has no assessment store beyond read and outcome (source scan)', () => {
     const worker = readFileSync(join(__dirname, 'cost-iq-narrative-worker/handler.ts'), 'utf8');

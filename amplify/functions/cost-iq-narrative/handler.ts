@@ -15,6 +15,12 @@
  * WP3 (I-2, OD-5, D-1): the switch and generation are consulting activities: the Consultant group and the caller's own
  * assessment only, never a deleted one (410). Each is recorded in the audit trail, in the same conditional write as the
  * change (the assessment's audit outbox, manage-cost-assessment/audit.ts).
+ *
+ * WP3 review (finding 5): each generation has its own token (narrativeGenerationId), set with the pending state and passed
+ * to the worker. The worker records its outcome only while the assessment still holds that token (a conditional write).
+ * Switching AI off, deleting the assessment and a newer generation clear or replace the token in their own audited write,
+ * and a completed assessment never changes state, so a matching token means the generation is still the one wanted, on a
+ * live, completed assessment with AI on. A worker overtaken by any of these exits without changing the assessment.
  */
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomUUID } from 'node:crypto';
@@ -27,7 +33,7 @@ import { redact } from '../../../packages/engine-core/src/ai/grounding';
 import { runNarrative, type NarrativeModel } from '../../../packages/engine-core/src/ai/narrative';
 import { allowForCostBrief, costBrief, COST_LEXICON, COST_SYSTEM } from '../../../packages/engine-core/src/accelerators/cost-iq/narrative';
 import type { CostIqResult } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
-import { appSyncStore, isConcurrentChange, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
+import { appSyncStore, isConcurrentChange, type CostIqAssessmentRecord, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
 import type { NarrativeWorkerStore } from './outcome-store';
 import { costIqRelease } from '../_shared/cost-iq-release';
 
@@ -38,7 +44,12 @@ const MAX_FOCUS = 300;
 const PENDING_FRESH_MS = 5 * 60 * 1000;
 
 /** What the worker is given: the redacted focus, never the client name. */
-export interface NarrativeJob { assessmentId: string; focus?: string; requestId: string }
+export interface NarrativeJob { assessmentId: string; focus?: string; requestId: string; generationId: string }
+
+/** The stored narrative state when it is pending, else null. */
+const pendingNarrative = (item: CostIqAssessmentRecord): { status: 'pending'; startedAt: string } | null => {
+  try { const n = item.narrativeJson ? JSON.parse(item.narrativeJson) : null; return n?.status === 'pending' ? n : null; } catch { return null; }
+};
 
 const stampAt = (now: () => Date) => { const at = now(); return { updatedAt: at.toISOString(), expiresAt: expiresAt(at) }; };
 
@@ -46,15 +57,24 @@ const stampAt = (now: () => Date) => { const at = now(); return { updatedAt: at.
  * The model call and its checks, run by the worker. Stores the outcome on the record (ok, rejected or error; never an
  * ungrounded draft as text) and logs the prompt and output with the model and the input hash.
  *
- * WP3 review (finding 2): the worker can read the record and set narrativeJson, nothing else (outcome-store.ts, enforced in
- * IAM). The outcome does not move updatedAt or retention: the request that started it did, in its audited write.
+ * WP3 review (finding 2): the worker can read the record and set narrativeJson (clearing its own generation token), nothing
+ * else (outcome-store.ts, enforced in IAM). The outcome does not move updatedAt or retention: the request that started it
+ * did, in its audited write. Finding 5: a worker whose generation was superseded or cancelled, or whose assessment is no
+ * longer eligible, writes nothing.
  */
-export async function runGeneration(store: NarrativeWorkerStore, deps: { model: () => NarrativeModel; now?: () => Date }, job: NarrativeJob) {
+export async function runGeneration(store: NarrativeWorkerStore, deps: { model: () => NarrativeModel; now?: () => Date }, job: NarrativeJob): Promise<Record<string, unknown> | null> {
   const now = deps.now ?? (() => new Date());
+  const log = { requestId: job.requestId, assessmentId: job.assessmentId, generationId: job.generationId };
+  // Finding 5: written only while this generation is still the pending one; otherwise nothing is changed.
+  const finish = async (stored: Record<string, unknown>) => {
+    if (await store.recordOutcome(job.assessmentId, job.generationId, JSON.stringify(stored)) === 'recorded') return stored;
+    console.info('[CostIqNarrative] outcome not recorded: the generation was superseded or cancelled', log);
+    return null;
+  };
   const item = await store.get(job.assessmentId);
-  const finish = async (stored: Record<string, unknown>) => { await store.recordOutcome(job.assessmentId, JSON.stringify(stored)); return stored; };
-  // The switches and the state are checked again here: the worker runs some time after the request.
-  if (!item || item.deletedAt || !item.aiEnabled || !GENERATABLE.has(item.status) || !item.resultJson) return finish({ status: 'error', error: 'not_generatable', generatedAt: now().toISOString(), narrative: null });
+  // Checked again here, before the model is called: the worker runs some time after the request.
+  if (!job.generationId || !item || item.narrativeGenerationId !== job.generationId) { console.info('[CostIqNarrative] generation superseded or cancelled; nothing written', log); return null; }
+  if (item.deletedAt || !item.aiEnabled || !GENERATABLE.has(item.status) || !item.resultJson) { console.info('[CostIqNarrative] assessment no longer eligible; nothing written', log); return null; }
   try {
     const brief = costBrief(JSON.parse(item.resultJson) as CostIqResult);
     const result = await runNarrative({ system: COST_SYSTEM, input: brief, focus: job.focus, allow: allowForCostBrief(brief), lexicon: COST_LEXICON, model: deps.model(), now: deps.now });
@@ -62,7 +82,7 @@ export async function runGeneration(store: NarrativeWorkerStore, deps: { model: 
     console.info('[CostIqNarrative] generate', JSON.stringify({ requestId: job.requestId, assessmentId: job.assessmentId, modelId: result.modelId, inputHash: result.inputHash, status: result.status, attempts: result.attempts, violations: result.violations, error: result.error, input: brief, focus: job.focus, output: result.narrative }));
     return finish({ ...result, focus: job.focus ?? null });
   } catch (error: any) {
-    console.error('[CostIqNarrative] worker failed', { requestId: job.requestId, assessmentId: job.assessmentId, error });
+    console.error('[CostIqNarrative] worker failed', { ...log, error });
     return finish({ status: 'error', error: String(error?.name ?? 'worker_error'), generatedAt: now().toISOString(), narrative: null });
   }
 }
@@ -107,7 +127,11 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
       if (!canChange(who, item)) return respond(403, { ok: false, error: 'assessment_access_denied', message: 'Only the consultant who owns this assessment can use the AI narrative on it.' });
       const at = (deps.now ?? (() => new Date()))();
       if (action !== 'generate') {
-        const data = await commitWithAudit(store, audit, item, { assessmentId: item.assessmentId, aiEnabled: action === 'enable', ...stamp() },
+        // Finding 5: switching AI off cancels a pending generation (its worker then writes nothing) in the same audited write.
+        const cancel = action === 'disable'
+          ? { narrativeGenerationId: null, ...(pendingNarrative(item) ? { narrativeJson: JSON.stringify({ status: 'error', error: 'cancelled', generatedAt: at.toISOString(), narrative: null }) } : {}) }
+          : {};
+        const data = await commitWithAudit(store, audit, item, { assessmentId: item.assessmentId, aiEnabled: action === 'enable', ...cancel, ...stamp() },
           [auditEvent({ assessmentId: item.assessmentId, action: action === 'enable' ? 'ai_enabled' : 'ai_disabled', who, at, before: { aiEnabled: !!item.aiEnabled }, after: { aiEnabled: action === 'enable' } })]);
         console.info('[CostIqNarrative] switch', { requestId, assessmentId: item.assessmentId, aiEnabled: data.aiEnabled });
         return respond(200, { ok: true, data: { assessmentId: item.assessmentId, aiEnabled: !!data.aiEnabled } });
@@ -117,17 +141,26 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
       if (!GENERATABLE.has(item.status) || !item.resultJson) return respond(409, { ok: false, error: 'assessment_not_completed', message: 'Complete the assessment first.' });
 
       const now = (deps.now ?? (() => new Date()))();
-      const last = item.narrativeJson ? (() => { try { return JSON.parse(item.narrativeJson!); } catch { return null; } })() : null;
-      if (last?.status === 'pending' && now.getTime() - Date.parse(last.startedAt) < PENDING_FRESH_MS) return respond(202, { ok: true, data: { status: 'pending', startedAt: last.startedAt } });
+      const last = pendingNarrative(item);
+      // A recent pending generation that still holds its token is left to finish; otherwise a new one replaces it.
+      if (last && item.narrativeGenerationId && now.getTime() - Date.parse(last.startedAt) < PENDING_FRESH_MS) return respond(202, { ok: true, data: { status: 'pending', startedAt: last.startedAt } });
 
       const focus = body.focus?.trim() ? redact(body.focus.trim(), [item.clientName ?? '']) : undefined;
       // The focus note is not recorded in the audit trail: only that a narrative was requested (OD-7).
-      await commitWithAudit(store, audit, item, { assessmentId: item.assessmentId, narrativeJson: JSON.stringify({ status: 'pending', startedAt: now.toISOString(), narrative: null }), ...stamp() },
+      // Finding 5: a new token for this generation, in the pending state and the worker's job; an older worker becomes stale.
+      const generationId = randomUUID();
+      await commitWithAudit(store, audit, item, { assessmentId: item.assessmentId, narrativeJson: JSON.stringify({ status: 'pending', startedAt: now.toISOString(), narrative: null }), narrativeGenerationId: generationId, ...stamp() },
         [auditEvent({ assessmentId: item.assessmentId, action: 'narrative_requested', who, at, after: { status: 'pending', focusGiven: !!focus } })]);
-      try { await deps.start({ assessmentId: item.assessmentId, focus, requestId }); }
+      try { await deps.start({ assessmentId: item.assessmentId, focus, requestId, generationId }); }
       catch (error: any) {
-        console.error('[CostIqNarrative] could not start the worker', { requestId, error });
-        await store.update({ assessmentId: item.assessmentId, narrativeJson: JSON.stringify({ status: 'error', error: 'start_failed', generatedAt: now.toISOString(), narrative: null }), ...stamp() });
+        console.error('[CostIqNarrative] could not start the worker', { requestId, generationId, error });
+        // Only while this generation is still the pending one: never over a newer generation, a cancellation or a deletion.
+        try {
+          await store.update({ assessmentId: item.assessmentId, narrativeJson: JSON.stringify({ status: 'error', error: 'start_failed', generatedAt: now.toISOString(), narrative: null }), narrativeGenerationId: null, ...stamp() }, { expectedNarrativeGenerationId: generationId });
+        } catch (failure) {
+          if (!isConcurrentChange(failure)) throw failure;
+          console.info('[CostIqNarrative] start failure not recorded: the generation was superseded or cancelled', { requestId, generationId });
+        }
         return respond(502, { ok: false, error: 'narrative_failed', message: 'The narrative could not be started. Please try again.' });
       }
       return respond(202, { ok: true, data: { status: 'pending', startedAt: now.toISOString() } });

@@ -136,7 +136,10 @@ const schema = a.schema({
       deletedBy: a.string(),
       deletionReason: a.string(),
       // WP3 audit outbox: audit events written atomically with the change they record, until delivered to CostIqAuditEvent.
-      auditOutboxJson: a.string()
+      auditOutboxJson: a.string(),
+      // WP3 review (finding 5): the token of the narrative generation now pending, set by the request that started it and
+      // cleared by its outcome, by a newer request, by switching AI off and by deletion. The worker writes only while it matches.
+      narrativeGenerationId: a.string()
     })
     .identifier(['assessmentId'])
     // Only the Cost IQ services read or write it (schema-level allow.resource below); they check the caller's group and
