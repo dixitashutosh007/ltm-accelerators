@@ -7,6 +7,7 @@ import { Effect, Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Function as LambdaFunction, type IFunction } from 'aws-cdk-lib/aws-lambda';
 import { Table, AttributeType, BillingMode } from 'aws-cdk-lib/aws-dynamodb';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
+import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { evaluateFinOpsIqFunction } from './functions/evaluate-finops-iq/resource';
@@ -123,34 +124,76 @@ backend.data.resources.cfnResources.amplifyDynamoDbTables['CostIqAuditEvent'].ti
 backend.data.resources.cfnResources.amplifyDynamoDbTables['SavedSession'].timeToLiveAttribute = { attributeName: 'expiresAt', enabled: true };
 
 /*
- * WP3 review: the Cost IQ audit trail is immutable in IAM as well as in code. Amplify grants every function with Data API
- * access appsync:GraphQL on all of Mutation/*, so without this any of them could rewrite or delete an audit event, or
- * hard-delete an assessment. An explicit Deny overrides that grant: no function may call updateCostIqAuditEvent,
- * deleteCostIqAuditEvent or deleteCostIqAssessment, and only the two Cost IQ services that record governed actions may
- * call createCostIqAuditEvent. The policy sits in the data stack, next to Amplify's own grants, so the function stack
- * gains no dependency on it. scripts/check-backend-synth.cjs checks the synthesized result.
+ * Cost IQ data access by function, in IAM as well as in code (WP3 review rounds 1 and 2). Amplify grants every function with
+ * Data API access appsync:GraphQL on all of Query/* and Mutation/*, so without this any of them could read the Cost IQ
+ * audit trail, rewrite or delete it, or change an assessment directly and bypass the audited write (commitWithAudit). An
+ * explicit Deny overrides that grant. Field patterns cover every operation Amplify generates for the model (get, list,
+ * create, update, delete, and any index query or subscription added later):
+ *   - audit events: read only by manage-cost-assessment (the Admin's audit trail); created only by manage-cost-assessment
+ *     and cost-iq-narrative (in their audited writes); never updated or deleted by anyone;
+ *   - assessments: created only by manage-cost-assessment; updated only by manage-cost-assessment and cost-iq-narrative,
+ *     whose every governed change goes through commitWithAudit; never deleted (soft delete only).
+ * The narrative worker keeps read access and gets no Cost IQ mutation at all: it records the narrative outcome straight to
+ * the table with dynamodb:UpdateItem, allowed only when the request names no attribute but assessmentId and narrativeJson
+ * and returns nothing, so it cannot touch the answers, result, calculations, deletion fields, retention or audit outbox.
+ * The table name reaches it as an SSM-backed environment entry (Amplify's own mechanism), so the function stack gains no
+ * dependency on the data stack. These policies sit in the data stack, next to Amplify's own grants, for the same reason.
+ * scripts/check-backend-synth.cjs evaluates the synthesized result for every role.
  */
 {
   const api = backend.data.resources.graphqlApi;
-  const mutationField = (name: string) => `${api.arn}/types/Mutation/fields/${name}`;
-  const auditWriters = new Set<unknown>([backend.manageCostAssessmentFunction, backend.costIqNarrativeFunction]);
+  const dataStack = Stack.of(api);
+  const field = (type: 'Query' | 'Mutation' | 'Subscription', pattern: string) => `${api.arn}/types/${type}/fields/${pattern}`;
+  const AUDIT_READ = [field('Query', '*CostIqAuditEvent*'), field('Subscription', '*CostIqAuditEvent*')];
+  const AUDIT_CREATE = [field('Mutation', 'createCostIqAuditEvent')];
+  const AUDIT_CHANGE = [field('Mutation', 'updateCostIqAuditEvent'), field('Mutation', 'deleteCostIqAuditEvent')];
+  const ASSESSMENT_CREATE = [field('Mutation', 'createCostIqAssessment')];
+  const ASSESSMENT_UPDATE = [field('Mutation', 'updateCostIqAssessment')];
+  const ASSESSMENT_DELETE = [field('Mutation', 'deleteCostIqAssessment')];
+  const ASSESSMENT_WATCH = [field('Subscription', '*CostIqAssessment*')];
+  const manage = backend.manageCostAssessmentFunction, narrative = backend.costIqNarrativeFunction;
   const functions = [
     backend.evaluateFinOpsIqFunction, backend.evaluateSovereignIqFunction, backend.evaluateCloudIqFunction, backend.evaluateCostIqFunction,
     backend.evaluateStrategyIqFunction, backend.evaluateModernizationIqFunction, backend.reportsServiceFunction, backend.evaluateResilienceIqFunction,
     backend.manageResilienceEvidenceFunction, backend.manageResilienceAssessmentFunction, backend.manageFinOpsAssessmentFunction,
-    backend.manageSovereignAssessmentFunction, backend.manageSessionFunction, backend.manageCostAssessmentFunction, backend.retentionSweepFunction,
-    backend.sovereignIqReportFunction, backend.costIqReportFunction, backend.sovereignIqNarrativeFunction, backend.costIqNarrativeFunction,
+    backend.manageSovereignAssessmentFunction, backend.manageSessionFunction, manage, backend.retentionSweepFunction,
+    backend.sovereignIqReportFunction, backend.costIqReportFunction, backend.sovereignIqNarrativeFunction, narrative,
     backend.costIqNarrativeWorkerFunction, backend.finopsIqReportFunction
   ];
-  const never = ['updateCostIqAuditEvent', 'deleteCostIqAuditEvent', 'deleteCostIqAssessment'];
-  new Policy(Stack.of(api), 'CostIqAuditImmutability', {
-    roles: functions.filter(fn => !auditWriters.has(fn)).map(fn => fn.resources.lambda.role!),
-    statements: [new PolicyStatement({ effect: Effect.DENY, actions: ['appsync:GraphQL'], resources: [...never, 'createCostIqAuditEvent'].map(mutationField) })]
+  const deniedFor = (fn: unknown) => [
+    ...AUDIT_CHANGE, ...ASSESSMENT_DELETE, ...ASSESSMENT_WATCH,
+    ...(fn === manage ? [] : [...AUDIT_READ, ...ASSESSMENT_CREATE]),
+    ...(fn === manage || fn === narrative ? [] : [...AUDIT_CREATE, ...ASSESSMENT_UPDATE])
+  ];
+  functions.forEach((fn, i) => new Policy(dataStack, `CostIqDataAccess${i}`, {
+    roles: [fn.resources.lambda.role!],
+    statements: [new PolicyStatement({ effect: Effect.DENY, actions: ['appsync:GraphQL'], resources: deniedFor(fn) })]
+  }));
+
+  // The narrative worker's one write: narrativeJson on an existing assessment (outcome-store.ts).
+  const worker = backend.costIqNarrativeWorkerFunction;
+  const table = backend.data.resources.tables['CostIqAssessment'];
+  const outcome = new Policy(dataStack, 'CostIqNarrativeWorkerOutcome', {
+    statements: [new PolicyStatement({
+      effect: Effect.ALLOW,
+      actions: ['dynamodb:UpdateItem'],
+      resources: [table.tableArn],
+      conditions: {
+        'ForAllValues:StringEquals': { 'dynamodb:Attributes': ['assessmentId', 'narrativeJson'] },
+        StringEqualsIfExists: { 'dynamodb:ReturnValues': ['NONE'] }
+      }
+    })]
   });
-  new Policy(Stack.of(api), 'CostIqAuditImmutabilityWriters', {
-    roles: [...auditWriters].map(fn => (fn as typeof backend.manageCostAssessmentFunction).resources.lambda.role!),
-    statements: [new PolicyStatement({ effect: Effect.DENY, actions: ['appsync:GraphQL'], resources: never.map(mutationField) })]
-  });
+  const ns = String(backend.stack.node.tryGetContext('amplify-backend-namespace') ?? 'local');
+  const name = String(backend.stack.node.tryGetContext('amplify-backend-name') ?? 'local');
+  const type = String(backend.stack.node.tryGetContext('amplify-backend-type') ?? 'sandbox');
+  // Unique per backend as Amplify's own resource-reference paths are (they add a hash of these same three values).
+  const tablePath = `/amplify/resource_reference/${ns}/${name}-${type}/COST_IQ_ASSESSMENT_TABLE`;
+  new StringParameter(dataStack, 'CostIqAssessmentTableNameParameter', { parameterName: tablePath, stringValue: table.tableName });
+  // Amplify's own path for SSM-backed environment entries (the one it uses for the GraphQL endpoint). The backend type hides
+  // the method; check-backend-synth.cjs fails if the entry, the parameter or the worker's read of it is missing.
+  (worker as unknown as { getResourceAccessAcceptor(): { acceptResourceAccess(policy: Policy, entries: { name: string; path: string }[]): void } })
+    .getResourceAccessAcceptor().acceptResourceAccess(outcome, [{ name: 'COST_IQ_ASSESSMENT_TABLE', path: tablePath }]);
 }
 
 /* ------------------------------------------------------------------

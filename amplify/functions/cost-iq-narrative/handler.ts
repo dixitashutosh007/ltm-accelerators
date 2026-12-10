@@ -28,6 +28,7 @@ import { runNarrative, type NarrativeModel } from '../../../packages/engine-core
 import { allowForCostBrief, costBrief, COST_LEXICON, COST_SYSTEM } from '../../../packages/engine-core/src/accelerators/cost-iq/narrative';
 import type { CostIqResult } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
 import { appSyncStore, isConcurrentChange, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
+import type { NarrativeWorkerStore } from './outcome-store';
 import { costIqRelease } from '../_shared/cost-iq-release';
 
 const ACTIONS = new Set(['enable', 'disable', 'generate']);
@@ -44,11 +45,14 @@ const stampAt = (now: () => Date) => { const at = now(); return { updatedAt: at.
 /**
  * The model call and its checks, run by the worker. Stores the outcome on the record (ok, rejected or error; never an
  * ungrounded draft as text) and logs the prompt and output with the model and the input hash.
+ *
+ * WP3 review (finding 2): the worker can read the record and set narrativeJson, nothing else (outcome-store.ts, enforced in
+ * IAM). The outcome does not move updatedAt or retention: the request that started it did, in its audited write.
  */
-export async function runGeneration(store: CostIqAssessmentStore, deps: { model: () => NarrativeModel; now?: () => Date }, job: NarrativeJob) {
+export async function runGeneration(store: NarrativeWorkerStore, deps: { model: () => NarrativeModel; now?: () => Date }, job: NarrativeJob) {
   const now = deps.now ?? (() => new Date());
   const item = await store.get(job.assessmentId);
-  const finish = async (stored: Record<string, unknown>) => { await store.update({ assessmentId: job.assessmentId, narrativeJson: JSON.stringify(stored), ...stampAt(now) }); return stored; };
+  const finish = async (stored: Record<string, unknown>) => { await store.recordOutcome(job.assessmentId, JSON.stringify(stored)); return stored; };
   // The switches and the state are checked again here: the worker runs some time after the request.
   if (!item || item.deletedAt || !item.aiEnabled || !GENERATABLE.has(item.status) || !item.resultJson) return finish({ status: 'error', error: 'not_generatable', generatedAt: now().toISOString(), narrative: null });
   try {

@@ -249,30 +249,89 @@ const auditTable = resources.find(r => r.Type === 'Custom::AmplifyDynamoDBTable'
 check(!!auditTable, 'CostIqAuditEvent table not found');
 const attl = auditTable?.Properties.timeToLiveSpecification || auditTable?.Properties.TimeToLiveSpecification;
 check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.AttributeName === 'expiresAt' && attl?.Enabled === true, `CostIqAuditEvent time to live is not enabled on expiresAt: ${JSON.stringify(attl)}`);
-// WP3 review: the audit trail is immutable in IAM too. Every role Amplify lets call Data API mutations must be denied
-// updating or deleting an audit event and deleting an assessment; every role except the two Cost IQ services that record
-// governed actions must also be denied creating an audit event.
+// WP3 review: who may do what to Cost IQ data through the Data API, evaluated from the synthesized policies for every role
+// Amplify lets call it (Allow from Amplify's grants, minus any explicit Deny), and the narrative worker's direct table write.
 {
   const policies = ofType('AWS::IAM::Policy');
   const roleKey = r => JSON.stringify(r);
-  const fieldsOf = st => [].concat(st.Resource || []).map(r => (JSON.stringify(r).match(/\/types\/Mutation\/fields\/(\w+)/) || [])[1]).filter(Boolean);
-  const mutators = new Set(policies.filter(p => (p.Properties.PolicyDocument?.Statement || []).some(st => st.Effect === 'Allow' && /appsync:GraphQL/.test([].concat(st.Action).join(',')) && JSON.stringify(st.Resource).includes('/types/Mutation/*')))
-    .flatMap(p => (p.Properties.Roles || []).map(roleKey)));
-  const denied = new Map();
+  const nameOf = key => (key.match(/function([a-z0-9]+)lambdaServiceRole/) || key.match(/^"?\{"Ref":"([a-z0-9]+)lambdaServiceRole/) || [])[1] || key.slice(0, 120);
+  const byRole = new Map();
   for (const p of policies) for (const st of p.Properties.PolicyDocument?.Statement || []) {
-    if (st.Effect !== 'Deny' || !/appsync:GraphQL/.test([].concat(st.Action).join(','))) continue;
-    for (const r of (p.Properties.Roles || []).map(roleKey)) denied.set(r, new Set([...(denied.get(r) || []), ...fieldsOf(st)]));
+    for (const r of (p.Properties.Roles || []).map(roleKey)) { if (!byRole.has(r)) byRole.set(r, []); byRole.get(r).push(st); }
   }
-  check(mutators.size > 0, 'no Data API mutation grants found (has Amplify changed how it grants function access?)');
-  const writers = [...mutators].filter(r => /managecostassessment|costiqnarrativelambda/i.test(r) && !/worker/i.test(r));
-  check(writers.length === 2, `expected the two Cost IQ audit writers among the Data API roles, found ${writers.length}`);
-  for (const r of mutators) {
-    const d = denied.get(r) || new Set();
-    const name = (r.match(/function(\w+?)lambdaServiceRole/) || [])[1] || r.slice(0, 120);
-    for (const f of ['updateCostIqAuditEvent', 'deleteCostIqAuditEvent', 'deleteCostIqAssessment']) check(d.has(f), `${name} may call ${f}: the Cost IQ audit trail must be immutable in IAM`);
-    if (!writers.includes(r)) check(d.has('createCostIqAuditEvent'), `${name} may call createCostIqAuditEvent: only the Cost IQ services record audit events`);
-    if (writers.includes(r)) check(!d.has('createCostIqAuditEvent'), `${name} is denied createCostIqAuditEvent but records governed actions`);
+  const isAppSync = st => /appsync:GraphQL/.test([].concat(st.Action).join(','));
+  const paths = st => [].concat(st.Resource || []).map(r => (JSON.stringify(r).match(/\/types\/([^"]+)/) || [])[1]).filter(Boolean);
+  const glob = pat => new RegExp('^' + pat.replace('/fields/', '/').replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+  const can = (role, op) => {
+    const sts = (byRole.get(role) || []).filter(isAppSync);
+    const hit = st => paths(st).some(p => glob(p).test(op));
+    return sts.some(st => st.Effect === 'Allow' && hit(st)) && !sts.some(st => st.Effect === 'Deny' && hit(st));
+  };
+  const roles = [...byRole.keys()].filter(r => (byRole.get(r) || []).some(st => isAppSync(st) && st.Effect === 'Allow'));
+  const named = n => roles.filter(r => nameOf(r) === n);
+  for (const n of ['managecostassessment', 'costiqnarrative', 'costiqnarrativeworker', 'costiqreport']) check(named(n).length === 1, `Data API role for ${n} not found`);
+  check(roles.length >= 13, `expected at least 13 roles with Data API access, found ${roles.length} (has Amplify changed how it grants access?)`);
+  const OPS = {
+    'read audit events': ['Query/getCostIqAuditEvent', 'Query/listCostIqAuditEvents'],
+    'create audit events': ['Mutation/createCostIqAuditEvent'],
+    'change audit events': ['Mutation/updateCostIqAuditEvent', 'Mutation/deleteCostIqAuditEvent'],
+    'create assessments': ['Mutation/createCostIqAssessment'],
+    'update assessments': ['Mutation/updateCostIqAssessment'],
+    'delete assessments': ['Mutation/deleteCostIqAssessment'],
+    'subscribe to Cost IQ data': ['Subscription/onCreateCostIqAuditEvent', 'Subscription/onUpdateCostIqAssessment']
+  };
+  const allowed = {
+    'read audit events': ['managecostassessment'],
+    'create audit events': ['managecostassessment', 'costiqnarrative'],
+    'change audit events': [],
+    'create assessments': ['managecostassessment'],
+    'update assessments': ['managecostassessment', 'costiqnarrative'],
+    'delete assessments': [],
+    'subscribe to Cost IQ data': []
+  };
+  for (const r of roles) {
+    const n = nameOf(r);
+    for (const [what, ops] of Object.entries(OPS)) for (const op of ops) {
+      const want = allowed[what].includes(n);
+      check(can(r, op) === want, `${n} ${want ? 'cannot' : 'can'} ${what} (${op}) through the Data API`);
+    }
   }
+  // Reads the services need still work, and other accelerators keep their own access.
+  for (const n of ['managecostassessment', 'costiqnarrative', 'costiqnarrativeworker', 'costiqreport']) check(named(n).every(r => can(r, 'Query/getCostIqAssessment')), `${n} cannot read assessments`);
+  check(named('managefinopsassessment').every(r => can(r, 'Mutation/updateFinOpsIqAssessment')), 'manage-finops-assessment lost its own Data API access');
+
+  // The worker's one direct write: dynamodb:UpdateItem on the assessment table naming only assessmentId and narrativeJson.
+  const tableGrants = policies.filter(p => !/dataamplifyDataCostIqAssessment/.test(p.file))
+    .flatMap(p => (p.Properties.PolicyDocument?.Statement || []).map(st => ({ st, roles: (p.Properties.Roles || []).map(roleKey) })))
+    .filter(({ st }) => /dynamodb:/.test([].concat(st.Action).join(',')) && /CostIqAssessment/.test(JSON.stringify(st.Resource)));
+  check(tableGrants.length === 1, `expected one direct grant on the Cost IQ assessment table (the narrative worker), found ${tableGrants.length}`);
+  const grant = tableGrants[0];
+  if (grant) {
+    check(grant.roles.length === 1 && nameOf(grant.roles[0]) === 'costiqnarrativeworker', `the direct table grant is attached to ${grant.roles.map(nameOf).join(', ')}, not only the narrative worker`);
+    const st = grant.st;
+    check(st.Effect === 'Allow' && [].concat(st.Action).join(',') === 'dynamodb:UpdateItem', `the worker's table grant allows ${[].concat(st.Action).join(',')}`);
+    const attrs = [].concat(st.Condition?.['ForAllValues:StringEquals']?.['dynamodb:Attributes'] || []);
+    const returns = [].concat(st.Condition?.StringEqualsIfExists?.['dynamodb:ReturnValues'] || []);
+    // Simulate requests against the condition keys (ForAllValues: every attribute named must be listed).
+    const permits = (action, named, ret = 'NONE') => action === 'dynamodb:UpdateItem' && attrs.length > 0 && named.every(a => attrs.includes(a)) && returns.includes(ret);
+    check(permits('dynamodb:UpdateItem', ['assessmentId', 'narrativeJson']), 'the worker cannot record the narrative outcome');
+    for (const tamper of ['auditOutboxJson', 'answersJson', 'resultJson', 'calculationsJson', 'deletedAt', 'deletedBy', 'deletionReason', 'respondentEmail', 'status', 'expiresAt', 'updatedAt', 'aiEnabled', 'leverEvidenceJson', 'finopsSummaryJson']) {
+      check(!permits('dynamodb:UpdateItem', ['assessmentId', tamper]), `the narrative worker can write ${tamper} directly`);
+      check(!permits('dynamodb:UpdateItem', ['assessmentId', 'narrativeJson', tamper]), `the narrative worker can write ${tamper} alongside the narrative`);
+    }
+    check(!permits('dynamodb:UpdateItem', ['assessmentId', 'narrativeJson'], 'ALL_OLD'), 'the narrative worker can read other fields back through ReturnValues');
+    for (const a of ['dynamodb:PutItem', 'dynamodb:DeleteItem', 'dynamodb:BatchWriteItem', 'dynamodb:GetItem']) check(!permits(a, ['assessmentId']), `the narrative worker may call ${a}`);
+  }
+  // The table name reaches the worker through Amplify's SSM-backed environment entry.
+  const param = ofType('AWS::SSM::Parameter').find(p => /\/COST_IQ_ASSESSMENT_TABLE$/.test(String(p.Properties.Name)));
+  check(!!param, 'SSM parameter for the Cost IQ assessment table name not found');
+  const workerFn = ofType('AWS::Lambda::Function').find(f => /costiqnarrativeworker/i.test(f.id));
+  const ssmEnv = (() => { try { return JSON.parse(workerFn?.Properties.Environment?.Variables?.AMPLIFY_SSM_ENV_CONFIG || '{}'); } catch { return {}; } })();
+  check(!!param && ssmEnv.COST_IQ_ASSESSMENT_TABLE?.path === param.Properties.Name, `the narrative worker's COST_IQ_ASSESSMENT_TABLE is not read from ${param?.Properties.Name}`);
+  // The function stack names the worker's role by its own logical id (costiqnarrativeworkerlambdaServiceRole...).
+  const ssmGrant = policies.some(p => /costiqnarrativeworker/.test(JSON.stringify(p.Properties.Roles || [])) && (p.Properties.PolicyDocument?.Statement || [])
+    .some(st => st.Effect === 'Allow' && /ssm:GetParameters/.test([].concat(st.Action).join(',')) && JSON.stringify(st.Resource).includes(String(param?.Properties.Name || '-').replace(/^\//, ''))));
+  check(ssmGrant, 'the narrative worker cannot read the table-name parameter');
 }
 for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative']) {
   const groups = ofType('AWS::Logs::LogGroup').filter(g => JSON.stringify(g.Properties.LogGroupName ?? '').includes(fn) || g.id.toLowerCase().includes(fn.replace(/-/g, '')));

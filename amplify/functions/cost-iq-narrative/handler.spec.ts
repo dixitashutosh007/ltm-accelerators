@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { createRequire } from 'node:module';
 import { createHandler, runGeneration, type NarrativeJob } from './handler';
+import { narrativeWorkerStoreOver } from './outcome-store';
 import { memoryStore, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
 import { costBrief } from '../../../packages/engine-core/src/accelerators/cost-iq/narrative';
@@ -61,7 +62,7 @@ const grounded = (): NarrativeOutput => {
 // The API only starts a job; the worker runs it. `jobs` holds what was started, and `work` plays the worker.
 let jobs: NarrativeJob[];
 const handler = (model: NarrativeModel, enabled = true, now: () => Date = () => NOW) => createHandler(store, { enabled: () => enabled, start: async j => { jobs.push(j); }, now });
-const work = (model: NarrativeModel, job = jobs[jobs.length - 1]) => runGeneration(store, { model: () => model, now: () => NOW }, job);
+const work = (model: NarrativeModel, job = jobs[jobs.length - 1]) => runGeneration(narrativeWorkerStoreOver(store), { model: () => model, now: () => NOW }, job);
 
 beforeEach(() => { store = memoryStore(); jobs = []; });
 

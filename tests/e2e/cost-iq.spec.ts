@@ -512,7 +512,7 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
-  test('an administrator outside the Consultant group sees no Start button, and is told restore, oversight and audit are service calls for now (WP3)', async ({ page, context, world }) => {
+  test('an administrator outside the Consultant group sees neither Start button, and is told restore, oversight and audit are service calls for now (WP3)', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('admin@ltm.com', 3600, { 'cognito:groups': ['Admin'] })));
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
     const posted: any[] = [];
@@ -520,7 +520,12 @@ test.describe('Cost IQ', () => {
     await page.goto('/cost-iq-v10');
     await expect(page.locator('#adminOnlyNote')).toContainText('needs the Consultant role');
     await expect(page.locator('#adminOnlyNote')).toContainText('available through the Cost IQ assessment service only');
+    // Both Start buttons are gone: the one under the organisation name and the one under the focus areas.
     await expect(page.getByRole('button', { name: /Start the assessment/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Start focused assessment/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(0);
+    await expect(page.locator('[onclick^="begin"]')).toHaveCount(0);
+    await expect(page.locator('#focusAreasCard')).toHaveCount(0);
     await expect(page.getByLabel('Organisation this assessment is for')).toHaveCount(0);
     // Calling begin() directly does nothing either.
     await page.evaluate('begin()');
@@ -530,7 +535,17 @@ test.describe('Cost IQ', () => {
     await signedIn(context, permitted(makeIdToken('admin@ltm.com', 3600, { 'cognito:groups': ['Admin', 'Consultant'] })));
     await page.goto('/cost-iq-v10');
     await expect(page.getByRole('button', { name: /Start the assessment/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Start focused assessment/ })).toBeVisible();
     await expect(page.locator('#adminOnlyNote')).toHaveCount(0);
+    // A Consultant alone sees both as well, and can start from the focus-area button.
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
+    world.on('POST', ASSESSMENT, ({ body }) => { posted.push(body); return { body: { ok: true, data: { ...body.snapshot, respondentEmail: 'consultant@ltm.com' } } }; });
+    await page.goto('/cost-iq-v10');
+    await expect(page.getByRole('button', { name: /Start the assessment/ })).toBeVisible();
+    await page.getByLabel('Organisation this assessment is for').fill('Example Bank plc');
+    await page.getByRole('button', { name: /Start focused assessment/ }).click();
+    await expect(page.locator('.q-card').first()).toBeVisible();
+    expect(posted.length).toBeGreaterThan(0);
     expect(world.pageErrors).toEqual([]);
   });
 

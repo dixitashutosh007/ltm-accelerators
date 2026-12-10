@@ -148,6 +148,16 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
     const commit = (item: CostIqAssessmentRecord | null, change: Partial<CostIqAssessmentRecord> & { assessmentId: string }, events: CostIqAuditEvent[]) =>
       commitWithAudit(store, audit, item, change, events);
     /**
+     * WP3 review (finding 4): user activity is a side record, written after the change and its audit events are committed.
+     * Once they are, the request has succeeded: an activity failure (including one while preparing the activity) is logged
+     * and never turned into an error response, which would tell the caller a committed change had failed. Activity is
+     * best effort, as the platform's recorder already is; the next save or restore writes it again.
+     */
+    const afterCommit = async (what: string, fn: () => Promise<unknown>) => {
+      try { await fn(); }
+      catch (error: any) { console.error('[ManageCostAssessment] activity not recorded; the committed change stands', { requestId, what, error: String(error?.message ?? error) }); }
+    };
+    /**
      * Loads a record for an action on it. Someone who may not read it gets 403 whether or not it was deleted; a deleted record
      * gets 410 unless `allowDeleted`.
      */
@@ -226,7 +236,7 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         const at = now();
         await commit(item, { assessmentId: item.assessmentId, deletedAt: at.toISOString(), deletedBy: who.email, deletionReason: reason.reason, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
           [ev('soft_deleted', item, at, { reason: reason.reason, before: { status: item.status, deletedAt: null }, after: { status: item.status, deletedAt: at.toISOString(), deletedBy: who.email } })]);
-        if (item.respondentEmail) await removeAssessmentActivity(item.respondentEmail, 'cost-iq', item.assessmentId);
+        if (item.respondentEmail) await afterCommit('activity removal', () => removeAssessmentActivity(item.respondentEmail!, 'cost-iq', item.assessmentId));
         console.info('[ManageCostAssessment] soft-deleted', { requestId, assessmentId: item.assessmentId });
         return respond(200, { ok: true, data: { assessmentId: item.assessmentId, deleted: true, deletedAt: at.toISOString() } });
       }
@@ -241,7 +251,7 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         const at = now();
         const data = await commit(item, { assessmentId: item.assessmentId, deletedAt: null, deletedBy: null, deletionReason: null, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
           [ev('restored', item, at, { reason: reason.reason, before: { deletedAt: item.deletedAt, deletedBy: item.deletedBy ?? null }, after: { deletedAt: null } })]);
-        if (item.respondentEmail) await recordAssessment(item.respondentEmail, { accelerator: 'cost-iq', assessmentId: item.assessmentId, clientName: item.clientName, status: item.status, ...progressFor(item.status, undefined), startedAt: item.startedAt, completedAt: item.completedAt ?? null });
+        if (item.respondentEmail) await afterCommit('activity', () => recordAssessment(item.respondentEmail!, { accelerator: 'cost-iq', assessmentId: item.assessmentId, clientName: item.clientName, status: item.status, ...progressFor(item.status, undefined), startedAt: item.startedAt, completedAt: item.completedAt ?? null }));
         console.info('[ManageCostAssessment] restored', { requestId, assessmentId: item.assessmentId });
         return respond(200, { ok: true, data: publicRecord(data, who) });
       }
@@ -393,7 +403,7 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         }));
       }
       const data = await commit(existing, record, events);
-      await recordAssessment(record.respondentEmail!, { accelerator: 'cost-iq', assessmentId: record.assessmentId, clientName: record.clientName, status: record.status, ...progressFor(record.status, body?.progress), startedAt: record.startedAt, completedAt: record.completedAt });
+      await afterCommit('activity', () => recordAssessment(record.respondentEmail!, { accelerator: 'cost-iq', assessmentId: record.assessmentId, clientName: record.clientName, status: record.status, ...progressFor(record.status, body?.progress), startedAt: record.startedAt, completedAt: record.completedAt }));
       return respond(200, { ok: true, data: publicRecord(data, who) });
     } catch (error: any) {
       if (error instanceof AuditBacklogError) {
