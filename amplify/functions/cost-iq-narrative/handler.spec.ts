@@ -25,7 +25,7 @@ const ME = 'consultant@example.com';
 setPermissionSource(async () => ({ take: ['cost-iq'] }));
 setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
 
-const event = (body: unknown, claims: Record<string, unknown> = { email: ME, sub: 's1' }): any => ({
+const event = (body: unknown, claims: Record<string, unknown> = { email: ME, sub: 's1', 'cognito:groups': ['Consultant'] }): any => ({
   rawPath: '/api/cost-iq/narrative', requestContext: { requestId: 'r1', http: { method: 'POST' }, authorizer: { jwt: { claims } } },
   headers: {}, body: JSON.stringify(body), isBase64Encoded: false
 });
@@ -150,7 +150,7 @@ describe('Cost IQ narrative service', () => {
   it('refuses other people\'s assessments, long focus text and assessments that are not completed', async () => {
     await seed(); await seed('CIQ-2', 'draft');
     const h = handler(stub([]).model);
-    expect((await call(h, event({ action: 'enable', assessmentId: 'CIQ-1' }, { email: 'someone@example.com', sub: 's2' }))).status).toBe(403);
+    expect((await call(h, event({ action: 'enable', assessmentId: 'CIQ-1' }, { email: 'someone@example.com', sub: 's2', 'cognito:groups': ['Consultant'] }))).status).toBe(403);
     expect((await call(h, event({ action: 'generate', assessmentId: 'CIQ-1', focus: 'x'.repeat(301) }))).status).toBe(400);
     await call(h, event({ action: 'enable', assessmentId: 'CIQ-2' }));
     expect((await call(h, event({ action: 'generate', assessmentId: 'CIQ-2' }))).body.error).toBe('assessment_not_completed');

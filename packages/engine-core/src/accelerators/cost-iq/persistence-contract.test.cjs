@@ -36,7 +36,9 @@ assert.match(source, /allow\.resource\(manageCostAssessmentFunction\)\.to\(\['qu
 // no owner rule and no Consultant group on this model, where every Consultant could read every assessment.
 const start = source.indexOf('CostIqAssessment: a');
 const costBlock = source.slice(start, source.indexOf('.authorization', start) + 200);
-assert.match(costBlock, /allow\.group\('Admin'\)\.to\(\['read'\]\)/);
+// WP3 (AC-03, K-3): no group reads the model directly either; the Admin rule grants no operation (Amplify requires a rule).
+assert.match(costBlock, /allow\.group\('Admin'\)\.to\(\[\]\)/);
+assert.doesNotMatch(costBlock, /\.to\(\[\s*'(?:read|get|list|create|update|delete)/);
 assert.doesNotMatch(costBlock, /allow\.owner\(\)/);
 assert.doesNotMatch(costBlock, /allow\.group\('Consultant'\)/);
 

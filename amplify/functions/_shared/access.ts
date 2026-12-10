@@ -56,6 +56,8 @@ const s3Source: PermissionSource = async email => {
 let domains: Pick<DomainRulesStore, 'check'> | null = null;
 export function setDomainStore(store: Pick<DomainRulesStore, 'check'> | null) { domains = store; }
 const domainStore = () => (domains ??= createDomainRulesStore({ bucket: process.env.REPORTS_BUCKET || '', cfg: configFromEnv(process.env) }));
+/** The same domain rules, for a service with its own role check (Cost IQ, cost-iq-access.ts). */
+export const checkDomainRules = (email: string) => domainStore().check(email);
 
 let source: PermissionSource = s3Source;
 /** Tests and the local dev server supply their own permissions. */

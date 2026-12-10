@@ -11,13 +11,17 @@
  * focus. Output that fails the grounding check is retried once and otherwise rejected: no AI text is stored or shown.
  * Every call logs its input, focus and output with the model and the input hash (CloudWatch, retention per S10). The
  * engine result is never changed, so a completed assessment stays immutable.
+ *
+ * WP3 (I-2, OD-5, D-1): the switch and generation are consulting activities: the Consultant group and the caller's own
+ * assessment only, never a deleted one (410). Each is recorded in the audit trail.
  */
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomUUID } from 'node:crypto';
 import { expiresAt } from '../../../packages/engine-core/src/accelerators/finops-iq/v3/retention';
 import { corsHeaders } from '../_shared/http';
-import { authorized, canAccess, parseBody } from '../_shared/resilience-data';
-import { withAcceleratorAccess } from '../_shared/access';
+import { parseBody } from '../_shared/resilience-data';
+import { canChange, canRead, costIqIdentity, isStaff, withCostIqStaff } from '../_shared/cost-iq-access';
+import { auditEvent, defaultAuditStore, type CostIqAuditStore } from '../manage-cost-assessment/audit';
 import { redact } from '../../../packages/engine-core/src/ai/grounding';
 import { runNarrative, type NarrativeModel } from '../../../packages/engine-core/src/ai/narrative';
 import { allowForCostBrief, costBrief, COST_LEXICON, COST_SYSTEM } from '../../../packages/engine-core/src/accelerators/cost-iq/narrative';
@@ -45,7 +49,7 @@ export async function runGeneration(store: CostIqAssessmentStore, deps: { model:
   const item = await store.get(job.assessmentId);
   const finish = async (stored: Record<string, unknown>) => { await store.update({ assessmentId: job.assessmentId, narrativeJson: JSON.stringify(stored), ...stampAt(now) }); return stored; };
   // The switches and the state are checked again here: the worker runs some time after the request.
-  if (!item || !item.aiEnabled || !GENERATABLE.has(item.status) || !item.resultJson) return finish({ status: 'error', error: 'not_generatable', generatedAt: now().toISOString(), narrative: null });
+  if (!item || item.deletedAt || !item.aiEnabled || !GENERATABLE.has(item.status) || !item.resultJson) return finish({ status: 'error', error: 'not_generatable', generatedAt: now().toISOString(), narrative: null });
   try {
     const brief = costBrief(JSON.parse(item.resultJson) as CostIqResult);
     const result = await runNarrative({ system: COST_SYSTEM, input: brief, focus: job.focus, allow: allowForCostBrief(brief), lexicon: COST_LEXICON, model: deps.model(), now: deps.now });
@@ -58,7 +62,8 @@ export async function runGeneration(store: CostIqAssessmentStore, deps: { model:
   }
 }
 
-export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () => boolean; start: (job: NarrativeJob) => Promise<void>; now?: () => Date }) {
+export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () => boolean; start: (job: NarrativeJob) => Promise<void>; now?: () => Date; audit?: CostIqAuditStore }) {
+  const audit = deps.audit ?? defaultAuditStore(store);
   // Every change moves the 24-month retention, as in the assessment service.
   const stamp = () => stampAt(deps.now ?? (() => new Date()));
   return async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
@@ -70,7 +75,9 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
     });
     const method = event.requestContext?.http?.method || 'POST';
     if (method === 'OPTIONS') return respond(200, {});
-    if (!authorized(event)) return respond(403, { ok: false, error: 'forbidden' });
+    const who = costIqIdentity(event);
+    if (!who) return respond(403, { ok: false, error: 'forbidden' });
+    if (!isStaff(who)) return respond(403, { ok: false, error: 'cost_iq_staff_required', message: 'Cost IQ is for LTM consultants and administrators.' });
     // Phase 2 increment 1 (D4): no Cost IQ service runs a draft release for a caller outside the permitted pilot.
     const gate = costIqRelease(event);
     if (!gate.ok) return respond(gate.status, { ok: false, error: gate.error, message: gate.message });
@@ -79,18 +86,24 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
     let body: any;
     try { body = parseBody(event); } catch { return respond(400, { ok: false, error: 'Request body is not valid JSON.' }); }
     const action = String(body?.action ?? '');
+    if (!who.consultant) return respond(403, { ok: false, error: 'consultant_role_required', message: 'The AI narrative is for LTM consultants.' });
     if (!ACTIONS.has(action)) return respond(400, { ok: false, error: `action: expected one of ${[...ACTIONS].join(', ')}` });
     if (typeof body?.assessmentId !== 'string' || !body.assessmentId) return respond(400, { ok: false, error: 'assessmentId is required' });
     if (body.focus !== undefined && (typeof body.focus !== 'string' || body.focus.length > MAX_FOCUS)) return respond(400, { ok: false, error: `focus: text of at most ${MAX_FOCUS} characters` });
     try {
       const item = await store.get(body.assessmentId);
       if (!item) return respond(404, { ok: false, error: 'assessment_not_found' });
-      if (!canAccess(event, item.respondentEmail)) return respond(403, { ok: false, error: 'assessment_access_denied' });
+      if (!canRead(who, item)) return respond(403, { ok: false, error: 'assessment_access_denied' });
+      if (item.deletedAt) return respond(410, { ok: false, error: 'assessment_deleted', message: 'This assessment has been deleted.' });
 
       // Saved before owners were recorded: read-only, so no AI switch or narrative on it (as in the assessment service).
       if (!item.respondentEmail) return respond(409, { ok: false, error: 'legacy_assessment_read_only' });
+      // D-1: only the consultant who owns the assessment.
+      if (!canChange(who, item)) return respond(403, { ok: false, error: 'assessment_access_denied', message: 'Only the consultant who owns this assessment can use the AI narrative on it.' });
+      const at = (deps.now ?? (() => new Date()))();
       if (action !== 'generate') {
         const data = await store.update({ assessmentId: item.assessmentId, aiEnabled: action === 'enable', ...stamp() });
+        await audit.append(auditEvent({ assessmentId: item.assessmentId, action: action === 'enable' ? 'ai_enabled' : 'ai_disabled', who, at, before: { aiEnabled: !!item.aiEnabled }, after: { aiEnabled: !!data.aiEnabled } }));
         console.info('[CostIqNarrative] switch', { requestId, assessmentId: item.assessmentId, aiEnabled: data.aiEnabled });
         return respond(200, { ok: true, data: { assessmentId: item.assessmentId, aiEnabled: !!data.aiEnabled } });
       }
@@ -104,6 +117,8 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
 
       const focus = body.focus?.trim() ? redact(body.focus.trim(), [item.clientName ?? '']) : undefined;
       await store.update({ assessmentId: item.assessmentId, narrativeJson: JSON.stringify({ status: 'pending', startedAt: now.toISOString(), narrative: null }), ...stamp() });
+      // The focus note is not recorded in the audit trail: only that a narrative was requested (OD-7).
+      await audit.append(auditEvent({ assessmentId: item.assessmentId, action: 'narrative_requested', who, at, after: { status: 'pending', focusGiven: !!focus } }));
       try { await deps.start({ assessmentId: item.assessmentId, focus, requestId }); }
       catch (error: any) {
         console.error('[CostIqNarrative] could not start the worker', { requestId, error });
@@ -126,8 +141,8 @@ async function startWorker(job: NarrativeJob) {
   await new LambdaClient({}).send(new InvokeCommand({ FunctionName: name, InvocationType: 'Event', Payload: Buffer.from(JSON.stringify(job)) }));
 }
 
-// Only callers with access to the accelerator reach the handler (amplify/functions/_shared/access.ts).
-export const handler = withAcceleratorAccess('cost-iq', createHandler(appSyncStore, {
+// WP3: only Cost IQ staff (Cognito Consultant or Admin group) reach the handler (_shared/cost-iq-access.ts).
+export const handler = withCostIqStaff(createHandler(appSyncStore, {
   enabled: () => process.env.AI_ENABLED === 'true',
   start: startWorker
 }));

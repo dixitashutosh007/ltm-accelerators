@@ -118,6 +118,8 @@ backend.data.resources.cfnResources.amplifyDynamoDbTables['FinOpsIqAssessment'].
 backend.data.resources.cfnResources.amplifyDynamoDbTables['SovereignIqAssessment'].timeToLiveAttribute = { attributeName: 'expiresAt', enabled: true };
 backend.data.resources.cfnResources.amplifyDynamoDbTables['ResilienceAssessment'].timeToLiveAttribute = { attributeName: 'expiresAt', enabled: true };
 backend.data.resources.cfnResources.amplifyDynamoDbTables['CostIqAssessment'].timeToLiveAttribute = { attributeName: 'expiresAt', enabled: true };
+// WP3 (OD-7, I-5): each Cost IQ audit event expires 24 months after it was written, not with its assessment.
+backend.data.resources.cfnResources.amplifyDynamoDbTables['CostIqAuditEvent'].timeToLiveAttribute = { attributeName: 'expiresAt', enabled: true };
 backend.data.resources.cfnResources.amplifyDynamoDbTables['SavedSession'].timeToLiveAttribute = { attributeName: 'expiresAt', enabled: true };
 
 /* ------------------------------------------------------------------

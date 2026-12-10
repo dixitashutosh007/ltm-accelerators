@@ -23,8 +23,8 @@ const MANIFEST = require('../../packages/engine-core/src/accelerators/cost-iq/ca
 setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));
 setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
 
-const PILOT = { email: 'pilot@example.com', sub: 's1' };
-const OTHER = { email: 'other@example.com', sub: 's2' };
+const PILOT = { email: 'pilot@example.com', sub: 's1', 'cognito:groups': ['Consultant'] };
+const OTHER = { email: 'other@example.com', sub: 's2', 'cognito:groups': ['Consultant'] };
 const ADMIN = { email: 'admin@example.com', sub: 's3', 'cognito:groups': ['Admin'] };
 const NOW = new Date('2026-12-01T10:00:00Z');
 const ID = 'CIQ-0001-rel';
@@ -63,8 +63,8 @@ function routes(claims: Record<string, unknown>, extra: { body?: Record<string, 
     'read one': () => run(m, ev('GET', '/api/cost-iq/assessment', claims, undefined, q({ assessmentId: ID }), h)),
     'create draft': () => run(m, ev('POST', '/api/cost-iq/assessment', claims, b({ action: 'save', snapshot: snap }), q(), h)),
     'complete': () => run(m, ev('POST', '/api/cost-iq/assessment', claims, b({ action: 'complete', snapshot: { ...snap, assessmentId: 'CIQ-0003-new' } }), q(), h)),
-    'lever evidence': () => run(m, ev('POST', '/api/cost-iq/assessment', claims, b({ action: 'set_lever_evidence', assessmentId: ID, evidence: null }), q(), h)),
-    'record calculation': () => run(m, ev('POST', '/api/cost-iq/assessment', claims, b({ action: 'record_calculation', assessmentId: ID }), q(), h)),
+    'lever evidence': () => run(m, ev('POST', '/api/cost-iq/assessment', claims, b({ action: 'set_lever_evidence', reason: 'Recorded in a test', assessmentId: ID, evidence: null }), q(), h)),
+    'record calculation': () => run(m, ev('POST', '/api/cost-iq/assessment', claims, b({ action: 'record_calculation', reason: 'Recorded in a test', assessmentId: ID }), q(), h)),
     'report PDF': () => run(r, ev('GET', '/api/cost-iq/report', claims, undefined, q({ assessmentId: ID }), h)),
     'report CSV': () => run(r, ev('GET', '/api/cost-iq/report', claims, undefined, q({ assessmentId: ID, format: 'csv' }), h)),
     'CIO brief': () => run(r, ev('GET', '/api/cost-iq/report', claims, undefined, q({ assessmentId: ID, format: 'brief' }), h)),

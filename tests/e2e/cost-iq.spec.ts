@@ -77,19 +77,22 @@ test.describe('Cost IQ', () => {
     expect(world.calls.filter(c => c.includes('cost-iq'))).toEqual([]);
   });
 
-  test('delete asks twice, then removes the assessment through the API and refreshes the list', async ({ page, context, world }) => {
-    await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
+  test('delete asks for a reason and a second click, then soft-deletes the assessment through the API and refreshes the list (WP3)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
     const sent: any[] = [];
     let items = [stored];
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: items } }));
     world.on('POST', ASSESSMENT, ({ body }) => { sent.push(body); items = []; return { body: { ok: true, data: { deleted: true } } }; });
     await page.goto('/cost-iq-v10');
     await page.getByRole('button', { name: 'Delete', exact: true }).click();
-    await expect(page.getByText('Delete permanently?')).toBeVisible();
+    await expect(page.getByText('Delete this assessment? An administrator can restore it.')).toBeVisible();
+    await page.getByRole('button', { name: 'Confirm delete' }).click();
+    await expect(page.getByText('Give a reason (at least 5 characters).')).toBeVisible();
     expect(sent).toEqual([]);
+    await page.getByLabel('Reason (required)').fill('Started for the wrong client');
     await page.getByRole('button', { name: 'Confirm delete' }).click();
     await expect(page.getByText('No saved assessments yet.')).toBeVisible();
-    expect(sent).toEqual([{ action: 'delete', assessmentId: 'CIQ-stored-0001' }]);
+    expect(sent).toEqual([{ action: 'delete', assessmentId: 'CIQ-stored-0001', reason: 'Started for the wrong client' }]);
     expect(world.pageErrors).toEqual([]);
   });
 
@@ -150,10 +153,16 @@ test.describe('Cost IQ', () => {
     await expect(page.getByRole('heading', { name: 'Feasibility of each finding' })).toBeVisible();
     const first = page.locator('#feasBody select').first();
     await first.selectOption('LOW');
+    // WP3 (OWN-2): a change without a reason is not sent.
+    await page.getByRole('button', { name: 'Save feasibility' }).click();
+    await expect(page.locator('#feasMsg')).toContainText('Give a reason for this change first');
+    expect(posted.filter(b => b.action === 'set_lever_evidence')).toEqual([]);
+    await page.getByLabel('Reason for changes on this page').fill('Rated with the client CFO');
     await page.getByRole('button', { name: 'Save feasibility' }).click();
     await expect(page.locator('#feasMsg')).toContainText('Saved');
     { const { violations } = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); expect(violations.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.html.slice(0, 100)).join(' | ')}`), 'result screen, consultant').toEqual([]); }
     const saved = posted.find(b => b.action === 'set_lever_evidence');
+    expect(saved.reason).toBe('Rated with the client CFO');
     expect(saved.evidence).toMatchObject({ currency: 'GBP', levers: {} });
     expect(Object.values(saved.evidence.feasibility)).toEqual(['LOW']);
     // VM1: named evidence per finding, ticked item by item, saved with the feasibility already recorded.
@@ -427,10 +436,9 @@ test.describe('Cost IQ', () => {
     const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Consultant edition (PDF)', exact: true }).click()]);
     expect(d.suggestedFilename()).toMatch(/^cost-iq-flow-test-bank-plc-\d{4}-\d{2}-\d{2}-consultant\.pdf$|^cost-iq-flow-test-bank-plc-\d{4}-\d{2}-\d{2}\.pdf$/);
     await page.goto('/cost-iq-v10');
-    await page.getByRole('button', { name: 'Delete', exact: true }).click();
-    await page.getByRole('button', { name: 'Confirm delete' }).click();
-    await expect(page.getByText('No saved assessments yet.')).toBeVisible();
-    expect(await store.listByRespondent('consultant@ltm.com')).toEqual([]);
+    // A completed assessment: only an administrator may delete it (WP3, OWN-3), so a consultant is not offered Delete.
+    await expect(page.getByRole('button', { name: 'Delete', exact: true })).toHaveCount(0);
+    expect((await store.listByRespondent('consultant@ltm.com')).map(r => r.status)).toEqual(['completed']);
     expect(world.pageErrors).toEqual([]);
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
   });
@@ -522,7 +530,7 @@ test.describe('Cost IQ', () => {
   });
 
   test('the result screen says the cloud line is not quantified, offers a completed FinOps IQ assessment, and shows its summary once linked', async ({ page, context, world }) => {
-    await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
     const linked: any[] = [];
     let summary: string | null = null;
     const stored = { assessmentId: 'CIQ-cloudtest-1', acceleratorId: 'cost-iq', releaseId: 'r', methodologyVersion: 'm', status: 'draft', respondentEmail: 'consultant@ltm.com', selectedAreasJson: '[]', answersJson: '{}', startedAt: '2026-11-04T00:00:00Z', updatedAt: '2026-11-04T00:00:00Z' };
@@ -548,14 +556,18 @@ test.describe('Cost IQ', () => {
     await page.evaluate("savedAssessment = { assessmentId: 'CIQ-cloudtest-1' }; loadCloudLine()");
     await expect(page.getByRole('button', { name: 'Use this result' })).toBeVisible();
     await page.getByRole('button', { name: 'Use this result' }).click();
+    await expect(page.getByText('Not linked: Give a reason for this change first')).toBeVisible();
+    expect(linked).toEqual([]);
+    await page.getByLabel('Reason for changes on this page').fill('Cloud line from the October FinOps IQ review');
+    await page.getByRole('button', { name: 'Use this result' }).click();
     await expect(page.getByText('This line is taken from FinOps IQ as it computed it. Cost IQ does not estimate it again.')).toBeVisible();
-    expect(linked).toEqual([{ action: 'link_finops', assessmentId: 'CIQ-cloudtest-1', finopsAssessmentId: 'FIQ-1' }]);
+    expect(linked).toEqual([{ action: 'link_finops', assessmentId: 'CIQ-cloudtest-1', finopsAssessmentId: 'FIQ-1', reason: 'Cloud line from the October FinOps IQ review' }]);
     await expect(page.getByRole('cell', { name: /300,?000/ }).first()).toBeVisible();
     expect(world.pageErrors).toEqual([]);
   });
 
   test('the measured-figures panel records the non-cloud lever evidence in the reporting currency, validates it, and clears it', async ({ page, context, world }) => {
-    await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
     const sent: any[] = [];
     const stored = { assessmentId: 'CIQ-lever-1', acceleratorId: 'cost-iq', releaseId: 'r', methodologyVersion: 'm', status: 'completed', respondentEmail: 'consultant@ltm.com', selectedAreasJson: '[]', answersJson: '{}', startedAt: '2026-11-04T00:00:00Z', updatedAt: '2026-11-04T00:00:00Z' };
     world.on('GET', ASSESSMENT, ({ query }) => (query.assessmentId ? { body: { ok: true, data: { ...stored, leverEvidenceJson: null } } } : { body: { ok: true, data: [] } }));
@@ -579,9 +591,10 @@ test.describe('Cost IQ', () => {
     await expect(page.getByText('The renewal share is between 0 and 100.')).toBeVisible();
     await page.getByLabel('Share of those contracts renewing in year one, %').fill('40');
     await page.getByLabel("Client's own cost of one FTE-month").fill('9000');
+    await page.getByLabel('Reason for changes on this page').fill('Licence reconciliation of 3 Nov');
     await page.getByRole('button', { name: 'Save measured figures' }).click();
     await expect(page.getByText(/^Saved\./)).toBeVisible();
-    expect(sent).toEqual([{ action: 'set_lever_evidence', assessmentId: 'CIQ-lever-1', evidence: { currency: 'GBP', internalRatePerFteMonth: 9000, levers: { 'LEV-11': { unusedAnnualCost: 800000, renewingYear1Share: 0.4 } } } }]);
+    expect(sent).toEqual([{ action: 'set_lever_evidence', assessmentId: 'CIQ-lever-1', evidence: { currency: 'GBP', internalRatePerFteMonth: 9000, levers: { 'LEV-11': { unusedAnnualCost: 800000, renewingYear1Share: 0.4 } } }, reason: 'Licence reconciliation of 3 Nov' }]);
     await page.getByRole('button', { name: 'Clear' }).click();
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].evidence).toBeNull();
@@ -666,6 +679,7 @@ test.describe('Cost IQ', () => {
     await page.getByRole('button', { name: 'View result' }).click();
     await page.getByRole('button', { name: 'Client edition (PDF)', exact: true }).click();
     await expect(page.locator('#reportNote')).toContainText('completed before calculations were stored');
+    await page.getByLabel('Reason for changes on this page').fill('Report requested by the client');
     await page.getByRole('button', { name: 'Record its calculation now' }).click();
     await expect(page.locator('#reportNote')).toContainText('marked as recorded after completion');
     const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Client edition (PDF)', exact: true }).click()]);

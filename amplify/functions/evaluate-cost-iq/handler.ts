@@ -1,6 +1,6 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { corsHeaders } from '../_shared/http';
-import { withAcceleratorAccess } from '../_shared/access';
+import { withCostIqStaff } from '../_shared/cost-iq-access';
 import { NOTICES } from '../../../packages/engine-core/src/accelerators/cost-iq/notices';
 import { evaluateCostIq, metadata, questions } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
 import { plausibilityChecks } from '../../../packages/engine-core/src/accelerators/cost-iq/plausibility';
@@ -96,5 +96,5 @@ export const evaluate = async (event: APIGatewayProxyEventV2): Promise<APIGatewa
   }
 };
 
-// Only signed-in callers with access to Cost IQ reach the handler (amplify/functions/_shared/access.ts).
-export const handler = withAcceleratorAccess('cost-iq', evaluate);
+// WP3: only Cost IQ staff (Cognito Consultant or Admin group; no saved-permission or super-admin shortcut) reach it.
+export const handler = withCostIqStaff(evaluate);

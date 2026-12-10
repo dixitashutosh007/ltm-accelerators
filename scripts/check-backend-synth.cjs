@@ -234,6 +234,21 @@ const sovereignTable = resources.find(r => r.Type === 'Custom::AmplifyDynamoDBTa
 check(!!sovereignTable, 'SovereignIqAssessment table not found');
 const sttl = sovereignTable?.Properties.timeToLiveSpecification || sovereignTable?.Properties.TimeToLiveSpecification;
 check(sttl?.attributeName === 'expiresAt' && sttl?.enabled === true || sttl?.AttributeName === 'expiresAt' && sttl?.Enabled === true, `SovereignIqAssessment time to live is not enabled on expiresAt: ${JSON.stringify(sttl)}`);
+// Cost IQ WP3 (AC-03, K-3, K-7): no Cognito group reaches the Cost IQ models through the Data API (only the Cost IQ
+// services, by IAM); the audit trail expires 24 months after each event, by time to live on expiresAt.
+for (const model of ['CostIqAssessment', 'CostIqAuditEvent']) {
+  const nested = fs.readdirSync(outDir).find(f => new RegExp(`dataamplifyData${model}[0-9A-F]+\\.nested\\.template\\.json$`).test(f));
+  check(!!nested, `${model} data stack not found`);
+  if (!nested) continue;
+  const refs = [...new Set(fs.readFileSync(path.join(outDir, nested), 'utf8').match(/[0-9a-f]{64}\.vtl/g) || [])];
+  check(refs.length > 0, `${model}: no resolver templates found`);
+  const groupRules = refs.filter(r => { const f = path.join(outDir, `asset.${r}`); return fs.existsSync(f) && /cognito:groups|"(Admin|Consultant)"/.test(fs.readFileSync(f, 'utf8')); });
+  check(groupRules.length === 0, `${model} must not be reachable by any Cognito group through the Data API (${groupRules.length} resolver(s) check a group)`);
+}
+const auditTable = resources.find(r => r.Type === 'Custom::AmplifyDynamoDBTable' && /^CostIqAuditEvent/.test(r.Properties?.tableName?.['Fn::Join']?.[1]?.[0] ?? r.Properties?.tableName ?? ''));
+check(!!auditTable, 'CostIqAuditEvent table not found');
+const attl = auditTable?.Properties.timeToLiveSpecification || auditTable?.Properties.TimeToLiveSpecification;
+check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.AttributeName === 'expiresAt' && attl?.Enabled === true, `CostIqAuditEvent time to live is not enabled on expiresAt: ${JSON.stringify(attl)}`);
 for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative']) {
   const groups = ofType('AWS::Logs::LogGroup').filter(g => JSON.stringify(g.Properties.LogGroupName ?? '').includes(fn) || g.id.toLowerCase().includes(fn.replace(/-/g, '')));
   check(groups.length > 0 && groups.every(g => g.Properties.RetentionInDays === 365), `${fn} log group must keep logs for one year (found ${groups.map(g => g.Properties.RetentionInDays).join(', ') || 'none'})`);

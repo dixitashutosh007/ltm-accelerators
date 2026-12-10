@@ -38,6 +38,13 @@ export interface CostIqAssessmentRecord {
   calculationsJson?: string | null;
   /** Epoch seconds 24 months after the last change; DynamoDB time to live deletes the record then. */
   expiresAt?: number | null;
+  /**
+   * WP3 soft delete (OWN-3, OD-2, OD-6): set when the record is deleted, cleared when an Admin restores it. A deleted record
+   * keeps its answers, result and calculations; every service refuses it except the Admin's oversight list and restore.
+   */
+  deletedAt?: string | null;
+  deletedBy?: string | null;
+  deletionReason?: string | null;
 }
 
 export interface CostIqAssessmentStore {
@@ -47,10 +54,12 @@ export interface CostIqAssessmentStore {
   create(record: CostIqAssessmentRecord): Promise<CostIqAssessmentRecord>;
   /** With `expectedUpdatedAt`, writes only if the record still has that updatedAt; otherwise throws a concurrent-change error. */
   update(record: Partial<CostIqAssessmentRecord> & { assessmentId: string }, opts?: { expectedUpdatedAt?: string }): Promise<CostIqAssessmentRecord>;
-  delete(assessmentId: string): Promise<void>;
+  /** Every live record, newest first, without answers and result: the Admin's oversight list (§5.2 row 5). */
+  listAll(): Promise<CostIqAssessmentRecord[]>;
+  // No delete: deletion is a soft delete through update (WP3, OWN-3). Permanent purge is a separate retention process.
 }
 
-export const SUMMARY_FIELDS = 'assessmentId acceleratorId releaseId methodologyVersion status respondentEmail clientName clientSector clientCurrency startedAt updatedAt completedAt expiresAt resultJson finopsAssessmentId';
+export const SUMMARY_FIELDS = 'assessmentId acceleratorId releaseId methodologyVersion status respondentEmail clientName clientSector clientCurrency startedAt updatedAt completedAt expiresAt resultJson finopsAssessmentId deletedAt deletedBy deletionReason';
 export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson aiEnabled narrativeJson calculationsJson`;
 
 /** A conditional write that lost to another change (DynamoDB's conditional check, or the in-memory store's). */
@@ -93,8 +102,18 @@ export const appSyncStore: CostIqAssessmentStore = {
     const data = await graphql(`mutation UpdateCostIqAssessment($input: UpdateCostIqAssessmentInput!) { updateCostIqAssessment(input:$input) { ${FIELDS} } }`, { input: record });
     return data.updateCostIqAssessment;
   },
-  async delete(assessmentId) {
-    await graphql(`mutation DeleteCostIqAssessment($input: DeleteCostIqAssessmentInput!) { deleteCostIqAssessment(input:$input) { assessmentId } }`, { input: { assessmentId } });
+  async listAll() {
+    const items: CostIqAssessmentRecord[] = [];
+    let nextToken: string | null = null;
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const data: any = await graphql(`query ListCostIqAssessments($limit: Int, $nextToken: String) {
+        listCostIqAssessments(limit:$limit, nextToken:$nextToken) { items { ${SUMMARY_FIELDS} } nextToken }
+      }`, { limit: PAGE_SIZE, nextToken });
+      items.push(...(data.listCostIqAssessments.items || []));
+      nextToken = data.listCostIqAssessments.nextToken || null;
+      if (!nextToken) break;
+    }
+    return newestFirst(items.filter(r => isLive(r)));
   }
 };
 
@@ -103,12 +122,13 @@ export function memoryStore(persist?: { load: () => CostIqAssessmentRecord[]; sa
   const items = new Map<string, CostIqAssessmentRecord>((persist?.load() ?? []).map(r => [r.assessmentId, r]));
   const save = () => persist?.save([...items.values()]);
   const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+  const summary = ({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, calculationsJson, ...rest }: CostIqAssessmentRecord) => copy(rest) as CostIqAssessmentRecord;
   return {
     async get(id) { const r = items.get(id); return isLive(r) ? copy(r) : null; },
     async listByRespondent(email) {
-      return newestFirst([...items.values()].filter(r => r.respondentEmail === email && isLive(r)))
-        .map(({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, calculationsJson, ...rest }) => copy(rest) as CostIqAssessmentRecord);
+      return newestFirst([...items.values()].filter(r => r.respondentEmail === email && isLive(r))).map(summary);
     },
+    async listAll() { return newestFirst([...items.values()].filter(r => isLive(r))).map(summary); },
     async create(record) {
       if (items.has(record.assessmentId)) throw new Error('conditional check failed: record exists');
       items.set(record.assessmentId, copy(record)); save(); return copy(record);
@@ -119,10 +139,6 @@ export function memoryStore(persist?: { load: () => CostIqAssessmentRecord[]; sa
       if (opts?.expectedUpdatedAt && existing.updatedAt !== opts.expectedUpdatedAt) throw new Error('conditional check failed: changed since read');
       const r = { ...existing, ...record };
       items.set(r.assessmentId, r); save(); return copy(r);
-    },
-    async delete(id) {
-      if (!items.delete(id)) throw new Error('conditional check failed: no record');
-      save();
     }
   };
 }
