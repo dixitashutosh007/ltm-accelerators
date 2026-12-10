@@ -55,3 +55,29 @@
 - Brennan Center Section 702 page (secondary, updated 27 Oct 2026): https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page
 - DORA text: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554; RTS: https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj/eng
 - Commission AI Act page: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+
+## 7. Review of 10 December 2026 (overdue claims that failed CI)
+
+Seven volatile claims were past their review date and failed `check:repo`, two claims tests and the Sovereign IQ report test (the report checks refuse overdue claims). Each was re-checked at the sources below; none was renewed without a fresh read.
+
+| Claim | Outcome | Verification | Next review |
+|---|---|---|---|
+| CLM-SOV-050 | The 2 Dec 2026 dates have passed and apply. Statement unchanged. Commission AI Act page (last update 27 Nov 2026) confirms; EUR-Lex returned a bot challenge, so the Official Journal text was not re-read. | V (unchanged) | 2027-01-08 |
+| CLM-SOV-053 | The two new Art. 5 prohibitions apply from 2 Dec 2026 (Commission page: "applicable from 02 December 2026"). Statement unchanged. | V (unchanged) | 2027-01-08 |
+| CLM-SOV-096 | Restated. Commons considered the Lords amendments on 24 Nov 2026 and disagreed with some; Lords considered the Commons reasons on 7 Dec 2026; a Lords amendment in lieu (Bill 201, 8 Dec 2026) awaits the Commons. Not an Act. | V (Bills API) | 2026-12-24 |
+| CLM-SOV-097 | Restated to note the exchanges between the Houses. Amended text not read, so the statement stays limited to the Bill as introduced. | S (unchanged) | 2026-12-24 |
+| CLM-SOV-103 | No reauthorisation enacted: the govinfo.gov law feed runs to Public Law 119-151 (9 Dec 2026), none after 119-87 concerns FISA. Date "as of 10 December 2026" added. | V (unchanged) | 2026-12-24 |
+| CLM-SOV-104 | Restated as of 10 Dec 2026: reauthorisation is being pursued through year-end legislation, including a reported NDAA vehicle; certifications reported to run to 17 Mar 2027. Congressional actions not read at congress.gov (blocked). | S (unchanged) | 2026-12-24 |
+| CLM-SOV-161 | Rule 4 (consent managers) now applies (13 or 14 Nov 2026). PIB explainer re-read; Gazette text and any amendment not read (MeitY page is a script shell); no notified amendment found by search. | S (unchanged) | 2027-02-10 |
+
+Registry (`regimes.json`): `EU_AI_ACT` 2 Dec 2026 date and `IN_DPDP` Rule 4 date moved from `future` to `in_force`; `UK_CSR_BILL` gains the 24 Nov and 7 Dec 2026 stages and its reason now reads "not yet law as of 10 Dec 2026"; `US_FISA_702` reason dated 10 Dec 2026; `statusAsOf` and verification `checked` dates set to 2026-12-10 on the four regimes. No control, scoring rule, golden or engine code changed.
+
+Still open: re-read EUR-Lex for 2026/1744; read Bill 201 and any Act on legislation.gov.uk; read congress.gov for the House and Senate 702 bills; open the DPDP Gazette text. Counsel review before external use is still required.
+
+Sources read 10 Dec 2026:
+- UK Parliament Bills API for Bill 4035: https://bills-api.parliament.uk/api/v1/Bills/4035 (also /Stages, /NewsArticles, /Publications)
+- govinfo.gov public laws feed: https://www.govinfo.gov/rss/plaw.xml
+- CRS LSB11444 (mirror): https://www.everycrsreport.com/reports/LSB11444.html
+- Brennan Center Section 702 page (advocacy, updated 9 Dec 2026): https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page
+- Commission AI Act page (last update 27 Nov 2026): https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+- PIB, DPDP Rules 2025 explainer: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf
