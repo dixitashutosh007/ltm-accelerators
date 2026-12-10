@@ -1,7 +1,7 @@
 {
  "meta": {
   "accelerator": "Cost IQ",
-  "bank": "master-v6.6.json (106 questions: 70 score, 36 context)",
+  "bank": "master-v6.6.json, bank 7.0 (123 questions)",
   "date": "2026-11-03",
   "author": "finops-cost-lead (advises; the product owner approves)",
   "definitions": {
@@ -2387,6 +2387,159 @@
    "heuristicReasoning": "Both pages give the idea and the denominators; neither gives a ladder or a target. The five options and the steps are LTM's. The page says the most actionable view is usually a trend within a defined scope, which the top two options reflect, but a trend of a bad unit can still be a bad answer, so the scale reads practice, not performance. No unit-cost benchmark is used.",
    "verified": true,
    "notes": "Third scored VALUE-04 question; the first not shared with a cost dimension."
+  },
+  {
+   "id": "ADP-68",
+   "kind": "score",
+   "basis": "The run and change split is a common way to describe technology investment capacity; Cost IQ scores whether it is known and managed, not what it should be.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-69",
+   "kind": "score",
+   "basis": "Capital and operating treatment is set by each organisation's accounting policy; Cost IQ scores consistency and planning, not the accounting answer, and gives no accounting advice.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-70",
+   "kind": "score",
+   "basis": "Forecasting and variance management are standard financial controls; the levels and their order are LTM's.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-71",
+   "kind": "score",
+   "basis": "Supplier concentration is a standard procurement view; Cost IQ scores whether it is known and managed, with no target share.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-72",
+   "kind": "score",
+   "basis": "Matching licences to use is the same practice as for any subscription; the AI seat case is named because it is new and growing. Sized by FinOps IQ, which owns SaaS and AI consumption, so Cost IQ does not size it.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-73",
+   "kind": "score",
+   "basis": "Cost allocation and unit cost follow the FinOps Framework's approach for any metered cost; the levels are LTM's. FinOps IQ sizes this cost.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-74",
+   "kind": "score",
+   "basis": "Software asset management practice; the levels are LTM's. Exposure is a risk to budget, not a saving, so it is not sized.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-75",
+   "kind": "score",
+   "basis": "Inventory reconciliation is standard telecom expense management practice; the levels are LTM's.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-76",
+   "kind": "score",
+   "basis": "Mapping tools to controls follows common security architecture practice; the levels are LTM's. Consolidation must not reduce protection.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-77",
+   "kind": "score",
+   "basis": "Support sourcing is a standard commercial lever; the levels are LTM's. Lapsed support scores lowest because it is an unmanaged risk, and is not a saving.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-78",
+   "kind": "score",
+   "basis": "The levels are LTM's. No published source was opened for this question.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-79",
+   "kind": "score",
+   "basis": "The FinOps Framework names data cloud platforms as a technology category; the levels are LTM's. If FinOps IQ is linked and sizes data platforms, Cost IQ's range for this finding should be dropped (to confirm with the practice lead).",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-80",
+   "kind": "score",
+   "basis": "The levels are LTM's; Cost IQ sets no target span or number of layers.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-81",
+   "kind": "score",
+   "basis": "The levels are LTM's; Cost IQ recommends no location.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-82",
+   "kind": "score",
+   "basis": "The levels are LTM's.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-83",
+   "kind": "score",
+   "basis": "The levels are LTM's.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
+  },
+  {
+   "id": "ADP-84",
+   "kind": "score",
+   "basis": "Power usage effectiveness is defined in ISO/IEC 30134-2 (not opened in this review); the levels are LTM's.",
+   "sourceType": "LTM-heuristic",
+   "sources": [],
+   "verified": false,
+   "heuristicReasoning": "The option ladder and the 100/70/40/20 steps are LTM's; drafted on 30 Nov 2026 for practice-lead workshop 1."
   }
  ]
 }

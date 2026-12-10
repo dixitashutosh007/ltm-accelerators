@@ -181,8 +181,9 @@ describe('report fixes from the CIO challenge (CQ10)', () => {
       const t = everything(x.doc);
       const amounts = x.i.finops?.status === 'quantified' || x.i.nonCloud?.status === 'quantified';
       if (amounts) expect(t, x.label).not.toContain('no saving is stated');
-      // With indicative ranges (A1) the summary says each range is replaced by a measured figure instead.
-      if (amounts && x.i.result.findings.length) expect(t, x.label).toMatch(indicativeFor(x.i).total ? /Each indicative range is replaced by a measured figure/ : /the only amounts? in this report (is|are) /);
+      // With indicative ranges (A1) the summary says each range stays an estimate until a measured opportunity replaces it
+      // (C3, 30 Nov 2026: supplying evidence does not by itself produce a measured figure).
+      if (amounts && x.i.result.findings.length) expect(t, x.label).toMatch(indicativeFor(x.i).total ? /Each indicative range stays an estimate until a measured opportunity is calculated from the client's own data/ : /the only amounts? in this report (is|are) /);
       // A3: the indicative value says the measured and FinOps IQ amounts are separate and not added to it.
       if (amounts && indicativeFor(x.i).total) expect(t, x.label).toContain('shown separately below and not added to it');
     }

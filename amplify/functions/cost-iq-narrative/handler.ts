@@ -23,6 +23,7 @@ import { runNarrative, type NarrativeModel } from '../../../packages/engine-core
 import { allowForCostBrief, costBrief, COST_LEXICON, COST_SYSTEM } from '../../../packages/engine-core/src/accelerators/cost-iq/narrative';
 import type { CostIqResult } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
 import { appSyncStore, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
+import { costIqRelease } from '../_shared/cost-iq-release';
 
 const ACTIONS = new Set(['enable', 'disable', 'generate']);
 const GENERATABLE = new Set(['completed']);
@@ -70,6 +71,9 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
     const method = event.requestContext?.http?.method || 'POST';
     if (method === 'OPTIONS') return respond(200, {});
     if (!authorized(event)) return respond(403, { ok: false, error: 'forbidden' });
+    // Phase 2 increment 1 (D4): no Cost IQ service runs a draft release for a caller outside the permitted pilot.
+    const gate = costIqRelease(event);
+    if (!gate.ok) return respond(gate.status, { ok: false, error: gate.error, message: gate.message });
     if (method !== 'POST') return respond(405, { ok: false, error: 'method_not_allowed' });
 
     let body: any;

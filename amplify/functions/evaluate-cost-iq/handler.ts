@@ -4,6 +4,7 @@ import { withAcceleratorAccess } from '../_shared/access';
 import { NOTICES } from '../../../packages/engine-core/src/accelerators/cost-iq/notices';
 import { evaluateCostIq, metadata, questions } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
 import { plausibilityChecks } from '../../../packages/engine-core/src/accelerators/cost-iq/plausibility';
+import { costIqRelease } from '../_shared/cost-iq-release';
 
 // CORS echoes only the origins in ALLOWED_ORIGINS (_shared/http.ts); the routes sit behind the Cognito authorizer and the
 // accelerator access check, so a request without a signed-in, permitted caller never reaches the handler.
@@ -23,6 +24,9 @@ export const evaluate = async (event: APIGatewayProxyEventV2): Promise<APIGatewa
   const path = event.requestContext?.http?.path || (event as any).path || '';
 
   if (method === 'OPTIONS') return { statusCode: 200, headers: { ...corsHeaders(event, 'OPTIONS,GET,POST', 'X-Request-Id'), 'X-Request-Id': id }, body: '' };
+  // Phase 2 increment 1 (D4): questions, metadata and scoring are the release itself; a draft reaches permitted callers only.
+  const gate = costIqRelease(event);
+  if (!gate.ok) return response(gate.status, { error: gate.error, message: gate.message, requestId: id }, id);
 
   try {
     if (method === 'GET' && path.endsWith('/metadata')) return response(200, { ...metadata(), notices: NOTICES }, id);

@@ -7,7 +7,12 @@ import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { createRequire } from 'node:module';
 import { createHandler } from './handler';
 import { memoryStore, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
+import { withCompletionCalculation } from '../manage-cost-assessment/spec-support';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
+
+// These tests cover the service, not release control (cost-iq-release.spec.ts): they run as a development environment,
+// where the draft Cost IQ release is permitted (Phase 2 increment 1, D4).
+process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
 
 const require = createRequire(import.meta.url);
 const engine = require('../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
@@ -27,11 +32,12 @@ const call = async (e: any) => (await handler(e)) as APIGatewayProxyStructuredRe
 async function seed(over: Record<string, unknown> = {}) {
   const answers = { 'CORE-01': ['PUBLIC_CLOUD', 'ON_PREM'], 'CORE-16': 'TRUE', 'ADP-61': 'THEMES_ONLY', 'ADP-42': 'UNKNOWN' };
   const selectedAreas = ['Infrastructure', 'Applications'];
-  await store.create({
+  // Completed as the assessment service completes it: with calculation revision 1 (Phase 2 increment 1, D2).
+  await store.create(withCompletionCalculation({
     assessmentId: 'CIQ-1', acceleratorId: 'cost-iq', releaseId: 'r', methodologyVersion: '6.6.0', status: 'completed', respondentEmail: ME,
     clientName: 'Example Bank', clientCurrency: 'GBP', selectedAreasJson: JSON.stringify(selectedAreas), answersJson: JSON.stringify(answers),
     resultJson: JSON.stringify(await engine.evaluateCostIq({ answers, scope: { selectedAreas } })), startedAt: '2026-11-03T09:00:00Z', updatedAt: '2026-11-03T10:00:00Z', completedAt: '2026-11-03T10:00:00Z', ...over
-  } as any);
+  } as any));
 }
 
 beforeEach(() => { store = memoryStore(); handler = createHandler(store, () => NOW); vi.spyOn(console, 'error').mockImplementation(() => {}); });
