@@ -1,0 +1,11 @@
+{
+  "schema": "cost-iq-methodology-people/2",
+  "assurance": "owner-approved, AI-advised; not independently reviewed",
+  "note": "Read by the costiq-methodology-approval workflow at each pull request's pre-merge main commit; a pull request's own edits to this file never count for that pull request. A login match shows which GitHub account acted; it does not authenticate a person, and Claude acts on GitHub with the owner's credentials. Advisors give findings and never approve. See docs/cio-readiness/cost-iq/METHODOLOGY-GOVERNANCE.md.",
+  "owners": [
+    { "githubLogin": "dixitashutosh007", "roles": ["methodology-owner"], "active": true }
+  ],
+  "advisors": [
+    { "name": "ChatGPT", "kind": "ai-advisory", "approves": false }
+  ]
+}
