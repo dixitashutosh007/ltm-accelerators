@@ -512,6 +512,28 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
+  test('an administrator outside the Consultant group sees no Start button, and is told restore, oversight and audit are service calls for now (WP3)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('admin@ltm.com', 3600, { 'cognito:groups': ['Admin'] })));
+    world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
+    const posted: any[] = [];
+    world.on('POST', ASSESSMENT, ({ body }) => { posted.push(body); return { status: 403, body: { ok: false, error: 'consultant_role_required' } }; });
+    await page.goto('/cost-iq-v10');
+    await expect(page.locator('#adminOnlyNote')).toContainText('needs the Consultant role');
+    await expect(page.locator('#adminOnlyNote')).toContainText('available through the Cost IQ assessment service only');
+    await expect(page.getByRole('button', { name: /Start the assessment/ })).toHaveCount(0);
+    await expect(page.getByLabel('Organisation this assessment is for')).toHaveCount(0);
+    // Calling begin() directly does nothing either.
+    await page.evaluate('begin()');
+    await expect(page.locator('.q-card')).toHaveCount(0);
+    expect(posted).toEqual([]);
+    // An Admin who is also a Consultant starts assessments as before, and sees no note.
+    await signedIn(context, permitted(makeIdToken('admin@ltm.com', 3600, { 'cognito:groups': ['Admin', 'Consultant'] })));
+    await page.goto('/cost-iq-v10');
+    await expect(page.getByRole('button', { name: /Start the assessment/ })).toBeVisible();
+    await expect(page.locator('#adminOnlyNote')).toHaveCount(0);
+    expect(world.pageErrors).toEqual([]);
+  });
+
   test('revenue and spend bands follow the reporting currency, and fall back to US dollars', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));

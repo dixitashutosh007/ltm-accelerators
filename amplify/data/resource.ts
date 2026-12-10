@@ -134,7 +134,9 @@ const schema = a.schema({
       // WP3 soft delete (OWN-3, OD-2, OD-6): when, by whom and why it was deleted; cleared when an Admin restores it.
       deletedAt: a.datetime(),
       deletedBy: a.string(),
-      deletionReason: a.string()
+      deletionReason: a.string(),
+      // WP3 audit outbox: audit events written atomically with the change they record, until delivered to CostIqAuditEvent.
+      auditOutboxJson: a.string()
     })
     .identifier(['assessmentId'])
     // Only the Cost IQ services read or write it (schema-level allow.resource below); they check the caller's group and

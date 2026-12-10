@@ -249,6 +249,31 @@ const auditTable = resources.find(r => r.Type === 'Custom::AmplifyDynamoDBTable'
 check(!!auditTable, 'CostIqAuditEvent table not found');
 const attl = auditTable?.Properties.timeToLiveSpecification || auditTable?.Properties.TimeToLiveSpecification;
 check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.AttributeName === 'expiresAt' && attl?.Enabled === true, `CostIqAuditEvent time to live is not enabled on expiresAt: ${JSON.stringify(attl)}`);
+// WP3 review: the audit trail is immutable in IAM too. Every role Amplify lets call Data API mutations must be denied
+// updating or deleting an audit event and deleting an assessment; every role except the two Cost IQ services that record
+// governed actions must also be denied creating an audit event.
+{
+  const policies = ofType('AWS::IAM::Policy');
+  const roleKey = r => JSON.stringify(r);
+  const fieldsOf = st => [].concat(st.Resource || []).map(r => (JSON.stringify(r).match(/\/types\/Mutation\/fields\/(\w+)/) || [])[1]).filter(Boolean);
+  const mutators = new Set(policies.filter(p => (p.Properties.PolicyDocument?.Statement || []).some(st => st.Effect === 'Allow' && /appsync:GraphQL/.test([].concat(st.Action).join(',')) && JSON.stringify(st.Resource).includes('/types/Mutation/*')))
+    .flatMap(p => (p.Properties.Roles || []).map(roleKey)));
+  const denied = new Map();
+  for (const p of policies) for (const st of p.Properties.PolicyDocument?.Statement || []) {
+    if (st.Effect !== 'Deny' || !/appsync:GraphQL/.test([].concat(st.Action).join(','))) continue;
+    for (const r of (p.Properties.Roles || []).map(roleKey)) denied.set(r, new Set([...(denied.get(r) || []), ...fieldsOf(st)]));
+  }
+  check(mutators.size > 0, 'no Data API mutation grants found (has Amplify changed how it grants function access?)');
+  const writers = [...mutators].filter(r => /managecostassessment|costiqnarrativelambda/i.test(r) && !/worker/i.test(r));
+  check(writers.length === 2, `expected the two Cost IQ audit writers among the Data API roles, found ${writers.length}`);
+  for (const r of mutators) {
+    const d = denied.get(r) || new Set();
+    const name = (r.match(/function(\w+?)lambdaServiceRole/) || [])[1] || r.slice(0, 120);
+    for (const f of ['updateCostIqAuditEvent', 'deleteCostIqAuditEvent', 'deleteCostIqAssessment']) check(d.has(f), `${name} may call ${f}: the Cost IQ audit trail must be immutable in IAM`);
+    if (!writers.includes(r)) check(d.has('createCostIqAuditEvent'), `${name} may call createCostIqAuditEvent: only the Cost IQ services record audit events`);
+    if (writers.includes(r)) check(!d.has('createCostIqAuditEvent'), `${name} is denied createCostIqAuditEvent but records governed actions`);
+  }
+}
 for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative']) {
   const groups = ofType('AWS::Logs::LogGroup').filter(g => JSON.stringify(g.Properties.LogGroupName ?? '').includes(fn) || g.id.toLowerCase().includes(fn.replace(/-/g, '')));
   check(groups.length > 0 && groups.every(g => g.Properties.RetentionInDays === 365), `${fn} log group must keep logs for one year (found ${groups.map(g => g.Properties.RetentionInDays).join(', ') || 'none'})`);

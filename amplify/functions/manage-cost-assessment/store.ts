@@ -45,6 +45,11 @@ export interface CostIqAssessmentRecord {
   deletedAt?: string | null;
   deletedBy?: string | null;
   deletionReason?: string | null;
+  /**
+   * WP3 audit outbox (audit.ts): audit events written in the same write as the change they record, until they are delivered
+   * to the audit table. Never sent to the browser.
+   */
+  auditOutboxJson?: string | null;
 }
 
 export interface CostIqAssessmentStore {
@@ -60,7 +65,7 @@ export interface CostIqAssessmentStore {
 }
 
 export const SUMMARY_FIELDS = 'assessmentId acceleratorId releaseId methodologyVersion status respondentEmail clientName clientSector clientCurrency startedAt updatedAt completedAt expiresAt resultJson finopsAssessmentId deletedAt deletedBy deletionReason';
-export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson aiEnabled narrativeJson calculationsJson`;
+export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson aiEnabled narrativeJson calculationsJson auditOutboxJson`;
 
 /** A conditional write that lost to another change (DynamoDB's conditional check, or the in-memory store's). */
 export const isConcurrentChange = (err: unknown) => /ConditionalCheckFailed|conditional check failed: changed/i.test(String((err as any)?.message ?? err ?? ''));
@@ -122,7 +127,7 @@ export function memoryStore(persist?: { load: () => CostIqAssessmentRecord[]; sa
   const items = new Map<string, CostIqAssessmentRecord>((persist?.load() ?? []).map(r => [r.assessmentId, r]));
   const save = () => persist?.save([...items.values()]);
   const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
-  const summary = ({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, calculationsJson, ...rest }: CostIqAssessmentRecord) => copy(rest) as CostIqAssessmentRecord;
+  const summary = ({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, calculationsJson, auditOutboxJson, ...rest }: CostIqAssessmentRecord) => copy(rest) as CostIqAssessmentRecord;
   return {
     async get(id) { const r = items.get(id); return isLive(r) ? copy(r) : null; },
     async listByRespondent(email) {

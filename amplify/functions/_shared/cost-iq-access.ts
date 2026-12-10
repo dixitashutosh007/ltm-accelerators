@@ -104,10 +104,19 @@ const strip = (json: string | null | undefined, fn: (v: any) => void): string | 
  * The record as a reader without Tier C may see it (K-4): consultant answer keys, measured lever figures, the FinOps IQ
  * link detail, the AI narrative and its switch, and the evidence, feasibility and spend-split parts of the result are
  * removed. Administrative metadata (Tier A) and client-level content (Tier B) are kept.
+ *
+ * Which FinOps IQ result is linked (finopsAssessmentId) is part of the link detail, so it is Tier C as well.
+ *
+ * subjectiveJson, classified (WP3 review): it holds the optional "Additional context" note the consultant types beside a
+ * question, keyed by the question id. A note on a client question is client context and has the same tier as that
+ * question's answer: Tier B. A note on a consultant-only question (BASE:, EV:, FEAS:) is consultant-confidential: Tier C,
+ * removed here like the answer it belongs to.
  */
 export function withoutTierC<T extends Record<string, any>>(record: T): T {
   const out: Record<string, any> = { ...record };
-  out.answersJson = strip(out.answersJson, a => { for (const k of Object.keys(a ?? {})) if (CONSULTANT_KEY.test(k)) delete a[k]; });
+  const dropConsultantKeys = (a: any) => { for (const k of Object.keys(a ?? {})) if (CONSULTANT_KEY.test(k)) delete a[k]; };
+  out.answersJson = strip(out.answersJson, dropConsultantKeys);
+  out.subjectiveJson = strip(out.subjectiveJson, dropConsultantKeys);
   out.resultJson = strip(out.resultJson, r => {
     for (const f of r?.findings ?? []) if (f && typeof f === 'object') delete f.consultant;
     for (const o of r?.opportunities ?? []) if (o?.economic && typeof o.economic === 'object') delete o.economic.missingEvidence;
@@ -115,12 +124,12 @@ export function withoutTierC<T extends Record<string, any>>(record: T): T {
     if (r?.weighting && typeof r.weighting === 'object') { delete r.weighting.split; delete r.weighting.splitTotal; delete r.weighting.weights; }
   });
   // calculationsJson is replaced by its revision list (Tier A) in publicRecord, which runs after this.
-  for (const k of ['leverEvidenceJson', 'finopsSummaryJson', 'narrativeJson', 'aiEnabled']) delete out[k];
+  for (const k of ['leverEvidenceJson', 'finopsAssessmentId', 'finopsSummaryJson', 'narrativeJson', 'aiEnabled']) delete out[k];
   return out as T;
 }
 
 /** Tier C field names and markers a non-Consultant response must never contain (used by the tests' key scan). */
-export const TIER_C_MARKERS = ['"BASE:', '"EV:', '"FEAS:', 'leverEvidenceJson', 'finopsSummaryJson', 'narrativeJson', '"aiEnabled"', 'findingEvidence', '"consultant":', 'missingEvidence', 'splitTotal'];
+export const TIER_C_MARKERS = ['"BASE:', '"EV:', '"FEAS:', 'leverEvidenceJson', 'finopsAssessmentId', 'finopsSummaryJson', 'narrativeJson', '"aiEnabled"', 'findingEvidence', '"consultant":', 'missingEvidence', 'splitTotal'];
 
 /**
  * The Cost IQ route guard, in place of the platform's accelerator check: a verified address (401 otherwise), not blocked

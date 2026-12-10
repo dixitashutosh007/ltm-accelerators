@@ -3,7 +3,7 @@ import { Stack, Duration, RemovalPolicy } from 'aws-cdk-lib';
 import { CorsHttpMethod, HttpApi, HttpMethod, CfnStage, CfnRoute } from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
-import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
+import { Effect, Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Function as LambdaFunction, type IFunction } from 'aws-cdk-lib/aws-lambda';
 import { Table, AttributeType, BillingMode } from 'aws-cdk-lib/aws-dynamodb';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
@@ -121,6 +121,37 @@ backend.data.resources.cfnResources.amplifyDynamoDbTables['CostIqAssessment'].ti
 // WP3 (OD-7, I-5): each Cost IQ audit event expires 24 months after it was written, not with its assessment.
 backend.data.resources.cfnResources.amplifyDynamoDbTables['CostIqAuditEvent'].timeToLiveAttribute = { attributeName: 'expiresAt', enabled: true };
 backend.data.resources.cfnResources.amplifyDynamoDbTables['SavedSession'].timeToLiveAttribute = { attributeName: 'expiresAt', enabled: true };
+
+/*
+ * WP3 review: the Cost IQ audit trail is immutable in IAM as well as in code. Amplify grants every function with Data API
+ * access appsync:GraphQL on all of Mutation/*, so without this any of them could rewrite or delete an audit event, or
+ * hard-delete an assessment. An explicit Deny overrides that grant: no function may call updateCostIqAuditEvent,
+ * deleteCostIqAuditEvent or deleteCostIqAssessment, and only the two Cost IQ services that record governed actions may
+ * call createCostIqAuditEvent. The policy sits in the data stack, next to Amplify's own grants, so the function stack
+ * gains no dependency on it. scripts/check-backend-synth.cjs checks the synthesized result.
+ */
+{
+  const api = backend.data.resources.graphqlApi;
+  const mutationField = (name: string) => `${api.arn}/types/Mutation/fields/${name}`;
+  const auditWriters = new Set<unknown>([backend.manageCostAssessmentFunction, backend.costIqNarrativeFunction]);
+  const functions = [
+    backend.evaluateFinOpsIqFunction, backend.evaluateSovereignIqFunction, backend.evaluateCloudIqFunction, backend.evaluateCostIqFunction,
+    backend.evaluateStrategyIqFunction, backend.evaluateModernizationIqFunction, backend.reportsServiceFunction, backend.evaluateResilienceIqFunction,
+    backend.manageResilienceEvidenceFunction, backend.manageResilienceAssessmentFunction, backend.manageFinOpsAssessmentFunction,
+    backend.manageSovereignAssessmentFunction, backend.manageSessionFunction, backend.manageCostAssessmentFunction, backend.retentionSweepFunction,
+    backend.sovereignIqReportFunction, backend.costIqReportFunction, backend.sovereignIqNarrativeFunction, backend.costIqNarrativeFunction,
+    backend.costIqNarrativeWorkerFunction, backend.finopsIqReportFunction
+  ];
+  const never = ['updateCostIqAuditEvent', 'deleteCostIqAuditEvent', 'deleteCostIqAssessment'];
+  new Policy(Stack.of(api), 'CostIqAuditImmutability', {
+    roles: functions.filter(fn => !auditWriters.has(fn)).map(fn => fn.resources.lambda.role!),
+    statements: [new PolicyStatement({ effect: Effect.DENY, actions: ['appsync:GraphQL'], resources: [...never, 'createCostIqAuditEvent'].map(mutationField) })]
+  });
+  new Policy(Stack.of(api), 'CostIqAuditImmutabilityWriters', {
+    roles: [...auditWriters].map(fn => (fn as typeof backend.manageCostAssessmentFunction).resources.lambda.role!),
+    statements: [new PolicyStatement({ effect: Effect.DENY, actions: ['appsync:GraphQL'], resources: never.map(mutationField) })]
+  });
+}
 
 /* ------------------------------------------------------------------
  * Accelerator access on the server (amplify/functions/_shared/access.ts):

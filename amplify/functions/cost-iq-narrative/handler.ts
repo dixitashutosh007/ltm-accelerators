@@ -13,7 +13,8 @@
  * engine result is never changed, so a completed assessment stays immutable.
  *
  * WP3 (I-2, OD-5, D-1): the switch and generation are consulting activities: the Consultant group and the caller's own
- * assessment only, never a deleted one (410). Each is recorded in the audit trail.
+ * assessment only, never a deleted one (410). Each is recorded in the audit trail, in the same conditional write as the
+ * change (the assessment's audit outbox, manage-cost-assessment/audit.ts).
  */
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomUUID } from 'node:crypto';
@@ -21,12 +22,12 @@ import { expiresAt } from '../../../packages/engine-core/src/accelerators/finops
 import { corsHeaders } from '../_shared/http';
 import { parseBody } from '../_shared/resilience-data';
 import { canChange, canRead, costIqIdentity, isStaff, withCostIqStaff } from '../_shared/cost-iq-access';
-import { auditEvent, defaultAuditStore, type CostIqAuditStore } from '../manage-cost-assessment/audit';
+import { auditEvent, commitWithAudit, defaultAuditStore, AuditBacklogError, type CostIqAuditStore } from '../manage-cost-assessment/audit';
 import { redact } from '../../../packages/engine-core/src/ai/grounding';
 import { runNarrative, type NarrativeModel } from '../../../packages/engine-core/src/ai/narrative';
 import { allowForCostBrief, costBrief, COST_LEXICON, COST_SYSTEM } from '../../../packages/engine-core/src/accelerators/cost-iq/narrative';
 import type { CostIqResult } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
-import { appSyncStore, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
+import { appSyncStore, isConcurrentChange, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
 import { costIqRelease } from '../_shared/cost-iq-release';
 
 const ACTIONS = new Set(['enable', 'disable', 'generate']);
@@ -102,8 +103,8 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
       if (!canChange(who, item)) return respond(403, { ok: false, error: 'assessment_access_denied', message: 'Only the consultant who owns this assessment can use the AI narrative on it.' });
       const at = (deps.now ?? (() => new Date()))();
       if (action !== 'generate') {
-        const data = await store.update({ assessmentId: item.assessmentId, aiEnabled: action === 'enable', ...stamp() });
-        await audit.append(auditEvent({ assessmentId: item.assessmentId, action: action === 'enable' ? 'ai_enabled' : 'ai_disabled', who, at, before: { aiEnabled: !!item.aiEnabled }, after: { aiEnabled: !!data.aiEnabled } }));
+        const data = await commitWithAudit(store, audit, item, { assessmentId: item.assessmentId, aiEnabled: action === 'enable', ...stamp() },
+          [auditEvent({ assessmentId: item.assessmentId, action: action === 'enable' ? 'ai_enabled' : 'ai_disabled', who, at, before: { aiEnabled: !!item.aiEnabled }, after: { aiEnabled: action === 'enable' } })]);
         console.info('[CostIqNarrative] switch', { requestId, assessmentId: item.assessmentId, aiEnabled: data.aiEnabled });
         return respond(200, { ok: true, data: { assessmentId: item.assessmentId, aiEnabled: !!data.aiEnabled } });
       }
@@ -116,9 +117,9 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
       if (last?.status === 'pending' && now.getTime() - Date.parse(last.startedAt) < PENDING_FRESH_MS) return respond(202, { ok: true, data: { status: 'pending', startedAt: last.startedAt } });
 
       const focus = body.focus?.trim() ? redact(body.focus.trim(), [item.clientName ?? '']) : undefined;
-      await store.update({ assessmentId: item.assessmentId, narrativeJson: JSON.stringify({ status: 'pending', startedAt: now.toISOString(), narrative: null }), ...stamp() });
       // The focus note is not recorded in the audit trail: only that a narrative was requested (OD-7).
-      await audit.append(auditEvent({ assessmentId: item.assessmentId, action: 'narrative_requested', who, at, after: { status: 'pending', focusGiven: !!focus } }));
+      await commitWithAudit(store, audit, item, { assessmentId: item.assessmentId, narrativeJson: JSON.stringify({ status: 'pending', startedAt: now.toISOString(), narrative: null }), ...stamp() },
+        [auditEvent({ assessmentId: item.assessmentId, action: 'narrative_requested', who, at, after: { status: 'pending', focusGiven: !!focus } })]);
       try { await deps.start({ assessmentId: item.assessmentId, focus, requestId }); }
       catch (error: any) {
         console.error('[CostIqNarrative] could not start the worker', { requestId, error });
@@ -127,6 +128,8 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
       }
       return respond(202, { ok: true, data: { status: 'pending', startedAt: now.toISOString() } });
     } catch (error: any) {
+      if (error instanceof AuditBacklogError) return respond(503, { ok: false, error: 'audit_unavailable', message: 'The change could not be recorded in the audit trail, so it was not made. Please try again later.' });
+      if (isConcurrentChange(error)) return respond(409, { ok: false, error: 'assessment_changed', message: 'The assessment was changed by another request. Reload it and try again.' });
       console.error('[CostIqNarrative]', { requestId, error });
       return respond(500, { ok: false, error: 'internal_narrative_error', message: 'The narrative could not be written. Please try again.' });
     }

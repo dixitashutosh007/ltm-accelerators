@@ -18,7 +18,8 @@
  * consulting action need the Consultant group and the caller's own record (OD-4, OD-5, D-1). Admins read any record at
  * Tiers A and B; consultant-level data (Tier C) goes to Consultants only (OD-3). Deletion is a soft delete with a reason:
  * a Consultant may delete their own unfinished assessment, an Admin any (OWN-3, OD-2, D-2); only an Admin restores (OD-6).
- * Every governed action writes an append-only audit event with actor, time, reason and the values before and after.
+ * Every governed action writes an append-only audit event with actor, time, reason and the values before and after, in
+ * the same conditional write as the change itself (audit.ts: transactional outbox).
  *
  * Phase 2, increment 1. The server stamps the release and methodology on every save from the configuration it runs
  * (release.cjs); version fields in the snapshot are ignored. Completion stores the result and calculation revision 1, the
@@ -42,7 +43,10 @@ import {
   canChange, canOversee, canRead, canReadTierC, canRestore, canSoftDelete, costIqIdentity, isStaff, parseReason, withCostIqStaff,
   withoutTierC, CONSULTANT_KEY, type CostIqIdentity
 } from '../_shared/cost-iq-access';
-import { auditEvent, defaultAuditStore, type CostIqAuditAction, type CostIqAuditEvent, type CostIqAuditStore } from './audit';
+import {
+  auditEvent, auditTrail, commitWithAudit, defaultAuditStore, deliverOutbox, sha256, AuditBacklogError,
+  type CostIqAuditAction, type CostIqAuditEvent, type CostIqAuditStore
+} from './audit';
 import { recordAssessment, removeAssessmentActivity } from '../_shared/activity-recorder.mjs';
 import { progressFor } from '../_shared/progress';
 import { expiresAt } from '../../../packages/engine-core/src/accelerators/finops-iq/v3/retention';
@@ -77,7 +81,7 @@ function parseJson(raw: unknown, kind: 'array' | 'object', field: string): { ok:
 export function publicRecord(r: CostIqAssessmentRecord | null, who?: CostIqIdentity): Record<string, unknown> | null {
   if (!r) return r;
   const visible = who && !canReadTierC(who, r) ? withoutTierC(r) : r;
-  const { calculationsJson, ...rest } = visible;
+  const { calculationsJson, auditOutboxJson, ...rest } = visible;
   return r.calculationsJson === undefined ? rest : { ...rest, calculation: calculationSummary(r) };
 }
 
@@ -112,8 +116,9 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
     if (!isStaff(who)) return respond(403, { ok: false, error: 'cost_iq_staff_required', message: 'Cost IQ is for LTM consultants and administrators.' });
     const consultantRequired = () => respond(403, { ok: false, error: 'consultant_role_required', message: 'This needs the Consultant role.' });
     const userEmail = (_event?: unknown) => who.email;
-    const log = (action: CostIqAuditAction, item: { assessmentId: string }, at: Date, extra: { reason?: string | null; before?: unknown; after?: unknown; calculationRevision?: number | null } = {}) =>
-      audit.append(auditEvent({ assessmentId: item.assessmentId, action, who, at, ...extra }));
+    /** An audit event by this caller; it is stored only through `commit`, in the same write as the change it records. */
+    const ev = (action: CostIqAuditAction, item: { assessmentId: string }, at: Date, extra: { reason?: string | null; before?: unknown; after?: unknown; calculationRevision?: number | null } = {}) =>
+      auditEvent({ assessmentId: item.assessmentId, action, who, at, ...extra });
     // D4: the release this build carries must be approved, or this caller a permitted pilot user (fail closed).
     const gate = costIqRelease(event);
     if (!gate.ok) return respond(gate.status, { ok: false, error: gate.error, message: gate.message });
@@ -136,8 +141,12 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       if (!appended.ok) return { ok: false, status: 409, error: appended.error === 'calculation_history_full' ? 'calculation_history_full' : 'calculation_invalid' };
       return { ok: true, change: { ...change, calculationsJson: appended.calculationsJson } };
     };
-    /** Writes a change only if nobody else changed the record since it was read, so no revision is lost. */
-    const update = (item: CostIqAssessmentRecord, change: Partial<CostIqAssessmentRecord> & { assessmentId: string }) => store.update(change, { expectedUpdatedAt: item.updatedAt });
+    /**
+     * Writes a change and its audit events atomically (audit.ts), only if nobody else changed the record since it was read,
+     * so no revision and no audit event is lost. With no `item`, creates the record.
+     */
+    const commit = (item: CostIqAssessmentRecord | null, change: Partial<CostIqAssessmentRecord> & { assessmentId: string }, events: CostIqAuditEvent[]) =>
+      commitWithAudit(store, audit, item, change, events);
     /**
      * Loads a record for an action on it. Someone who may not read it gets 403 whether or not it was deleted; a deleted record
      * gets 410 unless `allowDeleted`.
@@ -184,7 +193,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
           if (!canOversee(who)) return respond(403, { ok: false, error: 'admin_role_required' });
           const got = await load(q.auditFor, 'auditFor', { allowDeleted: true });
           if (!got.ok) return got.res;
-          return respond(200, { ok: true, data: (await audit.listByAssessment(got.item.assessmentId)).map(e => auditForReader(e, who)) });
+          await deliverOutbox(store, audit, got.item);
+          return respond(200, { ok: true, data: (await auditTrail(audit, got.item)).map(e => auditForReader(e, who)) });
         }
         if (!q.assessmentId) {
           const mine = (await store.listByRespondent(userEmail(event))).filter(r => !r.deletedAt);
@@ -192,6 +202,7 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         }
         const got = await load(q.assessmentId, 'GET');
         if (!got.ok) return got.res;
+        await deliverOutbox(store, audit, got.item);
         return respond(200, { ok: true, data: publicRecord(got.item, who) });
       }
       if (method !== 'POST') return respond(405, { ok: false, error: 'method_not_allowed' });
@@ -213,8 +224,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         const reason = parseReason(body?.reason);
         if (!reason.ok) return respond(400, { ok: false, error: reason.error, message: 'Give a reason for deleting this assessment (5 to 500 characters).' });
         const at = now();
-        await update(item, { assessmentId: item.assessmentId, deletedAt: at.toISOString(), deletedBy: who.email, deletionReason: reason.reason, updatedAt: at.toISOString(), expiresAt: expiresAt(at) });
-        await log('soft_deleted', item, at, { reason: reason.reason, before: { status: item.status, deletedAt: null }, after: { status: item.status, deletedAt: at.toISOString(), deletedBy: who.email } });
+        await commit(item, { assessmentId: item.assessmentId, deletedAt: at.toISOString(), deletedBy: who.email, deletionReason: reason.reason, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
+          [ev('soft_deleted', item, at, { reason: reason.reason, before: { status: item.status, deletedAt: null }, after: { status: item.status, deletedAt: at.toISOString(), deletedBy: who.email } })]);
         if (item.respondentEmail) await removeAssessmentActivity(item.respondentEmail, 'cost-iq', item.assessmentId);
         console.info('[ManageCostAssessment] soft-deleted', { requestId, assessmentId: item.assessmentId });
         return respond(200, { ok: true, data: { assessmentId: item.assessmentId, deleted: true, deletedAt: at.toISOString() } });
@@ -228,8 +239,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         const reason = parseReason(body?.reason);
         if (!reason.ok) return respond(400, { ok: false, error: reason.error, message: 'Give a reason for restoring this assessment (5 to 500 characters).' });
         const at = now();
-        const data = await update(item, { assessmentId: item.assessmentId, deletedAt: null, deletedBy: null, deletionReason: null, updatedAt: at.toISOString(), expiresAt: expiresAt(at) });
-        await log('restored', item, at, { reason: reason.reason, before: { deletedAt: item.deletedAt, deletedBy: item.deletedBy ?? null }, after: { deletedAt: null } });
+        const data = await commit(item, { assessmentId: item.assessmentId, deletedAt: null, deletedBy: null, deletionReason: null, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
+          [ev('restored', item, at, { reason: reason.reason, before: { deletedAt: item.deletedAt, deletedBy: item.deletedBy ?? null }, after: { deletedAt: null } })]);
         if (item.respondentEmail) await recordAssessment(item.respondentEmail, { accelerator: 'cost-iq', assessmentId: item.assessmentId, clientName: item.clientName, status: item.status, ...progressFor(item.status, undefined), startedAt: item.startedAt, completedAt: item.completedAt ?? null });
         console.info('[ManageCostAssessment] restored', { requestId, assessmentId: item.assessmentId });
         return respond(200, { ok: true, data: publicRecord(data, who) });
@@ -251,8 +262,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         }
         const rev = withRevision(item, { leverEvidenceJson }, 'lever_evidence', at);
         if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error });
-        const data = await update(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) });
-        await log('lever_evidence_changed', item, at, { reason, before: item.leverEvidenceJson ? JSON.parse(item.leverEvidenceJson) : null, after: leverEvidenceJson ? JSON.parse(leverEvidenceJson) : null, calculationRevision: revisionOf(rev.change) });
+        const data = await commit(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
+          [ev('lever_evidence_changed', item, at, { reason, before: item.leverEvidenceJson ? JSON.parse(item.leverEvidenceJson) : null, after: leverEvidenceJson ? JSON.parse(leverEvidenceJson) : null, calculationRevision: revisionOf(rev.change) })]);
         console.info('[ManageCostAssessment] recorded lever evidence', { requestId, assessmentId: id });
         return respond(200, { ok: true, data: publicRecord(data, who) });
       }
@@ -265,8 +276,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         if (action === 'unlink_finops') {
           const rev = withRevision(item, { finopsAssessmentId: null, finopsSummaryJson: null }, 'finops_unlink', at);
           if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error });
-          const data = await update(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) });
-          await log('finops_unlinked', item, at, { reason, before: { finopsAssessmentId: item.finopsAssessmentId ?? null }, after: { finopsAssessmentId: null }, calculationRevision: revisionOf(rev.change) });
+          const data = await commit(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
+            [ev('finops_unlinked', item, at, { reason, before: { finopsAssessmentId: item.finopsAssessmentId ?? null }, after: { finopsAssessmentId: null }, calculationRevision: revisionOf(rev.change) })]);
           return respond(200, { ok: true, data: publicRecord(data, who) });
         }
         const fid = body?.finopsAssessmentId;
@@ -279,8 +290,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         const summary = costIqSummary(JSON.parse(source.resultJson));
         const rev = withRevision(item, { finopsAssessmentId: fid, finopsSummaryJson: JSON.stringify(summary) }, 'finops_link', at);
         if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error });
-        const data = await update(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) });
-        await log('finops_linked', item, at, { reason, before: { finopsAssessmentId: item.finopsAssessmentId ?? null }, after: { finopsAssessmentId: fid }, calculationRevision: revisionOf(rev.change) });
+        const data = await commit(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
+          [ev('finops_linked', item, at, { reason, before: { finopsAssessmentId: item.finopsAssessmentId ?? null }, after: { finopsAssessmentId: fid }, calculationRevision: revisionOf(rev.change) })]);
         console.info('[ManageCostAssessment] linked FinOps IQ result', { requestId, assessmentId: id, finopsAssessmentId: fid });
         return respond(200, { ok: true, data: publicRecord(data, who) });
       }
@@ -299,8 +310,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         const at = now();
         const rev = withRevision(item, {}, 'recorded', at);
         if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error });
-        const data = await update(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) });
-        await log('calculation_recorded', item, at, { reason, before: { calculationRevision: null }, after: { calculationRevision: revisionOf(rev.change) }, calculationRevision: revisionOf(rev.change) });
+        const data = await commit(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
+          [ev('calculation_recorded', item, at, { reason, before: { calculationRevision: null }, after: { calculationRevision: revisionOf(rev.change) }, calculationRevision: revisionOf(rev.change) })]);
         console.info('[ManageCostAssessment] recorded a retrospective calculation', { requestId, assessmentId: id, releaseId: release.releaseId });
         return respond(200, { ok: true, data: publicRecord(data, who) });
       }
@@ -366,16 +377,29 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         if (!appended.ok) return respond(409, { ok: false, error: appended.error });
         record.calculationsJson = appended.calculationsJson;
       }
-      const data = existing ? await update(existing, record) : await store.create(record);
-      // OWN-2: every change to an evidence, feasibility or baseline input is attributable, with its values before and after.
+      // OWN-2 and the owner decision on draft reasons: every change to an evidence, feasibility or baseline input is recorded
+      // with its values before and after, the actor and the time (a reason is optional while drafting); completion records a
+      // digest of the final answer set. The events are written with the record, atomically.
       const previousAnswers = existing ? (() => { try { return JSON.parse(existing.answersJson || '{}'); } catch { return {}; } })() : {};
       const inputs = consultantKeyChanges(previousAnswers, (answers as any).value);
-      if (!existing) await log('created', record, at, { after: { status: record.status } });
-      if (inputs) await log('consultant_inputs_changed', record, at, { reason: draftReason, before: inputs.before, after: inputs.after });
-      if (completing) await log('completed', record, at, { before: { status: existing?.status ?? null }, after: { status: 'completed' }, calculationRevision: 1 });
+      const events: CostIqAuditEvent[] = [];
+      if (!existing) events.push(ev('created', record, at, { after: { status: record.status } }));
+      if (inputs) events.push(ev('consultant_inputs_changed', record, at, { reason: draftReason, before: inputs.before, after: inputs.after }));
+      if (completing) {
+        events.push(ev('completed', record, at, {
+          before: { status: existing?.status ?? null },
+          after: { status: 'completed', answersSha256: sha256(record.answersJson), answerCount: Object.keys((answers as any).value).length, subjectiveSha256: sha256(record.subjectiveJson || '{}') },
+          calculationRevision: 1
+        }));
+      }
+      const data = await commit(existing, record, events);
       await recordAssessment(record.respondentEmail!, { accelerator: 'cost-iq', assessmentId: record.assessmentId, clientName: record.clientName, status: record.status, ...progressFor(record.status, body?.progress), startedAt: record.startedAt, completedAt: record.completedAt });
       return respond(200, { ok: true, data: publicRecord(data, who) });
     } catch (error: any) {
+      if (error instanceof AuditBacklogError) {
+        console.error('[ManageCostAssessment] audit outbox full; change refused', { requestId });
+        return respond(503, { ok: false, error: 'audit_unavailable', message: 'The change could not be recorded in the audit trail, so it was not made. Please try again later.' });
+      }
       if (isConcurrentChange(error)) return respond(409, { ok: false, error: 'assessment_changed', message: 'The assessment was changed by another request. Reload it and try again.' });
       console.error('[ManageCostAssessment]', { requestId, error });
       return respond(500, { ok: false, error: 'internal_assessment_persistence_error', message: 'The assessment could not be saved. Please try again.' });
