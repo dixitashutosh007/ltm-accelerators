@@ -38,6 +38,9 @@ import { aiConfig, bedrockNarrativeModel } from '../amplify/functions/_shared/be
 import { memoryStore, type FinOpsAssessmentRecord } from '../amplify/functions/manage-finops-assessment/store';
 import { createHandler as finopsReport } from '../amplify/functions/finops-iq-report/handler';
 
+// Cost IQ release control (Phase 2, increment 1: D4): this server is a development environment, so a draft Cost IQ
+// release runs for every local user. Deployed services default to production (amplify/config.ts).
+process.env.COST_IQ_RELEASE_ENVIRONMENT ??= 'development';
 const PORT = Number(process.env.PORT || 4300);
 const ORIGIN = `http://localhost:${PORT}`;
 const ROOT = fileURLToPath(new URL('..', import.meta.url));

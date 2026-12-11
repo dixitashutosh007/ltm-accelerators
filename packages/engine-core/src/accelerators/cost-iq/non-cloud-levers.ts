@@ -9,6 +9,8 @@
  * recomputed. The lever library holds no FinOps IQ lever ID (the single-figure guard test checks this). A lever whose
  * base exceeds the spend it draws from is refused, so a lever can never be larger than its addressable base.
  */
+import consultantInputs from './consultant-inputs.json' with { type: 'json' };
+import { parseSuppliedEvidence } from './evidence-gate.cjs';
 import library from './non-cloud-levers.json' with { type: 'json' };
 import type { CostIqSummary } from '../finops-iq/v3/cost-iq-summary';
 
@@ -32,6 +34,10 @@ export interface NonCloudEvidence {
   /** Delivery effort tier 1, 2 or 3 (the FinOps IQ tiers); 2 when not given. */
   effortTier?: 1 | 2 | 3;
   levers: Record<string, LeverEvidence>;
+  /** Production plan 2.4: the consultant's feasibility rating per finding, recorded after scoring with the measured figures. */
+  feasibility?: Record<string, string>;
+  /** VM1: for each finding, the named evidence items the client has supplied, recorded by the consultant after scoring. */
+  evidence?: Record<string, string[]>;
 }
 
 export interface Figure { field: string; value: number; unit: 'currency'; claimIds: string[]; assumptionIds: string[] }
@@ -113,6 +119,7 @@ export function evaluateNonCloud(evidence: NonCloudEvidence | null | undefined, 
 export const NON_CLOUD_LEVER_IDS: string[] = library.levers.map(l => l.id);
 
 const CURRENCY = /^(?:[A-Z]{3}|OTHER)$/;
+const FEASIBILITY_FACTORS = consultantInputs.feasibility.factors as Record<string, number>;
 /** The only fields a request may carry, checked the same way wherever the evidence is stored. Money fields must be finite and not negative. */
 export function parseNonCloudEvidence(raw: unknown): { ok: true; value: NonCloudEvidence } | { ok: false; error: string } {
   const o = raw as any;
@@ -129,7 +136,19 @@ export function parseNonCloudEvidence(raw: unknown): { ok: true; value: NonCloud
     if (e.renewingYear1Share !== undefined && !(valid(e.renewingYear1Share) && e.renewingYear1Share <= 1)) return { ok: false, error: `levers.${id}.renewingYear1Share: expected a share between 0 and 1` };
     levers[id] = { unusedAnnualCost: e.unusedAnnualCost, ...(e.addressableSpend !== undefined ? { addressableSpend: e.addressableSpend } : {}), ...(e.renewingYear1Share !== undefined ? { renewingYear1Share: e.renewingYear1Share } : {}) };
   }
-  return { ok: true, value: { currency: o.currency, ...(o.internalRatePerFteMonth !== undefined ? { internalRatePerFteMonth: o.internalRatePerFteMonth } : {}), ...(o.effortTier !== undefined ? { effortTier: o.effortTier } : {}), levers } };
+  let feasibility: Record<string, string> | undefined;
+  if (o.feasibility !== undefined) {
+    if (!o.feasibility || typeof o.feasibility !== 'object' || Array.isArray(o.feasibility)) return { ok: false, error: 'feasibility must be an object' };
+    feasibility = {};
+    for (const [id, v] of Object.entries<any>(o.feasibility)) {
+      if (!/^F-\d{3}$/.test(id)) return { ok: false, error: `feasibility.${id}: expected a finding ID` };
+      if (!Object.prototype.hasOwnProperty.call(FEASIBILITY_FACTORS, v)) return { ok: false, error: `feasibility.${id}: expected ${Object.keys(FEASIBILITY_FACTORS).join(', ')}` };
+      feasibility[id] = v;
+    }
+  }
+  const ev = parseSuppliedEvidence(o.evidence);
+  if (!ev.ok) return { ok: false, error: ev.error };
+  return { ok: true, value: { currency: o.currency, ...(o.internalRatePerFteMonth !== undefined ? { internalRatePerFteMonth: o.internalRatePerFteMonth } : {}), ...(o.effortTier !== undefined ? { effortTier: o.effortTier } : {}), levers, ...(feasibility ? { feasibility } : {}), ...(ev.value ? { evidence: ev.value } : {}) } };
 }
 
 /** The assessment's reporting currency: the one saved with it, else the answer to the currency question (CTX-01). */

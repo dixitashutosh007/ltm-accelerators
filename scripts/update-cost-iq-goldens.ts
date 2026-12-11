@@ -29,7 +29,11 @@ try { prior = JSON.parse(readFileSync(path, 'utf8')); } catch { /* first run */ 
 // defined by the bank.
 const recorded = (id: string) => (prior.clients ?? []).find((c: any) => c.id === id)?.answers;
 const clients = [
-  ...['on-premises-heavy', 'cloud-heavy', 'SaaS-heavy', 'outsourced', 'mixed'].map(p => { const id = `profile: ${p}`; return { id, answers: recorded(id) ?? EVAL_SET.find(x => x.id === `${p} #3`)!.answers }; }),
+  // Questions added to the bank since a client was recorded take the evaluation set's answer; recorded answers never change.
+  ...['on-premises-heavy', 'cloud-heavy', 'SaaS-heavy', 'outsourced', 'mixed'].map(p => {
+    const id = `profile: ${p}`, fresh = EVAL_SET.find(x => x.id === `${p} #3`)!.answers, old = recorded(id);
+    return { id, answers: old ? { ...Object.fromEntries(Object.entries(fresh).filter(([q]) => !(q in old))), ...old } : fresh };
+  }),
   { id: 'best possible answers', answers: a.extremes.best().answers },
   { id: 'worst possible answers', answers: a.extremes.worst().answers }
 ].map(c => ({ ...c, expected: summarise(c.answers) }));

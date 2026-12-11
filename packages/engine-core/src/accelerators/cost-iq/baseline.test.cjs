@@ -9,16 +9,16 @@ const metadata = adapter.metadata();
 const questionSet = adapter.questions();
 
 assert.equal(metadata.product, 'Cost IQ');
-assert.equal(metadata.baseline.questions, 106);
+assert.equal(metadata.baseline.questions, 123);
 // One count: the API, the metadata and the release manifest all come from the bank (CQ3b).
 assert.equal(metadata.baseline.questions, adapter.RELEASE_MANIFEST.baseline.questions);
 assert.equal(metadata.baseline.dimensions, 16);
-assert.equal(metadata.baseline.findings, 22);
-assert.equal(metadata.baseline.recommendations, 10);
+assert.equal(metadata.baseline.findings, 35);
+assert.equal(metadata.baseline.recommendations, 20);
 assert.equal(metadata.baseline.rules, 38);
 assert.equal(metadata.finops, undefined, 'FinOps content moved to FinOps IQ (CQ3a)');
 assert.ok(!questionSet.questions.some(q => /^FIN-/.test(q.id)));
-assert.equal(questionSet.questions.length, 106);
+assert.equal(questionSet.questions.length, 123);
 assert.equal(questionSet.dimensions.length, 16);
 
 const empty = adapter.evaluateCostIq({ answers: {} });

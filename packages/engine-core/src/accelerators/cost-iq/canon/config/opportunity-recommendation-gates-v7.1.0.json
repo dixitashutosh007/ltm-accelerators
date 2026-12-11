@@ -1,6 +1,6 @@
 {
   "version": "7.1.0",
-  "economicOpportunityRule": "Addressable Spend \u00d7 Opportunity Factor \u00d7 Confidence Modifier",
+  "economicOpportunityRule": "Addressable Spend × Opportunity Factor × Confidence Modifier",
   "practicalOpportunityRule": "Economic Opportunity adjusted after feasibility/constraint assessment",
   "numericCalibration": "pending",
   "avoidDoubleCounting": true,
@@ -423,7 +423,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-006"
+        "R-020"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -449,8 +449,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-002",
-        "R-001"
+        "R-002"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -503,8 +502,7 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-009",
-        "R-010"
+        "R-013"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -531,8 +529,8 @@
         "note": "Apply feasibility constraints only after economic addressability is established."
       },
       "recommendationIds": [
-        "R-008",
-        "R-007"
+        "R-007",
+        "R-008"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     },
@@ -585,6 +583,333 @@
       },
       "recommendationIds": [
         "R-001"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-023": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "The run and change split for the last two years, its definition, and the decision record that moved funds between them."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-010"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-024": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "The capitalisation policy, the capital and operating split for the last two years, and the reconciliation between technology and finance figures."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-011"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-025": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "Budget against actual by month for the last year, the forecast history, and the variance actions taken."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-011"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-026": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "Technology spend by supplier for the last year, the top suppliers' share, and exit or contingency plans for critical suppliers."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-007"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-027": {
+      "severity": "high",
+      "evidenceRequired": [
+        "AI seat counts by product, active-use reports for the last quarter, and renewal dates.",
+        "AI model and API invoices for the last quarter, by account, and any cost allocation by application."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-013"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-028": {
+      "severity": "high",
+      "evidenceRequired": [
+        "The effective licence position for the largest vendors, recent audit or true-up letters, and any provision in the budget."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-012"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-029": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "The telecom and mobile inventory, a year of invoices by carrier, and the contract terms."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-014"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-030": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "The security tool inventory with cost and contract dates, mapped to the control framework in use."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-015"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-031": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "The support and maintenance contract list with cost, renewal dates and the criticality of what each covers."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-016"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-032": {
+      "severity": "high",
+      "evidenceRequired": [
+        "Monthly capacity and software charge reports for the last year, the contract, and the workload list."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-017"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-033": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "Data platform invoices and usage reports for the last half-year, by team or workload."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-019"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-034": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "The technology organisation chart with headcount by layer and the number of direct reports per manager.",
+        "The technology workforce and supplier effort by location, with loaded cost, and any location strategy document."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-018"
+      ],
+      "recommendationActivation": "candidate-until-finding-and-evidence-validated"
+    },
+    "F-035": {
+      "severity": "medium",
+      "evidenceRequired": [
+        "Energy and metering reports by site for the last year, and colocation invoices showing power charges."
+      ],
+      "feasibilityFactors": [
+        "contractual terms and notice periods",
+        "business owner agreement",
+        "change capacity"
+      ],
+      "economicOpportunity": {
+        "status": "candidate-until-evidence",
+        "quantificationAllowed": false,
+        "note": "Do not quantify from assessment answers alone unless required evidence is supplied and validated."
+      },
+      "practicalOpportunity": {
+        "status": "blocked-until-feasibility-evidence",
+        "quantificationAllowed": false,
+        "note": "Apply feasibility constraints only after economic addressability is established."
+      },
+      "recommendationIds": [
+        "R-005"
       ],
       "recommendationActivation": "candidate-until-finding-and-evidence-validated"
     }

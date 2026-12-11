@@ -15,6 +15,10 @@ import { costIqReport } from '../../../packages/engine-core/src/accelerators/cos
 import { checkCostIqReport } from '../../../packages/engine-core/src/report-checks/accelerators';
 import type { NarrativeModel, NarrativeOutput } from '../../../packages/engine-core/src/ai/narrative';
 
+// These tests cover the service, not release control (cost-iq-release.spec.ts): they run as a development environment,
+// where the draft Cost IQ release is permitted (Phase 2 increment 1, D4).
+process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
+
 const require = createRequire(import.meta.url);
 const engine = require('../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
 const ME = 'consultant@example.com';

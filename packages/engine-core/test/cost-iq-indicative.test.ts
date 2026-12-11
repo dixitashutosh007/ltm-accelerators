@@ -190,10 +190,13 @@ describe('the report', () => {
       expect(rows.filter((r: string[]) => r.includes('Addressable base') && r.includes('Confidence')).length).toBe(ind.lines.length);
     }
     for (const l of ind.lines) {
+      // Production plan 2.2: the rate used is the lower or upper half of the planning rate, placed by severity.
       const rate = (library.findings as any)[l.findingId].rate;
-      expect(l.shareLow).toBeCloseTo(l.baseShare * rate[0], 12);
-      expect(l.shareHigh).toBeCloseTo(l.baseShare * rate[1], 12);
-      expect(l.baseHigh! * rate[1]).toBeCloseTo(l.high!, -1);
+      expect(l.rateLow).toBeGreaterThanOrEqual(rate[0] - 1e-12); expect(l.rateHigh).toBeLessThanOrEqual(rate[1] + 1e-12);
+      expect(l.rateHigh - l.rateLow).toBeCloseTo((rate[1] - rate[0]) / 2, 12);
+      expect(l.shareLow).toBeCloseTo(l.baseShare * l.rateLow, 12);
+      expect(l.shareHigh).toBeCloseTo(l.baseShare * l.rateHigh, 12);
+      expect(l.baseHigh! * l.rateHigh).toBeCloseTo(l.high!, -1);
     }
     expect(text(docs[0].doc)).toContain('Low. The rate and the split by category are LTM planning assumptions');
   });

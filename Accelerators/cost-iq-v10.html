@@ -51,7 +51,7 @@ img,canvas,svg{max-width:100%}.wrap{padding-inline:max(16px,env(safe-area-inset-
 <script>
 const API=window.COST_IQ_API||'';
 const $=id=>document.getElementById(id);
-let allQuestions=[],questions=[],answers={},subjective={},selectedAreas=[],sectionIndex=0,qIndex=0,assessment=null;
+let CINPUTS=null,allQuestions=[],questions=[],answers={},subjective={},selectedAreas=[],sectionIndex=0,qIndex=0,assessment=null;
 let assessmentMetadata={},savedAssessment=null,persistTimer=null,persistQueue=Promise.resolve(),testScenario=false,viewEpoch=0;
 // Which questions a client is asked comes from the engine (settings.selection): baseline sections, the sections of each focus area, and the
 // default areas. The page and the engine use one definition, so completeness is counted over the questions shown.
@@ -90,7 +90,7 @@ async function authedFetch(url,opts){
 async function api(path,opts){const r=await authedFetch(API+path,opts);const t=await r.text();let d={};try{d=t?JSON.parse(t):{}}catch(e){throw Error('Invalid API response ('+r.status+')')}if(!r.ok)throw Error(d.message||d.error||('HTTP '+r.status));return d}
 function boot(){
   showSplash(['Loading Cost IQ engine…','Loading diagnostic framework…','Preparing adaptive assessment…'],function(){
-    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};assessmentMetadata=values[1].release||{};notices=values[1].notices||null;home()}).catch(function(e){fail(e.message)});
+    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};assessmentMetadata=values[1].release||{};notices=values[1].notices||null;home()}).catch(function(e){fail(e.message)});
   });
 }
 function showSplash(steps,done){
@@ -271,8 +271,35 @@ function questionHTML(q,n,total){
   else {body=(q.options||[]).map(function(o,i){return '<div class="option '+(answers[q.id]===o.id?'selected':'')+'" onclick="pick(\''+q.id+'\',\''+o.id+'\')"><span class="letter">'+String.fromCharCode(65+i)+'</span><div><div class="option-title">'+esc(optionLabel(q,o))+'</div></div></div>'}).join('')}
   const subjectiveAllowed=!!(q.control?.allowActual||q.interaction==='range'||q.interaction==='slider'||q.interaction==='single-select'||q.interaction==='true-false'||q.interaction==='stars');
   const sub=subjectiveAllowed?'<div class="subjective"><div style="font-size:11px;font-weight:800;margin-bottom:5px">Additional context <span class="mini">· optional</span></div><textarea placeholder="Add context, evidence or exceptions the consultant should know about…" oninput="subjective['+JSON.stringify(q.id)+']=this.value;scheduleProgressSave()">'+esc(subjective[q.id]||'')+'</textarea></div>':'';
-  return '<span class="q-no">QUESTION '+n+' OF '+total+'</span><h2 class="q-title">'+esc(q.prompt)+'</h2>'+(q.answerGuidance?'<div class="help"><b>How to answer:</b> '+esc(q.answerGuidance)+'</div>':'')+(q.labelsByCurrency&&q.labelsByCurrency[answers[q.labelCurrencyQuestion]]?'<div class="help">These bands are approximate size classes converted at the European Central Bank reference rate dated '+esc(q.labelsRateDate||'')+'.</div>':'')+body+sub;
+  return '<span class="q-no">QUESTION '+n+' OF '+total+'</span><h2 class="q-title">'+esc(q.prompt)+'</h2>'+(q.answerGuidance?'<div class="help"><b>How to answer:</b> '+esc(q.answerGuidance)+'</div>':'')+(q.labelsByCurrency&&q.labelsByCurrency[answers[q.labelCurrencyQuestion]]?'<div class="help">These bands are approximate size classes converted at the European Central Bank reference rate dated '+esc(q.labelsRateDate||'')+'.</div>':'')+body+consultantExtras(q)+sub;
 }
+// Production plan Phase 2 (consultant only): the evidence seen behind each scored answer, and the spend baseline under the
+// categories question. Stored as flat keys beside the answers (see consultant-inputs.json); none is a question or a score.
+function isScoredQ(q){return !!(q.scoring&&Array.isArray(q.scoring.dimensionIds)&&q.scoring.dimensionIds.length)}
+function consultantExtras(q){if(!CINPUTS||!isConsultantUser())return '';return (q.id==='CORE-05'?baselineHTML():'')+(q.id==='ADP-79'?billingHTML():'')+(isScoredQ(q)?evidenceHTML(q):'')}
+// VM2: where data-platform spend is billed, so FinOps IQ and Cost IQ never both size it.
+function billingHTML(){const K=CINPUTS.keys,o=CINPUTS.dataPlatformBilling||{},v=String(answers[K.dataPlatformBilling]||''),sh=answers[K.dataPlatformDirectShare];
+  return '<div class="baseline" style="margin-top:14px"><label for="dpBilling"><b>Where is this spend billed? (consultant)</b></label><select class="input" id="dpBilling" onchange="setBilling(this.value)"><option value="">Not recorded</option>'+Object.keys(o).map(function(k){return '<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(o[k])+'</option>'}).join('')+'</select>'+
+  (v==='MIXED'?'<label for="dpShare" class="muted" style="display:block;margin-top:8px">Share contracted directly, %</label><input class="input" id="dpShare" type="number" min="0" max="100" step="any" value="'+(sh==null?'':esc(sh))+'" onchange="setBase(\''+K.dataPlatformDirectShare+'\',this.value)">':'')+
+  '<label for="dpSpend" class="muted" style="display:block;margin-top:8px">Annual spend on these platforms, in '+esc(String(answers['CTX-01']||'the reporting currency'))+'</label><input class="input" id="dpSpend" type="number" min="0" step="any" inputmode="decimal" value="'+(answers[K.dataPlatformSpend]==null?'':esc(answers[K.dataPlatformSpend]))+'" onchange="setBase(\''+K.dataPlatformSpend+'\',this.value)">'+
+  '<p class="muted" style="margin-top:8px">The data-platform range is sized only on this amount (and only on the part Cost IQ owns); without it no range is given. If a FinOps IQ result is linked and the billing is not recorded, the range is left out so it is not counted twice.</p></div>'}
+function setBilling(v){const K=CINPUTS.keys;if(v)answers[K.dataPlatformBilling]=v;else delete answers[K.dataPlatformBilling];if(v!=='MIXED')delete answers[K.dataPlatformDirectShare];scheduleProgressSave();renderAssessment()}
+const EV_LABEL={STATED:'Stated',EVIDENCED:'Document seen',VALIDATED:'Checked against data'};
+function evidenceHTML(q){const k=CINPUTS.keys.evidencePrefix+q.id,cur=answers[k]||'STATED';return '<div class="actions" role="group" aria-label="Evidence seen for this answer (consultant)" style="margin-top:10px;align-items:center"><span class="mini">Evidence seen (consultant):</span>'+CINPUTS.evidenceLevels.map(function(L){return '<button type="button" class="btn '+(cur===L?'primary':'')+'" aria-pressed="'+(cur===L)+'" onclick="setEvidence(\''+q.id+'\',\''+L+'\')">'+esc(EV_LABEL[L]||L)+'</button>'}).join('')+'</div>'}
+function setEvidence(id,L){const k=CINPUTS.keys.evidencePrefix+id;if(L==='STATED')delete answers[k];else answers[k]=L;scheduleProgressSave();renderAssessment()}
+function baselineHTML(){
+  const q=(allQuestions||[]).find(function(x){return x.id==='CORE-05'});if(!q)return '';
+  const chosen=Array.isArray(answers['CORE-05'])?answers['CORE-05'].filter(function(x){return x!=='UNKNOWN'}):[];
+  const cats=(q.options||[]).filter(function(o){return o.id!=='UNKNOWN'&&(!chosen.length||chosen.includes(o.id))});
+  const K=CINPUTS.keys,cur=String(answers['CTX-01']||'the reporting currency');
+  const field=function(id,key,label){const v=answers[key];return '<label for="'+id+'" class="muted" style="display:block;margin-top:8px">'+esc(label)+'</label><input class="input" id="'+id+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v==null?'':esc(v))+'" onchange="setBase(\''+key+'\',this.value)">'};
+  return '<div class="baseline" style="margin-top:14px"><b>Spend baseline (consultant, optional).</b> An exact figure replaces the band in every range, and a split by category replaces LTM\'s typical split and weights the cost score by where the money is.'+
+    field('baseSpend',K.spend,'Exact annual technology spend in scope, in '+cur)+
+    cats.map(function(o){return field('share-'+o.id,K.sharePrefix+o.id,optionLabel(q,o)+', % of that spend')}).join('')+
+    '<p id="shareTotal" role="status" class="muted" style="margin-top:8px">'+shareTotalText()+'</p></div>';
+}
+function shareTotalText(){const K=CINPUTS.keys;let t=0,n=0;for(const k in answers)if(k.indexOf(K.sharePrefix)===0&&typeof answers[k]==='number'){t+=answers[k];n++}if(!n)return 'No split recorded: LTM\'s typical split is used and every dimension counts equally.';const ok=t>=CINPUTS.spendSplit.minTotal&&t<=CINPUTS.spendSplit.maxTotal;return 'Split total '+Math.round(t*10)/10+'%. '+(ok?'It will be used.':'It is used only when the parts add up to between '+CINPUTS.spendSplit.minTotal+'% and '+CINPUTS.spendSplit.maxTotal+'%.')}
+function setBase(key,v){if(v===''||v==null)delete answers[key];else{const n=Number(v);if(!(n>=0))return;answers[key]=n}scheduleProgressSave();const t=$('shareTotal');if(t)t.textContent=shareTotalText()}
 function unknownButton(q){return '<div class="actions" style="margin-top:8px"><button class="btn '+(answers[q.id]==='UNKNOWN'?'primary':'')+'" aria-pressed="'+(answers[q.id]==='UNKNOWN')+'" onclick="setUnknown(\''+q.id+'\')">Don’t know</button></div>'}
 function pick(id,v){answers[id]=v;scheduleProgressSave();renderAssessment()}function toggle(id,v){const a=Array.isArray(answers[id])?[...answers[id]]:[];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);answers[id]=a;scheduleProgressSave();renderAssessment()}function setStar(id,v){answers[id]=v;scheduleProgressSave();renderAssessment()}function setSlider(id,v){answers[id]=Number(v);scheduleProgressSave();const x=$('sv-'+id);if(x)x.textContent=v}function setUnknown(id){answers[id]='UNKNOWN';scheduleProgressSave();renderAssessment()}
 // Scored questions shown and left blank: the engine counts each as "Don't know" (lowest level). Said before completing, not after.
@@ -410,10 +437,54 @@ async function loadLeverEvidence(){
     if(base===undefined||!(base>=0))return say('Enter the unused licence cost as a number, not negative.');
     if(renew!==undefined&&!(renew>=0&&renew<=100))return say('The renewal share is between 0 and 100.');
     const lever={unusedAnnualCost:base};if(num('levSpend')!==undefined)lever.addressableSpend=num('levSpend');if(renew!==undefined)lever.renewingYear1Share=renew/100;
-    const evidence={currency:cur,levers:{'LEV-11':lever}};if(num('levRate')!==undefined)evidence.internalRatePerFteMonth=num('levRate');
-    try{await window.CostIqPersistence.setLeverEvidence(savedAssessment.assessmentId,evidence);say('Saved. The next report includes this lever if the licensing finding is raised.')}catch(e){say('Not saved: '+e.message)}
+    try{await saveEvidence({levers:{'LEV-11':lever},internalRatePerFteMonth:num('levRate')});say('Saved. The next report includes this lever if the licensing finding is raised.')}catch(e){say('Not saved: '+e.message)}
   };
-  $('levClear').onclick=async function(){try{await window.CostIqPersistence.setLeverEvidence(savedAssessment.assessmentId,null);loadLeverEvidence()}catch(e){say('Not cleared: '+e.message)}};
+  $('levClear').onclick=async function(){try{await saveEvidence({levers:{},internalRatePerFteMonth:undefined,effortTier:undefined});loadLeverEvidence()}catch(e){say('Not cleared: '+e.message)}};
+}
+// The measured figures and the feasibility ratings share one stored document: each save reads the latest and changes only its part.
+async function saveEvidence(patch){
+  let ev=null;try{const rec=await window.CostIqPersistence.get(savedAssessment.assessmentId);ev=rec&&rec.leverEvidenceJson?JSON.parse(rec.leverEvidenceJson):null}catch(e){ev=null}
+  const next=JSON.parse(JSON.stringify({...(ev||{levers:{}}),...patch,currency:answers['CTX-01']}));
+  const empty=!Object.keys(next.levers||{}).length&&!Object.keys(next.feasibility||{}).length&&!Object.keys(next.evidence||{}).length;
+  return window.CostIqPersistence.setLeverEvidence(savedAssessment.assessmentId,empty?null:{...next,levers:next.levers||{}});
+}
+// Production plan 2.4 (consultant only): how much of each finding's range contracts, regulation, dependencies and change capacity allow.
+function feasibilityPanelHtml(){
+  if(!CINPUTS||!isConsultantUser()||!(assessment&&(assessment.findings||[]).length))return '';
+  const cur=/^(?:[A-Z]{3}|OTHER)$/.test(String(answers['CTX-01']||''));
+  return '<div class="card" id="feasCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><h2>Feasibility of each finding</h2><p class="muted">Rate what the client\'s contracts, regulation, dependencies and change capacity allow. A finding enters the practical estimate only when its named evidence is supplied and it is rated; the estimate stays an estimate, not a measured saving.</p>'+(cur?'<div id="feasBody"><p class="muted">Loading…</p></div>':'<p class="muted" role="status">Choose the reporting currency in the context questions first.</p>')+'</div>';
+}
+async function loadFeasibility(){
+  const host=$('feasBody');if(!host)return;
+  if(!savedAssessment||!window.CostIqPersistence?.configured()){host.innerHTML='<p class="muted">Sign in and save the assessment to record feasibility.</p>';return}
+  let ev=null;try{const rec=await window.CostIqPersistence.get(savedAssessment.assessmentId);ev=rec&&rec.leverEvidenceJson?JSON.parse(rec.leverEvidenceJson):null}catch(e){ev=null}
+  const have=(ev&&ev.feasibility)||{};
+  host.innerHTML=(assessment.findings||[]).map(function(f){return '<label for="feas-'+esc(f.id)+'" class="muted" style="display:block;margin-top:10px">'+esc(f.title)+'</label><select class="input" id="feas-'+esc(f.id)+'" data-finding="'+esc(f.id)+'"><option value="">Not rated</option>'+Object.keys(CINPUTS.feasibility).map(function(k){return '<option value="'+k+'"'+(have[f.id]===k?' selected':'')+'>'+esc(CINPUTS.feasibility[k])+'</option>'}).join('')+'</select>'}).join('')+
+    '<div class="actions"><button class="btn primary" type="button" id="feasSave">Save feasibility</button></div><p class="muted" id="feasMsg" role="status"></p>';
+  $('feasSave').onclick=async function(){
+    const map={};host.querySelectorAll('select[data-finding]').forEach(function(s){if(s.value)map[s.getAttribute('data-finding')]=s.value});
+    try{await saveEvidence({feasibility:map});$('feasMsg').textContent='Saved. The next report includes rated findings in the practical estimate once their named evidence is supplied.'}catch(e){$('feasMsg').textContent='Not saved: '+e.message}
+  };
+}
+// VM1 (consultant only): which of each finding's named evidence items the client has supplied. Only these open the evidence
+// gate; the answer markers above do not. Saved with the measured figures; LTM does not audit them.
+function requirementsOf(f){const g=f.consultant&&f.consultant.evidenceGate;if(g&&Array.isArray(g.required))return g.required;const o=((assessment&&assessment.opportunities)||[]).find(function(x){return x.findingId===f.id});return (o&&o.economic&&o.economic.missingEvidence)||[]}
+function evidencePanelHtml(){
+  if(!isConsultantUser()||!(assessment&&(assessment.findings||[]).some(function(f){return requirementsOf(f).length})))return '';
+  const cur=/^(?:[A-Z]{3}|OTHER)$/.test(String(answers['CTX-01']||''));
+  return '<div class="card" id="evCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><h2>Evidence supplied for each finding</h2><p class="muted">Tick each item the client has supplied. Ticking records that it was supplied; LTM does not verify it, and it does not turn the range into a measured saving. A finding counts as evidence-supported only when every item is ticked; until then the report shows it as a hypothesis. Markers on answers do not count here.</p>'+(cur?'<div id="evBody"><p class="muted">Loading…</p></div>':'<p class="muted" role="status">Choose the reporting currency in the context questions first.</p>')+'</div>';
+}
+async function loadSuppliedEvidence(){
+  const host=$('evBody');if(!host)return;
+  if(!savedAssessment||!window.CostIqPersistence?.configured()){host.innerHTML='<p class="muted">Sign in and save the assessment to record evidence.</p>';return}
+  let ev=null;try{const rec=await window.CostIqPersistence.get(savedAssessment.assessmentId);ev=rec&&rec.leverEvidenceJson?JSON.parse(rec.leverEvidenceJson):null}catch(e){ev=null}
+  const have=(ev&&ev.evidence)||{};let n=0;
+  host.innerHTML=(assessment.findings||[]).filter(function(f){return requirementsOf(f).length}).map(function(f){return '<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0"><legend><b>'+esc(f.title)+'</b></legend>'+requirementsOf(f).map(function(r){const id='evr-'+(n++);return '<div><input type="checkbox" id="'+id+'" data-finding="'+esc(f.id)+'" data-item="'+esc(r)+'"'+((have[f.id]||[]).includes(r)?' checked':'')+'> <label for="'+id+'">'+esc(r)+'</label></div>'}).join('')+'</fieldset>'}).join('')+
+    '<div class="actions"><button class="btn primary" type="button" id="evSave">Save evidence supplied</button></div><p class="muted" id="evMsg" role="status"></p>';
+  $('evSave').onclick=async function(){
+    const map={};host.querySelectorAll('input[type=checkbox][data-finding]').forEach(function(c){if(c.checked){const f=c.getAttribute('data-finding');(map[f]=map[f]||[]).push(c.getAttribute('data-item'))}});
+    try{await saveEvidence({evidence:map});$('evMsg').textContent='Saved. The next report shows which ranges rest on supplied evidence.'}catch(e){$('evMsg').textContent='Not saved: '+e.message}
+  };
 }
 // A4: answers that look unlikely or contradict each other, for the consultant to confirm with the respondent. Scores are unchanged.
 function confirmCard(){
@@ -428,10 +499,14 @@ function preliminary(){
   $('app').innerHTML='<div class="hero"><div class="eyebrow">COST IQ · PRELIMINARY DIAGNOSTIC</div><h1>Your technology cost & value snapshot</h1><p>The engine has scored the answers. Each score and finding below comes from fixed rules, and the report explains how it was reached.</p></div><div class="report-kpi" style="margin-top:20px"><div class="score-card"><div class="score-label">Cost management</div><div class="score-num">'+esc(h.costIQ??'—')+'<span class="muted" style="font-size:15px"> / 100</span></div></div><div class="score-card"><div class="score-label">Value management</div><div class="score-num">'+esc(h.valueIQ??'—')+'<span class="muted" style="font-size:15px"> / 100</span></div></div><div class="score-card"><div class="score-label">Questions answered</div><div class="score-num">'+esc(ev.assessmentCompleteness??0)+'%</div><div class="muted" style="font-size:12px">Of the questions asked for the areas chosen; not confidence in a saving</div></div></div><div class="card">'+visualSection(dims)+'</div><div class="card"><div class="eyebrow">INITIAL SIGNALS</div><h2>What the engine is seeing</h2><div class="report-band">'+(signals||'<div class="signal"><b>No findings raised</b><span>The detailed report will explain the evidence.</span></div>')+'</div></div>'+confirmCard()+'<div class="card" id="reportCard"><div class="eyebrow">REPORT</div><h2>Your Cost IQ report</h2><p class="muted">Built on the server from the saved, completed assessment: scores, findings, a delivery plan, how LTM can help, and the assumptions and sources behind every figure. The client edition leaves out consultant notes and internal references.</p>'+reportButtons()+'</div>';
   $('app').insertAdjacentHTML('beforeend',cloudPanelHtml());
   $('app').insertAdjacentHTML('beforeend',leverPanelHtml());
+  $('app').insertAdjacentHTML('beforeend',feasibilityPanelHtml());
+  $('app').insertAdjacentHTML('beforeend',evidencePanelHtml());
   if(reportReady())$('app').insertAdjacentHTML('beforeend',narrativePanelHtml());
   initVisuals();
   loadCloudLine();
   loadLeverEvidence();
+  loadFeasibility();
+  loadSuppliedEvidence();
   loadNarrative();
 }
 // AI narrative (CQ8): off unless the consultant switches it on for this engagement. The service writes it from the scores, findings and recommendations only and rejects anything that fails the grounding check.
@@ -498,11 +573,15 @@ async function downloadReport(format,view,btn){
   if(btn)btn.disabled=true;say('Preparing the report…');
   try{
     const r=await authedFetch(window.CostIqPersistence.base()+'/api/cost-iq/report?assessmentId='+encodeURIComponent(savedAssessment.assessmentId)+'&format='+format+'&view='+view);
-    if(!r.ok){let m='HTTP '+r.status;try{const d=await r.json();m=d.message||d.error||m}catch(e){}throw Error(m)}
+    if(!r.ok){let m='HTTP '+r.status,code='';try{const d=await r.json();m=d.message||d.error||m;code=d.error||''}catch(e){}const err=Error(m);err.code=code;throw err}
     const blob=await r.blob();const m=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||'');
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=m?m[1]:'cost-iq-report.'+(format==='brief'?'pdf':format);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     say('Downloaded.');
-  }catch(e){say('Not downloaded: '+e.message)}
+  }catch(e){
+    say('Not downloaded: '+e.message);
+    // Phase 2 increment 1 (D2): completed before calculations were stored. A consultant may record one now, marked as recorded after completion.
+    if(e.code==='calculation_missing'&&isConsultantUser()&&note){note.insertAdjacentHTML('beforeend',' <button class="btn" id="recordCalc">Record its calculation now</button>');$('recordCalc').onclick=async function(){this.disabled=true;try{savedAssessment=await window.CostIqPersistence.recordCalculation(savedAssessment.assessmentId);say('Calculation recorded under the current release, marked as recorded after completion. Download the report again.')}catch(x){say('Not recorded: '+x.message)}}}
+  }
   finally{if(btn)btn.disabled=false}
 }
 function fail(m){$('app').innerHTML='<div class="card"><h2>Cost IQ is temporarily unavailable</h2><p class="muted">'+esc(m)+'</p><button class="btn primary" onclick="boot()">Retry</button></div>'}

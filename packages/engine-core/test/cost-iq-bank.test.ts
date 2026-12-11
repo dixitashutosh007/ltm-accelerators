@@ -300,7 +300,8 @@ describe('Cost IQ question bank', () => {
       }
       const r = adapter.evaluateCostIq({ answers, scope: { selectedAreas: selection.defaultAreas } });
       expect(r.dimensions.filter((d: any) => d.score !== null).length, name).toBeGreaterThanOrEqual(10);
-      expect(shown.size, `${name}: questions asked`).toBeLessThanOrEqual(66);
+      // 72 from bank 7.0 (30 Nov 2026): six baseline questions added for the CFO view and single-question dimensions; in 2.0 the run is split across several respondents (production plan 4.2).
+      expect(shown.size, `${name}: questions asked`).toBeLessThanOrEqual(72);
     }
   });
 

@@ -35,17 +35,24 @@
       ],
       "WORKFORCE_PRODUCTIVITY": [
         "F-010",
-        "F-022"
+        "F-022",
+        "F-034"
       ],
       "VENDOR_ECONOMICS": [
         "F-011",
-        "F-008"
+        "F-008",
+        "F-026",
+        "F-028",
+        "F-031"
       ],
       "DATA_AI": [
-        "F-019"
+        "F-019",
+        "F-027",
+        "F-033"
       ],
       "ARCHITECTURE_SIMPLIFICATION": [
-        "F-012"
+        "F-012",
+        "F-030"
       ],
       "AUTOMATION": [
         "F-016"
@@ -53,7 +60,8 @@
       "PRODUCT_DELIVERY": [],
       "BENEFITS_REALIZATION": [
         "F-004",
-        "F-018"
+        "F-018",
+        "F-023"
       ],
       "BUSINESS_ALIGNMENT": [
         "F-003",
@@ -270,20 +278,29 @@
       ],
       "SAAS": [
         "F-007",
-        "F-008"
+        "F-008",
+        "F-027",
+        "F-028"
       ],
       "INFRA": [
-        "F-009"
+        "F-009",
+        "F-029",
+        "F-031",
+        "F-032",
+        "F-035"
       ],
       "VENDORS": [
-        "F-011"
+        "F-011",
+        "F-026",
+        "F-031"
       ],
       "APPS": [
         "F-013",
         "F-020"
       ],
       "PEOPLE": [
-        "F-010"
+        "F-010",
+        "F-034"
       ],
       "OPERATIONS": [
         "F-016"
@@ -291,7 +308,10 @@
       "PROJECTS": [
         "F-003"
       ],
-      "OTHER": []
+      "OTHER": [
+        "F-030",
+        "F-033"
+      ]
     }
   }
 }

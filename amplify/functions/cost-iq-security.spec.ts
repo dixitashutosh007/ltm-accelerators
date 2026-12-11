@@ -11,7 +11,12 @@ import { createHandler as manage } from './manage-cost-assessment/handler';
 import { createHandler as report } from './cost-iq-report/handler';
 import { createHandler as narrative } from './cost-iq-narrative/handler';
 import { memoryStore, type CostIqAssessmentStore } from './manage-cost-assessment/store';
+import { withCompletionCalculation } from './manage-cost-assessment/spec-support';
 import { setPermissionSource, setDomainStore } from './_shared/access';
+
+// These tests cover the service, not release control (cost-iq-release.spec.ts): they run as a development environment,
+// where the draft Cost IQ release is permitted (Phase 2 increment 1, D4).
+process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
 
 const require = createRequire(import.meta.url);
 const engine = require('../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
@@ -33,11 +38,12 @@ const run = async (h: (e: any) => Promise<any>, e: any) => { const r = (await h(
 async function seed(id: string, owner: string | null, status = 'completed') {
   const answers = { 'CORE-01': ['PUBLIC_CLOUD', 'ON_PREM'], 'CORE-16': 'TRUE' };
   const scope = { selectedAreas: ['Infrastructure'] };
-  await store.create({
+  // Completed as the assessment service completes it: with calculation revision 1 (Phase 2 increment 1, D2).
+  await store.create(withCompletionCalculation({
     assessmentId: id, acceleratorId: 'cost-iq', releaseId: 'r', methodologyVersion: '6.6.0', status, respondentEmail: owner, clientName: 'Example Bank',
     selectedAreasJson: JSON.stringify(scope.selectedAreas), answersJson: JSON.stringify(answers), resultJson: JSON.stringify(await engine.evaluateCostIq({ answers, scope })),
     startedAt: '2026-11-03T09:00:00Z', updatedAt: '2026-11-03T10:00:00Z', completedAt: '2026-11-03T10:00:00Z'
-  } as any);
+  } as any));
 }
 
 let routes: Record<string, (claims: Record<string, unknown> | null) => Promise<{ status: number; body: string; headers: any }>>;
