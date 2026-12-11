@@ -205,7 +205,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
     await save();
     await finopsStore.create(finopsRecord({ assessmentId: 'FIQ-0003-other', respondentEmail: OTHER.email }));
     await finopsStore.create(finopsRecord({ assessmentId: 'FIQ-0002-draft', status: 'in_progress', resultJson: null }));
-    expect((await link(undefined, { f: 'FIQ-0003-other' })).status).toBe(403);
+    expect((await link(undefined, { f: 'FIQ-0003-other' })).status).toBe(404);   // R-1: as if it did not exist
     expect((await link(undefined, { f: 'FIQ-0002-draft' })).status).toBe(409);
     expect((await link(undefined, { f: 'FIQ-9999-none' })).status).toBe(404);
     const noFinops = { email: NO_FINOPS, sub: 's9', 'cognito:groups': ['Consultant'] };

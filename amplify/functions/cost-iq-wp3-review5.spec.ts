@@ -135,7 +135,7 @@ describe('L-2 (Option A): a FinOps IQ result may be linked by its owner only', (
         await setup(C.email);
         const before = await store.get(ID);
         const r = await link(as(C, form), 'FIQ-theirs');
-        expect([r.status, r.body.error]).toEqual([403, 'finops_assessment_access_denied']);
+        expect([r.status, r.body.error]).toEqual([404, 'finops_assessment_not_found']);   // R-1
         expect(await store.get(ID)).toEqual(before);
         expect(audit.all()).toEqual([]);
       });
@@ -157,7 +157,7 @@ describe('L-2 (Option A): a FinOps IQ result may be linked by its owner only', (
         await setup(AC.email);
         const before = await store.get(ID);
         const r = await link(as(AC, form), 'FIQ-theirs');
-        expect([r.status, r.body.error]).toEqual([403, 'finops_assessment_access_denied']);
+        expect([r.status, r.body.error]).toEqual([404, 'finops_assessment_not_found']);   // R-1
         expect(await store.get(ID)).toEqual(before);
         expect(audit.all()).toEqual([]);
       });
@@ -178,7 +178,7 @@ describe('L-2 (Option A): a FinOps IQ result may be linked by its owner only', (
       outcomes[form] = row;
     }
     expect(new Set(Object.values(outcomes).map(r => r.join('|'))).size).toBe(1);
-    expect(outcomes.array.map(x => x.split(':')[2])).toEqual(['200', '403', '200', '403', '403']);
+    expect(outcomes.array.map(x => x.split(':')[2])).toEqual(['200', '404', '200', '404', '403']);   // R-1: another user's source is 404
   });
 
   it('7. groups, roles or an owner named in the body, headers or query grant nothing', async () => {
@@ -193,7 +193,7 @@ describe('L-2 (Option A): a FinOps IQ result may be linked by its owner only', (
       await setup(who.email);
       const before = await store.get(ID);
       const r = await link(who, 'FIQ-theirs', forged);
-      expect([r.status, r.body.error], who.email).toEqual([403, 'finops_assessment_access_denied']);
+      expect([r.status, r.body.error], who.email).toEqual([404, 'finops_assessment_not_found']);   // R-1
       // A caller in neither Cost IQ group gets nothing from forged groups either.
       expect((await link(NONE, 'FIQ-theirs', forged)).body.error).toBe('cost_iq_staff_required');
       expect(await store.get(ID)).toEqual(before);
@@ -361,5 +361,106 @@ describe('L-1: an assessment the caller may not read answers as one that does no
     // Save over another user's id stays a 403 collision (save and create handling unchanged).
     const hijack = await call(M, ev('POST', '/api/cost-iq/assessment', C2, { body: { action: 'save', snapshot: { assessmentId: ID, selectedAreasJson: '[]', answersJson: '{}' } } }));
     expect(hijack.status).toBe(403);
+  });
+});
+
+describe('R-1: another user\'s FinOps IQ result is indistinguishable from one that does not exist', () => {
+  const REASON = 'Linking the client FinOps result';
+  const VICTIM = 'victim@example.com';
+  const link = (who: any, fid: string, extra: { body?: Record<string, unknown>; headers?: Record<string, string>; query?: Record<string, string> } = {}) =>
+    call(M, ev('POST', '/api/cost-iq/assessment', who, { body: { action: 'link_finops', assessmentId: ID, finopsAssessmentId: fid, reason: REASON, ...extra.body }, headers: extra.headers, query: extra.query }));
+  const draft = (owner: string, id: string) => finops.create({ assessmentId: id, clientName: 'Example Bank', respondentEmail: owner, status: 'in_progress', mode: 'workshop',
+    engineVersion: 'x', requestJson: '{}', startedAt: '2026-10-14T00:00:00Z', resultJson: null } as any);
+  /** The caller owns the Cost IQ assessment; their own and the victim's FinOps results, completed and not. */
+  async function setup(owner: string) {
+    await seedCostIq(owner);
+    await seedFinOps(owner, 'FIQ-own-done'); await draft(owner, 'FIQ-own-draft');
+    await seedFinOps(VICTIM, 'FIQ-victim-done'); await draft(VICTIM, 'FIQ-victim-draft');
+  }
+  const NOT_FOUND = { ok: false, error: 'finops_assessment_not_found' };
+
+  for (const who of [C, AC]) {
+    it(`1. ${who.email}: their own completed result links, with exactly one finops_linked event`, async () => {
+      await setup(who.email);
+      const r = await link(who, 'FIQ-own-done');
+      expect(r.status).toBe(200);
+      expect((await store.get(ID))?.finopsAssessmentId).toBe('FIQ-own-done');
+      expect(audit.all().map(e => e.action)).toEqual(['finops_linked']);
+      expect(audit.all()[0]).toMatchObject({ actorEmail: who.email, reason: REASON });
+    });
+
+    it(`2. ${who.email}: their own unfinished result keeps its 409`, async () => {
+      await setup(who.email);
+      const r = await link(who, 'FIQ-own-draft');
+      expect([r.status, r.body.error]).toEqual([409, 'finops_assessment_not_completed']);
+    });
+
+    it(`3-6, 9. ${who.email}: another user's completed or unfinished result and a nonexistent one give the same 404, and change nothing`, async () => {
+      await setup(who.email);
+      const before = await store.get(ID);
+      const other = await link(who, 'FIQ-victim-done');
+      const otherDraft = await link(who, 'FIQ-victim-draft');
+      const missing = await link(who, 'FIQ-does-not-exist');
+      for (const r of [other, otherDraft, missing]) {
+        expect(r.status).toBe(404);
+        expect(r.body).toEqual(NOT_FOUND);   // requestId is left out by call(); everything else is compared
+      }
+      expect(other.body).toEqual(missing.body);
+      expect(otherDraft.body).toEqual(missing.body);
+      expect(await store.get(ID)).toEqual(before);
+      expect(audit.all()).toEqual([]);
+    });
+  }
+
+  it('6. the same holds under every groups-claim format', async () => {
+    for (const form of Object.keys(FORMS)) {
+      store = memoryStore(); finops = finopsMemoryStore(); audit = memoryAuditStore();
+      M = manage(store, () => NOW, undefined, finops as any, audit);
+      await setup(AC.email);
+      const rs = [await link(as(AC, form), 'FIQ-victim-done'), await link(as(AC, form), 'FIQ-victim-draft'), await link(as(AC, form), 'FIQ-does-not-exist')];
+      expect(rs.map(r => [r.status, r.body]), form).toEqual(Array(3).fill([404, NOT_FOUND]));
+    }
+  });
+
+  it('7. without the saved FinOps IQ permission, own, another user\'s and nonexistent IDs all keep the same 403 permission denial', async () => {
+    const who = { ...C, email: NO_FINOPS };
+    await setup(NO_FINOPS);
+    const before = await store.get(ID);
+    const rs = [await link(who, 'FIQ-own-done'), await link(who, 'FIQ-victim-done'), await link(who, 'FIQ-victim-draft'), await link(who, 'FIQ-does-not-exist')];
+    for (const r of rs) expect([r.status, r.body.error]).toEqual([403, 'finops_access_denied']);
+    expect(new Set(rs.map(r => JSON.stringify(r.body))).size).toBe(1);
+    expect(await store.get(ID)).toEqual(before);
+    expect(audit.all()).toEqual([]);
+  });
+
+  it('8. a forged owner or groups in the body, headers or query does not reach another user\'s result', async () => {
+    await setup(C.email);
+    const before = await store.get(ID);
+    const forged = {
+      body: { respondentEmail: VICTIM, owner: VICTIM, email: VICTIM, 'cognito:groups': ['Admin', 'Consultant'], groups: ['Admin'], admin: true },
+      headers: { 'x-cognito-groups': 'Admin,Consultant', 'x-user-email': VICTIM },
+      query: { respondentEmail: VICTIM, groups: 'Admin' }
+    };
+    const forgedClaims = { ...C, 'cognito:groups': ['Consultant'], respondentEmail: VICTIM, owner: VICTIM };
+    for (const r of [await link(C, 'FIQ-victim-done', forged), await link(forgedClaims, 'FIQ-victim-done')]) expect([r.status, r.body]).toEqual([404, NOT_FOUND]);
+    expect(await store.get(ID)).toEqual(before);
+    expect(audit.all()).toEqual([]);
+  });
+
+  it('10. an Admin + Consultant cannot link another user\'s result; an Admin alone is refused by role before any lookup', async () => {
+    await setup(AC.email);
+    expect((await link(AC, 'FIQ-victim-done')).status).toBe(404);
+    const adminOnly = [await link(A, 'FIQ-victim-done'), await link(A, 'FIQ-does-not-exist')];
+    for (const r of adminOnly) expect([r.status, r.body.error]).toEqual([403, 'consultant_role_required']);
+    expect((await store.get(ID))?.finopsAssessmentId ?? null).toBeNull();
+    expect(audit.all()).toEqual([]);
+  });
+
+  it('invalid input keeps its existing responses', async () => {
+    await setup(C.email);
+    expect((await link(C, 'FIQ-own-done', { body: { reason: '' } })).status).toBe(400);
+    expect((await link(C, '')).status).toBe(400);
+    expect((await call(M, ev('POST', '/api/cost-iq/assessment', C, { body: { action: 'link_finops', assessmentId: ID, finopsAssessmentId: 7, reason: REASON } }))).status).toBe(400);
+    expect(audit.all()).toEqual([]);
   });
 });

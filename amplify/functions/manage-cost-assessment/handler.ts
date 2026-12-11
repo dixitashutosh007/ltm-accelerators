@@ -296,9 +296,10 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         if (typeof fid !== 'string' || !fid) return respond(400, { ok: false, error: 'link_finops requires finopsAssessmentId.' });
         if (!(await holdsPermission(event, 'finops-iq'))) return respond(403, { ok: false, error: 'finops_access_denied' });
         const source = await finops.get(fid);
-        if (!source) return respond(404, { ok: false, error: 'finops_assessment_not_found' });
         // L-2 (owner decision, Option A): the caller's own FinOps IQ result only, by the canonical Cost IQ identity.
-        if (!canLinkFinOpsSource(who, source)) return respond(403, { ok: false, error: 'finops_assessment_access_denied' });
+        // R-1: another user's result answers exactly as one that does not exist, whatever its status, so a guessed ID
+        // reveals nothing (the L-1 pattern). Ownership is checked before status, so the 409 below is the owner's only.
+        if (!source || !canLinkFinOpsSource(who, source)) return respond(404, { ok: false, error: 'finops_assessment_not_found' });
         if (source.status !== 'completed' || !source.resultJson) return respond(409, { ok: false, error: 'finops_assessment_not_completed' });
         const summary = costIqSummary(JSON.parse(source.resultJson));
         const rev = withRevision(item, { finopsAssessmentId: fid, finopsSummaryJson: JSON.stringify(summary) }, 'finops_link', at);
