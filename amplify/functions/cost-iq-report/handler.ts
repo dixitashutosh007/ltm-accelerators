@@ -10,13 +10,17 @@
  * and the calculation the server stored with it (calculation.ts): the money, evidence gates, feasibility, ownership, FinOps
  * IQ summary, sizing parameters and versions as calculated then, never recomputed with today's rules. A completed
  * assessment with no calculation, or one that fails verification, has no report until a consultant records one; nothing
- * falls back to the current rules. A record belongs to its respondent (Admins may read any). Read-only.
+ * falls back to the current rules. Read-only.
+ *
+ * WP3 (blueprint §5.2 rows 21 to 23; OD-3, D-4): staff only, by Cognito group. The consultant edition goes to a Consultant on
+ * their own assessment, or an Admin + Consultant on any. The client edition, CIO brief and CSV go to the owner, or to an
+ * Admin + Consultant on another's assessment; an Admin-only user gets none of another user's documents (oversight is
+ * through the Tier A and B views). A deleted assessment has no documents (410).
  */
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomUUID } from 'node:crypto';
 import { corsHeaders } from '../_shared/http';
-import { authorized, canAccess } from '../_shared/resilience-data';
-import { withAcceleratorAccess, isConsultant } from '../_shared/access';
+import { canClientDocuments, canConsultantEdition, canRead, costIqIdentity, isStaff, withCostIqStaff } from '../_shared/cost-iq-access';
 import { checkCostIqReport } from '../../../packages/engine-core/src/report-checks/accelerators';
 import { failureMessage } from '../../../packages/engine-core/src/report-checks';
 import { costIqBacklog, costIqBrief, costIqReport } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
@@ -41,7 +45,9 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
     const respond = (statusCode: number, body: Record<string, unknown>): APIGatewayProxyResultV2 => ({ statusCode, headers, body: JSON.stringify({ ...body, requestId }) });
     const method = event.requestContext?.http?.method || 'GET';
     if (method === 'OPTIONS') return respond(200, {});
-    if (!authorized(event)) return respond(403, { ok: false, error: 'forbidden' });
+    const who = costIqIdentity(event);
+    if (!who) return respond(403, { ok: false, error: 'forbidden' });
+    if (!isStaff(who)) return respond(403, { ok: false, error: 'cost_iq_staff_required', message: 'Cost IQ is for LTM consultants and administrators.' });
     // D4: the report renderer is part of the release; a draft serves permitted callers only.
     const gate = costIqRelease(event);
     if (!gate.ok) return respond(gate.status, { ok: false, error: gate.error, message: gate.message });
@@ -49,18 +55,22 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
 
     const q = event.queryStringParameters ?? {};
     const format = q.format || 'pdf';
-    // The consultant edition (statement-of-work draft, consultant notes, internal IDs) goes to LTM consultants only (M8); without a
-    // view, each caller gets the edition for their role.
-    const consultant = isConsultant(event);
-    if (q.view === 'consultant' && !consultant && format !== 'brief') return respond(403, { ok: false, error: 'consultant_role_required', message: 'The consultant edition is for LTM consultants. Download the client edition instead.' });
-    const view = q.view === 'client' || !consultant ? 'client' : 'consultant';
+    // The consultant edition (statement-of-work draft, consultant notes, internal IDs) goes to members of the Consultant group
+    // only (M8, WP3); without a view, each caller gets the edition for their role.
+    if (q.view === 'consultant' && !who.consultant && format !== 'brief') return respond(403, { ok: false, error: 'consultant_role_required', message: 'The consultant edition is for LTM consultants. Download the client edition instead.' });
     if (!q.assessmentId) return respond(400, { ok: false, error: 'assessmentId is required' });
     if (!FORMATS.has(format)) return respond(400, { ok: false, error: 'format: expected pdf, brief or csv' });
     if (q.revision !== undefined && !/^[1-9]\d{0,3}$/.test(q.revision)) return respond(400, { ok: false, error: 'revision: expected a calculation revision number' });
     try {
       const item = await store.get(q.assessmentId);
       if (!item) return respond(404, { ok: false, error: 'assessment_not_found' });
-      if (!canAccess(event, item.respondentEmail)) return respond(403, { ok: false, error: 'assessment_access_denied' });
+      // L-1: an assessment the caller may not read answers as one that does not exist.
+      if (!canRead(who, item)) return respond(404, { ok: false, error: 'assessment_not_found' });
+      if (item.deletedAt) return respond(410, { ok: false, error: 'assessment_deleted', message: 'This assessment has been deleted, so it has no report.' });
+      // D-4: an Admin-only user oversees another user's assessment through the Tier A and B views, not its documents.
+      if (!canClientDocuments(who, item)) return respond(403, { ok: false, error: 'report_access_denied', message: 'Reports of another user\'s assessment are for consultants who are also administrators.' });
+      const view = q.view === 'client' || format === 'brief' || !canConsultantEdition(who, item) ? 'client' : 'consultant';
+      if (q.view === 'consultant' && format !== 'brief' && view !== 'consultant') return respond(403, { ok: false, error: 'consultant_role_required', message: 'The consultant edition is for LTM consultants. Download the client edition instead.' });
       if (item.status !== 'completed' || !item.resultJson) return respond(409, { ok: false, error: 'assessment_not_completed', message: 'Complete the assessment to produce its report.' });
 
       // D2: the stored, verified calculation, or no report. Never the current rules in its place.
@@ -114,5 +124,5 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
   };
 }
 
-// Only callers with access to the accelerator reach the handler (amplify/functions/_shared/access.ts).
-export const handler = withAcceleratorAccess('cost-iq', createHandler(appSyncStore));
+// WP3: only Cost IQ staff (Cognito Consultant or Admin group) reach the handler (_shared/cost-iq-access.ts).
+export const handler = withCostIqStaff(createHandler(appSyncStore));

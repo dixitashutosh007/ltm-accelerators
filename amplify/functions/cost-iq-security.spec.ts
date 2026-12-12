@@ -23,8 +23,8 @@ const engine = require('../../packages/engine-core/src/accelerators/cost-iq/eval
 setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));
 setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
 
-const OWNER = { email: 'owner@example.com', sub: 's1' };
-const OTHER = { email: 'other@example.com', sub: 's2' };
+const OWNER = { email: 'owner@example.com', sub: 's1', 'cognito:groups': ['Consultant'] };
+const OTHER = { email: 'other@example.com', sub: 's2', 'cognito:groups': ['Consultant'] };
 const ADMIN = { email: 'admin@example.com', sub: 's3', 'cognito:groups': ['Admin'] };
 const NOW = new Date('2026-11-05T10:00:00Z');
 let store: CostIqAssessmentStore;
@@ -57,8 +57,8 @@ beforeEach(() => {
     'read one': c => run(m, ev('GET', '/api/cost-iq/assessment', c, undefined, { assessmentId: 'CIQ-0001-sec' })),
     'save over it': c => run(m, ev('POST', '/api/cost-iq/assessment', c, { action: 'save', snapshot: { assessmentId: 'CIQ-0001-sec', releaseId: 'r', methodologyVersion: 'm', selectedAreasJson: '[]', answersJson: '{}' } })),
     'complete it': c => run(m, ev('POST', '/api/cost-iq/assessment', c, { action: 'complete', snapshot: { assessmentId: 'CIQ-0001-sec', releaseId: 'r', methodologyVersion: 'm', selectedAreasJson: '[]', answersJson: '{}' } })),
-    'record lever evidence': c => run(m, ev('POST', '/api/cost-iq/assessment', c, { action: 'set_lever_evidence', assessmentId: 'CIQ-0001-sec', evidence: null })),
-    'unlink FinOps': c => run(m, ev('POST', '/api/cost-iq/assessment', c, { action: 'unlink_finops', assessmentId: 'CIQ-0001-sec' })),
+    'record lever evidence': c => run(m, ev('POST', '/api/cost-iq/assessment', c, { action: 'set_lever_evidence', reason: 'Recorded in a test', assessmentId: 'CIQ-0001-sec', evidence: null })),
+    'unlink FinOps': c => run(m, ev('POST', '/api/cost-iq/assessment', c, { action: 'unlink_finops', reason: 'Recorded in a test', assessmentId: 'CIQ-0001-sec' })),
     'delete': c => run(m, ev('POST', '/api/cost-iq/assessment', c, { action: 'delete', assessmentId: 'CIQ-0001-sec' })),
     'report PDF': c => run(r, ev('GET', '/api/cost-iq/report', c, undefined, { assessmentId: 'CIQ-0001-sec' })),
     'report CSV': c => run(r, ev('GET', '/api/cost-iq/report', c, undefined, { assessmentId: 'CIQ-0001-sec', format: 'csv' })),
@@ -74,7 +74,8 @@ describe('Cost IQ routes: who can reach a record', () => {
     const before = JSON.stringify(await store.get('CIQ-0001-sec'));
     for (const [name, go] of Object.entries(routes)) {
       const r = await go(OTHER);
-      expect(r.status, name).toBe(403);
+      // L-1: a record the caller may not read answers as one that does not exist; save and complete keep 403 (id collision).
+      expect(r.status, name).toBe(name === 'save over it' || name === 'complete it' ? 403 : 404);
       expect(r.body, name).not.toContain('Example Bank');
     }
     expect(JSON.stringify(await store.get('CIQ-0001-sec'))).toBe(before);
@@ -86,21 +87,23 @@ describe('Cost IQ routes: who can reach a record', () => {
     expect(await store.get('CIQ-0001-sec')).not.toBeNull();
   });
 
-  it('the owner and an Admin reach the record on the read routes', async () => {
+  it('the owner reaches the record and its documents; an Admin-only user reads it but gets none of its documents (WP3, D-4)', async () => {
     await seed('CIQ-0001-sec', OWNER.email);
-    for (const who of [OWNER, ADMIN]) {
-      expect((await routes['read one'](who)).status).toBe(200);
-      expect((await routes['report PDF'](who)).status).toBe(200);
-      expect((await routes['report CSV'](who)).status).toBe(200);
-    }
+    expect((await routes['read one'](OWNER)).status).toBe(200);
+    expect((await routes['report PDF'](OWNER)).status).toBe(200);
+    expect((await routes['report CSV'](OWNER)).status).toBe(200);
+    expect((await routes['read one'](ADMIN)).status).toBe(200);
+    expect((await routes['report PDF'](ADMIN)).status).toBe(403);
+    expect((await routes['report CSV'](ADMIN)).status).toBe(403);
   });
 
   it('a record saved before owners were recorded is Admin-only, and read-only even for an Admin', async () => {
     await seed('CIQ-0001-sec', null);
-    expect((await routes['read one'](OWNER)).status).toBe(403);
+    expect((await routes['read one'](OWNER)).status).toBe(404);   // L-1
     expect((await routes['read one'](ADMIN)).status).toBe(200);
-    for (const name of ['record lever evidence', 'unlink FinOps', 'AI switch on']) expect((await routes[name](ADMIN)).status, name).toBe(409);
-    expect((await routes['AI switch on'](OWNER)).status).toBe(403);
+    // WP3: an Admin-only user does no consulting work at all (OD-5), so these are refused before the record is looked at.
+    for (const name of ['record lever evidence', 'unlink FinOps', 'AI switch on']) expect((await routes[name](ADMIN)).body, name).toContain('consultant_role_required');
+    expect((await routes['AI switch on'](OWNER)).status).toBe(404);   // L-1: an ownerless record is not theirs to read
     expect((await store.get('CIQ-0001-sec'))!.aiEnabled).toBeFalsy();
   });
 

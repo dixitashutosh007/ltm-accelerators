@@ -1,6 +1,6 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { corsHeaders } from '../_shared/http';
-import { withAcceleratorAccess } from '../_shared/access';
+import { costIqIdentity, withCostIqStaff } from '../_shared/cost-iq-access';
 import { NOTICES } from '../../../packages/engine-core/src/accelerators/cost-iq/notices';
 import { evaluateCostIq, metadata, questions } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
 import { plausibilityChecks } from '../../../packages/engine-core/src/accelerators/cost-iq/plausibility';
@@ -30,9 +30,19 @@ export const evaluate = async (event: APIGatewayProxyEventV2): Promise<APIGatewa
 
   try {
     if (method === 'GET' && path.endsWith('/metadata')) return response(200, { ...metadata(), notices: NOTICES }, id);
-    if (method === 'GET' && path.endsWith('/questions')) return response(200, questions(), id);
+    // L-3 (owner decision): the question bank is for all Cost IQ staff, but the consultant-only input definitions
+    // (consultantInputs: BASE:, EV:, FEAS: keys, evidence levels, feasibility, spend split) go to Consultants only.
+    const consultant = !!costIqIdentity(event)?.consultant;
+    if (method === 'GET' && path.endsWith('/questions')) {
+      const bank = questions();
+      if (consultant) return response(200, bank, id);
+      const { consultantInputs: _omitted, ...rest } = bank as Record<string, unknown>;
+      return response(200, rest, id);
+    }
 
     if (method !== 'POST') return response(405, { error: 'method_not_allowed', requestId: id }, id);
+    // L-3 (owner decision): scoring is a consulting activity, for the Consultant group only (after the release gate).
+    if (!consultant) return response(403, { error: 'consultant_role_required', message: 'Scoring is for LTM consultants.', requestId: id }, id);
 
     let body: any = {};
     if (event.body) {
@@ -96,5 +106,5 @@ export const evaluate = async (event: APIGatewayProxyEventV2): Promise<APIGatewa
   }
 };
 
-// Only signed-in callers with access to Cost IQ reach the handler (amplify/functions/_shared/access.ts).
-export const handler = withAcceleratorAccess('cost-iq', evaluate);
+// WP3: only Cost IQ staff (Cognito Consultant or Admin group; no saved-permission or super-admin shortcut) reach it.
+export const handler = withCostIqStaff(evaluate);

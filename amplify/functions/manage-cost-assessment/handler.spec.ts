@@ -27,7 +27,7 @@ process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
 
 const ME = 'consultant@example.com';
 const NOW = new Date('2026-11-04T10:00:00Z');
-const OTHER = { email: 'other@example.com', sub: 's2' };
+const OTHER = { email: 'other@example.com', sub: 's2', 'cognito:groups': ['Consultant'] };
 const ADMIN = { email: 'admin@example.com', sub: 's3', 'cognito:groups': ['Admin'] };
 let store: CostIqAssessmentStore;
 let finopsStore: FinOpsAssessmentStore;
@@ -41,7 +41,7 @@ setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' 
 
 const event = (method: 'GET' | 'POST', opts: { body?: unknown; query?: Record<string, string>; claims?: Record<string, unknown> } = {}): any => ({
   rawPath: '/api/cost-iq/assessment', headers: {},
-  requestContext: { requestId: 'r1', http: { method }, authorizer: { jwt: { claims: opts.claims ?? { email: ME, sub: 's1' } } } },
+  requestContext: { requestId: 'r1', http: { method }, authorizer: { jwt: { claims: opts.claims ?? { email: ME, sub: 's1', 'cognito:groups': ['Consultant'] } } } },
   body: opts.body === undefined ? undefined : JSON.stringify(opts.body), isBase64Encoded: false, queryStringParameters: opts.query
 });
 const call = async (e: any) => { const r = (await handler(e)) as APIGatewayProxyStructuredResultV2; return { status: r.statusCode, body: JSON.parse(String(r.body)) }; };
@@ -103,35 +103,41 @@ describe('Cost IQ assessment API', () => {
 
   it("does not let another user read, overwrite, list or delete an assessment", async () => {
     await save();
-    expect((await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' }, claims: OTHER }))).status).toBe(403);
+    expect((await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' }, claims: OTHER }))).status).toBe(404);   // L-1
     expect((await save({ clientName: 'Hijack' }, 'save', OTHER)).status).toBe(403);
     expect((await call(event('GET', { claims: OTHER }))).body.data).toEqual([]);
-    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd' }, claims: OTHER }))).status).toBe(403);
+    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd' }, claims: OTHER }))).status).toBe(404);   // L-1
     expect(await store.get('CIQ-0001-abcd')).not.toBeNull();
   });
 
   it('refuses a normal user records saved before CQ1, which have no owner', async () => {
     await store.create({ assessmentId: 'CIQ-legacy-01', acceleratorId: 'cost-iq', releaseId: 'r', methodologyVersion: 'm', status: 'in_progress', selectedAreasJson: '[]', answersJson: '{}', startedAt: 'x', updatedAt: 'x' });
-    expect((await call(event('GET', { query: { assessmentId: 'CIQ-legacy-01' } }))).status).toBe(403);
-    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-legacy-01' } }))).status).toBe(403);
-    // An Admin can read and delete it, but not save it: there is no owner to save it under.
+    expect((await call(event('GET', { query: { assessmentId: 'CIQ-legacy-01' } }))).status).toBe(404);   // L-1
+    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-legacy-01', reason: 'Not mine to delete' } }))).status).toBe(404);   // L-1
+    // An Admin can read it and soft-delete it, but not save it: saving is a Consultant's (WP3, OD-5), and there is no owner.
     expect((await call(event('GET', { query: { assessmentId: 'CIQ-legacy-01' }, claims: ADMIN }))).status).toBe(200);
-    expect((await save({ assessmentId: 'CIQ-legacy-01' }, 'save', ADMIN)).status).toBe(409);
-    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-legacy-01' }, claims: ADMIN }))).status).toBe(200);
+    expect((await save({ assessmentId: 'CIQ-legacy-01' }, 'save', ADMIN)).body.error).toBe('consultant_role_required');
+    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-legacy-01', reason: 'Ownerless record from before CQ1' }, claims: ADMIN }))).status).toBe(200);
     expect(activity.removeAssessment).not.toHaveBeenCalled();
   });
 
-  it('lets an Admin read and delete any assessment', async () => {
+  it('lets an Admin read any assessment and soft-delete it with a reason (WP3, D-2)', async () => {
     await save();
     expect((await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' }, claims: ADMIN }))).status).toBe(200);
-    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd' }, claims: ADMIN }))).status).toBe(200);
+    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd' }, claims: ADMIN }))).body.error).toBe('reason_required');
+    expect((await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd', reason: 'Duplicate of another draft' }, claims: ADMIN }))).status).toBe(200);
+    expect((await store.get('CIQ-0001-abcd'))?.deletedBy).toBe('admin@example.com');
   });
 
-  it("delete removes the record and the owner's activity pointer", async () => {
+  it("delete is a soft delete: the record is kept and hidden, and the owner's activity pointer is removed (WP3, OWN-3)", async () => {
     await save();
-    const del = await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd' } }));
-    expect(del.body.data).toEqual({ assessmentId: 'CIQ-0001-abcd', deleted: true });
-    expect(await store.get('CIQ-0001-abcd')).toBeNull();
+    const del = await call(event('POST', { body: { action: 'delete', assessmentId: 'CIQ-0001-abcd', reason: 'Started by mistake' } }));
+    expect(del.body.data).toEqual({ assessmentId: 'CIQ-0001-abcd', deleted: true, deletedAt: NOW.toISOString() });
+    const kept = await store.get('CIQ-0001-abcd');
+    expect(kept).toMatchObject({ deletedAt: NOW.toISOString(), deletedBy: ME, deletionReason: 'Started by mistake' });
+    expect(kept?.answersJson).toBeTruthy();
+    expect((await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' } }))).status).toBe(410);
+    expect((await call(event('GET'))).body.data).toEqual([]);
     expect(activity.removeAssessment).toHaveBeenCalledWith(ME, 'cost-iq', 'CIQ-0001-abcd');
   });
 
@@ -169,7 +175,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
     requestJson: '{}', startedAt: '2026-10-14T00:00:00Z', completedAt: '2026-10-14T01:00:00Z', resultJson: JSON.stringify(run()), ...over
   }) as any;
   const link = (claims?: Record<string, unknown>, ids: { a?: string; f?: string } = {}) =>
-    call(event('POST', { body: { action: 'link_finops', assessmentId: ids.a ?? 'CIQ-0001-abcd', finopsAssessmentId: ids.f ?? 'FIQ-0001-done' }, claims }));
+    call(event('POST', { body: { action: 'link_finops', reason: 'Recorded in a test', assessmentId: ids.a ?? 'CIQ-0001-abcd', finopsAssessmentId: ids.f ?? 'FIQ-0001-done' }, claims }));
 
   it("lists the caller's completed FinOps IQ assessments, and only theirs", async () => {
     await finopsStore.create(finopsRecord());
@@ -199,10 +205,10 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
     await save();
     await finopsStore.create(finopsRecord({ assessmentId: 'FIQ-0003-other', respondentEmail: OTHER.email }));
     await finopsStore.create(finopsRecord({ assessmentId: 'FIQ-0002-draft', status: 'in_progress', resultJson: null }));
-    expect((await link(undefined, { f: 'FIQ-0003-other' })).status).toBe(403);
+    expect((await link(undefined, { f: 'FIQ-0003-other' })).status).toBe(404);   // R-1: as if it did not exist
     expect((await link(undefined, { f: 'FIQ-0002-draft' })).status).toBe(409);
     expect((await link(undefined, { f: 'FIQ-9999-none' })).status).toBe(404);
-    const noFinops = { email: NO_FINOPS, sub: 's9' };
+    const noFinops = { email: NO_FINOPS, sub: 's9', 'cognito:groups': ['Consultant'] };
     await call(event('POST', { body: { action: 'save', snapshot: snapshot({ assessmentId: 'CIQ-0009-nofin' }) }, claims: noFinops }));
     await finopsStore.create(finopsRecord({ assessmentId: 'FIQ-0009-nofin', respondentEmail: NO_FINOPS }));
     expect((await link(noFinops, { a: 'CIQ-0009-nofin', f: 'FIQ-0009-nofin' })).status).toBe(403);
@@ -214,7 +220,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
     await save();
     await finopsStore.create(finopsRecord());
     await finopsStore.create(finopsRecord({ assessmentId: 'FIQ-0004-oth2', respondentEmail: OTHER.email }));
-    expect((await link(OTHER, { f: 'FIQ-0004-oth2' })).status).toBe(403);
+    expect((await link(OTHER, { f: 'FIQ-0004-oth2' })).status).toBe(404);   // L-1: the Cost IQ record is not disclosed
   });
 
   it('links after completion without touching the answers or the Cost IQ result', async () => {
@@ -234,7 +240,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
     await save();
     await finopsStore.create(finopsRecord());
     await link();
-    expect((await call(event('POST', { body: { action: 'unlink_finops', assessmentId: 'CIQ-0001-abcd' } }))).status).toBe(200);
+    expect((await call(event('POST', { body: { action: 'unlink_finops', reason: 'Recorded in a test', assessmentId: 'CIQ-0001-abcd' } }))).status).toBe(200);
     const one = await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' } }));
     expect(one.body.data.finopsAssessmentId ?? null).toBeNull();
     expect(one.body.data.finopsSummaryJson ?? null).toBeNull();
@@ -242,7 +248,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
 
   describe('non-cloud lever evidence', () => {
     const evidence = (over: Record<string, unknown> = {}) => ({ currency: 'GBP', internalRatePerFteMonth: 9000, levers: { 'LEV-11': { unusedAnnualCost: 800000, addressableSpend: 2000000 } }, ...over });
-    const setEv = (e: unknown, claims?: Record<string, unknown>) => call(event('POST', { body: { action: 'set_lever_evidence', assessmentId: 'CIQ-0001-abcd', evidence: e }, claims }));
+    const setEv = (e: unknown, claims?: Record<string, unknown>) => call(event('POST', { body: { action: 'set_lever_evidence', reason: 'Recorded in a test', assessmentId: 'CIQ-0001-abcd', evidence: e }, claims }));
 
     it('stores the measured figures for the owner without touching answers or result, keeps them across a save, and clears them', async () => {
       await save({ clientCurrency: 'GBP' });
@@ -266,7 +272,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
 
     it('refuses someone else\'s assessment', async () => {
       await save({ clientCurrency: 'GBP' });
-      expect((await setEv(evidence(), OTHER)).status).toBe(403);
+      expect((await setEv(evidence(), OTHER)).status).toBe(404);   // L-1
     });
   });
 
@@ -306,7 +312,7 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
     const r = (await report(event('GET', { query: { assessmentId: ID, format: 'csv', view: 'consultant', ...query }, claims: { email: ME, sub: 's1', 'cognito:groups': '[Consultant]' } }))) as APIGatewayProxyStructuredResultV2;
     return { status: r.statusCode, body: String(r.body), revision: (r.headers as any)?.['X-Cost-Iq-Calculation'] };
   };
-  const lever = (feasibility: Record<string, string>, evidence: Record<string, string[]> = { 'F-009': F009 }) => ({ action: 'set_lever_evidence', assessmentId: ID, evidence: { currency: 'GBP', levers: {}, feasibility, evidence } });
+  const lever = (feasibility: Record<string, string>, evidence: Record<string, string[]> = { 'F-009': F009 }) => ({ action: 'set_lever_evidence', reason: 'Recorded in a test', assessmentId: ID, evidence: { currency: 'GBP', levers: {}, feasibility, evidence } });
 
   beforeEach(() => {
     handler = createHandler(store, () => NOW, undefined, finopsStore);
@@ -359,7 +365,7 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
     expect(first).toMatchObject({ status: 200, revision: '1' });
     expect((await post(lever({ 'F-009': 'MEDIUM' }))).status).toBe(200);
     expect((await post(lever({ 'F-009': 'LOW' }))).status).toBe(200);
-    expect((await post({ action: 'set_lever_evidence', assessmentId: ID, evidence: null })).status).toBe(200);
+    expect((await post({ action: 'set_lever_evidence', reason: 'Recorded in a test', assessmentId: ID, evidence: null })).status).toBe(200);
     const revs = await revisions();
     expect(revs.map(r => [r.revision, r.previousRevision, r.basis, r.reason])).toEqual([[1, null, 'completion', 'completed'], [2, 1, 'revision', 'lever_evidence'], [3, 2, 'revision', 'lever_evidence'], [4, 3, 'revision', 'lever_evidence']]);
     const f009 = (r: any) => r.calculation.findings.find((f: any) => f.id === 'F-009').consultant;
@@ -394,8 +400,8 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
     const result = SCENARIOS.map(sc => evaluateFinOpsIqV3({ mode: sc.mode, facts: sc.inputs.facts, answers: Object.fromEntries(Object.entries<string>(sc.inputs.answers).map(([q, c]) => [q, q === 'UN-08' ? UN08[CODE[c]] : CODE[c]])) as any, assessmentDate: '2026-10-14' })).find(r => r.value.moneyShown && r.value.status === 'quantified')!;
     await finopsStore.create({ assessmentId: 'FIQ-0009-done', clientName: 'Example Bank', respondentEmail: ME, status: 'completed', mode: 'workshop', engineVersion: 'x', requestJson: '{}', startedAt: '2026-10-14T00:00:00Z', completedAt: '2026-10-14T01:00:00Z', resultJson: JSON.stringify(result) } as any);
     await post({ action: 'complete', snapshot: snap() });
-    expect((await post({ action: 'link_finops', assessmentId: ID, finopsAssessmentId: 'FIQ-0009-done' })).status).toBe(200);
-    expect((await post({ action: 'unlink_finops', assessmentId: ID })).status).toBe(200);
+    expect((await post({ action: 'link_finops', reason: 'Recorded in a test', assessmentId: ID, finopsAssessmentId: 'FIQ-0009-done' })).status).toBe(200);
+    expect((await post({ action: 'unlink_finops', reason: 'Recorded in a test', assessmentId: ID })).status).toBe(200);
     const revs = await revisions();
     expect(revs.map(r => r.reason)).toEqual(['completed', 'finops_link', 'finops_unlink']);
     expect(revs[1].calculation.finops).toMatchObject({ status: 'quantified' });
@@ -408,20 +414,20 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
 
   it('D2: an assessment completed before calculations has no report until one is recorded, and that one says it is retrospective', async () => {
     await post({ action: 'save', snapshot: snap() });
-    expect((await post({ action: 'record_calculation', assessmentId: ID })).body.error).toBe('assessment_not_completed');
+    expect((await post({ action: 'record_calculation', reason: 'Recorded in a test', assessmentId: ID })).body.error).toBe('assessment_not_completed');
     // Completed before this increment: a result and no calculation.
     await store.update({ assessmentId: ID, status: 'completed', completedAt: NOW.toISOString(), releaseId: 'COSTIQ-1.1.0', methodologyVersion: '6.7.1', resultJson: JSON.stringify(engine.evaluateCostIq({ answers: ANSWERS, scope: { selectedAreas: AREAS } })) });
     const refused = await csv();
     expect(refused.status).toBe(409);
     expect(JSON.parse(refused.body)).toMatchObject({ error: 'calculation_missing' });
-    expect((await post({ action: 'record_calculation', assessmentId: ID }, OTHER)).status).toBe(403);
-    const recorded = await post({ action: 'record_calculation', assessmentId: ID });
+    expect((await post({ action: 'record_calculation', reason: 'Recorded in a test', assessmentId: ID }, OTHER)).status).toBe(404);   // L-1
+    const recorded = await post({ action: 'record_calculation', reason: 'Recorded in a test', assessmentId: ID });
     expect(recorded.status).toBe(200);
     expect(recorded.body.data.calculation).toMatchObject({ current: 1, revisions: [{ revision: 1, basis: 'retrospective', reason: 'recorded' }] });
     const [r1] = await revisions();
     expect(r1).toMatchObject({ basis: 'retrospective', versions: SERVER, completion: { releaseId: 'COSTIQ-1.1.0', methodologyVersion: '6.7.1' } });
     expect((await csv()).status).toBe(200);
-    expect((await post({ action: 'record_calculation', assessmentId: ID })).body.error).toBe('calculation_exists');
+    expect((await post({ action: 'record_calculation', reason: 'Recorded in a test', assessmentId: ID })).body.error).toBe('calculation_exists');
   });
 
   it('D2: evidence recorded on an assessment completed before calculations makes a retrospective revision 1', async () => {

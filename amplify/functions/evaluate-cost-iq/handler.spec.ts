@@ -19,7 +19,7 @@ setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' 
 const event = (method: string, path: string, opts: { body?: unknown; claims?: Record<string, unknown> | null; origin?: string } = {}): any => ({
   rawPath: path,
   headers: opts.origin ? { origin: opts.origin } : {},
-  requestContext: { requestId: 'req-1', http: { method, path }, ...(opts.claims === null ? {} : { authorizer: { jwt: { claims: opts.claims ?? { email: 'a@example.com', sub: 's' } } } }) },
+  requestContext: { requestId: 'req-1', http: { method, path }, ...(opts.claims === null ? {} : { authorizer: { jwt: { claims: opts.claims ?? { email: 'a@example.com', sub: 's', 'cognito:groups': ['Consultant'] } } } }) },
   body: opts.body === undefined ? undefined : JSON.stringify(opts.body), isBase64Encoded: false
 });
 const call = async (e: any) => { const r = (await handler(e)) as APIGatewayProxyStructuredResultV2; return { status: r.statusCode, headers: r.headers ?? {}, body: JSON.parse(String(r.body || '{}')) }; };
@@ -33,10 +33,13 @@ describe('Cost IQ scoring service access', () => {
     }
   });
 
-  it('refuses a signed-in caller who has no Cost IQ access', async () => {
-    permitted = false;
-    expect((await call(event('GET', '/api/evaluate/cost-iq/questions'))).status).toBe(403);
-    expect((await call(event('POST', '/api/evaluate/cost-iq', { body: { answers: {} } }))).status).toBe(403);
+  it('refuses a signed-in caller in neither Cost IQ group, even one whose saved permissions grant Cost IQ (WP3, OWN-1, AC-01)', async () => {
+    const none = { email: 'a@example.com', sub: 's' };
+    for (const allowed of [false, true]) {
+      permitted = allowed;
+      expect((await call(event('GET', '/api/evaluate/cost-iq/questions', { claims: none }))).status).toBe(403);
+      expect((await call(event('POST', '/api/evaluate/cost-iq', { body: { answers: {} }, claims: none }))).body.error).toBe('cost_iq_staff_required');
+    }
   });
 
   it('serves a permitted caller, and the questions carry the release manifest', async () => {
