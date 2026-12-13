@@ -199,7 +199,7 @@ test.describe('Cost IQ', () => {
     await page.evaluate(() => { answers['CTX-01'] = 'GBP'; answers['CORE-04'] = '25M_50M'; sectionIndex = sections().indexOf('Enterprise Context'); renderAssessment(); });
     const spend = page.getByLabel('Exact annual technology spend in scope, in GBP');
     await spend.fill('0'); await spend.blur();
-    await expect(page.locator('#shareTotal')).toContainText('Not recorded: enter an annual spend greater than zero.');
+    await expect(page.locator('#baseSpend-error')).toContainText('Not recorded: the exact annual spend must be a number greater than zero');
     expect(await page.evaluate(() => answers['BASE:SPEND'])).toBeUndefined();
     await page.locator('#share-INFRA').fill('40'); await page.locator('#share-INFRA').blur();
     await page.evaluate(() => { vq().forEach((q: any) => { if (answers[q.id] !== undefined) return; answers[q.id] = q.options && q.options.length ? (q.interaction === 'multi-select' ? [q.options[0].id] : q.options[q.options.length - 1].id) : (q.interaction === 'stars' ? 1 : 50); }); sectionIndex = sections().length - 1; renderAssessment(); });
@@ -208,6 +208,55 @@ test.describe('Cost IQ', () => {
     if (await anyway.isVisible().catch(() => false)) await anyway.click();
     await expect(page.locator('#pageNotice')).toContainText('The spend split must add up to between 95% and 105%');
     expect(evaluated).toEqual([]);
+  });
+
+  test('a valid baseline edited to an invalid value is removed in memory and in the saved snapshot, and completion cannot use it (WP2.1 review)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
+    world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
+    const saved: Record<string, unknown>[] = [];
+    world.on('POST', ASSESSMENT, ({ body }) => { if (body.snapshot?.answersJson) saved.push(JSON.parse(body.snapshot.answersJson)); return { body: { ok: true, data: body.snapshot ? { ...body.snapshot, respondentEmail: 'consultant@ltm.com' } : { assessmentId: body.assessmentId } } }; });
+    const evaluated: any[] = [];
+    world.on('POST', '/api/evaluate/cost-iq', ({ body }) => { evaluated.push(body); return { body: evaluateCostIq({ answers: body.answers, scope: body.scope }) }; });
+    await page.goto('/cost-iq-v10');
+    await page.getByLabel('Organisation this assessment is for').fill('Example Bank plc');
+    await page.getByRole('button', { name: /Start the assessment/ }).click();
+    await expect(page.locator('.q-card').first()).toBeVisible();
+    const keys = ['BASE:SPEND', 'BASE:SHARE:INFRA', 'BASE:DATA_PLATFORM_SPEND'];
+    const lastSaved = () => saved[saved.length - 1] ?? {};
+    const edit = async (id: string, v: string) => { const f = page.locator('#' + id); await f.fill(v); await f.blur(); };
+
+    // Valid values first: recorded in memory and saved.
+    await page.evaluate(() => { answers['CTX-01'] = 'GBP'; answers['CORE-04'] = '25M_50M'; answers['CORE-05'] = ['INFRA', 'APPS']; sectionIndex = sections().indexOf('Enterprise Context'); renderAssessment(); });
+    await edit('baseSpend', '10000000');
+    await edit('share-INFRA', '40');
+    await page.evaluate(() => { const q = allQuestions.find((x: any) => x.id === 'ADP-79'); if (!questions.some((x: any) => x.id === 'ADP-79')) questions.push(q); sectionIndex = sections().indexOf(q.section); renderAssessment(); });
+    await edit('dpSpend', '2500000');
+    expect(await page.evaluate(k => k.map(x => answers[x]), keys)).toEqual([10000000, 40, 2500000]);
+    await expect.poll(() => keys.map(k => lastSaved()[k])).toEqual([10000000, 40, 2500000]);
+
+    // Each edited to an invalid value: the earlier value goes, the message says so under the field, and the save drops it.
+    await edit('dpSpend', '-5');
+    await expect(page.locator('#dpSpend-error')).toHaveText('Not recorded: the annual spend on these platforms must be a number from 0 to 1,000,000,000,000,000. The earlier value has been removed and will not be used.');
+    await expect(page.locator('#dpSpend')).toHaveAttribute('aria-invalid', 'true');
+    await page.evaluate(() => { sectionIndex = sections().indexOf('Enterprise Context'); renderAssessment(); });
+    await edit('baseSpend', '0');
+    await expect(page.locator('#baseSpend-error')).toHaveText('Not recorded: the exact annual spend must be a number greater than zero and no more than 1,000,000,000,000,000. The earlier value has been removed and will not be used.');
+    await edit('share-INFRA', '150');
+    await expect(page.locator('#share-INFRA-error')).toHaveText('Not recorded: a percentage must be a number from 0 to 100. The earlier value has been removed and will not be used.');
+    await expect(page.locator('#shareTotal')).toHaveText('No split recorded: LTM\'s typical split is used and every dimension counts equally.');
+    expect(await page.evaluate(k => k.map(x => x in answers), keys)).toEqual([false, false, false]);
+    await expect.poll(() => keys.map(k => k in lastSaved())).toEqual([false, false, false]);
+
+    // Completion sends and stores answers without any of the earlier values.
+    await page.evaluate(() => { vq().forEach((q: any) => { if (answers[q.id] !== undefined) return; answers[q.id] = q.options && q.options.length ? (q.interaction === 'multi-select' ? [q.options[0].id] : q.options[q.options.length - 1].id) : (q.interaction === 'stars' ? 1 : 50); }); sectionIndex = sections().length - 1; renderAssessment(); });
+    await page.getByRole('button', { name: /Complete assessment/ }).click();
+    const anyway = page.getByRole('button', { name: 'Complete anyway' });
+    if (await anyway.isVisible().catch(() => false)) await anyway.click();
+    await expect.poll(() => evaluated.length).toBe(1);
+    for (const k of keys) expect(k in evaluated[0].answers, k).toBe(false);
+    await expect.poll(() => saved.length).toBeGreaterThan(0);
+    for (const k of keys) expect(k in lastSaved(), k).toBe(false);
+    expect(world.pageErrors).toEqual([]);
   });
 
   test('a user outside the Consultant group sees no evidence, baseline or feasibility controls (Phase 2)', async ({ page, context, world }) => {
