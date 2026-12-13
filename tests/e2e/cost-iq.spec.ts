@@ -185,6 +185,31 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
+  test('the page checks input with the server\'s contract: a spend of zero is not recorded, and a split outside 95-105% stops completion with a message, not a call (WP2.1)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
+    world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
+    world.on('POST', ASSESSMENT, ({ body }) => ({ body: { ok: true, data: body.snapshot ? { ...body.snapshot, respondentEmail: 'consultant@ltm.com' } : { assessmentId: body.assessmentId } } }));
+    const evaluated: any[] = [];
+    world.on('POST', '/api/evaluate/cost-iq', ({ body }) => { evaluated.push(body); return { body: evaluateCostIq({ answers: body.answers, scope: body.scope }) }; });
+    await page.goto('/cost-iq-v10');
+    await page.getByLabel('Organisation this assessment is for').fill('Example Bank plc');
+    await page.getByRole('button', { name: /Start the assessment/ }).click();
+    await expect(page.locator('.q-card').first()).toBeVisible();
+    expect(await page.evaluate(() => typeof CONTRACT?.validateAnswers)).toBe('function');
+    await page.evaluate(() => { answers['CTX-01'] = 'GBP'; answers['CORE-04'] = '25M_50M'; sectionIndex = sections().indexOf('Enterprise Context'); renderAssessment(); });
+    const spend = page.getByLabel('Exact annual technology spend in scope, in GBP');
+    await spend.fill('0'); await spend.blur();
+    await expect(page.locator('#shareTotal')).toContainText('Not recorded: enter an annual spend greater than zero.');
+    expect(await page.evaluate(() => answers['BASE:SPEND'])).toBeUndefined();
+    await page.locator('#share-INFRA').fill('40'); await page.locator('#share-INFRA').blur();
+    await page.evaluate(() => { vq().forEach((q: any) => { if (answers[q.id] !== undefined) return; answers[q.id] = q.options && q.options.length ? (q.interaction === 'multi-select' ? [q.options[0].id] : q.options[q.options.length - 1].id) : (q.interaction === 'stars' ? 1 : 50); }); sectionIndex = sections().length - 1; renderAssessment(); });
+    await page.getByRole('button', { name: /Complete assessment/ }).click();
+    const anyway = page.getByRole('button', { name: 'Complete anyway' });
+    if (await anyway.isVisible().catch(() => false)) await anyway.click();
+    await expect(page.locator('#pageNotice')).toContainText('The spend split must add up to between 95% and 105%');
+    expect(evaluated).toEqual([]);
+  });
+
   test('a user outside the Consultant group sees no evidence, baseline or feasibility controls (Phase 2)', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));

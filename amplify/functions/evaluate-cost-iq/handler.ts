@@ -2,7 +2,7 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda
 import { corsHeaders } from '../_shared/http';
 import { costIqIdentity, withCostIqStaff } from '../_shared/cost-iq-access';
 import { NOTICES } from '../../../packages/engine-core/src/accelerators/cost-iq/notices';
-import { evaluateCostIq, metadata, questions } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
+import { CostIqInputError, evaluateCostIq, inputContract, metadata, questions } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
 import { plausibilityChecks } from '../../../packages/engine-core/src/accelerators/cost-iq/plausibility';
 import { costIqRelease } from '../_shared/cost-iq-release';
 
@@ -64,35 +64,18 @@ export const evaluate = async (event: APIGatewayProxyEventV2): Promise<APIGatewa
     // The AI routes of the earlier build are gone: the AI narrative is the shared Bedrock service at /api/cost-iq/narrative (CQ8).
     if (path.endsWith('/ai-review') || path.endsWith('/ai-report')) return response(404, { error: 'not_found', requestId: id }, id);
 
-    if (!body.answers || typeof body.answers !== 'object' || Array.isArray(body.answers)) {
-      return response(400, { error: 'answers_object_required', requestId: id }, id);
-    }
-    if (Object.keys(body.answers).length > 500) {
-      return response(400, { error: 'too_many_answers', requestId: id }, id);
-    }
-    for (const [key, value] of Object.entries(body.answers)) {
-      if (key.length > 128) {
-        return response(400, { error: 'invalid_answer_key', requestId: id }, id);
-      }
-      if (Array.isArray(value)) {
-        if (value.length > 100 || value.some(v => typeof v === 'object' && v !== null)) {
-          return response(400, { error: 'invalid_answer_value', requestId: id }, id);
-        }
-      } else if (value !== null && typeof value === 'object') {
-        return response(400, { error: 'invalid_answer_value', requestId: id }, id);
-      }
-    }
+    // WP2.1: the input contract decides what scoring accepts: the answers and the focus areas, and nothing else. Requirement
+    // evidence, feasibility evidence and engine options are not client input here (evidence is recorded, with a reason and
+    // an audit entry, through set_lever_evidence). Nothing is dropped, converted or clamped: invalid input is refused.
+    const check = inputContract.validateEvaluateRequest(body);
+    if (!check.ok) return response(400, { error: 'invalid_input', errors: check.errors, requestId: id }, id);
 
-    const result = await evaluateCostIq({
-      answers: body.answers,
-      scope: body.scope && Array.isArray(body.scope.selectedAreas) ? { selectedAreas: body.scope.selectedAreas.filter((a: unknown) => typeof a === 'string').slice(0, 40) } : null,
-      evidence: body.evidence || body.options?.evidence || {},
-      feasibilityEvidence: body.feasibilityEvidence || body.options?.feasibilityEvidence || {},
-      options: body.options || {}
-    });
+    const result = await evaluateCostIq({ answers: body.answers, scope: body.scope ?? null });
     // A4: answers to confirm, shown to the consultant after scoring. They change nothing in the result.
     return response(200, { ...result, plausibility: plausibilityChecks(body.answers) }, id);
   } catch (error) {
+    // The engine checks its input again (WP2.1); anything the handler's check let through is still refused, never scored.
+    if (error instanceof CostIqInputError) return response(400, { error: 'invalid_input', errors: error.errors, requestId: id }, id);
     console.error('[EvaluateCostIq] Request failed', {
       requestId: id,
       errorName: error instanceof Error ? error.name : 'UnknownError',

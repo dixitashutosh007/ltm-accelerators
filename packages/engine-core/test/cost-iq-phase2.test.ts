@@ -19,7 +19,7 @@ const AREAS: string[] = ['Infrastructure', 'Applications', 'Network', 'Workforce
 const BASE: Record<string, unknown> = {
   'CORE-01': ['ON_PREM', 'NETWORK', 'WORKFORCE', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M',
   'CORE-05': ['INFRA', 'NETWORK', 'PEOPLE', 'EXTERNAL', 'APPS'],
-  'ADP-75': 'UNMANAGED', 'ADP-37': 60, 'CORE-33': 'E', 'ADP-11': 1, 'CORE-35': 'MISMATCH', 'ADP-80': 'NOT_MEASURED', 'CORE-41': 'E'
+  'ADP-75': 'UNMANAGED', 'ADP-37': 60, 'CORE-33': 'E', 'ADP-11': 1, 'CORE-35': 'MISMATCH', 'ADP-80': 'NOT_MEASURED'
 };
 const run = (answers: Record<string, unknown>) => adapter.evaluateCostIq({ answers, scope: { selectedAreas: AREAS } }) as any;
 const input = (answers: Record<string, unknown>): CostIqReportInput => ({ result: run(answers), answers, selectedAreas: AREAS, scope: adapter.scopeCounts({ answers, scope: { selectedAreas: AREAS } }), assessmentDate: '2026-11-30', currency: 'GBP', finops: null, finopsLinkedAt: null });
@@ -47,10 +47,12 @@ describe('2.1 weighting by the client\'s split of spend', () => {
     expect(r.headlines.costIQ).toBe(expected);
   });
 
-  it('ignores a split that does not add up, and says so', () => {
-    const r = run({ ...BASE, 'BASE:SHARE:INFRA': 30, 'BASE:SHARE:PEOPLE': 20 });
-    expect(r.weighting).toMatchObject({ method: 'equal', split: 'invalid' });
-    expect(indicativeFor(input({ ...BASE, 'BASE:SHARE:INFRA': 30 })).basis.splitStatus).toBe('invalid');
+  it('refuses a split that does not add up; a record saved before WP2.1 with one is still read as invalid and ignored', () => {
+    // WP2.1: scoring and completion refuse a split outside 95 to 105 (input contract, final stage).
+    expect(() => run({ ...BASE, 'BASE:SHARE:INFRA': 30, 'BASE:SHARE:PEOPLE': 20 })).toThrow(/share_total/);
+    expect(adapter.spendSplit({ ...BASE, 'BASE:SHARE:INFRA': 30, 'BASE:SHARE:PEOPLE': 20 })).toMatchObject({ status: 'invalid', parts: null });
+    expect(adapter.dimensionWeights(run(BASE).dimensions, adapter.spendSplit({ 'BASE:SHARE:INFRA': 30 })).method).toBe('equal');
+    expect(indicativeFor({ ...input(BASE), answers: { ...BASE, 'BASE:SHARE:INFRA': 30 } }).basis.splitStatus).toBe('invalid');
   });
 
   it('never changes a dimension score or a finding', () => {

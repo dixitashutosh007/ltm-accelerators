@@ -6,8 +6,46 @@ const calibration = require('./canon/config/finding-activation-calibration-v7.1.
 const opportunityGates = require('./canon/config/opportunity-recommendation-gates-v7.1.0.json');
 const RELEASE_MANIFEST = require('./canon/RELEASE_MANIFEST.json');
 const { cioContext } = require('./cio-context.cjs');
-const { applyEvidenceGate } = require('./evidence-gate.cjs');
+const { applyEvidenceGate, parseSuppliedEvidence } = require('./evidence-gate.cjs');
 const INPUTS = require('./consultant-inputs.json');
+const inputContract = require('./input-contract.cjs');
+
+/** The input contract (WP2.1) built from the bank, findings, focus areas and consultant inputs this engine loads. */
+const contract = inputContract.create({
+  questions: config.questions,
+  findingIds: config.findings.map(f => f.id),
+  areas: Object.keys(config.settings?.selection?.areas || {}),
+  inputs: INPUTS
+});
+
+/** Input the contract refuses. `errors` are { path, code }; the message names the first. */
+class CostIqInputError extends Error {
+  constructor(errors) {
+    super(`Cost IQ input refused: ${errors[0] ? `${errors[0].path} ${errors[0].code}` : 'invalid'}`);
+    this.name = 'CostIqInputError';
+    this.errors = errors;
+  }
+}
+const isEmptyObject = v => v === undefined || v === null || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0);
+
+/**
+ * WP2.1: the engine boundary. Answers and focus areas must satisfy the contract at the final stage; requirement evidence
+ * must name findings and their exact requirement items; feasibility evidence and engine options are not accepted (no
+ * caller supplies them, and they would otherwise reach the canonical engine unchecked). Throws CostIqInputError.
+ */
+function checkEngineInput({ answers, scope, evidence, feasibilityEvidence, options }) {
+  const errors = [...contract.validateAnswers(answers, { stage: 'final' }).errors];
+  if (scope != null) {
+    if (typeof scope !== 'object' || Array.isArray(scope)) errors.push({ path: 'scope', code: 'not_object' });
+    else if (scope.selectedAreas != null) errors.push(...contract.validateAreas(scope.selectedAreas, 'scope.selectedAreas').errors);
+  }
+  const ev = parseSuppliedEvidence(evidence ?? undefined);
+  if (!ev.ok) errors.push({ path: 'evidence', code: 'invalid_evidence' });
+  if (!isEmptyObject(feasibilityEvidence)) errors.push({ path: 'feasibilityEvidence', code: 'unsupported_field' });
+  if (!isEmptyObject(options)) errors.push({ path: 'options', code: 'unsupported_field' });
+  if (errors.length) throw new CostIqInputError(errors.slice(0, 20));
+  return ev.value || {};
+}
 
 const K = INPUTS.keys;
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
@@ -73,12 +111,15 @@ function evidenceLevels(answers) {
 }
 
 function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibilityEvidence = {}, options = {} } = {}) {
+  const supplied = checkEngineInput({ answers, scope, evidence, feasibilityEvidence, options });
   const result = canon.evaluate(config, {
     calibration,
     opportunityGates,
     answers,
     selectedAreas: Array.isArray(scope?.selectedAreas) ? scope.selectedAreas : null,
-    options: { ...options, evidence, feasibilityEvidence }
+    // WP2.1: requirement evidence comes only from `evidence` (never from the answers), so `answers._evidence`, which the
+    // contract refuses anyway, cannot reach the canonical engine's own fallback either.
+    options: { evidence: supplied, feasibilityEvidence: {} }
   });
   // Production plan Phase 2: spend-split weighting, and the consultant's evidence and feasibility per finding.
   const split = spendSplit(answers);
@@ -86,7 +127,7 @@ function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibility
   const headlines = weighting.method === 'equal' ? result.headlines : { costIQ: weightedHeadline(result.dimensions, weighting.weights, 'cost'), valueIQ: weightedHeadline(result.dimensions, weighting.weights, 'value') };
   // VM1: the evidence gate per finding. Only requirement items recorded per finding (`evidence`) open it; answer markers
   // (`EV:` keys) set confidence and are shown, but never count as a requirement supplied.
-  const gated = applyEvidenceGate({ findings: result.findings.map(f => ({ ...f, consultant: findingInputs(f, answers) })), opportunities: result.opportunities }, evidence && Object.keys(evidence).length ? evidence : (answers._evidence || {}), answers);
+  const gated = applyEvidenceGate({ findings: result.findings.map(f => ({ ...f, consultant: findingInputs(f, answers) })), opportunities: result.opportunities }, supplied, answers);
   const findings = gated.findings;
   // What the client said about their context, priorities and hotspots, set against the findings (CQ12 slice 2). Moves no score.
   return {
@@ -129,4 +170,4 @@ function scopeCounts({ answers = {}, scope = null } = {}) {
   return { shown: shown.size, answered: [...shown].filter(has).length };
 }
 
-module.exports = { evaluateCostIq, metadata, questions, scopeCounts, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS };
+module.exports = { evaluateCostIq, metadata, questions, scopeCounts, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS, inputContract: contract, CostIqInputError };

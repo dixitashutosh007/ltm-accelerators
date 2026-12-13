@@ -38,8 +38,10 @@ function answerFor(q) {
       return ids.slice(0, Math.min(2, ids.length));
     case 'multi-select-ranking':
     case 'ranking':
+    case 'allocation-ranking':
       return ids.slice(0, Math.min(3, ids.length));
     case 'single-select':
+    case 'true-false':
       return ids[0];
     case 'stars':
       return q.control?.min ?? 1;

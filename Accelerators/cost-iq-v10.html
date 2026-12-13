@@ -11,6 +11,7 @@
 <script src="/assets/s3-reports.js"></script>
 <script src="/assets/rbac-guard.js" data-tool="cost-iq"></script>
 <script src="/assets/cost-iq-persistence.js"></script>
+<script src="/assets/cost-iq-input-contract.js"></script>
 <style>
 :root{--bg:#F8F9FA;--panel:#fff;--ink:#18181B;--muted:#52525B;--line:#E4E4E7;--red:#D33826;--red2:#B82E1A;--red-fill:#FF5E4F;--teal:#226882;--green:#35754d;--amber:#c77b00;--nav:#17212b;--shadow:0 12px 35px rgba(22,34,45,.08)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",Arial,sans-serif;line-height:1.5}.wrap{max-width:1180px;margin:auto;padding:28px}
@@ -56,6 +57,8 @@ let assessmentMetadata={},savedAssessment=null,persistTimer=null,persistQueue=Pr
 // Which questions a client is asked comes from the engine (settings.selection): baseline sections, the sections of each focus area, and the
 // default areas. The page and the engine use one definition, so completeness is counted over the questions shown.
 let BASELINE=[],DEFAULT_AREAS=[],AREAS={};
+// The input contract the server enforces (WP2.1), loaded from /assets/cost-iq-input-contract.js: the same file as the engine's copy.
+let CONTRACT=null;
 const AREA_DESC={
  'Cloud Economics':'Cloud and SaaS footprint and commitments, with a pointer to FinOps IQ for cloud cost practice.',
  'SaaS & Licensing':'SaaS usage, licensing, overlap and renewal economics.',
@@ -90,7 +93,7 @@ async function authedFetch(url,opts){
 async function api(path,opts){const r=await authedFetch(API+path,opts);const t=await r.text();let d={};try{d=t?JSON.parse(t):{}}catch(e){throw Error('Invalid API response ('+r.status+')')}if(!r.ok)throw Error(d.message||d.error||('HTTP '+r.status));return d}
 function boot(){
   showSplash(['Loading Cost IQ engine…','Loading diagnostic framework…','Preparing adaptive assessment…'],function(){
-    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};assessmentMetadata=values[1].release||{};notices=values[1].notices||null;home()}).catch(function(e){fail(e.message)});
+    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};CONTRACT=window.CostIqInputContract?window.CostIqInputContract.create({questions:allQuestions,areas:Object.keys(AREAS),inputs:CINPUTS||{}}):null;assessmentMetadata=values[1].release||{};notices=values[1].notices||null;home()}).catch(function(e){fail(e.message)});
   });
 }
 function showSplash(steps,done){
@@ -197,19 +200,11 @@ function testAnswer(q,profile){
     return profile==='healthy'?max:profile==='challenge'?min:Math.round((min+max)/2);
   }
   if(interaction.includes('star'))return strength;
-  if(interaction.includes('multi-select-ranking')){
-    const opts=q.options||q.choices||[];
-    return opts.slice(0,Math.min(2,opts.length)).map(function(x){return x.value??x.id??x});
-  }
-  if(interaction.includes('multi-select')){
-    const opts=q.options||q.choices||[];
-    return opts.length?[opts[0].value??opts[0].id??opts[0]]:[];
-  }
-  if(interaction.includes('select')||interaction.includes('choice')||interaction.includes('radio')){
-    const opts=q.options||q.choices||[];
-    if(!opts.length)return strength;
-    const x=profile==='challenge'?opts[0]:profile==='healthy'?opts[opts.length-1]:opts[Math.min(1,opts.length-1)];
-    return x.value??x.id??x;
+  const opts=(q.options||q.choices||[]).map(function(x){return x.value??x.id??x}).filter(function(x){return x!=='UNKNOWN'});
+  if(['multi-select','ranking','multi-select-ranking','allocation-ranking'].includes(interaction))return opts.slice(0,Math.min(interaction==='multi-select'?1:2,opts.length));
+  if(['single-select','range','true-false'].includes(interaction)||interaction.includes('select')||interaction.includes('choice')||interaction.includes('radio')){
+    if(!opts.length)return 'UNKNOWN';
+    return profile==='challenge'?opts[0]:profile==='healthy'?opts[opts.length-1]:opts[Math.min(1,opts.length-1)];
   }
   if(interaction.includes('text')||interaction.includes('textarea'))return profile==='healthy'?'Established and measured':profile==='challenge'?'Not established':'Partially established';
   return strength;
@@ -304,7 +299,9 @@ function baselineHTML(){
     '<p id="shareTotal" role="status" class="muted" style="margin-top:8px">'+shareTotalText()+'</p></div>';
 }
 function shareTotalText(){const K=CINPUTS.keys;let t=0,n=0;for(const k in answers)if(k.indexOf(K.sharePrefix)===0&&typeof answers[k]==='number'){t+=answers[k];n++}if(!n)return 'No split recorded: LTM\'s typical split is used and every dimension counts equally.';const ok=t>=CINPUTS.spendSplit.minTotal&&t<=CINPUTS.spendSplit.maxTotal;return 'Split total '+Math.round(t*10)/10+'%. '+(ok?'It will be used.':'It is used only when the parts add up to between '+CINPUTS.spendSplit.minTotal+'% and '+CINPUTS.spendSplit.maxTotal+'%.')}
-function setBase(key,v){if(v===''||v==null)delete answers[key];else{const n=Number(v);if(!(n>=0))return;answers[key]=n}scheduleProgressSave();const t=$('shareTotal');if(t)t.textContent=shareTotalText()}
+function setBase(key,v){const t=$('shareTotal');if(v===''||v==null)delete answers[key];else{const n=Number(v);const c=CONTRACT&&Number.isFinite(n)?CONTRACT.validateAnswers({[key]:n},{stage:'draft'}):{ok:Number.isFinite(n)&&n>=0};if(!c.ok){if(t)t.textContent='Not recorded: '+(key===CINPUTS.keys.spend?'enter an annual spend greater than zero.':'enter a number from 0 to 100.');return}answers[key]=n}scheduleProgressSave();if(t)t.textContent=shareTotalText()}
+// Readable text for the contract's error codes (the server sends the same codes).
+function inputProblem(errors){const e=(errors||[])[0];if(!e)return '';const q=allQuestions.find(function(x){return 'answers.'+x.id===e.path});const what=q?('“'+(q.question||q.text||q.id)+'”'):e.path.replace(/^answers\./,'');return e.code==='share_total'?'The spend split must add up to between '+CINPUTS.spendSplit.minTotal+'% and '+CINPUTS.spendSplit.maxTotal+'%. Correct it, or clear it, before completing.':'An answer cannot be used ('+what+': '+e.code.replace(/_/g,' ')+'). Correct it before completing.'}
 function unknownButton(q){return '<div class="actions" style="margin-top:8px"><button class="btn '+(answers[q.id]==='UNKNOWN'?'primary':'')+'" aria-pressed="'+(answers[q.id]==='UNKNOWN')+'" onclick="setUnknown(\''+q.id+'\')">Don’t know</button></div>'}
 function pick(id,v){answers[id]=v;scheduleProgressSave();renderAssessment()}function toggle(id,v){const a=Array.isArray(answers[id])?[...answers[id]]:[];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);answers[id]=a;scheduleProgressSave();renderAssessment()}function setStar(id,v){answers[id]=v;scheduleProgressSave();renderAssessment()}function setSlider(id,v){answers[id]=Number(v);scheduleProgressSave();const x=$('sv-'+id);if(x)x.textContent=v}function setUnknown(id){answers[id]='UNKNOWN';scheduleProgressSave();renderAssessment()}
 // Scored questions shown and left blank: the engine counts each as "Don't know" (lowest level). Said before completing, not after.
@@ -350,6 +347,7 @@ function backQ(){
   if(sectionIndex>0){sectionIndex--;qIndex=0;renderAssessment();}else home();
 }
 async function runEngine(){
+  if(CONTRACT){const c=CONTRACT.validateAnswers(answers,{stage:'final'});if(!c.ok){notify(inputProblem(c.errors));return}}
   clearTimeout(persistTimer);persistTimer=null;
   $('app').innerHTML='<div class="card" style="text-align:center;padding:70px 30px"><div class="pulse" style="margin:auto"><div class="core"></div></div><h2>Reviewing your diagnostic…</h2><p class="muted">Cost IQ is scoring your answers on the server.</p></div>';
   try{assessment=await api('/api/evaluate/cost-iq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:answers,scope:{selectedAreas:selectedAreas}})});if(savedAssessment){try{await persistQueue;savedAssessment=await window.CostIqPersistence.update({...persistenceRecord('completed'),completedAt:new Date().toISOString(),resultJson:JSON.stringify(assessment)});persistStatus('Assessment completed and saved')}catch(e){persistStatus('Score ready · save failed · '+e.message)}}showEngineOverlay(function(){preliminary()})}catch(e){fail(e.message)}

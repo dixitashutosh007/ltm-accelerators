@@ -47,7 +47,7 @@ const event = (method: 'GET' | 'POST', opts: { body?: unknown; query?: Record<st
 const call = async (e: any) => { const r = (await handler(e)) as APIGatewayProxyStructuredResultV2; return { status: r.statusCode, body: JSON.parse(String(r.body)) }; };
 const snapshot = (over: Record<string, unknown> = {}) => ({
   assessmentId: 'CIQ-0001-abcd', releaseId: 'COSTIQ-0.7.8', methodologyVersion: '6.6.0', status: 'in_progress', clientName: 'Example Bank',
-  selectedAreasJson: JSON.stringify(['Cloud']), answersJson: JSON.stringify({ A1: 'x' }), subjectiveJson: '{}', startedAt: '2026-11-04T09:00:00Z', ...over
+  selectedAreasJson: JSON.stringify(['Infrastructure']), answersJson: JSON.stringify({ 'CORE-04': '25M_50M' }), subjectiveJson: '{}', startedAt: '2026-11-04T09:00:00Z', ...over
 });
 const save = (over: Record<string, unknown> = {}, action = 'save', claims?: Record<string, unknown>, progress?: unknown) =>
   call(event('POST', { body: { action, snapshot: snapshot(over), progress }, claims }));
@@ -72,7 +72,7 @@ describe('Cost IQ assessment API', () => {
     expect(list.body.data).toHaveLength(1);
     expect(list.body.data[0].answersJson).toBeUndefined();
     const one = await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' } }));
-    expect(JSON.parse(one.body.data.answersJson)).toEqual({ A1: 'x' });
+    expect(JSON.parse(one.body.data.answersJson)).toEqual({ 'CORE-04': '25M_50M' });
     expect(activity.recordAssessment).toHaveBeenCalledWith(ME, expect.objectContaining({ accelerator: 'cost-iq', stage: 'Cloud', percent: 30 }));
   });
 
@@ -84,7 +84,7 @@ describe('Cost IQ assessment API', () => {
   it('computes the result on completion from the saved answers and ignores any result the browser sends', async () => {
     const done = await save({ resultJson: JSON.stringify({ headlines: { costIQ: 100 } }) }, 'complete');
     expect(done.status).toBe(200);
-    expect(scored).toEqual([{ answers: { A1: 'x' }, scope: { selectedAreas: ['Cloud'] } }]);
+    expect(scored).toEqual([{ answers: { 'CORE-04': '25M_50M' }, scope: { selectedAreas: ['Infrastructure'] } }]);
     const one = await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' } }));
     expect(JSON.parse(one.body.data.resultJson).headlines.costIQ).toBe(61);
     expect(one.body.data).toMatchObject({ status: 'completed', completedAt: NOW.toISOString() });
@@ -93,7 +93,7 @@ describe('Cost IQ assessment API', () => {
 
   it('keeps a completed assessment immutable', async () => {
     await save({}, 'complete');
-    expect((await save({ answersJson: '{"A1":"y"}' })).status).toBe(409);
+    expect((await save({ answersJson: '{"CORE-04":"50M_100M"}' })).status).toBe(409);
   });
 
   it('sets expiry 24 months after the change', async () => {
@@ -233,7 +233,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
     expect(after.answersJson).toBe(before.answersJson);
     expect(after.resultJson).toBe(before.resultJson);
     expect(after.finopsAssessmentId).toBe('FIQ-0001-done');
-    expect((await save({ answersJson: JSON.stringify({ A1: 'z' }) })).status).toBe(409);
+    expect((await save({ answersJson: JSON.stringify({ 'CORE-04': 'GT1B' }) })).status).toBe(409);
   });
 
   it('lets the owner unlink, which removes the summary', async () => {
@@ -257,7 +257,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
       const after = (await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' } }))).body.data;
       expect(JSON.parse(after.leverEvidenceJson).levers['LEV-11'].unusedAnnualCost).toBe(800000);
       expect(after.answersJson).toBe(before.answersJson);
-      await save({ clientCurrency: 'GBP', answersJson: JSON.stringify({ A1: 'q' }) });
+      await save({ clientCurrency: 'GBP', answersJson: JSON.stringify({ 'CORE-04': 'LT5M' }) });
       expect(JSON.parse((await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' } }))).body.data.leverEvidenceJson).currency).toBe('GBP');
       expect((await setEv(null)).status).toBe(200);
       expect((await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' } }))).body.data.leverEvidenceJson ?? null).toBeNull();
@@ -280,7 +280,7 @@ describe('Cost IQ links a FinOps IQ result as its cloud line (shared value model
     await save();
     await finopsStore.create(finopsRecord());
     await link();
-    await save({ answersJson: JSON.stringify({ A1: 'y' }) });
+    await save({ answersJson: JSON.stringify({ 'CORE-04': '50M_100M' }) });
     const one = await call(event('GET', { query: { assessmentId: 'CIQ-0001-abcd' } }));
     expect(one.body.data.finopsAssessmentId).toBe('FIQ-0001-done');
     expect(one.body.data.finopsSummaryJson).not.toContain('"hypothesis"');
