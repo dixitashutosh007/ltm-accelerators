@@ -1,11 +1,18 @@
 /**
- * WP2.2 (B-2) owner decision (ii): a report regenerated from a calculation made before engine 10.7.0 keeps the wording and
- * interpretation it was issued with; calculations from 10.7.0 get the B-2 reconciliation wording. The version comes from the
- * stored calculation (inside its digest), never from this build. Figures are the same either way.
+ * Historical reports keep the content, figures, assumptions, wording and interpretation they were issued with. A report is
+ * regenerated from the calculation stored with the assessment (never recalculated), and its wording follows the engine version
+ * stored inside that calculation's digest, never this build's.
  *
- * The fixture holds five calculations made by main at f651726 (engine 10.5.0) and the SHA-256 of every output main rendered
- * from them: band only, exact spend, overlapping findings, a measured licence lever and a FinOps IQ cloud line. Each output
- * rendered now must hash the same, with only the report renderer version (current build metadata) normalised.
+ * WP2.2 (B-2) owner decision (ii): calculations made before engine 10.7.0 keep the wording they were issued with; from 10.7.0
+ * they get the B-2 reconciliation wording. Figures are the same either way.
+ *
+ * Two fixtures stand for calculations already issued, each with the SHA-256 of every output main rendered from them (full
+ * report in both editions, CIO brief, CSV in both editions). Each output rendered now must hash the same, with only the report
+ * renderer version (current build metadata) normalised:
+ * - engine 10.5.0, made by main at f651726 before B-2: band only, exact spend, overlapping findings, a measured licence lever
+ *   and a FinOps IQ cloud line;
+ * - engine 10.7.0, made by main at bc66c26 before WP2 B-1: the same five, with recorded data-platform spend on the cloud-line
+ *   assessment, and exact spend with recorded data-platform spend.
  */
 import { describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
@@ -22,15 +29,19 @@ const require = createRequire(import.meta.url);
 const adapter = require('../src/accelerators/cost-iq/evaluate.cjs');
 const release = require('../src/accelerators/cost-iq/release.cjs');
 const DIR = join(__dirname, 'fixtures/cost-iq-historical');
-const RECORDS: Record<string, CalculationRecord> = JSON.parse(readFileSync(join(DIR, 'calculations-engine-10.5.0.json'), 'utf8')).records;
-const HASHES: Record<string, Record<string, string>> = JSON.parse(readFileSync(join(DIR, 'outputs-engine-10.5.0.sha256.json'), 'utf8')).outputs;
+const fixture = (engine: string) => ({
+  records: JSON.parse(readFileSync(join(DIR, `calculations-engine-${engine}.json`), 'utf8')).records as Record<string, CalculationRecord>,
+  hashes: JSON.parse(readFileSync(join(DIR, `outputs-engine-${engine}.sha256.json`), 'utf8')).outputs as Record<string, Record<string, string>>
+});
+const ISSUED = { '10.5.0': fixture('10.5.0'), '10.7.0': fixture('10.7.0') };
+const RECORDS = ISSUED['10.5.0'].records;
 const opts = { client: 'Example Client', preparedBy: 'LTM consultant', dataProvidedBy: 'Example Client' };
 
 const inputOf = (record: CalculationRecord): CostIqReportInput => {
   const found = calculationFor(record, null);
   if (!found.ok) throw new Error(found.detail);
   const answers = JSON.parse(record.answersJson!), selectedAreas = JSON.parse(record.selectedAreasJson!);
-  return reportInputFromCalculation(record, found.calc, { scope: adapter.scopeCounts({ answers, scope: { selectedAreas } }), assessmentDate: '2026-12-01' });
+  return reportInputFromCalculation(record, found.calc, { scope: adapter.scopeCounts({ answers, scope: { selectedAreas } }), assessmentDate: String(record.completedAt).slice(0, 10) });
 };
 const outputs = (i: CostIqReportInput) => ({
   reportClient: JSON.stringify(costIqReport(i, { ...opts, view: 'client' })),
@@ -55,6 +66,35 @@ const traced = (doc: ReportDocument) => {
 };
 const B2_TEXT = ['Overlapping findings in one category count once', 'Evidence-supported view', 'A separate view, not', 'It is a separate view of the findings', `reconciliation ${RECONCILIATION_SCHEMA}`, 'Counted for Finding'];
 
+describe('a historical report is the one main issued', () => {
+  it('every historical output (full report in both editions, CIO brief, CSV in both editions) is the one main rendered', () => {
+    for (const [engine, { records, hashes }] of Object.entries(ISSUED)) {
+      expect(Object.keys(records).sort()).toEqual(Object.keys(hashes).sort());
+      for (const [name, record] of Object.entries(records)) {
+        const found = calculationFor(record, null);
+        expect(found.ok && found.calc.versions.engineVersion, `${engine} ${name}`).toBe(engine);
+        const now = outputs(inputOf(record));
+        for (const [k, v] of Object.entries(now)) expect(hash(v), `${engine} ${name} ${k}`).toBe(hashes[name][k]);
+      }
+    }
+  });
+
+  it('the 10.7.0 fixture holds what WP2 B-1 changes for new calculations: amounts from a band, from recorded data-platform spend on a band, and from exact spend', () => {
+    const ind = (name: string) => (calculationFor(ISSUED['10.7.0'].records[name], null) as any).calc.calculation.indicative;
+    const band = ind('band-only'), exact = ind('exact-spend'), cloud = ind('finops-cloud-line'), both = ind('exact-spend-data-platform');
+    expect([band.basis.spend, cloud.basis.spend, exact.basis.spend, both.basis.spend]).toEqual(['band', 'band', 'exact', 'exact']);
+    // Money from the band alone, in every total, and a practical amount from it.
+    for (const t of [band.total, band.supportedTotal, band.practicalTotal]) expect(t.low > 0 && t.high > 0).toBe(true);
+    // F-033 sized in money from recorded data-platform spend set against the band, and against exact spend.
+    for (const r of [cloud, both]) expect(r.lines.find((l: any) => l.findingId === 'F-033')).toMatchObject({ baseKind: 'recorded', recordedSpend: 2_000_000, ownedShare: 0.4, low: 68_000, high: 96_000 });
+    expect(exact.total.low > 0 && both.practicalTotal.low > 0).toBe(true);
+    // A measured licence lever and a FinOps IQ cloud line, which B-1 does not change.
+    const calc = (name: string) => (calculationFor(ISSUED['10.7.0'].records[name], null) as any).calc.calculation;
+    expect(calc('measured-licence').nonCloud.status).toBe('quantified');
+    expect(calc('finops-cloud-line').finops.status).toBe('quantified');
+  });
+});
+
 describe('B-2 wording follows the version stored in the calculation', () => {
   it('reads the stored engine version: before 10.7.0 keeps the old wording; 10.7.0 and later, or a draft with no calculation, the new', () => {
     const at = (engineVersion: unknown) => b2WordingFor({ calculation: { versions: { engineVersion } } as any });
@@ -62,13 +102,6 @@ describe('B-2 wording follows the version stored in the calculation', () => {
     expect([at('10.7.0'), at('10.7.1'), at('10.10.0'), at('11.0.0')]).toEqual([true, true, true, true]);
     expect(b2WordingFor({ calculation: undefined })).toBe(true);
     for (const r of Object.values(RECORDS)) expect(calculationFor(r, null).ok && (calculationFor(r, null) as any).calc.versions.engineVersion).toBe('10.5.0');
-  });
-
-  it('every pre-10.7.0 output (full report in both editions, CIO brief, CSV in both editions) is the one main rendered', () => {
-    for (const [name, record] of Object.entries(RECORDS)) {
-      const now = outputs(inputOf(record));
-      for (const [k, v] of Object.entries(now)) expect(hash(v), `${name} ${k}`).toBe(HASHES[name][k]);
-    }
   });
 
   it('the fixture covers what B-2 rewords: overlap, the evidence and practical rows, a measured licence lever and a cloud line', () => {
