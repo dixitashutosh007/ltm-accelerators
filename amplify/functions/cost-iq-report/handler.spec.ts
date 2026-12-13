@@ -43,9 +43,11 @@ async function seed(over: Record<string, unknown> = {}) {
 beforeEach(() => { store = memoryStore(); handler = createHandler(store, () => NOW); vi.spyOn(console, 'error').mockImplementation(() => {}); });
 
 describe('Cost IQ report service', () => {
-  it('serves the consultant edition to LTM consultants only (M8): a non-consultant is refused it and gets the client edition by default', async () => {
+  it('serves the consultant edition to the Consultant group only (M8, WP3): an Admin-only owner is refused it and gets the client edition by default', async () => {
     await seed();
-    const plain = { email: ME, sub: 's1' };
+    // WP3 (OWN-1): a signed-in user in neither group gets nothing at all.
+    expect((await call(event({ assessmentId: 'CIQ-1' }, { email: ME, sub: 's1' }))).statusCode).toBe(403);
+    const plain = { email: ME, sub: 's1', 'cognito:groups': ['Admin'] };
     const refused = await call(event({ assessmentId: 'CIQ-1', view: 'consultant' }, plain));
     expect(refused.statusCode).toBe(403);
     expect(JSON.parse(String(refused.body))).toMatchObject({ error: 'consultant_role_required' });
@@ -54,8 +56,8 @@ describe('Cost IQ report service', () => {
     expect(String(byDefault.headers!['Content-Disposition'])).toContain('-client.pdf');
     const csv = await call(event({ assessmentId: 'CIQ-1', format: 'csv' }, plain));
     expect(String(csv.body)).not.toContain('Finding ID');
-    // A consultant gets the consultant edition; an Admin does too.
-    for (const groups of ['[Consultant]', '[Admin]']) {
+    // A consultant gets the consultant edition, and so does an Admin + Consultant; an Admin alone does not (WP3, AC-02).
+    for (const groups of ['[Consultant]', '[Admin Consultant]']) {
       const r = await call(event({ assessmentId: 'CIQ-1', format: 'csv', view: 'consultant' }, { email: ME, sub: 's1', 'cognito:groups': groups }));
       expect(r.statusCode, groups).toBe(200);
       expect(String(r.body)).toContain('Finding ID');
@@ -74,7 +76,7 @@ describe('Cost IQ report service', () => {
 
   it('serves the two-page CIO brief (B2) to anyone with access, always as the client edition, after the same checks', async () => {
     await seed();
-    for (const claims of [{ email: ME, sub: 's1' }, { email: ME, sub: 's1', 'cognito:groups': '[Consultant]' }]) {
+    for (const claims of [{ email: ME, sub: 's1', 'cognito:groups': '[Admin]' }, { email: ME, sub: 's1', 'cognito:groups': '[Consultant]' }]) {
       const r = await call(event({ assessmentId: 'CIQ-1', format: 'brief', view: 'consultant' }, claims));
       expect(r.statusCode).toBe(200);
       expect(r.headers!['Content-Type']).toBe('application/pdf');
@@ -93,12 +95,13 @@ describe('Cost IQ report service', () => {
     expect(String(csv.headers!['Content-Disposition'])).toContain('-client.csv');
   });
 
-  it('refuses another user, allows an Admin, and refuses an ownerless record to everyone else', async () => {
+  it('refuses another consultant and an Admin-only user (D-4), allows an Admin + Consultant, and refuses an ownerless record to everyone else', async () => {
     await seed();
-    expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'other@example.com', sub: 's2' }))).statusCode).toBe(403);
-    expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'admin@example.com', sub: 's3', 'cognito:groups': ['Admin'] }))).statusCode).toBe(200);
+    expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'other@example.com', sub: 's2', 'cognito:groups': ['Consultant'] }))).statusCode).toBe(404);   // L-1
+    expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'admin@example.com', sub: 's3', 'cognito:groups': ['Admin'] }))).statusCode).toBe(403);
+    expect((await call(event({ assessmentId: 'CIQ-1' }, { email: 'admin@example.com', sub: 's3', 'cognito:groups': ['Admin', 'Consultant'] }))).statusCode).toBe(200);
     await seed({ assessmentId: 'CIQ-2', respondentEmail: null });
-    expect((await call(event({ assessmentId: 'CIQ-2' }))).statusCode).toBe(403);
+    expect((await call(event({ assessmentId: 'CIQ-2' }))).statusCode).toBe(404);   // L-1
   });
 
   it('has no report until the assessment is completed, and rejects bad requests', async () => {

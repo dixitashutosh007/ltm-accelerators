@@ -130,14 +130,41 @@ const schema = a.schema({
       // its retention and deletion.
       calculationsJson: a.string(),
       // Epoch seconds 24 months after the last change; DynamoDB time to live deletes the record then.
-      expiresAt: a.integer()
+      expiresAt: a.integer(),
+      // WP3 soft delete (OWN-3, OD-2, OD-6): when, by whom and why it was deleted; cleared when an Admin restores it.
+      deletedAt: a.datetime(),
+      deletedBy: a.string(),
+      deletionReason: a.string(),
+      // WP3 audit outbox: audit events written atomically with the change they record, until delivered to CostIqAuditEvent.
+      auditOutboxJson: a.string(),
+      // WP3 review (finding 5): the token of the narrative generation now pending, set by the request that started it and
+      // cleared by its outcome, by a newer request, by switching AI off and by deletion. The worker writes only while it matches.
+      narrativeGenerationId: a.string()
     })
     .identifier(['assessmentId'])
-    // Only the manage-cost-assessment service writes, and it checks ownership from the caller's token. The browser used to
-    // call the Data API directly, where every Consultant could read and change every assessment.
-    .authorization(allow => [
-      allow.group('Admin').to(['read'])
-    ]),
+    // Only the Cost IQ services read or write it (schema-level allow.resource below); they check the caller's group and
+    // ownership and remove consultant-level data for readers outside the Consultant group. WP3 (AC-03, K-3): the Admin
+    // group's direct read is removed, because it returned every field, consultant-level evidence and feasibility included.
+    .authorization(allow => [allow.group('Admin').to([])]),
+
+  // WP3 (K-7; OWN-2, OWN-3, OD-6): the Cost IQ audit trail. Append-only: the services only create and read events
+  // (manage-cost-assessment/audit.ts), and no group may reach it directly. Each event keeps for 24 months (OD-7).
+  CostIqAuditEvent: a
+    .model({
+      eventId: a.string().required(),
+      assessmentId: a.string().required(),
+      action: a.string().required(),
+      actorEmail: a.string().required(),
+      actorRoles: a.string().required(),
+      at: a.datetime().required(),
+      reason: a.string(),
+      beforeJson: a.string(),
+      afterJson: a.string(),
+      calculationRevision: a.integer(),
+      expiresAt: a.integer().required()
+    })
+    .identifier(['eventId'])
+    .authorization(allow => [allow.group('Admin').to([])]),
 
   AssessmentSubmission: a
     .model({

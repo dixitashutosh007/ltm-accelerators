@@ -8,6 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { createRequire } from 'node:module';
 import { createHandler, runGeneration, type NarrativeJob } from './handler';
+import { narrativeWorkerStoreOver } from './outcome-store';
 import { memoryStore, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
 import { costBrief } from '../../../packages/engine-core/src/accelerators/cost-iq/narrative';
@@ -25,7 +26,7 @@ const ME = 'consultant@example.com';
 setPermissionSource(async () => ({ take: ['cost-iq'] }));
 setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
 
-const event = (body: unknown, claims: Record<string, unknown> = { email: ME, sub: 's1' }): any => ({
+const event = (body: unknown, claims: Record<string, unknown> = { email: ME, sub: 's1', 'cognito:groups': ['Consultant'] }): any => ({
   rawPath: '/api/cost-iq/narrative', requestContext: { requestId: 'r1', http: { method: 'POST' }, authorizer: { jwt: { claims } } },
   headers: {}, body: JSON.stringify(body), isBase64Encoded: false
 });
@@ -61,7 +62,7 @@ const grounded = (): NarrativeOutput => {
 // The API only starts a job; the worker runs it. `jobs` holds what was started, and `work` plays the worker.
 let jobs: NarrativeJob[];
 const handler = (model: NarrativeModel, enabled = true, now: () => Date = () => NOW) => createHandler(store, { enabled: () => enabled, start: async j => { jobs.push(j); }, now });
-const work = (model: NarrativeModel, job = jobs[jobs.length - 1]) => runGeneration(store, { model: () => model, now: () => NOW }, job);
+const work = (model: NarrativeModel, job = jobs[jobs.length - 1]) => runGeneration(narrativeWorkerStoreOver(store), { model: () => model, now: () => NOW }, job);
 
 beforeEach(() => { store = memoryStore(); jobs = []; });
 
@@ -129,7 +130,8 @@ describe('Cost IQ narrative service', () => {
     expect([r.status, r.body.error]).toEqual([502, 'narrative_failed']);
     expect(JSON.parse((await store.get('CIQ-1'))!.narrativeJson!).status).toBe('error');
     const boom: NarrativeModel = { id: 'x', async generate() { throw new Error('down'); } };
-    await work(boom, { assessmentId: 'CIQ-1', requestId: 'r' });
+    await call(handler(boom), event({ action: 'generate', assessmentId: 'CIQ-1' }));
+    await work(boom);
     const stored = JSON.parse((await store.get('CIQ-1'))!.narrativeJson!);
     expect([stored.status, stored.narrative]).toEqual(['error', null]);
     void m;
@@ -150,7 +152,7 @@ describe('Cost IQ narrative service', () => {
   it('refuses other people\'s assessments, long focus text and assessments that are not completed', async () => {
     await seed(); await seed('CIQ-2', 'draft');
     const h = handler(stub([]).model);
-    expect((await call(h, event({ action: 'enable', assessmentId: 'CIQ-1' }, { email: 'someone@example.com', sub: 's2' }))).status).toBe(403);
+    expect((await call(h, event({ action: 'enable', assessmentId: 'CIQ-1' }, { email: 'someone@example.com', sub: 's2', 'cognito:groups': ['Consultant'] }))).status).toBe(404);   // L-1
     expect((await call(h, event({ action: 'generate', assessmentId: 'CIQ-1', focus: 'x'.repeat(301) }))).status).toBe(400);
     await call(h, event({ action: 'enable', assessmentId: 'CIQ-2' }));
     expect((await call(h, event({ action: 'generate', assessmentId: 'CIQ-2' }))).body.error).toBe('assessment_not_completed');

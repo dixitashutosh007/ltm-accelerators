@@ -42,15 +42,17 @@
     update: record => post({ action: record.status === 'completed' ? 'complete' : 'save', snapshot: record, progress: progress() }),
     get: assessmentId => request(ENDPOINT + '?assessmentId=' + encodeURIComponent(assessmentId)),
     list: () => request(ENDPOINT),
-    remove: assessmentId => post({ action: 'delete', assessmentId }),
+    // WP3: a soft delete with a reason (restorable by an administrator).
+    remove: (assessmentId, reason) => post({ action: 'delete', assessmentId, reason }),
     // The cloud line comes from FinOps IQ (one cloud figure per estate): list the caller's completed FinOps IQ assessments, link one, unlink it.
     finopsSessions: () => request(ENDPOINT + '?finopsSessions=1'),
-    linkFinops: (assessmentId, finopsAssessmentId) => post({ action: 'link_finops', assessmentId, finopsAssessmentId }),
-    unlinkFinops: assessmentId => post({ action: 'unlink_finops', assessmentId }),
+    // WP3 (OWN-2): every consulting change carries the consultant's reason, kept in the audit trail.
+    linkFinops: (assessmentId, finopsAssessmentId, reason) => post({ action: 'link_finops', assessmentId, finopsAssessmentId, reason }),
+    unlinkFinops: (assessmentId, reason) => post({ action: 'unlink_finops', assessmentId, reason }),
     // The client's measured figures for the non-cloud levers; null clears them.
-    setLeverEvidence: (assessmentId, evidence) => post({ action: 'set_lever_evidence', assessmentId, evidence }),
+    setLeverEvidence: (assessmentId, evidence, reason) => post({ action: 'set_lever_evidence', assessmentId, evidence, reason }),
     // An assessment completed before calculations were stored: record one now, marked as recorded after completion.
-    recordCalculation: assessmentId => post({ action: 'record_calculation', assessmentId }),
+    recordCalculation: (assessmentId, reason) => post({ action: 'record_calculation', assessmentId, reason }),
     // The AI narrative (CQ8): action is enable, disable or generate; the service refuses unless AI is on for the service and the engagement.
     narrative: (assessmentId, action, focus) => request('/api/cost-iq/narrative', { method: 'POST', body: JSON.stringify({ action, assessmentId, focus }) })
   });
