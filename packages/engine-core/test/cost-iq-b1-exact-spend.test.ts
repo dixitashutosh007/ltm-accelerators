@@ -252,3 +252,24 @@ describe('B-1: B-2 reconciliation with no amounts', () => {
     }
   });
 });
+
+
+describe('B-1: a new report renders every section (PDF)', () => {
+  // The B-1 notes moved the measured-licence report's value-management scores to the foot of a page, where the shared renderer
+  // dropped them and left a blank page until #147 kept bar groups whole. The PDF must carry both score groups and no blank page.
+  it('the measured-licence report keeps both score groups with their bars, and no page is blank', async () => {
+    const pdfjs: any = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const { renderPdf } = await import('../src/report/pdf');
+    const i = inputOf(now(BEFORE['measured-licence']));
+    for (const view of ['client', 'consultant'] as const) {
+      const pdf = await pdfjs.getDocument({ data: new Uint8Array(await renderPdf(costIqReport(i, { ...opts, view }))), verbosity: 0 }).promise;
+      const pages: string[] = [];
+      for (let n = 1; n <= pdf.numPages; n++) pages.push(((await (await pdf.getPage(n)).getTextContent()).items as Array<{ str: string }>).map(x => x.str).join(' ').replace(/\s+/g, ' '));
+      // Each group's subheading is on the same page as its first bar (the scores section, not the dimension detail later on).
+      expect(pages.filter(p => /Cost management \S/.test(p) && p.includes('Scores by dimension')).length, `${view}: cost management scores`).toBe(1);
+      expect(pages.filter(p => /Value management Business Alignment \d+ \/ 100/.test(p)).length, `${view}: value management scores`).toBe(1);
+      // A page with nothing but the running header and footer is blank.
+      expect(pages.map((p, k) => (p.replace(/LTM Vantage|Responsible Advisory|Cost IQ|Example Client|Confidential|Page \d+ of \d+|[·\s]/g, '').length ? 0 : k + 1)).filter(Boolean), view).toEqual([]);
+    }
+  }, 120_000);
+});
