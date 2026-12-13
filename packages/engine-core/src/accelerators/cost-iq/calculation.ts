@@ -28,6 +28,7 @@ import { finopsReviewPackage, indicativeFor, withConsultantFeasibility, withSupp
 import { evaluateNonCloud, parseNonCloudEvidence, type NonCloudResult } from './non-cloud-levers';
 import { COST_IQ_SUMMARY_SCHEMA, type CostIqSummary } from '../finops-iq/v3/cost-iq-summary';
 import type { IndicativeResult } from './indicative';
+import { reconciledFor } from './reconciliation';
 import type { CostIqComponentVersions, CostIqRelease } from './release.cjs';
 
 export const CALCULATION_SCHEMA = 'cost-iq-calculation/1';
@@ -155,6 +156,8 @@ export function buildCalculation(record: CalculationRecord, ctx: {
   const selectedAreas = parse<string[]>(record.selectedAreasJson, []);
   const recommended = new Set<string>((Array.isArray(raw.recommendations) ? raw.recommendations : []).map((r: any) => String(r.id)));
   const indicative = indicativeFor({ result, answers, selectedAreas: [], scope: { shown: 0, answered: 0 }, assessmentDate: '', currency: currency ?? undefined, finops, nonCloud });
+  // WP2.2 (B-2): a sizing that does not reconcile is not stored; the completion or revision fails instead (fail closed).
+  reconciledFor(indicative, result.findings, (inputs as any).evidence.confidence);
   const body: Omit<CostIqCalculation, 'digest'> = {
     schema: CALCULATION_SCHEMA, assessmentId: record.assessmentId, revision: ctx.revision, previousRevision: ctx.previousRevision,
     basis: ctx.basis, reason: ctx.reason, createdAt: ctx.createdAt, createdBy: ctx.createdBy,
