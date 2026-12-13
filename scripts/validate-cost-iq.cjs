@@ -16,6 +16,10 @@ const checks=[
  ['recommendations',m.baseline.recommendations===20&&m.baseline.recommendations===adapter.RELEASE_MANIFEST.baseline.recommendations],
  ['no-finops-questions',!q.questions.some(x=>/^FIN-/.test(x.id))]
 ];
+// WP2.1: the browser checks input with the same contract the server enforces; the served copy must be byte-identical and loaded.
+const site=path.resolve(__dirname,'../Accelerators');
+checks.push(['input-contract-browser-copy',fs.readFileSync(path.join(root,'input-contract.cjs')).equals(fs.readFileSync(path.join(site,'assets/cost-iq-input-contract.js')))]);
+checks.push(['input-contract-loaded',fs.readFileSync(path.join(site,'cost-iq-v10.html'),'utf8').includes('<script src="/assets/cost-iq-input-contract.js"></script>')]);
 // Phase 2 increment 1 (D1, D5): the manifest agrees with what the engine loads, and no component changed without a version.
 const rel=require(path.join(root,'release.cjs')).validateRelease();
 checks.push(['release-consistent',rel.ok===true]);

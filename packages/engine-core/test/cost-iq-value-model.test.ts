@@ -55,9 +55,9 @@ describe('VM1 evidence gating', () => {
   });
 
   it('an answer whose key is an evidence phrase does not count as that evidence (the old phrase route is closed)', () => {
-    const i = input({ ...BASE, 'asset inventory': 'yes', 'utilization/capacity data': 'yes', 'refresh/lifecycle plan': 'yes' });
-    expect(finding(i.result, 'F-009').consultant.evidenceGate.status).toBe('hypothesis');
-    expect(opp(i.result, 'F-009').economic.status).toBe('evidence-required');
+    // WP2.1: such keys are not questions or consultant inputs, so the engine refuses the input outright.
+    expect(() => input({ ...BASE, 'asset inventory': 'yes', 'utilization/capacity data': 'yes', 'refresh/lifecycle plan': 'yes' })).toThrow(adapter.CostIqInputError);
+    expect(() => input({ ...BASE, _evidence: { 'F-009': F009 } })).toThrow(/answers\._evidence reserved_key/);
   });
 
   it('partial evidence keeps the finding a hypothesis and out of the supported total', () => {
@@ -83,8 +83,9 @@ describe('VM1 evidence gating', () => {
   });
 
   it('unknown items never count, and the stored record refuses them', () => {
-    const i = input(BASE, { 'F-009': ['a spreadsheet', ...F009.slice(0, 2)] });
-    expect(finding(i.result, 'F-009').consultant.evidenceGate.status).toBe('partial');
+    // WP2.1: the engine refuses requirement evidence that is not an item of the finding, rather than dropping it.
+    expect(() => input(BASE, { 'F-009': ['a spreadsheet', ...F009.slice(0, 2)] })).toThrow(/evidence invalid_evidence/);
+    expect(finding(input(BASE, { 'F-009': F009.slice(0, 2) }).result, 'F-009').consultant.evidenceGate.status).toBe('partial');
     expect(parseNonCloudEvidence({ currency: 'GBP', levers: {}, evidence: { 'F-009': ['a spreadsheet'] } }).ok).toBe(false);
     expect(parseNonCloudEvidence({ currency: 'GBP', levers: {}, evidence: { 'X-1': [] } }).ok).toBe(false);
     expect(parseNonCloudEvidence({ currency: 'GBP', levers: {}, evidence: { 'F-009': F009 } })).toMatchObject({ ok: true, value: { evidence: { 'F-009': F009 } } });
@@ -123,11 +124,14 @@ describe('VM1 evidence gating', () => {
 describe('VM2 and C1: F-033 ownership and its recorded data-platform base', () => {
   const K = INPUTS.keys;
   const DP = { 'BASE:DATA_PLATFORM_SPEND': 2_000_000 };
+  // Findings come from the questions only; the consultant's BASE: inputs are left out of the scoring run so the sizing below
+  // can still be shown values the input contract refuses (WP2.1), as a stored record from before the contract may hold them.
+  const questionsOnly = (a: Record<string, unknown>) => Object.fromEntries(Object.entries(a).filter(([k]) => !k.startsWith('BASE:')));
   const sizing = (answers: Record<string, unknown>) => {
-    const r = run(answers);
+    const r = run(questionsOnly(answers));
     return Object.fromEntries(r.findings.map((f: any) => [f.id, { ...f.consultant, evidenceStatus: 'hypothesis', triggerQuestions: (f.activation?.evidenceSignals ?? []).map((s: any) => s.questionId) } as FindingSizingInputs]));
   };
-  const ind = (answers: Record<string, unknown>, finopsQuantified: boolean) => evaluateIndicative(answers, run(answers).findings.map((f: any) => f.id), 'GBP', [], sizing(answers), { finopsQuantified });
+  const ind = (answers: Record<string, unknown>, finopsQuantified: boolean) => evaluateIndicative(answers, run(questionsOnly(answers)).findings.map((f: any) => f.id), 'GBP', [], sizing(answers), { finopsQuantified });
   const f033 = (r: ReturnType<typeof ind>) => r.lines.find(l => l.findingId === 'F-033');
   const reason = (r: ReturnType<typeof ind>) => r.notSized.find(n => n.findingId === 'F-033')?.reason;
 
@@ -181,6 +185,9 @@ describe('VM2 and C1: F-033 ownership and its recorded data-platform base', () =
   });
 
   it('zero, negative or non-numeric amounts give no range', () => {
+    // WP2.1: the input contract refuses the negative and non-numeric amounts before scoring; the sizing still gives no range
+    // for them, which is what a record saved before the contract would show.
+    for (const v of [-1_000_000, 'two million', '']) expect(() => run({ ...BASE, [K.dataPlatformSpend]: v }), String(v)).toThrow(adapter.CostIqInputError);
     for (const v of [0, -1_000_000, 'two million', '', null]) {
       const r = ind({ ...BASE, [K.dataPlatformSpend]: v, [K.dataPlatformBilling]: 'DIRECT' }, false);
       expect(f033(r), String(v)).toBeUndefined();

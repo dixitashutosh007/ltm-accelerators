@@ -50,7 +50,7 @@ import {
 import { recordAssessment, removeAssessmentActivity } from '../_shared/activity-recorder.mjs';
 import { progressFor } from '../_shared/progress';
 import { expiresAt } from '../../../packages/engine-core/src/accelerators/finops-iq/v3/retention';
-import { evaluateCostIq } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
+import { CostIqInputError, evaluateCostIq, inputContract } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
 import { parseNonCloudEvidence, reportingCurrency } from '../../../packages/engine-core/src/accelerators/cost-iq/non-cloud-levers';
 import { costIqSummary } from '../../../packages/engine-core/src/accelerators/finops-iq/v3/cost-iq-summary';
 import { appSyncStore as finopsAppSyncStore, type FinOpsAssessmentStore } from '../manage-finops-assessment/store';
@@ -61,6 +61,14 @@ import { appendCalculation, buildCalculation, calculationSummary, nextRevision, 
 const ID = /^[A-Za-z0-9_-]{8,80}$/;
 const MAX_JSON = 200_000;
 const MAX_ANSWERS = 500;
+
+/** WP2.1: the input contract's errors for a saved snapshot (answers, focus areas, notes), or null when it is valid. */
+function contractErrors(stage: 'draft' | 'final', answers: unknown, areas: unknown, notes: unknown) {
+  for (const check of [inputContract.validateAnswers(answers, { stage }), inputContract.validateAreas(areas), inputContract.validateNotes(notes)]) {
+    if (!check.ok) return check.errors;
+  }
+  return null;
+}
 
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');
 
@@ -342,6 +350,11 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       const subjective = parseJson(s.subjectiveJson ?? '{}', 'object', 'subjectiveJson');
       for (const p of [areas, answers, subjective]) if (!p.ok) return respond(400, { ok: false, error: p.error });
       if (Object.keys((answers as any).value).length > MAX_ANSWERS) return respond(400, { ok: false, error: 'too_many_answers' });
+      // WP2.1: the input contract, before any record is read, so the answer is the same whether or not the ID exists (L-1).
+      // A save in progress is checked at the draft stage (each value on its own); completion is checked at the final stage
+      // (the spend split must also add up) on the answers it is about to score, whatever was accepted at earlier saves.
+      const invalid = contractErrors(action === 'complete' ? 'final' : 'draft', (answers as any).value, (areas as any).value, (subjective as any).value);
+      if (invalid) return respond(400, { ok: false, error: 'invalid_input', errors: invalid });
       let draftReason: string | null = null;
       if (body?.reason !== undefined && body?.reason !== null) {
         const r = parseReason(body.reason);
@@ -410,6 +423,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       await afterCommit('activity', () => recordAssessment(record.respondentEmail!, { accelerator: 'cost-iq', assessmentId: record.assessmentId, clientName: record.clientName, status: record.status, ...progressFor(record.status, body?.progress), startedAt: record.startedAt, completedAt: record.completedAt }));
       return respond(200, { ok: true, data: publicRecord(data, who) });
     } catch (error: any) {
+      // The engine checks its input again (WP2.1): input it refuses is a client error, and nothing is saved.
+      if (error instanceof CostIqInputError) return respond(400, { ok: false, error: 'invalid_input', errors: error.errors });
       if (error instanceof AuditBacklogError) {
         console.error('[ManageCostAssessment] audit outbox full; change refused', { requestId });
         return respond(503, { ok: false, error: 'audit_unavailable', message: 'The change could not be recorded in the audit trail, so it was not made. Please try again later.' });
