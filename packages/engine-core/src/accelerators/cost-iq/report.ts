@@ -219,7 +219,7 @@ function elapsed(p: Package): [number, number] {
   return [...end.values()].reduce<[number, number]>((m, e) => [Math.max(m[0], e[0]), Math.max(m[1], e[1])], [0, 0]);
 }
 
-interface Ctx { i: CostIqReportInput; client: boolean; opts: CostIqReportOptions; scored: Dimension[]; findings: Finding[]; ind: IndicativeResult; /** WP2.2 (B-2): the checked reconciliation of `ind`; every total and "counted" flag the outputs show is read from it. */ rec: Reconciliation; /** The two-page CIO brief (B2): references point to the full report. */ brief?: boolean }
+interface Ctx { i: CostIqReportInput; client: boolean; opts: CostIqReportOptions; scored: Dimension[]; findings: Finding[]; ind: IndicativeResult; /** WP2.2 (B-2): the checked reconciliation of `ind`; every total and "counted" flag the outputs show is read from it. */ rec: Reconciliation; /** WP2.2 (B-2) owner decision (ii): the B-2 wording, for calculations made under engine 10.7.0 or later. */ b2: boolean; /** The two-page CIO brief (B2): references point to the full report. */ brief?: boolean }
 /** D2: the sizing parameters the figures were computed with: the stored calculation's, or (before one exists) the live ones. */
 const libOf = (c: { i: CostIqReportInput }) => c.i.calculation?.parameters.indicativeLibrary ?? INDICATIVE_LIBRARY;
 const inputsOf = (c: { i: CostIqReportInput }) => c.i.calculation?.parameters.consultantInputs ?? CONSULTANT_INPUTS;
@@ -228,11 +228,12 @@ const inputsOf = (c: { i: CostIqReportInput }) => c.i.calculation?.parameters.co
  * sized under, never the release this build happens to carry.
  */
 function versionLine(i: CostIqReportInput, client: boolean): string {
+  const b2 = b2WordingFor(i);
   const k = i.calculation;
   const v = k ? k.versions : { methodologyVersion: (config as any).manifest.masterVersion as string, releaseId: (config as any).manifest.releaseId as string };
   const completedUnder = k?.completion.methodologyVersion && k.completion.methodologyVersion !== v.methodologyVersion ? k.completion.methodologyVersion : null;
   // WP2.2 (B-2): both editions name the reconciliation schema the totals were checked against.
-  if (client) return `Cost IQ methodology ${completedUnder ? `${completedUnder}, sized under ${v.methodologyVersion}` : v.methodologyVersion} · reconciliation ${RECONCILIATION_SCHEMA}`;
+  if (client) return `Cost IQ methodology ${completedUnder ? `${completedUnder}, sized under ${v.methodologyVersion}` : v.methodologyVersion}${b2 ? ` · reconciliation ${RECONCILIATION_SCHEMA}` : ''}`;
   const parts = [`Cost IQ ${v.methodologyVersion}`, `release ${v.releaseId}`];
   if (k) {
     // Final corrections: the figures come from the calculation engine stored with the calculation; the wording and layout come
@@ -246,7 +247,8 @@ function versionLine(i: CostIqReportInput, client: boolean): string {
     parts.push(`calculation ${k.revision}${k.basis === 'retrospective' ? ' (recorded after completion)' : ''}`);
     if (k.completion.releaseId && k.completion.releaseId !== v.releaseId) parts.push(`completed under ${k.completion.releaseId}`);
   }
-  parts.push(`report renderer ${RENDERER_VERSION}`, `reconciliation ${RECONCILIATION_SCHEMA}`);
+  parts.push(`report renderer ${RENDERER_VERSION}`);
+  if (b2) parts.push(`reconciliation ${RECONCILIATION_SCHEMA}`);
   return parts.join(' · ');
 }
 
@@ -290,6 +292,21 @@ export function sizingFor(i: CostIqReportInput): { ind: IndicativeResult; rec: R
   const ind = indicativeFor(i);
   const confidence = ((i.calculation?.parameters.consultantInputs ?? CONSULTANT_INPUTS) as any).evidence.confidence as Record<string, string>;
   return { ind, rec: reconciledFor(ind, i.result.findings, confidence) };
+}
+/**
+ * WP2.2 (B-2) owner decision (ii): a report regenerated from a calculation made before engine 10.7.0 keeps the wording and
+ * interpretation it was issued with; the B-2 wording (overlap sentences, separate-view labels, the schema in the version line
+ * and the reconciliation CSV columns) applies from 10.7.0. The version is the one stored in the calculation, inside its digest,
+ * never this build's. Without a stored calculation (a draft preview) the current wording applies. Figures are the same either way.
+ */
+const B2_FROM = [10, 7, 0];
+export function b2WordingFor(i: Pick<CostIqReportInput, 'calculation'>): boolean {
+  if (!i.calculation) return true;
+  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(i.calculation.versions?.engineVersion ?? ''));
+  if (!m) return false;
+  const v = m.slice(1).map(Number);
+  for (let k = 0; k < 3; k++) if (v[k] !== B2_FROM[k]) return v[k] > B2_FROM[k];
+  return true;
 }
 /** The findings the economic total counts (one per overlap group), largest upper share first. */
 const countedLines = (c: Ctx) => c.ind.lines.filter(l => c.rec.totals.economic?.findingIds.includes(l.findingId)).sort((a, b) => b.shareHigh - a.shareHigh);
@@ -415,13 +432,14 @@ const REPLACES_SHORT = 'Only a measured opportunity from the client\'s own data 
 function evidenceSentence(c: Ctx): Seg[] {
   const st = c.rec.totals.evidenceSupported;
   if (!st) return [' Every range is a hypothesis: none of the evidence the findings name has been supplied yet (', ref('A-18'), ').'];
-  return [' Separately, ', ...(hasMoney(c) && (st.low != null || st.high != null) ? [...moneyRange(c, 'indicative.supported', st.low, st.high), ' a year, '] : []), ...shareRange('indicative.supported', st.shareLow, st.shareHigh), ' of spend in scope rests on findings whose named evidence the client has supplied, as recorded by the consultant and not verified by LTM. It is a separate view of the findings, counting the largest supported finding in each category, so it is not a part of the total above and is not added to it. It is still an indicative estimate, not a measured saving; the rest are hypotheses (', ref('A-18'), ').'];
+  return [c.b2 ? ' Separately, ' : ' Of this, ', ...(hasMoney(c) && (st.low != null || st.high != null) ? [...moneyRange(c, 'indicative.supported', st.low, st.high), ' a year, '] : []), ...shareRange('indicative.supported', st.shareLow, st.shareHigh), ` of spend in scope rests on findings whose named evidence the client has supplied, as recorded by the consultant and not verified by LTM. ${c.b2 ? 'It is a separate view of the findings, counting the largest supported finding in each category, so it is not a part of the total above and is not added to it. ' : ''}It is still an indicative estimate, not a measured saving; the rest are hypotheses (`, ref('A-18'), ').'];
 }
 /**
  * WP2.2 (B-2): overlap and representatives in words, from the reconciliation. Every output that shows the economic total says
  * which findings stand for which, so no reader adds overlapping findings back in.
  */
 function overlapSentence(c: Ctx): Seg[] {
+  if (!c.b2) return [];
   const groups = c.rec.groups.filter(g => g.members.length > 1 && g.representatives.economic);
   if (!groups.length) return [];
   return ['Overlapping findings in one category count once: ',
@@ -491,12 +509,12 @@ function valueSection(c: Ctx): ReportSection | null {
       if (!l) return [];
       const rf = c.rec.findings.find(x => x.findingId === f.id)!, top = { findingId: rf.representative! };
       return [[[strong(`Finding ${findingNo(c, f.id)}`), '\n', quoted(f.title)], [quoted(l.lever)], shareRange(`indicative.findings[${f.id}]`, l.shareLow, l.shareHigh),
-        [...(hasMoney(c) ? moneyRange(c, `indicative.findings[${f.id}]`, l.low, l.high) : ['No spend band given']), ...(rf.inclusion.economic ? (others => others.length ? ['\n', ref(`Counted for ${others.map(m => `Finding ${findingNo(c, m)}`).join(' and ')} too, which overlap it.`)] : [])(c.rec.groups.find(g => g.groupId === rf.overlapGroup)?.members.filter(m => m !== f.id) ?? []) : ['\n', ref(`Overlaps Finding ${findingNo(c, top.findingId)}; counted once, at the larger range.`)])]]];
+        [...(hasMoney(c) ? moneyRange(c, `indicative.findings[${f.id}]`, l.low, l.high) : ['No spend band given']), ...(rf.inclusion.economic ? (others => c.b2 && others.length ? ['\n', ref(`Counted for ${others.map(m => `Finding ${findingNo(c, m)}`).join(' and ')} too, which overlap it.`)] : [])(c.rec.groups.find(g => g.groupId === rf.overlapGroup)?.members.filter(m => m !== f.id) ?? []) : ['\n', ref(`Overlaps Finding ${findingNo(c, top.findingId)}; counted once, at the larger range.`)])]]];
     });
     const T = c.rec.totals;
     if (T.economic) rows.push([[strong('Total, each category counted once')], [ref('Hypotheses until evidence is supplied')], shareRange('indicative.total', T.economic.shareLow, T.economic.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.total', T.economic.low, T.economic.high) : ['No spend band given']]);
-    if (T.evidenceSupported) rows.push([[strong('Evidence-supported view')], [ref('A separate view, not a part of the total above: the largest finding in each category whose named evidence is supplied. Recorded by the consultant, not verified by LTM')], shareRange('indicative.supported', T.evidenceSupported.shareLow, T.evidenceSupported.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.supported', T.evidenceSupported.low, T.evidenceSupported.high) : ['No spend band given']]);
-    if (T.practical) rows.push([[strong(c.rec.coverage.complete ? 'Practical estimate' : 'Practical estimate, provisional')], c.rec.coverage.complete ? [ref('A separate view, not added to the rows above: every counted finding has its evidence supplied and a feasibility rating')] : [ref('A separate view, not added to the rows above. '), upperFirst('only findings with evidence supplied and a rating: '), ...coverageSegs(c)], shareRange('indicative.practical', T.practical.shareLow, T.practical.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.practical', T.practical.low, T.practical.high) : ['No spend band given']]);
+    if (T.evidenceSupported) rows.push([[strong(c.b2 ? 'Evidence-supported view' : 'Of which, named evidence supplied')], [ref(c.b2 ? 'A separate view, not a part of the total above: the largest finding in each category whose named evidence is supplied. Recorded by the consultant, not verified by LTM' : 'Still an indicative estimate; evidence recorded by the consultant, not verified by LTM')], shareRange('indicative.supported', T.evidenceSupported.shareLow, T.evidenceSupported.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.supported', T.evidenceSupported.low, T.evidenceSupported.high) : ['No spend band given']]);
+    if (T.practical) rows.push([[strong(c.rec.coverage.complete ? 'Practical estimate' : 'Practical estimate, provisional')], c.rec.coverage.complete ? [ref(c.b2 ? 'A separate view, not added to the rows above: every counted finding has its evidence supplied and a feasibility rating' : 'Every counted finding has its evidence supplied and a feasibility rating')] : [...(c.b2 ? [ref('A separate view, not added to the rows above. ')] : []), upperFirst('only findings with evidence supplied and a rating: '), ...coverageSegs(c)], shareRange('indicative.practical', T.practical.shareLow, T.practical.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.practical', T.practical.low, T.practical.high) : ['No spend band given']]);
     blocks.push({ kind: 'table', head: ['Finding', 'Lever', 'Share of spend in scope', 'Indicative range a year'], widths: ['*', 130, 80, 110], small: true, rows });
   }
   blocks.push(...valueCharts(c));
@@ -915,7 +933,7 @@ function indicativeRow(c: Ctx, f: Finding): Seg[][][] {
     return [
       l.baseKind === 'recorded' ? [['Addressable base'], [ref('Recorded '), quoted(((libOf(c) as any).recordedBase?.[f.id]?.label) ?? 'spend'), ': ', traced(`${p}.recordedSpend`, l.recordedSpend!, 'currency', [], IND_ASM, c.ind.currency), ' a year, entered by the consultant and not verified by LTM', ...(l.ownedShare < 1 ? ['; Cost IQ sizes only the directly contracted part, ', m('baseLow', l.baseLow!), ', because the rest is on the cloud bill FinOps IQ sizes'] : []), ref('. The general data category is not used for this range (A-19).')]] :
       [['Addressable base'], [quoted(upperFirst((libOf(c).categoryLabels as Record<string, string>)[l.category])), ': ', ...base, ...(l.baseShare >= 1 ? ['all of the spend in scope, which the client said is this category only.'] : [share(`${p}.baseShare`, l.baseShare), split ? ' of spend in scope, on the client\'s own split by category.' : ' of spend in scope, on a typical split by category.'])]],
-      [['Indicative value'], [...(hasMoney(c) ? [...moneyRange(c, p, l.low, l.high), ' a year, '] : []), ...shareRange(p, l.shareLow, l.shareHigh), ' of spend in scope: ', ref(`an LTM planning rate of ${pct(l.rateLow)} to ${pct(l.rateHigh)}`), ' of the base', ref(l.confidence == null ? '.' : ', placed in its range by how weak the answers behind it are (A-15).'), ...((rf => rf?.inclusion.economic || !rf?.representative ? [] : [ref(` Overlaps Finding ${findingNo(c, rf.representative)} in the same category, so the category is counted once in the total, through that finding.`)])(c.rec.findings.find(x => x.findingId === f.id)))]],
+      [['Indicative value'], [...(hasMoney(c) ? [...moneyRange(c, p, l.low, l.high), ' a year, '] : []), ...shareRange(p, l.shareLow, l.shareHigh), ' of spend in scope: ', ref(`an LTM planning rate of ${pct(l.rateLow)} to ${pct(l.rateHigh)}`), ' of the base', ref(l.confidence == null ? '.' : ', placed in its range by how weak the answers behind it are (A-15).'), ...((rf => rf?.inclusion.economic || !rf?.representative ? [] : !c.b2 ? [' Overlaps another finding in the same category, so it is counted once in the total.'] : [ref(` Overlaps Finding ${findingNo(c, rf.representative)} in the same category, so the category is counted once in the total, through that finding.`)])(c.rec.findings.find(x => x.findingId === f.id)))]],
       ...practical,
       [['Evidence'], [ref(gateText(f))]],
       [['Confidence'], [ref(confText)]]
@@ -1061,7 +1079,7 @@ function first100Packages(c: Ctx): { r: Recommendation; p: Package }[] {
 }
 /** Recommendation IDs of the first-100-days steps, in order (for tests and the consultant view). */
 export function costIqFirst100(input: CostIqReportInput): string[] {
-  const c: Ctx = { i: input, client: true, opts: { client: '', preparedBy: '', dataProvidedBy: '', view: 'client' }, scored: [], findings: byClientPriority(input.result), ...sizingFor(input) };
+  const c: Ctx = { i: input, client: true, opts: { client: '', preparedBy: '', dataProvidedBy: '', view: 'client' }, scored: [], findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input) };
   return first100Packages(c).map(x => x.r.id);
 }
 const activePackages = (c: Ctx) => orderedRecs(c).map(r => ({ r, p: pkg(c, r.id) })).filter((x): x is { r: Recommendation; p: Package } => !!x.p);
@@ -1287,7 +1305,7 @@ function britishResult(r: CostIqResult): CostIqResult {
 export function costIqReport(rawInput: CostIqReportInput, opts: CostIqReportOptions): ReportDocument {
   const input: CostIqReportInput = { ...rawInput, result: britishResult(rawInput.result) };
   const client = opts.view === 'client';
-  const c: Ctx = { i: input, client, opts, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input) };
+  const c: Ctx = { i: input, client, opts, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input) };
   const doc: ReportDocument = {
     meta: {
       platform: PLATFORM, product: PRODUCT, title: 'Technology cost and value diagnostic report',
@@ -1313,7 +1331,7 @@ export function costIqReport(rawInput: CostIqReportInput, opts: CostIqReportOpti
 export function costIqBrief(rawInput: CostIqReportInput, opts: Omit<CostIqReportOptions, 'view'>): ReportDocument {
   const input: CostIqReportInput = { ...rawInput, result: britishResult(rawInput.result) };
   const o: CostIqReportOptions = { ...opts, view: 'client' };
-  const c: Ctx = { i: input, client: true, opts: o, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), brief: true };
+  const c: Ctx = { i: input, client: true, opts: o, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input), brief: true };
   const doc: ReportDocument = {
     meta: {
       platform: PLATFORM, product: PRODUCT, title: 'CIO brief: technology cost and value',
@@ -1346,10 +1364,12 @@ export function costIqBacklog(input: CostIqReportInput, view: 'client' | 'consul
   const order = { high: 0, medium: 1, low: 2 } as Record<string, number>;
   // WP2.2 (B-2): the reconciliation columns follow the existing ones, so a sheet built on the earlier columns still reads.
   const header = [...(view === 'consultant' ? ['Finding ID'] : []), 'Finding number', 'Finding', 'Dimension', 'Severity', 'Why it matters', 'Evidence needed before sizing', 'Recommended step', 'LTM service', 'Offering type', 'Indicative low a year', 'Indicative high a year', 'Indicative currency', 'Status',
-    'Overlap group', 'Counted through finding number', 'In economic total', 'In evidence-supported total', 'In practical total', 'Practical low a year', 'Practical high a year',
-    'Not in economic total because', 'Not in evidence-supported total because', 'Not in practical total because', 'Evidence status', 'Confidence', 'Confidence basis (evidence level)', 'Reconciliation schema'];
+    // Owner decision (ii): a calculation made before engine 10.7.0 keeps the columns it was issued with.
+    ...(b2WordingFor(input) ? ['Overlap group', 'Counted through finding number', 'In economic total', 'In evidence-supported total', 'In practical total', 'Practical low a year', 'Practical high a year',
+    'Not in economic total because', 'Not in evidence-supported total because', 'Not in practical total because', 'Evidence status', 'Confidence', 'Confidence basis (evidence level)', 'Reconciliation schema'] : [])];
   // The same reconciled sizing the report and the brief read (sizingFor); the CSV adds up nothing of its own.
   const { ind, rec: reconciled } = sizingFor(input);
+  const base = (view === 'consultant' ? 1 : 0) + 13;
   const ordered = orderedFindings(byClientPriority(input.result));
   const numberOf = (id: string | null) => (id == null ? '' : ordered.findIndex(x => x.id === id) + 1 || '');
   const yes = (b: boolean) => (b ? 'Yes' : 'No');
@@ -1359,7 +1379,7 @@ export function costIqBacklog(input: CostIqReportInput, view: 'client' | 'consul
       x.inclusion.practical ? x.practicalRange?.low ?? '' : '', x.inclusion.practical ? x.practicalRange?.high ?? '' : '',
       x.exclusions.economic ?? '', x.exclusions.evidenceSupported ?? '', x.exclusions.practical ?? '', x.evidence.status, x.confidence.level ?? '', x.confidence.basis?.evidenceLevel ?? '', reconciled.schema];
     const r = rec.get(f.recommendationIds[0]);
-    return [...(view === 'consultant' ? [f.id] : []), k + 1, f.title, f.dimension, SEVERITY[f.severity] ?? f.severity, f.description, (opp.get(f.id)?.economic.missingEvidence ?? []).join('; '), r?.title ?? '', (r && pkg({ i: input, findings: input.result.findings } as Ctx, r.id)?.offeringName) || r?.ltmService || '', r && packagesOf(input).get(r.id) ? TYPE_LABEL[packagesOf(input).get(r.id)!.offeringType] : 'Not mapped', ...((l => [l?.low ?? '', l?.high ?? '', l && (l.low != null || l.high != null) ? ind.currency : ''])(ind.lines.find(x => x.findingId === f.id))), 'Open', ...recCols];
+    return [...(view === 'consultant' ? [f.id] : []), k + 1, f.title, f.dimension, SEVERITY[f.severity] ?? f.severity, f.description, (opp.get(f.id)?.economic.missingEvidence ?? []).join('; '), r?.title ?? '', (r && pkg({ i: input, findings: input.result.findings } as Ctx, r.id)?.offeringName) || r?.ltmService || '', r && packagesOf(input).get(r.id) ? TYPE_LABEL[packagesOf(input).get(r.id)!.offeringType] : 'Not mapped', ...((l => [l?.low ?? '', l?.high ?? '', l && (l.low != null || l.high != null) ? ind.currency : ''])(ind.lines.find(x => x.findingId === f.id))), 'Open', ...(header.length > base ? recCols : [])];
   });
   return { header, rows };
 }

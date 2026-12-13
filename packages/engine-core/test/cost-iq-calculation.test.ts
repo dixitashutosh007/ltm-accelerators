@@ -577,9 +577,12 @@ describe('Final corrections: calculation and renderer versions are named separat
     const v = costIqReport(older, { ...opts, view: 'consultant' }).meta.version;
     expect(v).toContain('calculation engine 10.2.0');
     expect(v).toContain(`report renderer ${release.ENGINE_VERSION}`);
-    // WP2.2 (B-2): both editions name the reconciliation schema the totals were checked against.
-    expect(v).toContain('reconciliation cost-iq-reconciliation/1');
+    // WP2.2 (B-2) owner decision (ii): a calculation made before engine 10.7.0 keeps the version line it was issued with.
+    expect(v).not.toContain('reconciliation');
     expect(v).not.toMatch(/(^|· )engine /);
-    expect(costIqReport(older, { ...opts, view: 'client' }).meta.version).toBe(`Cost IQ methodology ${check.versions.methodologyVersion} · reconciliation cost-iq-reconciliation/1`);
+    expect(costIqReport(older, { ...opts, view: 'client' }).meta.version).toBe(`Cost IQ methodology ${check.versions.methodologyVersion}`);
+    // The same calculation under 10.7.0 or later names the reconciliation schema in both editions.
+    expect(costIqReport(i, { ...opts, view: 'consultant' }).meta.version).toContain('reconciliation cost-iq-reconciliation/1');
+    expect(costIqReport(i, { ...opts, view: 'client' }).meta.version).toBe(`Cost IQ methodology ${check.versions.methodologyVersion} · reconciliation cost-iq-reconciliation/1`);
   });
 });
