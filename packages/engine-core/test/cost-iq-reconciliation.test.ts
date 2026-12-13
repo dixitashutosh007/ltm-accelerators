@@ -19,8 +19,9 @@ const CONF: Record<string, string> = INPUTS.evidence.confidence;
 
 const AREAS = ['Infrastructure', 'Applications', 'Network', 'Data', 'Vendors & Commercials', 'Workforce'];
 // Raises F-009 (INFRA), F-010 and F-034 (both PEOPLE: they overlap), F-011 (EXTERNAL), F-029 (NETWORK); F-033 has no base.
+// The exact annual spend is recorded, so the ranges carry money (WP2 B-1); a band alone gives null money, reconciled below and in cost-iq-b1-exact-spend.test.ts.
 const BASE: Record<string, unknown> = {
-  'CORE-01': ['ON_PREM', 'NETWORK', 'DATA', 'EXTERNAL', 'WORKFORCE'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA', 'NETWORK', 'DATA', 'EXTERNAL', 'APPS', 'PEOPLE'],
+  'CORE-01': ['ON_PREM', 'NETWORK', 'DATA', 'EXTERNAL', 'WORKFORCE'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', [INPUTS.keys.spend]: 30_000_000, 'CORE-05': ['INFRA', 'NETWORK', 'DATA', 'EXTERNAL', 'APPS', 'PEOPLE'],
   'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-35': 'FIXED', 'ADP-80': 'NOT_MEASURED', 'ADP-81': 'HISTORIC', 'CORE-35': 'MISMATCH', 'ADP-37': 60
 };
 const all = (id: string) => gate.requirementsFor(id) as string[];
@@ -114,10 +115,19 @@ describe('Cost IQ reconciliation: three independent totals', () => {
   });
 
   it('no spend band: shares reconcile, money is null throughout', () => {
-    const { 'CORE-04': _b, ...noBand } = BASE;
+    const { 'CORE-04': _b, [INPUTS.keys.spend]: _s, ...noBand } = BASE;
     const { rec } = sizingFor(input(noBand));
     expect(rec.totals.economic!.low).toBeNull();
     expect(rec.totals.economic!.shareHigh).toBeGreaterThan(0);
+  });
+
+  it('WP2 B-1: a spend band without the exact spend: shares reconcile, money is null throughout', () => {
+    const { [INPUTS.keys.spend]: _s, ...bandOnly } = BASE;
+    const { ind, rec } = sizingFor(input(bandOnly));
+    expect([rec.totals.economic!.low, rec.totals.economic!.high]).toEqual([null, null]);
+    expect(rec.totals.economic!.shareHigh).toBeGreaterThan(0);
+    expect(rec.findings.filter(x => x.range).every(x => x.range!.low == null && x.range!.high == null)).toBe(true);
+    expect(codes(rec, ind, input(bandOnly))).toEqual([]);
   });
 
   it('a result saved before Phase 2 (no consultant inputs on its findings) still reconciles: hypotheses, no confidence', () => {

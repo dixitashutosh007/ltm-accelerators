@@ -34,8 +34,8 @@ describe('D1 the release this build carries', () => {
 });
 
 describe('D5 version discipline', () => {
-  it('the Phase 1 content is versioned: the sizing library is 1.2.0 and the consultant inputs 1.1.0', () => {
-    expect(release.componentVersions()).toMatchObject({ indicativeLibraryVersion: '1.2.0', consultantInputsVersion: '1.1.0' });
+  it('the content is versioned: the sizing library is 1.3.0 (WP2 B-1) and the consultant inputs 1.1.0', () => {
+    expect(release.componentVersions()).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.1.0' });
   });
 
   it('every versioned component matches the lock (run scripts/update-cost-iq-version-lock.cjs after bumping a version)', () => {
@@ -50,7 +50,7 @@ describe('D5 version discipline', () => {
     const now = lock.current();
     const changed = { ...now, indicativeLibrary: { ...now.indicativeLibrary, sha256: '0'.repeat(64) } };
     expect(lock.compare(lock.readLock(), changed)).toMatchObject({ stale: ['indicativeLibrary'], unversioned: ['indicativeLibrary'] });
-    const bumped = { ...changed, indicativeLibrary: { ...changed.indicativeLibrary, version: '1.3.0' } };
+    const bumped = { ...changed, indicativeLibrary: { ...changed.indicativeLibrary, version: '1.4.0' } };
     expect(lock.compare(lock.readLock(), bumped)).toMatchObject({ stale: ['indicativeLibrary'], unversioned: [] });
   });
 

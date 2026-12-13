@@ -64,6 +64,8 @@ const traced = (doc: ReportDocument) => {
   walkSegments(doc, s => { if (typeof s !== 'string' && s.trace) m.set(s.trace.field, (s.trace as any).value); });
   return m;
 };
+/** A traced amount of the indicative value (any money field, and the spend behind it). */
+const MONEY = /^indicative\.(spend\.|.*\.(low|high|baseLow|baseHigh|practicalLow|practicalHigh)$)/;
 const B2_TEXT = ['Overlapping findings in one category count once', 'Evidence-supported view', 'A separate view, not', 'It is a separate view of the findings', `reconciliation ${RECONCILIATION_SCHEMA}`, 'Counted for Finding'];
 
 describe('a historical report is the one main issued', () => {
@@ -110,7 +112,7 @@ describe('B-2 wording follows the version stored in the calculation', () => {
     for (const t of B2_TEXT) expect(all).not.toContain(t);
   });
 
-  it('the same assessment recalculated under 10.7.0 or later gets the B-2 wording, the schema and the reconciliation CSV columns, with the same figures', () => {
+  it('the same assessment recalculated under 10.7.0 or later gets the B-2 wording, the schema and the reconciliation CSV columns, with the same shares', () => {
     const before = inputOf(RECORDS.overlap), after = inputOf(recalculated(RECORDS.overlap));
     expect(b2WordingFor(before)).toBe(false);
     expect(b2WordingFor(after)).toBe(true);
@@ -120,16 +122,23 @@ describe('B-2 wording follows the version stored in the calculation', () => {
     expect(JSON.stringify(costIqBrief(after, opts))).toContain(`reconciliation ${RECONCILIATION_SCHEMA}`);
     expect(costIqReport(after, { ...opts, view: 'client' }).meta.version).toContain(`reconciliation ${RECONCILIATION_SCHEMA}`);
     expect(costIqReport(before, { ...opts, view: 'client' }).meta.version).not.toContain('reconciliation');
-    // The figures: every traced value in the old-wording report equals the new one's.
+    // The figures: every share in the old-wording report equals the new one's. Recalculated now, the calculation is also made
+    // under WP2 B-1 (engine 10.8.0), so this band-only assessment has no amounts; an exact-spend one keeps every figure.
     const o = traced(docs.old), n = traced(docs.now);
-    for (const [field, v] of o) expect(n.get(field), field).toBe(v);
-    expect(sizingFor(after).rec.totals).toEqual(sizingFor(before).rec.totals);
-    // The CSV: the earlier columns, then the reconciliation columns only for the new calculation.
+    for (const [field, v] of o) if (!MONEY.test(field)) expect(n.get(field), field).toBe(v);
+    expect([...n.keys()].filter(field => MONEY.test(field))).toEqual([]);
+    const shares = (t: any) => t && { findingIds: t.findingIds, shareLow: t.shareLow, shareHigh: t.shareHigh };
+    for (const k of ['economic', 'evidenceSupported', 'practical'] as const) expect(shares(sizingFor(after).rec.totals[k]), k).toEqual(shares(sizingFor(before).rec.totals[k]));
+    const exact = { old: traced(costIqReport(inputOf(RECORDS['exact-spend']), { ...opts, view: 'consultant' })), now: traced(costIqReport(inputOf(recalculated(RECORDS['exact-spend'])), { ...opts, view: 'consultant' })) };
+    expect([...exact.old.keys()].filter(field => MONEY.test(field)).length).toBeGreaterThan(5);
+    for (const [field, v] of exact.old) if (field !== 'indicative.spend.high') expect(exact.now.get(field), field).toBe(v);
+    // The CSV: the earlier columns, then the reconciliation columns only for the new calculation; no amounts under B-1 here.
     const csvOld = costIqBacklog(before, 'consultant'), csvNew = costIqBacklog(after, 'consultant');
     expect(csvOld.header).toHaveLength(14);
     expect(csvNew.header.slice(0, 14)).toEqual(csvOld.header);
     expect(csvNew.header).toContain('Reconciliation schema');
-    csvOld.rows.forEach((r, k) => { expect(r).toHaveLength(14); expect(csvNew.rows[k].slice(0, 14)).toEqual(r); });
+    const amounts = ['Indicative low a year', 'Indicative high a year', 'Indicative currency'].map(h => csvOld.header.indexOf(h));
+    csvOld.rows.forEach((r, k) => { expect(r).toHaveLength(14); r.forEach((v, j) => expect(csvNew.rows[k][j], `row ${k} column ${j}`).toBe(amounts.includes(j) ? '' : v)); });
   });
 
   it('old and new wording both pass the report checks, in the full report and the brief', () => {

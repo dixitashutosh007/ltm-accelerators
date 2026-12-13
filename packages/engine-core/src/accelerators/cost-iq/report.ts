@@ -219,7 +219,7 @@ function elapsed(p: Package): [number, number] {
   return [...end.values()].reduce<[number, number]>((m, e) => [Math.max(m[0], e[0]), Math.max(m[1], e[1])], [0, 0]);
 }
 
-interface Ctx { i: CostIqReportInput; client: boolean; opts: CostIqReportOptions; scored: Dimension[]; findings: Finding[]; ind: IndicativeResult; /** WP2.2 (B-2): the checked reconciliation of `ind`; every total and "counted" flag the outputs show is read from it. */ rec: Reconciliation; /** WP2.2 (B-2) owner decision (ii): the B-2 wording, for calculations made under engine 10.7.0 or later. */ b2: boolean; /** The two-page CIO brief (B2): references point to the full report. */ brief?: boolean }
+interface Ctx { i: CostIqReportInput; client: boolean; opts: CostIqReportOptions; scored: Dimension[]; findings: Finding[]; ind: IndicativeResult; /** WP2.2 (B-2): the checked reconciliation of `ind`; every total and "counted" flag the outputs show is read from it. */ rec: Reconciliation; /** WP2.2 (B-2) owner decision (ii): the B-2 wording, for calculations made under engine 10.7.0 or later. */ b2: boolean; /** WP2 B-1: the wording for calculations made under engine 10.8.0 or later, where an amount needs the exact annual spend. */ b1: boolean; /** The two-page CIO brief (B2): references point to the full report. */ brief?: boolean }
 /** D2: the sizing parameters the figures were computed with: the stored calculation's, or (before one exists) the live ones. */
 const libOf = (c: { i: CostIqReportInput }) => c.i.calculation?.parameters.indicativeLibrary ?? INDICATIVE_LIBRARY;
 const inputsOf = (c: { i: CostIqReportInput }) => c.i.calculation?.parameters.consultantInputs ?? CONSULTANT_INPUTS;
@@ -301,11 +301,25 @@ export function sizingFor(i: CostIqReportInput): { ind: IndicativeResult; rec: R
  */
 const B2_FROM = [10, 7, 0];
 export function b2WordingFor(i: Pick<CostIqReportInput, 'calculation'>): boolean {
+  return madeUnder(i, B2_FROM);
+}
+/**
+ * WP2 B-1 (owner decision of 13 Dec 2026): from engine 10.8.0 a range is in money only when the exact annual technology spend
+ * in scope is recorded. A calculation made under 10.8.0 or later says why it shows no amount, and names the exact spend where it
+ * shows one; a report regenerated from an earlier calculation keeps the amounts it stored and the wording it was issued with.
+ * Read from the stored version, as for B-2; a draft preview (no stored calculation) has the current wording.
+ */
+const B1_FROM = [10, 8, 0];
+export function b1WordingFor(i: Pick<CostIqReportInput, 'calculation'>): boolean {
+  return madeUnder(i, B1_FROM);
+}
+/** Whether the stored calculation was made under engine `from` or later: true with none stored (a draft), false for a malformed version. */
+function madeUnder(i: Pick<CostIqReportInput, 'calculation'>, from: number[]): boolean {
   if (!i.calculation) return true;
   const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(i.calculation.versions?.engineVersion ?? ''));
   if (!m) return false;
   const v = m.slice(1).map(Number);
-  for (let k = 0; k < 3; k++) if (v[k] !== B2_FROM[k]) return v[k] > B2_FROM[k];
+  for (let k = 0; k < 3; k++) if (v[k] !== from[k]) return v[k] > from[k];
   return true;
 }
 /** The findings the economic total counts (one per overlap group), largest upper share first. */
@@ -377,6 +391,10 @@ function moneyRange(c: Ctx, base: string, low: number | null, high: number | nul
 }
 const shareRange = (base: string, lo: number, hi: number): Seg[] => [share(`${base}.shareLow`, lo), ' to ', share(`${base}.shareHigh`, hi)];
 const hasMoney = (c: Ctx) => !!c.rec.totals.economic && (c.rec.totals.economic.low != null || c.rec.totals.economic.high != null);
+/** A table cell for a range with no amount: from engine 10.8.0 (B-1) the reason is the missing exact spend. */
+const noAmountCell = (c: Ctx): Seg[] => [c.b1 ? 'No amount: exact annual spend not recorded' : 'No spend band given'];
+/** B-1: why a calculation made under 10.8.0 or later shows no amount (the full report's value notes). */
+const noAmountWhy = (c: Ctx) => (c.ind.basis?.spend === 'band' ? 'only a spend band was given' : 'the exact annual technology spend in scope was not recorded');
 /** The number a reader uses for a finding (its position in the report). */
 const findingNo = (c: Ctx, id: string) => orderedFindings(c.findings).findIndex(f => f.id === id) + 1;
 /** Sentence case for a catalogue title, keeping an acronym's capitals ("SaaS usage", not "saaS usage"). */
@@ -391,6 +409,8 @@ function valueLead(c: Ctx): Block[] {
   const counted = countedLines(c).slice(0, 3);
   const segs: Seg[] = hasMoney(c)
     ? ['Indicative value: ', ...moneyRange(c, 'indicative.total', t.low, t.high), ' a year, ', ...shareRange('indicative.total', t.shareLow, t.shareHigh), ' of the technology spend in scope. ']
+    : c.b1
+    ? ['Indicative value: ', ...shareRange('indicative.total', t.shareLow, t.shareHigh), ' of spend in scope a year; an amount needs the exact spend. ']
     : ['Indicative value: ', ...shareRange('indicative.total', t.shareLow, t.shareHigh), ' of the technology spend in scope a year; no spend band was given, so no amount is shown. '];
   segs.push(counted.length > 1 ? 'Most of it sits in three moves: ' : 'It sits in one move: ', ...counted.flatMap((l, k) => [k ? '; ' : '', quoted(l.lever.charAt(0).toLowerCase() + l.lever.slice(1)), ' (', ref(`Finding ${findingNo(c, l.findingId)}`), ')']), '.');
   // Production plan 2.4: the practical value, after the consultant's feasibility view, when any sized finding is rated.
@@ -398,7 +418,7 @@ function valueLead(c: Ctx): Block[] {
   segs.push(...practicalSentence(c));
   return [
     { kind: 'paragraph', style: 'lead', segs },
-    { kind: 'paragraph', style: 'small', segs: [...overlapSentence(c), 'An LTM planning estimate, not a published benchmark and not a savings commitment: the annual run rate once delivered, before the cost to deliver it. ', ref(c.brief ? 'The full report' : 'Section 2'), ' shows each range and how it is worked out. ', REPLACES_SHORT, ref('A-18'), '). ', scopeNote(c), ...(plausibilityOf(c.i).some(k => k.id === 'P-01' || k.id === 'P-02') ? [' The spend band is unusual against revenue and is listed to confirm under "Scope and context"; every range scales with it.'] : [])] }
+    { kind: 'paragraph', style: 'small', segs: [...overlapSentence(c), 'An LTM planning estimate, not a published benchmark and not a savings commitment: the annual run rate once delivered, before the cost to deliver it. ', ref(c.brief ? 'The full report' : 'Section 2'), ' shows each range and how it is worked out. ', REPLACES_SHORT, ref('A-18'), '). ', scopeNote(c), ...(plausibilityOf(c.i).some(k => k.id === 'P-01' || k.id === 'P-02') ? [c.b1 ? ' The spend band is unusual against revenue and is listed to confirm under "Scope and context".' : ' The spend band is unusual against revenue and is listed to confirm under "Scope and context"; every range scales with it.'] : [])] }
   ];
 }
 
@@ -502,29 +522,33 @@ function valueCharts(c: Ctx, only?: 'ranges' | 'matrix'): Block[] {
 function valueSection(c: Ctx): ReportSection | null {
   const r = c.ind;
   if (!r.lines.length && !r.notSized.some(n => n.reason !== 'enabler')) return null;
-  const blocks: Block[] = [{ kind: 'paragraph', segs: ['Each cost finding is given an indicative range: the share of the technology spend in scope that sits in its category, times an LTM planning rate for what that kind of work typically removes, applied to both ends of the spend band chosen. The ranges are LTM planning estimates for prioritising the work. They are not published benchmarks and not a savings commitment. ', REPLACES] }];
+  const blocks: Block[] = [{ kind: 'paragraph', segs: [c.b1
+    ? 'Each cost finding is given an indicative range: the share of the technology spend in scope that sits in its category, times an LTM planning rate for what that kind of work typically removes. A range is in money only when the consultant has recorded the exact annual technology spend in scope, and is then the share times that figure; with only a spend band it is a share of spend in scope, with no amount. The ranges are LTM planning estimates for prioritising the work. They are not published benchmarks and not a savings commitment. '
+    : 'Each cost finding is given an indicative range: the share of the technology spend in scope that sits in its category, times an LTM planning rate for what that kind of work typically removes, applied to both ends of the spend band chosen. The ranges are LTM planning estimates for prioritising the work. They are not published benchmarks and not a savings commitment. ', REPLACES] }];
   if (r.lines.length) {
     const rows: Seg[][][] = orderedFindings(c.findings).flatMap(f => {
       const l = r.lines.find(x => x.findingId === f.id);
       if (!l) return [];
       const rf = c.rec.findings.find(x => x.findingId === f.id)!, top = { findingId: rf.representative! };
       return [[[strong(`Finding ${findingNo(c, f.id)}`), '\n', quoted(f.title)], [quoted(l.lever)], shareRange(`indicative.findings[${f.id}]`, l.shareLow, l.shareHigh),
-        [...(hasMoney(c) ? moneyRange(c, `indicative.findings[${f.id}]`, l.low, l.high) : ['No spend band given']), ...(rf.inclusion.economic ? (others => c.b2 && others.length ? ['\n', ref(`Counted for ${others.map(m => `Finding ${findingNo(c, m)}`).join(' and ')} too, which overlap it.`)] : [])(c.rec.groups.find(g => g.groupId === rf.overlapGroup)?.members.filter(m => m !== f.id) ?? []) : ['\n', ref(`Overlaps Finding ${findingNo(c, top.findingId)}; counted once, at the larger range.`)])]]];
+        [...(hasMoney(c) ? moneyRange(c, `indicative.findings[${f.id}]`, l.low, l.high) : noAmountCell(c)), ...(rf.inclusion.economic ? (others => c.b2 && others.length ? ['\n', ref(`Counted for ${others.map(m => `Finding ${findingNo(c, m)}`).join(' and ')} too, which overlap it.`)] : [])(c.rec.groups.find(g => g.groupId === rf.overlapGroup)?.members.filter(m => m !== f.id) ?? []) : ['\n', ref(`Overlaps Finding ${findingNo(c, top.findingId)}; counted once, at the larger range.`)])]]];
     });
     const T = c.rec.totals;
-    if (T.economic) rows.push([[strong('Total, each category counted once')], [ref('Hypotheses until evidence is supplied')], shareRange('indicative.total', T.economic.shareLow, T.economic.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.total', T.economic.low, T.economic.high) : ['No spend band given']]);
-    if (T.evidenceSupported) rows.push([[strong(c.b2 ? 'Evidence-supported view' : 'Of which, named evidence supplied')], [ref(c.b2 ? 'A separate view, not a part of the total above: the largest finding in each category whose named evidence is supplied. Recorded by the consultant, not verified by LTM' : 'Still an indicative estimate; evidence recorded by the consultant, not verified by LTM')], shareRange('indicative.supported', T.evidenceSupported.shareLow, T.evidenceSupported.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.supported', T.evidenceSupported.low, T.evidenceSupported.high) : ['No spend band given']]);
-    if (T.practical) rows.push([[strong(c.rec.coverage.complete ? 'Practical estimate' : 'Practical estimate, provisional')], c.rec.coverage.complete ? [ref(c.b2 ? 'A separate view, not added to the rows above: every counted finding has its evidence supplied and a feasibility rating' : 'Every counted finding has its evidence supplied and a feasibility rating')] : [...(c.b2 ? [ref('A separate view, not added to the rows above. ')] : []), upperFirst('only findings with evidence supplied and a rating: '), ...coverageSegs(c)], shareRange('indicative.practical', T.practical.shareLow, T.practical.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.practical', T.practical.low, T.practical.high) : ['No spend band given']]);
+    if (T.economic) rows.push([[strong('Total, each category counted once')], [ref('Hypotheses until evidence is supplied')], shareRange('indicative.total', T.economic.shareLow, T.economic.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.total', T.economic.low, T.economic.high) : noAmountCell(c)]);
+    if (T.evidenceSupported) rows.push([[strong(c.b2 ? 'Evidence-supported view' : 'Of which, named evidence supplied')], [ref(c.b2 ? 'A separate view, not a part of the total above: the largest finding in each category whose named evidence is supplied. Recorded by the consultant, not verified by LTM' : 'Still an indicative estimate; evidence recorded by the consultant, not verified by LTM')], shareRange('indicative.supported', T.evidenceSupported.shareLow, T.evidenceSupported.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.supported', T.evidenceSupported.low, T.evidenceSupported.high) : noAmountCell(c)]);
+    if (T.practical) rows.push([[strong(c.rec.coverage.complete ? 'Practical estimate' : 'Practical estimate, provisional')], c.rec.coverage.complete ? [ref(c.b2 ? 'A separate view, not added to the rows above: every counted finding has its evidence supplied and a feasibility rating' : 'Every counted finding has its evidence supplied and a feasibility rating')] : [...(c.b2 ? [ref('A separate view, not added to the rows above. ')] : []), upperFirst('only findings with evidence supplied and a rating: '), ...coverageSegs(c)], shareRange('indicative.practical', T.practical.shareLow, T.practical.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.practical', T.practical.low, T.practical.high) : noAmountCell(c)]);
     blocks.push({ kind: 'table', head: ['Finding', 'Lever', 'Share of spend in scope', 'Indicative range a year'], widths: ['*', 130, 80, 110], small: true, rows });
   }
   blocks.push(...valueCharts(c));
   const notes: Seg[] = [];
-  if (r.spend && r.lines.length) notes.push('Spend band used: ', ...(r.spend.high == null ? ['above ', traced('indicative.spend.low', r.spend.low, 'currency', [], IND_ASM, r.currency)] : r.spend.low ? [traced('indicative.spend.low', r.spend.low, 'currency', [], IND_ASM, r.currency), ' to ', traced('indicative.spend.high', r.spend.high, 'currency', [], IND_ASM, r.currency)] : ['below ', traced('indicative.spend.high', r.spend.high, 'currency', [], IND_ASM, r.currency)]), ', as shown to the client when the band was chosen. ');
-  if (r.spend && r.lines.length && c.i.currency && c.i.currency !== r.currency) notes.push(`The bands were shown in ${r.currency} for this reporting currency, so the ranges are in ${r.currency}. `);
-  if (r.spend && r.lines.length && (r.spend.high == null || !r.spend.low)) notes.push('The band is open at one end, so the range is open at that end too. ');
+  // B-1: the exact spend behind the amounts; with none recorded there is no amount, so the band's edges are not shown as money.
+  if (c.b1) { if (r.spend && r.lines.length && hasMoney(c)) notes.push('Exact annual technology spend in scope used: ', traced('indicative.spend.low', r.spend.low, 'currency', [], IND_ASM, r.currency), ', as recorded by the consultant. '); }
+  else if (r.spend && r.lines.length) notes.push('Spend band used: ', ...(r.spend.high == null ? ['above ', traced('indicative.spend.low', r.spend.low, 'currency', [], IND_ASM, r.currency)] : r.spend.low ? [traced('indicative.spend.low', r.spend.low, 'currency', [], IND_ASM, r.currency), ' to ', traced('indicative.spend.high', r.spend.high, 'currency', [], IND_ASM, r.currency)] : ['below ', traced('indicative.spend.high', r.spend.high, 'currency', [], IND_ASM, r.currency)]), ', as shown to the client when the band was chosen. ');
+  if (!c.b1 && r.spend && r.lines.length && c.i.currency && c.i.currency !== r.currency) notes.push(`The bands were shown in ${r.currency} for this reporting currency, so the ranges are in ${r.currency}. `);
+  if (!c.b1 && r.spend && r.lines.length && (r.spend.high == null || !r.spend.low)) notes.push('The band is open at one end, so the range is open at that end too. ');
   if (r.lines.length) {
     notes.push(r.categoriesAssumed ? 'The client did not say which categories the spend figure includes, so every category is assumed to be in it; the shares are less certain. ' : 'Shares are rescaled to the categories the client said the spend figure includes. ');
-    notes.push('A narrower band, or the exact spend, narrows every range in proportion.');
+    notes.push(!c.b1 ? 'A narrower band, or the exact spend, narrows every range in proportion.' : hasMoney(c) ? 'Each amount is the share times the exact spend.' : `No amount is shown, because ${noAmountWhy(c)}: an amount needs the exact annual technology spend in scope, recorded by the consultant.`);
     blocks.push({ kind: 'paragraph', style: 'small', segs: notes });
   }
   // VM2: who sizes spend FinOps IQ may also reach, and why.
@@ -615,7 +639,7 @@ function answerTiles(c: Ctx): Block {
   const nHigh = c.i.result.findings.filter(f => f.severity === 'high').length;
   return { kind: 'kpis', items: [
     ...(t ? [
-      { label: 'Indicative value a year', value: hasMoney(c) ? moneyRange(c, 'indicative.total', t.low, t.high) : ['No spend band'], note: ['LTM planning estimate'] },
+      { label: 'Indicative value a year', value: hasMoney(c) ? moneyRange(c, 'indicative.total', t.low, t.high) : [c.b1 ? 'No amount' : 'No spend band'], note: [c.b1 && !hasMoney(c) ? 'Needs the exact spend' : 'LTM planning estimate'] },
       { label: 'Share of spend in scope', value: shareRange('indicative.total', t.shareLow, t.shareHigh), note: ['Each category counted once'] }
     ] : []),
     { label: 'Findings', value: [count('findings.count', c.i.result.findings.length)], note: [count('findings[high]', nHigh), ' high'] },
@@ -679,7 +703,7 @@ function amounts(c: Ctx): Block[] {
   if (cloudQuantified) { blocks.push({ kind: 'subheading', text: 'Cloud line (from FinOps IQ)' }); blocks.push(...cloud); }
   blocks.push({ kind: 'callout', tone: 'info', title: 'What this report sizes', segs: [
     c.rec.totals.economic
-      ? `The indicative ranges are LTM planning estimates from the answers and the spend band, for prioritising the work.${nc ? ' The software-licence lever, measured from the client\'s own licence reconciliation, replaces the indicative range for its finding.' : ''}${c.i.finops?.status === 'quantified' ? ' The cloud line comes from FinOps IQ and is not estimated again.' : ' Cloud and SaaS are sized by FinOps IQ, not here.'} `
+      ? `${!c.b1 ? 'The indicative ranges are LTM planning estimates from the answers and the spend band, for prioritising the work.' : hasMoney(c) ? 'The indicative ranges are LTM planning estimates from the answers and the exact spend, for prioritising the work.' : 'The indicative ranges are LTM planning estimates from the answers, as shares of spend only, for prioritising the work.'}${nc ? ' The software-licence lever, measured from the client\'s own licence reconciliation, replaces the indicative range for its finding.' : ''}${c.i.finops?.status === 'quantified' ? ' The cloud line comes from FinOps IQ and is not estimated again.' : ' Cloud and SaaS are sized by FinOps IQ, not here.'} `
       : nc
       ? 'The amounts in this report are the non-cloud lever or levers sized from figures the client measured, and the cloud line taken from FinOps IQ where one is linked. Nothing is sized from questionnaire answers alone: every other finding lists the evidence needed first. '
       : c.i.finops?.status === 'quantified'
@@ -931,6 +955,7 @@ function indicativeRow(c: Ctx, f: Finding): Seg[][][] {
       ref(`after the consultant's feasibility view: ${(FEAS_LABEL[l.feasibility!] ?? l.feasibility).toLowerCase()} (A-16).`)
     ]]];
     return [
+      l.baseKind === 'recorded' && c.b1 && l.baseLow == null ? [['Addressable base'], [ref('The recorded '), quoted(((libOf(c) as any).recordedBase?.[f.id]?.label) ?? 'spend'), ref(`, entered by the consultant and not verified by LTM${l.ownedShare < 1 ? `; Cost IQ sizes only the directly contracted part, ${pct(l.ownedShare)} of it, because the rest is on the cloud bill FinOps IQ sizes` : ''}. Without the exact annual technology spend in scope, it is set against the spend band and given as a share of spend in scope, with no amount. The general data category is not used for this range (A-19).`)]] :
       l.baseKind === 'recorded' ? [['Addressable base'], [ref('Recorded '), quoted(((libOf(c) as any).recordedBase?.[f.id]?.label) ?? 'spend'), ': ', traced(`${p}.recordedSpend`, l.recordedSpend!, 'currency', [], IND_ASM, c.ind.currency), ' a year, entered by the consultant and not verified by LTM', ...(l.ownedShare < 1 ? ['; Cost IQ sizes only the directly contracted part, ', m('baseLow', l.baseLow!), ', because the rest is on the cloud bill FinOps IQ sizes'] : []), ref('. The general data category is not used for this range (A-19).')]] :
       [['Addressable base'], [quoted(upperFirst((libOf(c).categoryLabels as Record<string, string>)[l.category])), ': ', ...base, ...(l.baseShare >= 1 ? ['all of the spend in scope, which the client said is this category only.'] : [share(`${p}.baseShare`, l.baseShare), split ? ' of spend in scope, on the client\'s own split by category.' : ' of spend in scope, on a typical split by category.'])]],
       [['Indicative value'], [...(hasMoney(c) ? [...moneyRange(c, p, l.low, l.high), ' a year, '] : []), ...shareRange(p, l.shareLow, l.shareHigh), ' of spend in scope: ', ref(`an LTM planning rate of ${pct(l.rateLow)} to ${pct(l.rateHigh)}`), ' of the base', ref(l.confidence == null ? '.' : ', placed in its range by how weak the answers behind it are (A-15).'), ...((rf => rf?.inclusion.economic || !rf?.representative ? [] : !c.b2 ? [' Overlaps another finding in the same category, so it is counted once in the total.'] : [ref(` Overlaps Finding ${findingNo(c, rf.representative)} in the same category, so the category is counted once in the total, through that finding.`)])(c.rec.findings.find(x => x.findingId === f.id)))]],
@@ -1079,7 +1104,7 @@ function first100Packages(c: Ctx): { r: Recommendation; p: Package }[] {
 }
 /** Recommendation IDs of the first-100-days steps, in order (for tests and the consultant view). */
 export function costIqFirst100(input: CostIqReportInput): string[] {
-  const c: Ctx = { i: input, client: true, opts: { client: '', preparedBy: '', dataProvidedBy: '', view: 'client' }, scored: [], findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input) };
+  const c: Ctx = { i: input, client: true, opts: { client: '', preparedBy: '', dataProvidedBy: '', view: 'client' }, scored: [], findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input), b1: b1WordingFor(input) };
   return first100Packages(c).map(x => x.r.id);
 }
 const activePackages = (c: Ctx) => orderedRecs(c).map(r => ({ r, p: pkg(c, r.id) })).filter((x): x is { r: Recommendation; p: Package } => !!x.p);
@@ -1203,13 +1228,14 @@ function assumptions(c: Ctx): ReportSection {
     { id: 'A-10', what: 'The measured base', value: 'The unused or over-entitled licence cost is a figure the client supplied from its own reconciliation; LTM has not audited it. It excludes SaaS and marketplace software', basis: 'Client input', confidence: 'Varies', ifWrong: 'Every figure in this section scales with the base; an overstated base overstates the range in proportion' }
   );
   if (c.ind.lines.some(l => l.confidence != null)) list.push({ id: 'A-15', what: 'Where a range sits', value: 'Each finding\'s planning rate is split in half: the lower half when the answers that raised it are partly weak, the upper half when they are as weak as the scale allows. Don\'t know sizes at the middle, so not knowing does not enlarge the money', basis: 'LTM heuristic (production plan 2.2), for calibration by the practice lead', confidence: 'Low', ifWrong: 'Each range moves within its planning rate; the rate itself does not change' });
-  if (c.ind.lines.some(l => l.baseKind === 'recorded') || c.ind.notSized.some(n => n.reason.startsWith('base-'))) list.push({ id: 'A-19', what: 'Data-platform base', value: 'The data-platform finding is sized only on the annual spend on consumption-priced data platforms the consultant records, in the reporting currency, and only on the part Cost IQ owns (all of it when contracted directly, none when it is on the cloud bill FinOps IQ sizes, the direct share when mixed). Without that figure no range is given; the general data category is never used in its place. The LTM planning rate is unchanged', basis: 'Correction C1 (30 Nov 2026); the amount is client input recorded by the consultant, not verified by LTM', confidence: 'Low', ifWrong: 'The range moves in proportion to the recorded amount; an amount that includes spend FinOps IQ also sizes would count it twice' });
+  if (c.ind.lines.some(l => l.baseKind === 'recorded') || c.ind.notSized.some(n => n.reason.startsWith('base-'))) list.push({ id: 'A-19', what: 'Data-platform base', value: `The data-platform finding is sized only on the annual spend on consumption-priced data platforms the consultant records, in the reporting currency, and only on the part Cost IQ owns (all of it when contracted directly, none when it is on the cloud bill FinOps IQ sizes, the direct share when mixed). Without that figure no range is given; the general data category is never used in its place. The LTM planning rate is unchanged${c.b1 ? '. The range is in money only when the exact annual technology spend in scope is also recorded; otherwise it is the owned amount\'s share of the spend in scope, set against the spend band, with no amount' : ''}`, basis: `Correction C1 (30 Nov 2026); the amount is client input recorded by the consultant, not verified by LTM${c.b1 ? '. Amounts only with the exact spend: owner decision of 13 Dec 2026' : ''}`, confidence: 'Low', ifWrong: 'The range moves in proportion to the recorded amount; an amount that includes spend FinOps IQ also sizes would count it twice' });
   if (c.ind.lines.length) list.push({ id: 'A-18', what: 'Hypothesis or evidence-supported', value: 'Each finding names the evidence needed before it can be measured. A range is a hypothesis until the consultant records every named item as supplied by the client; only those ranges enter the evidence-supported figure. Evidence supplied is not evidence verified: LTM does not audit it. A range with all its evidence supplied is still an indicative estimate, not a measured saving. The consultant\'s marker on an answer (document seen, checked against data) sets confidence but does not count as the named evidence', basis: 'Design rule (value-model fix VM1, 30 Nov 2026); the evidence is client-supplied and not audited by LTM', confidence: 'High', ifWrong: 'A range could be presented as supported before its evidence exists' });
   if (c.rec.totals.practical || c.rec.coverage.rated || c.rec.coverage.evidenceSupplied) list.push({ id: 'A-16', what: 'Practical value', value: `The consultant rates each sized finding for what contracts, regulation, dependencies and change capacity allow: ${Object.entries(inputsOf(c).feasibility.labels).map(([k, v]) => `${(v as string).toLowerCase()} keeps ${Math.round((inputsOf(c).feasibility.factors as Record<string, number>)[k] * 100)}%`).join('; ')} of the range. A finding enters the practical estimate only when its named evidence is supplied and it is rated; others are left out, and the estimate is provisional until every counted finding has both. It remains an estimate, not a measured saving`, basis: 'Consultant judgement on LTM factors (production plan 2.4)', confidence: 'Low', ifWrong: 'The practical value moves with each rating; the economic range does not change' });
   if (c.i.result.weighting?.method === 'spend-split') list.push({ id: 'A-17', what: 'Weighting of the cost score', value: 'Each cost dimension tied to spend categories counts in proportion to the client\'s share of spend in those categories, relative to the average, bounded between half and twice an equal weight; spend transparency, cost governance and operations count equally', basis: 'Owner decision of 30 Nov 2026 on an LTM rule; the split is client input', confidence: 'Medium', ifWrong: 'The cost score moves towards the dimensions with more spend; dimension scores and findings do not change' });
   if (c.ind.lines.length) list.push(
     c.ind.basis?.shares === 'split' ? { id: 'A-12', what: 'Share of spend by category', value: 'The client\'s own split of the in-scope spend by category, as recorded by the consultant', basis: 'Client input', confidence: 'Medium', ifWrong: 'A category\'s range moves in proportion to its share' } : { id: 'A-12', what: 'Share of spend by category', value: `Typical shares of technology spend, rescaled to the categories the spend figure includes: ${Object.entries(libOf(c).categoryShares).filter(([k]) => k !== 'note').map(([k, v]) => `${(libOf(c).categoryLabels as Record<string, string>)[k]} ${v}%`).join('; ')}`, basis: 'LTM heuristic for rescaling, not a benchmark of the client; to be calibrated by LTM\'s practice lead', confidence: 'Low', ifWrong: 'A category\'s range moves in proportion to its share; the client\'s own split by category replaces it' },
     { id: 'A-13', what: 'Planning rates', value: Object.entries(libOf(c).findings).map(([, f]) => `${f.lever}: ${Math.round(f.rate[0] * 100)}% to ${Math.round(f.rate[1] * 100)}% of its category`).join('; '), basis: 'LTM heuristic: no public source gives a savings range for these levers (searched 3 Nov 2026); to be calibrated by LTM\'s practice lead against delivered work', confidence: 'Low', ifWrong: 'Each range scales with its rate; the rate stays an indicative estimate until a measured opportunity is calculated from the client\'s own data' },
+    c.b1 ? { id: 'A-14', what: 'Overlap, spend and timing', value: 'Findings in one category overlap, so a category counts once, at its largest range. A range is in money only when the consultant records the exact annual technology spend in scope, and is then the share times that figure; with only a spend band it is a share of spend in scope, with no amount. Ranges are the annual run rate once delivered, before the cost to deliver and before phasing', basis: 'Design rule; amounts only from the exact spend: owner decision of 13 Dec 2026', confidence: 'High', ifWrong: 'Adding overlapping findings would count the same spend twice' } :
     { id: 'A-14', what: 'Overlap, band and timing', value: 'Findings in one category overlap, so a category counts once, at its largest range. Money is the share times both ends of the spend band as it was shown to the client. Ranges are the annual run rate once delivered, before the cost to deliver and before phasing', basis: 'Design rule', confidence: 'High', ifWrong: 'Adding overlapping findings would count the same spend twice' }
   );
   if (c.i.currency && !['USD', 'AED', 'SAR', 'OTHER'].includes(c.i.currency)) {
@@ -1224,7 +1250,9 @@ function assumptions(c: Ctx): ReportSection {
 
 function methodology(c: Ctx): ReportSection {
   return { id: 'methodology', title: 'Methodology', appendix: true, blocks: [
-    { kind: 'paragraph', segs: ['Cost IQ asks about cost and value management across the whole technology estate, scores the answers on fixed ladders, and raises findings where named answers meet LTM\'s activation rules. Each cost finding is given an indicative range from LTM planning rates and the spend band; it is an estimate for planning. ', REPLACES, ' The cloud line comes from FinOps IQ, which sizes from its own inputs. Each finding states the evidence needed before it can be measured.'] },
+    { kind: 'paragraph', segs: [c.b1
+      ? 'Cost IQ asks about cost and value management across the whole technology estate, scores the answers on fixed ladders, and raises findings where named answers meet LTM\'s activation rules. Each cost finding is given an indicative range from LTM planning rates, in money only when the exact annual technology spend in scope is recorded and otherwise as a share of spend; it is an estimate for planning. '
+      : 'Cost IQ asks about cost and value management across the whole technology estate, scores the answers on fixed ladders, and raises findings where named answers meet LTM\'s activation rules. Each cost finding is given an indicative range from LTM planning rates and the spend band; it is an estimate for planning. ', REPLACES, ' The cloud line comes from FinOps IQ, which sizes from its own inputs. Each finding states the evidence needed before it can be measured.'] },
     { kind: 'paragraph', segs: ['The ', count('dimensions.total', c.i.result.dimensions.length), ' dimensions are LTM\'s own constructs. Each has a closest published reference, named in the sources; none is a claim of alignment to, or endorsement by, the body that publishes it.'] },
     { kind: 'subheading', text: 'Limits' },
     { kind: 'list', items: [
@@ -1305,7 +1333,7 @@ function britishResult(r: CostIqResult): CostIqResult {
 export function costIqReport(rawInput: CostIqReportInput, opts: CostIqReportOptions): ReportDocument {
   const input: CostIqReportInput = { ...rawInput, result: britishResult(rawInput.result) };
   const client = opts.view === 'client';
-  const c: Ctx = { i: input, client, opts, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input) };
+  const c: Ctx = { i: input, client, opts, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input), b1: b1WordingFor(input) };
   const doc: ReportDocument = {
     meta: {
       platform: PLATFORM, product: PRODUCT, title: 'Technology cost and value diagnostic report',
@@ -1331,7 +1359,7 @@ export function costIqReport(rawInput: CostIqReportInput, opts: CostIqReportOpti
 export function costIqBrief(rawInput: CostIqReportInput, opts: Omit<CostIqReportOptions, 'view'>): ReportDocument {
   const input: CostIqReportInput = { ...rawInput, result: britishResult(rawInput.result) };
   const o: CostIqReportOptions = { ...opts, view: 'client' };
-  const c: Ctx = { i: input, client: true, opts: o, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input), brief: true };
+  const c: Ctx = { i: input, client: true, opts: o, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input), b1: b1WordingFor(input), brief: true };
   const doc: ReportDocument = {
     meta: {
       platform: PLATFORM, product: PRODUCT, title: 'CIO brief: technology cost and value',

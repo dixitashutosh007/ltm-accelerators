@@ -124,6 +124,8 @@ describe('VM1 evidence gating', () => {
 describe('VM2 and C1: F-033 ownership and its recorded data-platform base', () => {
   const K = INPUTS.keys;
   const DP = { 'BASE:DATA_PLATFORM_SPEND': 2_000_000 };
+  // WP2 B-1: an amount needs the exact annual spend in scope; on the band alone F-033 is a share of spend with no amount.
+  const EXACT = { [K.spend]: 30_000_000 };
   // Findings come from the questions only; the consultant's BASE: inputs are left out of the scoring run so the sizing below
   // can still be shown values the input contract refuses (WP2.1), as a stored record from before the contract may hold them.
   const questionsOnly = (a: Record<string, unknown>) => Object.fromEntries(Object.entries(a).filter(([k]) => !k.startsWith('BASE:')));
@@ -150,12 +152,16 @@ describe('VM2 and C1: F-033 ownership and its recorded data-platform base', () =
     expect(ind(BASE, false).lines.some(l => l.findingId === 'F-033')).toBe(false);
   });
 
-  it('valid direct-contract spend: the existing rate applied to that amount alone', () => {
-    const r = ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'DIRECT' }, true), l = f033(r)!;
+  it('valid direct-contract spend: the existing rate applied to that amount alone, as money only with the exact spend (B-1)', () => {
+    const r = ind({ ...BASE, ...DP, ...EXACT, [K.dataPlatformBilling]: 'DIRECT' }, true), l = f033(r)!;
     expect(l).toMatchObject({ baseKind: 'recorded', recordedSpend: 2_000_000, ownedShare: 1, baseLow: 2_000_000, baseHigh: 2_000_000 });
     expect(l.rateLow).toBeGreaterThanOrEqual(library.findings['F-033'].rate[0]); expect(l.rateHigh).toBeLessThanOrEqual(library.findings['F-033'].rate[1]);
     expect(l.low).toBe(Math.round(2_000_000 * l.rateLow)); expect(l.high).toBe(Math.round(2_000_000 * l.rateHigh));
     expect(library.findings['F-033'].rate).toEqual([0.05, 0.12]);
+    // B-1: the same finding on the spend band alone has the same rate and base, as a share of spend with no amount.
+    const banded = f033(ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'DIRECT' }, true))!;
+    expect(banded).toMatchObject({ baseKind: 'recorded', recordedSpend: 2_000_000, ownedShare: 1, rateLow: l.rateLow, rateHigh: l.rateHigh, baseLow: null, baseHigh: null, low: null, high: null });
+    expect(banded.shareHigh).toBeGreaterThan(0);
   });
 
   it('cloud-bill ownership: FinOps IQ sizes it and Cost IQ does not', () => {
@@ -166,9 +172,10 @@ describe('VM2 and C1: F-033 ownership and its recorded data-platform base', () =
   });
 
   it('mixed spend with a valid direct share: only the directly contracted part is sized', () => {
-    const l = f033(ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
+    const l = f033(ind({ ...BASE, ...DP, ...EXACT, [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
     expect(l).toMatchObject({ ownedShare: 0.4, recordedSpend: 2_000_000, baseLow: 800_000 });
     expect(l.high).toBe(Math.round(800_000 * l.rateHigh));
+    expect(f033(ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))).toMatchObject({ ownedShare: 0.4, recordedSpend: 2_000_000, baseLow: null, high: null });
   });
 
   it('mixed spend with an invalid or missing share: unknown ownership, not sized', () => {
@@ -216,20 +223,24 @@ describe('VM2 and C1: F-033 ownership and its recorded data-platform base', () =
   });
 
   it('totals add the recorded amount exactly, in money', () => {
-    const r = ind({ ...BASE, ...DP, [K.dataPlatformBilling]: 'DIRECT' }, true);
+    const r = ind({ ...BASE, ...DP, ...EXACT, [K.dataPlatformBilling]: 'DIRECT' }, true);
     const counted = r.lines.filter(l => l.counted);
     expect(r.total!.low).toBe(counted.reduce((t, l) => t + l.low!, 0));
     expect(r.total!.high).toBe(counted.reduce((t, l) => t + l.high!, 0));
   });
 
   it('the report states the recorded base, its owner and its limits, and passes the checks', () => {
-    const i = input({ ...BASE, ...DP });
+    const i = input({ ...BASE, ...DP, ...EXACT });
     const { text, failures } = checkReportInput(i, 'client');
     expect(failures).toEqual([]);
     expect(text).toContain('Recorded');
     expect(text).toContain('entered by the consultant and not verified by LTM');
     expect(text).toContain('The general data category is not used for this range');
     expect(text).toContain('A-19');
+    // B-1: on the band alone the base is named without an amount, and the report says why.
+    const banded = checkReportInput(input({ ...BASE, ...DP }), 'client');
+    expect(banded.failures).toEqual([]);
+    expect(banded.text).toContain('entered by the consultant and not verified by LTM. Without the exact annual technology spend in scope, it is set against the spend band and given as a share of spend in scope, with no amount.');
     expect(text).toContain('No FinOps IQ figure is linked to this assessment, so nothing else sizes this spend.');
     const missing = checkReportInput(input(BASE), 'client');
     expect(missing.failures).toEqual([]);
@@ -279,7 +290,8 @@ describe('VM3 F-011 activation and sizing', () => {
 
 
 describe('C2 practical estimate: evidence supplied and a feasibility rating', () => {
-  const answers = { ...BASE };
+  // The exact annual spend is recorded, so the practical estimate carries money (WP2 B-1).
+  const answers = { ...BASE, [INPUTS.keys.spend]: 30_000_000 };
   const counted = () => indicativeFor(input(answers)).lines.filter(l => l.counted).map(l => l.findingId);
   const evidenceFor = (ids: string[]) => Object.fromEntries(ids.map(id => [id, gate.requirementsFor(id)]));
   const build = (ratings: Record<string, string>, evidence: Record<string, string[]>) => {
@@ -498,15 +510,20 @@ describe('C4 F-033 share of spend: denominators against the spend band', () => {
     expect(x.shareHigh).not.toBeCloseTo(10e6 * rateHigh / 10e6, 6);
   });
 
-  it('the money range is unchanged by the correction', () => {
+  it('the money range is unchanged by the correction, and (WP2 B-1) is given only with the exact spend', () => {
+    // On a band, closed or open, the range is a share of spend with no amount.
     for (const [band, amount] of [['25M_50M', 10e6], ['25M_50M', 25e6], ['25M_50M', 37e6], ['GT1B', 500e6], ['GT1B', 750e6], ['GT1B', 800e6]] as const) {
       const x = l(sized(band, amount))!;
+      expect([x.low, x.high, x.baseLow, x.baseHigh], `${band} ${amount}`).toEqual([null, null, null, null]);
+      expect(x.shareHigh).toBeGreaterThan(0);
+    }
+    // With the exact spend, the money is the owned amount times the rate, whatever the denominators.
+    for (const amount of [10e6, 25e6, 30e6]) {
+      const x = l(sized('25M_50M', amount, { [K.spend]: 30e6 }))!;
       expect([x.low, x.high, x.baseLow]).toEqual([Math.round(amount * rateLow), Math.round(amount * rateHigh), Math.round(amount)]);
     }
-    const m = l(sized('25M_50M', 25e6, { [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
+    const m = l(sized('25M_50M', 25e6, { [K.spend]: 30e6, [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
     expect([m.low, m.high]).toEqual([Math.round(10e6 * rateLow), Math.round(10e6 * rateHigh)]);
-    const mo = l(sized('GT1B', 500e6, { [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40 }, true))!;
-    expect([mo.low, mo.high]).toEqual([Math.round(200e6 * rateLow), Math.round(200e6 * rateHigh)]);
   });
 });
 
@@ -524,8 +541,8 @@ describe('C4 open band in the report', () => {
 
 describe('C5 practical value on each finding follows the same gate as the total', () => {
   const F029 = gate.requirementsFor('F-029');
-  const build = (ratings: Record<string, string>, evidence: Record<string, string[]>) => {
-    const i = input(BASE);
+  const build = (ratings: Record<string, string>, evidence: Record<string, string[]>, answers: Record<string, unknown> = BASE) => {
+    const i = input(answers);
     const j = { ...i, result: withConsultantFeasibility(withSuppliedEvidence(i.result, evidence, i.answers), ratings) };
     return { j, ind: indicativeFor(j), text: checkReportInput(j, 'client').text.replace(/\s+/g, ' '), failures: checkReportInput(j, 'client').failures };
   };
@@ -561,7 +578,7 @@ describe('C5 practical value on each finding follows the same gate as the total'
     expect(text).toContain('after the consultant\'s feasibility view: some constraints (A-16).');
   });
 
-  it('finding rows and the total agree, for every mix of evidence and rating', () => {
+  it('finding rows and the total agree, for every mix of evidence and rating, in shares and (with the exact spend) in money', () => {
     const ids = indicativeFor(input(BASE)).lines.filter(l => l.counted).map(l => l.findingId);
     const mixes: Array<[Record<string, string>, Record<string, string[]>]> = [
       [Object.fromEntries(ids.map(id => [id, 'HIGH'])), {}],
@@ -569,14 +586,17 @@ describe('C5 practical value on each finding follows the same gate as the total'
       [{ [ids[0]]: 'MEDIUM', [ids[1]]: 'HIGH' }, { [ids[0]]: gate.requirementsFor(ids[0]), [ids[2]]: gate.requirementsFor(ids[2]) }],
       [{ 'F-009': 'HIGH' }, { 'F-009': [F009[0]] }]
     ];
-    for (const [ratings, evidence] of mixes) {
-      const { ind } = build(ratings, evidence);
+    const exact = { ...BASE, [INPUTS.keys.spend]: 30_000_000 };
+    for (const answers of [BASE, exact]) for (const [ratings, evidence] of mixes) {
+      const { ind } = build(ratings, evidence, answers);
       for (const l of ind.lines) expect(l.practicalShareHigh != null, l.findingId).toBe(l.evidenceStatus === 'supplied' && l.feasibility != null);
       const withPractical = ind.lines.filter(l => l.counted && l.practicalShareHigh != null);
       expect(withPractical.length).toBe(ind.practicalCoverage.eligible);
       if (!withPractical.length) { expect(ind.practicalTotal).toBeNull(); continue; }
       expect(ind.practicalTotal!.shareHigh).toBeCloseTo(withPractical.reduce((t, l) => t + l.practicalShareHigh!, 0), 12);
-      expect(ind.practicalTotal!.high).toBe(withPractical.reduce((t, l) => t + l.practicalHigh!, 0));
+      // WP2 B-1: on the band alone no line and no total carries an amount.
+      expect(ind.practicalTotal!.high).toBe(answers === exact ? withPractical.reduce((t, l) => t + l.practicalHigh!, 0) : null);
+      if (answers === BASE) expect(ind.lines.every(l => l.practicalHigh == null && l.high == null)).toBe(true);
     }
   });
 });

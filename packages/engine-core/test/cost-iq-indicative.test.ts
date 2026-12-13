@@ -1,6 +1,7 @@
 /**
  * Cost IQ indicative value (PRODUCT-GRADE-PLAN.md, A1; owner decision of 12 Nov 2026): each raised cost finding gets an LTM
- * planning range from its category's share of the spend in scope, a planning rate and the spend band as the client saw it.
+ * planning range from its category's share of the spend in scope and a planning rate. WP2 B-1 (owner decision of 13 Dec 2026):
+ * the range is in money only when the exact annual spend in scope is recorded; a spend band alone gives shares only.
  * Cloud and SaaS stay with FinOps IQ; a measured figure replaces a range; overlapping findings count once.
  */
 import { describe, it, expect } from 'vitest';
@@ -15,6 +16,7 @@ const require = createRequire(import.meta.url);
 const adapter = require('../src/accelerators/cost-iq/evaluate.cjs');
 const cfg = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
 const calibration = require('../src/accelerators/cost-iq/canon/config/finding-activation-calibration-v7.1.1.json').findingActivation;
+const SPEND_KEY: string = require('../src/accelerators/cost-iq/consultant-inputs.json').keys.spend;
 
 const AREAS: string[] = Object.keys(cfg.settings.selection.areas);
 const text = (doc: ReportDocument) => { const out: string[] = []; walkSegments(doc, s => out.push(typeof s === 'string' ? s : s.text)); return out.join('').replace(/\s+/g, ' '); };
@@ -45,14 +47,20 @@ describe('band edges and the spend band', () => {
 describe('evaluateIndicative', () => {
   const all = { 'CORE-04': '50M_100M', 'CORE-05': Object.keys(shares).filter(k => k !== 'note') };
 
-  it('sizes a finding as its category share times the planning rate, at both ends of the band', () => {
+  it('sizes a finding as its category share times the planning rate; in money only from the exact spend, never from the band (B-1)', () => {
     const r = evaluateIndicative(all, ['F-008'], 'USD');
     const l = r.lines[0];
     expect(l.shareLow).toBeCloseTo(0.09 * 0.05, 10);
     expect(l.shareHigh).toBeCloseTo(0.09 * 0.15, 10);
-    expect(l.low).toBe(Math.round(50e6 * 0.09 * 0.05));
-    expect(l.high).toBe(Math.round(100e6 * 0.09 * 0.15));
-    expect(r.total).toMatchObject({ low: l.low, high: l.high });
+    expect(l).toMatchObject({ low: null, high: null, baseLow: null, baseHigh: null });
+    expect(r.total).toMatchObject({ shareLow: l.shareLow, shareHigh: l.shareHigh, low: null, high: null });
+    expect(r.basis.spend).toBe('band');
+    const x = evaluateIndicative({ ...all, [SPEND_KEY]: 80e6 }, ['F-008'], 'USD'), e = x.lines[0];
+    expect([e.shareLow, e.shareHigh]).toEqual([l.shareLow, l.shareHigh]);
+    expect(e.low).toBe(Math.round(80e6 * 0.09 * 0.05));
+    expect(e.high).toBe(Math.round(80e6 * 0.09 * 0.15));
+    expect(x.total).toMatchObject({ low: e.low, high: e.high });
+    expect(x.basis.spend).toBe('exact');
   });
 
   it('rescales shares to the categories the spend figure includes, and sizes nothing outside them', () => {
@@ -73,7 +81,7 @@ describe('evaluateIndicative', () => {
   });
 
   it('counts a category once, at its largest range', () => {
-    const r = evaluateIndicative(all, ['F-012', 'F-013', 'F-020', 'F-010', 'F-016'], 'USD');
+    const r = evaluateIndicative({ ...all, [SPEND_KEY]: 100e6 }, ['F-012', 'F-013', 'F-020', 'F-010', 'F-016'], 'USD');
     expect(r.lines.filter(l => l.counted).map(l => l.findingId).sort()).toEqual(['F-016', 'F-020']);
     const counted = r.lines.filter(l => l.counted);
     expect(r.total!.shareHigh).toBeCloseTo(counted.reduce((t, l) => t + l.shareHigh, 0), 10);
@@ -99,10 +107,10 @@ describe('evaluateIndicative', () => {
     }
   });
 
-  it('an open band gives an open range; no band gives shares only', () => {
+  it('an open band, like any band, gives shares only (B-1); no band gives shares only', () => {
     const top = evaluateIndicative({ ...all, 'CORE-04': 'GT1B' }, ['F-009'], 'USD');
-    expect(top.lines[0].high).toBeNull();
-    expect(top.lines[0].low).toBeGreaterThan(0);
+    expect(top.lines[0]).toMatchObject({ low: null, high: null });
+    expect(top.lines[0].shareHigh).toBeGreaterThan(0);
     const none = evaluateIndicative({ 'CORE-05': all['CORE-05'] }, ['F-009'], 'USD');
     expect(none.lines[0]).toMatchObject({ low: null, high: null });
     expect(indicativeFigures(none).has('indicative.total.shareHigh')).toBe(true);
@@ -110,9 +118,10 @@ describe('evaluateIndicative', () => {
 });
 
 describe('the report', () => {
-  // Answers that raise each sized finding through its first option trigger, plus a spend band and categories.
+  // Answers that raise each sized finding through its first option trigger, plus a spend band, the exact spend (amounts need it,
+  // WP2 B-1) and categories.
   const answers: Record<string, unknown> = {
-    'CORE-01': ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M',
+    'CORE-01': ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', [SPEND_KEY]: 30_000_000,
     'CORE-05': ['INFRA', 'SOFTWARE', 'APPS', 'PEOPLE', 'EXTERNAL', 'SAAS'], 'CORE-09': ['ARCHITECTURE_SIMPLIFICATION']
   };
   for (const id of Object.keys(library.findings)) {
@@ -208,7 +217,7 @@ describe('the report', () => {
 
 describe('value charts (B1)', () => {
   const answers: Record<string, unknown> = {
-    'CORE-01': ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M',
+    'CORE-01': ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', [SPEND_KEY]: 30_000_000,
     'CORE-05': ['INFRA', 'SOFTWARE', 'APPS', 'PEOPLE', 'EXTERNAL', 'SAAS'], 'CORE-09': ['ARCHITECTURE_SIMPLIFICATION']
   };
   for (const id of Object.keys(library.findings)) {
@@ -263,7 +272,7 @@ describe('value charts (B1)', () => {
 
 describe('the CIO brief (B2)', () => {
   const answers: Record<string, unknown> = {
-    'CORE-01': ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M',
+    'CORE-01': ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', [SPEND_KEY]: 30_000_000,
     'CORE-05': ['INFRA', 'SOFTWARE', 'APPS', 'PEOPLE', 'EXTERNAL', 'SAAS'], 'CORE-09': ['ARCHITECTURE_SIMPLIFICATION']
   };
   for (const id of Object.keys(library.findings)) {
