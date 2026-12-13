@@ -21,7 +21,7 @@ const AREAS = ['Infrastructure', 'Applications', 'Network', 'Data', 'Vendors & C
 // Raises F-009 (INFRA), F-010 and F-034 (both PEOPLE: they overlap), F-011 (EXTERNAL), F-029 (NETWORK); F-033 has no base.
 const BASE: Record<string, unknown> = {
   'CORE-01': ['ON_PREM', 'NETWORK', 'DATA', 'EXTERNAL', 'WORKFORCE'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA', 'NETWORK', 'DATA', 'EXTERNAL', 'APPS', 'PEOPLE'],
-  'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-35': 'FIXED', 'ADP-80': 'NOT_MEASURED', 'ADP-81': 'HISTORIC', 'CORE-35': 'MISMATCH', 'ADP-37': 60, 'CORE-41': 'NO'
+  'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-35': 'FIXED', 'ADP-80': 'NOT_MEASURED', 'ADP-81': 'HISTORIC', 'CORE-35': 'MISMATCH', 'ADP-37': 60
 };
 const all = (id: string) => gate.requirementsFor(id) as string[];
 const input = (answers: Record<string, unknown> = BASE, evidence: Record<string, string[]> = {}): CostIqReportInput => ({

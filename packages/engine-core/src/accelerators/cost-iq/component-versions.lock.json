@@ -66,11 +66,12 @@
       ]
     },
     "engine": {
-      "version": "10.6.0",
-      "sha256": "d73dd2515321c37c3b762a8b6d5516604b401cea199f844dedc1194b3d24a734",
+      "version": "10.7.0",
+      "sha256": "3c6359f13f9fac4bce65f486316246749f3073f3861d95388bae186db24b8163",
       "files": [
         "canon/costiq-engine-v10.cjs",
         "evaluate.cjs",
+        "input-contract.cjs",
         "evidence-gate.cjs",
         "indicative.ts",
         "non-cloud-levers.ts",

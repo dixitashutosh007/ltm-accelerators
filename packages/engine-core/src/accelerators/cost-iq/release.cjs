@@ -11,7 +11,8 @@
  * and non-cloud sizing, the CIO context, the calculation snapshot, the report builder, the plausibility checks and the shared
  * figure formatting); the report renderer's version is this one too. 10.3.0: the Increment 1 follow-up records the report
  * context with each calculation. 10.4.0: final corrections (every revision verified on read, the resolved R-003 package
- * stored, renderer version shown). The version lock (component-versions.lock.json) fails a
+ * stored, renderer version shown). 10.5.0: WP2.1, the input contract (input-contract.cjs) enforced at the engine boundary,
+ * and requirement evidence only from the `evidence` argument (the `answers._evidence` fallback is removed). The version lock (component-versions.lock.json) fails a
  * test when that code or any versioned library changes without its version changing.
  */
 const manifest = require('./canon/RELEASE_MANIFEST.json');
@@ -26,8 +27,8 @@ const delivery = require('./delivery-library.json');
 const references = require('./published-references.json');
 
 /** The calculation code's version. Bump it with any change to the files the lock lists under `engine`. */
-// 10.6.0: WP2.2 (B-2) financial reconciliation (reconciliation.ts); 10.5.0 is taken by WP2.1 input validation (PR 144).
-const ENGINE_VERSION = '10.6.0';
+// 10.7.0: WP2.2 (B-2) financial reconciliation (reconciliation.ts), after WP2.1 input validation (10.5.0).
+const ENGINE_VERSION = '10.7.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';

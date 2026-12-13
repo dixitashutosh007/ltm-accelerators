@@ -115,7 +115,7 @@ describe('Cost IQ report service', () => {
 
   it('sizes the non-cloud lever from the stored evidence when its finding is raised, and the report still passes its checks', async () => {
     const answers = { 'CORE-01': ['SOFTWARE'], 'CORE-16': 'TRUE', 'CORE-30': 'E' };
-    const selectedAreas = ['Software & Licensing'];
+    const selectedAreas = ['SaaS & Licensing'];
     const evidence = { currency: 'GBP', internalRatePerFteMonth: 9000, levers: { 'LEV-11': { unusedAnnualCost: 800000, addressableSpend: 2000000 } } };
     const raised = (await engine.evaluateCostIq({ answers, scope: { selectedAreas } })).findings.map((f: any) => f.id);
     expect(raised).toContain('F-008');

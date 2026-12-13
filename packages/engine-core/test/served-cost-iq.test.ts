@@ -19,8 +19,8 @@ function walk(dir: string, out: string[] = []): string[] {
 describe('Cost IQ files served by the site', () => {
   const costFiles = walk(SITE).filter(f => /cost-?iq/i.test(f)).sort();
 
-  it('is one page, its runtime configuration and its browser persistence file, nothing else', () => {
-    expect(costFiles).toEqual(['assets/cost-iq-persistence.js', 'cost-iq-runtime-config.js', 'cost-iq-v10.html']);
+  it('is one page, its runtime configuration, its browser persistence file and the input contract (WP2.1), nothing else', () => {
+    expect(costFiles).toEqual(['assets/cost-iq-input-contract.js', 'assets/cost-iq-persistence.js', 'cost-iq-runtime-config.js', 'cost-iq-v10.html']);
   });
 
   it('has no leftover Cost IQ folder, including the Configuration Studio and the old runtime page', () => {
