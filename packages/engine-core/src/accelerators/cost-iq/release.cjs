@@ -27,7 +27,8 @@ const delivery = require('./delivery-library.json');
 const references = require('./published-references.json');
 
 /** The calculation code's version. Bump it with any change to the files the lock lists under `engine`. */
-const ENGINE_VERSION = '10.5.0';
+// 10.7.0: WP2.2 (B-2) financial reconciliation (reconciliation.ts), after WP2.1 input validation (10.5.0).
+const ENGINE_VERSION = '10.7.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';

@@ -169,7 +169,7 @@ describe('D3 the versions on the report are the calculation\'s', () => {
     const record = completed();
     const meta = (i: CostIqReportInput) => [costIqReport(i, { ...opts, view: 'client' }).meta.version, costIqReport(i, { ...opts, view: 'consultant' }).meta.version, costIqBrief(i, opts).meta.version];
     const [client, consultant, brief] = withLiveChanges(() => meta(reportInput(record)));
-    expect(client).toBe(`Cost IQ methodology ${check.versions.methodologyVersion}`);
+    expect(client).toBe(`Cost IQ methodology ${check.versions.methodologyVersion} · reconciliation cost-iq-reconciliation/1`);
     expect(brief).toBe(client);
     expect(consultant).toContain(`release ${check.versions.releaseId}`);
     expect(consultant).toContain(`engine ${release.ENGINE_VERSION}`);
@@ -183,7 +183,7 @@ describe('D3 the versions on the report are the calculation\'s', () => {
     const appended = appendCalculation({ calculationsJson: null }, buildCalculation(record0, ctx({ versions: old, release: { ...check.release, releaseId: 'COSTIQ-1.1.0' } })));
     const record = { ...record0, calculationsJson: (appended as any).calculationsJson };
     const i = reportInput(record);
-    expect(costIqReport(i, { ...opts, view: 'client' }).meta.version).toBe('Cost IQ methodology 6.7.1');
+    expect(costIqReport(i, { ...opts, view: 'client' }).meta.version).toBe('Cost IQ methodology 6.7.1 · reconciliation cost-iq-reconciliation/1');
     expect(costIqReport(i, { ...opts, view: 'consultant' }).meta.version).toContain('Cost IQ 6.7.1 · release COSTIQ-1.1.0');
     expect(costIqReport(i, { ...opts, view: 'consultant' }).meta.version).toContain('sizing library 1.0.0');
   });
@@ -191,7 +191,7 @@ describe('D3 the versions on the report are the calculation\'s', () => {
   it('a later revision under another release says what the assessment was completed under', () => {
     const record = completed({ releaseId: 'COSTIQ-1.1.0', methodologyVersion: '6.7.1' });
     const i = reportInput(record);
-    expect(costIqReport(i, { ...opts, view: 'client' }).meta.version).toBe(`Cost IQ methodology 6.7.1, sized under ${check.versions.methodologyVersion}`);
+    expect(costIqReport(i, { ...opts, view: 'client' }).meta.version).toBe(`Cost IQ methodology 6.7.1, sized under ${check.versions.methodologyVersion} · reconciliation cost-iq-reconciliation/1`);
     expect(costIqReport(i, { ...opts, view: 'consultant' }).meta.version).toContain('completed under COSTIQ-1.1.0');
   });
 });
@@ -577,7 +577,12 @@ describe('Final corrections: calculation and renderer versions are named separat
     const v = costIqReport(older, { ...opts, view: 'consultant' }).meta.version;
     expect(v).toContain('calculation engine 10.2.0');
     expect(v).toContain(`report renderer ${release.ENGINE_VERSION}`);
+    // WP2.2 (B-2) owner decision (ii): a calculation made before engine 10.7.0 keeps the version line it was issued with.
+    expect(v).not.toContain('reconciliation');
     expect(v).not.toMatch(/(^|· )engine /);
     expect(costIqReport(older, { ...opts, view: 'client' }).meta.version).toBe(`Cost IQ methodology ${check.versions.methodologyVersion}`);
+    // The same calculation under 10.7.0 or later names the reconciliation schema in both editions.
+    expect(costIqReport(i, { ...opts, view: 'consultant' }).meta.version).toContain('reconciliation cost-iq-reconciliation/1');
+    expect(costIqReport(i, { ...opts, view: 'client' }).meta.version).toBe(`Cost IQ methodology ${check.versions.methodologyVersion} · reconciliation cost-iq-reconciliation/1`);
   });
 });
