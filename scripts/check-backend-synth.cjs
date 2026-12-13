@@ -6,6 +6,7 @@
  *   - CORS never allows "*"
  *   - the stage is throttled and access-logged
  *   - no Lambda IAM policy grants "*" resources
+ *   - every Cost IQ function keeps its logs for one year, never indefinitely
  *   - every function bundles successfully (synthesis fails otherwise)
  *
  * Run: npm run check:backend   (takes a few minutes: it bundles every Lambda)
@@ -341,6 +342,29 @@ check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.Att
 for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative']) {
   const groups = ofType('AWS::Logs::LogGroup').filter(g => JSON.stringify(g.Properties.LogGroupName ?? '').includes(fn) || g.id.toLowerCase().includes(fn.replace(/-/g, '')));
   check(groups.length > 0 && groups.every(g => g.Properties.RetentionInDays === 365), `${fn} log group must keep logs for one year (found ${groups.map(g => g.Properties.RetentionInDays).join(', ') || 'none'})`);
+}
+
+// Every Cost IQ function keeps its logs for one year, as the API access logs and the AI narrative's prompt and output log
+// (S9 item 5) do, and never indefinitely. A function with no log group of its own writes to the default /aws/lambda group,
+// which Lambda creates on first use with no expiry. The check follows each function's own log group rather than matching
+// names. It covers every Cost IQ function in the templates, so a new one is checked from the start. The five known
+// functions must be found, so a renamed function or a broken match fails here instead of going unchecked.
+{
+  const COST_IQ_FUNCTIONS = ['evaluate-cost-iq', 'manage-cost-assessment', 'cost-iq-report', 'cost-iq-narrative', 'cost-iq-narrative-worker'];
+  const costIq = ofType('AWS::Lambda::Function').filter(f => /^(?:evaluatecostiq|managecostassessment|costiq)/i.test(f.id));
+  for (const name of COST_IQ_FUNCTIONS) {
+    check(costIq.some(f => f.id.toLowerCase().startsWith(`${name.replace(/-/g, '')}lambda`)), `Cost IQ function ${name} not found in the synthesized templates`);
+  }
+  for (const f of costIq) {
+    const own = f.Properties.LoggingConfig?.LogGroup;
+    const group = own?.Ref ? resources.find(r => r.Type === 'AWS::Logs::LogGroup' && r.id === own.Ref && r.file === f.file) : null;
+    const days = group?.Properties.RetentionInDays;
+    const why = !own ? 'it has no log group of its own, so its logs go to the default group, which never expires'
+      : !group ? `its log group (${JSON.stringify(own)}) is not defined beside it, so its retention cannot be checked`
+      : days == null ? 'its log group has no retention period, so its logs never expire'
+      : `its log group keeps them for ${days} days`;
+    check(days === 365, `Cost IQ function ${f.id} must keep its logs for one year: ${why}`);
+  }
 }
 
 for (const policy of ofType('AWS::IAM::Policy')) {
