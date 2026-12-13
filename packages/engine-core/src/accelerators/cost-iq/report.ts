@@ -23,7 +23,7 @@ import CONSULTANT_INPUTS from './consultant-inputs.json' with { type: 'json' };
 import { applyEvidenceGate, type EvidenceGate } from './evidence-gate.cjs';
 import { evaluateIndicative, indicativeFigures, INDICATIVE_LIBRARY, type IndicativeResult, type FindingSizingInputs } from './indicative';
 import { plausibilityChecks, spendShareOfRevenue } from './plausibility';
-import { reconciledFor, type Reconciliation } from './reconciliation';
+import { reconciledFor, RECONCILIATION_SCHEMA, type Reconciliation } from './reconciliation';
 import { ENGINE_VERSION as RENDERER_VERSION } from './release.cjs';
 
 const PLATFORM = 'LTM Vantage · Responsible Advisory';
@@ -231,7 +231,8 @@ function versionLine(i: CostIqReportInput, client: boolean): string {
   const k = i.calculation;
   const v = k ? k.versions : { methodologyVersion: (config as any).manifest.masterVersion as string, releaseId: (config as any).manifest.releaseId as string };
   const completedUnder = k?.completion.methodologyVersion && k.completion.methodologyVersion !== v.methodologyVersion ? k.completion.methodologyVersion : null;
-  if (client) return `Cost IQ methodology ${completedUnder ? `${completedUnder}, sized under ${v.methodologyVersion}` : v.methodologyVersion}`;
+  // WP2.2 (B-2): both editions name the reconciliation schema the totals were checked against.
+  if (client) return `Cost IQ methodology ${completedUnder ? `${completedUnder}, sized under ${v.methodologyVersion}` : v.methodologyVersion} · reconciliation ${RECONCILIATION_SCHEMA}`;
   const parts = [`Cost IQ ${v.methodologyVersion}`, `release ${v.releaseId}`];
   if (k) {
     // Final corrections: the figures come from the calculation engine stored with the calculation; the wording and layout come
@@ -245,7 +246,7 @@ function versionLine(i: CostIqReportInput, client: boolean): string {
     parts.push(`calculation ${k.revision}${k.basis === 'retrospective' ? ' (recorded after completion)' : ''}`);
     if (k.completion.releaseId && k.completion.releaseId !== v.releaseId) parts.push(`completed under ${k.completion.releaseId}`);
   }
-  parts.push(`report renderer ${RENDERER_VERSION}`);
+  parts.push(`report renderer ${RENDERER_VERSION}`, `reconciliation ${RECONCILIATION_SCHEMA}`);
   return parts.join(' · ');
 }
 
@@ -380,7 +381,7 @@ function valueLead(c: Ctx): Block[] {
   segs.push(...practicalSentence(c));
   return [
     { kind: 'paragraph', style: 'lead', segs },
-    { kind: 'paragraph', style: 'small', segs: ['An LTM planning estimate, not a published benchmark and not a savings commitment: the annual run rate once delivered, before the cost to deliver it. ', ref(c.brief ? 'The full report' : 'Section 2'), ' shows each range and how it is worked out. ', REPLACES_SHORT, ref('A-18'), '). ', scopeNote(c), ...(plausibilityOf(c.i).some(k => k.id === 'P-01' || k.id === 'P-02') ? [' The spend band is unusual against revenue and is listed to confirm under "Scope and context"; every range scales with it.'] : [])] }
+    { kind: 'paragraph', style: 'small', segs: [...overlapSentence(c), 'An LTM planning estimate, not a published benchmark and not a savings commitment: the annual run rate once delivered, before the cost to deliver it. ', ref(c.brief ? 'The full report' : 'Section 2'), ' shows each range and how it is worked out. ', REPLACES_SHORT, ref('A-18'), '). ', scopeNote(c), ...(plausibilityOf(c.i).some(k => k.id === 'P-01' || k.id === 'P-02') ? [' The spend band is unusual against revenue and is listed to confirm under "Scope and context"; every range scales with it.'] : [])] }
   ];
 }
 
@@ -414,7 +415,18 @@ const REPLACES_SHORT = 'Only a measured opportunity from the client\'s own data 
 function evidenceSentence(c: Ctx): Seg[] {
   const st = c.rec.totals.evidenceSupported;
   if (!st) return [' Every range is a hypothesis: none of the evidence the findings name has been supplied yet (', ref('A-18'), ').'];
-  return [' Of this, ', ...(hasMoney(c) && (st.low != null || st.high != null) ? [...moneyRange(c, 'indicative.supported', st.low, st.high), ' a year, '] : []), ...shareRange('indicative.supported', st.shareLow, st.shareHigh), ' of spend in scope rests on findings whose named evidence the client has supplied, as recorded by the consultant and not verified by LTM. It is still an indicative estimate, not a measured saving; the rest are hypotheses (', ref('A-18'), ').'];
+  return [' Separately, ', ...(hasMoney(c) && (st.low != null || st.high != null) ? [...moneyRange(c, 'indicative.supported', st.low, st.high), ' a year, '] : []), ...shareRange('indicative.supported', st.shareLow, st.shareHigh), ' of spend in scope rests on findings whose named evidence the client has supplied, as recorded by the consultant and not verified by LTM. It is a separate view of the findings, counting the largest supported finding in each category, so it is not a part of the total above and is not added to it. It is still an indicative estimate, not a measured saving; the rest are hypotheses (', ref('A-18'), ').'];
+}
+/**
+ * WP2.2 (B-2): overlap and representatives in words, from the reconciliation. Every output that shows the economic total says
+ * which findings stand for which, so no reader adds overlapping findings back in.
+ */
+function overlapSentence(c: Ctx): Seg[] {
+  const groups = c.rec.groups.filter(g => g.members.length > 1 && g.representatives.economic);
+  if (!groups.length) return [];
+  return ['Overlapping findings in one category count once: ',
+    ...groups.flatMap((g, k) => { const rep = g.representatives.economic!, others = g.members.filter(m => m !== rep);
+      return [k ? '; ' : '', ref(`Finding ${findingNo(c, rep)} covers ${others.map(m => `Finding ${findingNo(c, m)}`).join(' and ')}`)]; }), '. '];
 }
 /** C2: the coverage of the practical estimate, in words: counted, evidence supplied, rated, and both. */
 function coverageSegs(c: Ctx): Seg[] {
@@ -479,12 +491,12 @@ function valueSection(c: Ctx): ReportSection | null {
       if (!l) return [];
       const rf = c.rec.findings.find(x => x.findingId === f.id)!, top = { findingId: rf.representative! };
       return [[[strong(`Finding ${findingNo(c, f.id)}`), '\n', quoted(f.title)], [quoted(l.lever)], shareRange(`indicative.findings[${f.id}]`, l.shareLow, l.shareHigh),
-        [...(hasMoney(c) ? moneyRange(c, `indicative.findings[${f.id}]`, l.low, l.high) : ['No spend band given']), ...(rf.inclusion.economic ? [] : ['\n', ref(`Overlaps Finding ${findingNo(c, top.findingId)}; counted once, at the larger range.`)])]]];
+        [...(hasMoney(c) ? moneyRange(c, `indicative.findings[${f.id}]`, l.low, l.high) : ['No spend band given']), ...(rf.inclusion.economic ? (others => others.length ? ['\n', ref(`Counted for ${others.map(m => `Finding ${findingNo(c, m)}`).join(' and ')} too, which overlap it.`)] : [])(c.rec.groups.find(g => g.groupId === rf.overlapGroup)?.members.filter(m => m !== f.id) ?? []) : ['\n', ref(`Overlaps Finding ${findingNo(c, top.findingId)}; counted once, at the larger range.`)])]]];
     });
     const T = c.rec.totals;
     if (T.economic) rows.push([[strong('Total, each category counted once')], [ref('Hypotheses until evidence is supplied')], shareRange('indicative.total', T.economic.shareLow, T.economic.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.total', T.economic.low, T.economic.high) : ['No spend band given']]);
-    if (T.evidenceSupported) rows.push([[strong('Of which, named evidence supplied')], [ref('Still an indicative estimate; evidence recorded by the consultant, not verified by LTM')], shareRange('indicative.supported', T.evidenceSupported.shareLow, T.evidenceSupported.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.supported', T.evidenceSupported.low, T.evidenceSupported.high) : ['No spend band given']]);
-    if (T.practical) rows.push([[strong(c.rec.coverage.complete ? 'Practical estimate' : 'Practical estimate, provisional')], c.rec.coverage.complete ? [ref('Every counted finding has its evidence supplied and a feasibility rating')] : [upperFirst('only findings with evidence supplied and a rating: '), ...coverageSegs(c)], shareRange('indicative.practical', T.practical.shareLow, T.practical.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.practical', T.practical.low, T.practical.high) : ['No spend band given']]);
+    if (T.evidenceSupported) rows.push([[strong('Evidence-supported view')], [ref('A separate view, not a part of the total above: the largest finding in each category whose named evidence is supplied. Recorded by the consultant, not verified by LTM')], shareRange('indicative.supported', T.evidenceSupported.shareLow, T.evidenceSupported.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.supported', T.evidenceSupported.low, T.evidenceSupported.high) : ['No spend band given']]);
+    if (T.practical) rows.push([[strong(c.rec.coverage.complete ? 'Practical estimate' : 'Practical estimate, provisional')], c.rec.coverage.complete ? [ref('A separate view, not added to the rows above: every counted finding has its evidence supplied and a feasibility rating')] : [ref('A separate view, not added to the rows above. '), upperFirst('only findings with evidence supplied and a rating: '), ...coverageSegs(c)], shareRange('indicative.practical', T.practical.shareLow, T.practical.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.practical', T.practical.low, T.practical.high) : ['No spend band given']]);
     blocks.push({ kind: 'table', head: ['Finding', 'Lever', 'Share of spend in scope', 'Indicative range a year'], widths: ['*', 130, 80, 110], small: true, rows });
   }
   blocks.push(...valueCharts(c));
@@ -903,7 +915,7 @@ function indicativeRow(c: Ctx, f: Finding): Seg[][][] {
     return [
       l.baseKind === 'recorded' ? [['Addressable base'], [ref('Recorded '), quoted(((libOf(c) as any).recordedBase?.[f.id]?.label) ?? 'spend'), ': ', traced(`${p}.recordedSpend`, l.recordedSpend!, 'currency', [], IND_ASM, c.ind.currency), ' a year, entered by the consultant and not verified by LTM', ...(l.ownedShare < 1 ? ['; Cost IQ sizes only the directly contracted part, ', m('baseLow', l.baseLow!), ', because the rest is on the cloud bill FinOps IQ sizes'] : []), ref('. The general data category is not used for this range (A-19).')]] :
       [['Addressable base'], [quoted(upperFirst((libOf(c).categoryLabels as Record<string, string>)[l.category])), ': ', ...base, ...(l.baseShare >= 1 ? ['all of the spend in scope, which the client said is this category only.'] : [share(`${p}.baseShare`, l.baseShare), split ? ' of spend in scope, on the client\'s own split by category.' : ' of spend in scope, on a typical split by category.'])]],
-      [['Indicative value'], [...(hasMoney(c) ? [...moneyRange(c, p, l.low, l.high), ' a year, '] : []), ...shareRange(p, l.shareLow, l.shareHigh), ' of spend in scope: ', ref(`an LTM planning rate of ${pct(l.rateLow)} to ${pct(l.rateHigh)}`), ' of the base', ref(l.confidence == null ? '.' : ', placed in its range by how weak the answers behind it are (A-15).'), ...(l.counted ? [] : [' Overlaps another finding in the same category, so it is counted once in the total.'])]],
+      [['Indicative value'], [...(hasMoney(c) ? [...moneyRange(c, p, l.low, l.high), ' a year, '] : []), ...shareRange(p, l.shareLow, l.shareHigh), ' of spend in scope: ', ref(`an LTM planning rate of ${pct(l.rateLow)} to ${pct(l.rateHigh)}`), ' of the base', ref(l.confidence == null ? '.' : ', placed in its range by how weak the answers behind it are (A-15).'), ...((rf => rf?.inclusion.economic || !rf?.representative ? [] : [ref(` Overlaps Finding ${findingNo(c, rf.representative)} in the same category, so the category is counted once in the total, through that finding.`)])(c.rec.findings.find(x => x.findingId === f.id)))]],
       ...practical,
       [['Evidence'], [ref(gateText(f))]],
       [['Confidence'], [ref(confText)]]
@@ -1335,7 +1347,7 @@ export function costIqBacklog(input: CostIqReportInput, view: 'client' | 'consul
   // WP2.2 (B-2): the reconciliation columns follow the existing ones, so a sheet built on the earlier columns still reads.
   const header = [...(view === 'consultant' ? ['Finding ID'] : []), 'Finding number', 'Finding', 'Dimension', 'Severity', 'Why it matters', 'Evidence needed before sizing', 'Recommended step', 'LTM service', 'Offering type', 'Indicative low a year', 'Indicative high a year', 'Indicative currency', 'Status',
     'Overlap group', 'Counted through finding number', 'In economic total', 'In evidence-supported total', 'In practical total', 'Practical low a year', 'Practical high a year',
-    'Not in economic total because', 'Not in evidence-supported total because', 'Not in practical total because', 'Evidence status', 'Confidence', 'Confidence basis (evidence level)'];
+    'Not in economic total because', 'Not in evidence-supported total because', 'Not in practical total because', 'Evidence status', 'Confidence', 'Confidence basis (evidence level)', 'Reconciliation schema'];
   // The same reconciled sizing the report and the brief read (sizingFor); the CSV adds up nothing of its own.
   const { ind, rec: reconciled } = sizingFor(input);
   const ordered = orderedFindings(byClientPriority(input.result));
@@ -1345,7 +1357,7 @@ export function costIqBacklog(input: CostIqReportInput, view: 'client' | 'consul
     const x = reconciled.findings.find(y => y.findingId === f.id)!;
     const recCols = [x.overlapGroup ?? '', numberOf(x.representative), yes(x.inclusion.economic), yes(x.inclusion.evidenceSupported), yes(x.inclusion.practical),
       x.inclusion.practical ? x.practicalRange?.low ?? '' : '', x.inclusion.practical ? x.practicalRange?.high ?? '' : '',
-      x.exclusions.economic ?? '', x.exclusions.evidenceSupported ?? '', x.exclusions.practical ?? '', x.evidence.status, x.confidence.level ?? '', x.confidence.basis?.evidenceLevel ?? ''];
+      x.exclusions.economic ?? '', x.exclusions.evidenceSupported ?? '', x.exclusions.practical ?? '', x.evidence.status, x.confidence.level ?? '', x.confidence.basis?.evidenceLevel ?? '', reconciled.schema];
     const r = rec.get(f.recommendationIds[0]);
     return [...(view === 'consultant' ? [f.id] : []), k + 1, f.title, f.dimension, SEVERITY[f.severity] ?? f.severity, f.description, (opp.get(f.id)?.economic.missingEvidence ?? []).join('; '), r?.title ?? '', (r && pkg({ i: input, findings: input.result.findings } as Ctx, r.id)?.offeringName) || r?.ltmService || '', r && packagesOf(input).get(r.id) ? TYPE_LABEL[packagesOf(input).get(r.id)!.offeringType] : 'Not mapped', ...((l => [l?.low ?? '', l?.high ?? '', l && (l.low != null || l.high != null) ? ind.currency : ''])(ind.lines.find(x => x.findingId === f.id))), 'Open', ...recCols];
   });

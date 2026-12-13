@@ -275,4 +275,29 @@ describe('Cost IQ reconciliation: one reconciled sizing behind the report, the C
     expect(csv.header).toContain('In practical total');
     for (const r of csv.rows) expect(r).toHaveLength(csv.header.length);
   });
+
+  it('every output explains overlap by naming the representative, marks the other totals as separate views and names the schema', () => {
+    const i = RICH(), { rec } = sizingFor(i);
+    const opts = { client: 'Example Client', preparedBy: 'LTM', dataProvidedBy: 'Example Client' };
+    const csv = costIqBacklog(i, 'consultant'), col = (n: string) => csv.header.indexOf(n);
+    const no = (id: string) => csv.rows.find(r => r[col('Finding ID')] === id)![col('Finding number')];
+    const group = rec.groups.find(g => g.category === 'PEOPLE')!;
+    expect(group.representatives.economic).toBe('F-010');
+    const covers = `Finding ${no('F-010')} covers Finding ${no('F-034')}`;
+    const docs = { report: costIqReport(i, { ...opts, view: 'client' }), consultant: costIqReport(i, { ...opts, view: 'consultant' }), brief: costIqBrief(i, opts) };
+    for (const [name, doc] of Object.entries(docs)) {
+      const text = JSON.stringify(doc);
+      expect(text, name).toContain(covers);
+      expect(doc.meta.version, name).toContain(`reconciliation ${RECONCILIATION_SCHEMA}`);
+      expect(text, name).toContain('not a part of the total above');
+      expect(text, name).not.toContain('Of which');
+    }
+    // The full report's own rows: the overlapped finding names its representative, the representative names what it covers.
+    const report = JSON.stringify(docs.report);
+    expect(report).toContain(`Overlaps Finding ${no('F-010')}; counted once`);
+    expect(report).toContain(`Counted for Finding ${no('F-034')} too`);
+    // The CSV names the representative and the schema on every row.
+    expect(csv.rows.find(r => r[col('Finding ID')] === 'F-034')![col('Counted through finding number')]).toBe(no('F-010'));
+    for (const r of csv.rows) expect(r[col('Reconciliation schema')]).toBe(RECONCILIATION_SCHEMA);
+  });
 });
