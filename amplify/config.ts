@@ -79,3 +79,10 @@ export const ACCESS_CONTACT_EMAIL = env('LTM_ACCESS_CONTACT_EMAIL', 'ashutosh.di
  */
 export const COST_IQ_RELEASE_ENVIRONMENT = env('LTM_COST_IQ_RELEASE_ENVIRONMENT', 'production');
 export const COST_IQ_DRAFT_RELEASE_USERS = env('LTM_COST_IQ_DRAFT_RELEASE_USERS', '');
+
+/**
+ * Cost IQ client editions (owner decision of 14 Dec 2026, Sales Preview condition 3): the client report, CIO brief and client
+ * backlog CSV are refused until counsel has reviewed them. Only the exact value "enabled" issues them; the default, and any
+ * other value, keeps them off. Set in the Amplify console once counsel review is recorded; not kept in the repository.
+ */
+export const COST_IQ_CLIENT_EDITIONS = env('LTM_COST_IQ_CLIENT_EDITIONS', 'disabled');

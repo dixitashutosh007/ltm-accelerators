@@ -16,6 +16,10 @@
  * their own assessment, or an Admin + Consultant on any. The client edition, CIO brief and CSV go to the owner, or to an
  * Admin + Consultant on another's assessment; an Admin-only user gets none of another user's documents (oversight is
  * through the Tier A and B views). A deleted assessment has no documents (410).
+ *
+ * Sales Preview condition 3 (owner decision, 14 Dec 2026): the client edition, the CIO brief and the client CSV are refused
+ * (403 client_edition_pending_counsel_review) until the deployment sets COST_IQ_CLIENT_EDITIONS=enabled after counsel
+ * review (_shared/cost-iq-client-editions.ts). The consultant edition, PDF and CSV, is unchanged.
  */
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomUUID } from 'node:crypto';
@@ -27,6 +31,7 @@ import { costIqBacklog, costIqBrief, costIqReport } from '../../../packages/engi
 import { calculationFor, reportInputFromCalculation } from '../../../packages/engine-core/src/accelerators/cost-iq/calculation';
 import { scopeCounts } from '../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
 import { costIqRelease } from '../_shared/cost-iq-release';
+import { CLIENT_EDITION_REFUSAL, clientEditionsEnabled } from '../_shared/cost-iq-client-editions';
 import { renderPdf } from '../../../packages/engine-core/src/report/pdf';
 import { toCsv } from '../../../packages/engine-core/src/report/csv';
 import { appSyncStore, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
@@ -71,6 +76,12 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       if (!canClientDocuments(who, item)) return respond(403, { ok: false, error: 'report_access_denied', message: 'Reports of another user\'s assessment are for consultants who are also administrators.' });
       const view = q.view === 'client' || format === 'brief' || !canConsultantEdition(who, item) ? 'client' : 'consultant';
       if (q.view === 'consultant' && format !== 'brief' && view !== 'consultant') return respond(403, { ok: false, error: 'consultant_role_required', message: 'The consultant edition is for LTM consultants. Download the client edition instead.' });
+      // Sales Preview condition 3 (14 Dec 2026): client documents wait for counsel review. Checked after the access checks
+      // above, so a caller who may not see the assessment still gets 404 or 403 for that reason, not this one.
+      if ((format === 'brief' || view === 'client') && !clientEditionsEnabled()) {
+        console.warn('[CostIqReport] client edition refused pending counsel review', { requestId, assessmentId: q.assessmentId, format });
+        return respond(403, { ok: false, ...CLIENT_EDITION_REFUSAL });
+      }
       if (item.status !== 'completed' || !item.resultJson) return respond(409, { ok: false, error: 'assessment_not_completed', message: 'Complete the assessment to produce its report.' });
 
       // D2: the stored, verified calculation, or no report. Never the current rules in its place.
