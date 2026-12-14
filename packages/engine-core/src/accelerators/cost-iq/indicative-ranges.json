@@ -1,11 +1,11 @@
 {
   "schema": "cost-iq-indicative/1",
-  "libraryVersion": "1.2.0",
-  "versionHistory": "1.2.0 (1 Dec 2026, Phase 2 increment 1): versions the content the Phase 1 corrections added without a bump: the F-033 recorded base (C1, C4), the FinOps IQ overlap rules (VM2), the F-011 sizing triggers (VM3) and the practical rules they feed (VM4, C2, C5). No rate, share or threshold changed. 1.1.0: bank 7.0 (30 Nov 2026).",
+  "libraryVersion": "1.3.0",
+  "versionHistory": "1.3.0 (13 Dec 2026, WP2 B-1 owner decision): a range is in money only when the exact annual technology spend in scope is recorded; a spend band alone, or recorded data-platform spend without the exact spend, gives the share of spend in scope and no amount. No rate, share or threshold changed. 1.2.0 (1 Dec 2026, Phase 2 increment 1): versions the content the Phase 1 corrections added without a bump: the F-033 recorded base (C1, C4), the FinOps IQ overlap rules (VM2), the F-011 sizing triggers (VM3) and the practical rules they feed (VM4, C2, C5). No rate, share or threshold changed. 1.1.0: bank 7.0 (30 Nov 2026).",
   "statusAsOf": "2026-11-30",
   "owner": "finops-cost-lead (agent); approver: product owner; calibration: LTM practice lead before external use",
   "decision": "Owner decision of 12 Nov 2026 (PRODUCT-GRADE-PLAN.md, A1): size each cost finding with an LTM planning range, labelled as such, because no public source gives a savings range for these levers (non-cloud-lever-sources.md). Measured figures replace a range where the client supplies them.",
-  "rule": "For each raised cost finding: the share of in-scope technology spend in the finding's category (the category's typical share, rescaled over the categories the client said the spend figure includes) times the finding's planning rate. Findings in one category overlap, so a category counts once, at the largest range among its findings. Money is that share times both ends of the spend band the client chose, as the band was shown to them. Annual run rate at full delivery, before the cost to deliver and before phasing.",
+  "rule": "For each raised cost finding: the share of in-scope technology spend in the finding's category (the category's typical share, rescaled over the categories the client said the spend figure includes) times the finding's planning rate. Findings in one category overlap, so a category counts once, at the largest range among its findings. Money is that share times the exact annual technology spend in scope the consultant recorded; with only a spend band, the range is the share of spend in scope with no amount (WP2 B-1, 13 Dec 2026). Annual run rate at full delivery, before the cost to deliver and before phasing.",
   "categoryShares": {
     "note": "Typical share of an enterprise's technology spend, in percent, by the categories of CORE-05; they sum to 100. LTM heuristic for rescaling only: a category's share of the spend in scope, not a benchmark of any client.",
     "INFRA": 14,
@@ -186,7 +186,7 @@
     }
   },
   "recordedBase": {
-    "note": "C1 (30 Nov 2026): findings sized on an annual amount the consultant records for that finding alone, in the reporting currency, instead of a share of a spend category. The planning rate is unchanged and applies only to the share of that amount Cost IQ owns (finopsOverlap). No amount, or an amount that is zero, negative, not a number, larger than the in-scope spend or not in the currency of the spend band, gives no range.",
+    "note": "C1 (30 Nov 2026): findings sized on an annual amount the consultant records for that finding alone, in the reporting currency, instead of a share of a spend category. The planning rate is unchanged and applies only to the share of that amount Cost IQ owns (finopsOverlap). No amount, or an amount that is zero, negative, not a number, larger than the in-scope spend or not in the currency of the spend band, gives no range. From 1.3.0 (WP2 B-1) the range is in money only when the exact annual technology spend in scope is also recorded; otherwise it is the owned amount's share of the spend in scope, set against the spend band, with no amount.",
     "F-033": {
       "spendKey": "BASE:DATA_PLATFORM_SPEND",
       "label": "annual spend on consumption-priced data platforms (cloud data warehouses, lakehouses and analytics services)"

@@ -2,11 +2,15 @@
  * Cost IQ indicative value (PRODUCT-GRADE-PLAN.md, A1; owner decision of 12 Nov 2026).
  *
  * Each raised cost finding gets an LTM planning range: the share of in-scope technology spend in its category, times a
- * planning rate, times both ends of the spend band the client chose. It is an LTM heuristic, labelled as such, and is
- * replaced by a measured figure wherever the client supplies one (non-cloud-levers.ts). Cloud and SaaS stay with FinOps IQ,
- * so they are never sized here. Findings in one category overlap, so a category counts once in the total.
+ * planning rate. It is an LTM heuristic, labelled as such, and is replaced by a measured figure wherever the client supplies
+ * one (non-cloud-levers.ts). Cloud and SaaS stay with FinOps IQ, so they are never sized here. Findings in one category
+ * overlap, so a category counts once in the total.
  *
- * The band edges are read from the labels the client saw when choosing the band, so the money matches what they picked.
+ * WP2 B-1 (owner decision of 13 Dec 2026, engine 10.8.0): a range is in money only when the consultant has recorded the exact
+ * annual technology spend in scope; it is then the share times that figure. With only a spend band the range is a share of
+ * spend in scope and carries no amount, and so does the data-platform finding sized on recorded spend (C1). The band stays the
+ * reference that finding's share is set against, its edges read from the labels the client saw when choosing it. Calculations
+ * made before 10.8.0 keep the amounts they stored (calculation.ts); nothing here recalculates them.
  */
 import library from './indicative-ranges.json' with { type: 'json' };
 import config from './canon/config/master-v6.6.json' with { type: 'json' };
@@ -21,11 +25,12 @@ export interface IndicativeLine {
   category: string;
   /** The finding's lever, in words. */
   lever: string;
-  /** The category's share of in-scope spend (the addressable base), and that base in `currency` at both ends of the band. */
+  /** The category's share of in-scope spend (the addressable base), and that base in `currency`; null without the exact spend (B-1). */
   baseShare: number; baseLow: number | null; baseHigh: number | null;
   /** Share of in-scope spend, as fractions. */
   shareLow: number; shareHigh: number;
-  /** Annual run rate in `currency`; null when no spend band was given, or (high) when the band is open. */
+  /** Annual run rate in `currency`; null unless the exact annual spend in scope was recorded (B-1). Before 10.8.0: null when no
+   * spend band was given, or (high) when the band was open. */
   low: number | null; high: number | null;
   /** False when another raised finding in the same category has the larger range, so this one is not added to the total. */
   counted: boolean;
@@ -63,7 +68,8 @@ export interface IndicativeResult {
   schema: typeof INDICATIVE_SCHEMA;
   libraryVersion: string;
   currency: string;
-  /** The spend band's edges in `currency`; null when the client gave no band. */
+  /** The spend band's edges in `currency` (the exact spend at both ends when recorded); null when neither was given. Amounts
+   * need the exact spend (B-1); the band is the reference a recorded base's share is set against. */
   spend: { low: number; high: number | null } | null;
   /** True when the client did not say which categories the spend figure includes, so every category is assumed. */
   categoriesAssumed: boolean;
@@ -79,7 +85,8 @@ export interface IndicativeResult {
   practicalCoverage: { counted: number; evidenceSupplied: number; rated: number; eligible: number; complete: boolean };
   /** VM2: ownership decisions for spend FinOps IQ may also size. */
   ownership: OwnershipDecision[];
-  /** What the money rests on (2.6): the band, or an exact figure the consultant recorded; assumed shares, or the client's split. */
+  /** What the range rests on (2.6): the band (shares only, B-1), or an exact figure the consultant recorded (shares and money);
+   * assumed shares, or the client's split. */
   basis: { spend: 'band' | 'exact' | 'none'; shares: 'assumed' | 'split'; splitStatus: 'none' | 'valid' | 'invalid' };
 }
 
@@ -161,6 +168,8 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
   const exact = asNumber(answers[KEYS.spend]);
   const banded = spendBand(answers, reportingCurrency);
   const band = exact != null && exact > 0 ? { currency: String(reportingCurrency ?? answers['CTX-01'] ?? banded?.currency ?? 'USD'), low: exact, high: exact } : banded;
+  // WP2 B-1: money only from the exact spend. A band alone sizes shares, never amounts, for every finding (F-033 included).
+  const money = exact != null && exact > 0;
   const split = clientSplit(answers);
   const inc = Array.isArray(answers['CORE-05']) ? (answers['CORE-05'] as unknown[]).map(String).filter(x => CATEGORIES.includes(x)) : [];
   const assumed = split.status !== 'valid' && (!inc.length || (Array.isArray(answers['CORE-05']) && (answers['CORE-05'] as unknown[]).includes('UNKNOWN')));
@@ -207,8 +216,9 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
       // The recorded amount is a component of the spend in scope, so the smallest plausible spend is the greater of the band's
       // floor and the full recorded amount (before ownership). A closed band's largest is its top; an open band ("above X") has
       // no finite largest, so its lowest share of spend is 0%. Ownership applies to the numerator only. The money is unchanged.
+      // B-1: the recorded amount alone gives no indicative amount; only the exact spend does.
       const minSpend = Math.max(band.low, amount);
-      baseLow = baseHigh = round(owned$); low = round(owned$ * rateLow); high = round(owned$ * rateHigh);
+      baseLow = baseHigh = money ? round(owned$) : null; low = money ? round(owned$ * rateLow) : null; high = money ? round(owned$ * rateHigh) : null;
       shareHigh = owned$ * rateHigh / minSpend;
       if (band.high != null) { share = owned$ / band.high; shareLow = owned$ * rateLow / band.high; }
       // Open band: the base share has no honest single value, so the conservative 0 is used; the report shows the recorded amount instead.
@@ -216,8 +226,8 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
     } else {
       share = Math.min(1, shares[f.category] / sum) * owned;
       shareLow = share * rateLow; shareHigh = share * rateHigh;
-      low = band ? round(band.low * shareLow) : null; high = band && band.high != null ? round(band.high * shareHigh) : null;
-      baseLow = band ? round(band.low * share) : null; baseHigh = band && band.high != null ? round(band.high * share) : null;
+      low = money && band ? round(band.low * shareLow) : null; high = money && band && band.high != null ? round(band.high * shareHigh) : null;
+      baseLow = money && band ? round(band.low * share) : null; baseHigh = money && band && band.high != null ? round(band.high * share) : null;
     }
     const rated = z.feasibility && Object.prototype.hasOwnProperty.call(FEAS, z.feasibility) ? FEAS[z.feasibility] : null;
     // C5: a finding has a practical estimate only with its named evidence supplied and a rating, as in the aggregate (C2).
@@ -242,7 +252,7 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
   const counted = out.lines.filter(l => l.counted);
   if (counted.length) {
     const shareLow = counted.reduce((t, l) => t + l.shareLow, 0), shareHigh = counted.reduce((t, l) => t + l.shareHigh, 0);
-    out.total = { shareLow, shareHigh, low: band ? moneySum(counted.map(l => l.low)) : null, high: band ? moneySum(counted.map(l => l.high)) : null };
+    out.total = { shareLow, shareHigh, low: money ? moneySum(counted.map(l => l.low)) : null, high: money ? moneySum(counted.map(l => l.high)) : null };
     // VM4 and C2: a finding enters the practical total only with its named evidence supplied and a feasibility rating; an
     // unrated finding is never taken at its economic value, and a rated hypothesis is not taken at all.
     const eligible = counted.filter(l => l.evidenceStatus === 'supplied' && l.feasibility != null);
@@ -252,7 +262,7 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
     };
     if (eligible.length) {
       const pl = eligible.reduce((t, l) => t + l.practicalShareLow!, 0), ph = eligible.reduce((t, l) => t + l.practicalShareHigh!, 0);
-      out.practicalTotal = { shareLow: pl, shareHigh: ph, low: band ? moneySum(eligible.map(l => l.practicalLow)) : null, high: band ? moneySum(eligible.map(l => l.practicalHigh)) : null };
+      out.practicalTotal = { shareLow: pl, shareHigh: ph, low: money ? moneySum(eligible.map(l => l.practicalLow)) : null, high: money ? moneySum(eligible.map(l => l.practicalHigh)) : null };
     }
   }
   // VM1: the evidence-supported total counts, per category, the largest range whose named evidence is all supplied.
@@ -260,7 +270,7 @@ export function evaluateIndicative(answers: Record<string, unknown>, raisedFindi
   if (supported.length) {
     const top = [...new Set(supported.map(l => l.category))].map(cat => supported.filter(l => l.category === cat).reduce((m, l) => (l.shareHigh > m.shareHigh ? l : m)));
     const sl = top.reduce((t, l) => t + l.shareLow, 0), sh = top.reduce((t, l) => t + l.shareHigh, 0);
-    out.supportedTotal = { shareLow: sl, shareHigh: sh, low: band ? moneySum(top.map(l => l.low)) : null, high: band ? moneySum(top.map(l => l.high)) : null };
+    out.supportedTotal = { shareLow: sl, shareHigh: sh, low: money ? moneySum(top.map(l => l.low)) : null, high: money ? moneySum(top.map(l => l.high)) : null };
   }
   return out;
 }

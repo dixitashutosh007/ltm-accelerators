@@ -1,0 +1,54 @@
+{
+ "note": "SHA-256 of each output rendered from these calculations by main at bc66c26, with the report renderer version (current build metadata) normalised to X. A change here means a regenerated historical report changed.",
+ "renderedBy": "bc66c26",
+ "outputs": {
+  "band-only": {
+   "engine": "10.7.0",
+   "reportClient": "fc8c62416d4e75800cb0e99dbe0bbda53666ab8677699bf3c12d830702741507",
+   "reportConsultant": "87fd13e6e66ee3d7117e05f05d81791ce5a85abc0974c3429fd3b47a7ef38494",
+   "brief": "08cfe0e0be8a3d8fc631f2eeb4e3987847763b80164f2a56456072fea22907ef",
+   "csvClient": "cd1a9a6265747e6a3f924951afae4464c8c6e2b84af223e9238a6dee8979f844",
+   "csvConsultant": "65ab47b5cdc5efa0288cfe3b2d212ff31858b7aa1eb09235b22c1b8810ce472f"
+  },
+  "exact-spend": {
+   "engine": "10.7.0",
+   "reportClient": "2d36581f7fc5bdb9d28b86f13011fba8c102dfb7e46a5dc6fa2e970fc2a7dda5",
+   "reportConsultant": "f600888485fab8cd0c0bf4b7c5f6164dc92987d594c5a95df9842bbb68c60764",
+   "brief": "6c4045ce2582ef1dfcba6ac59099db97eaeddd983ba3ac520f876d6d6365f4fd",
+   "csvClient": "8398cbc2cc451725f9eae1c74a84786fa1373f8a477ef8affcf63c86ebd95a17",
+   "csvConsultant": "5cb41f63ed61fa6252907b8e9cfc45c593e965ad7e635938a05fb40162549140"
+  },
+  "overlap": {
+   "engine": "10.7.0",
+   "reportClient": "1ddeefcd51b2443c88479b0deac4a0f727e31cb7a3e3b66f3bc9a4934f6f5f6c",
+   "reportConsultant": "876756ed790e246f80789280ed5501686093e86e90bb25e3c79fe6c7609dccfd",
+   "brief": "ef3e2c68edaad1dfe8afb15abe5fc7ab079921ee6aa7da39d1f9a24a346e6ab9",
+   "csvClient": "d8768ee53453222f687e717562e2575dc0c2edad22ddb9e8ec79ae97e712b784",
+   "csvConsultant": "3bd8dbb4c63464629441b34a1f7c0bdb2f7aa22d2cd2c2a90e1426d7bc61234b"
+  },
+  "measured-licence": {
+   "engine": "10.7.0",
+   "reportClient": "56ab593cc319b72bacb810228aa29007265b3a22717f97c452c05c04a7e72b5e",
+   "reportConsultant": "054156a5e5a9c4593fe907f78f59446be7ee2f9dffe769014fcff5ea0cb57167",
+   "brief": "8c4e3814cd8f0027a63d36519c27a261e416d8d60f7a302a27aaef85b4550a26",
+   "csvClient": "e0f4afc3172a710063d3070be5e9cec89ec353ae501f47462ba189aa949fbbec",
+   "csvConsultant": "95096337d3764f7f6d62abc967e0ec769a2898458c91b838dce9f778b0e52aef"
+  },
+  "finops-cloud-line": {
+   "engine": "10.7.0",
+   "reportClient": "957a0520f4551703eefd040c1c7b9f09f21a2d1d771d2d2d7bbc3c638f291314",
+   "reportConsultant": "fea7ba476e1c771768d857eb82f54c0018071559edc33622d1cbaf939e2d83cb",
+   "brief": "3fa55f8440120cf179290b9b7e333f35205fa513381528a2babcd54ff0f5eb4a",
+   "csvClient": "dcb8a1169a43c837fa84388875f5424c990bd968a1a8d9d47580dda48ea5e96c",
+   "csvConsultant": "7f7adf529dadf29c011bc11f798da27931de6c2b50e8c8367e90fffb49ea313f"
+  },
+  "exact-spend-data-platform": {
+   "engine": "10.7.0",
+   "reportClient": "eb3a73ea48a4da91890bd8d343232dbc69f6033aa6979dff955452ee52ad0d47",
+   "reportConsultant": "6aeacdeb19b1be312a36775ac093cda08c35686775b3c9f3044ca4be024fa003",
+   "brief": "5c6339bc6d6452c8bc459ecfabfe79f963981401a92edb6e0e006553e4f4127f",
+   "csvClient": "953832d5b1c0c2d2f115be3e804b8da4a4026ed2bdfb22ad5becfd132c23d28b",
+   "csvConsultant": "4377fd38beeb5cc37cd671e000bb918c292e5add20fbdbd6f08c18758c50bc92"
+  }
+ }
+}

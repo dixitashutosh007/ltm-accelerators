@@ -116,7 +116,7 @@ describe('D2 the calculation stored at completion', () => {
   it('records the versions, the parameters, the evidence gates, feasibility, ownership and the money', () => {
     expect(calc).toMatchObject({ revision: 1, previousRevision: null, basis: 'completion', reason: 'completed', assessmentId: 'CIQ-CALC-0001' });
     expect(calc.versions).toEqual(check.versions);
-    expect(calc.versions).toMatchObject({ indicativeLibraryVersion: '1.2.0', consultantInputsVersion: '1.1.0', engineVersion: release.ENGINE_VERSION });
+    expect(calc.versions).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.1.0', engineVersion: release.ENGINE_VERSION });
     expect(calc.parameters.indicativeLibrary.findings['F-033'].rate).toEqual(library.findings['F-033'].rate);
     expect(calc.parameters.consultantInputs.feasibility.factors).toEqual(INPUTS.feasibility.factors);
     const f009 = calc.calculation.findings.find((f: any) => f.id === 'F-009').consultant;
@@ -263,14 +263,19 @@ describe('Phase 1 corrections survive in the stored calculation (C1 to C5)', () 
   const ind = () => indicativeFor(reportInput(completed()));
   it('C1, C4: F-033 is sized on its recorded base, never on the general data category; VM2: only the directly contracted share', () => {
     const l = ind().lines.find(x => x.findingId === 'F-033')!;
-    expect(l).toMatchObject({ baseKind: 'recorded', recordedSpend: 2_000_000, ownedShare: 0.4, baseLow: 800_000 });
+    // WP2 B-1: on the spend band alone the recorded base gives a share of spend and no amount.
+    expect(l).toMatchObject({ baseKind: 'recorded', recordedSpend: 2_000_000, ownedShare: 0.4, baseLow: null, low: null, high: null });
+    expect(l.shareHigh).toBeGreaterThan(0);
     expect(ind().lines.filter(x => x.findingId === 'F-033')).toHaveLength(1);
+    // With the exact annual spend recorded, the directly contracted part is the amount sized.
+    const exact = completed({ answersJson: JSON.stringify({ ...ANSWERS, [K.spend]: 30_000_000 }), resultJson: JSON.stringify(adapter.evaluateCostIq({ answers: { ...ANSWERS, [K.spend]: 30_000_000 }, scope: { selectedAreas: AREAS } })) });
+    expect(indicativeFor(reportInput(exact)).lines.find(x => x.findingId === 'F-033')).toMatchObject({ baseKind: 'recorded', recordedSpend: 2_000_000, ownedShare: 0.4, baseLow: 800_000 });
   });
   it('C2, C5: a finding is practical only with its evidence supplied and a rating; F-033 is rated but has no evidence, so it is not', () => {
     const i = ind();
     expect(i.lines.find(x => x.findingId === 'F-009')).toMatchObject({ evidenceStatus: 'supplied', feasibility: 'MEDIUM' });
-    expect(i.lines.find(x => x.findingId === 'F-009')!.practicalLow).not.toBeNull();
-    expect(i.lines.find(x => x.findingId === 'F-033')).toMatchObject({ evidenceStatus: 'hypothesis', feasibility: 'HIGH', practicalLow: null, practicalHigh: null });
+    expect(i.lines.find(x => x.findingId === 'F-009')!.practicalShareLow).not.toBeNull();
+    expect(i.lines.find(x => x.findingId === 'F-033')).toMatchObject({ evidenceStatus: 'hypothesis', feasibility: 'HIGH', practicalShareLow: null, practicalLow: null, practicalHigh: null });
     expect(i.practicalCoverage.complete).toBe(false);
   });
   it('C3: supplied evidence is reported as supplied and not verified, never as measured', () => {

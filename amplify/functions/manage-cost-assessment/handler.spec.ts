@@ -378,7 +378,8 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
   });
 
   it('D2: a completed report keeps its figures when the sizing rates change afterwards', async () => {
-    await post({ action: 'complete', snapshot: snap() });
+    // The exact annual spend is recorded, so the report carries amounts (WP2 B-1: a band alone gives shares only).
+    await post({ action: 'complete', snapshot: snap({ answersJson: JSON.stringify({ ...ANSWERS, 'BASE:SPEND': 30_000_000 }) }) });
     await post(lever({ 'F-009': 'MEDIUM', 'F-033': 'HIGH' }));
     const before = await csv();
     expect(before.status).toBe(200);
