@@ -21,9 +21,40 @@ const ROSTER_SCHEMA = 'cost-iq-methodology-people/2';
 const WORKFLOW_PATH = '.github/workflows/costiq-methodology-approval.yml';
 const SCRIPT_PATH = 'scripts/verify-cost-iq-approvals.cjs';
 const CODEOWNERS_PATH = '.github/CODEOWNERS';
-/** Changes to these need an owner decision and an advisory review (D6). Stage 3 adds the methodology files. */
-const GOVERNED_PREFIXES = ['governance/'];
-const GOVERNED_FILES = [CODEOWNERS_PATH, WORKFLOW_PATH, SCRIPT_PATH];
+/**
+ * Changes to these need an owner decision and an advisory review (D6). Stage 1: the roster, CODEOWNERS, this workflow and
+ * this script. Stage 3 (METHODOLOGY-GOVERNANCE.md section 3) adds the methodology files: every file of a version-lock
+ * component, the files that define the lock (component-versions.cjs and its lock), the methodology checker, the claims
+ * register and the report checks.
+ *
+ * The version-lock files are listed here rather than read from component-versions.cjs, so that this script's own blob SHA
+ * (recorded in each evidence record) covers the whole classification. A test fails when this list and the lock's
+ * COMPONENTS differ (packages/engine-core/test/cost-iq-governance-paths.test.ts), and a change to component-versions.cjs
+ * is itself governed.
+ */
+const COST_IQ_DIR = 'packages/engine-core/src/accelerators/cost-iq/';
+const VERSION_LOCK_FILES = [
+  // methodology, findingCalibration, opportunityGates
+  'canon/config/master-v6.6.json', 'canon/config/finding-activation-calibration-v7.1.1.json', 'canon/config/opportunity-recommendation-gates-v7.1.0.json',
+  // indicativeLibrary, consultantInputs, nonCloudLibrary, cioContext, deliveryLibrary, publishedReferences
+  'indicative-ranges.json', 'consultant-inputs.json', 'non-cloud-levers.json', 'cio-context.json', 'delivery-library.json', 'published-references.json',
+  // engine
+  'canon/costiq-engine-v10.cjs', 'evaluate.cjs', 'input-contract.cjs', 'evidence-gate.cjs', 'indicative.ts', 'non-cloud-levers.ts', 'cio-context.cjs',
+  'calculation.ts', 'release.cjs', 'report.ts', 'plausibility.ts', 'reconciliation.ts', 'spend-check.ts', '../../report/model.ts'
+];
+/** A path relative to the Cost IQ folder, as a repository path ('../../report/model.ts' → packages/engine-core/src/report/model.ts). */
+function costIqPath(rel) {
+  const parts = [];
+  for (const seg of (COST_IQ_DIR + rel).split('/')) {
+    if (seg === '..') { if (!parts.length) throw new Error(`path leaves the repository: ${rel}`); parts.pop(); }
+    else if (seg && seg !== '.') parts.push(seg);
+  }
+  return parts.join('/');
+}
+const METHODOLOGY_FILES = [...VERSION_LOCK_FILES, 'component-versions.cjs', 'component-versions.lock.json'].map(costIqPath);
+const METHODOLOGY_CHECKER_PATH = 'scripts/check-cost-iq-methodology.cjs';
+const GOVERNED_PREFIXES = ['governance/', 'packages/engine-core/src/claims/', 'packages/engine-core/src/report-checks/'];
+const GOVERNED_FILES = [CODEOWNERS_PATH, WORKFLOW_PATH, SCRIPT_PATH, METHODOLOGY_CHECKER_PATH, ...METHODOLOGY_FILES];
 const ADVISOR = 'ChatGPT (advisory, not an approver)';
 const ADVISORY_SOURCE = 'text supplied by the methodology owner';
 const TRANSCRIBERS = ['owner', 'Claude, verbatim'];
@@ -189,7 +220,11 @@ async function requireMainDefault(api) {
   if (repo.default_branch !== 'main') throw new CheckError(`the default branch is ${repo.default_branch}, not main: these checks do not apply`);
 }
 
-const isGoverned = filename => GOVERNED_FILES.includes(filename) || GOVERNED_PREFIXES.some(p => filename.startsWith(p));
+/** Exact, case-sensitive repository paths, as GitHub reports them. Anything that is not a plain path string fails closed. */
+const isGoverned = filename => {
+  if (typeof filename !== 'string' || !filename) throw new CheckError(`unreadable file name in the pull request: ${String(filename)}`);
+  return GOVERNED_FILES.includes(filename) || GOVERNED_PREFIXES.some(p => filename.startsWith(p));
+};
 
 /* ------------------------------------------------------------------ D1 ------------------------------------------------------------------ */
 
@@ -431,5 +466,5 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
   return error ? 1 : 0;
 }
 
-module.exports = { main, createApi, requireMainDefault, parseBlock, parseDecision, parseAdvisory, parseRoster, isGoverned, checkD1, evaluateDecision, prMode, auditMode, acceptEvidence, actionPins, CheckError, ASSURANCE, ROSTER_PATH, WORKFLOW_PATH, SCRIPT_PATH };
+module.exports = { main, createApi, requireMainDefault, parseBlock, parseDecision, parseAdvisory, parseRoster, isGoverned, GOVERNED_FILES, GOVERNED_PREFIXES, VERSION_LOCK_FILES, checkD1, evaluateDecision, prMode, auditMode, acceptEvidence, actionPins, CheckError, ASSURANCE, ROSTER_PATH, WORKFLOW_PATH, SCRIPT_PATH };
 if (require.main === module) main().then(code => { process.exitCode = code; });

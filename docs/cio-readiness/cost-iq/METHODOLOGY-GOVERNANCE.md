@@ -21,7 +21,18 @@ This document governs changes to Cost IQ's methodology and to the controls that 
 
 ## 3. Governed changes
 
-A pull request into `main` is **governed** when it changes anything under `governance/`, `.github/CODEOWNERS`, `.github/workflows/costiq-methodology-approval.yml` or `scripts/verify-cost-iq-approvals.cjs`. Stage 3 (increment 2A) adds the methodology files: every file of a version-lock component, `scripts/check-cost-iq-methodology.cjs`, `packages/engine-core/src/claims/` and `packages/engine-core/src/report-checks/`. Ungoverned pull requests are still audited after merge (section 6).
+A pull request into `main` is **governed** when it changes (adds, edits, deletes, or renames to or from) any of:
+
+- **Stage 1:** anything under `governance/`, `.github/CODEOWNERS`, `.github/workflows/costiq-methodology-approval.yml` or `scripts/verify-cost-iq-approvals.cjs`.
+- **Stage 3 methodology files (classified from 14 Dec 2026):**
+  - every file of a version-lock component (`COMPONENTS` in `packages/engine-core/src/accelerators/cost-iq/component-versions.cjs`): the methodology bank, finding calibration and opportunity gates, the indicative, consultant-input, non-cloud, CIO-context, delivery and published-reference libraries, and every engine file, including the shared report model `packages/engine-core/src/report/model.ts`;
+  - the files that define the lock: `component-versions.cjs` and `component-versions.lock.json`, so a component cannot be dropped from the lock without a decision;
+  - `scripts/check-cost-iq-methodology.cjs` (governed when it is added);
+  - anything under `packages/engine-core/src/claims/` and `packages/engine-core/src/report-checks/`.
+
+Matching is on exact, case-sensitive repository paths. The verifier lists the version-lock files itself, so its own blob SHA in each evidence record covers the whole classification; the test `packages/engine-core/test/cost-iq-governance-paths.test.ts` fails if that list and the lock's `COMPONENTS` differ, and also checks that unrelated files (the release manifest, the services, the page, other accelerators) are not classified. The pull request check runs the default branch's copy of the verifier, so a pull request that changes the classification is checked under the classification it replaces. The rest of stage 3 (parameter registry, digests, change records, coverage checks) is still to come (section 10).
+
+Ungoverned pull requests are still audited after merge (section 6).
 
 ## 4. Decision evidence (pull request comments)
 
@@ -104,6 +115,8 @@ Once any roster commit is on `main`, condition 2 can never hold again for a new 
 - **What is not guaranteed:** that a modified workflow on another branch cannot obtain a token with write access. A workflow can request write permissions in its own file; the repository's default token setting is only a default. The boundary is who can push branches. Under this assurance level the only writer is the owner (and Claude with the owner's credentials), who already has write access. If prevention is wanted, a push ruleset restricting changes to `.github/workflows/**` is the setting to consider (availability depends on the plan); setting the default workflow token to read-only is recommended as defence in depth.
 - The pull request that introduces this workflow cannot be checked by it, because `pull_request_target` runs the workflow from the base branch, where it does not yet exist. That pull request is checked before merge by running the same script locally against it (read-only), and after merge by the push audit.
 
+**Known issue (14 Dec 2026): `pr-check` does not start on `pull_request_target`.** Every `pull_request_target` run of this workflow, from the first (10 Dec 2026) to run 49211076098 (14 Dec 2026), ended in `startup_failure` with no jobs, no pull request association and no duration, while the same file runs on `push` (every audit) and on `issue_comment` (run 48926548222 ran `pr-check` to success). So the file, its pinned actions and its permissions load; GitHub refuses the event before any job or runner. The reason is shown only as an annotation on the run page, which the implementer cannot read. A likely cause, not confirmed, is GitHub's default policy blocking `pull_request_target` in public repositories unless an Actions event policy allows it. The owner reads the annotation and, if it names that policy, allows `pull_request_target` for this repository in the Actions settings. The trigger is not to be replaced with `pull_request`, which runs the pull request's own copy of the workflow. Until then, a decision comment (`issue_comment`) runs `pr-check`, and the push audit runs after every merge.
+
 ## 9. Branch protection (applied by the owner after stage 1 merges)
 
 - Pull requests: rebase merging off (merge commits and squash merging allowed).
@@ -113,7 +126,7 @@ Once any roster commit is on `main`, condition 2 can never hold again for a new 
 
 1. **Stage 1 (this bootstrap):** the roster, this document, the workflow and the script. Checked before merge by the local dry run; after merge by the push audit, with D1 through the trust anchor.
 2. **Stage 2:** a pure merge of `be120f4bf4d3bf5b5db39ee44092d28f067f2260` (the Cost IQ work through Phase 2 increment 1) into `main`.
-3. **Stage 3 (increment 2A):** the parameter registry, digests, change records, coverage checks and the remaining specification. Change records carry the `assurance` field.
+3. **Stage 3 (increment 2A):** the parameter registry, digests, change records, coverage checks and the remaining specification. Change records carry the `assurance` field. The governed-file classification of stage 3 (section 3) is in place from 14 Dec 2026; the rest is still to come.
 
 Rebase-and-merge has mocked test coverage only: this repository has no rebase-merged pull request to check against.
 
