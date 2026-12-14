@@ -47,7 +47,7 @@ const ANSWERS = {
   'CORE-01': ['ON_PREM', 'NETWORK', 'WORKFORCE', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA', 'NETWORK', 'PEOPLE', 'EXTERNAL', 'APPS'],
   'ADP-75': 'UNMANAGED', 'ADP-37': 60, 'CORE-33': 'E', 'ADP-11': 1, 'CORE-35': 'MISMATCH', 'ADP-80': 'NOT_MEASURED',
   // Consultant-level inputs (Tier C): baseline, split, evidence markers and feasibility.
-  'BASE:SPEND': 40_000_000, 'BASE:SHARE:INFRA': 30, 'BASE:SHARE:NETWORK': 10, 'BASE:SHARE:PEOPLE': 35, 'BASE:SHARE:EXTERNAL': 15, 'BASE:SHARE:APPS': 10,
+  'BASE:SPEND': 30_000_000, 'BASE:SHARE:INFRA': 30, 'BASE:SHARE:NETWORK': 10, 'BASE:SHARE:PEOPLE': 35, 'BASE:SHARE:EXTERNAL': 15, 'BASE:SHARE:APPS': 10,
   'EV:ADP-75': 'VALIDATED', 'EV:CORE-33': 'EVIDENCED', 'FEAS:F-029': 'MEDIUM', 'FEAS:F-009': 'LOW'
 };
 const AREAS = ['Infrastructure', 'Applications', 'Network', 'Workforce'];

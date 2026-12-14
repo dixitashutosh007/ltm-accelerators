@@ -8,8 +8,8 @@
  * service refuses to run on it (fail closed).
  *
  * ENGINE_VERSION covers the calculation and report code (the canonical engine, the adapter, the evidence gate, the indicative
- * and non-cloud sizing, the CIO context, the calculation snapshot, the report builder, the plausibility checks and the shared
- * figure formatting); the report renderer's version is this one too. 10.3.0: the Increment 1 follow-up records the report
+ * and non-cloud sizing, the CIO context, the calculation snapshot, the report builder, the plausibility checks, the spend check and the
+ * shared figure formatting); the report renderer's version is this one too. 10.3.0: the Increment 1 follow-up records the report
  * context with each calculation. 10.4.0: final corrections (every revision verified on read, the resolved R-003 package
  * stored, renderer version shown). 10.5.0: WP2.1, the input contract (input-contract.cjs) enforced at the engine boundary,
  * and requirement evidence only from the `evidence` argument (the `answers._evidence` fallback is removed). The version lock (component-versions.lock.json) fails a
@@ -29,7 +29,9 @@ const references = require('./published-references.json');
 /** The calculation code's version. Bump it with any change to the files the lock lists under `engine`. */
 // 10.7.0: WP2.2 (B-2) financial reconciliation (reconciliation.ts), after WP2.1 input validation (10.5.0).
 // 10.8.0: WP2 B-1, indicative amounts only from the exact annual technology spend in scope; a spend band alone gives shares.
-const ENGINE_VERSION = '10.8.0';
+// 10.9.0: WP2 B-3 Part 1, an exact spend outside its band, or in a currency the band cannot be compared with, needs a
+// consultant's confirmation before completion or a new revision (spend-check.ts). Calculations themselves are unchanged.
+const ENGINE_VERSION = '10.9.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';

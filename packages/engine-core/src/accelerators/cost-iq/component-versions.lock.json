@@ -66,8 +66,8 @@
       ]
     },
     "engine": {
-      "version": "10.8.0",
-      "sha256": "496a0c4a82723e11c9f268af62e487320300022f748bd03341e56e64c366abfd",
+      "version": "10.9.0",
+      "sha256": "87c8bdce06e0d46097bfea81d952fc6fd74e3606242e79fe4b9b440b91dada50",
       "files": [
         "canon/costiq-engine-v10.cjs",
         "evaluate.cjs",
@@ -81,6 +81,7 @@
         "report.ts",
         "plausibility.ts",
         "reconciliation.ts",
+        "spend-check.ts",
         "../../report/model.ts"
       ]
     }

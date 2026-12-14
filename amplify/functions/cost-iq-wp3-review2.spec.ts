@@ -42,7 +42,7 @@ const A = { email: 'a@example.com', sub: 'sub-a', 'cognito:groups': ['Admin'] };
 const NOW = new Date('2026-12-10T10:00:00Z');
 const ID = 'CIQ-review2-0001';
 const REASON = 'Client supplied updated figures';
-const ANSWERS = { 'CORE-01': ['ON_PREM'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA'], 'BASE:SPEND': 40_000_000, 'EV:ADP-75': 'VALIDATED' };
+const ANSWERS = { 'CORE-01': ['ON_PREM'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA'], 'BASE:SPEND': 30_000_000, 'EV:ADP-75': 'VALIDATED' };
 const AREAS = ['Infrastructure', 'Applications'];
 
 let store: CostIqAssessmentStore;

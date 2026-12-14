@@ -131,12 +131,12 @@ export function withoutTierC<T extends Record<string, any>>(record: T): T {
     if (r?.weighting && typeof r.weighting === 'object') { delete r.weighting.split; delete r.weighting.splitTotal; delete r.weighting.weights; }
   });
   // calculationsJson is replaced by its revision list (Tier A) in publicRecord, which runs after this.
-  for (const k of ['leverEvidenceJson', 'finopsAssessmentId', 'finopsSummaryJson', 'narrativeJson', 'aiEnabled']) delete out[k];
+  for (const k of ['leverEvidenceJson', 'spendConfirmationJson', 'finopsAssessmentId', 'finopsSummaryJson', 'narrativeJson', 'aiEnabled']) delete out[k];
   return out as T;
 }
 
 /** Tier C field names and markers a non-Consultant response must never contain (used by the tests' key scan). */
-export const TIER_C_MARKERS = ['"BASE:', '"EV:', '"FEAS:', 'leverEvidenceJson', 'finopsAssessmentId', 'finopsSummaryJson', 'narrativeJson', '"aiEnabled"', 'findingEvidence', '"consultant":', 'missingEvidence', 'splitTotal'];
+export const TIER_C_MARKERS = ['"BASE:', '"EV:', '"FEAS:', 'leverEvidenceJson', 'spendConfirmationJson', 'finopsAssessmentId', 'finopsSummaryJson', 'narrativeJson', '"aiEnabled"', 'findingEvidence', '"consultant":', 'missingEvidence', 'splitTotal'];
 
 /**
  * The Cost IQ route guard, in place of the platform's accelerator check: a verified address (401 otherwise), not blocked

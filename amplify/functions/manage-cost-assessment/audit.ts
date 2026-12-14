@@ -25,7 +25,9 @@ export type CostIqAuditAction =
   | 'created' | 'completed' | 'consultant_inputs_changed'
   | 'lever_evidence_changed' | 'finops_linked' | 'finops_unlinked' | 'calculation_recorded'
   | 'ai_enabled' | 'ai_disabled' | 'narrative_requested'
-  | 'soft_deleted' | 'restored';
+  | 'soft_deleted' | 'restored'
+  // WP2 B-3 Part 1: a consultant confirmed an exact spend outside its band; a save changed what a confirmation was bound to.
+  | 'spend_confirmed' | 'spend_confirmation_cleared';
 
 export interface CostIqAuditEvent {
   eventId: string;

@@ -27,7 +27,11 @@
     }
     let payload;
     try { payload = await response.json(); } catch (_) { throw new Error('Cost IQ returned an invalid response.'); }
-    if (!response.ok || !payload.ok) throw new Error(payload.message || payload.error || ('Cost IQ request failed (' + response.status + ').'));
+    if (!response.ok || !payload.ok) {
+      const error = new Error(payload.message || payload.error || ('Cost IQ request failed (' + response.status + ').'));
+      error.code = payload.error;
+      throw error;
+    }
     return payload.data;
   }
 
@@ -53,6 +57,9 @@
     setLeverEvidence: (assessmentId, evidence, reason) => post({ action: 'set_lever_evidence', assessmentId, evidence, reason }),
     // An assessment completed before calculations were stored: record one now, marked as recorded after completion.
     recordCalculation: (assessmentId, reason) => post({ action: 'record_calculation', assessmentId, reason }),
+    // WP2 B-3 Part 1: the consultant confirms an exact spend outside its band. The amount and currency are the ones on screen,
+    // checked by the server against the saved record; the server records who confirmed and when.
+    confirmSpend: (assessmentId, amount, currency, reason) => post({ action: 'confirm_spend', assessmentId, amount, currency, reason }),
     // The AI narrative (CQ8): action is enable, disable or generate; the service refuses unless AI is on for the service and the engagement.
     narrative: (assessmentId, action, focus) => request('/api/cost-iq/narrative', { method: 'POST', body: JSON.stringify({ action, assessmentId, focus }) })
   });

@@ -517,6 +517,61 @@ test.describe('Cost IQ', () => {
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
   });
 
+  test('an exact spend outside its band: the draft saves with a warning, completion is refused until the consultant confirms with a reason, then it completes (WP2 B-3)', async ({ page, context, world }) => {
+    test.setTimeout(120_000);
+    setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));
+    setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
+    const consoleErrors: string[] = [];
+    page.on('console', m => { if (m.type() === 'error') consoleErrors.push(`${m.text()} ${m.location().url}`); });
+    const store = memoryStore();
+    const manage = manageHandler(store, () => new Date(), evaluateCostIq, finopsMemoryStore());
+    const ev = (method: string, claims: any, body: unknown, query: Record<string, string>): any => ({
+      rawPath: ASSESSMENT, headers: {}, queryStringParameters: query, body: method === 'POST' ? JSON.stringify(body) : undefined, isBase64Encoded: false,
+      requestContext: { requestId: 'e2e', http: { method }, authorizer: { jwt: { claims } } }
+    });
+    const posted: any[] = [];
+    world.on('GET', ASSESSMENT, async ({ claims, query }) => { const r: any = await manage(ev('GET', claims, undefined, query)); return { status: r.statusCode, body: JSON.parse(r.body) }; });
+    world.on('POST', ASSESSMENT, async ({ claims, body }) => { posted.push(body); const r: any = await manage(ev('POST', claims, body, {})); return { status: r.statusCode, body: JSON.parse(r.body) }; });
+    world.on('POST', '/api/evaluate/cost-iq', ({ body }) => ({ body: evaluateCostIq({ answers: body.answers, scope: body.scope }) }));
+    const record = async () => { const id = (await store.listByRespondent('consultant@ltm.com'))[0]?.assessmentId; return id ? store.get(id) : null; };
+
+    await page.goto('/cost-iq-v10');
+    await page.getByLabel('Organisation this assessment is for').fill('Band Test Bank plc');
+    await page.getByRole('button', { name: /Start the assessment/ }).click();
+    await expect(page.locator('.q-card').first()).toBeVisible();
+    // GBP, band 25M_50M ("GBP 19M to 37M"), and an exact spend of GBP 40M: outside the band.
+    await page.evaluate(() => { answers['CTX-01'] = 'GBP'; answers['CORE-04'] = '25M_50M'; sectionIndex = sections().indexOf('Enterprise Context'); renderAssessment(); });
+    await page.getByLabel('Exact annual technology spend in scope, in GBP').fill('40000000');
+    await page.getByLabel('Exact annual technology spend in scope, in GBP').blur();
+    // The draft is saved, and the consultant is told a confirmation is outstanding.
+    await expect.poll(async () => JSON.parse((await record())?.answersJson || '{}')['BASE:SPEND']).toBe(40000000);
+    await expect(page.locator('#spendConfirmWarning')).toContainText('outside the spend band');
+    { const { violations } = await new AxeBuilder({ page }).include('#spendConfirm').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); expect(violations.map(v => v.id), 'spend confirmation panel').toEqual([]); }
+    // (axe itself fetches the page's font stylesheet to measure contrast, which the page's CSP refuses: not a page error.)
+    consoleErrors.length = 0;
+
+    // Completing is refused by the server: the result is shown, but nothing is completed.
+    await page.evaluate(`(function(){ vq().forEach(function(q){ if(answers[q.id]!==undefined)return; if(q.options&&q.options.length)answers[q.id]=q.interaction==='multi-select'?[q.options[0].id]:q.options[0].id; else if(q.interaction==='stars')answers[q.id]=3; else if(q.interaction==='slider'||q.interaction==='range')answers[q.id]=50; }); sectionIndex=sections().length; runEngine(); })()`);
+    await expect(page.getByText('Your technology cost & value snapshot')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('#status')).toContainText('save failed');
+    expect((await record())?.status).toBe('in_progress');
+    await expect(page.locator('#spendConfirm')).toBeVisible();
+
+    // A reason is required; then the confirmation is recorded by the server and the completion goes through.
+    await page.getByRole('button', { name: 'Confirm the spend' }).click();
+    await expect(page.locator('#spendConfirmResult')).toContainText('Give a reason first.');
+    await page.getByLabel('Reason for confirming the spend').fill('Client finance confirmed the FY26 figure; the band was last year\'s.');
+    await page.getByRole('button', { name: 'Confirm the spend' }).click();
+    await expect.poll(async () => (await record())?.status).toBe('completed');
+    await expect(page.locator('#spendConfirm')).toHaveCount(0);
+    const done = (await record())!;
+    expect(JSON.parse(done.spendConfirmationJson!)).toMatchObject({ amount: 40000000, currency: 'GBP', status: 'out_of_band', confirmedBy: 'consultant@ltm.com' });
+    expect(posted.filter(b => b.action === 'confirm_spend')).toEqual([expect.objectContaining({ amount: 40000000, currency: 'GBP' })]);
+    expect(world.pageErrors).toEqual([]);
+    expect(consoleErrors.filter(e => !/409/.test(e)), consoleErrors.join('\n')).toEqual([]);
+  });
+
   test('an unfinished section shows an inline message, not a browser dialog, and the saved list uses words for status', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
     const dialogs: string[] = [];
