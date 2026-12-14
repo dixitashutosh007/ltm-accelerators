@@ -44,6 +44,26 @@ describe('stage 3: every file of a version-lock component is governed', () => {
   });
 });
 
+describe('the release manifest is governed, apart from the version lock', () => {
+  const MANIFEST = `${COST_IQ}/canon/RELEASE_MANIFEST.json`;
+
+  it('is governed: it carries the release approval authority', () => {
+    expect(existsSync(join(ROOT, MANIFEST)), `${MANIFEST} exists`).toBe(true);
+    expect(verifier.isGoverned(MANIFEST)).toBe(true);
+  });
+
+  it('is listed as release authority only, not as a version-lock file', () => {
+    expect(verifier.RELEASE_AUTHORITY_FILES).toEqual([MANIFEST]);
+    expect(verifier.VERSION_LOCK_FILES).not.toContain('canon/RELEASE_MANIFEST.json');
+    expect(lockFiles).not.toContain('canon/RELEASE_MANIFEST.json');
+  });
+
+  it.each([`${COST_IQ}/canon/RELEASE_MANIFEST.json.bak`, `${COST_IQ}/canon/release_manifest.json`, `${COST_IQ}/RELEASE_MANIFEST.json`,
+    `${COST_IQ}/canon/config/RELEASE_MANIFEST.json`, 'RELEASE_MANIFEST.json', `${COST_IQ}/canon/RELEASE_MANIFEST.json.orig`])('a look-alike, %s, is not governed', f => {
+    expect(verifier.isGoverned(f)).toBe(false);
+  });
+});
+
 describe('stage 3: the methodology checker, claims and report checks are governed', () => {
   it.each(['scripts/check-cost-iq-methodology.cjs', 'packages/engine-core/src/claims/claims-register.json', 'packages/engine-core/src/claims/claim.schema.json',
     'packages/engine-core/src/claims/new-file.json', 'packages/engine-core/src/report-checks/index.ts', 'packages/engine-core/src/report-checks/accelerators.ts',
@@ -54,9 +74,11 @@ describe('stage 3: the methodology checker, claims and report checks are governe
 
 describe('unrelated files are not governed', () => {
   it.each([
-    // Cost IQ files outside the version lock (services, page, release manifest, tests, docs)
-    `${COST_IQ}/canon/RELEASE_MANIFEST.json`, `${COST_IQ}/notices.ts`, `${COST_IQ}/narrative.ts`, `${COST_IQ}/baseline.test.cjs`,
+    // Cost IQ files outside the version lock and the release manifest (services, gates, page, tests, docs)
+    `${COST_IQ}/notices.ts`, `${COST_IQ}/narrative.ts`, `${COST_IQ}/baseline.test.cjs`,
     'amplify/functions/cost-iq-report/handler.ts', 'amplify/functions/manage-cost-assessment/handler.ts', 'Accelerators/cost-iq-v10.html',
+    // the release gate and the client-edition gate are not governed by this classification
+    'amplify/functions/_shared/cost-iq-release.ts', 'amplify/functions/_shared/cost-iq-client-editions.ts', 'amplify/functions/_shared/cost-iq-access.ts',
     'docs/cio-readiness/cost-iq/RELEASE-DECISION.md', 'docs/cio-readiness/cost-iq/METHODOLOGY-GOVERNANCE.md',
     'packages/engine-core/test/cost-iq-release.test.ts', 'scripts/update-cost-iq-version-lock.cjs', 'scripts/validate-cost-iq.cjs',
     // other accelerators and shared code
@@ -96,6 +118,19 @@ describe('the pull request check applies the classification', () => {
     'a pull request changing %s goes to the owner decision rules', async f => {
       await expect(run([{ filename: 'docs/x.md' }, { filename: f }])).rejects.toThrow(REACHED);
     });
+
+  it('a pull request changing only the release manifest goes to the owner decision rules', async () => {
+    await expect(run([{ filename: `${COST_IQ}/canon/RELEASE_MANIFEST.json` }])).rejects.toThrow(REACHED);
+  });
+
+  it('the release manifest renamed away is still governed (its previous name counts)', async () => {
+    await expect(run([{ filename: `${COST_IQ}/canon/RELEASE.json`, previous_filename: `${COST_IQ}/canon/RELEASE_MANIFEST.json` }])).rejects.toThrow(REACHED);
+  });
+
+  it('a pull request changing only the release and client-edition gate code is not applicable', async () => {
+    const out = await run([{ filename: 'amplify/functions/_shared/cost-iq-release.ts' }, { filename: 'amplify/functions/_shared/cost-iq-client-editions.ts' }]);
+    expect(out.notApplicable).toBe('no governed files changed');
+  });
 
   it('a governed file renamed away is still governed (its previous name counts)', async () => {
     await expect(run([{ filename: `${COST_IQ}/old-engine.ts`, previous_filename: `${COST_IQ}/calculation.ts` }])).rejects.toThrow(REACHED);

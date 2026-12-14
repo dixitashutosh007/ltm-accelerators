@@ -29,8 +29,9 @@ A pull request into `main` is **governed** when it changes (adds, edits, deletes
   - the files that define the lock: `component-versions.cjs` and `component-versions.lock.json`, so a component cannot be dropped from the lock without a decision;
   - `scripts/check-cost-iq-methodology.cjs` (governed when it is added);
   - anything under `packages/engine-core/src/claims/` and `packages/engine-core/src/report-checks/`.
+- **Release authority (classified from 14 Dec 2026, after PR #152's review):** `packages/engine-core/src/accelerators/cost-iq/canon/RELEASE_MANIFEST.json`, which records the release's status, approver, date and decision. It is listed separately from the version-lock files (it is not a lock component). The code that enforces a release (`amplify/functions/_shared/cost-iq-release.ts`) and the client-edition gate (`amplify/functions/_shared/cost-iq-client-editions.ts`) are not classified.
 
-Matching is on exact, case-sensitive repository paths. The verifier lists the version-lock files itself, so its own blob SHA in each evidence record covers the whole classification; the test `packages/engine-core/test/cost-iq-governance-paths.test.ts` fails if that list and the lock's `COMPONENTS` differ, and also checks that unrelated files (the release manifest, the services, the page, other accelerators) are not classified. The pull request check runs the default branch's copy of the verifier, so a pull request that changes the classification is checked under the classification it replaces. The rest of stage 3 (parameter registry, digests, change records, coverage checks) is still to come (section 10).
+Matching is on exact, case-sensitive repository paths. The verifier lists the version-lock files itself, so its own blob SHA in each evidence record covers the whole classification; the test `packages/engine-core/test/cost-iq-governance-paths.test.ts` fails if that list and the lock's `COMPONENTS` differ, and also checks that the release manifest is governed and that unrelated files (the services, the release and client-edition gate code, the page, other accelerators) and look-alike paths are not classified. The pull request check runs the default branch's copy of the verifier, so a pull request that changes the classification is checked under the classification it replaces. The rest of stage 3 (parameter registry, digests, change records, coverage checks) is still to come (section 10).
 
 Ungoverned pull requests are still audited after merge (section 6).
 
@@ -126,7 +127,7 @@ Once any roster commit is on `main`, condition 2 can never hold again for a new 
 
 1. **Stage 1 (this bootstrap):** the roster, this document, the workflow and the script. Checked before merge by the local dry run; after merge by the push audit, with D1 through the trust anchor.
 2. **Stage 2:** a pure merge of `be120f4bf4d3bf5b5db39ee44092d28f067f2260` (the Cost IQ work through Phase 2 increment 1) into `main`.
-3. **Stage 3 (increment 2A):** the parameter registry, digests, change records, coverage checks and the remaining specification. Change records carry the `assurance` field. The governed-file classification of stage 3 (section 3) is in place from 14 Dec 2026; the rest is still to come.
+3. **Stage 3 (increment 2A):** the parameter registry, digests, change records, coverage checks and the remaining specification. Change records carry the `assurance` field. The governed-file classification of stage 3 (section 3) is in place from 14 Dec 2026, and the release manifest is classified as release authority from the same date; the rest is still to come.
 
 Rebase-and-merge has mocked test coverage only: this repository has no rebase-merged pull request to check against.
 
