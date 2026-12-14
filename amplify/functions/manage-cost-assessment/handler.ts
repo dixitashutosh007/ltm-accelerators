@@ -118,8 +118,16 @@ export function publicRecord(r: CostIqAssessmentRecord | null, who?: CostIqIdent
 /** Audit actions whose values are consultant-level data (Tier C): an Admin-only reader gets digests, not the values. */
 const TIER_C_ACTIONS = new Set<CostIqAuditAction>(['consultant_inputs_changed', 'lever_evidence_changed', 'finops_linked', 'finops_unlinked', 'spend_confirmed', 'spend_confirmation_cleared']);
 const digest = (json: string | null | undefined) => json == null ? null : JSON.stringify({ redacted: 'consultant_level', sha256: createHash('sha256').update(json).digest('hex') });
+/**
+ * B-3 Part 1 (independent review): a spend-confirmation reason usually explains the exact spend, a consultant-level value, so
+ * an Admin-only reader gets it redacted too. Only the response is changed; the stored event keeps the reason.
+ */
+const REASON_REDACTED_ACTIONS = new Set<CostIqAuditAction>(['spend_confirmed', 'spend_confirmation_cleared']);
+export const REDACTED_REASON = '[redacted: consultant-level]';
 export function auditForReader(e: CostIqAuditEvent, who: CostIqIdentity): CostIqAuditEvent {
-  return who.consultant || !TIER_C_ACTIONS.has(e.action) ? e : { ...e, beforeJson: digest(e.beforeJson), afterJson: digest(e.afterJson) };
+  if (who.consultant || !TIER_C_ACTIONS.has(e.action)) return e;
+  const redacted = { ...e, beforeJson: digest(e.beforeJson), afterJson: digest(e.afterJson) };
+  return REASON_REDACTED_ACTIONS.has(e.action) && e.reason != null ? { ...redacted, reason: REDACTED_REASON } : redacted;
 }
 
 /** The consultant-only answer keys (BASE:, EV:, FEAS:) whose values differ between two answer sets, with both values. */

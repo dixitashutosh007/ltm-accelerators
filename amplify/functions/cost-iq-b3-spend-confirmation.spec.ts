@@ -11,7 +11,7 @@ import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createHandler as manage } from './manage-cost-assessment/handler';
+import { createHandler as manage, REDACTED_REASON } from './manage-cost-assessment/handler';
 import { createHandler as narrative } from './cost-iq-narrative/handler';
 import { memoryStore, type CostIqAssessmentRecord, type CostIqAssessmentStore } from './manage-cost-assessment/store';
 import { memoryStore as finopsMemoryStore } from './manage-finops-assessment/store';
@@ -370,6 +370,35 @@ describe('B-3: audit and visibility', () => {
     expect(admin.afterJson).not.toContain(String(OUT));
     const both = (await get(AC, { auditFor: ID })).body.data.find((e: any) => e.action === 'spend_confirmed');
     expect(JSON.parse(both.afterJson).amount).toBe(OUT);
+  });
+  it('an Admin alone gets the confirmation reasons redacted; an Admin + Consultant reads them; the stored events keep them', async () => {
+    await seedDraft(OUT, { respondentEmail: AC.email });
+    expect((await confirm(AC)).status).toBe(200);
+    expect((await post(AC, { action: 'save', snapshot: snapshot(withSpend(OUT + 1)), reason: 'Updated from the FY26 ledger' })).status).toBe(200);
+    const admin = (await get(A, { auditFor: ID })).body.data as CostIqAuditEvent[];
+    const both = (await get(AC, { auditFor: ID })).body.data as CostIqAuditEvent[];
+    for (const action of ['spend_confirmed', 'spend_confirmation_cleared']) {
+      const a = admin.find(e => e.action === action)!, c = both.find(e => e.action === action)!;
+      expect(a.reason, action).toBe(REDACTED_REASON);
+      expect(JSON.stringify(a), action).not.toContain(action === 'spend_confirmed' ? REASON : 'Updated from the FY26 ledger');
+      expect(c.reason, action).toBe(action === 'spend_confirmed' ? REASON : 'Updated from the FY26 ledger');
+    }
+    // Storage is unchanged: the audit table holds the full reasons.
+    expect(events('spend_confirmed')[0].reason).toBe(REASON);
+    expect(events('spend_confirmation_cleared')[0].reason).toBe('Updated from the FY26 ledger');
+  });
+  it('the reason is redacted only for the two spend-confirmation actions: other actions keep their existing visibility', async () => {
+    await seedDraft(OUT, { respondentEmail: AC.email });
+    await post(AC, { action: 'save', snapshot: snapshot(withSpend(OUT, { 'EV:CORE-04': 'EVIDENCED' })), reason: 'Saw the contract register' });
+    expect((await post(AC, { action: 'delete', assessmentId: ID, reason: 'Started for the wrong client' })).status).toBe(200);
+    const admin = (await get(A, { auditFor: ID })).body.data as CostIqAuditEvent[];
+    const inputs = admin.find(e => e.action === 'consultant_inputs_changed')!;
+    // Tier C values are digests, as before; the reason stays readable, as before.
+    expect([inputs.reason, inputs.afterJson?.includes('consultant_level')]).toEqual(['Saw the contract register', true]);
+    // A non-Tier C action is returned exactly as stored.
+    const deleted = admin.find(e => e.action === 'soft_deleted')!;
+    expect(deleted).toEqual(table.all().find(e => e.assessmentId === ID && e.action === 'soft_deleted'));
+    expect(deleted.reason).toBe('Started for the wrong client');
   });
   it('an Admin alone never sees the confirmation or the spend check (Tier C) on the record or in the list', async () => {
     await seedDraft();
