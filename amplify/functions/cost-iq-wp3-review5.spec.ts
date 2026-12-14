@@ -288,6 +288,9 @@ describe('L-3: scoring is for Consultants; questions and metadata for all Cost I
   });
 
   it('8. the release gate still comes first: a draft release outside the pilot refuses every caller on every route', async () => {
+    // This build carries the approved Sales Preview release, so the gate is given the same release as a draft.
+    const bundled = require('../../packages/engine-core/src/accelerators/cost-iq/canon/RELEASE_MANIFEST.json');
+    setCostIqManifestSource(() => ({ manifest: { ...bundled, status: 'DRAFT_PENDING_PRACTICE_LEAD', approval: { approvedBy: null, approvedOn: null, decision: null, note: '' } }, bankStatus: 'draft' }));
     process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
     process.env.COST_IQ_DRAFT_RELEASE_USERS = 'pilot@example.com';
     for (const who of [C, A, AC]) {

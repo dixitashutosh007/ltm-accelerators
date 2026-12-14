@@ -3,7 +3,8 @@
  * service (each action), the report service (each format) and the narrative service. An approved release serves every
  * authorised caller; a draft serves everyone only in a development environment and otherwise only the pilot allow-list,
  * matched on the verified token; a missing, malformed or inconsistent release refuses everyone. Nothing the browser sends
- * widens it.
+ * widens it. This build carries the approved Sales Preview release (COSTIQ-2.0.0-PREVIEW); the draft behaviour is still
+ * tested, on a draft manifest the tests inject.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
@@ -16,6 +17,7 @@ import { memoryStore, type CostIqAssessmentStore } from './manage-cost-assessmen
 import { withCompletionCalculation } from './manage-cost-assessment/spec-support';
 import { setPermissionSource, setDomainStore } from './_shared/access';
 import { setCostIqManifestSource, costIqRelease } from './_shared/cost-iq-release';
+import { withCostIqStaff } from './_shared/cost-iq-access';
 
 const require = createRequire(import.meta.url);
 // These tests cover release control, not the client-edition switch (Sales Preview condition 3, tested in
@@ -50,18 +52,18 @@ async function seed(owner: string) {
   } as any));
 }
 
-/** Every Cost IQ entry point, as one caller, with whatever the browser adds. */
-function routes(claims: Record<string, unknown>, extra: { body?: Record<string, unknown>; query?: Record<string, string>; headers?: Record<string, string> } = {}) {
-  const m = manage(store, () => NOW), r = report(store, () => NOW);
-  const n = narrative(store, { enabled: () => false, start: async () => {}, now: () => NOW });
+/** Every Cost IQ entry point, as one caller, with whatever the browser adds. `wrap` adds the deployed route guard. */
+function routes(claims: Record<string, unknown>, extra: { body?: Record<string, unknown>; query?: Record<string, string>; headers?: Record<string, string> } = {}, wrap: (h: any) => any = h => h) {
+  const evaluate_ = wrap(evaluate), m = wrap(manage(store, () => NOW)), r = wrap(report(store, () => NOW));
+  const n = wrap(narrative(store, { enabled: () => false, start: async () => {}, now: () => NOW }));
   const q = (x: Record<string, string> = {}) => ({ ...x, ...(extra.query ?? {}) });
   const b = (x: Record<string, unknown>) => ({ ...x, ...(extra.body ?? {}) });
   const h = extra.headers ?? {};
   const snap = { assessmentId: 'CIQ-0002-new', selectedAreasJson: '[]', answersJson: '{}' };
   return {
-    'questions': () => run(evaluate, ev('GET', '/api/evaluate/cost-iq/questions', claims, undefined, q(), h)),
-    'metadata': () => run(evaluate, ev('GET', '/api/evaluate/cost-iq/metadata', claims, undefined, q(), h)),
-    'score': () => run(evaluate, ev('POST', '/api/evaluate/cost-iq', claims, b({ answers: { 'CORE-01': ['ON_PREM'] } }), q(), h)),
+    'questions': () => run(evaluate_, ev('GET', '/api/evaluate/cost-iq/questions', claims, undefined, q(), h)),
+    'metadata': () => run(evaluate_, ev('GET', '/api/evaluate/cost-iq/metadata', claims, undefined, q(), h)),
+    'score': () => run(evaluate_, ev('POST', '/api/evaluate/cost-iq', claims, b({ answers: { 'CORE-01': ['ON_PREM'] } }), q(), h)),
     'list': () => run(m, ev('GET', '/api/cost-iq/assessment', claims, undefined, q(), h)),
     'read one': () => run(m, ev('GET', '/api/cost-iq/assessment', claims, undefined, q({ assessmentId: ID }), h)),
     'create draft': () => run(m, ev('POST', '/api/cost-iq/assessment', claims, b({ action: 'save', snapshot: snap }), q(), h)),
@@ -93,6 +95,10 @@ const served = async (claims: Record<string, unknown>) => {
 };
 
 const approved = () => ({ manifest: { ...MANIFEST, status: 'APPROVED', approval: { approvedBy: 'Practice lead', approvedOn: '2026-12-01', decision: 'APPROVED', note: '' } }, bankStatus: 'approved' });
+/** The same release as a draft, with a draft bank: how the gate treats any release that is not approved. */
+const DRAFT_MANIFEST = { ...MANIFEST, status: 'DRAFT_PENDING_PRACTICE_LEAD', approval: { approvedBy: null, approvedOn: null, decision: null, note: '' } };
+const draft = () => ({ manifest: DRAFT_MANIFEST, bankStatus: 'draft' });
+const NO_GROUP = { email: 'nogroup@example.com', sub: 's4' };
 
 beforeEach(async () => {
   store = memoryStore();
@@ -106,9 +112,72 @@ beforeEach(async () => {
 });
 afterEach(() => { setCostIqManifestSource(null); delete process.env.COST_IQ_RELEASE_ENVIRONMENT; delete process.env.COST_IQ_DRAFT_RELEASE_USERS; });
 
+describe('Sales Preview: the release this build carries', () => {
+  it('is COSTIQ-2.0.0-PREVIEW, approved by the product owner, with the fail-closed control kept', () => {
+    expect(MANIFEST).toMatchObject({
+      releaseId: 'COSTIQ-2.0.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '7.0.1' }, baseline: { questions: 123 },
+      controls: { failClosedBeforeApprovedBundle: true },
+      approval: { approvedBy: 'Product owner', approvedOn: '2026-12-14', decision: 'APPROVED' }
+    });
+    // The record states the accepted risk; it never claims practice-lead validation.
+    expect(MANIFEST.approval.note).toContain('No practice-lead validation');
+    expect(MANIFEST.approval.note).not.toMatch(/validated by (the|a|its) practice lead/i);
+  });
+
+  it('serves a Consultant who is not a pilot user on every entry point in production, with no allow-list', async () => {
+    process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
+    expect(costIqRelease(ev('GET', '/', OTHER))).toMatchObject({ ok: true, via: 'approved', check: { release: { releaseId: 'COSTIQ-2.0.0-PREVIEW', approved: true } } });
+    await served(PILOT);
+    const other = routes(OTHER);
+    expect((await other.questions()).status).toBe(200);
+    expect((await other['read one']()).status).toBe(404);   // L-1: another consultant's assessment is still not disclosed
+  });
+
+  it('still refuses the unauthenticated, users with no Cost IQ group, and blocked accounts, behind the deployed route guard', async () => {
+    process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
+    const refused = async (claims: Record<string, unknown>, status: number, error: string) => {
+      for (const [name, go] of Object.entries(routes(claims, {}, withCostIqStaff))) {
+        const r = await go();
+        expect(r.status, `${name}: ${r.body.slice(0, 200)}`).toBe(status);
+        expect(JSON.parse(r.body).error, name).toBe(error);
+      }
+    };
+    await refused({}, 401, 'authentication_required');
+    // A saved accelerator permission (granted to everyone in this file) does not grant Cost IQ without the group.
+    await refused(NO_GROUP, 403, 'cost_iq_staff_required');
+    await refused({ ...NO_GROUP, 'cognito:groups': ['Viewer'] }, 403, 'cost_iq_staff_required');
+    setDomainStore({ check: async () => ({ allowed: false, reason: 'blocked_domain' }) });
+    try { await refused(OTHER, 403, 'account_blocked'); }
+    finally { setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) }); }
+  });
+
+  it('still refuses client editions (client PDF, client CSV, CIO brief) pending counsel review when the switch is not enabled', async () => {
+    process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
+    delete process.env.COST_IQ_CLIENT_EDITIONS;
+    try {
+      const client = routes(PILOT, { query: { view: 'client' } });
+      for (const name of ['report PDF', 'report CSV', 'CIO brief'] as const) {
+        const r = await client[name]();
+        expect(r.status, name).toBe(403);
+        expect(JSON.parse(r.body).error, name).toBe('client_edition_pending_counsel_review');
+      }
+    } finally { process.env.COST_IQ_CLIENT_EDITIONS = 'enabled'; }
+  });
+
+  it('keeps the AI service off: generating a narrative is refused', async () => {
+    process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
+    const n = narrative(store, { enabled: () => false, start: async () => {}, now: () => NOW });
+    const r = await run(n, ev('POST', '/api/cost-iq/narrative', PILOT, { action: 'generate', assessmentId: ID }));
+    expect(r.status).toBe(503);
+    expect(JSON.parse(r.body).error).toBe('ai_service_off');
+  });
+});
+
 describe('D4 a draft release in production', () => {
-  it('this build carries a draft release', () => {
-    expect(MANIFEST).toMatchObject({ status: 'DRAFT_PENDING_PRACTICE_LEAD', controls: { failClosedBeforeApprovedBundle: true } });
+  beforeEach(() => { setCostIqManifestSource(draft); });
+
+  it('the injected release is a draft that the gate validates', () => {
+    expect(costIqRelease(ev('GET', '/', PILOT))).toMatchObject({ ok: false, status: 403, error: 'release_not_approved' });
   });
 
   it('is refused to an ordinary user on every entry point, and to an Admin who is not a pilot user', async () => {
@@ -145,6 +214,8 @@ describe('D4 a draft release in production', () => {
 });
 
 describe('D4 a draft release in development', () => {
+  beforeEach(() => { setCostIqManifestSource(draft); });
+
   it('serves every authorised user on every entry point', async () => {
     process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
     await served(PILOT);
@@ -172,14 +243,17 @@ describe('D4 a missing, malformed or inconsistent release fails closed', () => {
     ['no release id', () => ({ manifest: { ...MANIFEST, releaseId: '' } })],
     ['no status', () => ({ manifest: { ...MANIFEST, status: undefined } })],
     ['unknown status', () => ({ manifest: { ...MANIFEST, status: 'PUBLISHED' } })],
+    ['a Sales Preview status (not a release status)', () => ({ manifest: { ...MANIFEST, status: 'SALES_PREVIEW' } })],
     ['no fail-closed control', () => ({ manifest: { ...MANIFEST, controls: {} } })],
     ['another release than the bank', () => ({ manifest: { ...MANIFEST, releaseId: 'COSTIQ-9.9.9' } })],
     ['another methodology than the bank', () => ({ manifest: { ...MANIFEST, methodology: { ...MANIFEST.methodology, masterVersion: '6.6.0' } } })],
     ['another calibration than loaded', () => ({ manifest: { ...MANIFEST, methodology: { ...MANIFEST.methodology, findingCalibrationVersion: '7.1.1' } } })],
     ['another gate version than loaded', () => ({ manifest: { ...MANIFEST, methodology: { ...MANIFEST.methodology, opportunityGateVersion: '7.0.0' } } })],
-    ['approved without an approver', () => ({ manifest: { ...MANIFEST, status: 'APPROVED' }, bankStatus: 'approved' })],
-    ['approved while the bank is a draft', () => ({ manifest: approved().manifest })],
-    ['a draft while the bank says approved', () => ({ manifest: MANIFEST, bankStatus: 'approved' })]
+    ['approved without an approver', () => ({ manifest: { ...MANIFEST, approval: { ...MANIFEST.approval, approvedBy: null } }, bankStatus: 'approved' })],
+    ['approved without a date', () => ({ manifest: { ...MANIFEST, approval: { ...MANIFEST.approval, approvedOn: null } }, bankStatus: 'approved' })],
+    ['approved without the decision', () => ({ manifest: { ...MANIFEST, approval: { ...MANIFEST.approval, decision: null } }, bankStatus: 'approved' })],
+    ['approved while the bank is a draft', () => ({ manifest: MANIFEST, bankStatus: 'draft' })],
+    ['a draft while the bank says approved', () => ({ manifest: DRAFT_MANIFEST, bankStatus: 'approved' })]
   ];
   it.each(bad)('%s: every entry point refuses everyone, in development too', async (_name, src) => {
     setCostIqManifestSource(src);

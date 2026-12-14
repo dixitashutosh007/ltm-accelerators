@@ -904,6 +904,27 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
+  test('the portal shows Cost IQ in Sales Preview, separates product-owner approval from practice-lead validation, and shows 123 questions (COSTIQ-2.0.0-PREVIEW)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
+    await page.goto('/');
+    const card = page.locator('#sectionPreview article[data-name="Cost IQ"]');
+    await expect(card).toHaveCount(1);
+    await expect(page.locator('#catalogue article[data-name="Cost IQ"]')).toHaveCount(0);
+    await expect(card.locator('.vt-badge.preview')).toHaveText('Sales Preview');
+    const tip = await card.locator('.vt-badge.preview').getAttribute('title');
+    expect(tip).toContain('Product-owner approval: recorded.');
+    expect(tip).toContain('Practice-lead methodology validation: not recorded.');
+    await expect(card).toContainText('Product-owner approval: recorded. Practice-lead methodology validation: not recorded.');
+    await expect(card).toContainText('123 questions');
+    await expect(card).toContainText('Client editions held for counsel review');
+    // Nothing on the card or in the section says Cost IQ is validated by a practice lead.
+    expect((await card.innerText()) + tip).not.toMatch(/validated by (its|the|a) practice lead/i);
+    await expect(page.locator('#sectionPreview .vt-section-head')).toContainText('Cost IQ is approved by the product owner; its practice-lead methodology validation is not recorded');
+    await expect(page.locator('.vt-stats')).toContainText('Validated for clients2');
+    await expect(card.getByRole('button', { name: 'Start assessment' })).toHaveAttribute('onclick', "handleLaunchClick('cost-iq', '/cost-iq-v10')");
+    expect(world.pageErrors).toEqual([]);
+  });
+
   test('a trial scenario offers no report download, and says why', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
