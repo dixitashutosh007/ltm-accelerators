@@ -23,7 +23,7 @@ setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' 
 const C = { email: 'c@example.com', sub: 'sub-c', 'cognito:groups': ['Consultant'] };
 const NOW = new Date('2026-12-13T10:00:00Z');
 const AREAS = ['Infrastructure', 'Applications'];
-const VALID = { 'CORE-01': ['ON_PREM'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA', 'APPS'], 'ADP-37': 60, 'ADP-11': 1, 'BASE:SPEND': 40_000_000 };
+const VALID = { 'CORE-01': ['ON_PREM'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA', 'APPS'], 'ADP-37': 60, 'ADP-11': 1, 'BASE:SPEND': 30_000_000 };
 
 let store: CostIqAssessmentStore;
 let audit: ReturnType<typeof memoryAuditStore>;

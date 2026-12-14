@@ -56,7 +56,11 @@ import { costIqSummary } from '../../../packages/engine-core/src/accelerators/fi
 import { appSyncStore as finopsAppSyncStore, type FinOpsAssessmentStore } from '../manage-finops-assessment/store';
 import { appSyncStore, isConcurrentChange, type CostIqAssessmentRecord, type CostIqAssessmentStore } from './store';
 import { costIqRelease } from '../_shared/cost-iq-release';
-import { appendCalculation, buildCalculation, calculationSummary, nextRevision, readCalculations, type CalculationReason } from '../../../packages/engine-core/src/accelerators/cost-iq/calculation';
+import { appendCalculation, buildCalculation, calculationSummary, currencyOf, nextRevision, readCalculations, type CalculationReason } from '../../../packages/engine-core/src/accelerators/cost-iq/calculation';
+import {
+  confirmationMatches, confirmationValid, parseConfirmationReason, readSpendConfirmation, spendCheck, spendCheckSummary, spendConfirmation,
+  MAX_CONFIRMATION_REASON, type SpendCheck
+} from '../../../packages/engine-core/src/accelerators/cost-iq/spend-check';
 
 const ID = /^[A-Za-z0-9_-]{8,80}$/;
 const MAX_JSON = 200_000;
@@ -82,19 +86,37 @@ function parseJson(raw: unknown, kind: 'array' | 'object', field: string): { ok:
   return { ok: true, json: raw, value };
 }
 
+const answersOf = (json: string | null | undefined): Record<string, unknown> => {
+  try { const v = JSON.parse(json || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; }
+};
+/**
+ * WP2 B-3 Part 1: the spend check of a record, from its own answers and reporting currency (the currency the calculation
+ * uses). Always computed here, from what is stored or about to be stored; never taken from the request.
+ */
+const spendCheckOf = (r: { clientCurrency?: string | null }, answers: Record<string, unknown>): SpendCheck =>
+  spendCheck(answers, currencyOf(r as any, answers));
+const SPEND_CONFIRMATION_REQUIRED = {
+  error: 'spend_confirmation_required',
+  message: 'The exact technology spend is outside the spend band, or in a currency the band cannot be compared with. A consultant must confirm it, with a reason, first.'
+};
+
 /**
  * What the page gets back: the record without the stored calculations, with a short list of their revisions instead. With a
  * reader (WP3), Tier C is removed unless that reader may see it on this record.
  */
 export function publicRecord(r: CostIqAssessmentRecord | null, who?: CostIqIdentity): Record<string, unknown> | null {
   if (!r) return r;
-  const visible = who && !canReadTierC(who, r) ? withoutTierC(r) : r;
+  const tierC = !who || canReadTierC(who, r);
+  const visible = tierC ? r : withoutTierC(r);
   const { calculationsJson, auditOutboxJson, narrativeGenerationId, ...rest } = visible;
-  return r.calculationsJson === undefined ? rest : { ...rest, calculation: calculationSummary(r) };
+  // B-3 Part 1: whether a spend confirmation is outstanding (no amount or reason). It is derived from the exact spend, a
+  // consultant-level (Tier C) value, so only a reader who may see Tier C on this record gets it.
+  const spend = tierC ? { spendCheck: spendCheckSummary(spendCheckOf(r, answersOf(r.answersJson)), r.spendConfirmationJson) } : {};
+  return r.calculationsJson === undefined ? { ...rest, ...spend } : { ...rest, ...spend, calculation: calculationSummary(r) };
 }
 
 /** Audit actions whose values are consultant-level data (Tier C): an Admin-only reader gets digests, not the values. */
-const TIER_C_ACTIONS = new Set<CostIqAuditAction>(['consultant_inputs_changed', 'lever_evidence_changed', 'finops_linked', 'finops_unlinked']);
+const TIER_C_ACTIONS = new Set<CostIqAuditAction>(['consultant_inputs_changed', 'lever_evidence_changed', 'finops_linked', 'finops_unlinked', 'spend_confirmed', 'spend_confirmation_cleared']);
 const digest = (json: string | null | undefined) => json == null ? null : JSON.stringify({ redacted: 'consultant_level', sha256: createHash('sha256').update(json).digest('hex') });
 export function auditForReader(e: CostIqAuditEvent, who: CostIqIdentity): CostIqAuditEvent {
   return who.consultant || !TIER_C_ACTIONS.has(e.action) ? e : { ...e, beforeJson: digest(e.beforeJson), afterJson: digest(e.afterJson) };
@@ -136,11 +158,14 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
      * revisions are kept. An assessment completed before calculations existed gets a retrospective one.
      */
     const withRevision = (item: CostIqAssessmentRecord, change: Partial<CostIqAssessmentRecord>, reason: CalculationReason, at: Date):
-      { ok: true; change: Partial<CostIqAssessmentRecord> } | { ok: false; status: number; error: string } => {
+      { ok: true; change: Partial<CostIqAssessmentRecord> } | { ok: false; status: number; error: string; message?: string } => {
       if (item.status !== 'completed') return { ok: true, change };
       const next = nextRevision(item);
       if (!next.ok) return { ok: false, status: 409, error: 'calculation_invalid' };
       const merged = { ...item, ...change } as CostIqAssessmentRecord;
+      // B-3 Part 1: no new revision while an exact spend outside its band is unconfirmed. Checked here, from the stored record,
+      // for every path that makes a revision (lever evidence, FinOps IQ link and unlink, a retrospective calculation).
+      if (!confirmationValid(spendCheckOf(merged, answersOf(merged.answersJson)), merged.spendConfirmationJson)) return { ok: false, status: 409, ...SPEND_CONFIRMATION_REQUIRED };
       const calc = buildCalculation(merged as any, {
         revision: next.revision, previousRevision: next.previous, basis: next.previous == null ? 'retrospective' : 'revision', reason,
         createdAt: at.toISOString(), createdBy: userEmail(event) || null, release, versions
@@ -180,12 +205,13 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       return { ok: true, item };
     };
     /** A consulting action on an existing record: the Consultant group, the caller's own live record, and a reason. */
-    const loadForChange = async (body: any, label: string): Promise<{ ok: true; item: CostIqAssessmentRecord; reason: string } | { ok: false; res: APIGatewayProxyResultV2 }> => {
+    const loadForChange = async (body: any, label: string, opts: { reason?: boolean } = {}): Promise<{ ok: true; item: CostIqAssessmentRecord; reason: string } | { ok: false; res: APIGatewayProxyResultV2 }> => {
       if (!who.consultant) return { ok: false, res: consultantRequired() };
       const got = await load(body?.assessmentId, label);
       if (!got.ok) return got;
       if (!got.item.respondentEmail) return { ok: false, res: respond(409, { ok: false, error: 'legacy_assessment_read_only' }) };
       if (!canChange(who, got.item)) return { ok: false, res: respond(403, { ok: false, error: 'assessment_access_denied', message: 'Only the consultant who owns this assessment can change it.' }) };
+      if (opts.reason === false) return { ok: true, item: got.item, reason: '' };
       const reason = parseReason(body?.reason);
       if (!reason.ok) return { ok: false, res: respond(400, { ok: false, error: reason.error, message: 'Give a reason for this change (5 to 500 characters).' }) };
       return { ok: true, item: got.item, reason: reason.reason };
@@ -281,7 +307,7 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
           leverEvidenceJson = JSON.stringify(parsed.value);
         }
         const rev = withRevision(item, { leverEvidenceJson }, 'lever_evidence', at);
-        if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error });
+        if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error, ...(rev.message ? { message: rev.message } : {}) });
         const data = await commit(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
           [ev('lever_evidence_changed', item, at, { reason, before: item.leverEvidenceJson ? JSON.parse(item.leverEvidenceJson) : null, after: leverEvidenceJson ? JSON.parse(leverEvidenceJson) : null, calculationRevision: revisionOf(rev.change) })]);
         console.info('[ManageCostAssessment] recorded lever evidence', { requestId, assessmentId: id });
@@ -295,7 +321,7 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         const at = now();
         if (action === 'unlink_finops') {
           const rev = withRevision(item, { finopsAssessmentId: null, finopsSummaryJson: null }, 'finops_unlink', at);
-          if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error });
+          if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error, ...(rev.message ? { message: rev.message } : {}) });
           const data = await commit(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
             [ev('finops_unlinked', item, at, { reason, before: { finopsAssessmentId: item.finopsAssessmentId ?? null }, after: { finopsAssessmentId: null }, calculationRevision: revisionOf(rev.change) })]);
           return respond(200, { ok: true, data: publicRecord(data, who) });
@@ -311,10 +337,39 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         if (source.status !== 'completed' || !source.resultJson) return respond(409, { ok: false, error: 'finops_assessment_not_completed' });
         const summary = costIqSummary(JSON.parse(source.resultJson));
         const rev = withRevision(item, { finopsAssessmentId: fid, finopsSummaryJson: JSON.stringify(summary) }, 'finops_link', at);
-        if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error });
+        if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error, ...(rev.message ? { message: rev.message } : {}) });
         const data = await commit(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
           [ev('finops_linked', item, at, { reason, before: { finopsAssessmentId: item.finopsAssessmentId ?? null }, after: { finopsAssessmentId: fid }, calculationRevision: revisionOf(rev.change) })]);
         console.info('[ManageCostAssessment] linked FinOps IQ result', { requestId, assessmentId: id, finopsAssessmentId: fid });
+        return respond(200, { ok: true, data: publicRecord(data, who) });
+      }
+      if (action === 'confirm_spend') {
+        // WP2 B-3 Part 1: a consultant confirms an exact spend outside its band (or in a currency the band cannot be compared
+        // with). The same rule as every consulting action (Consultant group, the caller's own live record), with its own reason
+        // of 1 to 2,000 characters. The server binds the confirmation to its own reading of the stored record, the token's
+        // address and server time; `amount` and `currency` in the body are only a precondition (the figure the consultant saw).
+        const got = await loadForChange(body, 'confirm_spend', { reason: false });
+        if (!got.ok) return got.res;
+        const { item } = got;
+        const id = item.assessmentId;
+        const reason = parseConfirmationReason(body?.reason);
+        if (!reason.ok) return respond(400, { ok: false, error: reason.error, message: `Give a reason for confirming the spend (1 to ${MAX_CONFIRMATION_REASON} characters).` });
+        const seenCurrency = body?.currency === undefined ? undefined : body.currency;
+        if (typeof body?.amount !== 'number' || !Number.isFinite(body.amount) || !(seenCurrency === null || typeof seenCurrency === 'string')) {
+          return respond(400, { ok: false, error: 'confirm_spend requires amount (a number) and currency (a code, or null), as shown when confirming.' });
+        }
+        const check = spendCheckOf(item, answersOf(item.answersJson));
+        if (check.amount !== body.amount || check.currency !== (seenCurrency || null)) {
+          return respond(409, { ok: false, error: 'spend_changed', message: 'The saved spend or currency is not the one shown. Reload the assessment and confirm again.' });
+        }
+        if (!check.needsConfirmation) return respond(409, { ok: false, error: 'spend_confirmation_not_required', message: 'The exact spend is inside its band, so there is nothing to confirm.' });
+        const at = now();
+        const confirmation = spendConfirmation(check, reason.reason, who.email, at.toISOString());
+        const { reason: _r, ...bound } = confirmation;
+        const previous = readSpendConfirmation(item.spendConfirmationJson);
+        const data = await commit(item, { assessmentId: id, spendConfirmationJson: JSON.stringify(confirmation), updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
+          [ev('spend_confirmed', item, at, { reason: reason.reason, before: previous ? (({ reason: _p, ...b }) => b)(previous) : null, after: bound })]);
+        console.info('[ManageCostAssessment] spend confirmed', { requestId, assessmentId: id, status: check.status });
         return respond(200, { ok: true, data: publicRecord(data, who) });
       }
       if (action === 'record_calculation') {
@@ -331,13 +386,13 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         if (read.revisions.length) return respond(409, { ok: false, error: 'calculation_exists', message: 'This assessment already has a calculation.' });
         const at = now();
         const rev = withRevision(item, {}, 'recorded', at);
-        if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error });
+        if (!rev.ok) return respond(rev.status, { ok: false, error: rev.error, ...(rev.message ? { message: rev.message } : {}) });
         const data = await commit(item, { assessmentId: id, ...rev.change, updatedAt: at.toISOString(), expiresAt: expiresAt(at) },
           [ev('calculation_recorded', item, at, { reason, before: { calculationRevision: null }, after: { calculationRevision: revisionOf(rev.change) }, calculationRevision: revisionOf(rev.change) })]);
         console.info('[ManageCostAssessment] recorded a retrospective calculation', { requestId, assessmentId: id, releaseId: release.releaseId });
         return respond(200, { ok: true, data: publicRecord(data, who) });
       }
-      if (action !== 'save' && action !== 'complete') return respond(400, { ok: false, error: 'action: expected save, complete, delete, restore, link_finops, unlink_finops, set_lever_evidence or record_calculation' });
+      if (action !== 'save' && action !== 'complete') return respond(400, { ok: false, error: 'action: expected save, complete, delete, restore, link_finops, unlink_finops, set_lever_evidence, record_calculation or confirm_spend' });
 
       // OD-5, I-2: only Consultants create, save or complete assessments.
       if (!who.consultant) return consultantRequired();
@@ -373,8 +428,16 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       }
       if (existing?.status === 'completed') return respond(409, { ok: false, error: 'assessment_immutable' });
 
-      const at = now();
       const completing = action === 'complete';
+      // B-3 Part 1: the spend check of the answers and currency being saved. A stored confirmation made for other values is
+      // cleared with this save; completion needs a valid one, and is refused before anything is scored or written.
+      const spend = spendCheckOf({ clientCurrency: clean(s.clientCurrency, 8) || null }, (answers as any).value);
+      const storedConfirmation = existing?.spendConfirmationJson ?? null;
+      const staleConfirmation = !!storedConfirmation && !confirmationMatches(spend, readSpendConfirmation(storedConfirmation));
+      const confirmationAfter = staleConfirmation ? null : storedConfirmation;
+      if (completing && !confirmationValid(spend, confirmationAfter)) return respond(409, { ok: false, ...SPEND_CONFIRMATION_REQUIRED, spendCheck: spendCheckSummary(spend, confirmationAfter) });
+
+      const at = now();
       const record: CostIqAssessmentRecord = {
         assessmentId: s.assessmentId,
         acceleratorId: 'cost-iq',
@@ -394,7 +457,9 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
         startedAt: existing?.startedAt ?? (clean(s.startedAt, 40) || at.toISOString()),
         updatedAt: at.toISOString(),
         completedAt: completing ? at.toISOString() : null,
-        expiresAt: expiresAt(at)
+        expiresAt: expiresAt(at),
+        // The snapshot never sets the confirmation; a save only keeps it (by leaving it out) or clears it.
+        ...(staleConfirmation ? { spendConfirmationJson: null } : {})
       };
       if (completing) {
         // D2: calculation revision 1, from the record as it will be stored (answers, result, any evidence and FinOps IQ link).
@@ -412,6 +477,14 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       const events: CostIqAuditEvent[] = [];
       if (!existing) events.push(ev('created', record, at, { after: { status: record.status } }));
       if (inputs) events.push(ev('consultant_inputs_changed', record, at, { reason: draftReason, before: inputs.before, after: inputs.after }));
+      if (staleConfirmation) {
+        const old = readSpendConfirmation(storedConfirmation);
+        events.push(ev('spend_confirmation_cleared', record, at, {
+          reason: draftReason,
+          before: old ? (({ reason: _p, ...b }) => b)(old) : { unreadable: true },
+          after: { confirmation: null, amount: spend.amount, currency: spend.currency, band: spend.band, status: spend.status }
+        }));
+      }
       if (completing) {
         events.push(ev('completed', record, at, {
           before: { status: existing?.status ?? null },
@@ -421,7 +494,10 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       }
       const data = await commit(existing, record, events);
       await afterCommit('activity', () => recordAssessment(record.respondentEmail!, { accelerator: 'cost-iq', assessmentId: record.assessmentId, clientName: record.clientName, status: record.status, ...progressFor(record.status, body?.progress), startedAt: record.startedAt, completedAt: record.completedAt }));
-      return respond(200, { ok: true, data: publicRecord(data, who) });
+      // B-3 Part 1: a draft may be saved with a confirmation outstanding, and is told so.
+      const outstanding = spendCheckSummary(spend, confirmationAfter).outstanding;
+      const warnings = outstanding ? [{ code: SPEND_CONFIRMATION_REQUIRED.error, message: SPEND_CONFIRMATION_REQUIRED.message }] : [];
+      return respond(200, { ok: true, data: publicRecord(data, who), warnings });
     } catch (error: any) {
       // The engine checks its input again (WP2.1): input it refuses is a client error, and nothing is saved.
       if (error instanceof CostIqInputError) return respond(400, { ok: false, error: 'invalid_input', errors: error.errors });

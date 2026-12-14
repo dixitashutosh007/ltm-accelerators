@@ -28,6 +28,12 @@ export interface CostIqAssessmentRecord {
   finopsSummaryJson?: string | null;
   /** The client's measured figures for the non-cloud levers (JSON, `NonCloudEvidence`). */
   leverEvidenceJson?: string | null;
+  /**
+   * WP2 B-3 Part 1: the consultant's confirmation of an exact spend outside its band, or in a currency the band cannot be
+   * compared with (JSON, `SpendConfirmation` in spend-check.ts). Written only by confirm_spend, from the server's own reading
+   * of the record, the token's address and server time; cleared by a save that changes what it was bound to.
+   */
+  spendConfirmationJson?: string | null;
   /** The consultant's per-engagement AI switch (off unless set) and the last narrative that passed the grounding check (CQ8). */
   aiEnabled?: boolean | null;
   narrativeJson?: string | null;
@@ -75,7 +81,7 @@ export interface CostIqAssessmentStore {
 }
 
 export const SUMMARY_FIELDS = 'assessmentId acceleratorId releaseId methodologyVersion status respondentEmail clientName clientSector clientCurrency startedAt updatedAt completedAt expiresAt resultJson finopsAssessmentId deletedAt deletedBy deletionReason';
-export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson aiEnabled narrativeJson calculationsJson auditOutboxJson narrativeGenerationId`;
+export const FIELDS = `${SUMMARY_FIELDS} selectedAreasJson answersJson subjectiveJson finopsAssessmentId finopsSummaryJson leverEvidenceJson spendConfirmationJson aiEnabled narrativeJson calculationsJson auditOutboxJson narrativeGenerationId`;
 
 /** A conditional write that lost to another change (DynamoDB's conditional check, or the in-memory store's). */
 export const isConcurrentChange = (err: unknown) => /ConditionalCheckFailed|conditional check failed: changed/i.test(String((err as any)?.message ?? err ?? ''));
@@ -142,7 +148,7 @@ export function memoryStore(persist?: { load: () => CostIqAssessmentRecord[]; sa
   const items = new Map<string, CostIqAssessmentRecord>((persist?.load() ?? []).map(r => [r.assessmentId, r]));
   const save = () => persist?.save([...items.values()]);
   const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
-  const summary = ({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, narrativeJson, calculationsJson, auditOutboxJson, narrativeGenerationId, ...rest }: CostIqAssessmentRecord) => copy(rest) as CostIqAssessmentRecord;
+  const summary = ({ answersJson, selectedAreasJson, subjectiveJson, finopsSummaryJson, leverEvidenceJson, spendConfirmationJson, narrativeJson, calculationsJson, auditOutboxJson, narrativeGenerationId, ...rest }: CostIqAssessmentRecord) => copy(rest) as CostIqAssessmentRecord;
   return {
     async get(id) { const r = items.get(id); return isLive(r) ? copy(r) : null; },
     async listByRespondent(email) {

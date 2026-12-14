@@ -319,7 +319,7 @@ check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.Att
     const OUTCOME = ['assessmentId', 'narrativeJson', 'narrativeGenerationId'];
     check(attrs.length === OUTCOME.length && OUTCOME.every(a => attrs.includes(a)), `the worker's table grant names ${attrs.join(', ')}, not exactly ${OUTCOME.join(', ')}`);
     check(permits('dynamodb:UpdateItem', OUTCOME), 'the worker cannot record the narrative outcome');
-    for (const tamper of ['auditOutboxJson', 'answersJson', 'resultJson', 'calculationsJson', 'deletedAt', 'deletedBy', 'deletionReason', 'respondentEmail', 'status', 'expiresAt', 'updatedAt', 'aiEnabled', 'leverEvidenceJson', 'finopsSummaryJson']) {
+    for (const tamper of ['auditOutboxJson', 'answersJson', 'resultJson', 'calculationsJson', 'deletedAt', 'deletedBy', 'deletionReason', 'respondentEmail', 'status', 'expiresAt', 'updatedAt', 'aiEnabled', 'leverEvidenceJson', 'spendConfirmationJson', 'finopsSummaryJson']) {
       check(!permits('dynamodb:UpdateItem', ['assessmentId', tamper]), `the narrative worker can write ${tamper} directly`);
       check(!permits('dynamodb:UpdateItem', [...OUTCOME, tamper]), `the narrative worker can write ${tamper} alongside the narrative`);
     }

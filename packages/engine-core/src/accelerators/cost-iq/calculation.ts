@@ -128,8 +128,11 @@ function deliveryContext(recommended: Set<string>, raised: string[], finops: Cos
   return { version: (delivery as any).version, packages, resolved };
 }
 
-/** The reporting currency: the record's, else the one answered in the assessment. */
-const currencyOf = (r: CalculationRecord, answers: Record<string, unknown>) => (r.clientCurrency || (typeof answers['CTX-01'] === 'string' ? (answers['CTX-01'] as string) : '') || null);
+/**
+ * The reporting currency: the record's, else the one answered in the assessment. The spend check (B-3) uses it too, so the
+ * confirmation and the calculation always agree on the currency.
+ */
+export const currencyOf = (r: CalculationRecord, answers: Record<string, unknown>) => (r.clientCurrency || (typeof answers['CTX-01'] === 'string' ? (answers['CTX-01'] as string) : '') || null);
 
 /**
  * Computes a calculation from the record as stored, with the rules this build loads. Only the manage-cost-assessment service

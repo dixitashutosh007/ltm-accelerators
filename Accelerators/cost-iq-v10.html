@@ -109,6 +109,7 @@ function updateQuestionCount(){
 }
 function home(){
   const epoch=++viewEpoch;
+  completionBlocked=false;{const sc=$('spendConfirm');if(sc)sc.remove()}
   if(persistTimer&&savedAssessment&&!testScenario&&savedAssessment.status!=='completed'){clearTimeout(persistTimer);const pending=persistenceRecord('in_progress');persistQueue=persistQueue.then(()=>window.CostIqPersistence.update(pending)).catch(e=>persistStatus('Save failed · '+e.message))}
   clearTimeout(persistTimer);savedAssessment=null;testScenario=false;
   selectedAreas=DEFAULT_AREAS.slice();
@@ -155,6 +156,39 @@ function askDelete(card,id){
   });
 }
 function persistStatus(message){const el=$('status');if(el)el.textContent=message}
+// WP2 B-3 Part 1: an exact spend outside its band (or in a currency the band cannot be compared with) needs the consultant's
+// confirmation before the assessment is completed. The server decides; this panel only shows its answer and sends the reason.
+let completionBlocked=false;
+function spendConfirmCurrency(){return (savedAssessment&&savedAssessment.clientCurrency)||(typeof answers['CTX-01']==='string'?answers['CTX-01']:null)||null}
+function showSpendCheck(force){
+  const app=$('app');if(!app||!app.parentNode)return;
+  let host=$('spendConfirm');
+  const outstanding=force||!!(savedAssessment&&savedAssessment.status!=='completed'&&savedAssessment.spendCheck&&savedAssessment.spendCheck.outstanding);
+  if(!outstanding||!isConsultantUser()){if(host)host.remove();return}
+  if(!host){host=document.createElement('div');host.id='spendConfirm';host.className='card';host.style.cssText='border-left:4px solid #b36b00;margin-bottom:12px';app.parentNode.insertBefore(host,app)}
+  if(host.dataset.shown)return;host.dataset.shown='1';
+  const notComparable=savedAssessment&&savedAssessment.spendCheck&&savedAssessment.spendCheck.status==='currency_not_comparable';
+  host.innerHTML='<div class="eyebrow">FOR THE CONSULTANT · SPEND CONFIRMATION</div><p role="alert" id="spendConfirmWarning"><b>'+(notComparable?'The exact technology spend is in a currency the spend band cannot be compared with.':'The exact technology spend is outside the spend band the client chose.')+'</b> The draft is saved. Before the assessment can be completed, confirm the figure and say why it stands. No currency is converted.</p><label for="spendConfirmReason"><b>Reason for confirming the spend</b></label><textarea class="input" id="spendConfirmReason" maxlength="2000" rows="3" aria-describedby="spendConfirmHint"></textarea><p class="muted" id="spendConfirmHint" style="font-size:12px">Kept in the assessment\'s audit trail with your name and the time (up to 2,000 characters). Changing the spend or the currency afterwards needs a new confirmation.</p><div class="actions"><button class="btn primary" id="confirmSpend" type="button">Confirm the spend</button></div><p class="muted" id="spendConfirmResult" role="status"></p>';
+  $('confirmSpend').onclick=confirmSpendNow;
+}
+async function confirmSpendNow(){
+  const say=m=>{const el=$('spendConfirmResult');if(el)el.textContent=m};
+  const reason=String($('spendConfirmReason').value||'').replace(/\s+/g,' ').trim();
+  if(!reason){$('spendConfirmReason').focus();say('Give a reason first.');return}
+  if(!savedAssessment){say('Save the assessment first.');return}
+  const btn=$('confirmSpend');btn.disabled=true;
+  try{
+    await persistQueue;
+    savedAssessment=await window.CostIqPersistence.confirmSpend(savedAssessment.assessmentId,Number(answers['BASE:SPEND']),spendConfirmCurrency(),reason);
+    persistStatus('Spend confirmed');
+    if(completionBlocked&&assessment){
+      completionBlocked=false;
+      savedAssessment=await window.CostIqPersistence.update({...persistenceRecord('completed'),completedAt:new Date().toISOString(),resultJson:JSON.stringify(assessment)});
+      persistStatus('Assessment completed and saved');
+    }
+    const host=$('spendConfirm');if(host)host.remove();
+  }catch(e){btn.disabled=false;say('Not confirmed: '+e.message)}
+}
 function persistenceRecord(status){
   if(!savedAssessment)return null;
   return {...savedAssessment,status:status||'in_progress',selectedAreasJson:JSON.stringify(selectedAreas),answersJson:JSON.stringify(answers),subjectiveJson:JSON.stringify(subjective),updatedAt:new Date().toISOString()};
@@ -165,7 +199,7 @@ function scheduleProgressSave(){
   persistTimer=setTimeout(function(){
     persistTimer=null;
     const record=persistenceRecord('in_progress');
-    persistQueue=persistQueue.then(()=>window.CostIqPersistence.update(record)).then(updated=>{if(savedAssessment?.assessmentId===record.assessmentId)savedAssessment=updated;persistStatus('Progress saved')}).catch(e=>persistStatus('Save failed · '+e.message));
+    persistQueue=persistQueue.then(()=>window.CostIqPersistence.update(record)).then(updated=>{if(savedAssessment?.assessmentId===record.assessmentId)savedAssessment=updated;persistStatus('Progress saved');showSpendCheck()}).catch(e=>persistStatus('Save failed · '+e.message));
   },700);
 }
 async function resumeAssessment(id){
@@ -177,7 +211,7 @@ async function resumeAssessment(id){
     questions=selectQuestions(selectedAreas);
     testScenario=false;sectionIndex=0;
     if(record.status==='completed'&&record.resultJson){assessment=JSON.parse(record.resultJson);preliminary();return}
-    const secs=sections();const first=secs.findIndex(s=>vq().filter(q=>q.section===s).some(q=>answers[q.id]===undefined));sectionIndex=first<0?Math.max(0,secs.length-1):first;renderAssessment();persistStatus('Assessment resumed');
+    const secs=sections();const first=secs.findIndex(s=>vq().filter(q=>q.section===s).some(q=>answers[q.id]===undefined));sectionIndex=first<0?Math.max(0,secs.length-1):first;renderAssessment();persistStatus('Assessment resumed');showSpendCheck();
   }catch(e){notify('Could not resume this assessment: '+e.message)}
 }
 function toggleArea(el,a){
@@ -355,7 +389,7 @@ async function runEngine(){
   if(CONTRACT){const c=CONTRACT.validateAnswers(answers,{stage:'final'});if(!c.ok){notify(inputProblem(c.errors));return}}
   clearTimeout(persistTimer);persistTimer=null;
   $('app').innerHTML='<div class="card" style="text-align:center;padding:70px 30px"><div class="pulse" style="margin:auto"><div class="core"></div></div><h2>Reviewing your diagnostic…</h2><p class="muted">Cost IQ is scoring your answers on the server.</p></div>';
-  try{assessment=await api('/api/evaluate/cost-iq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:answers,scope:{selectedAreas:selectedAreas}})});if(savedAssessment){try{await persistQueue;savedAssessment=await window.CostIqPersistence.update({...persistenceRecord('completed'),completedAt:new Date().toISOString(),resultJson:JSON.stringify(assessment)});persistStatus('Assessment completed and saved')}catch(e){persistStatus('Score ready · save failed · '+e.message)}}showEngineOverlay(function(){preliminary()})}catch(e){fail(e.message)}
+  try{assessment=await api('/api/evaluate/cost-iq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:answers,scope:{selectedAreas:selectedAreas}})});if(savedAssessment){try{await persistQueue;savedAssessment=await window.CostIqPersistence.update({...persistenceRecord('completed'),completedAt:new Date().toISOString(),resultJson:JSON.stringify(assessment)});persistStatus('Assessment completed and saved');showSpendCheck()}catch(e){persistStatus('Score ready · save failed · '+e.message);if(e.code==='spend_confirmation_required'){completionBlocked=true;showSpendCheck(true)}}}showEngineOverlay(function(){preliminary()})}catch(e){fail(e.message)}
 }
 function showEngineOverlay(done){
   showSplash(['Normalizing assessment responses…','Evaluating cost dimensions…','Evaluating value dimensions…','Checking evidence & confidence…','Preparing the result…'],done)

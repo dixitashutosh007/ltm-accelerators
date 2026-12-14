@@ -32,7 +32,7 @@ const COMPONENTS = {
   // change still needs a bump: the lock cannot tell it from a change in behaviour.
   engine: {
     files: ['canon/costiq-engine-v10.cjs', 'evaluate.cjs', 'input-contract.cjs', 'evidence-gate.cjs', 'indicative.ts', 'non-cloud-levers.ts', 'cio-context.cjs', 'calculation.ts', 'release.cjs',
-      'report.ts', 'plausibility.ts', 'reconciliation.ts', '../../report/model.ts'],
+      'report.ts', 'plausibility.ts', 'reconciliation.ts', 'spend-check.ts', '../../report/model.ts'],
     version: () => { const m = /const ENGINE_VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'release.cjs'), 'utf8')); return m ? m[1] : null; }
   }
 };

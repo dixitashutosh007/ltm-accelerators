@@ -122,6 +122,9 @@ const schema = a.schema({
       finopsSummaryJson: a.string(),
       // Non-cloud lever evidence the consultant recorded from the client's own figures (CQ4); the report sizes the lever from it.
       leverEvidenceJson: a.string(),
+      // WP2 B-3 Part 1: the consultant's confirmation of an exact spend outside its band (or in a currency the band cannot be
+      // compared with), bound to the amount, currency and band, with the confirming consultant and the server time.
+      spendConfirmationJson: a.string(),
       // AI narrative (CQ8): the consultant's per-engagement switch and the last narrative that passed the grounding check.
       aiEnabled: a.boolean(),
       narrativeJson: a.string(),

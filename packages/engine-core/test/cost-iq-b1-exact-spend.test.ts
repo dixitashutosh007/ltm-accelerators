@@ -73,8 +73,10 @@ describe('B-1: the version gate is read from the stored calculation', () => {
     expect(b1WordingFor({ calculation: undefined })).toBe(true);
     // B-2's gate reads the same way and is unchanged.
     expect([b2WordingFor({ calculation: { versions: { engineVersion: '10.7.0' } } as any }), b2WordingFor({ calculation: { versions: { engineVersion: '10.6.9' } } as any })]).toEqual([true, false]);
-    expect(release.ENGINE_VERSION).toBe('10.8.0');
-    for (const name of Object.keys(BEFORE)) expect(calcOf(now(BEFORE[name])).versions.engineVersion).toBe('10.8.0');
+    // B-3 Part 1 moved the engine to 10.9.0 without changing any calculation; new calculations still get the B-1 wording.
+    expect(release.ENGINE_VERSION).toBe('10.9.0');
+    for (const name of Object.keys(BEFORE)) expect(calcOf(now(BEFORE[name])).versions.engineVersion).toBe('10.9.0');
+    expect(at(release.ENGINE_VERSION)).toBe(true);
   });
 });
 
@@ -194,7 +196,7 @@ describe('B-1: historical calculations and revisions', () => {
       const next = appendCalculation(r, buildCalculation(rest, ctx({ revision: 2, previousRevision: 1, basis: 'revision', reason: 'recorded' })));
       if (!next.ok) throw new Error(next.error);
       const two: CalculationRecord = { ...r, calculationsJson: next.calculationsJson };
-      expect([calcOf(two, 1).versions.engineVersion, calcOf(two).versions.engineVersion]).toEqual(['10.7.0', '10.8.0']);
+      expect([calcOf(two, 1).versions.engineVersion, calcOf(two).versions.engineVersion]).toEqual(['10.7.0', release.ENGINE_VERSION]);
       // Revision 1 is the calculation issued before B-1: the same amounts, and every output exactly as main rendered it.
       expect(calcOf(two, 1).calculation.indicative).toEqual(indOf(r));
       const first = inputOf(two, 1);
