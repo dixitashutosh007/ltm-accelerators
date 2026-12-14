@@ -265,8 +265,11 @@ export function definition(doc: ReportDocument): TDocumentDefinitions {
       const next = s.blocks[i + 1];
       if (b.kind === 'subheading' && (next?.kind === 'table' || next?.kind === 'bars')) return;
       const prev = s.blocks[i - 1];
-      // A bar group moves to the next page whole, and takes its subheading with it (CQ12).
-      if (b.kind === 'bars') { body.push(prev?.kind === 'subheading' ? { stack: [block(prev), block(b)], unbreakable: true } as Content : block(b)); return; }
+      // A bar group moves to the next page whole, and takes its subheading with it (CQ12). The subheading is not marked as a
+      // heading inside the group: the group already keeps it with its bars, and pdfmake reports a position inside an
+      // unbreakable block as where the block starts, so the heading rule could put a page break inside the block, which
+      // pdfmake cannot split: it kept only the empty first page, dropping the bars and leaving a blank page.
+      if (b.kind === 'bars') { body.push(prev?.kind === 'subheading' ? { stack: [{ text: prev.text, style: 'h3' }, block(b)], unbreakable: true } as Content : block(b)); return; }
       const t = b.kind === 'table' ? (prev?.kind === 'subheading' ? table(b, prev.text) : table(b)) : block(b);
       if (b.kind !== 'table') { body.push(t); return; }
       // A short table stays on one page, and keeps the source note written under it (a note is never left alone on the next page).
