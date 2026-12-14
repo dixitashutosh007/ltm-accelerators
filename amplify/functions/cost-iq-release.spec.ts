@@ -18,6 +18,9 @@ import { setPermissionSource, setDomainStore } from './_shared/access';
 import { setCostIqManifestSource, costIqRelease } from './_shared/cost-iq-release';
 
 const require = createRequire(import.meta.url);
+// These tests cover release control, not the client-edition switch (Sales Preview condition 3, tested in
+// cost-iq-report/client-editions.spec.ts): they run with client editions enabled, as a deployment would after counsel review.
+process.env.COST_IQ_CLIENT_EDITIONS = 'enabled';
 const engine = require('../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
 const MANIFEST = require('../../packages/engine-core/src/accelerators/cost-iq/canon/RELEASE_MANIFEST.json');
 setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));

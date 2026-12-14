@@ -365,6 +365,13 @@ for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-r
       : `its log group keeps them for ${days} days`;
     check(days === 365, `Cost IQ function ${f.id} must keep its logs for one year: ${why}`);
   }
+  // Sales Preview condition 3 (14 Dec 2026): the report service carries the client-edition switch, off unless set, and no other
+  // Cost IQ function carries it (only the report service issues client documents).
+  const report = costIq.find(f => f.id.toLowerCase().startsWith('costiqreportlambda'));
+  const editions = report?.Properties.Environment?.Variables?.COST_IQ_CLIENT_EDITIONS;
+  check(editions !== undefined, 'the Cost IQ report function has no COST_IQ_CLIENT_EDITIONS setting');
+  if (!process.env.LTM_COST_IQ_CLIENT_EDITIONS) check(editions === 'disabled', `COST_IQ_CLIENT_EDITIONS must default to "disabled", found ${JSON.stringify(editions)}`);
+  for (const f of costIq.filter(f => f !== report)) check(f.Properties.Environment?.Variables?.COST_IQ_CLIENT_EDITIONS === undefined, `Cost IQ function ${f.id} must not carry COST_IQ_CLIENT_EDITIONS`);
 }
 
 for (const policy of ofType('AWS::IAM::Policy')) {

@@ -4,6 +4,7 @@ import { NOTICES } from '../../packages/engine-core/src/accelerators/cost-iq/not
 import { createHandler as manageHandler } from '../../amplify/functions/manage-cost-assessment/handler';
 import { createHandler as reportHandler } from '../../amplify/functions/cost-iq-report/handler';
 import { memoryStore } from '../../amplify/functions/manage-cost-assessment/store';
+import { withCompletionCalculation } from '../../amplify/functions/manage-cost-assessment/spec-support';
 import { memoryStore as finopsMemoryStore } from '../../amplify/functions/manage-finops-assessment/store';
 import { setPermissionSource, setDomainStore } from '../../amplify/functions/_shared/access';
 import { evaluateCostIq, metadata, questions } from '../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs';
@@ -828,6 +829,9 @@ test.describe('Cost IQ', () => {
   });
 
   test('an assessment completed before calculations were stored has no report until a consultant records one, marked as after completion (Phase 2 increment 1)', async ({ page, context, world }) => {
+    // This test is about recording a calculation; it downloads the client edition, so it runs as a deployment would after
+    // counsel review (Sales Preview condition 3). The held state has its own test below.
+    process.env.COST_IQ_CLIENT_EDITIONS = 'enabled';
     setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));
     setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
@@ -858,6 +862,45 @@ test.describe('Cost IQ', () => {
     expect(d.suggestedFilename()).toMatch(/\.pdf$/);
     const saved: any = await store.get(stored.assessmentId);
     expect(saved.calculationsJson).toBeTruthy();
+    expect(world.pageErrors).toEqual([]);
+    delete process.env.COST_IQ_CLIENT_EDITIONS;
+  });
+
+  test('client editions pending counsel review: the real report service refuses them, the page disables them and says why, and the consultant editions still download (Sales Preview condition 3)', async ({ page, context, world }) => {
+    delete process.env.COST_IQ_CLIENT_EDITIONS;
+    setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));
+    setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
+    const store = memoryStore();
+    const manage = manageHandler(store, () => new Date(), evaluateCostIq, finopsMemoryStore()), report = reportHandler(store);
+    const answers = { 'CORE-01': ['PUBLIC_CLOUD'], 'CORE-16': 'TRUE', 'ADP-42': 'UNKNOWN' };
+    const areas = ['Infrastructure', 'Applications'];
+    await store.create(withCompletionCalculation({ ...stored, status: 'completed', selectedAreasJson: JSON.stringify(areas), answersJson: JSON.stringify(answers), subjectiveJson: '{}', resultJson: JSON.stringify(evaluateCostIq({ answers, scope: { selectedAreas: areas } })), completedAt: '2026-11-02T00:00:00.000Z' } as any));
+    const ev = (method: string, path: string, claims: any, body: unknown, query: Record<string, string>): any => ({
+      rawPath: path, headers: {}, queryStringParameters: query, body: method === 'POST' ? JSON.stringify(body) : undefined, isBase64Encoded: false,
+      requestContext: { requestId: 'e2e', http: { method }, authorizer: { jwt: { claims } } }
+    });
+    const asked: string[] = [];
+    world.on('GET', ASSESSMENT, async ({ claims, query }) => { const r: any = await manage(ev('GET', ASSESSMENT, claims, undefined, query)); return { status: r.statusCode, body: JSON.parse(r.body) }; });
+    world.on('GET', '/api/cost-iq/report', async ({ claims, query }) => {
+      asked.push(`${query.format}/${query.view}`);
+      const r: any = await report(ev('GET', '/api/cost-iq/report', claims, undefined, query));
+      if (r.statusCode !== 200) return { status: r.statusCode, body: JSON.parse(r.body) };
+      return { status: r.statusCode, body: null, raw: { body: Buffer.from(r.body, r.isBase64Encoded ? 'base64' : 'utf8'), headers: { 'content-type': r.headers['Content-Type'], 'content-disposition': r.headers['Content-Disposition'] } } };
+    });
+    await page.goto('/cost-iq-v10');
+    await page.getByRole('button', { name: 'View result' }).click();
+    await page.getByRole('button', { name: 'Client edition (PDF)', exact: true }).click();
+    await expect(page.locator('#reportNote')).toContainText('pending counsel review');
+    await expect(page.locator('#clientHeldNote')).toContainText('pending counsel review');
+    for (const name of ['CIO brief (PDF)', 'Client edition (PDF)', 'Backlog (CSV)']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
+    const pdf = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Consultant edition (PDF)', exact: true }).click()]);
+    expect(pdf[0].suggestedFilename()).toMatch(/^cost-iq-acme-bank-\d{4}-\d{2}-\d{2}\.pdf$/);
+    const csv = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Consultant backlog (CSV)', exact: true }).click()]);
+    expect(csv[0].suggestedFilename()).toMatch(/\.csv$/);
+    // The client buttons stay disabled after the consultant downloads; only one client request reached the service.
+    for (const name of ['CIO brief (PDF)', 'Client edition (PDF)', 'Backlog (CSV)']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
+    expect(asked).toEqual(['pdf/client', 'pdf/consultant', 'csv/consultant']);
     expect(world.pageErrors).toEqual([]);
   });
 

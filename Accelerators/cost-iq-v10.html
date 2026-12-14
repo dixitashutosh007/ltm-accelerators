@@ -618,9 +618,19 @@ function adminOnlyNoteHtml(){return '<div class="card" id="adminOnlyNote" style=
 // OWN-2 (WP3): every consulting change carries a reason, recorded with the change. One field serves the whole results page.
 function changeReasonHtml(){return isConsultantUser()?'<div class="card" id="reasonCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><label for="changeReason"><b>Reason for changes on this page</b></label><p class="muted" id="changeReasonHint" style="font-size:12px">Required for measured figures, feasibility, evidence supplied, the FinOps IQ link and recording a calculation. It is kept in the assessment\'s audit trail with each change (5 to 500 characters).</p><input class="input" id="changeReason" type="text" maxlength="500" aria-describedby="changeReasonHint"></div>':''}
 function changeReason(){const el=document.getElementById('changeReason');const v=String(el&&el.value||'').replace(/\s+/g,' ').trim();if(v.length<5){if(el)el.focus();throw new Error('Give a reason for this change first, in the field above (at least 5 characters).')}return v}
+// Sales Preview condition 3 (14 Dec 2026): the server refuses client documents until counsel has reviewed them
+// (client_edition_pending_counsel_review). The page only reflects that refusal; the report service enforces it.
+var clientEditionsHeld=null;
+function clientBtn(format,label,primary){const held=!!clientEditionsHeld;return '<button class="btn'+(primary?' primary':'')+'" data-edition="client"'+(held?' disabled aria-describedby="clientHeldNote"':'')+' onclick="downloadReport(\''+format+'\',\'client\',this)">'+label+'</button>'}
 function reportButtons(){
   if(!reportReady())return '<p class="muted" id="reportNote">The downloadable report is produced from a saved, completed assessment.</p>';
-  return '<div class="actions" role="group" aria-label="Download the report"><button class="btn primary" onclick="downloadReport(\'brief\',\'client\',this)">CIO brief (PDF)</button><button class="btn" onclick="downloadReport(\'pdf\',\'client\',this)">Client edition (PDF)</button>'+(isConsultantUser()?'<button class="btn" onclick="downloadReport(\'pdf\',\'consultant\',this)">Consultant edition (PDF)</button>':'')+'<button class="btn" onclick="downloadReport(\'csv\',\'client\',this)">Backlog (CSV)</button></div><p class="muted" id="reportNote" role="status"></p>';
+  return '<div class="actions" role="group" aria-label="Download the report">'+clientBtn('brief','CIO brief (PDF)',true)+clientBtn('pdf','Client edition (PDF)')+(isConsultantUser()?'<button class="btn" data-edition="consultant" onclick="downloadReport(\'pdf\',\'consultant\',this)">Consultant edition (PDF)</button>':'')+clientBtn('csv','Backlog (CSV)')+(isConsultantUser()?'<button class="btn" data-edition="consultant" onclick="downloadReport(\'csv\',\'consultant\',this)">Consultant backlog (CSV)</button>':'')+'</div>'+(clientEditionsHeld?'<p class="muted" id="clientHeldNote">'+esc(clientEditionsHeld)+'</p>':'')+'<p class="muted" id="reportNote" role="status"></p>';
+}
+function holdClientEditions(message){
+  clientEditionsHeld=message||'Client editions are pending counsel review.';
+  document.querySelectorAll('button[data-edition="client"]').forEach(function(b){b.disabled=true;b.setAttribute('aria-describedby','clientHeldNote')});
+  const group=document.querySelector('[aria-label="Download the report"]');
+  if(group&&!document.getElementById('clientHeldNote'))group.insertAdjacentHTML('afterend','<p class="muted" id="clientHeldNote">'+esc(clientEditionsHeld)+'</p>');
 }
 async function downloadReport(format,view,btn){
   const note=$('reportNote');const say=t=>{if(note)note.textContent=t};
@@ -634,10 +644,11 @@ async function downloadReport(format,view,btn){
     say('Downloaded.');
   }catch(e){
     say('Not downloaded: '+e.message);
+    if(e.code==='client_edition_pending_counsel_review')holdClientEditions(e.message);
     // Phase 2 increment 1 (D2): completed before calculations were stored. A consultant may record one now, marked as recorded after completion.
     if(e.code==='calculation_missing'&&isConsultantUser()&&note){note.insertAdjacentHTML('beforeend',' <button class="btn" id="recordCalc">Record its calculation now</button>');$('recordCalc').onclick=async function(){this.disabled=true;try{savedAssessment=await window.CostIqPersistence.recordCalculation(savedAssessment.assessmentId,changeReason());say('Calculation recorded under the current release, marked as recorded after completion. Download the report again.')}catch(x){say('Not recorded: '+x.message)}}}
   }
-  finally{if(btn)btn.disabled=false}
+  finally{if(btn)btn.disabled=!!(clientEditionsHeld&&btn.dataset&&btn.dataset.edition==='client')}
 }
 function fail(m){$('app').innerHTML='<div class="card"><h2>Cost IQ is temporarily unavailable</h2><p class="muted">'+esc(m)+'</p><button class="btn primary" onclick="boot()">Retry</button></div>'}
 boot();

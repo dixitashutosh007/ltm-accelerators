@@ -34,7 +34,7 @@ import { finopsIqReportFunction } from './functions/finops-iq-report/resource';
 import {
   ADMIN_GROUP, API_GATEWAY_CORS_ORIGINS, API_BURST_LIMIT, API_RATE_LIMIT, KEEP_LEGACY_API,
   REGION, REPORTS_BUCKET, SUPER_ADMIN_EMAILS, SIGNUP_ALLOWED_DOMAINS, SIGNUP_ALLOWED_EMAILS, PROTECTED_DOMAINS,
-  COST_IQ_RELEASE_ENVIRONMENT, COST_IQ_DRAFT_RELEASE_USERS
+  COST_IQ_RELEASE_ENVIRONMENT, COST_IQ_DRAFT_RELEASE_USERS, COST_IQ_CLIENT_EDITIONS
 } from './config';
 
 export const backend = defineBackend({
@@ -232,6 +232,8 @@ for (const fn of [backend.evaluateCostIqFunction, backend.manageCostAssessmentFu
   fn.addEnvironment('COST_IQ_RELEASE_ENVIRONMENT', COST_IQ_RELEASE_ENVIRONMENT);
   fn.addEnvironment('COST_IQ_DRAFT_RELEASE_USERS', COST_IQ_DRAFT_RELEASE_USERS);
 }
+// Cost IQ client editions wait for counsel review (Sales Preview condition 3): only the report service issues them.
+backend.costIqReportFunction.addEnvironment('COST_IQ_CLIENT_EDITIONS', COST_IQ_CLIENT_EDITIONS);
 
 // The services that record assessment activity (P2) write one item per assessment; only those that can delete an
 // assessment may delete its activity item.

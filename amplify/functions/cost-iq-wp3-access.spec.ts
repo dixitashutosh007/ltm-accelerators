@@ -23,6 +23,10 @@ import { setActivityStore } from './_shared/activity-recorder.mjs';
 import { cognitoGroups, costIqIdentity, parseReason, withCostIqStaff, withoutTierC, TIER_C_MARKERS } from './_shared/cost-iq-access';
 import { readCalculations } from '../../packages/engine-core/src/accelerators/cost-iq/calculation';
 
+// These tests cover access, not the client-edition switch (Sales Preview condition 3, tested in
+// cost-iq-report/client-editions.spec.ts): they run with client editions enabled, as a deployment would after counsel review.
+process.env.COST_IQ_CLIENT_EDITIONS = 'enabled';
+
 process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
 process.env.SUPER_ADMIN_EMAILS = 'boss@example.com';
 

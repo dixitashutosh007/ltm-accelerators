@@ -13,6 +13,9 @@ import { setPermissionSource, setDomainStore } from '../_shared/access';
 // These tests cover the service, not release control (cost-iq-release.spec.ts): they run as a development environment,
 // where the draft Cost IQ release is permitted (Phase 2 increment 1, D4).
 process.env.COST_IQ_RELEASE_ENVIRONMENT = 'development';
+// These tests cover the report service, not the client-edition switch (Sales Preview condition 3, tested in
+// cost-iq-report/client-editions.spec.ts): they run with client editions enabled, as a deployment would after counsel review.
+process.env.COST_IQ_CLIENT_EDITIONS = 'enabled';
 
 const require = createRequire(import.meta.url);
 const engine = require('../../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
