@@ -29,10 +29,13 @@ export const evaluate = async (event: APIGatewayProxyEventV2): Promise<APIGatewa
   if (!gate.ok) return response(gate.status, { error: gate.error, message: gate.message, requestId: id }, id);
 
   try {
-    if (method === 'GET' && path.endsWith('/metadata')) return response(200, { ...metadata(), notices: NOTICES }, id);
     // L-3 (owner decision): the question bank is for all Cost IQ staff, but the consultant-only input definitions
-    // (consultantInputs: BASE:, EV:, FEAS: keys, evidence levels, feasibility, spend split) go to Consultants only.
-    const consultant = !!costIqIdentity(event)?.consultant;
+    // (consultantInputs: BASE:, EV:, FEAS: keys, evidence levels, feasibility, spend split) go to consultants only.
+    const who = costIqIdentity(event);
+    const consultant = !!who?.consultant;
+    // The caller's own Cost IQ roles as the server decided them (Consultant group or Access Control grant; Admin group), so
+    // the page shows only what the services allow. Display only: every service checks the roles again.
+    if (method === 'GET' && path.endsWith('/metadata')) return response(200, { ...metadata(), notices: NOTICES, access: { consultant, admin: !!who?.admin } }, id);
     if (method === 'GET' && path.endsWith('/questions')) {
       const bank = questions();
       if (consultant) return response(200, bank, id);
@@ -41,7 +44,7 @@ export const evaluate = async (event: APIGatewayProxyEventV2): Promise<APIGatewa
     }
 
     if (method !== 'POST') return response(405, { error: 'method_not_allowed', requestId: id }, id);
-    // L-3 (owner decision): scoring is a consulting activity, for the Consultant group only (after the release gate).
+    // L-3 (owner decision): scoring is a consulting activity, for consultants only (after the release gate).
     if (!consultant) return response(403, { error: 'consultant_role_required', message: 'Scoring is for LTM consultants.', requestId: id }, id);
 
     let body: any = {};

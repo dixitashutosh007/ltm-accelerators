@@ -12,7 +12,8 @@
  * assessment with no calculation, or one that fails verification, has no report until a consultant records one; nothing
  * falls back to the current rules. Read-only.
  *
- * WP3 (blueprint §5.2 rows 21 to 23; OD-3, D-4): staff only, by Cognito group. The consultant edition goes to a Consultant on
+ * WP3 (blueprint §5.2 rows 21 to 23; OD-3, D-4): staff only (_shared/cost-iq-access.ts: a consultant is in the Consultant
+ * group or granted Cost IQ in Access Control, 15 Dec 2026). The consultant edition goes to a Consultant on
  * their own assessment, or an Admin + Consultant on any. The client edition, CIO brief and CSV go to the owner, or to an
  * Admin + Consultant on another's assessment; an Admin-only user gets none of another user's documents (oversight is
  * through the Tier A and B views). A deleted assessment has no documents (410).
@@ -60,8 +61,8 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
 
     const q = event.queryStringParameters ?? {};
     const format = q.format || 'pdf';
-    // The consultant edition (statement-of-work draft, consultant notes, internal IDs) goes to members of the Consultant group
-    // only (M8, WP3); without a view, each caller gets the edition for their role.
+    // The consultant edition (statement-of-work draft, consultant notes, internal IDs) goes to consultants only (M8, WP3);
+    // without a view, each caller gets the edition for their role.
     if (q.view === 'consultant' && !who.consultant && format !== 'brief') return respond(403, { ok: false, error: 'consultant_role_required', message: 'The consultant edition is for LTM consultants. Download the client edition instead.' });
     if (!q.assessmentId) return respond(400, { ok: false, error: 'assessmentId is required' });
     if (!FORMATS.has(format)) return respond(400, { ok: false, error: 'format: expected pdf, brief or csv' });

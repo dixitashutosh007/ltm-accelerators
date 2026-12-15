@@ -25,7 +25,8 @@ const require = createRequire(import.meta.url);
 process.env.COST_IQ_CLIENT_EDITIONS = 'enabled';
 const engine = require('../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
 const MANIFEST = require('../../packages/engine-core/src/accelerators/cost-iq/canon/RELEASE_MANIFEST.json');
-setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));
+// Cost IQ view only (not consultant access, owner decision of 15 Dec 2026) and FinOps IQ.
+setPermissionSource(async () => ({ take: ['finops-iq'], view: ['cost-iq'] }));
 setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
 
 const PILOT = { email: 'pilot@example.com', sub: 's1', 'cognito:groups': ['Consultant'] };
@@ -143,7 +144,7 @@ describe('Sales Preview: the release this build carries', () => {
       }
     };
     await refused({}, 401, 'authentication_required');
-    // A saved accelerator permission (granted to everyone in this file) does not grant Cost IQ without the group.
+    // A Cost IQ view permission (held by everyone in this file) is not consultant access without the group.
     await refused(NO_GROUP, 403, 'cost_iq_staff_required');
     await refused({ ...NO_GROUP, 'cognito:groups': ['Viewer'] }, 403, 'cost_iq_staff_required');
     setDomainStore({ check: async () => ({ allowed: false, reason: 'blocked_domain' }) });

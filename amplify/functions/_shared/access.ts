@@ -62,6 +62,8 @@ export const checkDomainRules = (email: string) => domainStore().check(email);
 let source: PermissionSource = s3Source;
 /** Tests and the local dev server supply their own permissions. */
 export function setPermissionSource(fn: PermissionSource | null) { source = fn ?? s3Source; cache = null; }
+/** The caller's saved permissions from the same source and cache, for a service with its own rule (Cost IQ, cost-iq-access.ts). Throws when they cannot be read. */
+export const savedPermissions: PermissionSource = email => source(email);
 
 /** The page guard's rule, plus the '*' wildcard the Access Control screen may write. */
 export function grants(p: Permissions | null, tool: string): boolean {

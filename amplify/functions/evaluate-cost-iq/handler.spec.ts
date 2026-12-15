@@ -33,13 +33,22 @@ describe('Cost IQ scoring service access', () => {
     }
   });
 
-  it('refuses a signed-in caller in neither Cost IQ group, even one whose saved permissions grant Cost IQ (WP3, OWN-1, AC-01)', async () => {
+  it('refuses a signed-in caller in neither Cost IQ group without a Cost IQ grant in Access Control (WP3, AC-01)', async () => {
     const none = { email: 'a@example.com', sub: 's' };
-    for (const allowed of [false, true]) {
-      permitted = allowed;
+    permitted = false;
+    try {
       expect((await call(event('GET', '/api/evaluate/cost-iq/questions', { claims: none }))).status).toBe(403);
       expect((await call(event('POST', '/api/evaluate/cost-iq', { body: { answers: {} }, claims: none }))).body.error).toBe('cost_iq_staff_required');
-    }
+    } finally { permitted = true; }
+  });
+
+  it('serves a caller in neither group whom Access Control grants Cost IQ, as a consultant (owner decision, 15 Dec 2026)', async () => {
+    const granted = { email: 'a@example.com', sub: 's' };
+    const q = await call(event('GET', '/api/evaluate/cost-iq/questions', { claims: granted }));
+    expect(q.status).toBe(200);
+    expect(q.body.consultantInputs).toBeTruthy();
+    const m = await call(event('GET', '/api/evaluate/cost-iq/metadata', { claims: granted }));
+    expect(m.body.access).toEqual({ consultant: true, admin: false });
   });
 
   it('serves a permitted caller, and the questions carry the release manifest', async () => {

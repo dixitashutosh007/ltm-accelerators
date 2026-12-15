@@ -652,7 +652,10 @@ test.describe('Cost IQ', () => {
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(String(e)));
     await page.goto('/cost-iq-v10');
-    await expect(page.locator('#adminOnlyNote')).toContainText('needs the Consultant role');
+    await expect(page.locator('#adminOnlyNote')).toContainText('needs Cost IQ access (Take assessment or Full) in Access Control, or the Consultant role');
+    // Sales Preview: the note no longer offers administrators the client edition, which is held for counsel review.
+    await expect(page.locator('#adminOnlyNote')).not.toContainText('the client edition of their reports');
+    await expect(page.locator('#adminOnlyNote')).toContainText('client editions are available only once counsel review allows them');
     await expect(page.locator('#adminOnlyNote')).toContainText('available through the Cost IQ assessment service only');
     // Both Start buttons are gone: the one under the organisation name and the one under the focus areas.
     await expect(page.getByRole('button', { name: /Start the assessment/ })).toHaveCount(0);
@@ -682,6 +685,33 @@ test.describe('Cost IQ', () => {
     await page.getByRole('button', { name: /Start focused assessment/ }).click();
     await expect(page.locator('.q-card').first()).toBeVisible();
     expect(posted.length).toBeGreaterThan(0);
+    expect(world.pageErrors).toEqual([]);
+  });
+
+  test('the page takes Cost IQ roles from the service: an Admin granted Cost IQ in Access Control can start; one without cannot (15 Dec 2026)', async ({ page, context, world }) => {
+    const posted: any[] = [];
+    world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
+    world.on('POST', ASSESSMENT, ({ body }) => { posted.push(body); return { body: { ok: true, data: { ...body.snapshot, respondentEmail: 'admin@ltm.com' } } }; });
+    // An Admin outside the Consultant group whom Access Control grants Cost IQ: the service says consultant, so Start is offered.
+    world.on('GET', METADATA, () => ({ body: { ...metadata(), notices: NOTICES, access: { consultant: true, admin: true } } }));
+    await signedIn(context, permitted(makeIdToken('admin@ltm.com', 3600, { 'cognito:groups': ['Admin'] })));
+    await page.goto('/cost-iq-v10');
+    await expect(page.getByRole('button', { name: /Start the assessment/ })).toBeVisible();
+    await expect(page.locator('#adminOnlyNote')).toHaveCount(0);
+    await page.getByLabel('Organisation this assessment is for').fill('Example Bank plc');
+    await page.getByRole('button', { name: /Start focused assessment/ }).click();
+    await expect(page.locator('.q-card').first()).toBeVisible();
+    expect(posted.length).toBeGreaterThan(0);
+    // The same Admin once the grant is removed: the service says not a consultant, so the note shows and Start is gone,
+    // although the token is unchanged.
+    world.on('GET', METADATA, () => ({ body: { ...metadata(), notices: NOTICES, access: { consultant: false, admin: true } } }));
+    await page.goto('/cost-iq-v10');
+    await expect(page.locator('#adminOnlyNote')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Start/ })).toHaveCount(0);
+    // A Consultant group token is not enough when the service says otherwise: the page follows the service.
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Admin', 'Consultant'] })));
+    await page.goto('/cost-iq-v10');
+    await expect(page.locator('#adminOnlyNote')).toBeVisible();
     expect(world.pageErrors).toEqual([]);
   });
 
