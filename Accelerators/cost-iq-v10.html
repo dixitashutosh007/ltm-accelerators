@@ -93,7 +93,7 @@ async function authedFetch(url,opts){
 async function api(path,opts){const r=await authedFetch(API+path,opts);const t=await r.text();let d={};try{d=t?JSON.parse(t):{}}catch(e){throw Error('Invalid API response ('+r.status+')')}if(!r.ok)throw Error(d.message||d.error||('HTTP '+r.status));return d}
 function boot(){
   showSplash(['Loading Cost IQ engine…','Loading diagnostic framework…','Preparing adaptive assessment…'],function(){
-    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};CONTRACT=window.CostIqInputContract?window.CostIqInputContract.create({questions:allQuestions,areas:Object.keys(AREAS),inputs:CINPUTS||{}}):null;assessmentMetadata=values[1].release||{};notices=values[1].notices||null;home()}).catch(function(e){fail(e.message)});
+    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};CONTRACT=window.CostIqInputContract?window.CostIqInputContract.create({questions:allQuestions,areas:Object.keys(AREAS),inputs:CINPUTS||{}}):null;assessmentMetadata=values[1].release||{};notices=values[1].notices||null;costIqAccess=values[1].access&&typeof values[1].access==='object'?values[1].access:null;home()}).catch(function(e){fail(e.message)});
   });
 }
 function showSplash(steps,done){
@@ -606,15 +606,18 @@ async function loadNarrative(){
 function reportReady(){return !!savedAssessment&&!testScenario&&savedAssessment.status==='completed'}
 // The consultant edition is for LTM consultants (Cognito Admin or Consultant group); the report service enforces it, and the page
 // does not offer a button the service would refuse (M8).
-// WP3: Cost IQ roles come from the Cognito groups in the token only, as on the server (_shared/cost-iq-access.ts): the session
-// role (super_admin) and the Admin group do not make a consultant. The page only shows or hides controls; the server decides.
+// Cost IQ roles as the server decided them (_shared/cost-iq-access.ts): a consultant is in the Consultant group or has Cost IQ
+// in Access Control (owner decision, 15 Dec 2026); the session role (super_admin) and the Admin group do not make a consultant.
+// The metadata service returns the caller's roles; without them (an older service) the page falls back to the token's groups.
+// The page only shows or hides controls; the server decides.
+var costIqAccess=null;
 function costIqGroups(){try{const s=JSON.parse(sessionStorage.getItem('ltm_auth_user')||'null');const p=JSON.parse(atob(String(s&&s.token||'').split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));const g=p['cognito:groups'];return Array.isArray(g)?g.map(String):String(g||'').replace(/^\[|\]$/g,'').split(/[\s,]+/).filter(Boolean)}catch(e){return []}}
-function isConsultantUser(){return costIqGroups().includes('Consultant')}
-function isAdminUser(){return costIqGroups().includes('Admin')}
-// WP3: an administrator outside the Consultant group reads assessments but does not start or change them (OD-5).
+function isConsultantUser(){return costIqAccess?costIqAccess.consultant===true:costIqGroups().includes('Consultant')}
+function isAdminUser(){return costIqAccess?costIqAccess.admin===true:costIqGroups().includes('Admin')}
+// WP3: an administrator without consultant access reads assessments but does not start or change them (OD-5).
 function isAdminOnlyUser(){return isAdminUser()&&!isConsultantUser()}
 // Temporary limitation (WP3): restore, the oversight list and the audit trail have no screens yet; they are service calls only.
-function adminOnlyNoteHtml(){return '<div class="card" id="adminOnlyNote" style="margin-top:16px"><div class="eyebrow">ADMINISTRATOR</div><p class="muted">Starting and changing assessments needs the Consultant role. As an administrator you can open the assessments listed below and the client edition of their reports.</p><p class="muted">Restoring a deleted assessment, the list of all assessments and the audit trail are not on this page yet. For now they are available through the Cost IQ assessment service only (restore, scope=all and auditFor).</p></div>'}
+function adminOnlyNoteHtml(){return '<div class="card" id="adminOnlyNote" style="margin-top:16px"><div class="eyebrow">ADMINISTRATOR</div><p class="muted">Starting and changing assessments needs Cost IQ access (Take assessment or Full) in Access Control, or the Consultant role. As an administrator you can open the assessments listed below. Of the report downloads, the consultant edition is for consultants, and client editions are available only once counsel review allows them.</p><p class="muted">Restoring a deleted assessment, the list of all assessments and the audit trail are not on this page yet. For now they are available through the Cost IQ assessment service only (restore, scope=all and auditFor).</p></div>'}
 // OWN-2 (WP3): every consulting change carries a reason, recorded with the change. One field serves the whole results page.
 function changeReasonHtml(){return isConsultantUser()?'<div class="card" id="reasonCard" style="margin-top:16px"><div class="eyebrow">FOR THE CONSULTANT</div><label for="changeReason"><b>Reason for changes on this page</b></label><p class="muted" id="changeReasonHint" style="font-size:12px">Required for measured figures, feasibility, evidence supplied, the FinOps IQ link and recording a calculation. It is kept in the assessment\'s audit trail with each change (5 to 500 characters).</p><input class="input" id="changeReason" type="text" maxlength="500" aria-describedby="changeReasonHint"></div>':''}
 function changeReason(){const el=document.getElementById('changeReason');const v=String(el&&el.value||'').replace(/\s+/g,' ').trim();if(v.length<5){if(el)el.focus();throw new Error('Give a reason for this change first, in the field above (at least 5 characters).')}return v}

@@ -30,7 +30,8 @@ const require = createRequire(import.meta.url);
 const engine = require('../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
 
 const NO_FINOPS = 'nofinops@example.com';
-setPermissionSource(async email => (email === NO_FINOPS ? { take: ['cost-iq'] } : { take: ['cost-iq', 'finops-iq'] }));
+// FinOps IQ only: these tests are about the Cognito groups, so nobody here holds Cost IQ consultant access from Access Control.
+setPermissionSource(async email => (email === NO_FINOPS ? {} : { take: ['finops-iq'] }));
 setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
 
 const C = { email: 'c@example.com', sub: 'sub-c', 'cognito:groups': ['Consultant'] };
@@ -278,7 +279,12 @@ describe('L-3: scoring is for Consultants; questions and metadata for all Cost I
     const a = await metadata(A);
     expect(a.status).toBe(200);
     expect(a.body.release.product).toBe('Cost IQ');
-    expect(a.body).toEqual((await metadata(C)).body);
+    const c = (await metadata(C)).body;
+    // The same metadata; only the caller's own roles differ (the page shows controls from them).
+    expect(a.body.access).toEqual({ consultant: false, admin: true });
+    expect(c.access).toEqual({ consultant: true, admin: false });
+    const { access: _a, ...restA } = a.body; const { access: _c, ...restC } = c;
+    expect(restA).toEqual(restC);
   });
 
   it('a caller in no Cost IQ group gets neither the questions nor the metadata, and an unsigned caller is refused', async () => {

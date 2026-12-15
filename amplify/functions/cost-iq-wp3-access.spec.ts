@@ -4,8 +4,9 @@
  *
  * The real handlers are driven with forged tokens, bodies, query strings and headers, as a direct API caller would send them.
  * Six identities: U (no identity), N (signed in, in neither group), C (Consultant), A (Admin only), AC (Admin + Consultant),
- * S (a SUPER_ADMIN_EMAILS address in neither group, whose saved permissions grant Cost IQ). Group claims are sent in the four
- * forms API Gateway and Cognito produce.
+ * S (a SUPER_ADMIN_EMAILS address in neither group). Everyone holds a Cost IQ view permission only, which is not consultant access
+ * (owner decision of 15 Dec 2026; a Take or Full grant is, tested in cost-iq-access-control.spec.ts). Group claims are sent in
+ * the four forms API Gateway and Cognito produce.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
@@ -32,8 +33,9 @@ process.env.SUPER_ADMIN_EMAILS = 'boss@example.com';
 
 const require = createRequire(import.meta.url);
 const engine = require('../../packages/engine-core/src/accelerators/cost-iq/evaluate.cjs');
-// Everyone holds a saved permission for Cost IQ and FinOps IQ: WP3 must not let it stand in for a group (AC-01).
-setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'], accelerators: { 'cost-iq': { take: true, full: true } } }));
+// Everyone may view Cost IQ and use FinOps IQ. Viewing Cost IQ must not stand in for consultant access (AC-01; owner decision of
+// 15 Dec 2026: only Take or Full does).
+setPermissionSource(async () => ({ take: ['finops-iq'], view: ['cost-iq', '*'], accelerators: { 'finops-iq': { take: true } } }));
 setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
 
 const id = (email: string, groups?: unknown) => ({ email, sub: `sub-${email}`, ...(groups === undefined ? {} : { 'cognito:groups': groups }) });

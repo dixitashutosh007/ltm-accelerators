@@ -14,8 +14,8 @@
  *   POST /api/cost-iq/assessment  { action: 'set_lever_evidence', assessmentId, evidence | null, reason }   the client's measured figures for the non-cloud levers
  *   POST /api/cost-iq/assessment  { action: 'record_calculation', assessmentId, reason }   a calculation for a completed assessment that has none (retrospective)
  *
- * WP3 (owner decisions of 10 Dec 2026, blueprint §5.2): roles come from Cognito groups only. Creating, saving and every
- * consulting action need the Consultant group and the caller's own record (OD-4, OD-5, D-1). Admins read any record at
+ * WP3 (owner decisions of 10 Dec 2026, blueprint §5.2; 15 Dec 2026: Access Control, _shared/cost-iq-access.ts): creating,
+ * saving and every consulting action need a consultant (Consultant group or a Cost IQ grant) and the caller's own record (OD-4, OD-5, D-1). Admins read any record at
  * Tiers A and B; consultant-level data (Tier C) goes to Consultants only (OD-3). Deletion is a soft delete with a reason:
  * a Consultant may delete their own unfinished assessment, an Admin any (OWN-3, OD-2, D-2); only an Admin restores (OD-6).
  * Every governed action writes an append-only audit event with actor, time, reason and the values before and after, in
@@ -148,11 +148,11 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
     });
     const method = event.requestContext?.http?.method || 'POST';
     if (method === 'OPTIONS') return respond(200, {});
-    // WP3: staff only, by Cognito group (OWN-1, OD-1). The route guard checks this too; the handler does not rely on it.
+    // WP3: staff only (Consultant or Admin group, or a Cost IQ grant found by the route guard). The handler checks it again.
     const who = costIqIdentity(event);
     if (!who) return respond(403, { ok: false, error: 'forbidden' });
     if (!isStaff(who)) return respond(403, { ok: false, error: 'cost_iq_staff_required', message: 'Cost IQ is for LTM consultants and administrators.' });
-    const consultantRequired = () => respond(403, { ok: false, error: 'consultant_role_required', message: 'This needs the Consultant role.' });
+    const consultantRequired = () => respond(403, { ok: false, error: 'consultant_role_required', message: 'This needs Cost IQ consultant access: the Consultant role, or Cost IQ access in Access Control.' });
     const userEmail = (_event?: unknown) => who.email;
     /** An audit event by this caller; it is stored only through `commit`, in the same write as the change it records. */
     const ev = (action: CostIqAuditAction, item: { assessmentId: string }, at: Date, extra: { reason?: string | null; before?: unknown; after?: unknown; calculationRevision?: number | null } = {}) =>
