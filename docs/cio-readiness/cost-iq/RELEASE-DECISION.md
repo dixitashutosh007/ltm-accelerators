@@ -11,7 +11,7 @@
 
 **Approval and validation, stated separately:**
 - **Product-owner approval:** recorded (this decision).
-- **Practice-lead methodology validation:** not recorded. No practice lead has validated methodology `7.0.0` or `7.0.1`, the 123-question bank, its option maps, the calibration or the golden outputs. Nothing in this release, the portal or the reports may describe Cost IQ as validated by a practice lead.
+- **Practice-lead methodology validation:** not recorded. No practice-lead validation is recorded for methodology `7.0.0` or `7.0.1`, the 123-question bank, its option maps, the calibration or the golden outputs. Nothing in this release, the portal or the reports may describe Cost IQ as validated by a practice lead.
 
 **Accepted risk:** the product owner releases Cost IQ for Sales Preview without a recorded practice-lead methodology validation, and accepts that risk.
 
