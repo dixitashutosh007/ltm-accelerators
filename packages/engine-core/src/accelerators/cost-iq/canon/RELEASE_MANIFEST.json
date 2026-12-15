@@ -1,15 +1,15 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.0.0-DRAFT",
-  "status": "DRAFT_PENDING_PRACTICE_LEAD",
+  "releaseId": "COSTIQ-2.0.0-PREVIEW",
+  "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "7.0.0",
+    "masterVersion": "7.0.1",
     "findingCalibrationVersion": "7.3.0",
     "opportunityGateVersion": "7.1.0"
   },
@@ -32,9 +32,9 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "approvedBy": null,
-    "approvedOn": null,
-    "decision": null,
-    "note": "Bank 7.0 (production plan Phase 1, 30 Nov 2026) is a draft: practice-lead workshop 1 reviews the wording and option maps; the release decision follows the pilots."
+    "approvedBy": "Product owner",
+    "approvedOn": "2026-12-14",
+    "decision": "APPROVED",
+    "note": "Sales Preview: approved by the product owner on 14 Dec 2026 for consultant-led use only. No practice-lead validation of methodology 7.0.0/7.0.1 or the 123-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }

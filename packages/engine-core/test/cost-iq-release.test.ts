@@ -19,11 +19,24 @@ describe('D1 the release this build carries', () => {
   it('is valid, and every version is read from what the engine loads', () => {
     const check = release.validateRelease();
     expect(check.ok).toBe(true);
-    expect(check.release).toEqual({ releaseId: MANIFEST.releaseId, status: MANIFEST.status, approved: false, failClosedBeforeApprovedBundle: true });
+    expect(check.release).toEqual({ releaseId: MANIFEST.releaseId, status: MANIFEST.status, approved: true, failClosedBeforeApprovedBundle: true });
     expect(check.versions).toMatchObject({
       releaseId: MANIFEST.releaseId, methodologyVersion: MANIFEST.methodology.masterVersion, findingCalibrationVersion: MANIFEST.methodology.findingCalibrationVersion,
       opportunityGateVersion: MANIFEST.methodology.opportunityGateVersion, engineVersion: release.ENGINE_VERSION
     });
+  });
+
+  it('is the Sales Preview release COSTIQ-2.0.0-PREVIEW: approved by the product owner, methodology 7.0.1, 123 questions', () => {
+    const master = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
+    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.0.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '7.0.1' }, baseline: { questions: 123 } });
+    expect(MANIFEST.approval).toMatchObject({ approvedBy: 'Product owner', approvedOn: '2026-12-14', decision: 'APPROVED' });
+    expect(master.manifest).toMatchObject({ releaseId: MANIFEST.releaseId, masterVersion: MANIFEST.methodology.masterVersion, releaseStatus: 'approved', lastUpdated: '2026-12-14' });
+    expect(master.questions).toHaveLength(123);
+  });
+
+  it('has no Sales Preview status: only the existing statuses are accepted', () => {
+    expect(release.validateRelease({ ...MANIFEST, status: 'SALES_PREVIEW' })).toEqual({ ok: false, error: 'release status not recognised: SALES_PREVIEW' });
+    expect(release.validateRelease({ ...MANIFEST, status: 'DRAFT_PENDING_PRACTICE_LEAD' }, { bankStatus: 'draft' })).toMatchObject({ ok: true, release: { approved: false } });
   });
 
   it('names the same versions as the version lock', () => {

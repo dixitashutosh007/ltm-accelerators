@@ -1,5 +1,44 @@
 # Cost IQ release decision
 
+## COSTIQ-2.0.0-PREVIEW (14 Dec 2026)
+**Release label:** `COSTIQ-2.0.0-PREVIEW`, status `APPROVED`, methodology `7.0.1`, calibration `7.3.0`, gates `7.1.0`, engine `10.9.0`, 123 questions. It replaces the draft `COSTIQ-2.0.0-DRAFT` (methodology `7.0.0`, status `DRAFT_PENDING_PRACTICE_LEAD`).
+
+**Classification:** Sales Preview, for consultant-led use. The release uses the existing status `APPROVED`; no new release status was added.
+
+**Authority:** the product owner, by the Sales Preview decision of 14 Dec 2026. The manifest records the approver as "Product owner"; no individual is named.
+
+**Decision:** Cost IQ moves from a draft available only to pilot users to Sales Preview, on the conditions below.
+
+**Approval and validation, stated separately:**
+- **Product-owner approval:** recorded (this decision).
+- **Practice-lead methodology validation:** not recorded. No practice-lead validation is recorded for methodology `7.0.0` or `7.0.1`, the 123-question bank, its option maps, the calibration or the golden outputs. Nothing in this release, the portal or the reports may describe Cost IQ as validated by a practice lead.
+
+**Accepted risk:** the product owner releases Cost IQ for Sales Preview without a recorded practice-lead methodology validation, and accepts that risk.
+
+### Conditions of use, and how each is enforced
+| # | Condition | Enforced by |
+|---|---|---|
+| 1 | Consultant-led demonstrations and assessments only. | Code. Every Cost IQ service requires the Cognito `Consultant` or `Admin` group (`amplify/functions/_shared/cost-iq-access.ts`); saved accelerator permissions and the super-admin list do not grant Cost IQ. Unchanged by this release. |
+| 2 | AI narrative stays disabled by default. | Code. The service switch is the compiled constant `COST_IQ_AI_ENABLED = 'false'` (`amplify/functions/cost-iq-narrative/ai-switch.ts`); generating a narrative returns 503 `ai_service_off`. The per-engagement switch starts off. Unchanged by this release. |
+| 3 | Client editions (the client report, the CIO brief and the client backlog) stay blocked pending counsel review. | Code. `COST_IQ_CLIENT_EDITIONS` defaults to `disabled`, and the report service refuses client editions with 403 `client_edition_pending_counsel_review` (PR #151). Unchanged by this release. |
+| 4 | Production environment, release gate and the Consultant/Admin group requirement stay as they are. | Code and deployment. The release gate (`amplify/functions/_shared/cost-iq-release.ts`) and `LTM_COST_IQ_RELEASE_ENVIRONMENT` are unchanged. An approved release serves every caller the access check admits; the pilot allow-list (`LTM_COST_IQ_DRAFT_RELEASE_USERS`) stays in place and has no effect while the release is approved. |
+| 5 | Audit, role boundaries, financial controls (including the B-3 spend confirmation) and historical assessments are preserved. | Code. Unchanged by this release. |
+
+### Known residual risk: AI switch wording (not fixed in this release)
+A consultant can switch the AI narrative on for an engagement while the AI service itself is off (`amplify/functions/cost-iq-narrative/handler.ts`: the per-engagement switch is handled before the service check). The report's data notice then says the results are processed by Claude in Amazon Bedrock (`packages/engine-core/src/accelerators/cost-iq/notices.ts`), although nothing is sent, because no narrative can be generated while the service is off. This is a wording-accuracy risk, not a data flow. The product owner declined a separate fix (decision D2b); the global AI service switch stays off. AI is not enabled or available in this release.
+
+### Historical compatibility
+Assessments saved or completed under `COSTIQ-2.0.0-DRAFT` (methodology `7.0.0`) keep the release and versions stored with them; they are not recomputed or relabelled. Their reports say they were "completed under COSTIQ-2.0.0-DRAFT" (`report.ts`). Historical draft release IDs in stored data and test fixtures are unchanged.
+
+### Governance
+The methodology bank and the version lock are governed files (`METHODOLOGY-GOVERNANCE.md`, stage 3), so this release needs an advisory review and the owner's decision on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
+
+### What changed in the code
+- `canon/RELEASE_MANIFEST.json`: `releaseId`, `status` (`APPROVED`), `methodology.masterVersion` (`7.0.1`) and the `approval` block (approved by the product owner on 2026-12-14, decision `APPROVED`).
+- `canon/config/master-v6.6.json`, `manifest` only: `masterVersion` (`7.0.1`), `releaseId`, `releaseStatus` (`approved`) and `lastUpdated`. No question, option, weight, rule, finding or recommendation changed; 7.0.1 records this metadata change only.
+- `component-versions.lock.json`: regenerated with `scripts/update-cost-iq-version-lock.cjs`. Only the methodology entry changed.
+- `Accelerators/index.html`: Cost IQ moves to the Sales Preview section with wording that separates product-owner approval from practice-lead validation, and shows 123 questions.
+
 ## COSTIQ-1.1.0 (10 Nov 2026)
 **Release label:** `COSTIQ-1.1.0`, status `APPROVED_WITH_ACCEPTED_PARTIALS`, methodology `6.7.0`, calibration `7.2.0`. Decided by the product owner on 10 Nov 2026 ("go with your recommendations"), after CQ12 merged (PR #105).
 

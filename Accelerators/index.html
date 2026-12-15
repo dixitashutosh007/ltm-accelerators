@@ -528,7 +528,7 @@
     </section>
 
     <!-- ============================================================
-         SALES PREVIEW: the validated accelerators first (owner decision, 26 Oct 2026)
+         SALES PREVIEW: the accelerators cleared for client conversations first (owner decision, 26 Oct 2026; Cost IQ, 14 Dec 2026)
          ============================================================ -->
     <section class="vt-wrap vt-featured" id="sectionPreview" data-group="preview" aria-labelledby="previewTitle">
       <div class="vt-section-head">
@@ -536,7 +536,7 @@
           <p class="vt-eyebrow">Sales Preview</p>
           <h2 id="previewTitle">Ready for client conversations</h2>
         </div>
-        <p>Validated by the practice leads and the product owner. Use them in consultant-led sessions; each produces an LTM report in client and consultant editions.</p>
+        <p>For consultant-led sessions. FinOps IQ and Sovereign IQ are validated by their practice leads and the product owner, and produce an LTM report in client and consultant editions. Cost IQ is approved by the product owner; its practice-lead methodology validation is not recorded, and its client editions are held pending counsel review.</p>
       </div>
 
       <div class="vt-grid-feature">
@@ -593,6 +593,38 @@
             <button type="button" class="vt-btn vt-btn-primary btn-action-launch" data-tool="sovereign-iq" data-label="Start assessment" onclick="handleLaunchClick('sovereign-iq', '/sovereign-iq')">Start assessment</button>
           </div>
         </article>
+
+        <!-- Cost IQ: Sales Preview by the product owner's decision of 14 Dec 2026 (COSTIQ-2.0.0-PREVIEW). Practice-lead
+             methodology validation is not recorded, so this card must not say it is validated
+             (docs/cio-readiness/cost-iq/RELEASE-DECISION.md). -->
+        <article class="vt-card feature vt-reveal" data-group="cost" data-name="Cost IQ">
+          <div class="vt-card-top">
+            <span class="vt-practice">Cost and value</span>
+            <span class="vt-badge preview" title="Product-owner approval: recorded. Practice-lead methodology validation: not recorded. For consultant-led sessions; client editions are held pending counsel review.">Sales Preview</span>
+          </div>
+          <div class="vt-feature-body">
+            <div>
+              <h3>Cost IQ</h3>
+              <p class="vt-card-text">Technology cost and value: spend transparency, cloud and software economics, vendors, workforce and investment effectiveness.</p>
+              <p class="vt-card-meta">Product-owner approval: recorded. Practice-lead methodology validation: not recorded.</p>
+            </div>
+            <svg class="vt-feature-art" width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
+              <rect x="22" y="70" width="16" height="40" rx="3" fill="rgba(255,255,255,0.08)"/>
+              <rect x="46" y="52" width="16" height="58" rx="3" fill="#FFB4AC"/>
+              <rect x="70" y="34" width="16" height="76" rx="3" fill="rgba(255,255,255,0.08)"/>
+              <rect x="94" y="22" width="16" height="88" rx="3" fill="#FF5E4F"/>
+            </svg>
+          </div>
+          <ul class="vt-tags">
+            <li>123 questions · 16 dimensions</li>
+            <li>Consultant edition (PDF)</li>
+            <li>Client editions held for counsel review</li>
+          </ul>
+          <div class="vt-card-actions">
+            <button type="button" class="vt-btn vt-btn-quiet btn-action-edit" data-tool="cost-iq" onclick="handleEditClick('cost-iq')">Edit</button>
+            <button type="button" class="vt-btn vt-btn-primary btn-action-launch" data-tool="cost-iq" data-label="Start assessment" onclick="handleLaunchClick('cost-iq', '/cost-iq-v10')">Start assessment</button>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -634,17 +666,6 @@
           <div class="vt-card-actions">
             <button type="button" class="vt-btn vt-btn-sm vt-btn-quiet btn-action-edit" data-tool="strategy-iq" onclick="handleEditClick('strategy-iq')">Edit</button>
             <button type="button" class="vt-btn vt-btn-sm vt-btn-outline btn-action-launch" data-tool="strategy-iq" data-label="Take assessment" onclick="handleLaunchClick('strategy-iq', '/strategy-iq')">Take assessment</button>
-          </div>
-        </article>
-
-        <article class="vt-card vt-reveal" data-group="cost" data-name="Cost IQ">
-          <div class="vt-card-top"><span class="vt-practice">Cost and value</span><span class="vt-badge beta" title="Under validation; internal use only">Beta</span></div>
-          <h3>Cost IQ</h3>
-          <p class="vt-card-text">Technology cost and value: spend transparency, cloud and software economics, vendors, workforce and investment effectiveness.</p>
-          <p class="vt-card-meta">105 questions · 16 dimensions</p>
-          <div class="vt-card-actions">
-            <button type="button" class="vt-btn vt-btn-sm vt-btn-quiet btn-action-edit" data-tool="cost-iq" onclick="handleEditClick('cost-iq')">Edit</button>
-            <button type="button" class="vt-btn vt-btn-sm vt-btn-outline btn-action-launch" data-tool="cost-iq" data-label="Take assessment" onclick="handleLaunchClick('cost-iq', '/cost-iq-v10')">Take assessment</button>
           </div>
         </article>
 
@@ -2561,7 +2582,7 @@
     function filterPracticeGroup(group, btn) {
       document.querySelectorAll('.vt-chip').forEach(c => c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'));
       document.querySelectorAll('section[data-group]').forEach(sec => {
-        // Sales Preview shows the validated card of the chosen practice and hides when it has none.
+        // Sales Preview shows the cards of the chosen practice and hides when it has none.
         let any = false;
         sec.querySelectorAll('.vt-card[data-group]').forEach(card => {
           const show = group === 'all' || card.dataset.group === group;
