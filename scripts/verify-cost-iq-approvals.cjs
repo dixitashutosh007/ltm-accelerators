@@ -25,7 +25,8 @@ const CODEOWNERS_PATH = '.github/CODEOWNERS';
  * Changes to these need an owner decision and an advisory review (D6). Stage 1: the roster, CODEOWNERS, this workflow and
  * this script. Stage 3 (METHODOLOGY-GOVERNANCE.md section 3) adds the methodology files: every file of a version-lock
  * component, the files that define the lock (component-versions.cjs and its lock), the methodology checker, the claims
- * register and the report checks.
+ * register and the report checks. The release manifest is governed separately (RELEASE_AUTHORITY_FILES): it is not a
+ * version-lock component, but it carries the release's approval authority (status, approver, date, decision).
  *
  * The version-lock files are listed here rather than read from component-versions.cjs, so that this script's own blob SHA
  * (recorded in each evidence record) covers the whole classification. A test fails when this list and the lock's
@@ -53,8 +54,10 @@ function costIqPath(rel) {
 }
 const METHODOLOGY_FILES = [...VERSION_LOCK_FILES, 'component-versions.cjs', 'component-versions.lock.json'].map(costIqPath);
 const METHODOLOGY_CHECKER_PATH = 'scripts/check-cost-iq-methodology.cjs';
+/** The release's approval authority: kept apart from VERSION_LOCK_FILES, which must match the lock's COMPONENTS exactly. */
+const RELEASE_AUTHORITY_FILES = ['canon/RELEASE_MANIFEST.json'].map(costIqPath);
 const GOVERNED_PREFIXES = ['governance/', 'packages/engine-core/src/claims/', 'packages/engine-core/src/report-checks/'];
-const GOVERNED_FILES = [CODEOWNERS_PATH, WORKFLOW_PATH, SCRIPT_PATH, METHODOLOGY_CHECKER_PATH, ...METHODOLOGY_FILES];
+const GOVERNED_FILES = [CODEOWNERS_PATH, WORKFLOW_PATH, SCRIPT_PATH, METHODOLOGY_CHECKER_PATH, ...METHODOLOGY_FILES, ...RELEASE_AUTHORITY_FILES];
 const ADVISOR = 'ChatGPT (advisory, not an approver)';
 const ADVISORY_SOURCE = 'text supplied by the methodology owner';
 const TRANSCRIBERS = ['owner', 'Claude, verbatim'];
@@ -466,5 +469,5 @@ async function main(argv = process.argv.slice(2), env = process.env, deps = {}) 
   return error ? 1 : 0;
 }
 
-module.exports = { main, createApi, requireMainDefault, parseBlock, parseDecision, parseAdvisory, parseRoster, isGoverned, GOVERNED_FILES, GOVERNED_PREFIXES, VERSION_LOCK_FILES, checkD1, evaluateDecision, prMode, auditMode, acceptEvidence, actionPins, CheckError, ASSURANCE, ROSTER_PATH, WORKFLOW_PATH, SCRIPT_PATH };
+module.exports = { main, createApi, requireMainDefault, parseBlock, parseDecision, parseAdvisory, parseRoster, isGoverned, GOVERNED_FILES, GOVERNED_PREFIXES, VERSION_LOCK_FILES, RELEASE_AUTHORITY_FILES, checkD1, evaluateDecision, prMode, auditMode, acceptEvidence, actionPins, CheckError, ASSURANCE, ROSTER_PATH, WORKFLOW_PATH, SCRIPT_PATH };
 if (require.main === module) main().then(code => { process.exitCode = code; });
