@@ -61,6 +61,8 @@
     // checked by the server against the saved record; the server records who confirmed and when.
     confirmSpend: (assessmentId, amount, currency, reason) => post({ action: 'confirm_spend', assessmentId, amount, currency, reason }),
     // The AI narrative (CQ8): action is enable, disable or generate; the service refuses unless AI is on for the service and the engagement.
-    narrative: (assessmentId, action, focus) => request('/api/cost-iq/narrative', { method: 'POST', body: JSON.stringify({ action, assessmentId, focus }) })
+    narrative: (assessmentId, action, focus) => request('/api/cost-iq/narrative', { method: 'POST', body: JSON.stringify({ action, assessmentId, focus }) }),
+    // Whether the AI service switch is on ({ serviceEnabled }), so the page offers the narrative only when it can be written.
+    narrativeStatus: () => request('/api/cost-iq/narrative', { method: 'POST', body: JSON.stringify({ action: 'status' }) })
   });
 })();

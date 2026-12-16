@@ -63,6 +63,35 @@ describe('Sovereign IQ narrative service', () => {
     expect(a.aiEnabled).toBe(false);
   });
 
+  it('reports the service switch, with no assessment and nothing else (owner decision, 16 Dec 2026)', async () => {
+    for (const enabled of [false, true]) {
+      const h = createHandler(store, { enabled: () => enabled, model: () => stub([]).model });
+      const r = await call(h, event('POST', { action: 'status' }));
+      expect(r.status).toBe(200);
+      expect(r.body.data).toEqual({ serviceEnabled: enabled });
+    }
+    // Without a verified caller the handler refuses before answering.
+    const h = createHandler(store, { enabled: () => true, model: () => stub([]).model });
+    expect((await call(h, { ...event('POST', { action: 'status' }), requestContext: { requestId: 'r', http: { method: 'POST' } } })).status).toBe(403);
+  });
+
+  it('while the service is off, an engagement cannot be switched on, and one already on can still be switched off', async () => {
+    const a = await completed();
+    const s = stub([]);
+    const off = createHandler(store, { enabled: () => false, model: () => s.model });
+    const on = await call(off, event('POST', { action: 'enable', assessmentId: a.assessmentId }));
+    expect([on.status, on.body.error]).toEqual([503, 'ai_service_off']);
+    expect(on.body.message).toMatch(/not available yet/);
+    expect((await store.get(a.assessmentId))!.aiEnabled).toBeFalsy();
+    await store.update({ assessmentId: a.assessmentId, aiEnabled: true } as any);
+    const r = await call(off, event('POST', { action: 'disable', assessmentId: a.assessmentId }));
+    expect([r.status, r.body.data.aiEnabled]).toEqual([200, false]);
+    expect((await store.get(a.assessmentId))!.aiEnabled).toBe(false);
+    // The refusal comes after the access check: another user's assessment is still refused as before.
+    expect((await call(off, event('POST', { action: 'enable', assessmentId: a.assessmentId }, { email: 'other@example.com', sub: 'o' }))).body.error).toBe('assessment_access_denied');
+    expect(s.sent).toEqual([]);
+  });
+
   it('writes a grounded narrative once switched on, with the client name removed from the focus, and shows it in both views', async () => {
     const a = await completed();
     const s = stub([grounded(a.result)]);

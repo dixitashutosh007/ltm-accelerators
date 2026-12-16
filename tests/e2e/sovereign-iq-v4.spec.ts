@@ -271,6 +271,31 @@ test('every form control has an accessible name', async ({ page }) => {
   }
 });
 
+test('while the AI service is off the narrative card offers no switch and no Write narrative; when it is on, both are back (16 Dec 2026)', async ({ page, world }) => {
+  test.setTimeout(120_000);
+  let enabled = false;
+  const actions: string[] = [];
+  world.on('POST', '/api/sovereign-iq/narrative', ({ body }) => {
+    actions.push(body.action);
+    if (body.action === 'status') return { body: { ok: true, data: { serviceEnabled: enabled } } };
+    return { status: 503, body: { ok: false, error: 'ai_service_off', message: 'AI narrative is not available yet.' } };
+  });
+  await start(page, 'workshop', 'AI Bank');
+  await answerAll(page);
+  await complete(page);
+  await expect(page.locator('#ai-unavailable')).toHaveText("AI narrative isn't available yet. Reports are written without AI.");
+  await expect(page.getByRole('switch', { name: 'Use AI narrative for this engagement' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Write narrative/ })).toHaveCount(0);
+  expect(actions).toEqual(['status']);
+  // The service switched on: after a reload the consultant's switch and Write narrative are offered again.
+  enabled = true;
+  await page.reload();
+  await settled(page);
+  await expect(page.getByRole('switch', { name: 'Use AI narrative for this engagement' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Write narrative' })).toBeVisible();
+  await expect(page.locator('#ai-unavailable')).toHaveCount(0);
+});
+
 test('the completed assessment downloads its report PDF and backlog CSV; the overview shows the radar and the heatmaps', async ({ page }) => {
   test.setTimeout(120_000);
   await start(page, 'workshop', 'Report Bank');

@@ -3,6 +3,7 @@ import { test, expect, makeIdToken, signedIn, TEST_API } from './fixtures';
 import { NOTICES } from '../../packages/engine-core/src/accelerators/cost-iq/notices';
 import { createHandler as manageHandler } from '../../amplify/functions/manage-cost-assessment/handler';
 import { createHandler as reportHandler } from '../../amplify/functions/cost-iq-report/handler';
+import { createHandler as narrativeHandler } from '../../amplify/functions/cost-iq-narrative/handler';
 import { memoryStore } from '../../amplify/functions/manage-cost-assessment/store';
 import { withCompletionCalculation } from '../../amplify/functions/manage-cost-assessment/spec-support';
 import { memoryStore as finopsMemoryStore } from '../../amplify/functions/manage-finops-assessment/store';
@@ -424,6 +425,8 @@ test.describe('Cost IQ', () => {
     world.on('POST', ASSESSMENT, ({ body }) => ({ body: { ok: true, data: { ...body.snapshot, status: 'completed', respondentEmail: 'consultant@ltm.com' } } }));
     world.on('POST', '/api/evaluate/cost-iq', ({ body }) => ({ body: evaluateCostIq({ answers: body.answers, scope: body.scope }) }));
     world.on('POST', '/api/cost-iq/narrative', ({ body }) => {
+      // The AI service is on in this test (it is off in production: see the next test).
+      if (body.action === 'status') return { body: { ok: true, data: { serviceEnabled: true } } };
       sent.push(body);
       if (body.action === 'enable') { rec = { ...rec, aiEnabled: true }; return { body: { ok: true, data: { assessmentId: 'CIQ-ai-1', aiEnabled: true } } }; }
       if (body.action === 'disable') { rec = { ...rec, aiEnabled: false }; return { body: { ok: true, data: { assessmentId: 'CIQ-ai-1', aiEnabled: false } } }; }
@@ -453,6 +456,47 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
+  test('while the AI service is off the panel offers no way to switch on or write; an engagement already on can only be switched off (16 Dec 2026)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
+    const sent: any[] = [];
+    let service: 'off' | 'error' = 'off';
+    let rec: any = { assessmentId: 'CIQ-ai-2', acceleratorId: 'cost-iq', releaseId: 'r', methodologyVersion: 'm', status: 'completed', respondentEmail: 'consultant@ltm.com', selectedAreasJson: '[]', answersJson: '{}', startedAt: '2026-11-04T00:00:00Z', updatedAt: '2026-11-04T00:00:00Z', aiEnabled: false, narrativeJson: null };
+    world.on('GET', ASSESSMENT, ({ query }) => (query.assessmentId ? { body: { ok: true, data: rec } } : { body: { ok: true, data: [] } }));
+    world.on('POST', '/api/evaluate/cost-iq', ({ body }) => ({ body: evaluateCostIq({ answers: body.answers, scope: body.scope }) }));
+    world.on('POST', '/api/cost-iq/narrative', ({ body }) => {
+      sent.push(body.action);
+      if (body.action === 'status') return service === 'off' ? { body: { ok: true, data: { serviceEnabled: false } } } : { status: 500, body: { ok: false, error: 'internal_error' } };
+      if (body.action === 'disable') { rec = { ...rec, aiEnabled: false }; return { body: { ok: true, data: { assessmentId: 'CIQ-ai-2', aiEnabled: false } } }; }
+      return { status: 503, body: { ok: false, error: 'ai_service_off', message: 'AI narrative is not available yet.' } };
+    });
+    await page.goto('/cost-iq-v10?scenarios=1');
+    await page.getByRole('button', { name: 'Load Healthy' }).click();
+    await expect(page.getByText('Your technology cost & value snapshot')).toBeVisible({ timeout: 15000 });
+    const open = () => page.evaluate("testScenario = false; savedAssessment = { assessmentId: 'CIQ-ai-2', status: 'completed' }; document.getElementById('narrativeCard')?.remove(); document.getElementById('app').insertAdjacentHTML('beforeend', narrativePanelHtml()); loadNarrative()");
+    const panel = page.locator('#narrativeCard');
+    // Off at the service, off for the engagement: a plain note and no buttons.
+    await open();
+    await expect(page.locator('#narUnavailable')).toHaveText("AI narrative isn't available yet. Reports are written without AI.");
+    await expect(panel.getByRole('button')).toHaveCount(0);
+    await expect(panel.getByLabel(/Optional focus note/)).toHaveCount(0);
+    // Switched on before: only Switch off, which works.
+    rec = { ...rec, aiEnabled: true };
+    await open();
+    await expect(panel).toContainText('AI was switched on for this engagement, but no narrative can be written');
+    await expect(panel.getByRole('button')).toHaveCount(1);
+    await expect(panel.getByRole('button', { name: 'Write narrative' })).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Switch off' }).click();
+    await expect(page.locator('#narUnavailable')).toBeVisible();
+    await expect(panel.getByRole('button')).toHaveCount(0);
+    // The status cannot be read: the same, with a note that says so.
+    service = 'error';
+    await open();
+    await expect(page.locator('#narUnavailable')).toHaveText('AI narrative status could not be checked, so it is not offered. Reports are written without AI.');
+    await expect(panel.getByRole('button')).toHaveCount(0);
+    expect(sent.filter(a => a !== 'status')).toEqual(['disable']);
+    expect(world.pageErrors).toEqual([]);
+  });
+
   test('full flow against the real services: start, save, leave, resume, complete, reopen, download the report, delete; no console errors', async ({ page, context, world }) => {
     test.setTimeout(120_000);
     setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));
@@ -469,6 +513,9 @@ test.describe('Cost IQ', () => {
     world.on('GET', ASSESSMENT, async ({ claims, query }) => { const r: any = await manage(ev('GET', ASSESSMENT, claims, undefined, query)); return { status: r.statusCode, body: JSON.parse(r.body) }; });
     world.on('POST', ASSESSMENT, async ({ claims, body }) => { const r: any = await manage(ev('POST', ASSESSMENT, claims, body, {})); return { status: r.statusCode, body: JSON.parse(r.body) }; });
     world.on('POST', '/api/evaluate/cost-iq', ({ body }) => ({ body: evaluateCostIq({ answers: body.answers, scope: body.scope }) }));
+    // The narrative service as deployed: the AI service switch off, so the panel only asks for its status.
+    const narrative = narrativeHandler(store, { enabled: () => false, start: async () => { throw new Error('no narrative job may start while AI is off'); } });
+    world.on('POST', '/api/cost-iq/narrative', async ({ claims, body }) => { const r: any = await narrative(ev('POST', '/api/cost-iq/narrative', claims, body, {})); return { status: r.statusCode, body: JSON.parse(r.body) }; });
     world.on('GET', '/api/cost-iq/report', async ({ claims, query }) => {
       const r: any = await report(ev('GET', '/api/cost-iq/report', claims, undefined, query));
       return { status: r.statusCode, body: null, raw: { body: Buffer.from(r.body, r.isBase64Encoded ? 'base64' : 'utf8'), headers: { 'content-type': r.headers['Content-Type'], 'content-disposition': r.headers['Content-Disposition'] } } };
@@ -502,6 +549,7 @@ test.describe('Cost IQ', () => {
     await expect(page.getByText('Your technology cost & value snapshot')).toBeVisible();
     // The saved result carries the measured-figures and AI-narrative panels: no WCAG 2.2 AA violations there either.
     await expect(page.locator('#narrativeCard')).toBeVisible();
+    await expect(page.locator('#narUnavailable')).toHaveText("AI narrative isn't available yet. Reports are written without AI.");
     await expect(page.locator('#leverBody')).not.toContainText('Loading…');
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
     const { violations } = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

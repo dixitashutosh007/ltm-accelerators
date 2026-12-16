@@ -568,8 +568,15 @@ async function loadNarrative(){
   if(!savedAssessment||!window.CostIqPersistence?.configured()){host.innerHTML='<p class="muted">Sign in and save the assessment to use the AI narrative.</p>';return}
   let rec=null;try{rec=await window.CostIqPersistence.get(savedAssessment.assessmentId)}catch(e){rec=null}
   const on=!!(rec&&rec.aiEnabled);let stored=null;try{stored=rec&&rec.narrativeJson?JSON.parse(rec.narrativeJson):null}catch(e){stored=null}
+  // The service says whether its AI switch is on; while it is off (or cannot be checked) the narrative cannot be written, so
+  // the page offers no way to switch it on or write it. Display only: the service refuses both while it is off.
+  let service=null;try{service=await window.CostIqPersistence.narrativeStatus()}catch(e){service=null}
+  const available=!!(service&&service.serviceEnabled===true);
   const say=function(t){const m=$('narMsg');if(m)m.textContent=t};
-  host.innerHTML=(on
+  host.innerHTML=(!available
+    ?'<p class="muted" id="narUnavailable">'+(service?'AI narrative isn\'t available yet. Reports are written without AI.':'AI narrative status could not be checked, so it is not offered. Reports are written without AI.')+'</p>'
+      +(on?'<p class="muted">AI was switched on for this engagement, but no narrative can be written while AI isn\'t available. You can switch it off.</p><div class="actions"><button class="btn" type="button" id="narOff">Switch off</button></div>':'')
+    :on
     ?'<p class="muted">AI is on for this engagement. The scores, findings and recommendations, without the organisation\'s name, answers or figures, go to Claude in Amazon Bedrock in India. Nothing is sent until you choose to write.</p><label for="narFocus" class="muted">Optional focus note (up to 300 characters; the organisation\'s name is removed)</label><input class="input" id="narFocus" maxlength="300" type="text"><div class="actions"><button class="btn primary" type="button" id="narWrite">Write narrative</button><button class="btn" type="button" id="narOff">Switch off</button></div>'
     :'<p class="muted">Off. The report is written without AI. Switching on records that this engagement uses AI, and the report\'s data notice says so.</p><div class="actions"><button class="btn primary" type="button" id="narOn">Switch on for this engagement</button></div>')
     +'<div id="narResult">'+(stored&&stored.status==='ok'?narrativeBox(stored):stored&&stored.status!=='pending'?'<p class="muted">The last attempt was not used: it did not pass the checks, or could not be completed.</p>':'')+'</div><p class="muted" id="narMsg" role="status"></p>';

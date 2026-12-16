@@ -3,10 +3,14 @@
  * and the accelerator access check:
  *   POST /api/cost-iq/narrative  { action: 'enable' | 'disable', assessmentId }       the per-engagement switch
  *   POST /api/cost-iq/narrative  { action: 'generate', assessmentId, focus? }          start writing the narrative (202)
+ *   POST /api/cost-iq/narrative  { action: 'status' }                                   { serviceEnabled }: whether the service switch is on
  * The model call can outlast the API's 30-second limit, so 'generate' only records a pending state and starts the worker
  * function (cost-iq-narrative-worker) asynchronously; the page asks the assessment service until the stored state is
  * ok, rejected or error. A second 'generate' while one is pending (and under five minutes old) does not start another.
- * Off by default twice over: the service switch (AI_ENABLED) and the engagement switch, set by the consultant. The
+ * Off by default twice over: the service switch (AI_ENABLED) and the engagement switch, set by the consultant. While the
+ * service switch is off, an engagement cannot be switched on (503 ai_service_off; owner decision of 16 Dec 2026), so the
+ * report's data notice never says AI is used when nothing can be sent; switching off always works. The page reads 'status'
+ * to show the controls only when the service is on (display only: every action is checked here). The
  * model sees the redacted, client-visible result only (narrative.ts); the client name is removed from the optional
  * focus. Output that fails the grounding check is retried once and otherwise rejected: no AI text is stored or shown.
  * Every call logs its input, focus and output with the model and the input hash (CloudWatch, retention per S10). The
@@ -111,6 +115,8 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
     let body: any;
     try { body = parseBody(event); } catch { return respond(400, { ok: false, error: 'Request body is not valid JSON.' }); }
     const action = String(body?.action ?? '');
+    // Whether the service switch is on, for the page: any Cost IQ staff member, no assessment and no data.
+    if (action === 'status') return respond(200, { ok: true, data: { serviceEnabled: deps.enabled() } });
     if (!who.consultant) return respond(403, { ok: false, error: 'consultant_role_required', message: 'The AI narrative is for LTM consultants.' });
     if (!ACTIONS.has(action)) return respond(400, { ok: false, error: `action: expected one of ${[...ACTIONS].join(', ')}` });
     if (typeof body?.assessmentId !== 'string' || !body.assessmentId) return respond(400, { ok: false, error: 'assessmentId is required' });
@@ -127,6 +133,7 @@ export function createHandler(store: CostIqAssessmentStore, deps: { enabled: () 
       // D-1: only the consultant who owns the assessment.
       if (!canChange(who, item)) return respond(403, { ok: false, error: 'assessment_access_denied', message: 'Only the consultant who owns this assessment can use the AI narrative on it.' });
       const at = (deps.now ?? (() => new Date()))();
+      if (action === 'enable' && !deps.enabled()) return respond(503, { ok: false, error: 'ai_service_off', message: 'AI narrative is not available yet: it is switched off for this service, so it cannot be switched on for an engagement.' });
       if (action !== 'generate') {
         // Finding 5: switching AI off cancels a pending generation (its worker then writes nothing) in the same audited write.
         const cancel = action === 'disable'
