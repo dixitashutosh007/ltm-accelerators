@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { createHandler, runGeneration, type NarrativeJob } from './handler';
 import { narrativeWorkerStoreOver } from './outcome-store';
 import { memoryStore, type CostIqAssessmentStore } from '../manage-cost-assessment/store';
+import { memoryAuditStore } from '../manage-cost-assessment/audit';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
 import { costBrief } from '../../../packages/engine-core/src/accelerators/cost-iq/narrative';
 import { costIqReport } from '../../../packages/engine-core/src/accelerators/cost-iq/report';
@@ -72,6 +73,38 @@ describe('Cost IQ narrative service', () => {
     expect((await call(handler(stub([]).model, false), event({ action: 'generate', assessmentId: 'CIQ-1' }))).body.error).toBe('ai_service_off');
     expect((await call(handler(stub([]).model), event({ action: 'generate', assessmentId: 'CIQ-1' }))).body.error).toBe('ai_off_for_engagement');
     expect((await store.get('CIQ-1'))!.aiEnabled).toBeFalsy();
+  });
+
+  it('reports the service switch to any Cost IQ staff member, with no assessment and nothing else (owner decision, 16 Dec 2026)', async () => {
+    for (const enabled of [false, true]) {
+      const r = await call(handler(stub([]).model, enabled), event({ action: 'status' }));
+      expect(r.status).toBe(200);
+      expect(r.body.data).toEqual({ serviceEnabled: enabled });
+    }
+    // An Admin without consultant access may ask too (the page shows them the same note); someone outside Cost IQ may not.
+    expect((await call(handler(stub([]).model, false), event({ action: 'status' }, { email: 'a@example.com', sub: 'a', 'cognito:groups': ['Admin'] }))).body.data).toEqual({ serviceEnabled: false });
+    expect((await call(handler(stub([]).model, true), event({ action: 'status' }, { email: 'n@example.com', sub: 'n' }))).status).toBe(403);
+  });
+
+  it('while the service is off, an engagement cannot be switched on, and one already on can still be switched off, audited', async () => {
+    await seed();
+    const audit = memoryAuditStore();
+    const off = createHandler(store, { enabled: () => false, start: async j => { jobs.push(j); }, now: () => NOW, audit });
+    const on = await call(off, event({ action: 'enable', assessmentId: 'CIQ-1' }));
+    expect([on.status, on.body.error]).toEqual([503, 'ai_service_off']);
+    expect(on.body.message).toMatch(/not available yet/);
+    expect((await store.get('CIQ-1'))!.aiEnabled).toBeFalsy();
+    expect(audit.all()).toEqual([]);
+    // Switched on earlier (while the service was on, or before this change): switching off still works and is recorded.
+    await store.update({ assessmentId: 'CIQ-1', aiEnabled: true } as any);
+    const r = await call(off, event({ action: 'disable', assessmentId: 'CIQ-1' }));
+    expect([r.status, r.body.data.aiEnabled]).toEqual([200, false]);
+    expect((await store.get('CIQ-1'))!.aiEnabled).toBe(false);
+    expect(audit.all().map(e => e.action)).toEqual(['ai_disabled']);
+    // The refusal comes after the access checks: someone else's assessment still reads as not found.
+    const other = await call(off, event({ action: 'enable', assessmentId: 'CIQ-1' }, { email: 'other@example.com', sub: 'o', 'cognito:groups': ['Consultant'] }));
+    expect(other.status).toBe(404);
+    expect(jobs).toEqual([]);
   });
 
   it('answers at once with a pending state, then the worker writes a grounded narrative: the client name is out of the focus, and the retention moves', async () => {

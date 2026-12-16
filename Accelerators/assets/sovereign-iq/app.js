@@ -811,7 +811,20 @@
     var n = state.narrative, consultant = state.view !== 'client';
     if (!consultant && !(n && n.narrative)) return null;
     var body = h('div', { class: 'ai-body' });
-    if (consultant) {
+    if (consultant && state.aiService === undefined) loadAiService();
+    // While the service's AI switch is off (or cannot be checked) no narrative can be written, so the controls are not
+    // offered; an engagement already switched on can still be switched off. Display only: the service refuses both.
+    var available = !!(state.aiService && state.aiService.serviceEnabled === true);
+    if (consultant && !available) {
+      var offStatus = h('p', { class: 'small', id: 'ai-status', role: 'status', 'aria-live': 'polite' }, state.aiMessage || '');
+      body.appendChild(h('p', { class: 'small', id: 'ai-unavailable' }, state.aiService === undefined || state.aiService === 'loading'
+        ? 'Checking whether the AI narrative is available…'
+        : state.aiService ? 'AI narrative isn\'t available yet. Reports are written without AI.' : 'AI narrative status could not be checked, so it is not offered. Reports are written without AI.'));
+      if (state.aiEnabled) body.appendChild(h('div', { class: 'ai-controls' },
+        h('p', { class: 'small' }, 'AI was switched on for this engagement, but no narrative can be written while AI isn\'t available. You can switch it off.'),
+        h('button', { class: 'btn small', type: 'button', id: 'ai-off', onclick: function () { toggleAi(false); } }, 'Switch off')));
+      body.appendChild(offStatus);
+    } else if (consultant) {
       var status = h('p', { class: 'small', id: 'ai-status', role: 'status', 'aria-live': 'polite' }, state.aiMessage || '');
       var focus = h('input', { type: 'text', id: 'ai-focus', maxlength: '300', placeholder: 'Optional: what to emphasise, e.g. DORA and the cloud placement', value: state.aiFocus || '', disabled: !state.aiEnabled || !isFinal(),
         oninput: function (e) { state.aiFocus = e.target.value; } });
@@ -831,6 +844,19 @@
         h('p', { class: 'small muted' }, 'Written by an AI model (' + n.modelId + ') on ' + String(n.generatedAt).slice(0, 10) + ' from this result only, and checked: every number, date, regulation and provider in it appears in the result. The tabs below are the assessment of record.')));
     }
     return card('Narrative summary (AI-written)', consultant ? 'Off by default. When switched on, an AI model writes a plain-language summary from the result; text that adds anything not in the result is rejected.' : null, body, 'wide ai-card');
+  }
+
+  /** Whether the service's AI switch is on ({ serviceEnabled }), read once per assessment opened; null when it cannot be read. */
+  async function loadAiService() {
+    var forState = state, answer = null;
+    forState.aiService = 'loading';
+    try {
+      var res = await call(NARRATIVE, { method: 'POST', body: JSON.stringify({ action: 'status' }) });
+      answer = res.status === 200 && res.body && res.body.data ? { serviceEnabled: res.body.data.serviceEnabled === true } : null;
+    } catch (e) { answer = null; }
+    forState.aiService = answer;
+    // Another assessment opened, or this one closed, while the answer was on its way: it is not drawn there.
+    if (state === forState) render();
   }
 
   async function toggleAi(on) {

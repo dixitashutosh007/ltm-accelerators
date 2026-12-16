@@ -74,7 +74,8 @@ function routes(claims: Record<string, unknown>, extra: { body?: Record<string, 
     'report PDF': () => run(r, ev('GET', '/api/cost-iq/report', claims, undefined, q({ assessmentId: ID }), h)),
     'report CSV': () => run(r, ev('GET', '/api/cost-iq/report', claims, undefined, q({ assessmentId: ID, format: 'csv' }), h)),
     'CIO brief': () => run(r, ev('GET', '/api/cost-iq/report', claims, undefined, q({ assessmentId: ID, format: 'brief' }), h)),
-    'AI switch': () => run(n, ev('POST', '/api/cost-iq/narrative', claims, b({ action: 'enable', assessmentId: ID }), q(), h))
+    // Switching off: it works whatever the AI service switch, so it shows the gate alone (switching on is refused while AI is off).
+    'AI switch': () => run(n, ev('POST', '/api/cost-iq/narrative', claims, b({ action: 'disable', assessmentId: ID }), q(), h))
   };
 }
 const refusedEverywhere = async (claims: Record<string, unknown>, status: number, error: string, extra?: Parameters<typeof routes>[1]) => {
@@ -165,12 +166,15 @@ describe('Sales Preview: the release this build carries', () => {
     } finally { process.env.COST_IQ_CLIENT_EDITIONS = 'enabled'; }
   });
 
-  it('keeps the AI service off: generating a narrative is refused', async () => {
+  it('keeps the AI service off: generating a narrative and switching it on for an engagement are refused', async () => {
     process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
     const n = narrative(store, { enabled: () => false, start: async () => {}, now: () => NOW });
-    const r = await run(n, ev('POST', '/api/cost-iq/narrative', PILOT, { action: 'generate', assessmentId: ID }));
-    expect(r.status).toBe(503);
-    expect(JSON.parse(r.body).error).toBe('ai_service_off');
+    for (const action of ['generate', 'enable']) {
+      const r = await run(n, ev('POST', '/api/cost-iq/narrative', PILOT, { action, assessmentId: ID }));
+      expect(r.status, action).toBe(503);
+      expect(JSON.parse(r.body).error, action).toBe('ai_service_off');
+    }
+    expect((await store.get(ID))?.aiEnabled ?? false).toBe(false);
   });
 });
 
