@@ -24,6 +24,17 @@
 .field-label{display:block;font-weight:600;font-size:13px;margin:18px 0 6px}.field-error{color:var(--red);font-size:13px;margin-top:6px;min-height:1em}
 img,canvas,svg{max-width:100%}.wrap{padding-inline:max(16px,env(safe-area-inset-left))}
 @media(max-width:480px){.wrap{padding:16px}.hero{padding:22px}.hero h1{font-size:26px}.stat-grid,.score-grid,.report-kpi{grid-template-columns:1fr}.btn{white-space:normal}}
+/* Questionnaire usability (owner feedback, 16 Dec 2026): status colours, one-line answered questions, dropdowns, question map. */
+.q-card.q-ok{border-left:5px solid #1e7a44}.q-card.q-missing{border:1px solid #c62828;border-left:5px solid #c62828;background:#fff8f8}.q-card.q-blank{border-left:5px solid #b36b00}
+.q-card.q-collapsed{padding:12px 18px}.q-line{display:flex;gap:12px;align-items:center}.q-line-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.q-line-text b,.q-line-text .mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.q-tick{color:#1e7a44;font-weight:800}
+.q-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;background:#eef2f5;color:#33424d}.q-tag.req{background:#fdecea;color:#a12622}
+.q-issue{margin-top:10px;font-size:13px;font-weight:700;color:#a12622}.q-issue.amber{color:#7a4a00}
+.q-select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px;background:#fff;margin-top:10px;color:var(--ink)}
+.sec-status{font-size:13px;margin:4px 0 8px}.req-left{color:#a12622}
+.q-map{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.q-dot{width:30px;height:30px;border-radius:50%;border:1px solid #8797a2;background:#fff;color:#33424d;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.q-dot.ok{background:#1e7a44;color:#fff;border-color:#1e7a44}.q-dot.missing{background:#c62828;color:#fff;border-color:#c62828}.q-dot.req{border:2px solid #a12622}
+.btn.small{padding:6px 12px;font-size:13px}.linkish{background:none;border:0;padding:0;margin-top:12px;color:#0b5cad;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -108,7 +119,7 @@ function updateQuestionCount(){
   if(el) el.textContent=questionCountForSelection();
 }
 function home(){
-  const epoch=++viewEpoch;
+  const epoch=++viewEpoch;lastSection=null;showIssues=false;activeQ=null;ctxOpen={};
   completionBlocked=false;{const sc=$('spendConfirm');if(sc)sc.remove()}
   if(persistTimer&&savedAssessment&&!testScenario&&savedAssessment.status!=='completed'){clearTimeout(persistTimer);const pending=persistenceRecord('in_progress');persistQueue=persistQueue.then(()=>window.CostIqPersistence.update(pending)).catch(e=>persistStatus('Save failed · '+e.message))}
   clearTimeout(persistTimer);savedAssessment=null;testScenario=false;
@@ -285,14 +296,42 @@ function selectQuestions(areas){return allQuestions.filter(q=>BASELINE.includes(
 function applies(q){const w=q.applicableWhen;if(!w)return true;const a=answers[w.questionId];return (Array.isArray(a)?a:a==null?[]:[a]).some(v=>w.anyOf.includes(String(v)))}
 function vq(){return questions.filter(applies)}
 function sections(){const seen=[];vq().forEach(function(q){if(!seen.includes(q.section))seen.push(q.section)});return seen}
+// Questionnaire usability (owner feedback, 16 Dec 2026). activeQ: the question last worked on stays open; other answered
+// questions show as one line. showIssues: after Next is refused, required questions left blank are marked red and optional
+// scored ones amber. lastSection: a new section starts at the top of the page.
+let activeQ=null,showIssues=false,ctxOpen={},lastSection=null;
+function isAnswered(q){const a=answers[q.id];return !(a===undefined||a===null||a===''||(Array.isArray(a)&&!a.length))}
+function isRequired(q){return q.required!==false}
+// An unanswered question of this kind is scored as "Don't know", the lowest level (the rule blankScored applies).
+function countsAsDontKnow(q){const s=q.scoring||{};return !q.signalOnly&&!/signal/.test(s.method||'')&&!!(s.defaultMap||s.normalize||s.method==='scale'||s.scaleMax!=null)}
+function answerKind(q){const t=q.interaction;return t==='single-select'||t==='true-false'?'Choose one':t==='multi-select'?'Select all that apply':/ranking/.test(t)?'Select in order of priority':t==='slider'?'Move the slider':t==='stars'?'Rate 1 to 5':t==='range'?'Choose one':''}
+function answerSummary(q){const a=answers[q.id];if(a==='UNKNOWN')return 'Don’t know';const label=function(id){const o=(q.options||[]).find(function(x){return x.id===id});return o?optionLabel(q,o):String(id)};if(Array.isArray(a))return a.length+' selected: '+a.map(label).join('; ');if((q.options||[]).some(function(x){return x.id===a}))return label(a);if(q.interaction==='stars')return a+' of 5';return String(a)}
+function qState(q){return isAnswered(q)?'ok':!showIssues?'':isRequired(q)?'missing':countsAsDontKnow(q)?'blank':''}
+// Questions that carry consultant entry fields (the spend baseline on CORE-05, data-platform billing on ADP-79) stay open,
+// so those fields are never hidden behind a collapsed line.
+function hasEntryFields(q){return !!(CINPUTS&&isConsultantUser()&&(q.id==='CORE-05'||q.id==='ADP-79'))}
+// One answer from a list (single-select, a band range, true/false): a dropdown with the full option text.
+function isOneAnswer(q){return ['single-select','range','true-false'].includes(q.interaction)&&Array.isArray(q.options)&&q.options.length>0}
+function isCollapsed(q){return isAnswered(q)&&q.id!==activeQ&&!hasEntryFields(q)}
+function evidenceNote(q){if(!CINPUTS||!isConsultantUser()||!isScoredQ(q))return '';return ' · Evidence: '+(EV_LABEL[answers[CINPUTS.keys.evidencePrefix+q.id]||'STATED']||'Stated')}
+function collapsedHTML(q,n){return '<div class="q-line"><span class="q-tick" aria-hidden="true">✓</span><span class="q-no">Q'+n+'</span><span class="q-line-text"><b>'+esc(q.prompt)+'</b><span class="mini">'+esc(answerSummary(q)+evidenceNote(q))+'</span></span><button class="btn small" type="button" onclick="expandQ(\''+q.id+'\')" aria-label="Change your answer to question '+n+'">Change</button></div>'}
+function expandQ(id){activeQ=id;renderAssessment();const c=$('qc-'+id);if(c){const t=c.querySelector('select,.option,input,button');if(t)t.focus();if(c.scrollIntoView)c.scrollIntoView({block:'nearest'})}}
+function jumpQ(id){const c=$('qc-'+id);if(!c)return;if(c.scrollIntoView)c.scrollIntoView({block:'center'});const t=c.querySelector('select,.option,input,button');if(t)t.focus()}
+function openCtx(id){ctxOpen[id]=true;activeQ=id;renderAssessment();const c=$('qc-'+id);const t=c&&c.querySelector('textarea');if(t)t.focus()}
+// A dropdown choice closes the question to one line and moves on to the next unanswered question in the section.
+function pickSelect(id,v){if(v)answers[id]=v;else delete answers[id];activeQ=v?null:id;scheduleProgressSave();renderAssessment();const next=currentSectionQuestions().find(function(q){return !isAnswered(q)});const c=next&&$('qc-'+next.id);if(c){if(c.scrollIntoView)c.scrollIntoView({block:'nearest'});const t=c.querySelector('select,.option,input,button');if(t)t.focus()}}
 function renderAssessment(){
   const secs=sections();const sec=secs[sectionIndex];const qs=vq().filter(q=>q.section===sec);
   if(!qs.length){sectionIndex++;qIndex=0;if(sectionIndex>=secs.length){runEngine();return}renderAssessment();return}
+  const newSection=lastSection!==sectionIndex;if(newSection){showIssues=false;activeQ=null}
+  const left=qs.filter(q=>!isAnswered(q)),reqLeft=left.filter(isRequired).length;
+  const statusBar='<div class="sec-status" id="secStatus" role="status">'+(qs.length-left.length)+' of '+qs.length+' answered in this section · '+(reqLeft?'<b class="req-left">'+reqLeft+' required '+(reqLeft===1?'question':'questions')+' left</b>':'all required questions answered')+'</div><div class="q-map" role="group" aria-label="Questions in this section">'+qs.map(function(q,i){const st=isAnswered(q)?'ok':showIssues&&isRequired(q)?'missing':isRequired(q)?'req':'';return '<button type="button" class="q-dot '+st+'" onclick="jumpQ(\''+q.id+'\')" aria-label="Question '+(i+1)+': '+(isAnswered(q)?'answered':isRequired(q)?'required, not answered':'optional, not answered')+'">'+(i+1)+'</button>'}).join('')+'</div>';
   const answered=vq().filter(q=>answers[q.id]!==undefined).length,total=vq().length,pct=Math.round(answered/total*100);
   const rail=secs.map(function(s,i){return '<div class="rail-item '+(i===sectionIndex?'active':'')+' '+(i<sectionIndex?'done':'')+'">'+(i<sectionIndex?'✓ ':'')+esc(s)+'</div>'}).join('');
-  const cards=qs.map(function(q,i){return '<div class="q-card" style="margin-bottom:16px">'+questionHTML(q,i+1,qs.length)+'</div>'}).join('');
-  $('app').innerHTML='<div class="assessment"><aside class="rail"><div class="rail-card"><div class="mono" style="color:#9fb0bb">COST IQ</div><h3 style="margin:7px 0 12px">Diagnostic</h3><div style="font-size:11px;color:#9fb0bb;margin-bottom:10px">QUESTIONS IN ASSESSMENT</div><div style="font-size:28px;font-weight:800">'+total+'</div>'+rail+'<div style="margin-top:14px;font-size:10px;color:#8797a2">'+answered+' of '+total+' answered</div><div class="progress" style="margin-top:7px"><i style="width:'+pct+'%"></i></div></div></aside><section><div class="mini" style="margin-bottom:8px">SECTION '+(sectionIndex+1)+' OF '+secs.length+' · '+esc(sec)+' · '+qs.length+' QUESTIONS</div>'+cards+'<div class="nav"><button class="btn" onclick="backQ()">← Back</button><div class="mini">Section '+(sectionIndex+1)+' of '+secs.length+'</div><button class="btn primary" onclick="nextSection()">'+(sectionIndex===secs.length-1?'Complete assessment →':'Next section →')+'</button></div></section></div>';
+  const cards=qs.map(function(q,i){const st=qState(q);return '<div class="q-card'+(st?' q-'+st:'')+(isCollapsed(q)?' q-collapsed':'')+'" id="qc-'+esc(q.id)+'" data-qid="'+esc(q.id)+'" style="margin-bottom:16px">'+(isCollapsed(q)?collapsedHTML(q,i+1):questionHTML(q,i+1,qs.length))+'</div>'}).join('');
+  $('app').innerHTML='<div class="assessment"><aside class="rail"><div class="rail-card"><div class="mono" style="color:#9fb0bb">COST IQ</div><h3 style="margin:7px 0 12px">Diagnostic</h3><div style="font-size:11px;color:#9fb0bb;margin-bottom:10px">QUESTIONS IN ASSESSMENT</div><div style="font-size:28px;font-weight:800">'+total+'</div>'+rail+'<div style="margin-top:14px;font-size:10px;color:#8797a2">'+answered+' of '+total+' answered</div><div class="progress" style="margin-top:7px"><i style="width:'+pct+'%"></i></div></div></aside><section><div class="mini" style="margin-bottom:8px">SECTION '+(sectionIndex+1)+' OF '+secs.length+' · '+esc(sec)+' · '+qs.length+' QUESTIONS</div>'+statusBar+cards+'<div class="nav"><button class="btn" onclick="backQ()">← Back</button><div class="mini">Section '+(sectionIndex+1)+' of '+secs.length+'</div><button class="btn primary" onclick="nextSection()">'+(sectionIndex===secs.length-1?'Complete assessment →':'Next section →')+'</button></div></section></div>';
   enhanceOptions();
+  if(newSection){lastSection=sectionIndex;window.scrollTo(0,0)}
 }
 function questionHTML(q,n,total){
   let body='';
@@ -302,10 +341,15 @@ function questionHTML(q,n,total){
   else if(q.interaction==='stars'){const v=answers[q.id]||0;body='<div class="actions">'+[1,2,3,4,5].map(n=>'<button class="btn '+(v===n?'primary':'')+'" onclick="setStar(\''+q.id+'\','+n+')">★ '+n+'</button>').join('')+'</div>'+unknownButton(q)}
   else if(q.interaction==='multi-select'||q.interaction==='multi-select-ranking'||q.interaction==='allocation-ranking'){const vals=new Set(Array.isArray(answers[q.id])?answers[q.id]:[]);body=(q.options||[]).map(function(o,i){return '<div class="option '+(vals.has(o.id)?'selected':'')+'" onclick="toggle(\''+q.id+'\',\''+o.id+'\')"><span class="letter">'+String.fromCharCode(65+i)+'</span><div><div class="option-title">'+esc(optionLabel(q,o))+'</div></div></div>'}).join('')}
   else if(q.interaction==='ranking'){body=(q.options||[]).map(function(o,i){return '<div class="option '+((answers[q.id]||[]).includes(o.id)?'selected':'')+'" onclick="toggle(\''+q.id+'\',\''+o.id+'\')"><span class="letter">'+(i+1)+'</span><div class="option-title">'+esc(optionLabel(q,o))+'</div></div>'}).join('')}
+  else if(isOneAnswer(q)){const cur=answers[q.id];body='<select class="q-select" id="sel-'+esc(q.id)+'" aria-label="'+esc(q.prompt)+'" onchange="pickSelect(\''+q.id+'\',this.value)"><option value=""'+(cur?'':' selected')+'>Choose one…</option>'+(q.options||[]).map(function(o){return '<option value="'+esc(o.id)+'"'+(cur===o.id?' selected':'')+'>'+esc(optionLabel(q,o))+'</option>'}).join('')+'</select>'}
   else {body=(q.options||[]).map(function(o,i){return '<div class="option '+(answers[q.id]===o.id?'selected':'')+'" onclick="pick(\''+q.id+'\',\''+o.id+'\')"><span class="letter">'+String.fromCharCode(65+i)+'</span><div><div class="option-title">'+esc(optionLabel(q,o))+'</div></div></div>'}).join('')}
   const subjectiveAllowed=!!(q.control?.allowActual||q.interaction==='range'||q.interaction==='slider'||q.interaction==='single-select'||q.interaction==='true-false'||q.interaction==='stars');
-  const sub=subjectiveAllowed?'<div class="subjective"><div style="font-size:11px;font-weight:800;margin-bottom:5px">Additional context <span class="mini">· optional</span></div><textarea placeholder="Add context, evidence or exceptions the consultant should know about…" oninput="subjective['+JSON.stringify(q.id)+']=this.value;scheduleProgressSave()">'+esc(subjective[q.id]||'')+'</textarea></div>':'';
-  return '<span class="q-no">QUESTION '+n+' OF '+total+'</span><h2 class="q-title">'+esc(q.prompt)+'</h2>'+(q.answerGuidance?'<div class="help"><b>How to answer:</b> '+esc(q.answerGuidance)+'</div>':'')+(q.labelsByCurrency&&q.labelsByCurrency[answers[q.labelCurrencyQuestion]]?'<div class="help">These bands are approximate size classes converted at the European Central Bank reference rate dated '+esc(q.labelsRateDate||'')+'.</div>':'')+body+consultantExtras(q)+sub;
+  // Additional context stays behind a link until it is opened or holds text.
+  const subOpen=!!(subjective[q.id]||ctxOpen[q.id]);
+  const sub=!subjectiveAllowed?'':subOpen?'<div class="subjective"><div style="font-size:11px;font-weight:800;margin-bottom:5px">Additional context <span class="mini">· optional</span></div><textarea aria-label="Additional context for question '+n+'" placeholder="Add context, evidence or exceptions the consultant should know about…" oninput="subjective['+JSON.stringify(q.id)+']=this.value;scheduleProgressSave()">'+esc(subjective[q.id]||'')+'</textarea></div>':'<button type="button" class="linkish" onclick="openCtx(\''+q.id+'\')">+ Add context (optional)</button>';
+  const st=qState(q);const kind=answerKind(q);
+  const issue=st==='missing'?'<div class="q-issue">Required: please answer this question.</div>':st==='blank'?'<div class="q-issue amber">Optional. If left blank it counts as “Don’t know”, the lowest score.</div>':'';
+  return '<span class="q-no">QUESTION '+n+' OF '+total+'</span><span class="q-tag'+(isRequired(q)?' req':'')+'">'+(isRequired(q)?'Required':'Optional')+'</span>'+(kind?'<span class="q-tag">'+kind+'</span>':'')+'<h2 class="q-title">'+esc(q.prompt)+'</h2>'+(q.answerGuidance?'<div class="help"><b>How to answer:</b> '+esc(q.answerGuidance)+'</div>':'')+(q.labelsByCurrency&&q.labelsByCurrency[answers[q.labelCurrencyQuestion]]?'<div class="help">These bands are approximate size classes converted at the European Central Bank reference rate dated '+esc(q.labelsRateDate||'')+'.</div>':'')+body+issue+consultantExtras(q)+sub;
 }
 // Production plan Phase 2 (consultant only): the evidence seen behind each scored answer, and the spend baseline under the
 // categories question. Stored as flat keys beside the answers (see consultant-inputs.json); none is a question or a score.
@@ -342,9 +386,11 @@ function setBase(key,v,el){const t=$('shareTotal');let msg='';if(v===''||v==null
 // Readable text for the contract's error codes (the server sends the same codes).
 function inputProblem(errors){const e=(errors||[])[0];if(!e)return '';const q=allQuestions.find(function(x){return 'answers.'+x.id===e.path});const what=q?('“'+(q.question||q.text||q.id)+'”'):e.path.replace(/^answers\./,'');return e.code==='share_total'?'The spend split must add up to between '+CINPUTS.spendSplit.minTotal+'% and '+CINPUTS.spendSplit.maxTotal+'%. Correct it, or clear it, before completing.':'An answer cannot be used ('+what+': '+e.code.replace(/_/g,' ')+'). Correct it before completing.'}
 function unknownButton(q){return '<div class="actions" style="margin-top:8px"><button class="btn '+(answers[q.id]==='UNKNOWN'?'primary':'')+'" aria-pressed="'+(answers[q.id]==='UNKNOWN')+'" onclick="setUnknown(\''+q.id+'\')">Don’t know</button></div>'}
-function pick(id,v){answers[id]=v;scheduleProgressSave();renderAssessment()}function toggle(id,v){const a=Array.isArray(answers[id])?[...answers[id]]:[];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);answers[id]=a;scheduleProgressSave();renderAssessment()}function setStar(id,v){answers[id]=v;scheduleProgressSave();renderAssessment()}function setSlider(id,v){answers[id]=Number(v);scheduleProgressSave();const x=$('sv-'+id);if(x)x.textContent=v}function setUnknown(id){answers[id]='UNKNOWN';scheduleProgressSave();renderAssessment()}
+function pick(id,v){answers[id]=v;activeQ=id;scheduleProgressSave();renderAssessment()}function toggle(id,v){const a=Array.isArray(answers[id])?[...answers[id]]:[];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);answers[id]=a;activeQ=id;scheduleProgressSave();renderAssessment()}function setStar(id,v){answers[id]=v;activeQ=id;scheduleProgressSave();renderAssessment()}function setSlider(id,v){answers[id]=Number(v);const was=activeQ;activeQ=id;scheduleProgressSave();const x=$('sv-'+id);if(x)x.textContent=v;if(was!==id)refreshStatus()}function setUnknown(id){answers[id]='UNKNOWN';activeQ=id;scheduleProgressSave();renderAssessment()}
+// A slider is not redrawn while it is dragged; the section status and the card's colour are updated in place.
+function refreshStatus(){const qs=currentSectionQuestions();const left=qs.filter(q=>!isAnswered(q)),reqLeft=left.filter(isRequired).length;const s=$('secStatus');if(s)s.innerHTML=(qs.length-left.length)+' of '+qs.length+' answered in this section · '+(reqLeft?'<b class="req-left">'+reqLeft+' required '+(reqLeft===1?'question':'questions')+' left</b>':'all required questions answered');qs.forEach(function(q,i){const c=$('qc-'+q.id);if(c&&isAnswered(q)){c.classList.remove('q-missing','q-blank');c.classList.add('q-ok')}const d=document.querySelectorAll('.q-dot')[i];if(d&&isAnswered(q)){d.className='q-dot ok';d.setAttribute('aria-label','Question '+(i+1)+': answered')}})}
 // Scored questions shown and left blank: the engine counts each as "Don't know" (lowest level). Said before completing, not after.
-function blankScored(){return vq().filter(function(q){const s=q.scoring||{};const scored=!q.signalOnly&&!/signal/.test(s.method||'')&&(s.defaultMap||s.normalize||s.method==='scale'||s.scaleMax!=null);const a=answers[q.id];return scored&&(a===undefined||a===null||a===''||(Array.isArray(a)&&!a.length))})}
+function blankScored(){return vq().filter(function(q){return countsAsDontKnow(q)&&!isAnswered(q)})}
 let blanksAccepted=false;
 function currentSectionQuestions(){return vq().filter(q=>q.section===sections()[sectionIndex])}
 function sectionValid(){
@@ -377,8 +423,14 @@ function notify(msg){
   n.textContent=msg;if(n.scrollIntoView)n.scrollIntoView({block:'nearest'});
 }
 function nextSection(){
-  if(!sectionValid()){notify('Please answer all required questions in this section before continuing.');return}
-  if(sectionIndex===sections().length-1&&!blanksAccepted){const b=blankScored();if(b.length){notify(b.length+(b.length===1?' question is':' questions are')+' unanswered. Each counts as “Don’t know”, which is scored at the lowest level. Go back to answer '+(b.length===1?'it':'them')+', or complete the assessment as it is.');const n=$('pageNotice');const btn=document.createElement('button');btn.className='btn primary';btn.style.marginLeft='10px';btn.textContent='Complete anyway';btn.onclick=function(){blanksAccepted=true;nextSection()};n.appendChild(btn);return}}
+  if(!sectionValid()){
+    showIssues=true;activeQ=null;renderAssessment();
+    const miss=currentSectionQuestions().filter(q=>isRequired(q)&&!isAnswered(q));
+    notify('Please answer all required questions: '+miss.length+(miss.length===1?' is':' are')+' not answered yet, marked in red below.');
+    const c=miss[0]&&$('qc-'+miss[0].id);if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'});
+    return;
+  }
+  if(sectionIndex===sections().length-1&&!blanksAccepted){const b=blankScored();if(b.length){showIssues=true;renderAssessment();notify(b.length+(b.length===1?' question is':' questions are')+' unanswered. Each counts as “Don’t know”, which is scored at the lowest level. Go back to answer '+(b.length===1?'it':'them')+', or complete the assessment as it is.');const n=$('pageNotice');const btn=document.createElement('button');btn.className='btn primary';btn.style.marginLeft='10px';btn.textContent='Complete anyway';btn.onclick=function(){blanksAccepted=true;nextSection()};n.appendChild(btn);return}}
   sectionIndex++;qIndex=0;
   if(sectionIndex>=sections().length)runEngine();else renderAssessment();
 }

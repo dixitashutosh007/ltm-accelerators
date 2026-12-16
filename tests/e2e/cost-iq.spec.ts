@@ -534,6 +534,10 @@ test.describe('Cost IQ', () => {
     await page.goto('/cost-iq-v10');
     await expect(page.getByText('Flow Test Bank plc')).toBeVisible();
     await page.getByRole('button', { name: 'Resume' }).click();
+    // An answered question resumes collapsed to one line with its answer; Change reopens it with the choice kept.
+    await expect(page.locator('.q-card').first()).toHaveClass(/q-collapsed/);
+    await expect(page.locator('.q-card').first().locator('.q-tick')).toBeVisible();
+    await page.locator('.q-card').first().getByRole('button', { name: /Change your answer/ }).click();
     await expect(page.locator('.q-card').first().locator('.option[aria-checked="true"]')).toHaveCount(1);
 
     // Answer the rest and complete: the server computes and stores the result.
@@ -635,7 +639,67 @@ test.describe('Cost IQ', () => {
     await expect(page.locator('.q-card').first()).toBeVisible();
     await page.getByRole('button', { name: /Next section|Complete assessment/ }).click();
     await expect(page.getByRole('alert')).toContainText('Please answer all required questions');
+    // The unanswered required questions are flagged in red, with the reason under each.
+    await expect(page.locator('.q-card.q-missing').first()).toBeVisible();
+    await expect(page.locator('.q-card.q-missing').first()).toContainText('Required: please answer this question.');
     expect(dialogs).toEqual([]);
+    expect(world.pageErrors).toEqual([]);
+  });
+
+  test('questionnaire usability: red, amber and green flags, dropdowns for one answer, answered questions on one line, context on request, each section from the top (16 Dec 2026)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
+    world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
+    world.on('POST', ASSESSMENT, ({ body }) => ({ body: { ok: true, data: { ...body.snapshot, respondentEmail: 'consultant@ltm.com' } } }));
+    await page.goto('/cost-iq-v10');
+    await page.getByLabel('Organisation this assessment is for').fill('Example Bank plc');
+    await page.getByRole('button', { name: /Start the assessment/ }).click();
+    await expect(page.locator('.q-card').first()).toBeVisible();
+
+    // One-answer questions are dropdowns; multi-select questions keep option cards. Nothing is flagged before Next.
+    const single = await page.evaluate(() => vq().filter((q: any) => q.section === sections()[sectionIndex] && isOneAnswer(q)).map((q: any) => q.id));
+    expect(single.length).toBeGreaterThan(0);
+    for (const id of single) await expect(page.locator('#sel-' + id)).toBeVisible();
+    await expect(page.locator('.q-card[data-qid="CORE-01"] .option').first()).toBeVisible();
+    await expect(page.locator('.q-card.q-missing')).toHaveCount(0);
+    // Additional context is hidden until asked for.
+    await expect(page.locator('.q-card textarea')).toHaveCount(0);
+    const ctxId = await page.locator('.q-card').filter({ has: page.getByRole('button', { name: /Add context/ }) }).first().getAttribute('data-qid');
+    const ctxCard = page.locator('#qc-' + ctxId);
+    await ctxCard.getByRole('button', { name: /Add context/ }).click();
+    await expect(ctxCard.locator('textarea')).toBeVisible();
+
+    // Next with blanks: required ones turn red, optional scored ones amber, nothing moves on.
+    const before = await page.evaluate(() => sectionIndex);
+    await page.getByRole('button', { name: /Next section|Complete assessment/ }).click();
+    await expect(page.getByRole('alert')).toContainText('Please answer all required questions');
+    expect(await page.evaluate(() => sectionIndex)).toBe(before);
+    const req = await page.evaluate(() => vq().filter((q: any) => q.section === sections()[sectionIndex] && isRequired(q) && !isAnswered(q)).map((q: any) => q.id));
+    for (const id of req) await expect(page.locator('#qc-' + id)).toHaveClass(/q-missing/);
+    const amber = await page.evaluate(() => vq().filter((q: any) => q.section === sections()[sectionIndex] && !isRequired(q) && countsAsDontKnow(q) && !isAnswered(q)).map((q: any) => q.id));
+    for (const id of amber) { await expect(page.locator('#qc-' + id)).toHaveClass(/q-blank/); await expect(page.locator('#qc-' + id)).toContainText('counts as “Don’t know”'); }
+
+    // Answering from a dropdown turns that question green at once and folds it to one line with the answer.
+    const pickId = single[0];
+    const firstLabel = await page.locator('#sel-' + pickId + ' option').nth(1).textContent();
+    await page.locator('#sel-' + pickId).selectOption({ index: 1 });
+    const card = page.locator('#qc-' + pickId);
+    await expect(card).toHaveClass(/q-ok/);
+    await expect(card).toHaveClass(/q-collapsed/);
+    await expect(card).not.toHaveClass(/q-missing/);
+    await expect(card).toContainText(firstLabel!.trim());
+    await expect(page.locator('#secStatus')).toContainText('answered in this section');
+    // Change reopens it with the choice kept.
+    await card.getByRole('button', { name: /Change your answer/ }).click();
+    await expect(page.locator('#sel-' + pickId)).toHaveValue(await page.evaluate(id => answers[id], pickId));
+
+    // Answer the rest of the section, scroll down, go on: the next section starts at the top with no flags.
+    await page.evaluate(() => { vq().filter((q: any) => q.section === sections()[sectionIndex]).forEach((q: any) => { if (answers[q.id] !== undefined) return; answers[q.id] = q.options && q.options.length ? (q.interaction === 'multi-select' ? [q.options[0].id] : q.options[0].id) : (q.interaction === 'stars' ? 3 : 50); }); renderAssessment(); });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await page.getByRole('button', { name: /Next section/ }).click();
+    await expect.poll(() => page.evaluate(() => sectionIndex)).toBe(before + 1);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator('.q-card.q-missing, .q-card.q-blank')).toHaveCount(0);
     expect(world.pageErrors).toEqual([]);
   });
 
