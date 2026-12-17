@@ -560,7 +560,8 @@ test.describe('Cost IQ', () => {
     // (axe itself fetches the page's font stylesheet to measure contrast, which the page's CSP refuses: not a page error.)
     consoleErrors.length = 0;
     expect(violations.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.html.slice(0, 100)).join(' | ')}`)).toEqual([]);
-    const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Consultant edition (PDF)', exact: true }).click()]);
+    await page.getByLabel(/Include consultant appendix/).check();
+    const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download report', exact: true }).click()]);
     expect(d.suggestedFilename()).toMatch(/^cost-iq-flow-test-bank-plc-\d{4}-\d{2}-\d{2}-consultant\.pdf$|^cost-iq-flow-test-bank-plc-\d{4}-\d{2}-\d{2}\.pdf$/);
     await page.goto('/cost-iq-v10');
     // A completed assessment: only an administrator may delete it (WP3, OWN-3), so a consultant is not offered Delete.
@@ -997,17 +998,19 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
-  test('a user outside the Consultant group is offered the client edition only (M8)', async ({ page, context, world }) => {
+  test('a user who is not a consultant gets the one Download report button for the client report, with no consultant appendix box (M8, 17 Dec 2026)', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
     await page.goto('/cost-iq-v10');
     await page.evaluate("savedAssessment = { assessmentId: 'CIQ-x', status: 'completed' }; testScenario = false; document.getElementById('app').innerHTML = reportButtons()");
-    await expect(page.getByRole('button', { name: 'Client edition (PDF)' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Consultant edition (PDF)' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Download report', exact: true })).toBeVisible();
+    await expect(page.getByLabel(/Include consultant appendix/)).toHaveCount(0);
+    expect(await page.evaluate('reportView()')).toBe('client');
+    await expect(page.getByRole('button', { name: /edition|brief|CSV/ })).toHaveCount(0);
     expect(world.pageErrors).toEqual([]);
   });
 
-  test('a completed assessment downloads the server-built report: PDF, client edition, backlog and CIO brief, each through the API', async ({ page, context, world }) => {
+  test('one Download report button: the client report by default, the consultant edition when a consultant ticks the appendix box, each through the API (17 Dec 2026)', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
     const answers = { 'CORE-01': ['PUBLIC_CLOUD'], 'CORE-16': 'TRUE', 'ADP-42': 'UNKNOWN' };
     const areas = ['Infrastructure', 'Applications'];
@@ -1022,11 +1025,15 @@ test.describe('Cost IQ', () => {
     await page.goto('/cost-iq-v10');
     await page.getByRole('button', { name: 'View result' }).click();
     const download = async (name: string) => { const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name, exact: true }).click()]); return d.suggestedFilename(); };
-    expect(await download('Consultant edition (PDF)')).toBe('cost-iq-acme-bank.pdf');
-    expect(await download('Client edition (PDF)')).toBe('cost-iq-acme-bank.pdf');
-    expect(await download('Backlog (CSV)')).toBe('cost-iq-acme-bank.csv');
-    expect(await download('CIO brief (PDF)')).toBe('cost-iq-acme-bank.pdf');
-    expect(asked).toEqual(['?assessmentId=CIQ-stored-0001&format=pdf&view=consultant', '?assessmentId=CIQ-stored-0001&format=pdf&view=client', '?assessmentId=CIQ-stored-0001&format=csv&view=client', '?assessmentId=CIQ-stored-0001&format=brief&view=client']);
+    // Only one download button; the CIO brief and backlog are no longer offered on the page.
+    await expect(page.locator('#reportCard button')).toHaveCount(1);
+    await expect(page.getByLabel(/Include consultant appendix/)).not.toBeChecked();
+    expect(await download('Download report')).toBe('cost-iq-acme-bank.pdf');
+    await page.getByLabel(/Include consultant appendix/).check();
+    expect(await download('Download report')).toBe('cost-iq-acme-bank.pdf');
+    await page.getByLabel(/Include consultant appendix/).uncheck();
+    expect(await download('Download report')).toBe('cost-iq-acme-bank.pdf');
+    expect(asked).toEqual(['?assessmentId=CIQ-stored-0001&format=pdf&view=client', '?assessmentId=CIQ-stored-0001&format=pdf&view=consultant', '?assessmentId=CIQ-stored-0001&format=pdf&view=client']);
     expect(await page.evaluate('typeof window.jspdf')).toBe('undefined');
     expect(world.pageErrors).toEqual([]);
   });
@@ -1056,20 +1063,20 @@ test.describe('Cost IQ', () => {
     });
     await page.goto('/cost-iq-v10');
     await page.getByRole('button', { name: 'View result' }).click();
-    await page.getByRole('button', { name: 'Client edition (PDF)', exact: true }).click();
+    await page.getByRole('button', { name: 'Download report', exact: true }).click();
     await expect(page.locator('#reportNote')).toContainText('completed before calculations were stored');
     await page.getByLabel('Reason for changes on this page').fill('Report requested by the client');
     await page.getByRole('button', { name: 'Record its calculation now' }).click();
     await expect(page.locator('#reportNote')).toContainText('marked as recorded after completion');
-    const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Client edition (PDF)', exact: true }).click()]);
-    expect(d.suggestedFilename()).toMatch(/\.pdf$/);
+    const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download report', exact: true }).click()]);
+    expect(d.suggestedFilename()).toMatch(/-client\.pdf$/);
     const saved: any = await store.get(stored.assessmentId);
     expect(saved.calculationsJson).toBeTruthy();
     expect(world.pageErrors).toEqual([]);
     delete process.env.COST_IQ_CLIENT_EDITIONS;
   });
 
-  test('client editions pending counsel review: the real report service refuses them, the page disables them and says why, and the consultant editions still download (Sales Preview condition 3)', async ({ page, context, world }) => {
+  test('until the owner switches client editions on, the real report service refuses the client report, the page says why without asking again, and the consultant edition still downloads (Sales Preview condition 3; 17 Dec 2026)', async ({ page, context, world }) => {
     delete process.env.COST_IQ_CLIENT_EDITIONS;
     setPermissionSource(async () => ({ take: ['cost-iq', 'finops-iq'] }));
     setDomainStore({ check: async () => ({ allowed: true, reason: 'baseline_domain' }) });
@@ -1093,17 +1100,18 @@ test.describe('Cost IQ', () => {
     });
     await page.goto('/cost-iq-v10');
     await page.getByRole('button', { name: 'View result' }).click();
-    await page.getByRole('button', { name: 'Client edition (PDF)', exact: true }).click();
+    const btn = page.getByRole('button', { name: 'Download report', exact: true });
+    await btn.click();
     await expect(page.locator('#reportNote')).toContainText('pending counsel review');
     await expect(page.locator('#clientHeldNote')).toContainText('pending counsel review');
-    for (const name of ['CIO brief (PDF)', 'Client edition (PDF)', 'Backlog (CSV)']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
-    const pdf = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Consultant edition (PDF)', exact: true }).click()]);
+    // A second try says why at once, without another request.
+    await btn.click();
+    await expect(page.locator('#reportNote')).toContainText('Not downloaded:');
+    // With the appendix box ticked, the consultant edition still downloads.
+    await page.getByLabel(/Include consultant appendix/).check();
+    const pdf = await Promise.all([page.waitForEvent('download'), btn.click()]);
     expect(pdf[0].suggestedFilename()).toMatch(/^cost-iq-acme-bank-\d{4}-\d{2}-\d{2}\.pdf$/);
-    const csv = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Consultant backlog (CSV)', exact: true }).click()]);
-    expect(csv[0].suggestedFilename()).toMatch(/\.csv$/);
-    // The client buttons stay disabled after the consultant downloads; only one client request reached the service.
-    for (const name of ['CIO brief (PDF)', 'Client edition (PDF)', 'Backlog (CSV)']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled();
-    expect(asked).toEqual(['pdf/client', 'pdf/consultant', 'csv/consultant']);
+    expect(asked).toEqual(['pdf/client', 'pdf/consultant']);
     expect(world.pageErrors).toEqual([]);
   });
 
@@ -1135,7 +1143,7 @@ test.describe('Cost IQ', () => {
     await page.goto('/cost-iq-v10?scenarios=1');
     await page.getByRole('button', { name: 'Load Healthy' }).click();
     await expect(page.getByText('Questions answered').first()).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole('button', { name: 'Consultant edition (PDF)' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Download report' })).toHaveCount(0);
     await expect(page.getByText('produced from a saved, completed assessment')).toBeVisible();
     expect(world.pageErrors).toEqual([]);
   });
