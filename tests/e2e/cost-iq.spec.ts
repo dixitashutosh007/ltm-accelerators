@@ -720,6 +720,67 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
+  test('the result page: Overview and one tab per section, highlights, a note under each visual, cited market context, and the report download last (16 Dec 2026)', async ({ page, context, world }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
+    world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
+    world.on('POST', '/api/evaluate/cost-iq', ({ body }) => ({ body: evaluateCostIq({ answers: body.answers, scope: body.scope }) }));
+    await page.goto('/cost-iq-v10?scenarios=1');
+    await page.getByRole('button', { name: 'Load Cost Challenge' }).click();
+    await expect(page.getByText('Your technology cost & value snapshot')).toBeVisible({ timeout: 15000 });
+
+    // One tab for the overview and one for each section asked, in order.
+    const secs: string[] = await page.evaluate(() => sections());
+    await expect(page.getByRole('tab')).toHaveText(['Overview', ...secs]);
+    await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+
+    // Highlights: the five groups, drawn from the result.
+    const hl = page.locator('#highlights');
+    for (const h of ['Strengths', 'Weaknesses', 'Needs immediate attention', 'Improvement areas', 'Savings potential']) await expect(hl.getByRole('heading', { name: h })).toBeVisible();
+    const result: any = await page.evaluate('assessment');
+    const high = result.findings.filter((f: any) => f.severity === 'high');
+    if (high.length) await expect(hl.locator('.hl.now')).toContainText(high[0].title);
+    await expect(hl.locator('.hl.money')).toContainText('not a savings commitment');
+
+    // Each visual has a plain-English note; the heat map carries its score bands.
+    await expect(page.locator('#panel-0 .explain')).toHaveCount(6);
+    await expect(page.locator('.band-key')).toContainText('75–100 Strong');
+
+    // Market context: cited, dated, and marked as not an LTM benchmark.
+    const market = page.locator('#marketContext');
+    await expect(market).toBeVisible();
+    await expect(market).toContainText('not an LTM peer benchmark');
+    await expect(market.locator('cite a').first()).toHaveAttribute('href', /^https:\/\//);
+    await expect(market).toContainText('read 2026-12-17');
+
+    // A section tab: its answers, the scores it feeds and the findings its answers raised; the overview is hidden.
+    await page.getByRole('tab', { name: secs[2], exact: true }).click();
+    await expect(page.getByRole('tab', { name: secs[2], exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#panel-0')).toBeHidden();
+    const panel = page.locator('#panel-3');
+    await expect(panel.getByRole('heading', { name: secs[2], exact: true })).toBeVisible();
+    for (const h of ['Scores this section feeds', 'Findings raised from these answers', 'Your answers']) await expect(panel.getByRole('heading', { name: h })).toBeVisible();
+    const firstQ: string = await page.evaluate(s => vq().filter((q: any) => q.section === s)[0].prompt, secs[2]);
+    await expect(panel).toContainText(firstQ);
+
+    // Arrow keys move between tabs.
+    await page.getByRole('tab', { name: secs[2], exact: true }).press('ArrowLeft');
+    await expect(page.getByRole('tab', { name: secs[1], exact: true })).toBeFocused();
+    await expect(page.getByRole('tab', { name: secs[1], exact: true })).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Home');
+    await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+
+    // The report card is the last thing on the page, titled Download report.
+    expect(await page.evaluate(() => document.getElementById('app')!.lastElementChild!.id)).toBe('reportCard');
+    await expect(page.locator('#reportCard').getByRole('heading', { name: 'Download report' })).toBeVisible();
+
+    // No WCAG 2.2 AA violations on the overview or a section tab.
+    const scan = async () => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map(v => v.id);
+    expect(await scan()).toEqual([]);
+    await page.getByRole('tab', { name: secs[2], exact: true }).click();
+    expect(await scan()).toEqual([]);
+    expect(world.pageErrors).toEqual([]);
+  });
+
   test('the preliminary result prints each finding with its description, highest severity first, and says questions answered, not confidence', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
