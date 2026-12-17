@@ -714,7 +714,7 @@ function confirmCard(){
 }
 function preliminary(){
   const h=assessment.headlines||{};const ev=assessment.evidence||{};const dims=scoreEntries();const SEV={high:0,medium:1,low:2};const findings=(assessment.findings||[]).slice().sort(function(a,b){return (SEV[a.severity]??3)-(SEV[b.severity]??3)});
-  const signals=findings.slice(0,4).map(function(f){return '<div class="signal"><b>'+esc(f.title||f.id||'Finding')+'</b><span>'+esc(f.severity||'Management attention required')+(f.description?' · '+esc(f.description):'')+'</span></div>'}).join('');
+  const signals=findings.slice(0,4).map(function(f){return '<div class="signal"><b>'+esc(f.title||f.id||'Finding')+'</b><span>'+esc(f.severity?f.severity[0].toUpperCase()+f.severity.slice(1)+' priority':'Needs management attention')+(f.description?' · '+esc(f.description):'')+'</span></div>'}).join('');
   resultTab='overview';
   const secs=resultSections();
   const overview=dashboardHtml(h,ev,dims,findings)+
