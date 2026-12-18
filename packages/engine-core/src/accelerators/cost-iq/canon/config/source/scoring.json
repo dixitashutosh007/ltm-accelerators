@@ -1,131 +1,143 @@
 {
   "settings": {
-    "model": "weighted",
-    "since": "9.0.0",
-    "tierWeights": {
-      "critical": 3,
-      "important": 2,
-      "supporting": 1
-    },
-    "unknown": {
-      "critical": "lowest",
-      "other": "excluded"
-    },
-    "criticalGapCap": 50,
-    "minimumWeight": 3,
-    "factorBounds": [
-      0.75,
-      1.5
-    ],
-    "modifiers": [
-      {
-        "id": "M2",
-        "name": "Regulated",
-        "factor": 1.5,
-        "questions": [
-          "ADP-38",
-          "ADP-105",
-          "ADP-94",
-          "ADP-27",
-          "ADP-76",
-          "ADP-93"
+    "registry": "costiq-scoring-methods/1",
+    "method": "gravitas",
+    "since": "9.1.0",
+    "note": "The scoring methods this bank can score with, by id; `method` is the method of record, used unless a run names another. Each method gives its parameters and the engine model that applies them, so a new method is a new entry here, not an engine change. Only a method approved by the product owner may be added. Gravitas is the 9.0.0 weighting unchanged. Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights.",
+    "methods": {
+      "gravitas": {
+        "name": "Gravitas",
+        "role": "Method of record",
+        "summary": "Diagnostic weight: each question counts by how much it says about cost and value control (critical 3, important 2, supporting 1), adjusted within bounds for the client's situation; a critical gap caps its dimension.",
+        "approvedBy": "Product owner",
+        "approvedOn": "2026-12-18",
+        "model": "weighted",
+        "since": "9.0.0",
+        "tierWeights": {
+          "critical": 3,
+          "important": 2,
+          "supporting": 1
+        },
+        "unknown": {
+          "critical": "lowest",
+          "other": "excluded"
+        },
+        "criticalGapCap": 50,
+        "minimumWeight": 3,
+        "factorBounds": [
+          0.75,
+          1.5
         ],
-        "when": {
-          "any": [
-            {
-              "questionId": "CORE-02",
-              "anyOf": [
-                "BANKING_FINANCIAL_SERVICES",
-                "INSURANCE",
-                "HEALTHCARE_LIFE_SCIENCES",
-                "ENERGY_UTILITIES",
-                "PUBLIC_SECTOR",
-                "TELECOM"
-              ]
-            },
-            {
-              "questionId": "ADP-28",
-              "atLeast": 20
-            }
-          ]
-        }
-      },
-      {
-        "id": "M3",
-        "name": "Scale (large)",
-        "factor": 1.25,
-        "questions": [
-          "CORE-30",
-          "ADP-74",
-          "ADP-89",
-          "ADP-95",
-          "ADP-96",
-          "ADP-97",
-          "ADP-104",
-          "ADP-71",
-          "ADP-48"
-        ],
-        "when": {
-          "any": [
-            {
-              "questionId": "CORE-04",
-              "anyOf": [
-                "100M_500M",
-                "500M_1B",
-                "GT1B"
+        "modifiers": [
+          {
+            "id": "M2",
+            "name": "Regulated",
+            "factor": 1.5,
+            "questions": [
+              "ADP-38",
+              "ADP-105",
+              "ADP-94",
+              "ADP-27",
+              "ADP-76",
+              "ADP-93"
+            ],
+            "when": {
+              "any": [
+                {
+                  "questionId": "CORE-02",
+                  "anyOf": [
+                    "BANKING_FINANCIAL_SERVICES",
+                    "INSURANCE",
+                    "HEALTHCARE_LIFE_SCIENCES",
+                    "ENERGY_UTILITIES",
+                    "PUBLIC_SECTOR",
+                    "TELECOM"
+                  ]
+                },
+                {
+                  "questionId": "ADP-28",
+                  "atLeast": 20
+                }
               ]
             }
-          ]
-        }
-      },
-      {
-        "id": "M3S",
-        "name": "Scale (small)",
-        "factor": 0.75,
-        "questions": [
-          "CORE-47",
-          "ADP-80",
-          "ADP-67",
-          "ADP-69",
-          "ADP-62"
-        ],
-        "when": {
-          "any": [
-            {
-              "questionId": "CORE-04",
-              "anyOf": [
-                "LT5M",
-                "5M_25M"
+          },
+          {
+            "id": "M3",
+            "name": "Scale (large)",
+            "factor": 1.25,
+            "questions": [
+              "CORE-30",
+              "ADP-74",
+              "ADP-89",
+              "ADP-95",
+              "ADP-96",
+              "ADP-97",
+              "ADP-104",
+              "ADP-71",
+              "ADP-48"
+            ],
+            "when": {
+              "any": [
+                {
+                  "questionId": "CORE-04",
+                  "anyOf": [
+                    "100M_500M",
+                    "500M_1B",
+                    "GT1B"
+                  ]
+                }
               ]
             }
-          ]
-        }
-      },
-      {
-        "id": "M4",
-        "name": "Sourcing",
-        "factor": 1.5,
-        "questions": [
-          "ADP-14",
-          "ADP-36",
-          "CORE-37",
-          "ADP-63",
-          "ADP-18"
-        ],
-        "when": {
-          "any": [
-            {
-              "questionId": "CORE-36",
-              "anyOf": [
-                "50_75",
-                "GT75"
+          },
+          {
+            "id": "M3S",
+            "name": "Scale (small)",
+            "factor": 0.75,
+            "questions": [
+              "CORE-47",
+              "ADP-80",
+              "ADP-67",
+              "ADP-69",
+              "ADP-62"
+            ],
+            "when": {
+              "any": [
+                {
+                  "questionId": "CORE-04",
+                  "anyOf": [
+                    "LT5M",
+                    "5M_25M"
+                  ]
+                }
               ]
             }
-          ]
-        }
+          },
+          {
+            "id": "M4",
+            "name": "Sourcing",
+            "factor": 1.5,
+            "questions": [
+              "ADP-14",
+              "ADP-36",
+              "CORE-37",
+              "ADP-63",
+              "ADP-18"
+            ],
+            "when": {
+              "any": [
+                {
+                  "questionId": "CORE-36",
+                  "anyOf": [
+                    "50_75",
+                    "GT75"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       }
-    ],
-    "note": "Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights."
+    }
   },
   "questions": {
     "CORE-01": {

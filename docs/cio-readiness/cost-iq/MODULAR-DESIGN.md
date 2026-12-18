@@ -37,7 +37,7 @@ A report would read: *"Scored by Gravitas, Meridian Regulated, methodology 9.0.0
 The bank is edited as three source files in `packages/engine-core/src/accelerators/cost-iq/canon/config/source/`:
 
 - **`questions.json`**: wording, options, help, areas, when each question is shown, and links to findings. Each question keeps `"scoring": "see scoring.json"` where its scoring goes.
-- **`scoring.json`**: each question's scoring (method, dimensions, tier, answer values, curve), keyed by question ID, and the scoring model (`settings`: tier weights, cap, minimum weight, modifiers).
+- **`scoring.json`**: each question's scoring (method, dimensions, tier, answer values, curve), keyed by question ID, and, from 9.1.0, the registry of named scoring methods (`settings.methods`; see section 5).
 - **`framework.json`**: the manifest (including `masterVersion`), dimensions, rules, findings, recommendations, other settings, the audit record and the top-level field order.
 
 `scripts/build-cost-iq-bank.cjs` (`npm run build:costiq-bank`) combines them into the runtime bank, `canon/config/master-v6.6.json`. That file is still the one the engine, services, reports, governance and the version lock read, so nothing downstream changed. Step 1 changed no score, no wording and no byte of the runtime bank.
@@ -70,12 +70,28 @@ The test `cost-iq-report-links.test.ts` also renders all seven reference clients
 - **ADP-50** feeds a waste-slider check in `plausibility.ts`. New assessments never answer it; an earlier assessment that did still gets the check when its report is rendered again.
 - **ADP-44** is named only in rationale text in `indicative-ranges.json`. No effect on results.
 
-## 5. Next steps (planned)
+## 5. Step 3: named scoring methods (methodology 9.1.0)
 
-**Step 3: named scoring methods.**
-- Gravitas becomes the named method in `scoring.json`.
-- The engine reads methods from a registry, so Amplitude, Fulcrum and the Meridians are scoring files, not engine changes.
-- The result records the method and profile, and the report names them.
+`settings` in `scoring.json` is a registry:
+- `method` names the method of record, `gravitas`;
+- `methods` holds each method by ID: its name, role, approval, the engine model it uses (`weighted` or `equal`) and its parameters (tier weights, critical-gap cap, minimum weight, modifier bounds, modifiers).
+
+Gravitas is the 9.0.0 weighting, unchanged. Every reference client scores exactly as under 9.0.0, which the test `cost-iq-scoring-methods.test.ts` checks dimension by dimension.
+
+The engine:
+- scores with the method of record unless a run names another registered method (`options.scoringMethod`; not yet offered on the page or the API);
+- refuses a method that is not registered, or one with an unknown model, rather than falling back to the default;
+- records the method on the result (`scoring.method`), and the report and the page name it.
+
+Results saved under 9.0.0 name no method and keep their wording; banks before 9.0.0 keep equal weights.
+
+**Adding a method** (Amplitude, Fulcrum or a Meridian profile), once the product owner approves its design:
+1. Add an entry under `methods` in `scoring.json` with its name, role, model and parameters.
+2. Rebuild the bank, bump the methodology version, and refresh the version lock.
+3. If it needs a calculation the engine cannot express yet (Fulcrum weights by spend), that calculation is an engine change, made once and then reused by any method that names it.
+4. Offering a choice of method to consultants is a separate page and API change.
+
+## 6. Next steps (planned)
 
 **Step 4: every released bank archived automatically.**
 - Each assessment records the versions of its questions, scoring, engine and report.

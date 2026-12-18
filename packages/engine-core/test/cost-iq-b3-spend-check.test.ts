@@ -161,6 +161,6 @@ describe('B-3: the confirmation reason', () => {
 
 describe('B-3: engine version', () => {
   // Methodology 8.0.0 moved the engine to 10.10.0 (retired-question codes, archived bank for earlier reports); the spend check is unchanged.
-  // Methodology 9.0.0 moved it to 11.0.0 (weighted scoring); the spend check is unchanged.
-  it('is 11.0.0 (10.9.0 introduced the spend check)', () => expect(release.ENGINE_VERSION).toBe('11.0.0'));
+  // Methodology 9.0.0 moved it to 11.0.0 (weighted scoring) and 9.1.0 to 11.1.0 (named scoring methods); the spend check is unchanged.
+  it('is 11.1.0 (10.9.0 introduced the spend check)', () => expect(release.ENGINE_VERSION).toBe('11.1.0'));
 });

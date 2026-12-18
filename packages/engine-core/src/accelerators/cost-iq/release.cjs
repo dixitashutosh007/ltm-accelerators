@@ -38,7 +38,9 @@ const references = require('./published-references.json');
 // supporting 1) with bounded modifiers; critical questions use a control curve and score "Don't know" at 0, other questions
 // leave it out; a critical gap caps its dimension; the result records coverage and critical gaps. Results saved under earlier
 // methodologies keep the scores they were completed with; their reports keep the equal-weight wording.
-const ENGINE_VERSION = '11.0.0';
+// 11.1.0: methodology 9.1.0, scoring methods are a named registry in the bank (settings.scoring.methods). Gravitas, the
+// 9.0.0 weighting unchanged, is the method of record; the result and the report name the method. Scores are unchanged.
+const ENGINE_VERSION = '11.1.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';

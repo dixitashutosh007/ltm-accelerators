@@ -22,7 +22,8 @@ const goldens = JSON.parse(readFileSync(join(__dirname, '../../../docs/cio-readi
 const BEST: Record<string, unknown> = goldens.clients.find((c: any) => c.id === 'best possible answers').answers;
 const MIXED: Record<string, unknown> = goldens.clients.find((c: any) => c.id === 'profile: mixed').answers;
 const Q = new Map<string, any>(cfg.questions.map((q: any) => [q.id, q]));
-const S = cfg.settings.scoring;
+// From 9.1.0 the weighting is the registered method Gravitas, the method of record; its parameters are 9.0.0's unchanged.
+const S = cfg.settings.scoring.methods.gravitas;
 
 const run = (answers: Record<string, unknown>) => adapter.evaluateCostIq({ answers });
 const cost = (a: Record<string, unknown>) => run(a).headlines.costIQ;
@@ -49,14 +50,15 @@ describe('Cost IQ 9.0.0: the weighted model as configured', () => {
   });
 
   it('is the approved model: tiers 3/2/1, cap 50, minimum weight 3, factors within 0.75 to 1.5', () => {
-    expect(S).toMatchObject({ model: 'weighted', since: '9.0.0', tierWeights: { critical: 3, important: 2, supporting: 1 }, unknown: { critical: 'lowest', other: 'excluded' }, criticalGapCap: 50, minimumWeight: 3, factorBounds: [0.75, 1.5] });
+    expect(cfg.settings.scoring.method).toBe('gravitas');
+    expect(S).toMatchObject({ name: 'Gravitas', model: 'weighted', since: '9.0.0', tierWeights: { critical: 3, important: 2, supporting: 1 }, unknown: { critical: 'lowest', other: 'excluded' }, criticalGapCap: 50, minimumWeight: 3, factorBounds: [0.75, 1.5] });
     expect(S.modifiers.map((m: any) => m.id)).toEqual(['M2', 'M3', 'M3S', 'M4']);
     for (const m of S.modifiers) {
       expect(m.factor, m.id).toBeGreaterThanOrEqual(0.75);
       expect(m.factor, m.id).toBeLessThanOrEqual(1.5);
       for (const id of m.questions) expect(Q.get(id)?.scoring?.weightTier, `${m.id} ${id}`).toBeTruthy();
     }
-    expect(cfg.manifest).toMatchObject({ masterVersion: '9.0.0', releaseId: 'COSTIQ-2.2.0-PREVIEW' });
+    expect(cfg.manifest).toMatchObject({ masterVersion: '9.1.0', releaseId: 'COSTIQ-2.3.0-PREVIEW' });
   });
 
   it('gives every scored question a tier, 107 in all, and nothing outside the three tiers', () => {

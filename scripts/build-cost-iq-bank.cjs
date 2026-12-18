@@ -5,7 +5,7 @@
  *
  *   canon/config/source/questions.json   the questions: wording, options, help, areas, when each is shown, links to findings
  *   canon/config/source/scoring.json     the weightage: each question's scoring (tier, answer values, curve, dimensions)
- *                                        and the scoring model (settings.scoring: tier weights, cap, minimum weight, modifiers)
+ *                                        and the registry of named scoring methods (settings.scoring.methods; from 9.1.0)
  *   canon/config/source/framework.json   everything else: manifest, dimensions, rules, findings, recommendations, settings, audit
  *
  * The engine, the services and the reports read one file, canon/config/master-v6.6.json, and governance and the version
