@@ -1,0 +1,290 @@
+{
+  "schema": "costiq-report-links/1",
+  "note": "Every file outside the question bank that depends on particular questions, by section. scripts/check-cost-iq-report-links.cjs checks it whenever the bank is built and in CI: each linked question must exist and still be asked, each listed option must exist, and each file must name exactly the questions listed for it here. A retired question a file still names must be listed under \"retired\" with the reason. Modular design, step 2 (18 Dec 2026).",
+  "files": {
+    "packages/engine-core/src/accelerators/cost-iq/report.ts": {
+      "role": "Report document (consultant and client editions)",
+      "links": [
+        {
+          "section": "Currency the report states amounts in",
+          "questions": [
+            "CTX-01"
+          ]
+        },
+        {
+          "section": "Scope: the estate the client described",
+          "questions": [
+            "CORE-01"
+          ]
+        },
+        {
+          "section": "Client situation",
+          "questions": [
+            "CORE-02",
+            "CORE-03",
+            "CORE-04",
+            "CTX-02",
+            "CTX-03",
+            "CTX-04",
+            "CTX-05"
+          ]
+        },
+        {
+          "section": "What the spend figure includes",
+          "questions": [
+            "CORE-05"
+          ],
+          "options": {
+            "CORE-05": [
+              "OTHER",
+              "UNKNOWN"
+            ]
+          }
+        },
+        {
+          "section": "Priorities, pressure and constraints",
+          "questions": [
+            "CORE-07",
+            "CORE-08",
+            "CORE-10",
+            "CORE-45",
+            "ADP-56",
+            "ADP-57"
+          ]
+        },
+        {
+          "section": "The client's view against the findings",
+          "questions": [
+            "CORE-09",
+            "ADP-55"
+          ]
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/cio-context.cjs": {
+      "role": "CIO context for the report",
+      "links": [
+        {
+          "section": "The client's view against the findings",
+          "questions": [
+            "CORE-09",
+            "ADP-55"
+          ]
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/cio-context.json": {
+      "role": "CIO context: answers placed beside the findings they qualify",
+      "links": [
+        {
+          "section": "Finding context and unconfirmed hotspots",
+          "questions": [
+            "ADP-10",
+            "ADP-12",
+            "ADP-17",
+            "ADP-19",
+            "ADP-20",
+            "ADP-21",
+            "ADP-24",
+            "ADP-28",
+            "ADP-40",
+            "ADP-53",
+            "ADP-55",
+            "ADP-56",
+            "ADP-57",
+            "CORE-02",
+            "CORE-03",
+            "CORE-04",
+            "CORE-05",
+            "CORE-07",
+            "CORE-08",
+            "CORE-09",
+            "CORE-10",
+            "CORE-14",
+            "CORE-19",
+            "CORE-29",
+            "CORE-31",
+            "CORE-32",
+            "CORE-36",
+            "CORE-38",
+            "CORE-39",
+            "CORE-42",
+            "CORE-45",
+            "CTX-01",
+            "CTX-02",
+            "CTX-03",
+            "CTX-04",
+            "CTX-05"
+          ]
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/calculation.ts": {
+      "role": "Stored calculation",
+      "links": [
+        {
+          "section": "Currency of the stored calculation",
+          "questions": [
+            "CTX-01"
+          ]
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/indicative.ts": {
+      "role": "Indicative ranges in the report",
+      "links": [
+        {
+          "section": "Spend base, currency and spend coverage",
+          "questions": [
+            "CORE-04",
+            "CORE-05",
+            "CTX-01"
+          ],
+          "options": {
+            "CORE-05": [
+              "UNKNOWN"
+            ]
+          }
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/indicative-ranges.json": {
+      "role": "Indicative-range library",
+      "links": [
+        {
+          "section": "Sizing triggers and their rationale",
+          "questions": [
+            "ADP-14",
+            "ADP-36",
+            "ADP-47",
+            "ADP-48",
+            "CORE-05",
+            "CORE-28",
+            "CORE-37"
+          ]
+        }
+      ],
+      "retired": [
+        {
+          "id": "ADP-35",
+          "why": "One of the three questions that let F-011 be sized (sizingTriggers). Kept on purpose when it was retired in 8.0.0 (change record, deviation 4), so that recalculated earlier assessments are sized as before. New assessments size F-011 through ADP-14, which asks the same thing, or ADP-36."
+        },
+        {
+          "id": "ADP-44",
+          "why": "Named only in the F-011 rationale text; no calculation reads it."
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/non-cloud-levers.ts": {
+      "role": "Non-cloud levers in the report",
+      "links": [
+        {
+          "section": "Currency of the lever amounts",
+          "questions": [
+            "CTX-01"
+          ]
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/plausibility.ts": {
+      "role": "Plausibility checks shown to the consultant",
+      "links": [
+        {
+          "section": "Answers worth confirming",
+          "questions": [
+            "ADP-21",
+            "ADP-22",
+            "ADP-29",
+            "ADP-37",
+            "ADP-46",
+            "CORE-03",
+            "CORE-04",
+            "CORE-06",
+            "CORE-12",
+            "CORE-13",
+            "CORE-17",
+            "CORE-34"
+          ]
+        }
+      ],
+      "retired": [
+        {
+          "id": "ADP-50",
+          "why": "A waste-slider check on duplicated M&A capability. Retired in 8.0.0: new assessments never answer it, but an earlier assessment that did still gets the check when its report is rendered again, so it stays."
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/spend-check.ts": {
+      "role": "Spend check",
+      "links": [
+        {
+          "section": "Spend figure against the revenue band",
+          "questions": [
+            "CORE-04"
+          ]
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/input-contract.cjs": {
+      "role": "Input rules",
+      "links": [
+        {
+          "section": "\"Don't know\" is exclusive on the spend-coverage question",
+          "questions": [
+            "CORE-05"
+          ],
+          "options": {
+            "CORE-05": [
+              "UNKNOWN"
+            ]
+          }
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/consultant-inputs.json": {
+      "role": "Consultant inputs",
+      "links": [
+        {
+          "section": "Spend split and billing questions",
+          "questions": [
+            "ADP-79",
+            "CORE-05"
+          ]
+        }
+      ]
+    },
+    "packages/engine-core/src/accelerators/cost-iq/published-references.json": {
+      "role": "Published reference figures",
+      "links": [
+        {
+          "section": "Revenue and spend bands",
+          "questions": [
+            "CORE-03",
+            "CORE-04"
+          ]
+        }
+      ]
+    },
+    "Accelerators/cost-iq-v10.html": {
+      "role": "Assessment and result page",
+      "links": [
+        {
+          "section": "Footprint, spend, currency and spend-split inputs",
+          "questions": [
+            "ADP-79",
+            "CORE-01",
+            "CORE-03",
+            "CORE-04",
+            "CORE-05",
+            "CTX-01"
+          ],
+          "options": {
+            "CORE-05": [
+              "UNKNOWN"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

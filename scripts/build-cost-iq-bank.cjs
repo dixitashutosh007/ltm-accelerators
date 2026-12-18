@@ -14,6 +14,9 @@
  *   node scripts/build-cost-iq-bank.cjs           rebuild master-v6.6.json when its content differs from the sources
  *   node scripts/build-cost-iq-bank.cjs --check   fail if they differ (CI runs the same comparison as a unit test)
  *
+ * Either way it first checks the report links (scripts/check-cost-iq-report-links.cjs) and refuses an edit that would break
+ * a report section, the page or a report-side module.
+ *
  * A rebuild changes a governed file, so it needs a methodology version bump (the version lock refuses otherwise) and the
  * owner's governance comments, as any methodology change does. When the content is unchanged the file is left byte for
  * byte as it is: some numbers in it are written as 100.0, which a rewrite would turn into 100.
@@ -80,6 +83,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function main(argv) {
   const bank = compose(), current = read(MASTER);
+  // Step 2: an edit that breaks a report, the page or a report-side module is refused here, naming the section.
+  const { problems } = require('./check-cost-iq-report-links.cjs').checkLinks(bank);
+  if (problems.length) {
+    console.error(`Cost IQ bank: the edit breaks ${problems.length} report link(s); master-v6.6.json was not changed.\n- ${problems.join('\n- ')}`);
+    return 1;
+  }
   if (same(bank, current)) { console.log('Cost IQ bank: master-v6.6.json matches its sources.'); return 0; }
   if (argv.includes('--check')) {
     console.error('Cost IQ bank: master-v6.6.json does not match its sources. Run: node scripts/build-cost-iq-bank.cjs');
