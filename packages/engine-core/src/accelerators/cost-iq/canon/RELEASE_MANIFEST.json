@@ -1,7 +1,7 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.1.0-PREVIEW",
+  "releaseId": "COSTIQ-2.2.0-PREVIEW",
   "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
@@ -9,7 +9,7 @@
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "8.0.0",
+    "masterVersion": "9.0.0",
     "findingCalibrationVersion": "7.4.0",
     "opportunityGateVersion": "7.1.0"
   },
@@ -35,6 +35,6 @@
     "approvedBy": "Product owner",
     "approvedOn": "2026-12-18",
     "decision": "APPROVED",
-    "note": "Sales Preview: approved by the product owner on 18 Dec 2026 for consultant-led use only. Methodology 8.0.0 (143 questions, 18 dimensions) replaces 7.0.1. No practice-lead validation of methodology 8.0.0 or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
+    "note": "Sales Preview: approved by the product owner on 18 Dec 2026 for consultant-led use only. Methodology 9.0.0 (weighted scoring; 143 questions, 18 dimensions) replaces 8.0.0. No practice-lead validation of methodology 9.0.0, its question weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }

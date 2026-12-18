@@ -743,7 +743,10 @@ test.describe('Cost IQ', () => {
     await expect(hl.locator('.hl.money')).toContainText('not a savings commitment');
 
     // Each visual has a plain-English note; the heat map carries its score bands.
-    await expect(page.locator('#panel-0 .explain')).toHaveCount(6);
+    // 9.0.0 adds a seventh visual: coverage and critical gaps under the heat map, with the weighted method in the heat map's note.
+    await expect(page.locator('#panel-0 .explain')).toHaveCount(7);
+    await expect(page.locator('#coverageCard')).toContainText('of the weight answered');
+    await expect(page.locator('#panel-0')).toContainText('weighted average');
     await expect(page.locator('.band-key')).toContainText('75–100 Strong');
 
     // Market context: cited, dated, and marked as not an LTM benchmark.

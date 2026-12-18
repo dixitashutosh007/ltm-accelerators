@@ -104,9 +104,11 @@ describe('Cost IQ question bank', () => {
     expect(engine.scoreQuestion(q('ADP-06'), 'NONE', {})).toBeGreaterThan(engine.scoreQuestion(q('ADP-06'), 'GT10', {}));
     expect(engine.scoreQuestion(q('ADP-06'), 'UNKNOWN', {})).toBe(engine.scoreQuestion(q('ADP-06'), 'GT10', {}));
     expect(engine.scoreQuestion(q('ADP-08'), 5, {})).toBeGreaterThan(engine.scoreQuestion(q('ADP-08'), 60, {}));
-    for (const id of ['CORE-01', 'CORE-05', 'CORE-07', 'CORE-09', 'ADP-10', 'ADP-12', 'ADP-17', 'ADP-19', 'ADP-20']) expect(isContext(q(id)), id).toBe(true);
+    for (const id of ['CORE-01', 'CORE-05', 'CORE-07', 'CORE-09', 'ADP-10', 'ADP-12', 'ADP-17', 'ADP-19']) expect(isContext(q(id)), id).toBe(true);
+    // ADP-20 (self-rated SaaS management, stars) has been scored since 9.0.0: supporting weight, COST-07.
+    expect(q('ADP-20').scoring).toMatchObject({ method: 'scale', weightTier: 'supporting', dimensionIds: ['COST-07'] });
     // Context never carries a dimension that could be scored from it.
-    for (const id of ['CORE-01', 'ADP-20']) expect(q(id).scoring.dimensionIds).toBeUndefined();
+    for (const id of ['CORE-01']) expect(q(id).scoring.dimensionIds).toBeUndefined();
   });
 
   it('merges CORE-23 into CORE-01, which now names virtualization and colocation', () => {
@@ -119,8 +121,12 @@ describe('Cost IQ question bank', () => {
     const run = (answers: object) => adapter.evaluateCostIq({ answers });
     const cost05 = (r: any) => r.dimensions.find((d: any) => d.id === 'COST-05').score;
     // Colocation: scored when the footprint includes it, not scored when it does not or is unanswered.
-    expect(cost05(run({ 'CORE-01': ['COLO'], 'ADP-13': 'CONTINUOUS' }))).toBe(100);
+    // 9.0.0: one supporting answer is below the minimum weight a dimension needs, so the colocation answer is paired with an important one (weight 1 + 2).
+    expect(cost05(run({ 'CORE-01': ['COLO'], 'ADP-13': 'CONTINUOUS', 'CORE-33': 'A' }))).toBe(100);
+    const answered05 = (r: any) => r.dimensions.find((d: any) => d.id === 'COST-05').answered;
+    expect(answered05(run({ 'CORE-01': ['COLO'], 'ADP-13': 'CONTINUOUS' }))).toBe(1);
     expect(cost05(run({ 'CORE-01': ['PUBLIC_CLOUD'], 'ADP-13': 'UNCLEAR' }))).toBeNull();
+    expect(answered05(run({ 'CORE-01': ['PUBLIC_CLOUD'], 'ADP-13': 'UNCLEAR' }))).toBe(0);
     expect(cost05(run({ 'ADP-13': 'UNCLEAR' }))).toBeNull();
     // Their answers do not count towards completeness when hidden.
     const gated = ['ADP-09', 'ADP-11', 'ADP-13', 'ADP-14'].map(id => questions.find((q: any) => q.id === id));
@@ -301,7 +307,9 @@ describe('Cost IQ question bank', () => {
       let seed = 1; const next = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
       for (const q of questions) {
         if (!shown.has(q.id) || q.id === 'CORE-01') continue;
-        const opts = (q.options || []).map((o: any) => o.id);
+        // 9.0.0: "Don't know" on a non-critical question is left out of the score and lowers coverage instead, so a dimension can go
+        // unscored when the client does not know; the floor below is for a run answered without "Don't know" (the coverage test is in cost-iq-weighted).
+        const opts = (q.options || []).map((o: any) => o.id).filter((id: string) => id !== 'UNKNOWN');
         if (opts.length) answers[q.id] = q.interaction === 'multi-select' ? [opts[0]] : opts[Math.floor(next() * opts.length)];
         else if (q.interaction === 'stars') answers[q.id] = 3; else if (['slider', 'range'].includes(q.interaction)) answers[q.id] = Math.floor(next() * 100);
       }
