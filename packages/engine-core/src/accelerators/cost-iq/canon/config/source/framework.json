@@ -1,0 +1,1683 @@
+{
+  "order": [
+    "manifest",
+    "dimensions",
+    "questions",
+    "rules",
+    "findings",
+    "recommendations",
+    "settings",
+    "audit",
+    "governance"
+  ],
+  "manifest": {
+    "product": "Cost IQ",
+    "schemaVersion": "1.2",
+    "masterVersion": "9.0.0",
+    "releaseId": "COSTIQ-2.2.0-PREVIEW",
+    "releaseStatus": "approved",
+    "lastUpdated": "2026-12-18",
+    "author": "LTM Cost IQ Methodology",
+    "canonicalSource": "master-config.json",
+    "methodologyOwner": "Infrastructure Technology Advisory",
+    "approvalModel": "single-owner",
+    "questionDesign": "Full 105-question CIO answer-experience redesign — CORE-01 to CORE-45 reviewed through v6.5; ADP-01 to ADP-20 reviewed in v6.6.",
+    "questionDesignPrinciples": [
+      "CIO hypothesis is captured separately from engine findings and is not treated as evidence.",
+      "Initial assessment is hybrid: executive ranges/qualitative responses first; actuals and evidence are validated later.",
+      "Cost IQ and Value IQ are executive headline scores with confidence shown independently.",
+      "Economic opportunity and practical/actionable opportunity are distinct outputs.",
+      "Illustrative savings ranges require evidence validation before any savings commitment.",
+      "Stable IDs connect answer -> signal -> score -> finding -> opportunity -> recommendation -> LTM service.",
+      "Opportunity sizing distinguishes economic addressability from practical actionability using explicit feasibility constraints.",
+      "Trade-off, hypothesis, hotspot and context questions are used as signals and are not scored by option count or position.",
+      "Maturity scoring uses semantic option IDs rather than positional A/B/C mappings wherever a deterministic score is intended."
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "COST-01",
+      "name": "Spend Transparency",
+      "definition": "Visibility of total technology spend, allocation, ownership and data quality",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-02",
+      "name": "Cost Governance",
+      "definition": "Budgeting, forecasting, challenge mechanisms and decision rights",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-03",
+      "name": "Cloud Economics",
+      "definition": "Cloud consumption, allocation, optimization and commercial commitments",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-04",
+      "name": "SaaS & Software Economics",
+      "definition": "SaaS/software usage, licensing, overlap and renewal economics",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-05",
+      "name": "Infrastructure Economics",
+      "definition": "Data-centre, hosting, capacity, hardware lifecycle and resilience economics",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-06",
+      "name": "Workforce Economics",
+      "definition": "Internal/external capacity, skills mix and productivity",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-07",
+      "name": "Vendor & Commercial Economics",
+      "definition": "Contracts, vendor leverage, sourcing and commercial optimization",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-08",
+      "name": "Operations Economics",
+      "definition": "IT operations, automation, service management and productivity",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-09",
+      "name": "Architecture & Technology Economics",
+      "definition": "Architecture, technical debt, complexity and technology choices",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-10",
+      "name": "Application Economics",
+      "definition": "Application portfolio, lifecycle, ownership and total cost",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-11",
+      "name": "Platform, Storage & Data Economics",
+      "definition": "Storage tiering, backup, database licensing, non-production environments and AI infrastructure capacity",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-12",
+      "name": "Workplace, Network & Support Economics",
+      "definition": "End-user devices, virtual desktops, productivity licences, network and telecom, service desk and administration",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "VALUE-01",
+      "name": "Business Alignment",
+      "definition": "Alignment of technology investment with enterprise strategy",
+      "type": "value",
+      "weight": 1
+    },
+    {
+      "id": "VALUE-02",
+      "name": "Investment Effectiveness",
+      "definition": "Quality of investment choices and capital allocation",
+      "type": "value",
+      "weight": 1
+    },
+    {
+      "id": "VALUE-03",
+      "name": "Benefits Realization",
+      "definition": "Measurement and realization of expected business outcomes",
+      "type": "value",
+      "weight": 1
+    },
+    {
+      "id": "VALUE-04",
+      "name": "Technology Productivity",
+      "definition": "Technology's contribution to business and workforce productivity",
+      "type": "value",
+      "weight": 1
+    },
+    {
+      "id": "VALUE-05",
+      "name": "Strategic Agility",
+      "definition": "Ability to redirect investment and respond to changing priorities",
+      "type": "value",
+      "weight": 1
+    },
+    {
+      "id": "VALUE-06",
+      "name": "Business Satisfaction",
+      "definition": "Business perception of technology value relative to cost",
+      "type": "value",
+      "weight": 1
+    }
+  ],
+  "rules": [
+    {
+      "id": "TR-01",
+      "area": "Environment",
+      "condition": "Public Cloud selected",
+      "action": "Moved to FinOps IQ (CQ3a): cloud practice questions ADP-01 to ADP-05 are no longer asked here",
+      "triggerKey": "Public Cloud",
+      "enabled": false,
+      "version": 1,
+      "adaptiveAction": [],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-02",
+      "area": "Environment",
+      "condition": "SaaS selected",
+      "action": "Activate ADP-06 to ADP-08",
+      "triggerKey": "SaaS",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-06 to ADP-08"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-03",
+      "area": "Technology",
+      "condition": "VMware selected",
+      "action": "Activate ADP-09 to ADP-10",
+      "triggerKey": "VMware",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-09 to ADP-10"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-04",
+      "area": "Environment",
+      "condition": "On-Prem selected",
+      "action": "Activate ADP-11 to ADP-12",
+      "triggerKey": "On-Prem",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-11 to ADP-12"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-05",
+      "area": "Environment",
+      "condition": "Colocation selected",
+      "action": "Activate ADP-13",
+      "triggerKey": "Colocation",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-13"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-06",
+      "area": "Environment",
+      "condition": "Managed Services selected",
+      "action": "Activate ADP-14",
+      "triggerKey": "Managed Services",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-14"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-07",
+      "area": "Technology",
+      "condition": "Enterprise software materially present",
+      "action": "Retired in 8.0.0: ADP-16 repeated CORE-30 (ADP-15 was dropped earlier as a duplicate of CORE-29 and CORE-31)",
+      "triggerKey": "Software",
+      "enabled": false,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-16"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-08",
+      "area": "People",
+      "condition": "External/contractor dependency selected",
+      "action": "Activate ADP-17 to ADP-18",
+      "triggerKey": "People",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-17 to ADP-18"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-09",
+      "area": "Vendors",
+      "condition": "Material vendor dependence selected",
+      "action": "Activate ADP-19 to ADP-20",
+      "triggerKey": "Vendors",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-19 to ADP-20"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-10",
+      "area": "Applications",
+      "condition": "Large application estate selected",
+      "action": "Activate ADP-21 to ADP-23",
+      "triggerKey": "Applications",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-21 to ADP-23"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-11",
+      "area": "Data",
+      "condition": "Material data estate selected",
+      "action": "Activate ADP-24 to ADP-25",
+      "triggerKey": "Data",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-24 to ADP-25"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-12",
+      "area": "Network",
+      "condition": "Material network spend selected",
+      "action": "Activate ADP-26",
+      "triggerKey": "Network",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-26"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-13",
+      "area": "Security",
+      "condition": "Security technology investment material",
+      "action": "Activate ADP-27",
+      "triggerKey": "Security",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-27"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-14",
+      "area": "Industry",
+      "condition": "Regulated industry selected",
+      "action": "Activate ADP-28",
+      "triggerKey": "Regulated Industry",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-28"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-15",
+      "area": "Priorities",
+      "condition": "Transformation selected as top priority",
+      "action": "Activate ADP-29 to ADP-30",
+      "triggerKey": "Transformation",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-29 to ADP-30"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-16",
+      "area": "Priorities",
+      "condition": "AI selected as investment priority",
+      "action": "Activate ADP-31 to ADP-32",
+      "triggerKey": "AI",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-31 to ADP-32"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-17",
+      "area": "Governance",
+      "condition": "Business-led technology spend is material",
+      "action": "Activate ADP-33 to ADP-34",
+      "triggerKey": "Business-led IT",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-33 to ADP-34"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-18",
+      "area": "Sourcing",
+      "condition": "Outsourcing selected",
+      "action": "Activate ADP-36 (ADP-35 retired in 8.0.0 as a repeat of ADP-14)",
+      "triggerKey": "Outsourcing",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-35 to ADP-36"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-19",
+      "area": "Environment",
+      "condition": "Data center selected",
+      "action": "Activate ADP-37",
+      "triggerKey": "Data Center",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-37"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-20",
+      "area": "Environment",
+      "condition": "DR/BCP technology selected",
+      "action": "Activate ADP-38",
+      "triggerKey": "DR",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-38"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-21",
+      "area": "Operations",
+      "condition": "Observability identified as material",
+      "action": "Activate ADP-39",
+      "triggerKey": "Observability",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-39"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-22",
+      "area": "Operations",
+      "condition": "ITSM identified as material",
+      "action": "Activate ADP-40",
+      "triggerKey": "ITSM",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-40"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-23",
+      "area": "Operating Model",
+      "condition": "Product operating model selected",
+      "action": "Activate ADP-41",
+      "triggerKey": "ProductModel",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-41"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-24",
+      "area": "Cloud",
+      "condition": "FinOps capability selected",
+      "action": "Activate ADP-42 (the cloud and FinOps summary question, which routes to FinOps IQ)",
+      "triggerKey": "FinOps",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-42"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-25",
+      "area": "Commercial",
+      "condition": "Material contract portfolio identified",
+      "action": "Retired in 8.0.0: ADP-44 overlapped CORE-28; ADP-95 to ADP-97 now cover contract terms",
+      "triggerKey": "Contracts",
+      "enabled": false,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-44"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-26",
+      "area": "Architecture",
+      "condition": "Architecture governance identified as material",
+      "action": "Activate ADP-45",
+      "triggerKey": "Architecture",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-45"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-27",
+      "area": "Technology",
+      "condition": "Technical debt identified as significant",
+      "action": "Activate ADP-46",
+      "triggerKey": "TechnicalDebt",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-46"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-28",
+      "area": "Procurement",
+      "condition": "Central procurement involved in technology",
+      "action": "Activate ADP-47 to ADP-48",
+      "triggerKey": "Procurement",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-47 to ADP-48"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-29",
+      "area": "Corporate",
+      "condition": "M&A activity selected",
+      "action": "Retired in 8.0.0: the M&A area and ADP-49 to ADP-50 are removed",
+      "triggerKey": "M&A",
+      "enabled": false,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-49 to ADP-50"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-30",
+      "area": "Enterprise",
+      "condition": "Multi-country operation selected",
+      "action": "Activate ADP-51 to ADP-52",
+      "triggerKey": "Global",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-51 to ADP-52"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-31",
+      "area": "Value",
+      "condition": "Value maturity score below Managed threshold",
+      "action": "Activate ADP-53 to ADP-54",
+      "triggerKey": "ValueMaturity<3",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-53 to ADP-54"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-32",
+      "area": "Cost",
+      "condition": "High cost pressure selected",
+      "action": "Activate ADP-55 to ADP-56",
+      "triggerKey": "CostPressure=High",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-55 to ADP-56"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-33",
+      "area": "Investment",
+      "condition": "High investment redirection pressure selected",
+      "action": "ADP-58 was dropped as a duplicate of CORE-45 and ADP-55",
+      "triggerKey": "InvestmentPressure=High",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-34",
+      "area": "Operating Model",
+      "condition": "Formal technology operating model selected",
+      "action": "Activate ADP-59 to ADP-60",
+      "triggerKey": "OperatingModel=Yes",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": [
+        "ADP-59 to ADP-60"
+      ],
+      "questionRefs": []
+    },
+    {
+      "id": "TR-35",
+      "area": "CIO Trade-off Signals",
+      "condition": "CORE-38 or CORE-45 response is available",
+      "action": "Store as executive hypothesis/trade-off signal and compare with assessment-identified opportunities; do not use response position as a maturity score.",
+      "triggerKey": "CIO_HYPOTHESIS_TRADEOFF",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": "Include in executive comparison panel and roadmap context.",
+      "questionRefs": [
+        "CORE-38",
+        "CORE-45"
+      ]
+    },
+    {
+      "id": "TR-36",
+      "area": "Practical Feasibility",
+      "condition": "CORE-42 selects one or more material constraints",
+      "action": "Map selected constraints to practical-feasibility assessment; do not subtract from the underlying economic opportunity until calibrated.",
+      "triggerKey": "PRACTICAL_FEASIBILITY_CONSTRAINT",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": "Request evidence for criticality, dependency, regulatory, contractual and change-capacity constraints before actionability is stated.",
+      "questionRefs": [
+        "CORE-42"
+      ]
+    },
+    {
+      "id": "TR-37",
+      "area": "Semantic Scoring",
+      "condition": "A deterministic maturity question has explicit option IDs",
+      "action": "Use semantic option IDs for scoring; do not rely on A/B/C positional mappings.",
+      "triggerKey": "SEMANTIC_OPTION_SCORING",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": "Validate that every scored option ID has exactly one configured score and that signal-only questions have no maturity score.",
+      "questionRefs": [
+        "CORE-35",
+        "CORE-37",
+        "CORE-41",
+        "CORE-44"
+      ]
+    },
+    {
+      "id": "TR-38",
+      "area": "External Workforce Exposure",
+      "condition": "CORE-36 is answered",
+      "action": "Treat external workforce share as an exposure/context signal, not an inherent maturity proxy. Combine with cost, outcomes and flexibility evidence.",
+      "triggerKey": "EXTERNAL_WORKFORCE_EXPOSURE",
+      "enabled": true,
+      "version": 1,
+      "adaptiveAction": "Activate sourcing and commercial evidence validation when exposure is material.",
+      "questionRefs": [
+        "CORE-36"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "dimension": "Spend Transparency",
+      "title": "Technology spend lacks a reliable enterprise baseline",
+      "description": "Without a reliable enterprise view of spend, cost cannot be challenged, allocated or weighed against investment with confidence.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-001"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-002",
+      "dimension": "Spend Transparency",
+      "title": "Technology cost is not allocated to services and owners",
+      "description": "Spend that is visible in total but not attributed to services, products, owners or outcomes cannot be managed by the people who drive it.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-001"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-003",
+      "dimension": "Cost Governance",
+      "title": "Low-value technology spend is not challenged or stopped",
+      "description": "Without a repeatable way to challenge and stop spend, technology that no longer earns its cost keeps running.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-002"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-004",
+      "dimension": "Investment Effectiveness",
+      "title": "Technology investment benefits are not measured after go-live",
+      "description": "Without benefits tracked after go-live, investment that creates value cannot be told apart from investment that only consumes budget.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-009"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-005",
+      "dimension": "Cloud Economics",
+      "title": "Cloud cost data is not turned into action",
+      "description": "Cloud cost that is reported but not acted on lets consumption run ahead of demand. FinOps IQ sizes this saving.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-003"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-006",
+      "dimension": "Cloud Economics",
+      "title": "Cloud and SaaS commitments limit the flexibility to cut cost",
+      "description": "Commitments and contract terms that limit flexibility hold cost in place when demand falls. FinOps IQ sizes the cloud effect.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-003"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-007",
+      "dimension": "SaaS & Software Economics",
+      "title": "SaaS subscriptions are not matched to active use",
+      "description": "Subscriptions not matched to active users and business need keep paying for shelfware and overlap. FinOps IQ sizes measured SaaS licences.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-004"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-008",
+      "dimension": "SaaS & Software Economics",
+      "title": "Software licences are not reconciled to actual use",
+      "description": "Licences not reconciled to deployment and use leave cost in unused entitlement and create audit exposure at renewal.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-004"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-009",
+      "dimension": "Infrastructure Economics",
+      "title": "Infrastructure capacity is not managed to demand",
+      "description": "Capacity set by refresh cycles and headroom rather than demand carries run cost and footprint the business does not use.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-005"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-010",
+      "dimension": "Workforce Economics",
+      "title": "Technology workforce capacity is not matched to demand",
+      "description": "Skills, capacity or sourcing that do not match demand leave cost in idle or contracted capacity and slow delivery.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-006"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-011",
+      "dimension": "Vendor & Commercial Economics",
+      "title": "Vendor commercials are not actively managed",
+      "description": "Contracts challenged only at renewal, charged as fixed fees or negotiated separately give away commercial leverage.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-007"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-012",
+      "dimension": "Architecture & Technology Economics",
+      "title": "Complexity and technical debt are contributing to run cost",
+      "description": "Architecture complexity and accumulated technical debt raise operating effort, the cost of change and platform cost.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-008"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-013",
+      "dimension": "Application Economics",
+      "title": "Application retirement and duplication are not governed",
+      "description": "Duplicate, legacy, low-value or high-support applications kept without lifecycle decisions consume cost out of proportion to their value.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-008"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-014",
+      "dimension": "Business Satisfaction",
+      "title": "Business perception of technology value is weak or mixed",
+      "description": "When the business doubts the value delivered, technology cost is harder to defend and reinvestment harder to win.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-009"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-015",
+      "dimension": "Strategic Agility",
+      "title": "Technology investment is difficult to redirect",
+      "description": "Committed run cost, contracts or funding structures hold money in place when priorities change.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-010"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-016",
+      "dimension": "Operations Economics",
+      "title": "Recurring technology operations rely on manual work",
+      "description": "Recurring work done by hand costs effort that automation or standard services would remove.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-020"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-017",
+      "dimension": "Cost Governance",
+      "title": "Business-led technology spend is not fully governed",
+      "description": "Material spend outside the central technology organisation escapes visibility, aggregated buying and enterprise standards.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-002"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-018",
+      "dimension": "Benefits Realization",
+      "title": "Transformation spend lacks measurable outcomes",
+      "description": "Major transformation spend without outcome baselines, targets or post-delivery accountability cannot show what it returned.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-009"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-019",
+      "dimension": "Investment Effectiveness",
+      "title": "AI investment has no defined cost and value case",
+      "description": "AI spend without a consistent view of cost, value and scale economics cannot be prioritised or scaled on evidence.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-013"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-020",
+      "dimension": "Application Economics",
+      "title": "Duplicated technology after M&A is not tracked or removed",
+      "description": "Overlapping platforms, contracts or teams left after an acquisition keep paying twice for the same capability.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-007",
+        "R-008"
+      ],
+      "active": false,
+      "version": 1,
+      "retiredNote": "Methodology 8.0.0 (18 Dec 2026): the M&A questions ADP-49 and ADP-50 are retired, so nothing can raise this finding. Kept for stored assessments; the ID is not reused."
+    },
+    {
+      "id": "F-021",
+      "dimension": "Business Alignment",
+      "title": "Technology spend is not traceable to business strategy",
+      "description": "Without a traceable link from spend to named objectives, reductions and reinvestment cannot be tested against what the business needs most.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-010"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-022",
+      "dimension": "Technology Productivity",
+      "title": "Technology unit costs are not tracked against business output",
+      "description": "Without cost per unit of business output, efficiency gains cannot be told apart from changes in volume, so productivity cannot be managed or shown.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-001"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-023",
+      "dimension": "Investment Effectiveness",
+      "title": "The split between running and changing the business is not managed",
+      "description": "Without a measured run and change split, the CIO cannot show how much of the budget is free to invest or move run savings into change.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-010"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-024",
+      "dimension": "Spend Transparency",
+      "title": "Capital and operating spend are not planned and reported consistently",
+      "description": "When technology and finance classify spend differently, the CIO and CFO argue about the numbers instead of the decisions, and the running cost that projects leave behind goes unplanned.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-011"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-025",
+      "dimension": "Cost Governance",
+      "title": "Technology spend is not forecast closely enough to act in time",
+      "description": "Overspend found at year end cannot be corrected, and underspend found late cannot be redirected to value.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-011"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-026",
+      "dimension": "Vendor & Commercial Economics",
+      "title": "Supplier concentration is not known or managed",
+      "description": "Without spend consolidated by supplier, leverage in negotiations is lost and dependency on critical suppliers is not planned for.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-007"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-027",
+      "dimension": "SaaS & Software Economics",
+      "title": "AI seats and AI usage cost are not matched to use",
+      "description": "AI seats bought broadly and metered AI use without budgets grow cost faster than the value they show.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-013"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-028",
+      "dimension": "SaaS & Software Economics",
+      "title": "Software licence audit exposure is not known or provided for",
+      "description": "An unreconciled licence position turns a vendor audit or true-up into an unbudgeted cost, often at the vendor's list price.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-012"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-029",
+      "dimension": "Workplace, Network & Support Economics",
+      "title": "Telecom and mobile services are not matched to use",
+      "description": "Without an inventory reconciled to invoices, unused circuits, lines and plans keep being paid for.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-014"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-030",
+      "dimension": "Architecture & Technology Economics",
+      "title": "Overlapping security tools are not retired",
+      "description": "Tools added for each new threat overlap in capability; retiring the overlaps lowers cost and operating effort without reducing protection.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-015"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-031",
+      "dimension": "Vendor & Commercial Economics",
+      "title": "Support for mature systems is renewed at vendor terms by default",
+      "description": "Vendor support renewed for everything, whatever its criticality, pays premium rates for systems that need less.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-016"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-032",
+      "dimension": "Infrastructure Economics",
+      "title": "Mainframe cost is treated as fixed",
+      "description": "Capacity-based charges and workload choices move mainframe cost; treating it as fixed leaves one of the largest single lines unmanaged.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-017"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-033",
+      "dimension": "Architecture & Technology Economics",
+      "title": "Consumption of data platforms is not governed",
+      "description": "Consumption-priced data platforms grow with every query and copy; without owners and budgets, cost rises faster than use.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-019"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-034",
+      "dimension": "Workforce Economics",
+      "title": "Spans, layers and location of technology work are not managed",
+      "description": "Layers, narrow spans and work kept where it has always been done raise workforce cost without adding capacity.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-018"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-035",
+      "dimension": "Infrastructure Economics",
+      "title": "Data-centre energy use is not measured or managed",
+      "description": "Energy hidden in facilities or colocation charges cannot be reduced or reported, at a time when its price and board interest are both rising.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-005"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-036",
+      "dimension": "Strategic Agility",
+      "title": "Deferred investment is building future cost and risk",
+      "description": "Debt reduction, refresh, automation or security and resilience work is deferred for budget, so cost and risk build up and later arrive as unplanned spend.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-010",
+        "R-008"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-037",
+      "dimension": "Platform, Storage & Data Economics",
+      "title": "Non-production environments run like production",
+      "description": "Development and test environments run around the clock, on production licence terms or with full copies of production data, costing close to production.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-005"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-038",
+      "dimension": "Platform, Storage & Data Economics",
+      "title": "Storage, backup and database cost is not matched to need",
+      "description": "Data sits on costly tiers, backup copies and retention exceed need, or database licensing on virtual and cloud hosts is unchecked.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-005",
+        "R-012"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-039",
+      "dimension": "Workplace, Network & Support Economics",
+      "title": "End-user and support cost to serve is not managed",
+      "description": "Virtual desktop, support and joiner, mover and leaver costs are not known per user or ticket, so they cannot be matched to need.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-020",
+        "R-006"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-040",
+      "dimension": "Operations Economics",
+      "title": "Overlapping IT management tools are not retired",
+      "description": "Monitoring, service management, automation and deployment tools overlap and keep growing, adding licence, integration and skills cost.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-020"
+      ],
+      "active": true,
+      "version": 1
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "R-001",
+      "title": "Establish an Enterprise Technology Spend Baseline",
+      "description": "Create a reconciled view of technology spend across major categories, ownership and material business-led spend.",
+      "ltmService": "Technology Spend & Cost Baseline",
+      "findingIds": [
+        "F-001",
+        "F-002",
+        "F-022"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-002",
+      "title": "Launch Cost & Value Governance",
+      "description": "Create repeatable decision rights and challenge mechanisms linking technology spend to value, risk and strategic priorities.",
+      "ltmService": "Technology Operating Model",
+      "findingIds": [
+        "F-003",
+        "F-017"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-003",
+      "title": "Run a Cloud Economics Diagnostic",
+      "description": "Validate demand alignment, rightsizing, commitment strategy, tagging and consumption governance before sizing any savings opportunity.",
+      "ltmService": "FinOps & Cloud Cost Optimization",
+      "findingIds": [
+        "F-005",
+        "F-006"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-004",
+      "title": "Run SaaS & Licensing Rationalization",
+      "description": "Validate utilization, entitlements, overlap, contract terms and renewal timing across SaaS and major software vendors.",
+      "ltmService": "SaaS & Software Optimization",
+      "findingIds": [
+        "F-007",
+        "F-008"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-005",
+      "title": "Optimize Infrastructure Footprint",
+      "description": "Validate capacity, utilization, lifecycle and facility/network economics to identify optimization and avoidance opportunities.",
+      "ltmService": "Infrastructure & Technology Optimization",
+      "findingIds": [
+        "F-009",
+        "F-035",
+        "F-037",
+        "F-038"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-006",
+      "title": "Optimize Workforce & Operations",
+      "description": "Align demand, skills, sourcing and automation to improve productivity and reduce avoidable run effort.",
+      "ltmService": "Technology Operating Model",
+      "findingIds": [
+        "F-010",
+        "F-039"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-007",
+      "title": "Reset Vendor Strategy",
+      "description": "Review strategic vendors, commercial structures, sourcing mix and performance governance to improve leverage and outcomes.",
+      "ltmService": "Vendor & Commercial Optimization",
+      "findingIds": [
+        "F-011",
+        "F-020",
+        "F-026"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-008",
+      "title": "Rationalize Application & Technology Portfolio",
+      "description": "Prioritize applications and platforms using cost, business value, risk and complexity to simplify the estate.",
+      "ltmService": "Application & Technology Rationalization",
+      "findingIds": [
+        "F-012",
+        "F-013",
+        "F-020",
+        "F-036"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-009",
+      "title": "Institutionalize Benefits Realization",
+      "description": "Set measurable benefit baselines, targets and post-implementation reviews for major technology investments.",
+      "ltmService": "Evidence-Led Cost & Value Assessment",
+      "findingIds": [
+        "F-004",
+        "F-014",
+        "F-018"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-010",
+      "title": "Build a 12–24 Month Investment Roadmap",
+      "description": "Sequence cost, productivity and reinvestment actions around business priorities, dependencies and organizational realities.",
+      "ltmService": "Technology Investment Strategy",
+      "findingIds": [
+        "F-015",
+        "F-021",
+        "F-023",
+        "F-036"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-011",
+      "title": "Put Technology Financial Management on One Footing with Finance",
+      "description": "Agree one capitalisation policy with finance, plan capital and operating spend together, and run a rolling forecast with variance actions.",
+      "ltmService": "Technology Financial Management",
+      "findingIds": [
+        "F-024",
+        "F-025"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-012",
+      "title": "Establish the Software Licence Position and Audit Readiness",
+      "description": "Reconcile the effective licence position for the largest vendors, quantify any shortfall and prepare for audits and true-ups.",
+      "ltmService": "SaaS & Software Optimization",
+      "findingIds": [
+        "F-028",
+        "F-038"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-013",
+      "title": "Set Up AI Cost and Value Management",
+      "description": "Give AI seats and metered AI use an owner, a budget and a use measure, and tie each AI investment to a defined outcome.",
+      "ltmService": "AI Value and Cost Management",
+      "findingIds": [
+        "F-019",
+        "F-027"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-014",
+      "title": "Review Telecom and Mobile Services Against Use",
+      "description": "Build one inventory of circuits, lines and mobile plans, reconcile it to invoices and contracts, and cancel what is not used.",
+      "ltmService": "Vendor & Commercial Optimization",
+      "findingIds": [
+        "F-029"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-015",
+      "title": "Rationalise the Security Tool Estate Without Losing Coverage",
+      "description": "Map security tools to the controls they serve, find overlaps and retire tools whose controls are covered elsewhere.",
+      "ltmService": "Application & Technology Rationalization",
+      "findingIds": [
+        "F-030"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-016",
+      "title": "Match Support and Maintenance to Criticality",
+      "description": "Decide support for each estate by business criticality: vendor support, third-party support or self-support, with the risk accepted in writing.",
+      "ltmService": "Infrastructure & Technology Optimization",
+      "findingIds": [
+        "F-031"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-017",
+      "title": "Optimise Mainframe Cost and Plan Each Workload",
+      "description": "Track capacity and software charges by workload, manage peaks, and decide for each workload whether to keep, optimise or move it.",
+      "ltmService": "Infrastructure & Technology Optimization",
+      "findingIds": [
+        "F-032"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-018",
+      "title": "Reset Technology Organisation Design",
+      "description": "Measure spans, layers and the location of technology work, set a design, and plan the move to it.",
+      "ltmService": "Technology Operating Model",
+      "findingIds": [
+        "F-034"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-019",
+      "title": "Govern Data Platform Consumption",
+      "description": "Give data-platform consumption owners, budgets and alerts, fix heavy workloads and idle compute, and apply retention policy.",
+      "ltmService": "Data Platform Cost Governance",
+      "findingIds": [
+        "F-033"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "R-020",
+      "title": "Automate and Standardise Recurring Operations",
+      "description": "Find the recurring manual work that costs most, standardise it and automate it in waves.",
+      "ltmService": "Operations Automation",
+      "findingIds": [
+        "F-016",
+        "F-039",
+        "F-040"
+      ],
+      "active": true,
+      "version": 1
+    }
+  ],
+  "settings": {
+    "confidenceModifiers": {
+      "high": 1,
+      "medium": 0.8,
+      "low": 0.6
+    },
+    "maturityBands": {
+      "1": "Reactive",
+      "2": "Visible",
+      "3": "Managed",
+      "4": "Optimized",
+      "5": "Intelligent"
+    },
+    "opportunityLabel": "Illustrative opportunity range — requires evidence validation",
+    "runtimeCompatibility": "5.1",
+    "executiveScorePresentation": {
+      "showCostIQ": true,
+      "showValueIQ": true,
+      "showConfidence": true,
+      "confidenceIsIndependentFromScore": true,
+      "scoreDescription": "Deterministic weighted diagnostic index; not a simple average of questions."
+    },
+    "hypothesisComparison": {
+      "enabled": true,
+      "sourceQuestionId": "CORE-09",
+      "compareAgainst": "assessment-identified-opportunities",
+      "reportLabel": "CIO Hypothesis vs Assessment-Identified Opportunities",
+      "scoringImpact": "none",
+      "interpretationRule": "Use the comparison as a consulting insight; do not penalize the CIO for an inaccurate initial hypothesis."
+    },
+    "opportunityModel": {
+      "economicOpportunity": "Addressable Spend × Opportunity Factor × Confidence Modifier",
+      "practicalOpportunity": "Economic Opportunity adjusted after feasibility/constraint assessment",
+      "economicAndPracticalOutputsAreSeparate": true,
+      "feasibilityFactors": [
+        "Contractual or vendor lock-in",
+        "Regulatory or control constraints",
+        "Business criticality",
+        "Technology/platform dependencies",
+        "Change capacity and execution bandwidth",
+        "Workforce/skills constraints",
+        "Transformation dependencies",
+        "Data migration and retention constraints",
+        "Business ownership and stakeholder alignment"
+      ],
+      "feasibilityCalibrationStatus": "Framework defined; numeric feasibility modifiers to be calibrated before production release.",
+      "avoidDoubleCounting": true,
+      "economicVsPracticalRule": "Economic opportunity estimates what is addressable; practical opportunity estimates what is realistically actionable after feasibility constraints."
+    },
+    "opportunityPresentation": {
+      "initialAssessment": "Illustrative opportunity range",
+      "validationRequired": true,
+      "commitmentLanguage": "Not a savings commitment; evidence validation required.",
+      "showEconomicOpportunity": true,
+      "showPracticalOpportunity": true,
+      "showConfidence": true,
+      "practicalOpportunityLabel": "Practical opportunity — feasibility-adjusted and not a savings commitment."
+    },
+    "practicalConstraintSignals": {
+      "CONTRACT_LOCK_IN": "Material contract/commitment constraints limit near-term change.",
+      "BUSINESS_CRITICALITY": "Business criticality limits feasible change even where economics are attractive.",
+      "PLATFORM_DEPENDENCY": "Technical/platform dependencies constrain sequencing or timing.",
+      "REGULATORY_CONTROL": "Regulatory, resilience, security or control requirements constrain optimization.",
+      "CHANGE_CAPACITY": "Execution bandwidth limits the pace of value capture.",
+      "SKILLS_CONSTRAINT": "Internal/external skills availability affects feasibility."
+    },
+    "currencyBands": {
+      "purpose": "Labels for the CORE-03 and CORE-04 size classes in the client's reporting currency. Conversion happens only here, once, when the table is built; the engine scores no money and converts nothing at run time.",
+      "rateSource": "ECB euro foreign exchange reference rates (daily XML, https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml); for information only, not for transactions",
+      "rateDate": "2026-11-02",
+      "ratesPerEUR": {
+        "EUR": 1,
+        "GBP": 0.8358,
+        "CHF": 0.9193,
+        "CAD": 1.5673,
+        "AUD": 1.6004,
+        "JPY": 177.1,
+        "CNY": 7.4567,
+        "INR": 106.4505,
+        "SGD": 1.4344,
+        "BRL": 6.099,
+        "ZAR": 18.6619,
+        "USD": 1.1216
+      },
+      "rounding": "two significant figures",
+      "usdFallback": [
+        "USD",
+        "AED",
+        "SAR",
+        "OTHER"
+      ],
+      "status": "Regenerated from the ECB XML on 4 Nov 2026 by script; owner approved the approach on 4 Nov 2026. Re-issue on a new date with owner approval, at least yearly.",
+      "assumptions": [
+        {
+          "id": "A1",
+          "what": "Reporting currency band conversion for CORE-03 and CORE-04",
+          "value": "USD band edges converted at ECB euro reference rates dated 2 Nov 2026 (cross rates through EUR), rounded to two significant figures",
+          "basis": "published source: ECB euro foreign exchange reference rates (https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html), read 3 Nov 2026",
+          "confidence": "medium (the rate is real; a size class does not need precision)",
+          "ifWrong": "A band label is a few percent off its USD size class. No score, finding or lever uses the band, so nothing else moves; labels are re-issued."
+        },
+        {
+          "id": "A2",
+          "what": "Which currencies get a converted table",
+          "value": "USD, EUR, GBP, CHF, CAD, AUD, JPY, CNY, INR, SGD; AED, SAR and OTHER show US dollar bands with a visible label",
+          "basis": "LTM heuristic: only currencies the ECB publishes a reference rate for",
+          "confidence": "high",
+          "ifWrong": "A client in an uncovered currency picks the nearest USD band by their own rate."
+        },
+        {
+          "id": "A3",
+          "what": "Date of the rate",
+          "value": "2 Nov 2026; re-issue on owner approval, at least yearly",
+          "basis": "LTM heuristic",
+          "confidence": "medium",
+          "ifWrong": "Labels drift from current size classes; the claims register review date forces a refresh."
+        }
+      ]
+    },
+    "selection": {
+      "purpose": "Which questions a client is asked: the baseline sections always; the sections of each chosen focus area; and every question gated on the footprint (CORE-01), which appears when the footprint names its estate. One definition for the page and the engine, so completeness is counted over the questions shown.",
+      "baselineSections": [
+        "Enterprise Context",
+        "CIO Priorities",
+        "Spend & Financial Visibility",
+        "Cost Governance & Investment",
+        "Regulated Industry"
+      ],
+      "defaultAreas": [
+        "Infrastructure",
+        "Applications"
+      ],
+      "areas": {
+        "Cloud Economics": [
+          "Cloud & SaaS Economics"
+        ],
+        "SaaS & Licensing": [
+          "Cloud & SaaS Economics",
+          "SaaS",
+          "Software",
+          "Software & Licensing"
+        ],
+        "Infrastructure": [
+          "Infrastructure & Operations",
+          "On-Prem",
+          "Data Center",
+          "Colocation",
+          "Disaster Recovery",
+          "VMware"
+        ],
+        "Platform & Data": [
+          "Storage & Database",
+          "Non-Production",
+          "Asset Lifecycle"
+        ],
+        "Applications": [
+          "Architecture & Applications",
+          "Applications",
+          "Product Operating Model"
+        ],
+        "Workforce": [
+          "People & Vendors",
+          "People"
+        ],
+        "Vendors & Commercials": [
+          "People & Vendors",
+          "Vendors",
+          "Procurement",
+          "Contracts",
+          "Outsourcing",
+          "Managed Services"
+        ],
+        "Cost Governance": [
+          "Cost Governance & Investment"
+        ],
+        "Technology Value": [
+          "Technology Value",
+          "Value Management",
+          "Investment Redirection",
+          "Cost Reduction"
+        ],
+        "Architecture & Technical Debt": [
+          "Architecture",
+          "Technical Debt",
+          "Architecture & Applications"
+        ],
+        "Data": [
+          "Data"
+        ],
+        "Network": [
+          "Network"
+        ],
+        "Security": [
+          "Security"
+        ],
+        "AI & Emerging Technology": [
+          "AI"
+        ],
+        "Transformation": [
+          "Transformation"
+        ],
+        "Business-led IT": [
+          "Business-led IT"
+        ],
+        "Geography": [
+          "Geography"
+        ],
+        "Operations & Service Management": [
+          "ITSM",
+          "Observability",
+          "Operating Model",
+          "IT Tools"
+        ],
+        "Workplace & Support": [
+          "Workplace",
+          "Service Support"
+        ]
+      },
+      "retired": {
+        "since": "8.0.0",
+        "questions": [
+          "ADP-16",
+          "ADP-35",
+          "ADP-44",
+          "ADP-49",
+          "ADP-50"
+        ],
+        "areas": [
+          "M&A"
+        ],
+        "note": "Retired in methodology 8.0.0 (18 Dec 2026). The input contract refuses answers to these questions and these focus areas with retired_question and retired_area, never silently. The page removes them from a saved draft when it is reopened and tells the consultant which were removed. Stored assessments and their calculations keep them unchanged."
+      }
+    }
+  },
+  "audit": {
+    "created": "2026-09-14",
+    "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
+    "lastChange": "9.0.0 (18 Dec 2026): weighted scoring by question tier and answer curve, critical-gap cap, coverage, bounded modifiers; CORE-19 and ADP-20 scored.",
+    "changeNotes": [
+      "CORE-23 remains a non-scored environment scope trigger.",
+      "CORE-24 redesigned around real cloud spend-change response behavior.",
+      "CORE-25/29/31/32 use signal-only multi-select patterns; selection count is never a maturity score.",
+      "CORE-26 uses cumulative stars for SaaS usage/need confidence.",
+      "CORE-28 formally captures contractual lock-in as a practical constraint.",
+      "CORE-34 scoring direction corrected: higher addressable manual work lowers Operations Economics / Technology Productivity maturity.",
+      "8.0.0: drafted from the coverage gap analysis and an independent reviewer's revisions, both supplied through the methodology owner (17-18 Dec 2026). Scores are LTM conventions (100/80/60/40/20, Don't know lowest); no benchmark is claimed.",
+      "8.0.0: under-investment (ADP-92 to ADP-94) is scored on VALUE-05, never on a cost dimension.",
+      "8.0.0: the planned tower spend-split question was not added: consultants already record the split by CORE-05 category (BASE:SHARE inputs), and it already weights the cost dimensions.",
+      "8.0.0: ADP-55 and ADP-57 stay: they feed the report's comparison of the CIO's expectations with the findings (cio-context).",
+      "8.0.0: Cost IQ is the average of 12 cost dimensions instead of 10, so the same answers can give a different Cost IQ score than under 7.0.1."
+    ],
+    "latestQuestionExperienceTranche": "ADP-01 to ADP-20",
+    "latestQuestionExperienceVersion": "6.6",
+    "latestQuestionExperienceNotes": [
+      "Adaptive questions use stable IDs and semantic option IDs.",
+      "Hotspot/context/hypothesis signals are not scored by selection count or answer position.",
+      "Slider and range questions are directional inputs and require evidence validation before opportunity sizing.",
+      "Executive perception signals are shown with independent confidence and should be triangulated during evidence-led validation."
+    ]
+  },
+  "governance": {
+    "model": "canonical-master",
+    "editSource": "master-config.json",
+    "compiledArtifacts": [
+      "questions.json",
+      "scoring.json",
+      "rules.json",
+      "findings.json",
+      "recommendations.json",
+      "manifest.json"
+    ],
+    "releaseProcess": [
+      "draft",
+      "impact-review",
+      "validated",
+      "approved",
+      "published"
+    ],
+    "idPolicy": "Stable IDs are permanent references. Retire rather than reuse IDs.",
+    "compatibility": "Cost IQ v5.5 runtime",
+    "methodologyOwner": "Infrastructure Technology Advisory",
+    "approvalModel": "single-owner",
+    "canonicalSource": "master-config.json",
+    "gitTargetBranch": "chatGPT-branch",
+    "noChangeSetWorkflow": true,
+    "impactModel": "dependency-closure plus feasibility-constraint assessment",
+    "calibrationModel": "red-team-comparison plus impact-and-feasibility calibration",
+    "questionDesign": "CORE-01 to CORE-45 reviewed through v6.5; ADP-01 to ADP-20 reviewed in v6.6; adaptive ADP-21 to ADP-60 pending."
+  }
+}
