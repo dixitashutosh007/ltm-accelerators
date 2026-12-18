@@ -1,24 +1,17 @@
 # Cost IQ methodology 8.0.0: change record
 
 **Date:** 18 Dec 2026
-**Release:** `COSTIQ-2.1.0-PREVIEW`, status `DRAFT_PENDING_PRACTICE_LEAD`. The release decision is not recorded yet.
+**Release:** `COSTIQ-2.1.0-PREVIEW`, status `APPROVED` (product owner, 18 Dec 2026).
 **Previous release:** `COSTIQ-2.0.0-PREVIEW`, methodology 7.0.1. The product owner approved it on 14 Dec 2026.
 **Source:** the infrastructure gap analysis; an independent reviewer's seven gaps and the revisions they asked for; the 26-question draft (revision 2) the owner reviewed.
 
-## 1. Release status: the owner decides
+## 1. Release status
 
-This change is a **draft release**. While the manifest says `DRAFT_PENDING_PRACTICE_LEAD`, production serves Cost IQ **only to pilot users** (`COST_IQ_DRAFT_RELEASE_USERS`), and the server refuses everyone else. Merging this PR as it stands would therefore take Cost IQ away from every consultant who is not a pilot user.
-
-The PR must not merge until one of these happens:
-
-- **The owner approves the release.** The owner records approvedBy, approvedOn and a note. These go into `RELEASE_MANIFEST.json` (status `APPROVED`), into the bank's `manifest.releaseStatus` (`approved`), and into the three release tests that name the draft. No approval identity or date is filled in here.
-- **The owner keeps it as a pilot.** The owner names the pilot users and chooses deliberately to serve only them.
-
-The governed-change evidence still applies as usual: the `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments, both posted by the owner.
+**Approved by the product owner on 18 Dec 2026** ("Approve release 2.1.0"): status `APPROVED`, Sales Preview, consultant-led use, as for 2.0.0. The manifest records the approver as "Product owner"; no individual is named. No practice-lead validation of methodology 8.0.0 is recorded, and the owner accepted that risk (`RELEASE-DECISION.md`). As a governed change it still needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
 
 ## 2. Versions
 
-| Component | 7.0.1 release | This draft |
+| Component | 7.0.1 release | 2.1.0 release |
 |---|---|---|
 | Methodology (question bank) | 7.0.1 | **8.0.0** |
 | Finding calibration | 7.3.0 | **7.4.0** |
@@ -146,7 +139,6 @@ Recommendations are unchanged for every client. The goldens file stays `proposed
 3. **ADP-90's optional figure** (non-production share of spend) is deferred. It would need a new consultant input and sizing rule, which is out of scope for this change.
 4. **ADP-35 stays in the F-011 sizing triggers** (`indicative-ranges.json` unchanged). This keeps recalculations of earlier assessments sized as before.
 5. **Asset Lifecycle is in "Platform & Data", not Infrastructure.** This keeps the default run within the cap.
-6. **Release is a draft** (see section 1).
 
 ## 7. Testing
 

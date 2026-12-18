@@ -1,5 +1,5 @@
 /**
- * Methodology 8.0.0 (18 Dec 2026, draft release COSTIQ-2.1.0-PREVIEW): the mechanisms that keep earlier assessments as they were
+ * Methodology 8.0.0 (18 Dec 2026, release COSTIQ-2.1.0-PREVIEW): the mechanisms that keep earlier assessments as they were
  * scored while the bank changes. See docs/cio-readiness/cost-iq/methodology-8.0.0-change-record.md.
  */
 import { describe, expect, it } from 'vitest';
