@@ -27,7 +27,14 @@ try { prior = JSON.parse(readFileSync(path, 'utf8')); } catch { /* first run */ 
 // A reference client keeps the answers it was recorded with, so a diff of this file shows engine changes only (a change to the
 // question bank's options would otherwise draw different answers from the evaluation set). Best and worst are recomputed: they are
 // defined by the bank.
-const recorded = (id: string) => (prior.clients ?? []).find((c: any) => c.id === id)?.answers;
+// A question retired from the bank (settings.selection.retired, 8.0.0 onwards) is the one exception: its recorded answer is removed,
+// because the engine refuses answers to retired questions. The diff of this file shows the removal.
+const BANK = JSON.parse(readFileSync(fileURLToPath(new URL('../packages/engine-core/src/accelerators/cost-iq/canon/config/master-v6.6.json', import.meta.url)), 'utf8'));
+const RETIRED = new Set<string>(BANK.settings?.selection?.retired?.questions ?? []);
+const recorded = (id: string) => {
+  const old = (prior.clients ?? []).find((c: any) => c.id === id)?.answers;
+  return old && Object.fromEntries(Object.entries(old).filter(([q]) => !RETIRED.has(q)));
+};
 const clients = [
   // Questions added to the bank since a client was recorded take the evaluation set's answer; recorded answers never change.
   ...['on-premises-heavy', 'cloud-heavy', 'SaaS-heavy', 'outsourced', 'mixed'].map(p => {

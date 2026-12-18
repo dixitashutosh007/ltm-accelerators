@@ -87,12 +87,14 @@ let assessmentMetadata={},savedAssessment=null,persistTimer=null,persistQueue=Pr
 // Which questions a client is asked comes from the engine (settings.selection): baseline sections, the sections of each focus area, and the
 // default areas. The page and the engine use one definition, so completeness is counted over the questions shown.
 let BASELINE=[],DEFAULT_AREAS=[],AREAS={};
+let RETIRED={};
 // The input contract the server enforces (WP2.1), loaded from /assets/cost-iq-input-contract.js: the same file as the engine's copy.
 let CONTRACT=null;
 const AREA_DESC={
  'Cloud Economics':'Cloud and SaaS footprint and commitments, with a pointer to FinOps IQ for cloud cost practice.',
  'SaaS & Licensing':'SaaS usage, licensing, overlap and renewal economics.',
- 'Infrastructure':'Capacity, assets, facilities, network and infrastructure lifecycle economics.',
+ 'Infrastructure':'Capacity, facilities, hosting, virtualisation and disaster recovery economics.',
+ 'Platform & Data':'Storage, databases, backup, non-production environments and hardware lifecycle economics.',
  'Applications':'Application portfolio, lifecycle, ownership and total cost.',
  'Workforce':'Technology workforce, capacity, skills mix and productivity economics.',
  'Vendors & Commercials':'Contracts, sourcing, vendor leverage and commercial optimization.',
@@ -105,9 +107,9 @@ const AREA_DESC={
  'AI & Emerging Technology':'AI economics and emerging technology decisions.',
  'Transformation':'Transformation portfolio and investment economics.',
  'Business-led IT':'Business-managed technology and decentralized spend.',
- 'M&A':'M&A technology cost and integration economics.',
  'Geography':'Regional technology cost and operating differences.',
- 'Operations & Service Management':'IT operations, automation, service management and productivity.'
+ 'Operations & Service Management':'IT operations, automation, service management, IT tooling and productivity.',
+ 'Workplace & Support':'End-user devices, collaboration, service desk and support cost to serve.'
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // The Cost IQ routes need the platform sign-in: send the Cognito ID token, renew it once on a 401, and go to sign-in if that fails.
@@ -123,7 +125,7 @@ async function authedFetch(url,opts){
 async function api(path,opts){const r=await authedFetch(API+path,opts);const t=await r.text();let d={};try{d=t?JSON.parse(t):{}}catch(e){throw Error('Invalid API response ('+r.status+')')}if(!r.ok)throw Error(d.message||d.error||('HTTP '+r.status));return d}
 function boot(){
   showSplash(['Opening Cost IQ…','Loading the diagnostic framework…','Preparing your assessment…'],function(){
-    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};CONTRACT=window.CostIqInputContract?window.CostIqInputContract.create({questions:allQuestions,areas:Object.keys(AREAS),inputs:CINPUTS||{}}):null;assessmentMetadata=values[1].release||{};notices=values[1].notices||null;costIqAccess=values[1].access&&typeof values[1].access==='object'?values[1].access:null;home()}).catch(function(e){fail(e.message)});
+    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};RETIRED=(values[0].selection||{}).retired||{};CONTRACT=window.CostIqInputContract?window.CostIqInputContract.create({questions:allQuestions,areas:Object.keys(AREAS),inputs:CINPUTS||{},retired:RETIRED}):null;assessmentMetadata=values[1].release||{};notices=values[1].notices||null;costIqAccess=values[1].access&&typeof values[1].access==='object'?values[1].access:null;home()}).catch(function(e){fail(e.message)});
   });
 }
 function showSplash(steps,done){
@@ -238,9 +240,14 @@ async function resumeAssessment(id){
     const record=await window.CostIqPersistence.get(id);if(!record)throw new Error('Assessment not found or access denied.');
     if(epoch!==viewEpoch)return;
     savedAssessment=record;selectedAreas=JSON.parse(record.selectedAreasJson||'[]');answers=JSON.parse(record.answersJson||'{}');subjective=JSON.parse(record.subjectiveJson||'{}');
-    questions=selectQuestions(selectedAreas);
     testScenario=false;sectionIndex=0;
-    if(record.status==='completed'&&record.resultJson){assessment=JSON.parse(record.resultJson);preliminary();return}
+    if(record.status==='completed'&&record.resultJson){questions=selectQuestions(selectedAreas);assessment=JSON.parse(record.resultJson);preliminary();return}
+    // A draft saved before methodology 8.0.0 may hold answers to retired questions or a retired focus area. The engine refuses them,
+    // so they are removed here, in the open, and the consultant is told which; they are saved without them on the next save.
+    const goneQ=(RETIRED.questions||[]).filter(q=>Object.prototype.hasOwnProperty.call(answers,q)),goneA=(RETIRED.areas||[]).filter(a=>selectedAreas.includes(a));
+    goneQ.forEach(q=>{delete answers[q];delete subjective[q]});selectedAreas=selectedAreas.filter(a=>!goneA.includes(a));
+    questions=selectQuestions(selectedAreas);
+    if(goneQ.length||goneA.length)notify('This draft was started under an earlier version of the methodology. Removed because they are no longer asked: '+[goneQ.length?'answers to '+goneQ.join(', '):'',goneA.length?'focus area '+goneA.join(', '):''].filter(Boolean).join('; ')+'.');
     const secs=sections();const first=secs.findIndex(s=>vq().filter(q=>q.section===s).some(q=>answers[q.id]===undefined));sectionIndex=first<0?Math.max(0,secs.length-1):first;renderAssessment();persistStatus('Assessment resumed');showSpendCheck();
   }catch(e){notify('Could not resume this assessment: '+e.message)}
 }
@@ -311,7 +318,7 @@ async function begin(){
 // A question with applicableWhen is asked, scored and counted only when the footprint answer (CORE-01) names the estate.
 // Size-class bands (CORE-03, CORE-04) are labelled in the reporting currency chosen in CTX-01; a currency with no registered rate falls back to the US dollar labels.
 function optionLabel(q,o){const t=q.labelsByCurrency&&q.labelsByCurrency[answers[q.labelCurrencyQuestion]];return (t&&t[o.id])||o.label}
-function selectQuestions(areas){return allQuestions.filter(q=>BASELINE.includes(q.section)||areas.some(a=>(AREAS[a]||[]).includes(q.section))||(q.applicableWhen&&q.applicableWhen.questionId==='CORE-01'))}
+function selectQuestions(areas){return allQuestions.filter(q=>BASELINE.includes(q.section)||areas.some(a=>(AREAS[a]||[]).includes(q.section))||(q.applicableWhen&&q.applicableWhen.questionId==='CORE-01'&&q.shownWith!=='area'))}
 function applies(q){const w=q.applicableWhen;if(!w)return true;const a=answers[w.questionId];return (Array.isArray(a)?a:a==null?[]:[a]).some(v=>w.anyOf.includes(String(v)))}
 function vq(){return questions.filter(applies)}
 function sections(){const seen=[];vq().forEach(function(q){if(!seen.includes(q.section))seen.push(q.section)});return seen}
@@ -403,6 +410,7 @@ function baselineHTML(){
   return '<div class="baseline" style="margin-top:14px"><b>Spend baseline (consultant, optional).</b> Indicative amounts need the exact figure: with only the band, every range is a share of spend with no amount. A split by category replaces LTM\'s typical split and weights the cost score by where the money is.'+
     field('baseSpend',K.spend,'Exact annual technology spend in scope, in '+cur)+
     cats.map(function(o){return field('share-'+o.id,K.sharePrefix+o.id,optionLabel(q,o)+', % of that spend')}).join('')+
+    (cats.length?'<p class="muted" style="margin-top:8px">Where to count common items: mainframe hardware and hosting under infrastructure, its software charges under software licences; WAN, internet and cloud data egress under network; mobile devices and plans under workplace; IaaS and PaaS under cloud; SaaS, including Microsoft 365, under SaaS subscriptions; cloud data warehouses, AI services and GPU capacity under data platforms; managed service providers and systems integrators under external services.</p>':'')+
     '<p id="shareTotal" role="status" class="muted" style="margin-top:8px">'+shareTotalText()+'</p></div>';
 }
 function shareTotalText(){const K=CINPUTS.keys;let t=0,n=0;for(const k in answers)if(k.indexOf(K.sharePrefix)===0&&typeof answers[k]==='number'){t+=answers[k];n++}if(!n)return 'No split recorded: LTM\'s typical split is used and every dimension counts equally.';const ok=t>=CINPUTS.spendSplit.minTotal&&t<=CINPUTS.spendSplit.maxTotal;return 'Split total '+Math.round(t*10)/10+'%. '+(ok?'It will be used.':'It is used only when the parts add up to between '+CINPUTS.spendSplit.minTotal+'% and '+CINPUTS.spendSplit.maxTotal+'%.')}

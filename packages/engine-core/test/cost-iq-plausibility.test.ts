@@ -52,7 +52,8 @@ describe('plausibility rules', () => {
   });
 
   it('every rule names real questions, and nothing fires on an empty assessment', () => {
-    const known = new Set(cfg.questions.map((q: any) => q.id));
+    // A question retired in 8.0.0 (ADP-50) keeps its rule, so a report on an earlier assessment that answered it still lists the check.
+    const known = new Set([...cfg.questions.map((q: any) => q.id), ...cfg.settings.selection.retired.questions]);
     const all = plausibilityChecks({ 'CORE-03': 'LT100M', 'CORE-04': 'GT1B', 'ADP-37': 99, 'CORE-34': 99, 'ADP-22': 99, 'ADP-29': 99, 'ADP-46': 99, 'ADP-50': 99, 'CORE-06': 5, 'CORE-12': 'E', 'ADP-21': 90 });
     expect(all.length).toBeGreaterThan(8);
     for (const k of all) for (const q of k.questionIds) expect(known.has(q), `${k.id} ${q}`).toBe(true);

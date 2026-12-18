@@ -1,23 +1,23 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.0.0-PREVIEW",
-  "status": "APPROVED",
+  "releaseId": "COSTIQ-2.1.0-PREVIEW",
+  "status": "DRAFT_PENDING_PRACTICE_LEAD",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "7.0.1",
-    "findingCalibrationVersion": "7.3.0",
+    "masterVersion": "8.0.0",
+    "findingCalibrationVersion": "7.4.0",
     "opportunityGateVersion": "7.1.0"
   },
   "baseline": {
-    "dimensions": 16,
-    "findings": 35,
+    "dimensions": 18,
+    "findings": 40,
     "recommendations": 20,
-    "questions": 123
+    "questions": 143
   },
   "deployment": {
     "platform": "AWS Amplify Gen 2",
@@ -32,9 +32,7 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "approvedBy": "Product owner",
-    "approvedOn": "2026-12-14",
-    "decision": "APPROVED",
-    "note": "Sales Preview: approved by the product owner on 14 Dec 2026 for consultant-led use only. No practice-lead validation of methodology 7.0.0/7.0.1 or the 123-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
+    "decision": "PENDING",
+    "note": "Draft: methodology 8.0.0 (coverage extension, 18 Dec 2026) awaits the product owner's release decision. Until the manifest records it, production serves this release only to pilot users (COST_IQ_DRAFT_RELEASE_USERS). The previous release, COSTIQ-2.0.0-PREVIEW (methodology 7.0.1), was approved by the product owner on 14 Dec 2026."
   }
 }

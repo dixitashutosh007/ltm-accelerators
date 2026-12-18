@@ -1,6 +1,6 @@
 {
-  "version": "7.3.0",
-  "source": "v6.6 deterministic scoring maps; CQ12 slice 3 (8 Nov 2026) adds option-level triggers for the focus-area questions: the options scored 48 or below (the two weakest levels, as v7.1.1), never Unknown; stars 1 or 2; inverted sliders above 50",
+  "version": "7.4.0",
+  "source": "v6.6 deterministic scoring maps; CQ12 slice 3 (8 Nov 2026) adds option-level triggers for the focus-area questions: the options scored 48 or below (the two weakest levels, as v7.1.1), never Unknown; stars 1 or 2; inverted sliders above 50; 7.4.0 (18 Dec 2026, methodology 8.0.0): triggers for the 25 new questions on the same rule (the two weakest options, never Unknown), and the triggers of the five retired questions removed",
   "rule": "Only explicitly calibrated scored questions can activate an existing finding; signal/hypothesis/tradeoff/constraint questions remain evidence signals unless separately configured.",
   "findingActivation": {
     "F-001": [
@@ -76,6 +76,14 @@
             "COLO"
           ]
         }
+      },
+      {
+        "questionId": "CORE-47",
+        "type": "option",
+        "triggerOptions": [
+          "PARTIAL",
+          "NONE"
+        ]
       }
     ],
     "F-003": [
@@ -100,6 +108,14 @@
         "type": "option",
         "triggerOptions": [
           "LIMITED",
+          "NONE"
+        ]
+      },
+      {
+        "questionId": "CORE-48",
+        "type": "option",
+        "triggerOptions": [
+          "CLAIMED",
           "NONE"
         ]
       }
@@ -178,6 +194,36 @@
             "PUBLIC_CLOUD"
           ]
         }
+      },
+      {
+        "questionId": "ADP-85",
+        "type": "option",
+        "triggerOptions": [
+          "UNDERUSED",
+          "NONE"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "PUBLIC_CLOUD"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-86",
+        "type": "option",
+        "triggerOptions": [
+          "ADHOC",
+          "NONE"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "PUBLIC_CLOUD",
+            "PRIVATE_CLOUD",
+            "VMWARE"
+          ]
+        }
       }
     ],
     "F-007": [
@@ -235,6 +281,21 @@
         "applicableWhen": {
           "questionId": "CORE-01",
           "anyOf": [
+            "SAAS"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-100",
+        "type": "option",
+        "triggerOptions": [
+          "OVERLAP",
+          "UNREVIEWED"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "END_USER",
             "SAAS"
           ]
         }
@@ -343,19 +404,6 @@
         }
       },
       {
-        "questionId": "ADP-35",
-        "type": "option",
-        "triggerOptions": [
-          "FIXED"
-        ],
-        "applicableWhen": {
-          "questionId": "CORE-01",
-          "anyOf": [
-            "EXTERNAL"
-          ]
-        }
-      },
-      {
         "questionId": "ADP-36",
         "type": "option",
         "triggerOptions": [
@@ -370,13 +418,6 @@
         }
       },
       {
-        "questionId": "ADP-44",
-        "type": "option",
-        "triggerOptions": [
-          "LOCKED"
-        ]
-      },
-      {
         "questionId": "ADP-47",
         "type": "option",
         "triggerOptions": [
@@ -389,6 +430,30 @@
         "triggerOptions": [
           "LOCAL"
         ]
+      },
+      {
+        "questionId": "ADP-95",
+        "type": "option",
+        "triggerOptions": [
+          "RENEW",
+          "NO_DATA"
+        ]
+      },
+      {
+        "questionId": "ADP-96",
+        "type": "option",
+        "triggerOptions": [
+          "RARELY",
+          "TERMS_UNKNOWN"
+        ]
+      },
+      {
+        "questionId": "ADP-97",
+        "type": "option",
+        "triggerOptions": [
+          "LATE",
+          "NONE"
+        ]
       }
     ],
     "F-008": [
@@ -399,20 +464,6 @@
           "D",
           "E",
           "F"
-        ],
-        "applicableWhen": {
-          "questionId": "CORE-01",
-          "anyOf": [
-            "SOFTWARE"
-          ]
-        }
-      },
-      {
-        "questionId": "ADP-16",
-        "type": "option",
-        "triggerOptions": [
-          "ENTITLEMENT_LED",
-          "UNRELIABLE"
         ],
         "applicableWhen": {
           "questionId": "CORE-01",
@@ -536,6 +587,41 @@
           "questionId": "CORE-01",
           "anyOf": [
             "END_USER"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-104",
+        "type": "option",
+        "triggerOptions": [
+          "STALE",
+          "NONE"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-105",
+        "type": "option",
+        "triggerOptions": [
+          "UNIFORM",
+          "UNDEFINED"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD"
           ]
         }
       }
@@ -680,42 +766,6 @@
           "NOT_GATHERED",
           "UNKNOWN"
         ]
-      }
-    ],
-    "F-020": [
-      {
-        "questionId": "ADP-49",
-        "type": "option",
-        "triggerOptions": [
-          "LATE",
-          "NONE"
-        ],
-        "applicableWhen": {
-          "questionId": "ADP-49",
-          "anyOf": [
-            "TRACKED",
-            "GOVERNED",
-            "SELECTIVE",
-            "LATE",
-            "NONE"
-          ]
-        }
-      },
-      {
-        "questionId": "ADP-50",
-        "type": "numeric",
-        "operator": "gt",
-        "value": 20,
-        "applicableWhen": {
-          "questionId": "ADP-49",
-          "anyOf": [
-            "TRACKED",
-            "GOVERNED",
-            "SELECTIVE",
-            "LATE",
-            "NONE"
-          ]
-        }
       }
     ],
     "F-017": [
@@ -891,6 +941,20 @@
             "AI"
           ]
         }
+      },
+      {
+        "questionId": "ADP-98",
+        "type": "option",
+        "triggerOptions": [
+          "INVOICE",
+          "UNTRACKED"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "AI"
+          ]
+        }
       }
     ],
     "F-028": [
@@ -908,6 +972,26 @@
             "SOFTWARE"
           ]
         }
+      },
+      {
+        "questionId": "ADP-89",
+        "type": "option",
+        "triggerOptions": [
+          "AUDIT",
+          "NONE"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD",
+            "SOFTWARE",
+            "DATA"
+          ]
+        }
       }
     ],
     "F-029": [
@@ -918,6 +1002,20 @@
           "INVOICE_ONLY",
           "UNMANAGED",
           "UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "NETWORK"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-106",
+        "type": "option",
+        "triggerOptions": [
+          "ROLLOVER",
+          "UNCLEAR"
         ],
         "applicableWhen": {
           "questionId": "CORE-01",
@@ -1048,6 +1146,203 @@
             "COLO"
           ]
         }
+      }
+    ],
+    "F-038": [
+      {
+        "questionId": "ADP-87",
+        "type": "option",
+        "triggerOptions": [
+          "SINGLE",
+          "NOTRACK"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD",
+            "DATA"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-88",
+        "type": "option",
+        "triggerOptions": [
+          "EXCESS",
+          "UNMANAGED"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD",
+            "DATA"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-89",
+        "type": "option",
+        "triggerOptions": [
+          "AUDIT",
+          "NONE"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD",
+            "SOFTWARE",
+            "DATA"
+          ]
+        }
+      }
+    ],
+    "F-037": [
+      {
+        "questionId": "ADP-90",
+        "type": "option",
+        "triggerOptions": [
+          "ALWAYS_ON",
+          "NO_LIST"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-91",
+        "type": "option",
+        "triggerOptions": [
+          "PRODUCTION",
+          "UNREVIEWED"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD",
+            "SOFTWARE"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-107",
+        "type": "option",
+        "triggerOptions": [
+          "FULL_COPIES",
+          "UNREVIEWED"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD",
+            "DATA"
+          ]
+        }
+      }
+    ],
+    "F-036": [
+      {
+        "questionId": "ADP-92",
+        "type": "option",
+        "triggerOptions": [
+          "DEFERRED",
+          "NONE"
+        ]
+      },
+      {
+        "questionId": "ADP-93",
+        "type": "option",
+        "triggerOptions": [
+          "30_50",
+          "GT50"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "ON_PREM",
+            "PRIVATE_CLOUD",
+            "VMWARE",
+            "COLO",
+            "PUBLIC_CLOUD",
+            "MAINFRAME"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-94",
+        "type": "option",
+        "triggerOptions": [
+          "OFTEN",
+          "UNTRACKED"
+        ]
+      }
+    ],
+    "F-039": [
+      {
+        "questionId": "ADP-99",
+        "type": "option",
+        "triggerOptions": [
+          "DEFAULT",
+          "COST_UNKNOWN"
+        ],
+        "applicableWhen": {
+          "questionId": "CORE-01",
+          "anyOf": [
+            "END_USER"
+          ]
+        }
+      },
+      {
+        "questionId": "ADP-102",
+        "type": "option",
+        "triggerOptions": [
+          "VOLUME",
+          "COST_UNKNOWN"
+        ]
+      },
+      {
+        "questionId": "ADP-103",
+        "type": "option",
+        "triggerOptions": [
+          "LATE",
+          "NOT_TRACKED"
+        ]
+      }
+    ],
+    "F-040": [
+      {
+        "questionId": "ADP-101",
+        "type": "option",
+        "triggerOptions": [
+          "GROWING",
+          "NO_LIST"
+        ]
       }
     ]
   }

@@ -38,7 +38,11 @@
  *
  * Errors are { path, code } with stable codes: not_object, too_many_keys, reserved_key, unknown_key, not_option,
  * not_option_list, duplicate_option, not_number, not_integer, out_of_range, not_string, too_long, share_total,
- * unknown_area, duplicate_area, not_array, unsupported_field. At most MAX_ERRORS are returned.
+ * unknown_area, duplicate_area, not_array, unsupported_field, retired_question, retired_area. At most MAX_ERRORS are returned.
+ *
+ * Retired (methodology 8.0.0): bank.retired lists question IDs and focus areas the methodology has retired. An answer to a
+ * retired question is refused with retired_question and a retired area with retired_area, never dropped silently: the
+ * page removes them from a reopened draft and says which it removed.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -67,6 +71,8 @@
     (bank.questions || []).forEach(function (q) { byId[q.id] = q; });
     var findingIds = Array.isArray(bank.findingIds) ? bank.findingIds.slice() : null;
     var areas = (bank.areas || []).slice();
+    var retired = bank.retired || {};
+    var retiredQuestions = (retired.questions || []).slice(), retiredAreas = (retired.areas || []).slice();
     var inputs = bank.inputs || {};
     var K = inputs.keys || {};
     var levels = (inputs.evidence && inputs.evidence.levels) || inputs.evidenceLevels || [];
@@ -144,6 +150,7 @@
         if (key.charAt(0) === '_') { errors.push({ path: path, code: 'reserved_key' }); continue; }
         var isQuestion = own(byId, key);
         var c = isQuestion ? undefined : consultantError(key, v === null ? 0 : v);
+        if (!isQuestion && retiredQuestions.indexOf(key) >= 0) { errors.push({ path: path, code: 'retired_question' }); continue; }
         if (!isQuestion && c === undefined) { errors.push({ path: path, code: 'unknown_key' }); continue; }
         if (v === null) { if (c === 'unknown_key') errors.push({ path: path, code: c }); continue; }
         var code = isQuestion ? questionError(byId[key], v) : c;
@@ -164,7 +171,8 @@
       var errors = [], seen = {};
       for (var i = 0; i < list.length && errors.length < MAX_ERRORS; i++) {
         var a = list[i];
-        if (typeof a !== 'string' || areas.indexOf(a) < 0) errors.push({ path: path + '[' + i + ']', code: 'unknown_area' });
+        if (typeof a === 'string' && retiredAreas.indexOf(a) >= 0) errors.push({ path: path + '[' + i + ']', code: 'retired_area' });
+        else if (typeof a !== 'string' || areas.indexOf(a) < 0) errors.push({ path: path + '[' + i + ']', code: 'unknown_area' });
         else if (own(seen, a)) errors.push({ path: path + '[' + i + ']', code: 'duplicate_area' });
         else seen[a] = true;
       }

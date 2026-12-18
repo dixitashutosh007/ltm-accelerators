@@ -16,6 +16,10 @@ import { NOTICES } from './notices';
 import type { CostIqSummary } from '../finops-iq/v3/cost-iq-summary';
 import type { NonCloudResult } from './non-cloud-levers';
 import config from './canon/config/master-v6.6.json' with { type: 'json' };
+// Methodology 8.0.0 retired questions, moved four questions to new dimensions and changed the focus areas. The bank every
+// report rendered with until then is kept unchanged (a byte copy of the 7.0.1 bank), so a report regenerated from a
+// calculation made before 8.0.0 keeps the wording, answers and focus areas it was issued with.
+import bank701 from './canon/config/archive/master-7.0.1.json' with { type: 'json' };
 import delivery from './delivery-library.json' with { type: 'json' };
 import finopsRegistry from '../finops-iq/registry/capabilities.json' with { type: 'json' };
 import references from './published-references.json' with { type: 'json' };
@@ -133,7 +137,26 @@ const orderedRecs = (c: { findings: Finding[]; i: CostIqReportInput }): Recommen
   const first = (r: Recommendation) => Math.min(...r.findingIds.map(id => rank.get(id) ?? 99), 99);
   return [...c.i.result.recommendations].sort((a, b) => first(a) - first(b));
 };
-const questionsById = new Map<string, any>((config as any).questions.map((q: any) => [q.id, q]));
+type BankView = { questions: Map<string, any>; selection: any; recommendations: any[] };
+const viewOf = (b: any): BankView => ({ questions: new Map<string, any>(b.questions.map((q: any) => [q.id, q])), selection: b.settings.selection, recommendations: b.recommendations });
+const CURRENT_BANK = viewOf(config), BANK_701 = viewOf(bank701);
+/**
+ * The bank a report reads question wording, answer labels, focus areas and recommendation titles from: the one its stored
+ * calculation was made under. Methodology 8.0.0 or later (or no stored calculation, as for a preview): this build's bank.
+ * Anything earlier, or a version that cannot be read: the 7.0.1 bank, which is what every such report rendered with before
+ * 8.0.0. Set at the start of each exported entry point; rendering is synchronous, so one render never sees another's bank.
+ */
+let bank: BankView = CURRENT_BANK;
+export function bankFor(i: Pick<CostIqReportInput, 'calculation'>): '8+' | '7.0.1' {
+  if (!i.calculation) return '8+';
+  // The stored result was scored at completion, so the methodology that scored it decides the wording, even when a later revision
+  // (new evidence) is calculated under a newer release. Calculations without a completion record fall back to their own versions.
+  const v = i.calculation.completion?.methodologyVersion ?? i.calculation.versions?.methodologyVersion;
+  const m = /^(\d+)\./.exec(String(v ?? ''));
+  return m && Number(m[1]) >= 8 ? '8+' : '7.0.1';
+}
+const useBankFor = (i: Pick<CostIqReportInput, 'calculation'>) => { bank = bankFor(i) === '8+' ? CURRENT_BANK : BANK_701; };
+const questionsById = { get: (id: string) => bank.questions.get(id), has: (id: string) => bank.questions.has(id) };
 const ref = (t: string): Seg => ({ text: uk(t), ref: true });
 /** LTM-authored wording from the bank or catalogue: shown as written, digits allowed. */
 /**
@@ -205,7 +228,7 @@ const packagesOf = (i: CostIqReportInput): Map<string, Package> => {
 const refOf = (i: CostIqReportInput) => (i.calculation?.report?.references.spendToRevenue ?? REF);
 const benchmarkOf = (i: CostIqReportInput) => (i.calculation?.report ? i.calculation.report.benchmark : spendShareOfRevenue(i.answers));
 const plausibilityOf = (i: CostIqReportInput) => (i.calculation?.report ? i.calculation.report.plausibility : plausibilityChecks(i.answers));
-const areasAvailableOf = (i: CostIqReportInput) => i.calculation?.report?.scope.areasAvailable ?? Object.keys((config as any).settings.selection.areas).length;
+const areasAvailableOf = (i: CostIqReportInput) => i.calculation?.report?.scope.areasAvailable ?? Object.keys((bankFor(i) === '8+' ? CURRENT_BANK : BANK_701).selection.areas).length;
 const TYPE_LABEL: Record<string, string> = { advisory: 'Advisory', implementation: 'Implementation', transformation: 'Transformation' };
 const weeks = (r: [number, number]) => (r[0] === r[1] ? `${r[0]} ${r[0] === 1 ? 'week' : 'weeks'}` : `${r[0]} to ${r[1]} weeks`);
 const andList = (xs: Array<string | number>) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : String(xs[0] ?? ''));
@@ -757,7 +780,7 @@ function toConfirm(c: Ctx): Block[] {
 
 function profile(c: Ctx): ReportSection {
   const { i } = c;
-  const sel = (config as any).settings.selection;
+  const sel = bank.selection;
   const footprint = has(i.answers, 'CORE-01') ? (i.answers['CORE-01'] as string[]) : [];
   const notChosen = Object.keys(sel.areas).filter(a => !i.selectedAreas.includes(a));
   const blocks: Block[] = [
@@ -837,7 +860,7 @@ function yourView(c: Ctx): ReportSection | null {
   if (x.redirect.length) row('Where 10% of spend would be redirected', answerSegs(i, 'CORE-45', x.redirect));
   if (x.barriers.length) row('Barriers to realising savings', answerSegs(i, 'ADP-56', x.barriers));
   if (x.fundingChange != null) {
-    const r = x.fundingRecommendation ? i.result.recommendations.find(y => y.id === x.fundingRecommendation) ?? (config as any).recommendations.find((y: any) => y.id === x.fundingRecommendation) : null;
+    const r = x.fundingRecommendation ? i.result.recommendations.find(y => y.id === x.fundingRecommendation) ?? bank.recommendations.find((y: any) => y.id === x.fundingRecommendation) : null;
     row('Funding change that would help most', [...answerSegs(i, 'CORE-10', x.fundingChange), ...(r ? [' The matching step, ', quoted(uk(r.title)), x.fundingRecommendationRaised ? ', is in the roadmap.' : ', is not raised by the findings; it can be added to the roadmap at the client\'s request.'] : [])]);
   }
   if (rows.length) {
@@ -1104,6 +1127,7 @@ function first100Packages(c: Ctx): { r: Recommendation; p: Package }[] {
 }
 /** Recommendation IDs of the first-100-days steps, in order (for tests and the consultant view). */
 export function costIqFirst100(input: CostIqReportInput): string[] {
+  useBankFor(input);
   const c: Ctx = { i: input, client: true, opts: { client: '', preparedBy: '', dataProvidedBy: '', view: 'client' }, scored: [], findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input), b1: b1WordingFor(input) };
   return first100Packages(c).map(x => x.r.id);
 }
@@ -1331,6 +1355,7 @@ function britishResult(r: CostIqResult): CostIqResult {
 }
 
 export function costIqReport(rawInput: CostIqReportInput, opts: CostIqReportOptions): ReportDocument {
+  useBankFor(rawInput);
   const input: CostIqReportInput = { ...rawInput, result: britishResult(rawInput.result) };
   const client = opts.view === 'client';
   const c: Ctx = { i: input, client, opts, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input), b1: b1WordingFor(input) };
@@ -1357,6 +1382,7 @@ export function costIqReport(rawInput: CostIqReportInput, opts: CostIqReportOpti
  * the same traced figures and it passes the same checks (checkCostIqReport with edition 'brief'). Always the client edition.
  */
 export function costIqBrief(rawInput: CostIqReportInput, opts: Omit<CostIqReportOptions, 'view'>): ReportDocument {
+  useBankFor(rawInput);
   const input: CostIqReportInput = { ...rawInput, result: britishResult(rawInput.result) };
   const o: CostIqReportOptions = { ...opts, view: 'client' };
   const c: Ctx = { i: input, client: true, opts: o, scored: input.result.dimensions.filter(d => d.score != null), findings: byClientPriority(input.result), ...sizingFor(input), b2: b2WordingFor(input), b1: b1WordingFor(input), brief: true };
@@ -1387,6 +1413,7 @@ export function costIqBrief(rawInput: CostIqReportInput, opts: Omit<CostIqReport
 
 /** The backlog CSV: one row per finding, with the evidence it needs and the service that follows. */
 export function costIqBacklog(input: CostIqReportInput, view: 'client' | 'consultant'): Backlog {
+  useBankFor(input);
   const opp = new Map(input.result.opportunities.map(o => [o.findingId, o]));
   const rec = new Map(input.result.recommendations.map(r => [r.id, r]));
   const order = { high: 0, medium: 1, low: 2 } as Record<string, number>;

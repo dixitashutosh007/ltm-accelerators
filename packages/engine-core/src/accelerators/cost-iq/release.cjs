@@ -31,7 +31,10 @@ const references = require('./published-references.json');
 // 10.8.0: WP2 B-1, indicative amounts only from the exact annual technology spend in scope; a spend band alone gives shares.
 // 10.9.0: WP2 B-3 Part 1, an exact spend outside its band, or in a currency the band cannot be compared with, needs a
 // consultant's confirmation before completion or a new revision (spend-check.ts). Calculations themselves are unchanged.
-const ENGINE_VERSION = '10.9.0';
+// 10.10.0: methodology 8.0.0, the input contract refuses answers to retired questions and retired focus areas with their own
+// codes (retired_question, retired_area), and a report regenerated from a calculation made before 8.0.0 reads the archived
+// 7.0.1 bank (canon/config/archive/master-7.0.1.json), so it keeps the wording it was issued with. Calculations are unchanged.
+const ENGINE_VERSION = '10.10.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';

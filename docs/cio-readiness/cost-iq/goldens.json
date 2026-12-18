@@ -11,6 +11,9 @@
   {
    "id": "profile: on-premises-heavy",
    "answers": {
+    "ADP-105": "UNDEFINED",
+    "CORE-47": "NONE",
+    "CORE-48": "VERIFIED",
     "ADP-68": "ESTIMATED",
     "ADP-69": "UNKNOWN",
     "ADP-70": "ROLLING",
@@ -83,7 +86,6 @@
     "ADP-22": 10,
     "ADP-23": "PROJECT",
     "ADP-28": 26,
-    "ADP-35": "OUTCOME",
     "ADP-36": "BENCHMARK",
     "ADP-37": 39,
     "ADP-38": "NONE",
@@ -96,18 +98,18 @@
    },
    "expected": {
     "headlines": {
-     "costIQ": 59,
+     "costIQ": 58,
      "valueIQ": 70
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 37,
-      "answered": 4
+      "score": 33,
+      "answered": 5
      },
      "COST-02": {
-      "score": 65,
-      "answered": 6
+      "score": 70,
+      "answered": 7
      },
      "COST-03": {
       "score": null,
@@ -118,16 +120,16 @@
       "answered": 0
      },
      "COST-05": {
-      "score": 58,
-      "answered": 8
+      "score": 54,
+      "answered": 9
      },
      "COST-06": {
       "score": 80,
       "answered": 2
      },
      "COST-07": {
-      "score": 62,
-      "answered": 5
+      "score": 53,
+      "answered": 4
      },
      "COST-08": {
       "score": 59,
@@ -140,6 +142,14 @@
      "COST-10": {
       "score": 63,
       "answered": 4
+     },
+     "COST-11": {
+      "score": null,
+      "answered": 0
+     },
+     "COST-12": {
+      "score": null,
+      "answered": 0
      },
      "VALUE-01": {
       "score": 54,
@@ -190,6 +200,9 @@
   {
    "id": "profile: cloud-heavy",
    "answers": {
+    "ADP-105": "PARTIAL",
+    "CORE-47": "UNKNOWN",
+    "CORE-48": "UNKNOWN",
     "ADP-68": "UNKNOWN",
     "ADP-69": "ALIGNED",
     "ADP-70": "ANNUAL",
@@ -270,18 +283,18 @@
    },
    "expected": {
     "headlines": {
-     "costIQ": 64,
+     "costIQ": 62,
      "valueIQ": 62
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 56,
-      "answered": 5
+      "score": 50,
+      "answered": 6
      },
      "COST-02": {
-      "score": 56,
-      "answered": 6
+      "score": 51,
+      "answered": 7
      },
      "COST-03": {
       "score": 71,
@@ -292,8 +305,8 @@
       "answered": 4
      },
      "COST-05": {
-      "score": 62,
-      "answered": 2
+      "score": 61,
+      "answered": 3
      },
      "COST-06": {
       "score": null,
@@ -314,6 +327,14 @@
      "COST-10": {
       "score": 60,
       "answered": 4
+     },
+     "COST-11": {
+      "score": null,
+      "answered": 0
+     },
+     "COST-12": {
+      "score": null,
+      "answered": 0
      },
      "VALUE-01": {
       "score": 84,
@@ -369,6 +390,8 @@
   {
    "id": "profile: SaaS-heavy",
    "answers": {
+    "CORE-47": "NONE",
+    "CORE-48": "MAJOR",
     "ADP-68": "MEASURED",
     "ADP-69": "FINANCE_ONLY",
     "ADP-70": "ROLLING",
@@ -436,7 +459,6 @@
     "ADP-07": "TIMELY",
     "ADP-08": 28,
     "ADP-12": "GT75",
-    "ADP-16": "CONTINUOUS",
     "ADP-21": 40,
     "ADP-22": 97,
     "ADP-23": "PERIODIC",
@@ -455,24 +477,24 @@
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 54,
-      "answered": 5
+      "score": 48,
+      "answered": 6
      },
      "COST-02": {
-      "score": 71,
-      "answered": 6
+      "score": 72,
+      "answered": 7
      },
      "COST-03": {
       "score": 42,
       "answered": 1
      },
      "COST-04": {
-      "score": 59,
-      "answered": 6
+      "score": 51,
+      "answered": 5
      },
      "COST-05": {
-      "score": 55,
-      "answered": 3
+      "score": 64,
+      "answered": 1
      },
      "COST-06": {
       "score": null,
@@ -493,6 +515,14 @@
      "COST-10": {
       "score": 56,
       "answered": 4
+     },
+     "COST-11": {
+      "score": null,
+      "answered": 0
+     },
+     "COST-12": {
+      "score": 50,
+      "answered": 2
      },
      "VALUE-01": {
       "score": 60,
@@ -547,6 +577,8 @@
   {
    "id": "profile: outsourced",
    "answers": {
+    "CORE-47": "NONE",
+    "CORE-48": "VERIFIED",
     "ADP-68": "ESTIMATED",
     "ADP-69": "INCONSISTENT",
     "ADP-70": "ANNUAL",
@@ -609,12 +641,10 @@
     ],
     "ADP-12": "UNKNOWN",
     "ADP-14": "SLA_ONLY",
-    "ADP-16": "PLANNED",
     "ADP-21": 31,
     "ADP-22": 83,
     "ADP-23": "NONE",
     "ADP-28": 95,
-    "ADP-35": "OUTCOME",
     "ADP-36": "BENCHMARK",
     "ADP-41": "PARTIAL",
     "ADP-61": "PORTFOLIO_TRACED",
@@ -624,26 +654,26 @@
    },
    "expected": {
     "headlines": {
-     "costIQ": 53,
+     "costIQ": 49,
      "valueIQ": 58
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 48,
-      "answered": 4
+      "score": 42,
+      "answered": 5
      },
      "COST-02": {
-      "score": 51,
-      "answered": 6
+      "score": 58,
+      "answered": 7
      },
      "COST-03": {
       "score": null,
       "answered": 0
      },
      "COST-04": {
-      "score": 46,
-      "answered": 2
+      "score": 12,
+      "answered": 1
      },
      "COST-05": {
       "score": 64,
@@ -654,8 +684,8 @@
       "answered": 2
      },
      "COST-07": {
-      "score": 76,
-      "answered": 5
+      "score": 70,
+      "answered": 4
      },
      "COST-08": {
       "score": 33,
@@ -668,6 +698,14 @@
      "COST-10": {
       "score": 39,
       "answered": 4
+     },
+     "COST-11": {
+      "score": null,
+      "answered": 0
+     },
+     "COST-12": {
+      "score": null,
+      "answered": 0
      },
      "VALUE-01": {
       "score": 85,
@@ -724,6 +762,9 @@
   {
    "id": "profile: mixed",
    "answers": {
+    "ADP-105": "MOSTLY",
+    "CORE-47": "CHARGEBACK",
+    "CORE-48": "NONE",
     "ADP-68": "MEASURED",
     "ADP-69": "UNKNOWN",
     "ADP-70": "ANNUAL",
@@ -798,14 +839,12 @@
     "ADP-11": 3,
     "ADP-12": "LT10",
     "ADP-14": "FIXED",
-    "ADP-16": "ENTITLEMENT_LED",
     "ADP-21": 8,
     "ADP-22": 60,
     "ADP-23": "NONE",
     "ADP-28": 26,
     "ADP-31": "MIXED",
     "ADP-32": "KPIS",
-    "ADP-35": "USAGE",
     "ADP-36": "RENEWAL",
     "ADP-37": 71,
     "ADP-38": "SOME",
@@ -819,38 +858,38 @@
    },
    "expected": {
     "headlines": {
-     "costIQ": 57,
+     "costIQ": 58,
      "valueIQ": 63
     },
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 52,
-      "answered": 5
+      "score": 60,
+      "answered": 6
      },
      "COST-02": {
-      "score": 55,
-      "answered": 6
+      "score": 50,
+      "answered": 7
      },
      "COST-03": {
       "score": 23,
       "answered": 2
      },
      "COST-04": {
-      "score": 61,
-      "answered": 6
+      "score": 66,
+      "answered": 5
      },
      "COST-05": {
-      "score": 62,
-      "answered": 6
+      "score": 65,
+      "answered": 7
      },
      "COST-06": {
       "score": 80,
       "answered": 1
      },
      "COST-07": {
-      "score": 58,
-      "answered": 6
+      "score": 53,
+      "answered": 5
      },
      "COST-08": {
       "score": 83,
@@ -863,6 +902,14 @@
      "COST-10": {
       "score": 45,
       "answered": 4
+     },
+     "COST-11": {
+      "score": null,
+      "answered": 0
+     },
+     "COST-12": {
+      "score": null,
+      "answered": 0
      },
      "VALUE-01": {
       "score": 65,
@@ -892,6 +939,7 @@
     "findings": [
      "F-001",
      "F-002",
+     "F-003",
      "F-005",
      "F-007",
      "F-013",
@@ -908,13 +956,13 @@
     ],
     "recommendations": [
      "R-001",
+     "R-002",
      "R-003",
      "R-004",
      "R-008",
      "R-007",
      "R-005",
      "R-009",
-     "R-002",
      "R-010",
      "R-011"
     ]
@@ -982,14 +1030,12 @@
     "ADP-12": "LT10",
     "ADP-13": "CONTINUOUS",
     "ADP-14": "OUTCOME_LINKED",
-    "ADP-16": "CONTINUOUS",
     "ADP-21": 0,
     "ADP-22": 0,
     "ADP-23": "MANAGED",
     "ADP-28": 0,
     "ADP-31": "SEPARATE",
     "ADP-32": "DEFINED",
-    "ADP-35": "OUTCOME",
     "ADP-36": "BENCHMARK",
     "ADP-37": 0,
     "ADP-38": "NONE",
@@ -1009,7 +1055,10 @@
     "ADP-77": "DECIDED",
     "ADP-82": "SURVEYED_USED",
     "ADP-83": "JOINT",
-    "ADP-84": "MANAGED"
+    "ADP-84": "MANAGED",
+    "ADP-105": "MATCHED",
+    "CORE-47": "CHARGEBACK",
+    "CORE-48": "VERIFIED"
    },
    "expected": {
     "headlines": {
@@ -1020,11 +1069,11 @@
     "dimensions": {
      "COST-01": {
       "score": 100,
-      "answered": 5
+      "answered": 6
      },
      "COST-02": {
       "score": 100,
-      "answered": 6
+      "answered": 7
      },
      "COST-03": {
       "score": 100,
@@ -1032,11 +1081,11 @@
      },
      "COST-04": {
       "score": 100,
-      "answered": 6
+      "answered": 5
      },
      "COST-05": {
       "score": 100,
-      "answered": 10
+      "answered": 9
      },
      "COST-06": {
       "score": 100,
@@ -1044,7 +1093,7 @@
      },
      "COST-07": {
       "score": 100,
-      "answered": 6
+      "answered": 5
      },
      "COST-08": {
       "score": 100,
@@ -1057,6 +1106,14 @@
      "COST-10": {
       "score": 100,
       "answered": 4
+     },
+     "COST-11": {
+      "score": null,
+      "answered": 0
+     },
+     "COST-12": {
+      "score": 100,
+      "answered": 2
      },
      "VALUE-01": {
       "score": 100,
@@ -1149,14 +1206,12 @@
     "ADP-12": "LT10",
     "ADP-13": "UNCLEAR",
     "ADP-14": "UNRECONCILED",
-    "ADP-16": "UNRELIABLE",
     "ADP-21": 0,
     "ADP-22": 100,
     "ADP-23": "NONE",
     "ADP-28": 0,
     "ADP-31": "UNKNOWN",
     "ADP-32": "UNKNOWN",
-    "ADP-35": "UNKNOWN",
     "ADP-36": "NONE",
     "ADP-37": 100,
     "ADP-38": "UNKNOWN",
@@ -1176,7 +1231,10 @@
     "ADP-77": "LAPSED",
     "ADP-82": "NOT_GATHERED",
     "ADP-83": "SPONSOR_LED",
-    "ADP-84": "HIDDEN"
+    "ADP-84": "HIDDEN",
+    "ADP-105": "UNDEFINED",
+    "CORE-47": "NONE",
+    "CORE-48": "NONE"
    },
    "expected": {
     "headlines": {
@@ -1186,24 +1244,24 @@
     "completeness": 100,
     "dimensions": {
      "COST-01": {
-      "score": 8,
-      "answered": 5
+      "score": 10,
+      "answered": 6
      },
      "COST-02": {
-      "score": 22,
-      "answered": 6
+      "score": 21,
+      "answered": 7
      },
      "COST-03": {
       "score": 18,
       "answered": 2
      },
      "COST-04": {
-      "score": 18,
-      "answered": 6
+      "score": 17,
+      "answered": 5
      },
      "COST-05": {
       "score": 17,
-      "answered": 10
+      "answered": 9
      },
      "COST-06": {
       "score": 20,
@@ -1211,7 +1269,7 @@
      },
      "COST-07": {
       "score": 19,
-      "answered": 6
+      "answered": 5
      },
      "COST-08": {
       "score": 0,
@@ -1224,6 +1282,14 @@
      "COST-10": {
       "score": 15,
       "answered": 4
+     },
+     "COST-11": {
+      "score": null,
+      "answered": 0
+     },
+     "COST-12": {
+      "score": 20,
+      "answered": 2
      },
      "VALUE-01": {
       "score": 23,

@@ -22,7 +22,7 @@ import inputs from './consultant-inputs.json' with { type: 'json' };
 import delivery from './delivery-library.json' with { type: 'json' };
 import references from './published-references.json' with { type: 'json' };
 import { plausibilityChecks, spendShareOfRevenue, type PlausibilityCheck } from './plausibility';
-import { scopeCounts } from './evaluate.cjs';
+import { scopeCounts, bankForMethodology } from './evaluate.cjs';
 import config from './canon/config/master-v6.6.json' with { type: 'json' };
 import { finopsReviewPackage, indicativeFor, withConsultantFeasibility, withSuppliedEvidence, type CostIqCalculationContext, type CostIqReportInput, type CostIqResult } from './report';
 import { evaluateNonCloud, parseNonCloudEvidence, type NonCloudResult } from './non-cloud-levers';
@@ -173,7 +173,7 @@ export function buildCalculation(record: CalculationRecord, ctx: {
     },
     parameters: JSON.parse(JSON.stringify({ indicativeLibrary: library, consultantInputs: inputs })),
     report: JSON.parse(JSON.stringify({
-      scope: { ...scopeCounts({ answers, scope: { selectedAreas } }), areasAvailable: Object.keys((config as any).settings.selection.areas).length },
+      scope: { ...scopeCounts({ answers, scope: { selectedAreas }, methodologyVersion: record.methodologyVersion }), areasAvailable: Object.keys(bankForMethodology(record.methodologyVersion).settings.selection.areas).length },
       references: { version: (references as any).version, spendToRevenue: (references as any).spendToRevenue },
       benchmark: spendShareOfRevenue(answers),
       plausibility: plausibilityChecks(answers),
