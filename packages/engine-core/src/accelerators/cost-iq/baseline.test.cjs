@@ -37,13 +37,16 @@ assert.equal(empty.safeguards.economicPracticalSeparated, true);
 const sample = { answers: {}};
 assert.deepEqual(adapter.evaluateCostIq(sample), adapter.evaluateCostIq(sample));
 
-const high = adapter.evaluateCostIq({ answers: { 'CORE-06': 5 } });
+// 9.0.0: a dimension needs answered weight of 3, so the supporting CORE-06 (weight 1) is paired with the critical CORE-12 (weight 3).
+const alone = adapter.evaluateCostIq({ answers: { 'CORE-06': 5 } });
+assert.equal(alone.dimensions.find(d => d.id === 'COST-01').score, null);
+const high = adapter.evaluateCostIq({ answers: { 'CORE-06': 5, 'CORE-12': 'A' } });
 assert.equal(high.headlines.costIQ, 100);
 assert.equal(high.headlines.valueIQ, null);
 assert.equal(high.dimensions.find(d => d.id === 'COST-01').score, 100);
 assert.deepEqual(high.findings, []);
 
-const low = adapter.evaluateCostIq({ answers: { 'CORE-06': 1 } });
+const low = adapter.evaluateCostIq({ answers: { 'CORE-06': 1, 'CORE-12': 'E' } });
 assert.equal(low.headlines.costIQ, 0);
 assert.equal(low.headlines.valueIQ, null);
 assert.equal(low.dimensions.find(d => d.id === 'COST-01').score, 0);

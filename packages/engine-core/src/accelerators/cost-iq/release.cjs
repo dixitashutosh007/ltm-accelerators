@@ -34,7 +34,11 @@ const references = require('./published-references.json');
 // 10.10.0: methodology 8.0.0, the input contract refuses answers to retired questions and retired focus areas with their own
 // codes (retired_question, retired_area), and a report regenerated from a calculation made before 8.0.0 reads the archived
 // 7.0.1 bank (canon/config/archive/master-7.0.1.json), so it keeps the wording it was issued with. Calculations are unchanged.
-const ENGINE_VERSION = '10.10.0';
+// 11.0.0: methodology 9.0.0, weighted scoring. Each scored question carries its tier's weight (critical 3, important 2,
+// supporting 1) with bounded modifiers; critical questions use a control curve and score "Don't know" at 0, other questions
+// leave it out; a critical gap caps its dimension; the result records coverage and critical gaps. Results saved under earlier
+// methodologies keep the scores they were completed with; their reports keep the equal-weight wording.
+const ENGINE_VERSION = '11.0.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';

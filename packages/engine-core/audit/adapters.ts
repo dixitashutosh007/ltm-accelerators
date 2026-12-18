@@ -275,7 +275,9 @@ const COST_BASE = { 'CORE-01': COST_FOOTPRINT, 'CORE-16': 'TRUE' };
 const COST_SHOWN: Set<string> = COST_CANON.shownQuestionIds(COST_CFG, COST_AREAS, COST_BASE);
 const COST_QS: any[] = COST_CFG.questions.filter((q: any) => COST_SHOWN.has(q.id) && q.id !== 'CORE-01' && q.id !== 'CORE-16');
 function costVariants(q: any): unknown[] {
-  if ((q.options || []).length) return q.interaction === 'multi-select' ? [[], [q.options[0].id], q.options.map((o: any) => o.id)] : q.options.map((o: any) => o.id);
+  // A multi-select scored by its combination (9.0.0, CORE-19) also gets every option except its "none" and "Don't know" options.
+  const all = (q.options || []).map((o: any) => o.id), some = all.filter((id: string) => id !== q.scoring?.noneOption && id !== 'UNKNOWN');
+  if (all.length) return q.interaction === 'multi-select' ? [[], [all[0]], all, ...(some.length < all.length ? [some] : [])] : all;
   if (q.interaction === 'stars') return [1, 3, 5];
   if (['slider', 'range'].includes(q.interaction)) return [0, 50, 100];
   return [];

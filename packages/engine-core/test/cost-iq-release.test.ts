@@ -19,19 +19,21 @@ describe('D1 the release this build carries', () => {
   it('is valid, and every version is read from what the engine loads', () => {
     const check = release.validateRelease();
     expect(check.ok).toBe(true);
-    expect(check.release).toEqual({ releaseId: MANIFEST.releaseId, status: MANIFEST.status, approved: true, failClosedBeforeApprovedBundle: true });
+    expect(check.release).toEqual({ releaseId: MANIFEST.releaseId, status: MANIFEST.status, approved: false, failClosedBeforeApprovedBundle: true });
     expect(check.versions).toMatchObject({
       releaseId: MANIFEST.releaseId, methodologyVersion: MANIFEST.methodology.masterVersion, findingCalibrationVersion: MANIFEST.methodology.findingCalibrationVersion,
       opportunityGateVersion: MANIFEST.methodology.opportunityGateVersion, engineVersion: release.ENGINE_VERSION
     });
   });
 
-  // Methodology 8.0.0: approved by the product owner on 18 Dec 2026 (Sales Preview, as 2.0.0 was); no individual is named.
-  it('is the Sales Preview release COSTIQ-2.1.0-PREVIEW: approved by the product owner, methodology 8.0.0, 143 questions', () => {
+  // Methodology 9.0.0 (18 Dec 2026, weighted scoring) is a draft until the product owner records the release decision: no approval identity or date is
+  // filled in here. When the owner approves, the manifest, the bank status and this test change together in the same governed PR.
+  it('is the draft release COSTIQ-2.2.0-PREVIEW: methodology 9.0.0, 143 questions, pending the product owner', () => {
     const master = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
-    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.1.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '8.0.0' }, baseline: { questions: 143 } });
-    expect(MANIFEST.approval).toMatchObject({ approvedBy: 'Product owner', approvedOn: '2026-12-18', decision: 'APPROVED' });
-    expect(master.manifest).toMatchObject({ releaseId: MANIFEST.releaseId, masterVersion: MANIFEST.methodology.masterVersion, releaseStatus: 'approved' });
+    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.2.0-PREVIEW', status: 'DRAFT_PENDING_PRACTICE_LEAD', methodology: { masterVersion: '9.0.0' }, baseline: { questions: 143 } });
+    expect(MANIFEST.approval).toMatchObject({ decision: 'PENDING' });
+    expect(MANIFEST.approval.approvedBy).toBeUndefined();
+    expect(master.manifest).toMatchObject({ releaseId: MANIFEST.releaseId, masterVersion: MANIFEST.methodology.masterVersion, releaseStatus: 'draft' });
     expect(master.questions).toHaveLength(143);
   });
 

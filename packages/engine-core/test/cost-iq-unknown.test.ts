@@ -16,7 +16,10 @@ const CONTEXT_METHODS = ['signal-only', 'hypothesis-signal', 'tradeoff-signal', 
 const scored = questions.filter((q: any) => !(q.signalOnly || CONTEXT_METHODS.includes(q.scoring?.method)) && engine.lowestScore(q) !== null);
 const AREAS = cfg.settings.selection.defaultAreas;
 const FOOTPRINT = { 'CORE-01': ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL', 'AI', 'VMWARE', 'COLO', 'END_USER', 'NETWORK', 'DATA'], 'CORE-16': 'TRUE' };
-const probes = (q: any) => (q.options || []).length ? q.options.map((o: any) => o.id) : [1, 2, 3, 4, 5, 0, 25, 50, 75, 100];
+// CORE-19 (9.0.0) scores the combination of evidence chosen, so its probes include every option but "none" and "Don't know" together.
+const probes = (q: any) => (q.options || []).length
+  ? [...q.options.map((o: any) => o.id), ...(q.scoring?.method === 'evidence-combination' ? [q.options.map((o: any) => o.id).filter((id: string) => id !== q.scoring.noneOption && id !== 'UNKNOWN')] : [])]
+  : [1, 2, 3, 4, 5, 0, 25, 50, 75, 100];
 
 describe('Cost IQ: Don’t know, and blanks', () => {
   it('every scored question offers Don’t know', () => {
