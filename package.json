@@ -10,6 +10,7 @@
     "amplify": "ampx",
     "validate:costiq": "node scripts/validate-cost-iq.cjs",
     "build:costiq-bank": "node scripts/build-cost-iq-bank.cjs",
+    "check:costiq-report-links": "node scripts/check-cost-iq-report-links.cjs",
     "build:runtime-config": "node scripts/generate-runtime-config.cjs",
     "build:finops-iq-questions": "tsx scripts/build-finops-iq-questions.ts",
     "build:sovereign-iq-questions": "tsx scripts/build-sovereign-iq-questions.ts",

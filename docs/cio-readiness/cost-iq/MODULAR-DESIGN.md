@@ -14,7 +14,7 @@
 | Weightage (scoring) | `canon/config/source/scoring.json` | **Yes, from step 1** |
 | Framework: dimensions, findings, recommendations, settings | `canon/config/source/framework.json`, with finding rules in the calibration file | **Yes, from step 1** |
 | Engine | `canon/costiq-engine-v10.cjs`, `evaluate.cjs` | Yes |
-| Reports | `report.ts` | Yes, but some sections depend on particular questions (step 2) |
+| Reports | `report.ts` | Yes. The questions each section depends on are listed in `report-links.json` and checked (step 2) |
 | AI recommendations | the narrative service (switched off) | Yes |
 
 The stable question and option IDs are the contract between the components. A change to an ID touches every component that uses it.
@@ -54,12 +54,23 @@ The bank is edited as three source files in `packages/engine-core/src/accelerato
 
 The first rebuild after a real edit rewrites the whole runtime bank in Node's number format (`100.0` becomes `100`). That is a formatting change, not a content change; the pull request should say so.
 
-## 4. Next steps (planned)
+## 4. Step 2: reports that keep up with question edits (done)
 
-**Step 2: reports that keep up with question edits.**
-- A report-links file names the questions each report section depends on (for example, the spend section depends on CORE-04 and CORE-05).
-- Validation fails before merge when an edit removes or changes a question a section depends on.
-- Every question edit re-renders the reference reports and runs the report checks.
+`packages/engine-core/src/accelerators/cost-iq/report-links.json` lists every file outside the bank that depends on a particular question: the report sections, the CIO context, the indicative ranges, the plausibility and spend checks, the input contract, the consultant inputs, the published references and the page. Each entry names the questions, and where it matters the options, that the section relies on.
+
+`npm run check:costiq-report-links` (and the bank build, before it writes anything) fails when:
+- a linked question is missing or retired, or a linked option is gone, naming the file and the section;
+- a file names a question ID that `report-links.json` does not list for it, so a new dependency cannot be added quietly;
+- `report-links.json` lists a question the file no longer names, so the list cannot go stale.
+
+The test `cost-iq-report-links.test.ts` also renders all seven reference clients in both editions and runs the report checks, so a question edit that makes a report fail is caught before merge.
+
+**Found while building it: three files still depend on retired questions.** They are listed under `retired` in `report-links.json` with the reason, printed by the check, and not changed, because changing them is a methodology decision:
+- **ADP-35** is still one of the sizing triggers for finding F-011 in `indicative-ranges.json`. Since it was retired that trigger can never fire; F-011 can still be sized through ADP-14 or ADP-36. Owner decision: replace it with a current question, or drop it.
+- **ADP-50** is read by a waste-slider check in `plausibility.ts` that can no longer run. It is dead code; removing it is a governed change.
+- **ADP-44** is named only in rationale text in `indicative-ranges.json`. No effect on results.
+
+## 5. Next steps (planned)
 
 **Step 3: named scoring methods.**
 - Gravitas becomes the named method in `scoring.json`.
@@ -70,7 +81,7 @@ The first rebuild after a real edit rewrites the whole runtime bank in Node's nu
 - Each assessment records the versions of its questions, scoring, engine and report.
 - An old assessment renders with its own wording without a hand-built archive. Today 7.0.1 and 8.0.0 are archived by hand.
 
-Edit types, once step 2 is in:
+Edit types, now step 2 is in:
 
 | Edit | What happens |
 |---|---|
