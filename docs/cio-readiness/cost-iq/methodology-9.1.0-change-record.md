@@ -1,13 +1,15 @@
 # Cost IQ methodology 9.1.0: change record
 
 **Date:** 18 Dec 2026
-**Release:** `COSTIQ-2.3.0-PREVIEW`, status `DRAFT_PENDING_PRACTICE_LEAD`, awaiting the product owner's release decision.
+**Release:** `COSTIQ-2.3.0-PREVIEW`, status `APPROVED` (product owner, 18 Dec 2026).
 **Previous release:** `COSTIQ-2.2.0-PREVIEW`, methodology 9.0.0, approved by the product owner on 18 Dec 2026.
 **Source:** the modular design (`MODULAR-DESIGN.md`), step 3. The product owner asked for more than one scoring method, named the methods (Gravitas, Amplitude, Fulcrum, Meridians) and said "Start step 3" on 18 Dec 2026.
 
 ## 1. Release status
 
-**Draft.** The manifest records no approver, and production serves this release only to pilot users (`COST_IQ_DRAFT_RELEASE_USERS`) until the product owner records the release decision. As a governed change it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
+**Approved by the product owner on 18 Dec 2026** ("Approve release 2.3.0"): status `APPROVED`, Sales Preview, consultant-led use, as for 2.0.0 to 2.2.0. The manifest records the approver as "Product owner"; no individual is named.
+
+No practice-lead validation is recorded, and the owner accepted that risk (`RELEASE-DECISION.md`). As a governed change it still needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
 
 ## 2. Versions
 

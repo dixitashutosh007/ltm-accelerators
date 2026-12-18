@@ -2,7 +2,7 @@
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
   "releaseId": "COSTIQ-2.3.0-PREVIEW",
-  "status": "DRAFT_PENDING_PRACTICE_LEAD",
+  "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
@@ -32,7 +32,9 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "decision": "PENDING",
-    "note": "Draft: methodology 9.1.0 (scoring methods as a named registry; Gravitas, the 9.0.0 weighting unchanged, is the method of record) awaits the product owner's release decision. Scores are unchanged from 9.0.0. Until the manifest records it, production serves this release only to pilot users (COST_IQ_DRAFT_RELEASE_USERS). The previous release, COSTIQ-2.2.0-PREVIEW (methodology 9.0.0), was approved by the product owner on 18 Dec 2026."
+    "approvedBy": "Product owner",
+    "approvedOn": "2026-12-18",
+    "decision": "APPROVED",
+    "note": "Sales Preview: approved by the product owner on 18 Dec 2026 for consultant-led use only. Methodology 9.1.0 makes scoring methods a named registry; Gravitas, the 9.0.0 weighting unchanged, is the method of record, and scores are unchanged from 9.0.0. No practice-lead validation of methodology 9.1.0, its question weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }
