@@ -65,9 +65,9 @@ The first rebuild after a real edit rewrites the whole runtime bank in Node's nu
 
 The test `cost-iq-report-links.test.ts` also renders all seven reference clients in both editions and runs the report checks, so a question edit that makes a report fail is caught before merge.
 
-**Found while building it: three files still depend on retired questions.** They are listed under `retired` in `report-links.json` with the reason, printed by the check, and not changed, because changing them is a methodology decision:
-- **ADP-35** is still one of the sizing triggers for finding F-011 in `indicative-ranges.json`. Since it was retired that trigger can never fire; F-011 can still be sized through ADP-14 or ADP-36. Owner decision: replace it with a current question, or drop it.
-- **ADP-50** is read by a waste-slider check in `plausibility.ts` that can no longer run. It is dead code; removing it is a governed change.
+**Found while building it: three files still depend on retired questions.** They are listed under `retired` in `report-links.json` with the reason, and printed by the check. Each one serves earlier assessments, so none is removed:
+- **ADP-35** is still one of the sizing triggers for finding F-011 in `indicative-ranges.json`. This is deliberate (8.0.0 change record, deviation 4): recalculated earlier assessments, which answered ADP-35, keep their sizing. New assessments size F-011 through ADP-14, which ADP-35 duplicated, or ADP-36.
+- **ADP-50** feeds a waste-slider check in `plausibility.ts`. New assessments never answer it; an earlier assessment that did still gets the check when its report is rendered again.
 - **ADP-44** is named only in rationale text in `indicative-ranges.json`. No effect on results.
 
 ## 5. Next steps (planned)

@@ -167,7 +167,7 @@
       "retired": [
         {
           "id": "ADP-35",
-          "why": "One of the three questions that let F-011 be sized (sizingTriggers). Retired in 8.0.0, so new assessments can raise the F-011 range only through ADP-14 or ADP-36. Whether a current question should replace it is a methodology decision, recorded for the product owner on 18 Dec 2026."
+          "why": "One of the three questions that let F-011 be sized (sizingTriggers). Kept on purpose when it was retired in 8.0.0 (change record, deviation 4), so that recalculated earlier assessments are sized as before. New assessments size F-011 through ADP-14, which asks the same thing, or ADP-36."
         },
         {
           "id": "ADP-44",
@@ -210,7 +210,7 @@
       "retired": [
         {
           "id": "ADP-50",
-          "why": "A waste-slider check on duplicated M&A capability. Retired in 8.0.0, so the check can no longer fire; removing it is a code change for a later pull request."
+          "why": "A waste-slider check on duplicated M&A capability. Retired in 8.0.0: new assessments never answer it, but an earlier assessment that did still gets the check when its report is rendered again, so it stays."
         }
       ]
     },
