@@ -73,9 +73,10 @@ describe('B-1: the version gate is read from the stored calculation', () => {
     expect(b1WordingFor({ calculation: undefined })).toBe(true);
     // B-2's gate reads the same way and is unchanged.
     expect([b2WordingFor({ calculation: { versions: { engineVersion: '10.7.0' } } as any }), b2WordingFor({ calculation: { versions: { engineVersion: '10.6.9' } } as any })]).toEqual([true, false]);
-    // B-3 Part 1 moved the engine to 10.9.0 without changing any calculation; new calculations still get the B-1 wording.
-    expect(release.ENGINE_VERSION).toBe('10.9.0');
-    for (const name of Object.keys(BEFORE)) expect(calcOf(now(BEFORE[name])).versions.engineVersion).toBe('10.9.0');
+    // B-3 Part 1 moved the engine to 10.9.0 and methodology 8.0.0 to 10.10.0, neither changing any calculation; new
+    // calculations still get the B-1 wording.
+    expect(release.ENGINE_VERSION).toBe('10.10.0');
+    for (const name of Object.keys(BEFORE)) expect(calcOf(now(BEFORE[name])).versions.engineVersion).toBe('10.10.0');
     expect(at(release.ENGINE_VERSION)).toBe(true);
   });
 });

@@ -32,7 +32,7 @@ describe('Cost IQ question bank', () => {
     expect(questions.length).toBe(adapter.metadata().baseline.questions);
     expect(questions.length).toBe(adapter.RELEASE_MANIFEST.baseline.questions);
     expect(questions.filter((q: any) => /^FIN-/.test(q.id))).toEqual([]);
-    expect(dimensions.length).toBe(16);
+    expect(dimensions.length).toBe(18);
   });
 
   it('keeps cloud practice out: ADP-42 is the one cloud and FinOps summary question', () => {
@@ -138,7 +138,7 @@ describe('Cost IQ question bank', () => {
     const q = (id: string) => questions.find((x: any) => x.id === id);
     expect(engine.scoreQuestion(q('ADP-22'), 10, {})).toBeGreaterThan(engine.scoreQuestion(q('ADP-22'), 80, {}));
     expect(engine.scoreQuestion(q('ADP-26'), 5, {})).toBeGreaterThan(engine.scoreQuestion(q('ADP-26'), 1, {}));
-    for (const id of ['ADP-35', 'ADP-36']) expect(q(id).applicableWhen).toEqual({ questionId: 'CORE-01', anyOf: ['EXTERNAL'] });
+    for (const id of ['ADP-36']) expect(q(id).applicableWhen).toEqual({ questionId: 'CORE-01', anyOf: ['EXTERNAL'] });
     for (const id of ['ADP-21', 'ADP-24', 'ADP-28', 'ADP-40']) expect(isContext(q(id)), id).toBe(true);
   });
 
@@ -179,7 +179,7 @@ describe('Cost IQ question bank', () => {
     const q = (id: string) => questions.find((x: any) => x.id === id);
     expect(engine.scoreQuestion(q('ADP-46'), 5, {})).toBeGreaterThan(engine.scoreQuestion(q('ADP-46'), 80, {}));
     for (const id of ['ADP-53', 'ADP-56']) expect(isContext(q(id)), id).toBe(true);
-    for (const id of ['ADP-44', 'ADP-45', 'ADP-48', 'ADP-54', 'ADP-59', 'ADP-60']) {
+    for (const id of ['ADP-45', 'ADP-48', 'ADP-54', 'ADP-59', 'ADP-60']) {
       const ids = q(id).options.map((o: any) => o.id);
       expect(engine.scoreQuestion(q(id), ids[0], {}), id).toBeGreaterThan(engine.scoreQuestion(q(id), ids[ids.length - 1], {}));
     }
@@ -207,16 +207,23 @@ describe('Cost IQ question bank', () => {
     expect(a.dimensions.map((d: any) => d.score)).toEqual(b.dimensions.map((d: any) => d.score));
   });
 
-  it('shows the Geography questions only to a multi-country client, and M&A follow-ups only after a transaction', () => {
+  it('shows the Geography questions only to a multi-country client', () => {
     const q = (id: string) => questions.find((x: any) => x.id === id);
     expect(q('ADP-51').applicableWhen).toEqual({ questionId: 'CTX-05', anyOf: ['2_5', '6_20', 'GT20'] });
     const score = (answers: object, dim: string) => adapter.evaluateCostIq({ answers }).dimensions.find((d: any) => d.id === dim).score;
     expect(score({ 'CTX-05': 'ONE', 'ADP-51': 'LOW' }, 'COST-01')).toBeNull();
-    // A client with no transaction: the slider cannot lift COST-10 and F-020 stays quiet.
-    const ids = (answers: object) => adapter.evaluateCostIq({ answers }).findings.map((f: any) => f.id);
-    expect(ids({ 'ADP-49': 'NOT_APPLICABLE', 'ADP-50': 40 })).not.toContain('F-020');
-    expect(ids({ 'ADP-49': 'NONE' })).toContain('F-020');
-    expect(engine.scoreQuestion(q('ADP-49'), 'NOT_APPLICABLE', {})).toBeNull();
+  });
+
+  it('retires five questions and the M&A area in 8.0.0, lists them, and refuses answers to them by name rather than dropping them', () => {
+    const cfg = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
+    const retired = cfg.settings.selection.retired;
+    expect(retired.questions).toEqual(['ADP-16', 'ADP-35', 'ADP-44', 'ADP-49', 'ADP-50']);
+    expect(retired.areas).toEqual(['M&A']);
+    for (const id of retired.questions) expect(questions.find((x: any) => x.id === id), id).toBeUndefined();
+    expect(Object.keys(cfg.settings.selection.areas)).not.toContain('M&A');
+    expect(cfg.findings.find((f: any) => f.id === 'F-020').active).toBe(false);
+    expect(() => adapter.evaluateCostIq({ answers: { 'ADP-49': 'NONE' } })).toThrow(/retired_question/);
+    expect(() => adapter.evaluateCostIq({ answers: {}, scope: { selectedAreas: ['M&A'] } })).toThrow(/retired_area/);
   });
 
   it('labels the size classes in the reporting currency from the ECB table, keeps the option IDs, and falls back to US dollars', () => {
@@ -258,9 +265,9 @@ describe('Cost IQ question bank', () => {
     }
   });
 
-  it('gates the nine cloud, SaaS and software questions on the footprint, so a client without that estate is not asked or scored', () => {
+  it('gates the eight cloud, SaaS and software questions on the footprint, so a client without that estate is not asked or scored', () => {
     const q = (id: string) => questions.find((x: any) => x.id === id);
-    const want: Record<string, string[]> = { 'CORE-26': ['SAAS'], 'CORE-27': ['SAAS'], 'ADP-06': ['SAAS'], 'ADP-07': ['SAAS'], 'ADP-08': ['SAAS'], 'CORE-28': ['PUBLIC_CLOUD', 'SAAS'], 'ADP-42': ['PUBLIC_CLOUD'], 'CORE-30': ['SOFTWARE'], 'ADP-16': ['SOFTWARE'] };
+    const want: Record<string, string[]> = { 'CORE-26': ['SAAS'], 'CORE-27': ['SAAS'], 'ADP-06': ['SAAS'], 'ADP-07': ['SAAS'], 'ADP-08': ['SAAS'], 'CORE-28': ['PUBLIC_CLOUD', 'SAAS'], 'ADP-42': ['PUBLIC_CLOUD'], 'CORE-30': ['SOFTWARE'] };
     for (const [id, anyOf] of Object.entries(want)) expect(q(id).applicableWhen, id).toEqual({ questionId: 'CORE-01', anyOf });
   });
 
@@ -281,7 +288,7 @@ describe('Cost IQ question bank', () => {
     expect(adapter.evaluateCostIq({ answers }).evidence.assessmentCompleteness).toBeLessThan(100);
   });
 
-  it('gives an executive run, by default areas and footprint, a score for at least 10 of 16 dimensions, whatever the estate', () => {
+  it('gives an executive run, by default areas and footprint, a score for at least 10 of 18 dimensions, whatever the estate', () => {
     const { selection } = adapter.questions();
     const cfg = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
     const profiles: Record<string, string[]> = {
@@ -301,6 +308,7 @@ describe('Cost IQ question bank', () => {
       const r = adapter.evaluateCostIq({ answers, scope: { selectedAreas: selection.defaultAreas } });
       expect(r.dimensions.filter((d: any) => d.score !== null).length, name).toBeGreaterThanOrEqual(10);
       // 72 from bank 7.0 (30 Nov 2026): six baseline questions added for the CFO view and single-question dimensions; in 2.0 the run is split across several respondents (production plan 4.2).
+      // Still 72 in 8.0.0 (18 Dec 2026): the new area questions marked shownWith 'area' appear only when their area is chosen; storage, database, non-production and asset lifecycle moved to the optional 'Platform & Data' area.
       expect(shown.size, `${name}: questions asked`).toBeLessThanOrEqual(72);
     }
   });

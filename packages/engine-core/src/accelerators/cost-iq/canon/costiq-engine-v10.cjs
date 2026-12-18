@@ -7,7 +7,8 @@ const hasAnswer=(answers,id)=>answers[id]!==undefined&&answers[id]!==null&&answe
 const applies=(x,answers)=>!x?.applicableWhen||arr(answers[x.applicableWhen.questionId]).some(v=>arr(x.applicableWhen.anyOf).includes(String(v)));
 // Which questions a client is asked (settings.selection, shared with the page): the baseline sections, the sections of the chosen focus
 // areas, and every question gated on the footprint, when the footprint names its estate. Null when no areas are given (all questions).
-const gatedOnFootprint=q=>q.applicableWhen?.questionId==='CORE-01';
+// A question marked shownWith 'area' (methodology 8.0.0) still needs the footprint, but appears only when its area is chosen.
+const gatedOnFootprint=q=>q.applicableWhen?.questionId==='CORE-01'&&q.shownWith!=='area';
 function shownQuestionIds(config,selectedAreas,answers){
  const sel=config.settings?.selection;if(!sel||!Array.isArray(selectedAreas))return null;
  const secs=new Set(sel.baselineSections);for(const a of selectedAreas)for(const s of sel.areas?.[a]||[])secs.add(s);

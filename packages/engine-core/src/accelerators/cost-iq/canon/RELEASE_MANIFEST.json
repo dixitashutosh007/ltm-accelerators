@@ -1,7 +1,7 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.0.0-PREVIEW",
+  "releaseId": "COSTIQ-2.1.0-PREVIEW",
   "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
@@ -9,15 +9,15 @@
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "7.0.1",
-    "findingCalibrationVersion": "7.3.0",
+    "masterVersion": "8.0.0",
+    "findingCalibrationVersion": "7.4.0",
     "opportunityGateVersion": "7.1.0"
   },
   "baseline": {
-    "dimensions": 16,
-    "findings": 35,
+    "dimensions": 18,
+    "findings": 40,
     "recommendations": 20,
-    "questions": 123
+    "questions": 143
   },
   "deployment": {
     "platform": "AWS Amplify Gen 2",
@@ -33,8 +33,8 @@
   },
   "approval": {
     "approvedBy": "Product owner",
-    "approvedOn": "2026-12-14",
+    "approvedOn": "2026-12-18",
     "decision": "APPROVED",
-    "note": "Sales Preview: approved by the product owner on 14 Dec 2026 for consultant-led use only. No practice-lead validation of methodology 7.0.0/7.0.1 or the 123-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
+    "note": "Sales Preview: approved by the product owner on 18 Dec 2026 for consultant-led use only. Methodology 8.0.0 (143 questions, 18 dimensions) replaces 7.0.1. No practice-lead validation of methodology 8.0.0 or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }

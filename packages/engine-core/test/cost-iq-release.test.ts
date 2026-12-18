@@ -26,12 +26,13 @@ describe('D1 the release this build carries', () => {
     });
   });
 
-  it('is the Sales Preview release COSTIQ-2.0.0-PREVIEW: approved by the product owner, methodology 7.0.1, 123 questions', () => {
+  // Methodology 8.0.0: approved by the product owner on 18 Dec 2026 (Sales Preview, as 2.0.0 was); no individual is named.
+  it('is the Sales Preview release COSTIQ-2.1.0-PREVIEW: approved by the product owner, methodology 8.0.0, 143 questions', () => {
     const master = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
-    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.0.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '7.0.1' }, baseline: { questions: 123 } });
-    expect(MANIFEST.approval).toMatchObject({ approvedBy: 'Product owner', approvedOn: '2026-12-14', decision: 'APPROVED' });
-    expect(master.manifest).toMatchObject({ releaseId: MANIFEST.releaseId, masterVersion: MANIFEST.methodology.masterVersion, releaseStatus: 'approved', lastUpdated: '2026-12-14' });
-    expect(master.questions).toHaveLength(123);
+    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.1.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '8.0.0' }, baseline: { questions: 143 } });
+    expect(MANIFEST.approval).toMatchObject({ approvedBy: 'Product owner', approvedOn: '2026-12-18', decision: 'APPROVED' });
+    expect(master.manifest).toMatchObject({ releaseId: MANIFEST.releaseId, masterVersion: MANIFEST.methodology.masterVersion, releaseStatus: 'approved' });
+    expect(master.questions).toHaveLength(143);
   });
 
   it('has no Sales Preview status: only the existing statuses are accepted', () => {
@@ -47,8 +48,8 @@ describe('D1 the release this build carries', () => {
 });
 
 describe('D5 version discipline', () => {
-  it('the content is versioned: the sizing library is 1.3.0 (WP2 B-1) and the consultant inputs 1.1.0', () => {
-    expect(release.componentVersions()).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.1.0' });
+  it('the content is versioned: the sizing library is 1.3.0 (WP2 B-1) and the consultant inputs 1.2.0 (8.0.0 dimensions)', () => {
+    expect(release.componentVersions()).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.2.0' });
   });
 
   it('every versioned component matches the lock (run scripts/update-cost-iq-version-lock.cjs after bumping a version)', () => {

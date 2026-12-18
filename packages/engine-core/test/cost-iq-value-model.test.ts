@@ -20,7 +20,7 @@ const AREAS = ['Infrastructure', 'Applications', 'Network', 'Data', 'Vendors & C
 const BASE: Record<string, unknown> = {
   'CORE-01': ['ON_PREM', 'NETWORK', 'DATA', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M',
   'CORE-05': ['INFRA', 'NETWORK', 'DATA', 'EXTERNAL', 'APPS'],
-  'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-35': 'FIXED'
+  'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-14': 'FIXED'
 };
 const F009 = ['asset inventory', 'utilization/capacity data', 'refresh/lifecycle plan'];
 const run = (answers: Record<string, unknown>, evidence: Record<string, string[]> = {}) => adapter.evaluateCostIq({ answers, scope: { selectedAreas: AREAS }, evidence });
@@ -263,7 +263,7 @@ describe('VM3 F-011 activation and sizing', () => {
   });
 
   it('raised only by generic supplier governance or procurement: unquantified', () => {
-    for (const a of [{ 'CORE-37': 'LIMITED' }, { 'ADP-44': 'LOCKED' }, { 'ADP-48': 'LOCAL' }]) {
+    for (const a of [{ 'CORE-37': 'LIMITED' }, { 'ADP-96': 'RARELY' }, { 'ADP-97': 'LATE' }, { 'ADP-48': 'LOCAL' }]) {
       const r = f011({ ...ONLY, ...a });
       expect(r.raised, JSON.stringify(a)).toBe(true);
       expect(r.ind.notSized, JSON.stringify(a)).toContainEqual({ findingId: 'F-011', reason: 'unquantified' });
@@ -271,14 +271,14 @@ describe('VM3 F-011 activation and sizing', () => {
   });
 
   it('raised by managed-service or outsourcing answers: sized against external services', () => {
-    for (const a of [{ 'ADP-35': 'FIXED' }, { 'ADP-14': 'FIXED' }, { 'ADP-36': 'NONE' }, { 'ADP-35': 'FIXED', 'CORE-28': 'E' }]) {
+    for (const a of [{ 'ADP-14': 'FIXED' }, { 'ADP-36': 'NONE' }, { 'ADP-14': 'FIXED', 'CORE-28': 'E' }]) {
       const l = f011({ ...ONLY, ...a }).ind.lines.find(x => x.findingId === 'F-011');
       expect(l?.category, JSON.stringify(a)).toBe('EXTERNAL');
     }
   });
 
   it('external services outside the spend in scope: excluded, as before', () => {
-    const r = f011({ ...ONLY, 'CORE-05': ['CLOUD', 'INFRA'], 'ADP-35': 'FIXED' });
+    const r = f011({ ...ONLY, 'CORE-05': ['CLOUD', 'INFRA'], 'ADP-14': 'FIXED' });
     expect(r.ind.notSized).toContainEqual({ findingId: 'F-011', reason: 'excluded' });
   });
 

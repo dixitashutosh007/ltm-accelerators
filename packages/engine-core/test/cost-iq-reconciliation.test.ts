@@ -22,7 +22,7 @@ const AREAS = ['Infrastructure', 'Applications', 'Network', 'Data', 'Vendors & C
 // The exact annual spend is recorded, so the ranges carry money (WP2 B-1); a band alone gives null money, reconciled below and in cost-iq-b1-exact-spend.test.ts.
 const BASE: Record<string, unknown> = {
   'CORE-01': ['ON_PREM', 'NETWORK', 'DATA', 'EXTERNAL', 'WORKFORCE'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', [INPUTS.keys.spend]: 30_000_000, 'CORE-05': ['INFRA', 'NETWORK', 'DATA', 'EXTERNAL', 'APPS', 'PEOPLE'],
-  'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-35': 'FIXED', 'ADP-80': 'NOT_MEASURED', 'ADP-81': 'HISTORIC', 'CORE-35': 'MISMATCH', 'ADP-37': 60
+  'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-14': 'FIXED', 'ADP-80': 'NOT_MEASURED', 'ADP-81': 'HISTORIC', 'CORE-35': 'MISMATCH', 'ADP-37': 60
 };
 const all = (id: string) => gate.requirementsFor(id) as string[];
 const input = (answers: Record<string, unknown> = BASE, evidence: Record<string, string[]> = {}): CostIqReportInput => ({

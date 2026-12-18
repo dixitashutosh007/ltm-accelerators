@@ -1115,7 +1115,7 @@ test.describe('Cost IQ', () => {
     expect(world.pageErrors).toEqual([]);
   });
 
-  test('the portal shows Cost IQ in Sales Preview, separates product-owner approval from practice-lead validation, and shows 123 questions (COSTIQ-2.0.0-PREVIEW)', async ({ page, context, world }) => {
+  test('the portal shows Cost IQ in Sales Preview, separates product-owner approval from practice-lead validation, and shows 143 questions (methodology 8.0.0)', async ({ page, context, world }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com')));
     await page.goto('/');
     const card = page.locator('#sectionPreview article[data-name="Cost IQ"]');
@@ -1126,7 +1126,7 @@ test.describe('Cost IQ', () => {
     expect(tip).toContain('Product-owner approval: recorded.');
     expect(tip).toContain('Practice-lead methodology validation: not recorded.');
     await expect(card).toContainText('Product-owner approval: recorded. Practice-lead methodology validation: not recorded.');
-    await expect(card).toContainText('123 questions');
+    await expect(card).toContainText('143 questions · 18 dimensions');
     await expect(card).toContainText('Client editions held for counsel review');
     // Nothing on the card or in the section says Cost IQ is validated by a practice lead.
     expect((await card.innerText()) + tip).not.toMatch(/validated by (its|the|a) practice lead/i);

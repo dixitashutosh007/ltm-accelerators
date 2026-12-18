@@ -299,7 +299,7 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
   const AREAS = ['Infrastructure', 'Applications', 'Network', 'Data', 'Vendors & Commercials'];
   const ANSWERS = {
     'CORE-01': ['ON_PREM', 'NETWORK', 'DATA', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M', 'CORE-05': ['INFRA', 'NETWORK', 'DATA', 'EXTERNAL', 'APPS'],
-    'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-35': 'FIXED', 'BASE:DATA_PLATFORM_SPEND': 2_000_000
+    'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-14': 'FIXED', 'BASE:DATA_PLATFORM_SPEND': 2_000_000
   };
   const F009 = ['asset inventory', 'utilization/capacity data', 'refresh/lifecycle plan'];
   const ID = 'CIQ-0009-calc';

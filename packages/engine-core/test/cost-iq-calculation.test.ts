@@ -37,7 +37,7 @@ const AREAS = ['Infrastructure', 'Applications', 'Network', 'Data', 'Vendors & C
 const ANSWERS: Record<string, unknown> = {
   'CORE-01': ['ON_PREM', 'NETWORK', 'DATA', 'EXTERNAL'], 'CTX-01': 'GBP', 'CORE-04': '25M_50M',
   'CORE-05': ['INFRA', 'NETWORK', 'DATA', 'EXTERNAL', 'APPS'],
-  'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-35': 'FIXED',
+  'CORE-33': 'E', 'ADP-11': 1, 'ADP-75': 'UNMANAGED', 'ADP-79': 'UNGOVERNED', 'ADP-14': 'FIXED',
   // C1 and VM2: F-033 on its recorded data platform spend, 40% contracted directly beside a quantified FinOps IQ line.
   [K.dataPlatformSpend]: 2_000_000, [K.dataPlatformBilling]: 'MIXED', [K.dataPlatformDirectShare]: 40
 };
@@ -116,7 +116,7 @@ describe('D2 the calculation stored at completion', () => {
   it('records the versions, the parameters, the evidence gates, feasibility, ownership and the money', () => {
     expect(calc).toMatchObject({ revision: 1, previousRevision: null, basis: 'completion', reason: 'completed', assessmentId: 'CIQ-CALC-0001' });
     expect(calc.versions).toEqual(check.versions);
-    expect(calc.versions).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.1.0', engineVersion: release.ENGINE_VERSION });
+    expect(calc.versions).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.2.0', engineVersion: release.ENGINE_VERSION });
     expect(calc.parameters.indicativeLibrary.findings['F-033'].rate).toEqual(library.findings['F-033'].rate);
     expect(calc.parameters.consultantInputs.feasibility.factors).toEqual(INPUTS.feasibility.factors);
     const f009 = calc.calculation.findings.find((f: any) => f.id === 'F-009').consultant;

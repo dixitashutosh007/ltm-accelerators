@@ -2,10 +2,10 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "7.0.1",
-    "releaseId": "COSTIQ-2.0.0-PREVIEW",
+    "masterVersion": "8.0.0",
+    "releaseId": "COSTIQ-2.1.0-PREVIEW",
     "releaseStatus": "approved",
-    "lastUpdated": "2026-12-14",
+    "lastUpdated": "2026-12-18",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
     "methodologyOwner": "Infrastructure Technology Advisory",
@@ -55,7 +55,7 @@
     {
       "id": "COST-05",
       "name": "Infrastructure Economics",
-      "definition": "Capacity, assets, facilities, network and infrastructure lifecycle economics",
+      "definition": "Data-centre, hosting, capacity, hardware lifecycle and resilience economics",
       "type": "cost",
       "weight": 1
     },
@@ -91,6 +91,20 @@
       "id": "COST-10",
       "name": "Application Economics",
       "definition": "Application portfolio, lifecycle, ownership and total cost",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-11",
+      "name": "Platform, Storage & Data Economics",
+      "definition": "Storage tiering, backup, database licensing, non-production environments and AI infrastructure capacity",
+      "type": "cost",
+      "weight": 1
+    },
+    {
+      "id": "COST-12",
+      "name": "Workplace, Network & Support Economics",
+      "definition": "End-user devices, virtual desktops, productivity licences, network and telecom, service desk and administration",
       "type": "cost",
       "weight": 1
     },
@@ -4065,70 +4079,6 @@
       }
     },
     {
-      "id": "ADP-16",
-      "section": "Software",
-      "prompt": "How routinely are software entitlements reconciled against actual deployment and usage before renewal or true-up decisions?",
-      "intent": "Assess the evidence discipline used to prevent over-licensing and unnecessary renewal spend.",
-      "interaction": "single-select",
-      "answerDesign": "Choose the pattern that best matches normal practice for material software.",
-      "required": false,
-      "adaptiveTrigger": "Software=Yes",
-      "costDimension": "SaaS & Software Economics",
-      "valueDimension": null,
-      "evidenceImplication": "Validate with software asset management records, entitlements, deployment discovery, usage telemetry and renewal files.",
-      "findingImplication": "L3 Commercial Leakage / Licence reconciliation",
-      "options": [
-        {
-          "id": "CONTINUOUS",
-          "label": "Entitlements, deployment and usage are continuously reconciled for material software."
-        },
-        {
-          "id": "PLANNED",
-          "label": "Reconciliation happens on a defined recurring cycle well before renewals."
-        },
-        {
-          "id": "RENEWAL",
-          "label": "Reconciliation mainly occurs before renewals, audits or true-ups."
-        },
-        {
-          "id": "ENTITLEMENT_LED",
-          "label": "Purchased entitlement is clearer than actual deployment or usage."
-        },
-        {
-          "id": "UNRELIABLE",
-          "label": "Deployment or usage data is not reliable enough for meaningful reconciliation."
-        }
-      ],
-      "scoring": {
-        "dimensionIds": [
-          "COST-04"
-        ],
-        "defaultMap": {
-          "CONTINUOUS": 100.0,
-          "PLANNED": 80.0,
-          "RENEWAL": 60.0,
-          "ENTITLEMENT_LED": 40.0,
-          "UNRELIABLE": 20.0
-        },
-        "basis": "Ordered reconciliation cadence, continuous to unreliable data. The FinOps Licensing and SaaS capability defines the aim as minimising over-deployment (compliance risk) and under-deployment (shelfware), and its Crawl level is review at renewal after commitment, so RENEWAL is the Crawl anchor. ISO/IEC 19770-1:2017 is the software and IT asset management system standard that this practice belongs to; I confirmed the standard exists and is current from its catalogue entry only and could not read its clauses, so no clause is cited. Step values LTM heuristic. UNRELIABLE is rated lowest."
-      },
-      "active": true,
-      "version": 2,
-      "leakageSignal": "L3 Commercial Leakage",
-      "opportunityTheme": "License right-sizing and audit readiness",
-      "weightClass": "High",
-      "findingIds": [],
-      "recommendationIds": [],
-      "answerGuidance": "Consider whether entitlement, deployment and usage data are reconciled in time to change a commercial decision.",
-      "questionDesignVersion": "6.6",
-      "applicableWhen": {
-        "questionId": "CORE-01",
-        "anyOf": [
-          "SOFTWARE"
-        ]
-      }
-    },
-    {
       "id": "ADP-17",
       "section": "People",
       "prompt": "Which operational areas consume the most technology capacity through repetitive manual work?",
@@ -4634,13 +4584,13 @@
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
       "required": false,
       "adaptiveTrigger": "Network=Yes",
-      "costDimension": "Infrastructure Economics",
+      "costDimension": "Workplace, Network & Support Economics",
       "valueDimension": null,
       "evidenceImplication": "Validate with targeted evidence before quantifying any opportunity.",
       "findingImplication": "L2 Consumption Leakage / Network optimization",
       "scoring": {
         "dimensionIds": [
-          "COST-05"
+          "COST-12"
         ],
         "defaultMap": {
           "1": 20.0,
@@ -4649,7 +4599,7 @@
           "4": 80.0,
           "5": 100.0
         },
-        "basis": "Five anchored levels from \"Poor visibility\" to \"Comprehensively validated\". Missing visibility sits in level 1, so lack of knowledge does not flatter. Same keyed 1 to 5 map (20 to 100) as ADP-11 so COST-05 keeps one scale shape; do not set scaleMax or method. The prompt says \"How confidently can you say\" while the labels describe the understanding, which is consistent enough. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. No published source verified for network contract fit."
+        "basis": "Five anchored levels from \"Poor visibility\" to \"Comprehensively validated\". Missing visibility sits in level 1, so lack of knowledge does not flatter. Same keyed 1 to 5 map (20 to 100) as ADP-11 so COST-05 keeps one scale shape; do not set scaleMax or method. The prompt says \"How confidently can you say\" while the labels describe the understanding, which is consistent enough. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. No published source verified for network contract fit. Methodology 8.0.0 moves it from COST-05 to COST-12 (Workplace, Network & Support Economics); wording and scores unchanged."
       },
       "active": true,
       "version": 1,
@@ -5139,70 +5089,6 @@
       }
     },
     {
-      "id": "ADP-35",
-      "section": "Outsourcing",
-      "prompt": "How clearly are outsourced services priced against demand, outcomes, and service levels?",
-      "intent": "Adaptive deep-dive triggered by Outsourcing=Yes. Quantify or qualify the outsourcing economics issue.",
-      "interaction": "single-select",
-      "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
-      "required": false,
-      "adaptiveTrigger": "Outsourcing=Yes",
-      "costDimension": "Vendor & Commercial Economics",
-      "valueDimension": null,
-      "evidenceImplication": "Validate with targeted evidence before quantifying any opportunity.",
-      "findingImplication": "L3 Commercial Leakage / Outsourcing economics",
-      "options": [
-        {
-          "id": "OUTCOME",
-          "label": "Outsourced services are priced and governed against demand, outcomes and differentiated service levels."
-        },
-        {
-          "id": "USAGE",
-          "label": "Charges correlate reasonably well with consumption and agreed services."
-        },
-        {
-          "id": "SLA",
-          "label": "Pricing is primarily linked to SLAs and contracted units."
-        },
-        {
-          "id": "FIXED",
-          "label": "A large share of charges is fixed regardless of demand."
-        },
-        {
-          "id": "UNKNOWN",
-          "label": "Demand and outcomes cannot be reliably reconciled to supplier charges."
-        }
-      ],
-      "scoring": {
-        "dimensionIds": [
-          "COST-07"
-        ],
-        "defaultMap": {
-          "OUTCOME": 100.0,
-          "USAGE": 80.0,
-          "SLA": 60.0,
-          "FIXED": 40.0,
-          "UNKNOWN": 20.0
-        },
-        "basis": "Ordered scale of how closely outsourced charges follow demand, outcomes and service levels, down to not reconcilable. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Demand-linked pricing is not always better (it moves volume risk to the client), so FIXED at 40 is a judgement; a stable service legitimately priced fixed is penalised. Gate on the EXTERNAL footprint option (as ADP-14), since there is no \"we outsource nothing\" option. No published source verified; I found no neutral source for a pricing-model maturity scale."
-      },
-      "active": true,
-      "version": 1,
-      "leakageSignal": "L3 Commercial Leakage",
-      "opportunityTheme": "Outsourcing economics",
-      "weightClass": "High",
-      "findingIds": [],
-      "recommendationIds": [],
-      "answerGuidance": "Select the operating state that most closely matches the current enterprise reality.",
-      "questionDesignVersion": "6.0",
-      "applicableWhen": {
-        "questionId": "CORE-01",
-        "anyOf": [
-          "EXTERNAL"
-        ]
-      }
-    },
-    {
       "id": "ADP-36",
       "section": "Outsourcing",
       "prompt": "How frequently are outsourced services challenged against an internal delivery or alternative sourcing option?",
@@ -5623,64 +5509,6 @@
       }
     },
     {
-      "id": "ADP-44",
-      "section": "Contracts",
-      "prompt": "How much flexibility do major technology contracts provide for changing volumes, services or termination as demand changes?",
-      "intent": "Assess commercial flexibility and lock-in risk.",
-      "interaction": "single-select",
-      "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
-      "required": false,
-      "adaptiveTrigger": "Contracts=Yes",
-      "costDimension": "Vendor & Commercial Economics",
-      "valueDimension": null,
-      "evidenceImplication": "Validate with targeted evidence before quantifying any opportunity.",
-      "findingImplication": "L3 Commercial Leakage / Contract flexibility",
-      "options": [
-        {
-          "id": "HIGH",
-          "label": "Contracts support meaningful volume adjustment, service changes and termination flexibility."
-        },
-        {
-          "id": "MODERATE",
-          "label": "Some flexibility exists, but material changes can be costly or slow."
-        },
-        {
-          "id": "LIMITED",
-          "label": "Contracts are largely fixed with limited ability to adapt."
-        },
-        {
-          "id": "LOCKED",
-          "label": "Major contracts create significant lock-in and change costs."
-        },
-        {
-          "id": "UNKNOWN",
-          "label": "Contract flexibility is not sufficiently understood."
-        }
-      ],
-      "scoring": {
-        "dimensionIds": [
-          "COST-07"
-        ],
-        "defaultMap": {
-          "HIGH": 100.0,
-          "MODERATE": 80.0,
-          "LIMITED": 60.0,
-          "LOCKED": 40.0,
-          "UNKNOWN": 20.0
-        },
-        "basis": "Ordered scale from contracts that allow volume, service and exit changes, down to significant lock-in, with UNKNOWN at the lowest level. Options are already in best-to-worst order and UNKNOWN is last. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. Flexibility is not always better: a stable service on a committed contract earns a discount, so the scale reads the ability to change, not the absence of commitment. Overlaps in theme with CORE-37 (vendor renewal approach) and ADP-20 (negotiation leverage, context); ADP-44 asks about the contract terms themselves, so keep, but do not present as independent evidence. LOCKED and LIMITED are also a natural source for the CONTRACT_LOCK_IN practical-constraint signal in settings.practicalConstraintSignals; I found no code that reads that setting, so nothing is wired. The FinOps pages say what a mature practice does at renewal and exit; they do not give a lock-in measure."
-      },
-      "active": true,
-      "version": 1,
-      "leakageSignal": "L3 Commercial Leakage",
-      "opportunityTheme": "Contract flexibility",
-      "weightClass": "High",
-      "findingIds": [],
-      "recommendationIds": [],
-      "questionDesignVersion": "6.0",
-      "answerGuidance": "Choose the option that best reflects the current enterprise reality; do not answer based on intended future state."
-    },
-    {
       "id": "ADP-45",
       "section": "Architecture",
       "prompt": "How often are architectural standards challenged when they create material cost without corresponding business value?",
@@ -5901,121 +5729,6 @@
       "recommendationIds": [],
       "answerGuidance": "Select the operating state that most closely matches the current enterprise reality.",
       "questionDesignVersion": "6.0"
-    },
-    {
-      "id": "ADP-49",
-      "section": "M&A",
-      "prompt": "How effectively are technology cost synergies identified and tracked after acquisitions or divestitures?",
-      "intent": "Adaptive deep-dive triggered by M&A=Yes. Quantify or qualify the m&a synergy issue.",
-      "interaction": "single-select",
-      "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
-      "required": false,
-      "adaptiveTrigger": "M&A=Yes",
-      "costDimension": "Investment Effectiveness",
-      "valueDimension": null,
-      "evidenceImplication": "Validate with targeted evidence before quantifying any opportunity.",
-      "findingImplication": "L6 Portfolio Leakage / M&A synergy",
-      "options": [
-        {
-          "id": "TRACKED",
-          "label": "Technology synergies have named owners, baselines, targets and regular tracking."
-        },
-        {
-          "id": "GOVERNED",
-          "label": "Synergies are tracked through integration governance for major transactions."
-        },
-        {
-          "id": "SELECTIVE",
-          "label": "Only the largest synergies are quantified and tracked."
-        },
-        {
-          "id": "LATE",
-          "label": "Synergies are considered after integration has progressed."
-        },
-        {
-          "id": "NONE",
-          "label": "There is no systematic technology synergy tracking."
-        },
-        {
-          "id": "NOT_APPLICABLE",
-          "label": "No acquisition, merger or divestiture in the last three years."
-        },
-        {
-          "id": "UNKNOWN",
-          "label": "We do not know."
-        }
-      ],
-      "scoring": {
-        "dimensionIds": [
-          "VALUE-02"
-        ],
-        "defaultMap": {
-          "TRACKED": 100.0,
-          "GOVERNED": 80.0,
-          "SELECTIVE": 60.0,
-          "LATE": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
-        },
-        "basis": "Ordered scale of how technology synergies are identified and tracked after a transaction: named owners and baselines, tracked through integration governance, only the largest, after integration has progressed, none. Already triggers F-020 on LATE and NONE today but scores nothing, so the answer moved a finding and no dimension. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. Master rule TR-29 treats the M&A area selection as 'M&A activity selected', so selecting the area is the only gate today. The dimension stays VALUE-02 as in the master (dimensionIds); the master's costDimension text says Investment Effectiveness, consistent. No published source verified."
-      },
-      "active": true,
-      "version": 2,
-      "leakageSignal": "L6 Portfolio Leakage",
-      "opportunityTheme": "M&A synergy",
-      "weightClass": "High",
-      "findingIds": [],
-      "recommendationIds": [],
-      "answerGuidance": "Select the operating state that most closely matches the current enterprise reality.",
-      "questionDesignVersion": "6.0"
-    },
-    {
-      "id": "ADP-50",
-      "section": "M&A",
-      "prompt": "Approximately how much duplicated technology capability remains across acquired or merged organizations?",
-      "intent": "Quantify post-M&A technology duplication.",
-      "interaction": "slider",
-      "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
-      "required": false,
-      "adaptiveTrigger": "M&A=Yes",
-      "costDimension": "Application Economics",
-      "valueDimension": null,
-      "evidenceImplication": "Validate with targeted evidence before quantifying any opportunity.",
-      "findingImplication": "L6 Portfolio Leakage / Post-M&A rationalization",
-      "scoring": {
-        "dimensionIds": [
-          "COST-10"
-        ],
-        "normalize": "invert-0-100",
-        "basis": "Share of duplicated capability remaining across merged organisations: 0 percent best, scored inverted like ADP-22. Triggers F-020 above 20 today and scores nothing, so it moved a finding and no dimension. A screen, not a benchmark; overlaps ADP-22 (application ownership) and ADP-49 (tracking) in theme. LTM heuristic; I found no published post-merger duplication percentage with method and sample and cite none. The slider cannot record Unknown (batch 1, problem 2; the master sets control.unknown but the page does not record it), so an unanswered slider is unscored, never rated good."
-      },
-      "active": true,
-      "version": 1,
-      "control": {
-        "min": 0,
-        "max": 100,
-        "step": 5,
-        "leftLabel": "0% — little duplication",
-        "rightLabel": "100% — extensive duplication",
-        "unknown": true
-      },
-      "leakageSignal": "L6 Portfolio Leakage",
-      "opportunityTheme": "Post-M&A rationalization",
-      "weightClass": "High",
-      "findingIds": [],
-      "recommendationIds": [],
-      "questionDesignVersion": "6.0",
-      "answerGuidance": "Choose the option that best reflects the current enterprise reality; do not answer based on intended future state.",
-      "applicableWhen": {
-        "questionId": "ADP-49",
-        "anyOf": [
-          "TRACKED",
-          "GOVERNED",
-          "SELECTIVE",
-          "LATE",
-          "NONE"
-        ]
-      }
     },
     {
       "id": "ADP-51",
@@ -6814,7 +6527,7 @@
       "answerDesign": "Select the description that matches how end-user cost is known today. Include laptops, desktops, mobile devices, workplace software licences and end-user support; exclude data-centre and cloud infrastructure.",
       "required": false,
       "adaptiveTrigger": "EndUser=Yes",
-      "costDimension": "Infrastructure Economics",
+      "costDimension": "Workplace, Network & Support Economics",
       "valueDimension": null,
       "evidenceImplication": "Validate with the device and workplace-software spend by user type, user counts from HR or the directory, and the support cost per user.",
       "findingImplication": "L2 Consumption Leakage / End-user cost per user",
@@ -6842,7 +6555,7 @@
       ],
       "scoring": {
         "dimensionIds": [
-          "COST-05"
+          "COST-12"
         ],
         "defaultMap": {
           "PER_PERSONA": 100.0,
@@ -6851,7 +6564,7 @@
           "TOTAL_ONLY": 40.0,
           "UNKNOWN": 20.0
         },
-        "basis": "Ordered scale of how completely end-user cost is known per user, from by-persona and used down to not known, with UNKNOWN at the lowest level. Scored on COST-05, as the owner-approved Q3 brief proposed ('COST-05 or a new workplace item'); the closest TBM element, the End User tower, is not one of the towers the taxonomy mapping names for COST-05 (Data Center, Compute, Storage, Network), so the mapping is a judgement. LTM heuristic: the ladder and steps are LTM's. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. Gated on END_USER in CORE-01 because there is no not-applicable option. Overlaps in theme with ADP-06 and CORE-26 (SaaS overlap and licence counts) only where workplace software is a SaaS product: those ask about overlap and reclamation, this asks about cost per user. Complements ADP-65 (lifecycle and refresh)."
+        "basis": "Ordered scale of how completely end-user cost is known per user, from by-persona and used down to not known, with UNKNOWN at the lowest level. Scored on COST-05, as the owner-approved Q3 brief proposed ('COST-05 or a new workplace item'); the closest TBM element, the End User tower, is not one of the towers the taxonomy mapping names for COST-05 (Data Center, Compute, Storage, Network), so the mapping is a judgement. LTM heuristic: the ladder and steps are LTM's. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. Gated on END_USER in CORE-01 because there is no not-applicable option. Overlaps in theme with ADP-06 and CORE-26 (SaaS overlap and licence counts) only where workplace software is a SaaS product: those ask about overlap and reclamation, this asks about cost per user. Complements ADP-65 (lifecycle and refresh). Methodology 8.0.0 moves it from COST-05 to COST-12 (Workplace, Network & Support Economics); wording and scores unchanged."
       },
       "active": true,
       "version": 1,
@@ -6878,7 +6591,7 @@
       "answerDesign": "Select the description that best matches how devices and workplace software are refreshed today. Answer for the majority of devices.",
       "required": false,
       "adaptiveTrigger": "EndUser=Yes",
-      "costDimension": "Infrastructure Economics",
+      "costDimension": "Workplace, Network & Support Economics",
       "valueDimension": null,
       "evidenceImplication": "Validate with the device inventory (count, age, model), the refresh policy, and the last three years of device purchases against the policy.",
       "findingImplication": "L2 Consumption Leakage / End-user lifecycle",
@@ -6906,7 +6619,7 @@
       ],
       "scoring": {
         "dimensionIds": [
-          "COST-05"
+          "COST-12"
         ],
         "defaultMap": {
           "GOVERNED": 100.0,
@@ -6915,7 +6628,7 @@
           "ON_FAILURE": 40.0,
           "UNKNOWN": 20.0
         },
-        "basis": "Ordered scale of how deliberately end-user lifecycle is governed, from policy set on cost and risk with an inventory down to replacement on failure and not known, with UNKNOWN at the lowest level. LTM heuristic: the ladder and steps are LTM's; I found no published scale. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. Longer is not always better: a short cycle can be right for security or productivity reasons, so the scale reads whether the cycle is decided and tracked, not its length. Gated on END_USER in CORE-01. Wording overlap: CORE-33 asks what drives infrastructure capacity planning and refresh (ungated, data-centre framing) and ADP-12 asks the on-premises share nearing end of life (context); this asks about devices and workplace software only, so it complements both. Do not present as independent evidence with CORE-33."
+        "basis": "Ordered scale of how deliberately end-user lifecycle is governed, from policy set on cost and risk with an inventory down to replacement on failure and not known, with UNKNOWN at the lowest level. LTM heuristic: the ladder and steps are LTM's; I found no published scale. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. Longer is not always better: a short cycle can be right for security or productivity reasons, so the scale reads whether the cycle is decided and tracked, not its length. Gated on END_USER in CORE-01. Wording overlap: CORE-33 asks what drives infrastructure capacity planning and refresh (ungated, data-centre framing) and ADP-12 asks the on-premises share nearing end of life (context); this asks about devices and workplace software only, so it complements both. Do not present as independent evidence with CORE-33. Methodology 8.0.0 moves it from COST-05 to COST-12 (Workplace, Network & Support Economics); wording and scores unchanged."
       },
       "active": true,
       "version": 1,
@@ -7475,7 +7188,7 @@
       "answerDesign": "Select the description that matches how this works today, not the intended future state.",
       "required": false,
       "adaptiveTrigger": "Network=Yes",
-      "costDimension": "Infrastructure Economics",
+      "costDimension": "Workplace, Network & Support Economics",
       "valueDimension": null,
       "evidenceImplication": "Validate with: the telecom and mobile inventory, a year of invoices by carrier, and the contract terms.",
       "findingImplication": "F-029",
@@ -7503,7 +7216,7 @@
       ],
       "scoring": {
         "dimensionIds": [
-          "COST-05"
+          "COST-12"
         ],
         "defaultMap": {
           "MANAGED": 100.0,
@@ -7512,7 +7225,7 @@
           "UNMANAGED": 20.0,
           "UNKNOWN": 20.0
         },
-        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Inventory reconciliation is standard telecom expense management practice; the levels are LTM's."
+        "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Inventory reconciliation is standard telecom expense management practice; the levels are LTM's. Methodology 8.0.0 moves it from COST-05 to COST-12 (Workplace, Network & Support Economics); wording and scores unchanged."
       },
       "active": true,
       "version": 1,
@@ -8063,6 +7776,1724 @@
           "COLO"
         ]
       }
+    },
+    {
+      "id": "ADP-85",
+      "section": "Cloud & SaaS Economics",
+      "prompt": "How much of your steady, always-on cloud usage is covered by commitment discounts (reserved instances, savings plans or committed-use discounts), and how is their use checked?",
+      "intent": "Commitment discounts are usually the largest single cloud saving. Depth (coverage targets, utilisation, exchange) stays in FinOps IQ.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Cloud Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the cloud provider's commitment coverage and utilisation reports for the last quarter.",
+      "findingImplication": "F-005",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "Most steady usage is covered, and coverage and use of commitments are reviewed at least monthly."
+        },
+        {
+          "id": "COVERED",
+          "label": "Most steady usage is covered, but coverage and use are reviewed only occasionally."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "Some commitments are in place; a large share of steady usage still runs at on-demand prices."
+        },
+        {
+          "id": "UNDERUSED",
+          "label": "Commitments were bought but are known to be under-used, or have lapsed without review."
+        },
+        {
+          "id": "NONE",
+          "label": "Almost all usage runs at on-demand prices."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-03"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "COVERED": 80.0,
+          "PARTIAL": 60.0,
+          "UNDERUSED": 40.0,
+          "NONE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-005"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "PUBLIC_CLOUD"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-86",
+      "section": "Cloud & SaaS Economics",
+      "prompt": "How are idle and oversized cloud and virtual resources (unused virtual machines, unattached disks and addresses, old snapshots, oversized instances) found and removed?",
+      "intent": "Idle and oversized resources are the most common avoidable cloud and virtualisation cost.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Cloud Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: idle and rightsizing reports, clean-up policies and the record of resources removed in the last quarter.",
+      "findingImplication": "F-005",
+      "options": [
+        {
+          "id": "AUTOMATED",
+          "label": "Policies find them and remove or resize them automatically, with owner-approved exceptions."
+        },
+        {
+          "id": "SCHEDULED",
+          "label": "Reports are reviewed on a fixed cycle and owners act on them."
+        },
+        {
+          "id": "CAMPAIGN",
+          "label": "Clean-ups happen as occasional campaigns."
+        },
+        {
+          "id": "ADHOC",
+          "label": "Only when someone notices or the bill rises."
+        },
+        {
+          "id": "NONE",
+          "label": "This is not done in practice."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-03"
+        ],
+        "defaultMap": {
+          "AUTOMATED": 100.0,
+          "SCHEDULED": 80.0,
+          "CAMPAIGN": 60.0,
+          "ADHOC": 40.0,
+          "NONE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-005"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "PUBLIC_CLOUD",
+          "PRIVATE_CLOUD",
+          "VMWARE"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-87",
+      "section": "Storage & Database",
+      "prompt": "How is data placed on storage tiers according to how often it is used?",
+      "intent": "Cold data on fast storage is a quiet, compounding cost in large estates.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Platform, Storage & Data Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: storage capacity by tier, growth trend and the lifecycle or archive policies in force.",
+      "findingImplication": "F-038",
+      "options": [
+        {
+          "id": "LIFECYCLE",
+          "label": "Lifecycle policies move data to cheaper tiers or archive automatically by age and access, and capacity is bought close to need."
+        },
+        {
+          "id": "TIERED",
+          "label": "Tiers exist and major data sets are placed by policy, reviewed periodically."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "Some tiering, but most data stays on the tier it was first written to."
+        },
+        {
+          "id": "SINGLE",
+          "label": "Most data sits on high-performance storage regardless of how often it is used."
+        },
+        {
+          "id": "NOTRACK",
+          "label": "Storage use and growth by tier are not tracked."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-11"
+        ],
+        "defaultMap": {
+          "LIFECYCLE": 100.0,
+          "TIERED": 80.0,
+          "PARTIAL": 60.0,
+          "SINGLE": 40.0,
+          "NOTRACK": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-038"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "PUBLIC_CLOUD",
+          "DATA"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-88",
+      "section": "Storage & Database",
+      "prompt": "How well are backup copies and retention matched to what each class of data actually needs?",
+      "intent": "Backup copies multiply storage cost; retention beyond legal and business need is pure cost.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Platform, Storage & Data Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: backup policies by data class, retention settings, the list of backup products and copies held.",
+      "findingImplication": "F-038",
+      "options": [
+        {
+          "id": "MATCHED",
+          "label": "Retention and number of copies are set by data class and reviewed; duplicate copies and overlapping backup products have been removed."
+        },
+        {
+          "id": "MOSTLY",
+          "label": "Set by data class for most systems, with some legacy exceptions."
+        },
+        {
+          "id": "DEFAULT",
+          "label": "One standard retention applies to most data, regardless of need."
+        },
+        {
+          "id": "EXCESS",
+          "label": "Data is kept \"just in case\", with long retention and several overlapping backup tools or copies."
+        },
+        {
+          "id": "UNMANAGED",
+          "label": "Backup cost and retention are not reviewed."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-11"
+        ],
+        "defaultMap": {
+          "MATCHED": 100.0,
+          "MOSTLY": 80.0,
+          "DEFAULT": 60.0,
+          "EXCESS": 40.0,
+          "UNMANAGED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-038"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "PUBLIC_CLOUD",
+          "DATA"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-89",
+      "section": "Storage & Database",
+      "prompt": "For commercial databases (for example Oracle or Microsoft SQL Server), how is licensing checked against the vendor's rules for virtual and cloud hosts?",
+      "intent": "Virtualisation and cloud licensing rules (core factors, host licensing) are a common source of large, unplanned database licence cost.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Platform, Storage & Data Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the licence position for commercial databases by host, the vendor's virtualisation and cloud rules, and the last audit or true-up.",
+      "findingImplication": "F-038, F-028",
+      "options": [
+        {
+          "id": "OPTIMISED",
+          "label": "Checked for every virtual and cloud host; idle databases are consolidated; open-source or managed alternatives are assessed at each renewal or rebuild."
+        },
+        {
+          "id": "CHECKED",
+          "label": "Checked regularly for the main vendors; consolidation and alternatives are considered case by case."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "Checked for some platforms; the rules for virtual and cloud hosting are not fully understood."
+        },
+        {
+          "id": "AUDIT",
+          "label": "Checked only when a vendor audit or true-up forces it."
+        },
+        {
+          "id": "NONE",
+          "label": "Not checked."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        },
+        {
+          "id": "NO_COMMERCIAL_DB",
+          "label": "We do not run material commercial databases."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-11"
+        ],
+        "defaultMap": {
+          "OPTIMISED": 100.0,
+          "CHECKED": 80.0,
+          "PARTIAL": 60.0,
+          "AUDIT": 40.0,
+          "NONE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. NO_COMMERCIAL_DB is not scored: the question is left out of its dimension, as for ADP-79."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-038",
+        "F-028"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "PUBLIC_CLOUD",
+          "SOFTWARE",
+          "DATA"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-90",
+      "section": "Non-Production",
+      "prompt": "How are non-production environments (development, test, staging, training, sandbox) sized, scheduled and retired?",
+      "intent": "Non-production is usually the highest-potential, lowest-risk infrastructure saving.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Platform, Storage & Data Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the list of non-production environments, their schedules and their share of infrastructure cost.",
+      "findingImplication": "F-037",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "Sized below production, shut down automatically outside working hours where possible, and retired automatically when a project ends."
+        },
+        {
+          "id": "SCHEDULED",
+          "label": "Most are switched off outside working hours and reviewed regularly for removal."
+        },
+        {
+          "id": "SOME",
+          "label": "Some scheduling or clean-up, done by individual teams."
+        },
+        {
+          "id": "ALWAYS_ON",
+          "label": "Most run around the clock and are rarely removed."
+        },
+        {
+          "id": "NO_LIST",
+          "label": "There is no reliable list of non-production environments."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-11"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "SCHEDULED": 80.0,
+          "SOME": 60.0,
+          "ALWAYS_ON": 40.0,
+          "NO_LIST": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-037"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Include development, test, staging, training and sandbox environments on premises and in cloud.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "PUBLIC_CLOUD"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-91",
+      "section": "Non-Production",
+      "prompt": "How are software licences in non-production environments (development, test, staging, training, sandbox) bought and matched to use?",
+      "intent": "Running production-priced software licences in development and test environments inflates recurring spend unnecessarily.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Platform, Storage & Data Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: licence agreements showing development and test terms, and the licence count by environment.",
+      "findingImplication": "F-037",
+      "options": [
+        {
+          "id": "OPTIMISED",
+          "label": "Development and test licence terms are used wherever vendors offer them, and licences are reclaimed when environments retire."
+        },
+        {
+          "id": "MOSTLY",
+          "label": "Development and test terms are used for the main vendors, with limited exceptions."
+        },
+        {
+          "id": "MIXED",
+          "label": "Some non-production estates use development and test terms; many still carry production-priced licences."
+        },
+        {
+          "id": "PRODUCTION",
+          "label": "Non-production is mostly licensed on full production terms."
+        },
+        {
+          "id": "UNREVIEWED",
+          "label": "Licence terms for non-production environments have not been reviewed."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-11"
+        ],
+        "defaultMap": {
+          "OPTIMISED": 100.0,
+          "MOSTLY": 80.0,
+          "MIXED": 60.0,
+          "PRODUCTION": 40.0,
+          "UNREVIEWED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-037"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "PUBLIC_CLOUD",
+          "SOFTWARE"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-107",
+      "section": "Non-Production",
+      "prompt": "How is data supplied to non-production environments (development, test, staging, training, sandbox)?",
+      "intent": "Cloning full production databases into non-production multiplies storage and refresh cost and increases data-protection exposure.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Platform, Storage & Data Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the data provisioning approach for test environments, masking tools and the size of non-production copies.",
+      "findingImplication": "F-037",
+      "options": [
+        {
+          "id": "SYNTHETIC_MASKED",
+          "label": "Non-production uses synthetic, masked or thin data subsets by default; full copies need a formal exception."
+        },
+        {
+          "id": "MOSTLY",
+          "label": "Most non-production environments use masked or reduced data; full copies are limited to specific tests."
+        },
+        {
+          "id": "MIXED",
+          "label": "Some teams use subsets or masking; full production clones are still common."
+        },
+        {
+          "id": "FULL_COPIES",
+          "label": "Full production databases are routinely copied into several non-production environments."
+        },
+        {
+          "id": "UNREVIEWED",
+          "label": "Non-production data sizing and cloning practices have not been reviewed."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-11"
+        ],
+        "defaultMap": {
+          "SYNTHETIC_MASKED": 100.0,
+          "MOSTLY": 80.0,
+          "MIXED": 60.0,
+          "FULL_COPIES": 40.0,
+          "UNREVIEWED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-037"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "PUBLIC_CLOUD",
+          "DATA"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-92",
+      "section": "Technical Debt",
+      "prompt": "How is work to reduce technical debt and automate recurring operations funded?",
+      "intent": "Detects under-investment that builds future cost. Scored on the Value side (Strategic Agility), so under-funding never looks like efficiency.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": null,
+      "valueDimension": "Strategic Agility",
+      "evidenceImplication": "Validate with: the budget lines for technical debt and automation over the last two years and what they delivered.",
+      "findingImplication": "F-036",
+      "options": [
+        {
+          "id": "FUNDED",
+          "label": "A protected share of budget each year, with targets and tracked results."
+        },
+        {
+          "id": "PLANNED",
+          "label": "Funded through the normal planning cycle for priority items."
+        },
+        {
+          "id": "OPPORTUNISTIC",
+          "label": "Funded when spare budget or a project allows."
+        },
+        {
+          "id": "DEFERRED",
+          "label": "Usually deferred when budgets are tight."
+        },
+        {
+          "id": "NONE",
+          "label": "Not funded; teams work around it."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "VALUE-05"
+        ],
+        "defaultMap": {
+          "FUNDED": 100.0,
+          "PLANNED": 80.0,
+          "OPPORTUNISTIC": 60.0,
+          "DEFERRED": 40.0,
+          "NONE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. Under-investment is scored on the Value side (Strategic Agility) so that under-funding never reads as cost efficiency."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-036"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today."
+    },
+    {
+      "id": "ADP-93",
+      "section": "Technical Debt",
+      "prompt": "Roughly what share of servers, operating systems and databases runs on versions that are out of vendor support or on paid extended support?",
+      "intent": "Extended-support fees and unsupported platforms are a direct cost and a security risk created by deferred refresh.",
+      "interaction": "range",
+      "answerDesign": "Select the closest proportion.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": null,
+      "valueDimension": "Strategic Agility",
+      "evidenceImplication": "Validate with: the asset inventory with support end dates, and extended-support invoices.",
+      "findingImplication": "F-036",
+      "options": [
+        {
+          "id": "LT5",
+          "label": "Below 5%"
+        },
+        {
+          "id": "5_15",
+          "label": "5–15%"
+        },
+        {
+          "id": "15_30",
+          "label": "15–30%"
+        },
+        {
+          "id": "30_50",
+          "label": "30–50%"
+        },
+        {
+          "id": "GT50",
+          "label": "Above 50%"
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "Support status is not visible enough to say"
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "VALUE-05"
+        ],
+        "defaultMap": {
+          "LT5": 100.0,
+          "5_15": 80.0,
+          "15_30": 60.0,
+          "30_50": 40.0,
+          "GT50": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. Under-investment is scored on the Value side (Strategic Agility) so that under-funding never reads as cost efficiency."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-036"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Count servers, operating systems and databases. Include anything on paid extended support.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "PUBLIC_CLOUD",
+          "MAINFRAME"
+        ]
+      },
+      "control": {
+        "mode": "range-plus-unknown",
+        "allowUnknown": true,
+        "allowActual": false
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-94",
+      "section": "Security",
+      "prompt": "How often are known security or resilience gaps on business-critical systems left unfixed for budget reasons?",
+      "intent": "Under-funded security and resilience turn into incident, recovery and remediation cost later.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": null,
+      "valueDimension": "Strategic Agility",
+      "evidenceImplication": "Validate with: the risk register entries for deferred security or resilience work, with their risk acceptances.",
+      "findingImplication": "F-036",
+      "options": [
+        {
+          "id": "NEVER",
+          "label": "Gaps are risk-rated and funded within the agreed risk appetite; none are deferred for budget alone."
+        },
+        {
+          "id": "RARE",
+          "label": "Occasionally deferred, with a recorded risk acceptance and a fix date."
+        },
+        {
+          "id": "SOME",
+          "label": "Several are deferred, with risk acceptance recorded."
+        },
+        {
+          "id": "OFTEN",
+          "label": "Often deferred, sometimes without formal risk acceptance."
+        },
+        {
+          "id": "UNTRACKED",
+          "label": "Not tracked well enough to say."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "VALUE-05"
+        ],
+        "defaultMap": {
+          "NEVER": 100.0,
+          "RARE": 80.0,
+          "SOME": 60.0,
+          "OFTEN": 40.0,
+          "UNTRACKED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. Under-investment is scored on the Value side (Strategic Agility) so that under-funding never reads as cost efficiency."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-036"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Think of known vulnerabilities, unsupported platforms or untested recovery on business-critical systems."
+    },
+    {
+      "id": "ADP-95",
+      "section": "Contracts",
+      "prompt": "At renewal, how is the pricing metric (per user, per device, per core, by consumption or by tier) checked against how the product is actually used?",
+      "intent": "The wrong pricing metric can cost more than any discount negotiated on it. Replaces ADP-44 (contract flexibility).",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Vendor & Commercial Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: renewal papers for the largest contracts showing the metric options considered and the usage data used.",
+      "findingImplication": "F-011",
+      "options": [
+        {
+          "id": "MODELLED",
+          "label": "Alternative metrics and volumes are modelled against real usage before every material renewal, and the right to change volumes is negotiated."
+        },
+        {
+          "id": "MAJOR",
+          "label": "Done for major renewals."
+        },
+        {
+          "id": "SOMETIMES",
+          "label": "Done when a problem is visible."
+        },
+        {
+          "id": "RENEW",
+          "label": "Renewed on the existing metric and volumes."
+        },
+        {
+          "id": "NO_DATA",
+          "label": "Usage data is not good enough to check."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-07"
+        ],
+        "defaultMap": {
+          "MODELLED": 100.0,
+          "MAJOR": 80.0,
+          "SOMETIMES": 60.0,
+          "RENEW": 40.0,
+          "NO_DATA": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-011"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today."
+    },
+    {
+      "id": "ADP-96",
+      "section": "Contracts",
+      "prompt": "How are annual price increases controlled in major technology contracts?",
+      "intent": "Uncapped uplifts compound every year across the whole vendor base.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Vendor & Commercial Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: price-increase clauses in the largest contracts and the uplifts applied at the last renewal.",
+      "findingImplication": "F-011",
+      "options": [
+        {
+          "id": "CAPPED",
+          "label": "Increases are capped or indexed (for example to inflation or a fixed percentage) in nearly all major contracts, and checked at each renewal."
+        },
+        {
+          "id": "MOST",
+          "label": "Capped in most major contracts."
+        },
+        {
+          "id": "SOME",
+          "label": "Capped in some; others follow the vendor's list-price changes."
+        },
+        {
+          "id": "RARELY",
+          "label": "Rarely negotiated; increases are usually accepted."
+        },
+        {
+          "id": "TERMS_UNKNOWN",
+          "label": "The price-increase terms of major contracts are not known."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-07"
+        ],
+        "defaultMap": {
+          "CAPPED": 100.0,
+          "MOST": 80.0,
+          "SOME": 60.0,
+          "RARELY": 40.0,
+          "TERMS_UNKNOWN": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-011"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today."
+    },
+    {
+      "id": "ADP-97",
+      "section": "Contracts",
+      "prompt": "How are renewal and notice dates of technology contracts tracked?",
+      "intent": "Silent auto-renewals remove the chance to renegotiate or exit. Replaces ADP-35 (duplicate of ADP-14).",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Vendor & Commercial Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the contract register, its notice-date alerts and the renewals in the last year that rolled over.",
+      "findingImplication": "F-011",
+      "options": [
+        {
+          "id": "REGISTER",
+          "label": "One register covers all material contracts, with owners and automatic alerts well before notice dates."
+        },
+        {
+          "id": "MOST",
+          "label": "A register covers most contracts; alerts are partly manual."
+        },
+        {
+          "id": "SPREAD",
+          "label": "Dates are held by different teams in different places."
+        },
+        {
+          "id": "LATE",
+          "label": "Renewals are often noticed close to or after the notice date; some roll over automatically."
+        },
+        {
+          "id": "NONE",
+          "label": "There is no reliable record."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-07"
+        ],
+        "defaultMap": {
+          "REGISTER": 100.0,
+          "MOST": 80.0,
+          "SPREAD": 60.0,
+          "LATE": 40.0,
+          "NONE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-011"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today."
+    },
+    {
+      "id": "ADP-98",
+      "section": "AI",
+      "prompt": "For production AI workloads, how actively is inference cost controlled through model selection, routing and caching (and GPU scheduling, where you self-host or rent GPUs)?",
+      "intent": "Defaulting every task to frontier models, or leaving rented or owned GPUs idle, creates rapidly compounding inference cost. Complements ADP-72 (seats) and ADP-73 (metered spend visibility).",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Platform, Storage & Data Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: AI cost by use case, GPU utilisation (where used) and the model-routing or caching policy.",
+      "findingImplication": "F-027",
+      "options": [
+        {
+          "id": "OPTIMISED",
+          "label": "Workloads are routed to the smallest model that meets quality needs, with caching and batching where suitable; cost per use case is tracked (and GPU capacity is scheduled and right-sized where used)."
+        },
+        {
+          "id": "TRACKED",
+          "label": "Model choice and inference cost are tracked per use case and reviewed periodically for optimisation."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "Some use cases tune model choice or caching, but defaults are rarely challenged across teams."
+        },
+        {
+          "id": "INVOICE",
+          "label": "Cost is seen mainly on the invoice; the most capable models are typically used by default."
+        },
+        {
+          "id": "UNTRACKED",
+          "label": "AI inference and model-routing economics are not tracked."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "We do not run or call AI models at material scale."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-11"
+        ],
+        "defaultMap": {
+          "OPTIMISED": 100.0,
+          "TRACKED": 80.0,
+          "PARTIAL": 60.0,
+          "INVOICE": 40.0,
+          "UNTRACKED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. NOT_APPLICABLE is not scored: the question is left out of its dimension, as for ADP-79."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-027"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for production AI workloads, whether models are called through an API or run on GPUs you own or rent.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "AI"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-99",
+      "section": "Workplace",
+      "prompt": "For virtual desktops (VDI or desktop-as-a-service), how well are cost per user and capacity matched to who actually needs them?",
+      "intent": "Virtual desktops are often costlier per user than laptops and are rarely matched to role.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Workplace, Network & Support Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: virtual desktop cost, user counts by role, and concurrency and utilisation reports.",
+      "findingImplication": "F-039",
+      "options": [
+        {
+          "id": "MATCHED",
+          "label": "Cost per user is known; virtual desktops go only to roles that need them; capacity is sized to concurrent use and unused desktops are reclaimed."
+        },
+        {
+          "id": "KNOWN",
+          "label": "Cost per user is known and reviewed yearly."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "Total cost is known, but not per user or by role."
+        },
+        {
+          "id": "DEFAULT",
+          "label": "Given broadly by default; capacity is sized for peak with little review."
+        },
+        {
+          "id": "COST_UNKNOWN",
+          "label": "The cost is not known."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        },
+        {
+          "id": "NO_VDI",
+          "label": "We do not use virtual desktops at material scale."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-12"
+        ],
+        "defaultMap": {
+          "MATCHED": 100.0,
+          "KNOWN": 80.0,
+          "PARTIAL": 60.0,
+          "DEFAULT": 40.0,
+          "COST_UNKNOWN": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. NO_VDI is not scored: the question is left out of its dimension, as for ADP-79."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-039"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "END_USER"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-100",
+      "section": "Workplace",
+      "prompt": "How well are productivity and collaboration licences (email, office suites, meetings, chat and document tools) matched to how people use them?",
+      "intent": "Productivity suites are among the largest per-user costs; tier fit and tool overlap are common savings.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Workplace, Network & Support Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: licence tiers by role, usage reports and the list of overlapping collaboration tools.",
+      "findingImplication": "F-007",
+      "options": [
+        {
+          "id": "MATCHED",
+          "label": "Licence tiers are matched to roles using usage data, and overlapping tools have been retired."
+        },
+        {
+          "id": "REVIEWED",
+          "label": "Tiers are reviewed yearly; some overlap remains."
+        },
+        {
+          "id": "SINGLE",
+          "label": "Most users get the same top tier."
+        },
+        {
+          "id": "OVERLAP",
+          "label": "Several tools overlap (for example two meeting or chat platforms) and top tiers are given by default."
+        },
+        {
+          "id": "UNREVIEWED",
+          "label": "This has not been reviewed."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-12"
+        ],
+        "defaultMap": {
+          "MATCHED": 100.0,
+          "REVIEWED": 80.0,
+          "SINGLE": 60.0,
+          "OVERLAP": 40.0,
+          "UNREVIEWED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-007"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "END_USER",
+          "SAAS"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-101",
+      "section": "IT Tools",
+      "prompt": "How often is the IT management tool estate (monitoring, service management, automation, backup and deployment tools) reviewed for overlap, and are overlapping tools retired?",
+      "intent": "Tool sprawl adds licence, integration and skills cost. Telemetry volume stays with ADP-39; this question covers the tool estate.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Operations Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the IT management tool inventory, licence costs and the retirement plan.",
+      "findingImplication": "F-040",
+      "options": [
+        {
+          "id": "RETIRED",
+          "label": "Reviewed at least yearly against an agreed target set of tools; overlapping tools are retired on a plan."
+        },
+        {
+          "id": "REVIEWED",
+          "label": "Reviewed yearly, but retirement is slow."
+        },
+        {
+          "id": "OCCASIONAL",
+          "label": "Reviewed occasionally, usually at renewal."
+        },
+        {
+          "id": "GROWING",
+          "label": "Teams buy their own tools and the number keeps growing."
+        },
+        {
+          "id": "NO_LIST",
+          "label": "There is no complete list of tools."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-08"
+        ],
+        "defaultMap": {
+          "RETIRED": 100.0,
+          "REVIEWED": 80.0,
+          "OCCASIONAL": 60.0,
+          "GROWING": 40.0,
+          "NO_LIST": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-040"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today."
+    },
+    {
+      "id": "ADP-102",
+      "section": "Service Support",
+      "prompt": "How well do you know and manage the cost of IT support (service desk and desk-side), per ticket and per user?",
+      "intent": "Support is a large people cost that is rarely measured per unit.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Workplace, Network & Support Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: service desk cost, ticket volumes and user counts, and self-service and automation rates.",
+      "findingImplication": "F-039",
+      "options": [
+        {
+          "id": "MANAGED",
+          "label": "Cost per ticket and per user are known and compared with peers; self-service and automation steadily reduce ticket volume."
+        },
+        {
+          "id": "KNOWN",
+          "label": "Cost per ticket and per user are known, and reduction is planned."
+        },
+        {
+          "id": "TOTAL",
+          "label": "Total support cost is known, but not per ticket or per user."
+        },
+        {
+          "id": "VOLUME",
+          "label": "Only ticket volumes are tracked."
+        },
+        {
+          "id": "COST_UNKNOWN",
+          "label": "Support cost is not known."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-12"
+        ],
+        "defaultMap": {
+          "MANAGED": 100.0,
+          "KNOWN": 80.0,
+          "TOTAL": 60.0,
+          "VOLUME": 40.0,
+          "COST_UNKNOWN": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-039"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today."
+    },
+    {
+      "id": "ADP-103",
+      "section": "Service Support",
+      "prompt": "When employees or contractors join, move or leave, how reliably are their accounts, physical devices and access provided and reclaimed?",
+      "intent": "Slow or manual joiner, mover and leaver processes leave paid hardware unrecovered, create security risk and drive avoidable service-desk effort. SaaS licence clean-up is scored separately in ADP-07.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Workplace, Network & Support Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: joiner, mover and leaver process records, device recovery rates and the time to remove access.",
+      "findingImplication": "F-039",
+      "options": [
+        {
+          "id": "AUTOMATED",
+          "label": "Accounts are provided and removed automatically from the HR system, and devices are tracked and reclaimed within days of departure."
+        },
+        {
+          "id": "MOSTLY",
+          "label": "Mostly automated from the HR system, with a few manual steps for hardware recovery or contractors."
+        },
+        {
+          "id": "MANUAL",
+          "label": "Driven by a manual checklist that is generally completed on time."
+        },
+        {
+          "id": "LATE",
+          "label": "Manual and often late; devices or accounts remain unrecovered weeks or months after departure."
+        },
+        {
+          "id": "NOT_TRACKED",
+          "label": "Device recovery and account removal are not tracked."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-12"
+        ],
+        "defaultMap": {
+          "AUTOMATED": 100.0,
+          "MOSTLY": 80.0,
+          "MANUAL": 60.0,
+          "LATE": 40.0,
+          "NOT_TRACKED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-039"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for accounts, access and physical devices. Unused SaaS licences after people leave are covered by a separate question."
+    },
+    {
+      "id": "ADP-104",
+      "section": "Asset Lifecycle",
+      "prompt": "How accurate is the hardware asset register (location, owner, purpose, warranty and support end dates)?",
+      "intent": "Without an accurate register, refresh, support renewal and disposal decisions default to the vendor's timetable. Complements CORE-33 (what drives refresh) and ADP-77 (how support is bought).",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Infrastructure Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the hardware asset register and its last reconciliation against discovery and finance records.",
+      "findingImplication": "F-009",
+      "options": [
+        {
+          "id": "ACCURATE",
+          "label": "Reconciled automatically against discovery tools and finance records, and used for refresh and support decisions."
+        },
+        {
+          "id": "MOSTLY",
+          "label": "Reconciled at least yearly and mostly accurate."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "It exists, but has known gaps."
+        },
+        {
+          "id": "STALE",
+          "label": "Out of date and not trusted for decisions."
+        },
+        {
+          "id": "NONE",
+          "label": "There is no register."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-05"
+        ],
+        "defaultMap": {
+          "ACCURATE": 100.0,
+          "MOSTLY": 80.0,
+          "PARTIAL": 60.0,
+          "STALE": 40.0,
+          "NONE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-009"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-105",
+      "section": "Disaster Recovery",
+      "prompt": "How closely is disaster recovery and high-availability design matched to how critical each service is?",
+      "intent": "A uniform standard over-protects low-value services and can under-protect critical ones. Complements ADP-38 (excess DR capacity).",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Infrastructure Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: service criticality tiers, recovery targets, the DR design by tier and the last test results.",
+      "findingImplication": "F-009",
+      "options": [
+        {
+          "id": "MATCHED",
+          "label": "Every service has a criticality tier with agreed recovery targets; high-availability and recovery design and spend follow the tier, and are tested to plan."
+        },
+        {
+          "id": "MOSTLY",
+          "label": "Tiers and targets exist for most services, and design mostly follows them."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "Tiers exist, but many services get the same recovery design regardless."
+        },
+        {
+          "id": "UNIFORM",
+          "label": "The same recovery and availability standard applies to almost everything."
+        },
+        {
+          "id": "UNDEFINED",
+          "label": "There are no agreed recovery targets."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-05"
+        ],
+        "defaultMap": {
+          "MATCHED": 100.0,
+          "MOSTLY": 80.0,
+          "PARTIAL": 60.0,
+          "UNIFORM": 40.0,
+          "UNDEFINED": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-009"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "ON_PREM",
+          "PRIVATE_CLOUD",
+          "VMWARE",
+          "COLO",
+          "PUBLIC_CLOUD"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "CORE-47",
+      "section": "Spend & Financial Visibility",
+      "prompt": "Do the business units and teams that use technology services regularly see what those services cost them?",
+      "intent": "When consumers see the cost of what they use, demand responds. Complements ADP-66 (infrastructure unit cost) and ADP-67 (cost per business output).",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": true,
+      "adaptiveTrigger": null,
+      "costDimension": "Spend Transparency",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: showback or chargeback reports and who receives them.",
+      "findingImplication": "F-002",
+      "options": [
+        {
+          "id": "CHARGEBACK",
+          "label": "Teams see their cost monthly, based on actual use, and are charged or held to budget for it."
+        },
+        {
+          "id": "SHOWBACK",
+          "label": "Teams see their monthly cost based on actual use, but are not charged."
+        },
+        {
+          "id": "ALLOCATED",
+          "label": "Cost is allocated yearly by a formula (for example headcount), not by use."
+        },
+        {
+          "id": "PARTIAL",
+          "label": "Only some services or teams see their cost."
+        },
+        {
+          "id": "NONE",
+          "label": "Teams do not see technology cost."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-01"
+        ],
+        "defaultMap": {
+          "CHARGEBACK": 100.0,
+          "SHOWBACK": 80.0,
+          "ALLOCATED": 60.0,
+          "PARTIAL": 40.0,
+          "NONE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-002"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today."
+    },
+    {
+      "id": "ADP-106",
+      "section": "Network",
+      "prompt": "When network contracts come up for renewal, how is the network design itself reviewed for cost (for example SD-WAN, local internet breakout, replacing private circuits, data-transfer charges)?",
+      "intent": "Network savings come mostly from design change at renewal, not from price alone. Complements ADP-26 (capacity) and ADP-75 (telecom services).",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Workplace, Network & Support Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: network renewal papers showing design options costed, and data-transfer charges.",
+      "findingImplication": "F-029",
+      "options": [
+        {
+          "id": "REDESIGN",
+          "label": "Design options are costed at every major renewal, including data-transfer and cloud connectivity charges."
+        },
+        {
+          "id": "MAJOR",
+          "label": "Reviewed for major renewals."
+        },
+        {
+          "id": "PRICE",
+          "label": "Renewals focus on price; the design is rarely revisited."
+        },
+        {
+          "id": "ROLLOVER",
+          "label": "Contracts usually roll over on similar terms."
+        },
+        {
+          "id": "UNCLEAR",
+          "label": "Network costs are not clear enough to review."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-12"
+        ],
+        "defaultMap": {
+          "REDESIGN": 100.0,
+          "MAJOR": 80.0,
+          "PRICE": 60.0,
+          "ROLLOVER": 40.0,
+          "UNCLEAR": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-029"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "NETWORK"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "CORE-48",
+      "section": "Cost Governance & Investment",
+      "prompt": "When technology savings are claimed, how are they confirmed?",
+      "intent": "Unverified savings overstate progress and let cost return. ",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": true,
+      "adaptiveTrigger": null,
+      "costDimension": "Cost Governance",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the savings register and finance's sign-off of savings against budget or run rate.",
+      "findingImplication": "F-003",
+      "options": [
+        {
+          "id": "VERIFIED",
+          "label": "Finance confirms each saving against the budget or run rate before it is counted, and checks that it lasts."
+        },
+        {
+          "id": "MAJOR",
+          "label": "Finance confirms major savings."
+        },
+        {
+          "id": "ESTIMATED",
+          "label": "Savings are reported from project estimates and occasionally checked."
+        },
+        {
+          "id": "CLAIMED",
+          "label": "Savings are counted when claimed, without checking."
+        },
+        {
+          "id": "NONE",
+          "label": "Savings are not tracked."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": {
+        "dimensionIds": [
+          "COST-02"
+        ],
+        "defaultMap": {
+          "VERIFIED": 100.0,
+          "MAJOR": 80.0,
+          "ESTIMATED": 60.0,
+          "CLAIMED": 40.0,
+          "NONE": 20.0,
+          "UNKNOWN": 20.0
+        },
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions."
+      },
+      "active": true,
+      "version": 1,
+      "findingIds": [
+        "F-003"
+      ],
+      "recommendationIds": [],
+      "questionDesignVersion": "8.0",
+      "answerGuidance": "Answer for the estate in scope as it is run today."
     }
   ],
   "rules": [
@@ -8146,9 +9577,9 @@
       "id": "TR-07",
       "area": "Technology",
       "condition": "Enterprise software materially present",
-      "action": "Activate ADP-16 (ADP-15 was dropped as a duplicate of CORE-29 and CORE-31)",
+      "action": "Retired in 8.0.0: ADP-16 repeated CORE-30 (ADP-15 was dropped earlier as a duplicate of CORE-29 and CORE-31)",
       "triggerKey": "Software",
-      "enabled": true,
+      "enabled": false,
       "version": 1,
       "adaptiveAction": [
         "ADP-16"
@@ -8289,7 +9720,7 @@
       "id": "TR-18",
       "area": "Sourcing",
       "condition": "Outsourcing selected",
-      "action": "Activate ADP-35 to ADP-36",
+      "action": "Activate ADP-36 (ADP-35 retired in 8.0.0 as a repeat of ADP-14)",
       "triggerKey": "Outsourcing",
       "enabled": true,
       "version": 1,
@@ -8380,9 +9811,9 @@
       "id": "TR-25",
       "area": "Commercial",
       "condition": "Material contract portfolio identified",
-      "action": "Activate ADP-44",
+      "action": "Retired in 8.0.0: ADP-44 overlapped CORE-28; ADP-95 to ADP-97 now cover contract terms",
       "triggerKey": "Contracts",
-      "enabled": true,
+      "enabled": false,
       "version": 1,
       "adaptiveAction": [
         "ADP-44"
@@ -8432,9 +9863,9 @@
       "id": "TR-29",
       "area": "Corporate",
       "condition": "M&A activity selected",
-      "action": "Activate ADP-49 to ADP-50",
+      "action": "Retired in 8.0.0: the M&A area and ADP-49 to ADP-50 are removed",
       "triggerKey": "M&A",
-      "enabled": true,
+      "enabled": false,
       "version": 1,
       "adaptiveAction": [
         "ADP-49 to ADP-50"
@@ -8800,8 +10231,9 @@
         "R-007",
         "R-008"
       ],
-      "active": true,
-      "version": 1
+      "active": false,
+      "version": 1,
+      "retiredNote": "Methodology 8.0.0 (18 Dec 2026): the M&A questions ADP-49 and ADP-50 are retired, so nothing can raise this finding. Kept for stored assessments; the ID is not reused."
     },
     {
       "id": "F-021",
@@ -8901,7 +10333,7 @@
     },
     {
       "id": "F-029",
-      "dimension": "Infrastructure Economics",
+      "dimension": "Workplace, Network & Support Economics",
       "title": "Telecom and mobile services are not matched to use",
       "description": "Without an inventory reconciled to invoices, unused circuits, lines and plans keep being paid for.",
       "severity": "medium",
@@ -8982,6 +10414,69 @@
       ],
       "active": true,
       "version": 1
+    },
+    {
+      "id": "F-036",
+      "dimension": "Strategic Agility",
+      "title": "Deferred investment is building future cost and risk",
+      "description": "Debt reduction, refresh, automation or security and resilience work is deferred for budget, so cost and risk build up and later arrive as unplanned spend.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-010",
+        "R-008"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-037",
+      "dimension": "Platform, Storage & Data Economics",
+      "title": "Non-production environments run like production",
+      "description": "Development and test environments run around the clock, on production licence terms or with full copies of production data, costing close to production.",
+      "severity": "high",
+      "recommendationIds": [
+        "R-005"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-038",
+      "dimension": "Platform, Storage & Data Economics",
+      "title": "Storage, backup and database cost is not matched to need",
+      "description": "Data sits on costly tiers, backup copies and retention exceed need, or database licensing on virtual and cloud hosts is unchecked.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-005",
+        "R-012"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-039",
+      "dimension": "Workplace, Network & Support Economics",
+      "title": "End-user and support cost to serve is not managed",
+      "description": "Virtual desktop, support and joiner, mover and leaver costs are not known per user or ticket, so they cannot be matched to need.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-020",
+        "R-006"
+      ],
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": "F-040",
+      "dimension": "Operations Economics",
+      "title": "Overlapping IT management tools are not retired",
+      "description": "Monitoring, service management, automation and deployment tools overlap and keep growing, adding licence, integration and skills cost.",
+      "severity": "medium",
+      "recommendationIds": [
+        "R-020"
+      ],
+      "active": true,
+      "version": 1
     }
   ],
   "recommendations": [
@@ -9041,7 +10536,9 @@
       "ltmService": "Infrastructure & Technology Optimization",
       "findingIds": [
         "F-009",
-        "F-035"
+        "F-035",
+        "F-037",
+        "F-038"
       ],
       "active": true,
       "version": 1
@@ -9052,7 +10549,8 @@
       "description": "Align demand, skills, sourcing and automation to improve productivity and reduce avoidable run effort.",
       "ltmService": "Technology Operating Model",
       "findingIds": [
-        "F-010"
+        "F-010",
+        "F-039"
       ],
       "active": true,
       "version": 1
@@ -9078,7 +10576,8 @@
       "findingIds": [
         "F-012",
         "F-013",
-        "F-020"
+        "F-020",
+        "F-036"
       ],
       "active": true,
       "version": 1
@@ -9104,7 +10603,8 @@
       "findingIds": [
         "F-015",
         "F-021",
-        "F-023"
+        "F-023",
+        "F-036"
       ],
       "active": true,
       "version": 1
@@ -9127,7 +10627,8 @@
       "description": "Reconcile the effective licence position for the largest vendors, quantify any shortfall and prepare for audits and true-ups.",
       "ltmService": "SaaS & Software Optimization",
       "findingIds": [
-        "F-028"
+        "F-028",
+        "F-038"
       ],
       "active": true,
       "version": 1
@@ -9216,7 +10717,9 @@
       "description": "Find the recurring manual work that costs most, standardise it and automate it in waves.",
       "ltmService": "Operations Automation",
       "findingIds": [
-        "F-016"
+        "F-016",
+        "F-039",
+        "F-040"
       ],
       "active": true,
       "version": 1
@@ -9372,6 +10875,11 @@
           "Disaster Recovery",
           "VMware"
         ],
+        "Platform & Data": [
+          "Storage & Database",
+          "Non-Production",
+          "Asset Lifecycle"
+        ],
         "Applications": [
           "Architecture & Applications",
           "Applications",
@@ -9421,31 +10929,52 @@
         "Business-led IT": [
           "Business-led IT"
         ],
-        "M&A": [
-          "M&A"
-        ],
         "Geography": [
           "Geography"
         ],
         "Operations & Service Management": [
           "ITSM",
           "Observability",
-          "Operating Model"
+          "Operating Model",
+          "IT Tools"
+        ],
+        "Workplace & Support": [
+          "Workplace",
+          "Service Support"
         ]
+      },
+      "retired": {
+        "since": "8.0.0",
+        "questions": [
+          "ADP-16",
+          "ADP-35",
+          "ADP-44",
+          "ADP-49",
+          "ADP-50"
+        ],
+        "areas": [
+          "M&A"
+        ],
+        "note": "Retired in methodology 8.0.0 (18 Dec 2026). The input contract refuses answers to these questions and these focus areas with retired_question and retired_area, never silently. The page removes them from a saved draft when it is reopened and tells the consultant which were removed. Stored assessments and their calculations keep them unchanged."
       }
     }
   },
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "v6.4 — CORE-23 to CORE-34 reviewed with CIO-clear interactions, signal-only patterns, practical constraint capture, and corrected directional scoring for CORE-34.",
+    "lastChange": "8.0.0 (18 Dec 2026): coverage extension. 25 questions added (CORE-47, CORE-48, ADP-85 to ADP-107), 5 retired (ADP-16, ADP-35, ADP-44, ADP-49, ADP-50), 2 cost dimensions added (COST-11, COST-12), ADP-26/64/65/75 moved from COST-05 to COST-12, 5 findings added (F-036 to F-040), F-020 made inactive, the M&A focus area removed and a Workplace & Support area added.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",
       "CORE-25/29/31/32 use signal-only multi-select patterns; selection count is never a maturity score.",
       "CORE-26 uses cumulative stars for SaaS usage/need confidence.",
       "CORE-28 formally captures contractual lock-in as a practical constraint.",
-      "CORE-34 scoring direction corrected: higher addressable manual work lowers Operations Economics / Technology Productivity maturity."
+      "CORE-34 scoring direction corrected: higher addressable manual work lowers Operations Economics / Technology Productivity maturity.",
+      "8.0.0: drafted from the coverage gap analysis and an independent reviewer's revisions, both supplied through the methodology owner (17-18 Dec 2026). Scores are LTM conventions (100/80/60/40/20, Don't know lowest); no benchmark is claimed.",
+      "8.0.0: under-investment (ADP-92 to ADP-94) is scored on VALUE-05, never on a cost dimension.",
+      "8.0.0: the planned tower spend-split question was not added: consultants already record the split by CORE-05 category (BASE:SHARE inputs), and it already weights the cost dimensions.",
+      "8.0.0: ADP-55 and ADP-57 stay: they feed the report's comparison of the CIO's expectations with the findings (cio-context).",
+      "8.0.0: Cost IQ is the average of 12 cost dimensions instead of 10, so the same answers can give a different Cost IQ score than under 7.0.1."
     ],
     "latestQuestionExperienceTranche": "ADP-01 to ADP-20",
     "latestQuestionExperienceVersion": "6.6",

@@ -98,7 +98,7 @@ export function createHandler(store: CostIqAssessmentStore, now: () => Date = ()
       const answers = parse<Record<string, unknown>>(item.answersJson, {});
       const selectedAreas = parse<string[]>(item.selectedAreasJson, []);
       const date = String(item.completedAt ?? now().toISOString()).slice(0, 10);
-      const input = reportInputFromCalculation(item, found.calc, { scope: scopeCounts({ answers, scope: { selectedAreas } }), assessmentDate: date });
+      const input = reportInputFromCalculation(item, found.calc, { scope: scopeCounts({ answers, scope: { selectedAreas }, methodologyVersion: item.methodologyVersion }), assessmentDate: date });
       const client = item.clientName || 'the organisation';
       if (format === 'csv') {
         return {

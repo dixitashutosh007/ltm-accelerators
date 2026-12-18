@@ -1,5 +1,24 @@
 # Cost IQ release decision
 
+## COSTIQ-2.1.0-PREVIEW (18 Dec 2026)
+**Release label:** `COSTIQ-2.1.0-PREVIEW`, status `APPROVED`. It uses methodology `8.0.0`, calibration `7.4.0`, gates `7.1.0`, consultant inputs `1.2.0` and engine `10.10.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.0.0-PREVIEW` (methodology `7.0.1`).
+
+**Classification:** Sales Preview, for consultant-led use, as for 2.0.0. No new release status is added.
+
+**Authority:** the product owner, by the decision "Approve release 2.1.0" of 18 Dec 2026. The manifest records the approver as "Product owner"; no individual is named.
+
+**Approval and validation, stated separately:**
+- **Product-owner approval:** recorded (this decision).
+- **Practice-lead methodology validation:** not recorded. This covers methodology `8.0.0`, the 25 added and 5 retired questions, the two new dimensions, findings F-036 to F-040, calibration `7.4.0` and the regenerated golden outputs. Nothing may describe Cost IQ as validated by a practice lead.
+
+**Accepted risk:** the product owner releases methodology 8.0.0 without a recorded practice-lead methodology validation, and accepts that risk.
+
+**Conditions of use:** the conditions of COSTIQ-2.0.0-PREVIEW below, with their amendments of 15 and 17 Dec 2026, apply unchanged.
+
+**What changes:** the full record is `methodology-8.0.0-change-record.md`. Assessments completed under methodology 7.x or earlier keep the archived 7.0.1 bank for their wording and scope counts. Drafts saved before 8.0.0 lose answers to retired questions and the M&A area when resumed, and the consultant is told which.
+
+**Governance:** governed files (bank, calibration, consultant inputs, engine, lock, manifest). The change needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
+
 ## COSTIQ-2.0.0-PREVIEW (14 Dec 2026)
 **Release label:** `COSTIQ-2.0.0-PREVIEW`, status `APPROVED`, methodology `7.0.1`, calibration `7.3.0`, gates `7.1.0`, engine `10.9.0`, 123 questions. It replaces the draft `COSTIQ-2.0.0-DRAFT` (methodology `7.0.0`, status `DRAFT_PENDING_PRACTICE_LEAD`).
 

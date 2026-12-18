@@ -2,6 +2,8 @@
 
 const canon = require('./canon/costiq-engine-v10.cjs');
 const config = require('./canon/config/master-v6.6.json');
+// The 7.0.1 bank as released (14 Dec 2026), kept so an assessment completed under methodology 7.x is counted and worded as it was scored.
+const BANK_701 = require('./canon/config/archive/master-7.0.1.json');
 const calibration = require('./canon/config/finding-activation-calibration-v7.1.1.json');
 const opportunityGates = require('./canon/config/opportunity-recommendation-gates-v7.1.0.json');
 const RELEASE_MANIFEST = require('./canon/RELEASE_MANIFEST.json');
@@ -15,6 +17,7 @@ const contract = inputContract.create({
   questions: config.questions,
   findingIds: config.findings.map(f => f.id),
   areas: Object.keys(config.settings?.selection?.areas || {}),
+  retired: config.settings?.selection?.retired || {},
   inputs: INPUTS
 });
 
@@ -164,10 +167,16 @@ function questions() {
 }
 
 // The questions a run is asked and the ones answered, by the same selection the engine counts completeness over.
-function scopeCounts({ answers = {}, scope = null } = {}) {
-  const shown = canon.shownQuestionIds(config, Array.isArray(scope?.selectedAreas) ? scope.selectedAreas : null, answers);
+/** The bank an assessment was scored under: the archived 7.0.1 bank for methodology 7.x or earlier, else the current one. */
+function bankForMethodology(methodologyVersion) {
+  const m = /^(\d+)\./.exec(String(methodologyVersion ?? ''));
+  return m && Number(m[1]) < 8 ? BANK_701 : config;
+}
+
+function scopeCounts({ answers = {}, scope = null, methodologyVersion = null } = {}) {
+  const shown = canon.shownQuestionIds(bankForMethodology(methodologyVersion), Array.isArray(scope?.selectedAreas) ? scope.selectedAreas : null, answers);
   const has = id => answers[id] != null && answers[id] !== '' && !(Array.isArray(answers[id]) && answers[id].length === 0);
   return { shown: shown.size, answered: [...shown].filter(has).length };
 }
 
-module.exports = { evaluateCostIq, metadata, questions, scopeCounts, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS, inputContract: contract, CostIqInputError };
+module.exports = { evaluateCostIq, metadata, questions, scopeCounts, bankForMethodology, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS, inputContract: contract, CostIqInputError };

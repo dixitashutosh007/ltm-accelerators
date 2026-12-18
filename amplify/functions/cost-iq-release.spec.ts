@@ -115,11 +115,11 @@ beforeEach(async () => {
 afterEach(() => { setCostIqManifestSource(null); delete process.env.COST_IQ_RELEASE_ENVIRONMENT; delete process.env.COST_IQ_DRAFT_RELEASE_USERS; });
 
 describe('Sales Preview: the release this build carries', () => {
-  it('is COSTIQ-2.0.0-PREVIEW, approved by the product owner, with the fail-closed control kept', () => {
+  it('is COSTIQ-2.1.0-PREVIEW (methodology 8.0.0), approved by the product owner on 18 Dec 2026, with the fail-closed control kept', () => {
     expect(MANIFEST).toMatchObject({
-      releaseId: 'COSTIQ-2.0.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '7.0.1' }, baseline: { questions: 123 },
+      releaseId: 'COSTIQ-2.1.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '8.0.0' }, baseline: { questions: 143 },
       controls: { failClosedBeforeApprovedBundle: true },
-      approval: { approvedBy: 'Product owner', approvedOn: '2026-12-14', decision: 'APPROVED' }
+      approval: { approvedBy: 'Product owner', approvedOn: '2026-12-18', decision: 'APPROVED' }
     });
     // The record states the accepted risk; it never claims practice-lead validation.
     expect(MANIFEST.approval.note).toContain('No practice-lead validation');
@@ -128,7 +128,7 @@ describe('Sales Preview: the release this build carries', () => {
 
   it('serves a Consultant who is not a pilot user on every entry point in production, with no allow-list', async () => {
     process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
-    expect(costIqRelease(ev('GET', '/', OTHER))).toMatchObject({ ok: true, via: 'approved', check: { release: { releaseId: 'COSTIQ-2.0.0-PREVIEW', approved: true } } });
+    expect(costIqRelease(ev('GET', '/', OTHER))).toMatchObject({ ok: true, via: 'approved', check: { release: { releaseId: 'COSTIQ-2.1.0-PREVIEW', approved: true } } });
     await served(PILOT);
     const other = routes(OTHER);
     expect((await other.questions()).status).toBe(200);
