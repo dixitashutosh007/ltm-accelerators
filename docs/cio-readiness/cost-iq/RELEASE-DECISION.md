@@ -1,5 +1,24 @@
 # Cost IQ release decision
 
+## COSTIQ-2.2.0-PREVIEW (18 Dec 2026)
+**Release label:** `COSTIQ-2.2.0-PREVIEW`, status `APPROVED`. It uses methodology `9.0.0` (weighted scoring), calibration `7.4.0`, gates `7.1.0`, consultant inputs `1.2.0` and engine `11.0.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.1.0-PREVIEW` (methodology `8.0.0`).
+
+**Classification:** Sales Preview, for consultant-led use, as for 2.0.0 and 2.1.0. No new release status is added.
+
+**Authority:** the product owner, by the decision "Approve release 2.2.0" of 18 Dec 2026. The method was approved earlier the same day ("Approve as proposed", weighting proposal revision 2). The manifest records the approver as "Product owner"; no individual is named.
+
+**Approval and validation, stated separately:**
+- **Product-owner approval:** recorded (this decision).
+- **Practice-lead methodology validation:** not recorded. This covers methodology `9.0.0`: the question tiers, the control curves, the critical-gap cap, the minimum weight, the modifiers, and the regenerated golden outputs. The weights are LTM judgement; no published framework gives weights per question. Nothing may describe Cost IQ as validated by a practice lead.
+
+**Accepted risk:** the product owner releases methodology 9.0.0 without a recorded practice-lead methodology validation, and accepts that risk.
+
+**Conditions of use:** the conditions of COSTIQ-2.0.0-PREVIEW below, with their amendments of 15 and 17 Dec 2026, apply unchanged.
+
+**What changes:** the full record is `methodology-9.0.0-change-record.md`. Assessments completed before 9.0.0 keep the scores they were completed with and the equal-weight wording in their reports.
+
+**Governance:** governed files (bank, engine, report, lock, manifest). The change needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
+
 ## COSTIQ-2.1.0-PREVIEW (18 Dec 2026)
 **Release label:** `COSTIQ-2.1.0-PREVIEW`, status `APPROVED`. It uses methodology `8.0.0`, calibration `7.4.0`, gates `7.1.0`, consultant inputs `1.2.0` and engine `10.10.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.0.0-PREVIEW` (methodology `7.0.1`).
 

@@ -1,15 +1,15 @@
 # Cost IQ methodology 9.0.0: change record
 
 **Date:** 18 Dec 2026
-**Release:** `COSTIQ-2.2.0-PREVIEW`, status `DRAFT_PENDING_PRACTICE_LEAD`, approval `PENDING`.
+**Release:** `COSTIQ-2.2.0-PREVIEW`, status `APPROVED` (product owner, 18 Dec 2026).
 **Previous release:** `COSTIQ-2.1.0-PREVIEW`, methodology 8.0.0. The product owner approved it on 18 Dec 2026. Its pull request is [dixitashutosh007/ltm-accelerators#160](https://github.com/dixitashutosh007/ltm-accelerators/pull/160), and this change is stacked on it.
 **Source:** the Cost IQ weighting proposal, revision 2. The product owner approved it as proposed on 18 Dec 2026, after asking that every question count towards the score and that important coverage count for more than non-critical coverage.
 
 ## 1. Release status
 
-This is a **draft**. The manifest records no approver and no date. Until the product owner records a release decision, production serves 2.2.0 only to pilot users (`COST_IQ_DRAFT_RELEASE_USERS`). Everyone else is refused, by the same fail-closed control as before. Approving the weighting proposal approved the *method*. It did not approve the *release*: that decision is still the owner's to make. When it is made, the manifest, the bank's `releaseStatus` and the release tests change together, as they did for 2.1.0.
+**Approved by the product owner on 18 Dec 2026** ("Approve release 2.2.0"): status `APPROVED`, Sales Preview, consultant-led use, as for 2.0.0 and 2.1.0. The manifest records the approver as "Product owner"; no individual is named. The method itself was approved earlier that day ("Approve as proposed").
 
-No practice-lead validation of the weights is recorded. They are LTM judgement: no published framework gives a weight for each question. The report says so in assumption A-02.
+No practice-lead validation of the weights is recorded, and the owner accepted that risk (`RELEASE-DECISION.md`). They are LTM judgement: no published framework gives a weight for each question. The report says so in assumption A-02. As a governed change it still needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
 
 ## 2. Versions
 
@@ -81,6 +81,6 @@ Claude ran these checks locally on this branch. They are not GitHub Actions CI, 
 
 - `npx tsc --noEmit -p tsconfig.typecheck.json`: clean.
 - `npx vitest run`: 85 files, 2,089 tests passed. This includes the new `cost-iq-weighted.test.ts` (18 tests: the configured model, tiers and curves, the five ordering tests, cap, minimum weight, "Don't know", modifiers, CORE-19, CORE-17, the top improvements, weighted and equal report wording with the report checks, and the 8.0.0 archive pin).
-- Updated tests: bank (ADP-20 scored, minimum weight, a floor for runs without "Don't know"), unknown (probes for CORE-19), release (2.2.0 draft), engine version (11.0.0), baseline contract, and goldens.
+- Updated tests: bank (ADP-20 scored, minimum weight, a floor for runs without "Don't know"), unknown (probes for CORE-19), release (2.2.0 approved by the product owner), engine version (11.0.0), baseline contract, and goldens.
 - `npm run check:repo`, `validate:costiq`, `test:costiq`, `test:reports` and `check:backend`: passed.
 - Playwright `tests/e2e/cost-iq.spec.ts`: 37 passed, including the result page's coverage card.
