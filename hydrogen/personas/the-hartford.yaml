@@ -1,0 +1,35 @@
+id: the-hartford
+display_name: The Hartford
+segment: BFSI
+sector: Insurance
+sub_sector: Property and casualty, group benefits and mutual funds
+public:
+  hq: Hartford, Connecticut, United States
+  listed: NYSE (HIG)
+  revenue_usd_bn: 26.5
+  employees: 19000
+  footprint: US-wide, with a London-market presence through Navigators and Lloyd's syndicate operations
+  regions: [United States, United Kingdom]
+  regulators: [Connecticut Insurance Department, NYDFS Part 500, NAIC model laws, Lloyd's and PRA for UK operations, UK GDPR, SEC]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 1400
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {AWS: 140, Azure: 35}
+  cloud_change_12m_pct: 12
+  cloud_scope: [Public cloud, Colocation, SaaS, Software licensing, Kubernetes / containers, Data cloud platforms, AI APIs (tokens)]
+  data_centres: 1 remaining colocation site after data centre exit
+  saas_usd_m: 150
+  software_licences_usd_m: 160
+  it_fte: 4500
+  outsourced_pct: 35
+  partners: [AWS, Guidewire, Indian IT services firms]
+  applications: 1300
+  core_platforms: [Guidewire for commercial lines, Small business digital platform, Snowflake, Salesforce]
+  ai: Claims triage and underwriting models in production; GenAI for adjusters
+  data: Claims and policyholder data in US AWS regions; UK data in UK; customer-managed keys for regulated data
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 4, sovereignty: 3, architecture: 4, ai_and_data: 4}
+board: {risk_appetite: medium, investment_appetite: high, sovereignty_control: medium}
+cio_priorities: [Scale AI in claims and underwriting, Optimise cloud unit costs after migration, Speed of product launch in small commercial]
+pain_points: [Cloud costs grew after migration, Data platform sprawl, Catastrophe-season capacity peaks]
+answer_hints: [Cloud-first after a multi-year migration; UK entity exists for London-market business]

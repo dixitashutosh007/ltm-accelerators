@@ -1,0 +1,35 @@
+id: lincoln-financial
+display_name: Lincoln Financial
+segment: BFSI
+sector: Insurance
+sub_sector: Life insurance, annuities, retirement and group benefits
+public:
+  hq: Radnor, Pennsylvania, United States
+  listed: NYSE (LNC)
+  revenue_usd_bn: 18
+  employees: 9500
+  footprint: US-wide; major sites in Fort Wayne, Greensboro, Omaha and Hartford
+  regions: [United States]
+  regulators: [Indiana Department of Insurance (domicile), other state insurance regulators, NAIC Insurance Data Security Model Law, NYDFS Part 500, SEC and FINRA for broker-dealer, DOL for retirement plans]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 650
+  run_change_split_pct: {run: 72, change: 28}
+  clouds_usd_m: {AWS: 40, Azure: 15}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, Own data centre, Colocation, SaaS, Software licensing]
+  data_centres: 2 owned
+  saas_usd_m: 60
+  software_licences_usd_m: 90
+  it_fte: 2200
+  outsourced_pct: 50
+  partners: [Policy administration vendors, Two Indian IT services firms, Mainframe outsourcer]
+  applications: 1400
+  core_platforms: [Several policy administration systems from past acquisitions, Mainframe, Salesforce, Workday]
+  ai: Underwriting and service automation pilots
+  data: Policyholder PII and health data; US only; provider-managed keys in cloud; backups at second data centre
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: low, investment_appetite: low, sovereignty_control: medium}
+cio_priorities: [Consolidate policy admin systems, Reduce expense ratio, Modernise group benefits platform, Improve resilience of customer channels]
+pain_points: [Many legacy policy systems, Capital pressure limits investment, Large outsourced contracts with weak outcome measures]
+answer_hints: [US only]

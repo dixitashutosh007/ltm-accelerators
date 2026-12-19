@@ -1,0 +1,35 @@
+id: emirates-nbd
+display_name: Emirates NBD
+segment: BFSI
+sector: Banking
+sub_sector: Gulf banking group with Turkey operations
+public:
+  hq: Dubai, United Arab Emirates
+  listed: Dubai Financial Market (EMIRATESNBD)
+  revenue_usd_bn: 12
+  employees: 30000
+  footprint: UAE, Saudi Arabia, Egypt, India, Singapore, UK, Austria and Germany representative offices, Turkey (DenizBank)
+  regions: [Other (Middle East and Turkey), Asia-Pacific, United Kingdom, European Union]
+  regulators: [Central Bank of the UAE, UAE Personal Data Protection Law, DFSA, SAMA, BDDK and KVKK in Turkey, RBI, MAS]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 750
+  run_change_split_pct: {run: 58, change: 42}
+  clouds_usd_m: {Microsoft Azure UAE regions: 25, Oracle Cloud (OCI): 10, Google Cloud: 5}
+  cloud_change_12m_pct: 40
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Sovereign cloud, Kubernetes / containers]
+  data_centres: 2 owned in UAE plus Turkey data centres
+  saas_usd_m: 40
+  software_licences_usd_m: 90
+  it_fte: 4000
+  outsourced_pct: 30
+  partners: [Core banking vendor, Microsoft, Indian IT services firms]
+  applications: 1100
+  core_platforms: [Core banking, Liv digital bank, ENBD X app, Payments hub]
+  ai: Strong GenAI ambition; in-country AI hosting required
+  data: UAE data must stay in UAE; Turkey data in Turkey; HSM-held keys
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 4, sovereignty: 4, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: medium, investment_appetite: high, sovereignty_control: high}
+cio_priorities: [Digital-first growth, In-country cloud adoption, AI at scale, Saudi expansion]
+pain_points: [Residency rules in each country, Integration of DenizBank systems]
+answer_hints: [Use Other for UAE and Turkey where those regions are not listed; AED reporting currency]

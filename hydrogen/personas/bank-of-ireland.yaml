@@ -1,0 +1,36 @@
+id: bank-of-ireland
+display_name: Bank of Ireland
+segment: BFSI
+sector: Banking
+sub_sector: Irish retail and commercial bank with UK operations
+public:
+  hq: Dublin, Ireland
+  listed: Euronext Dublin and London Stock Exchange (BIRG)
+  revenue_usd_bn: 5.0
+  employees: 10500
+  footprint: Ireland, Northern Ireland, Great Britain (Bank of Ireland UK, Post Office partnership ended), Davy wealth
+  regions: [European Union, United Kingdom]
+  regulators: [ECB Single Supervisory Mechanism, Central Bank of Ireland, PRA and FCA, DORA, NIS2, GDPR, UK GDPR, UK critical third parties regime]
+  notes: Suffered a widely reported mobile banking and ATM fault in August 2023.
+estimated:
+  infra_posture: Mostly data centre
+  it_spend_usd_m: 700
+  run_change_split_pct: {run: 62, change: 38}
+  clouds_usd_m: {Azure: 25, AWS: 15}
+  cloud_change_12m_pct: 30
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Kubernetes / containers]
+  data_centres: 2 owned in Ireland
+  saas_usd_m: 50
+  software_licences_usd_m: 80
+  it_fte: 2500
+  outsourced_pct: 40
+  partners: [Mainframe vendor, Indian IT services firms, Hyperscalers]
+  applications: 900
+  core_platforms: [Mainframe core banking, Mobile app, Payments platform, Salesforce]
+  ai: Customer service and fraud models
+  data: Irish customer data in EU; UK data in UK; HSM-held keys; backups at second Irish site
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 3, sovereignty: 4, architecture: 2, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: high}
+cio_priorities: [Core modernisation, DORA and operational resilience after past outages, Simplify UK operations]
+pain_points: [Mainframe dependency, High change failure rate on customer channels]
+answer_hints: [Both EU (Ireland) and UK entities]

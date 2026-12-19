@@ -1,0 +1,35 @@
+id: raiffeisen
+display_name: Raiffeisen Bank International
+segment: BFSI
+sector: Banking
+sub_sector: Central and Eastern European banking group
+public:
+  hq: Vienna, Austria
+  listed: Vienna Stock Exchange (RBI)
+  revenue_usd_bn: 9
+  employees: 44000
+  footprint: Austria and 12 Central and Eastern European markets including Czechia, Slovakia, Hungary, Romania, Poland (corporate), Croatia, Serbia, Bosnia, Albania, Kosovo, Ukraine; Russia business under wind-down pressure
+  regions: [European Union, Other (non-EU Europe)]
+  regulators: [ECB Single Supervisory Mechanism, FMA Austria, DORA, NIS2, GDPR, local central banks, EU sanctions regimes, US OFAC]
+estimated:
+  infra_posture: Mostly data centre
+  it_spend_usd_m: 900
+  run_change_split_pct: {run: 65, change: 35}
+  clouds_usd_m: {Azure: 25, AWS: 10}
+  cloud_change_12m_pct: 25
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing]
+  data_centres: Group data centres in Vienna plus local sites in each country
+  saas_usd_m: 40
+  software_licences_usd_m: 120
+  it_fte: 6000
+  outsourced_pct: 30
+  partners: [Group IT subsidiary, Local IT services firms, Core banking vendors]
+  applications: 2500
+  core_platforms: [Different core banking systems per country, Group payments hub, Mobile banking]
+  ai: Group AI programme, early stage
+  data: Country data mostly in country; group reporting in Vienna; HSM-held keys
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 3, security: 3, resilience: 3, sovereignty: 4, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: low, investment_appetite: low, sovereignty_control: high}
+cio_priorities: [Harmonise core banking across countries, DORA compliance, Sanctions and separation of Russian IT]
+pain_points: [Many local platforms, Geopolitical exposure, Separating shared IT from Russian subsidiary]
+answer_hints: [EU HQ; non-EU markets in the Western Balkans and Ukraine]

@@ -51,3 +51,8 @@ graphify-out/graph.html
 graphify-out/.graphify_*
 graphify-out/.cloud-cta-shown
 graphify-out/manifest.json
+
+# Hydrogen virtual CIO agent: local credentials and run outputs (reports, logs)
+hydrogen/credentials.local.md
+hydrogen/runs/*
+!hydrogen/runs/README.md

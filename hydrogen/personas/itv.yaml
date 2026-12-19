@@ -1,0 +1,35 @@
+id: itv
+display_name: ITV
+segment: Other
+sector: Telecoms and media
+sub_sector: Broadcasting, streaming (ITVX) and content production (ITV Studios)
+public:
+  hq: London, United Kingdom
+  listed: London Stock Exchange (ITV)
+  revenue_usd_bn: 4.6
+  employees: 6500
+  footprint: UK broadcasting; ITV Studios production in the UK, US, Europe and Australia
+  regions: [United Kingdom, United States, European Union, Asia-Pacific]
+  regulators: [Ofcom, UK GDPR and ICO, Media Act 2024, GDPR for EU studios]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 180
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {AWS: 25, Google Cloud: 5}
+  cloud_change_12m_pct: 10
+  cloud_scope: [Public cloud, Colocation, SaaS, Software licensing, Data cloud platforms, AI APIs (tokens)]
+  data_centres: 1 colocation site plus playout centres
+  saas_usd_m: 20
+  software_licences_usd_m: 15
+  it_fte: 700
+  outsourced_pct: 40
+  partners: [AWS, Playout service provider, Content delivery networks]
+  applications: 500
+  core_platforms: [ITVX streaming on AWS, Ad sales platform (Planet V), Playout, Rights management]
+  ai: Content tagging, ad targeting, production workflows
+  data: Viewer data in UK; content IP
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 3, security: 3, resilience: 4, sovereignty: 3, architecture: 4, ai_and_data: 3}
+board: {risk_appetite: medium, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Streaming growth at lower unit cost, Addressable advertising, Studios production tooling]
+pain_points: [Streaming peak costs (live sport), Falling linear ad revenue]
+answer_hints: [Media; GBP currency]

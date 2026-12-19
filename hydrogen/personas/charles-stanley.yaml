@@ -1,0 +1,36 @@
+id: charles-stanley
+display_name: Charles Stanley
+segment: BFSI
+sector: Capital markets
+sub_sector: UK wealth management and stockbroking
+public:
+  hq: London, United Kingdom
+  listed: Not listed; acquired by Raymond James Financial in 2022
+  revenue_usd_bn: 0.24
+  employees: 900
+  footprint: About 20 UK offices; client assets in the tens of billions of pounds
+  regions: [United Kingdom]
+  regulators: [FCA (Consumer Duty, SYSC, operational resilience PS21/3), PRA indirectly via parent, UK GDPR, ICO, SEC and FINRA reporting through US parent]
+  notes: Assumed identity. The user wrote "Charles and Stanlet", taken to mean Charles Stanley.
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 30
+  run_change_split_pct: {run: 75, change: 25}
+  clouds_usd_m: {Azure: 3.2}
+  cloud_change_12m_pct: 30
+  cloud_scope: [Public cloud, Colocation, SaaS, Software licensing]
+  data_centres: 2 colocation sites in England
+  saas_usd_m: 5
+  software_licences_usd_m: 4
+  it_fte: 140
+  outsourced_pct: 50
+  partners: [Wealth platform vendor, Managed service provider for infrastructure, Parent group shared services]
+  applications: 120
+  core_platforms: [Third-party wealth and custody platform, Microsoft 365, Salesforce, Direct online investment platform]
+  ai: Microsoft Copilot pilot; no production AI in advice
+  data: Client personal and financial data in UK only; keys provider-managed; backups at second colocation site
+maturity: {finops: 1, cost_transparency: 2, vendor_management: 2, security: 3, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: low, investment_appetite: low, sovereignty_control: high}
+cio_priorities: [Align to Raymond James group technology standards, Modernise the client portal, Meet Consumer Duty data needs, Reduce run cost]
+pain_points: [Small team with high key-person risk, Dependence on one platform vendor, Integration with parent group]
+answer_hints: [UK only; no EU entities; parent in the US]

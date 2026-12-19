@@ -1,0 +1,35 @@
+id: sp-global
+display_name: S&P Global
+segment: BFSI
+sector: Capital markets
+sub_sector: Ratings, market data, indices and commodity insights
+public:
+  hq: New York, United States
+  listed: NYSE (SPGI)
+  revenue_usd_bn: 14.2
+  employees: 40000
+  footprint: Offices in about 35 countries; large operations centres in India (Ahmedabad, Hyderabad, Gurugram), UK and Philippines; Mobility division spin-off announced 2025
+  regions: [United States, United Kingdom, European Union, Asia-Pacific]
+  regulators: [SEC (NRSRO), ESMA (credit rating agency regulation), FCA, IOSCO principles, GDPR, UK GDPR, India DPDP Act, CCPA, DORA as an ICT provider to EU financial entities]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 1300
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {AWS: 210, Azure: 60, Google Cloud: 15}
+  cloud_change_12m_pct: 15
+  cloud_scope: [Public cloud, SaaS, Software licensing, Kubernetes / containers, Data cloud platforms, AI APIs (tokens), AI platforms or GPUs]
+  data_centres: 3 legacy colocation sites being exited after the IHS Markit merger
+  saas_usd_m: 160
+  software_licences_usd_m: 140
+  it_fte: 9000
+  outsourced_pct: 25
+  partners: [AWS strategic agreement, Snowflake and Databricks, two Indian IT services firms]
+  applications: 2500
+  core_platforms: [Capital IQ Pro, Market Intelligence data platform, Salesforce, Workday, Snowflake]
+  ai: Kensho AI unit; GenAI used in products (ChatIQ) and internally; heavy token spend growth
+  data: Most sensitive data is non-public ratings information and client data; held in US and EU AWS regions; provider-managed and customer-managed keys mixed
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 4, sovereignty: 3, architecture: 4, ai_and_data: 4}
+board: {risk_appetite: medium, investment_appetite: high, sovereignty_control: medium}
+cio_priorities: [Finish merger platform consolidation, Scale GenAI into data products, Control AI and data platform unit costs, Prepare separation of Mobility]
+pain_points: [Duplicate data platforms after merger, Token spend has no clear owner, Many SaaS contracts with overlapping scope]
+answer_hints: [Treat as a provider of critical data to financial firms, so DORA third-party questions apply from the provider side]

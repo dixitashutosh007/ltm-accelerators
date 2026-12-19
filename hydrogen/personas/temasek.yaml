@@ -1,0 +1,36 @@
+id: temasek
+display_name: Temasek
+segment: BFSI
+sector: Capital markets
+sub_sector: Global investment company
+public:
+  hq: Singapore
+  listed: Not listed (owned by the Singapore Minister for Finance)
+  revenue_usd_bn: null   # not meaningful; Temasek reports portfolio value and returns
+  net_portfolio_value_usd_bn: 320
+  employees: 1000
+  footprint: Offices in about 13 cities including New York, San Francisco, London, Paris, Beijing, Shanghai, Mumbai and Mexico City
+  regions: [Asia-Pacific, United States, United Kingdom, European Union]
+  regulators: [Singapore PDPA, Cybersecurity Act, MAS guidelines followed as good practice (not a licensed bank), GDPR and UK GDPR for European offices, China PIPL]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 90
+  run_change_split_pct: {run: 55, change: 45}
+  clouds_usd_m: {Azure: 9, AWS: 4}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, SaaS, Software licensing, Data cloud platforms, AI APIs (tokens)]
+  data_centres: 1 colocation site in Singapore
+  saas_usd_m: 20
+  software_licences_usd_m: 8
+  it_fte: 220
+  outsourced_pct: 30
+  partners: [Microsoft, Market data providers, Singapore-based managed security provider]
+  applications: 250
+  core_platforms: [Investment management and portfolio platforms, Microsoft 365, Market data terminals, Data lake]
+  ai: Strong interest in AI for investment research; internal GenAI platform
+  data: Deal and portfolio data is the most sensitive class; kept in Singapore; customer-managed keys
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 3, security: 5, resilience: 4, sovereignty: 4, architecture: 4, ai_and_data: 4}
+board: {risk_appetite: low, investment_appetite: high, sovereignty_control: high}
+cio_priorities: [AI for investment insight, Protect deal confidentiality, Secure the global office network]
+pain_points: [State-level threat actors, Data from many portfolio companies in many formats]
+answer_hints: [Revenue is not meaningful for an investment company; use the IT spend and portfolio value instead, and say so in the log]
