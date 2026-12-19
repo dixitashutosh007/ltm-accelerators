@@ -91,13 +91,16 @@ Results saved under 9.0.0 name no method and keep their wording; banks before 9.
 3. If it needs a calculation the engine cannot express yet (Fulcrum weights by spend), that calculation is an engine change, made once and then reused by any method that names it.
 4. Offering a choice of method to consultants is a separate page and API change.
 
-## 6. Next steps (planned)
+## 6. Step 4: every released bank archived automatically (done; engine 11.2.0)
 
-**Step 4: every released bank archived automatically.**
-- Each assessment records the versions of its questions, scoring, engine and report.
-- An old assessment renders with its own wording without a hand-built archive. Today 7.0.1 and 8.0.0 are archived by hand.
+- **What each assessment records.** It already recorded what it needs. Each stored calculation names the methodology version (questions, answers and scoring, which are one bank since step 1), the engine version (which covers the report code) and the other component versions (`versions` and `completion` on the calculation).
+- **The archive.** `canon/config/archive/master-<version>.json` holds every released bank, byte for byte as released: 7.0.1, 8.0.0, 9.0.0 and 9.1.0. The generated `archive/index.cjs` lists them with their sha256, and the services load it.
+- **Automatic.** The bank build (`build:costiq-bank`) archives a bank the first time it is built with `releaseStatus: "approved"`. A release needs no hand-made copy.
+- **A released version cannot change.** If a source edit would alter a bank whose version is already archived, the build refuses and leaves `master-v6.6.json` unchanged; bump `masterVersion` and mark it draft instead. A draft is never archived. `--check` fails when the archive or its index is out of date.
+- **Reports read their own version.** A report regenerated from a stored calculation reads the questions, answer labels, focus areas and recommendation titles of the exact released version it was completed under. Versions never archived keep the earlier rules: this build's bank from 8.0.0 on, and 7.0.1 before.
+- **Protection.** The archive folder is governed (owner decision of 19 Dec 2026, "Govern the archive"): a pull request that adds, edits or deletes anything in it needs the owner's advisory and decision comments. It is classified by folder, so each new release's bank is covered with no change to the verifier. The test `cost-iq-bank-archive.test.ts` also pins each archived bank's sha256.
 
-Edit types, now step 2 is in:
+Edit types, now step 4 is in:
 
 | Edit | What happens |
 |---|---|

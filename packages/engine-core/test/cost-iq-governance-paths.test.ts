@@ -44,6 +44,20 @@ describe('stage 3: every file of a version-lock component is governed', () => {
   });
 });
 
+describe('the released-bank archive is governed, by folder (step 4, owner decision of 19 Dec 2026)', () => {
+  const ARCHIVE = `${COST_IQ}/canon/config/archive`;
+  it.each([`${ARCHIVE}/index.cjs`, `${ARCHIVE}/master-7.0.1.json`, `${ARCHIVE}/master-8.0.0.json`, `${ARCHIVE}/master-9.0.0.json`, `${ARCHIVE}/master-9.1.0.json`])('%s', f => {
+    expect(existsSync(join(ROOT, f)), `${f} exists`).toBe(true);
+    expect(verifier.isGoverned(f)).toBe(true);
+  });
+  it('a bank archived at a later release is governed with no change to the verifier', () => {
+    expect(verifier.isGoverned(`${ARCHIVE}/master-12.0.0.json`)).toBe(true);
+  });
+  it.each([`${COST_IQ}/canon/config/archived/master-9.1.0.json`, `${COST_IQ}/canon/config/archive-notes.md`, `${COST_IQ}/canon/archive/master-9.1.0.json`])('a look-alike, %s, is not governed', f => {
+    expect(verifier.isGoverned(f)).toBe(false);
+  });
+});
+
 describe('the release manifest is governed, apart from the version lock', () => {
   const MANIFEST = `${COST_IQ}/canon/RELEASE_MANIFEST.json`;
 

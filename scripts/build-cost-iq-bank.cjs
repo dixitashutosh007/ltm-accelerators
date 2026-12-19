@@ -9,7 +9,9 @@
  *   canon/config/source/framework.json   everything else: manifest, dimensions, rules, findings, recommendations, settings, audit
  *
  * The engine, the services and the reports read one file, canon/config/master-v6.6.json, and governance and the version
- * lock name that file, so it stays the runtime bank. Edit the source files, then run this script to rebuild it:
+ * lock name that file, so it stays the runtime bank. A released (approved) bank is also archived by version, byte for byte, in
+ * canon/config/archive (step 4; scripts/cost-iq-bank-archive.cjs), and a released version cannot change.
+ * Edit the source files, then run this script to rebuild it:
  *
  *   node scripts/build-cost-iq-bank.cjs           rebuild master-v6.6.json when its content differs from the sources
  *   node scripts/build-cost-iq-bank.cjs --check   fail if they differ (CI runs the same comparison as a unit test)
@@ -89,14 +91,28 @@ function main(argv) {
     console.error(`Cost IQ bank: the edit breaks ${problems.length} report link(s); master-v6.6.json was not changed.\n- ${problems.join('\n- ')}`);
     return 1;
   }
-  if (same(bank, current)) { console.log('Cost IQ bank: master-v6.6.json matches its sources.'); return 0; }
-  if (argv.includes('--check')) {
+  const unchanged = same(bank, current), check = argv.includes('--check');
+  if (!unchanged && check) {
     console.error('Cost IQ bank: master-v6.6.json does not match its sources. Run: node scripts/build-cost-iq-bank.cjs');
     return 1;
   }
-  fs.writeFileSync(MASTER, JSON.stringify(bank, null, 2) + '\n');
-  console.log('Cost IQ bank: master-v6.6.json rebuilt from its sources. Bump manifest.masterVersion in framework.json if this is a');
-  console.log('methodology change, then run scripts/update-cost-iq-version-lock.cjs.');
+  // Step 4: the bytes about to be the runtime bank. A released version is archived as it is; a change to one is refused.
+  const bytes = unchanged ? fs.readFileSync(MASTER) : Buffer.from(JSON.stringify(bank, null, 2) + '\n');
+  const archive = require('./cost-iq-bank-archive.cjs').plan(bytes);
+  if (archive.problems.length) {
+    console.error(`Cost IQ bank: ${archive.problems.join(' ')} master-v6.6.json was not changed.`);
+    return 1;
+  }
+  if (check && archive.writes.length) {
+    console.error(`Cost IQ bank: the archive is out of date (${archive.writes.map(w => path.basename(w.file)).join(', ')}). Run: node scripts/build-cost-iq-bank.cjs`);
+    return 1;
+  }
+  if (!unchanged) fs.writeFileSync(MASTER, bytes);
+  for (const w of archive.writes) fs.writeFileSync(w.file, w.bytes);
+  if (unchanged && !archive.writes.length) { console.log('Cost IQ bank: master-v6.6.json matches its sources, and the archive is up to date.'); return 0; }
+  if (!unchanged) console.log('Cost IQ bank: master-v6.6.json rebuilt from its sources. Bump manifest.masterVersion in framework.json if this is a methodology change.');
+  for (const w of archive.writes) console.log(`Cost IQ bank: archive ${path.basename(w.file)} written.`);
+  console.log('Then run scripts/update-cost-iq-version-lock.cjs.');
   return 0;
 }
 
