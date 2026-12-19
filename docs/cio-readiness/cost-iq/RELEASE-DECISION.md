@@ -1,5 +1,24 @@
 # Cost IQ release decision
 
+## COSTIQ-2.3.0-PREVIEW (18 Dec 2026)
+**Release label:** `COSTIQ-2.3.0-PREVIEW`, status `APPROVED`. It uses methodology `9.1.0` (named scoring methods; Gravitas is the method of record), calibration `7.4.0`, gates `7.1.0`, consultant inputs `1.2.0` and engine `11.1.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.2.0-PREVIEW` (methodology `9.0.0`).
+
+**Classification:** Sales Preview, for consultant-led use, as for 2.0.0, 2.1.0 and 2.2.0. No new release status is added.
+
+**Authority:** the product owner, by the decision "Approve release 2.3.0" of 18 Dec 2026. The manifest records the approver as "Product owner"; no individual is named.
+
+**Approval and validation, stated separately:**
+- **Product-owner approval:** recorded (this decision).
+- **Practice-lead methodology validation:** not recorded. This covers methodology `9.1.0`, whose weights are those of 9.0.0. Nothing may describe Cost IQ as validated by a practice lead.
+
+**Accepted risk:** the product owner releases methodology 9.1.0 without a recorded practice-lead methodology validation, and accepts that risk.
+
+**Conditions of use:** the conditions of COSTIQ-2.0.0-PREVIEW below, with their amendments of 15 and 17 Dec 2026, apply unchanged.
+
+**What changes:** the full record is `methodology-9.1.0-change-record.md`. Scores are unchanged from 9.0.0; results and reports name the scoring method. Assessments completed under 9.0.0 name no method and keep their wording.
+
+**Governance:** governed files (bank, engine, report, lock, manifest). The change needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
+
 ## COSTIQ-2.2.0-PREVIEW (18 Dec 2026)
 **Release label:** `COSTIQ-2.2.0-PREVIEW`, status `APPROVED`. It uses methodology `9.0.0` (weighted scoring), calibration `7.4.0`, gates `7.1.0`, consultant inputs `1.2.0` and engine `11.0.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.1.0-PREVIEW` (methodology `8.0.0`).
 

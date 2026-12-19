@@ -513,7 +513,7 @@ function explain(html){return '<p class="explain">'+html+'</p>'}
 const HOW_SCORED='Each score runs from 0 to 100 and is the average of the scored answers that feed it; a higher score means stronger practice. A score built on few answers is a weaker signal than one built on many.';
 // Methodology 9.0.0 (weighted scoring): the method in one line, and the coverage and critical gaps the engine returns with the scores.
 const HOW_SCORED_WEIGHTED='Each score runs from 0 to 100 and is the weighted average of the scored answers that feed it: a critical question counts three times, an important one twice, a supporting one once. A critical control answered at its weakest level, or not known, holds its dimension at 50 or below.';
-function howScored(){return assessment?.scoring?.model==='weighted'?HOW_SCORED_WEIGHTED:HOW_SCORED}
+function howScored(){const m=assessment?.scoring?.method?.name;return assessment?.scoring?.model==='weighted'?(m?'Scored with '+m+'. ':'')+HOW_SCORED_WEIGHTED:HOW_SCORED}
 function coverageCard(){const sc=assessment?.scoring;if(!sc||sc.model!=='weighted')return '';
   const cov=sc.coverage||{},pct=function(v){return v==null?'not scored':v+'%'};
   const gaps=(sc.criticalGaps||[]).map(function(g){const q=(allQuestions||[]).find(function(x){return x.id===g.questionId});return q?q.prompt:null}).filter(Boolean);

@@ -27,7 +27,7 @@ describe('Cost IQ bank sources', () => {
     const { questions, scoring, framework } = sources();
     for (const q of questions.questions) expect(q.scoring, q.id).toBe(build.SCORING_MARKER);
     expect(Object.keys(scoring.questions)).toEqual(questions.questions.map((q: any) => q.id));
-    expect(scoring.settings.model).toBe('weighted');
+    expect(scoring.settings.methods[scoring.settings.method].model).toBe('weighted');
     expect(framework.questions).toBeUndefined();
     expect(framework.settings.scoring).toBeUndefined();
     expect(framework.manifest.masterVersion).toBe(master.manifest.masterVersion);

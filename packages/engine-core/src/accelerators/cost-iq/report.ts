@@ -55,8 +55,8 @@ export interface CostIqResult {
   evidence: { assessmentCompleteness: number; confidence: string; levels?: { answered: number; STATED: number; EVIDENCED: number; VALIDATED: number } };
   /** Production plan 2.1: how dimensions were weighted (absent on results saved before Phase 2). */
   weighting?: { method: 'equal' | 'spend-split'; weights: Record<string, number>; split: 'none' | 'valid' | 'invalid'; splitTotal: number };
-  /** Methodology 9.0.0: the weighted model's coverage, modifiers and critical gaps (absent, or model 'equal', on earlier results). */
-  scoring?: { model: 'equal' | 'weighted'; criticalGapCap?: number; minimumWeight?: number; modifiers?: string[]; coverage?: { cost: number | null; value: number | null }; criticalGaps?: Array<{ questionId: string; dimensionIds: string[] }> };
+  /** Methodology 9.0.0: the weighted model's coverage, modifiers and critical gaps; from 9.1.0 also the named scoring method that scored it., modifiers and critical gaps (absent, or model 'equal', on earlier results). */
+  scoring?: { model: 'equal' | 'weighted'; method?: { id: string; name: string }; criticalGapCap?: number; minimumWeight?: number; modifiers?: string[]; coverage?: { cost: number | null; value: number | null }; criticalGaps?: Array<{ questionId: string; dimensionIds: string[] }> };
   findings: Finding[];
   recommendations: Recommendation[];
   opportunities: Opportunity[];
@@ -907,6 +907,13 @@ function lookFirst(c: Ctx): Block[] {
 
 /** Methodology 9.0.0: a result scored by the weighted model (earlier results keep their equal-weight wording). */
 const weightedResult = (i: CostIqReportInput) => i.result.scoring?.model === 'weighted';
+/** Methodology 9.1.0: the scoring method that scored the result, by name, with its role in this bank's registry (results saved before 9.1.0 name none). */
+const methodLead = (i: CostIqReportInput): Seg[] => {
+  const m = i.result.scoring?.method;
+  if (!m?.name) return [];
+  const role = (config as any).settings?.scoring?.methods?.[m.id]?.role;
+  return [strong(`Scoring method: ${m.name}`), role ? ` (${String(role).toLowerCase()}). ` : '. '];
+};
 /** The weighted model's coverage and critical gaps, under the dimension scores. */
 function weightedNotes(c: Ctx): Block[] {
   const { i } = c, sc = i.result.scoring;
@@ -933,7 +940,7 @@ function scores(c: Ctx): ReportSection {
     return [{ kind: 'bars', max: 100, items: ds.map(row) }];
   };
   const blocks: Block[] = [
-    weightedResult(i) ? { kind: 'paragraph', segs: ['Each dimension is the weighted average of the scored answers that feed it, on a scale where a higher score is stronger practice. A question counts three times if LTM rates it critical, twice if important and once if supporting. A critical question answered at its weakest level, or with "We do not know", holds its dimension at ', ref(String(i.result.scoring?.criticalGapCap ?? 50)), ' or below. The scores describe how well cost and value are managed; they are not a measure of how much could be saved.'] }
+    weightedResult(i) ? { kind: 'paragraph', segs: [...methodLead(i), 'Each dimension is the weighted average of the scored answers that feed it, on a scale where a higher score is stronger practice. A question counts three times if LTM rates it critical, twice if important and once if supporting. A critical question answered at its weakest level, or with "We do not know", holds its dimension at ', ref(String(i.result.scoring?.criticalGapCap ?? 50)), ' or below. The scores describe how well cost and value are managed; they are not a measure of how much could be saved.'] }
       : { kind: 'paragraph', segs: ['Each dimension is the mean of the scored answers that feed it, on a scale where a higher score is stronger practice. A dimension fed by few questions is a weaker signal than one fed by many; the number of questions is shown beside each score. The scores describe how well cost and value are managed; they are not a measure of how much could be saved.'] },
     ...weightedNotes(c),
     ...lookFirst(c),
@@ -1255,7 +1262,7 @@ function sow(c: Ctx): ReportSection {
 function calculation(c: Ctx): ReportSection {
   const rows = c.i.result.dimensions.map(d => [[strong(d.name)], [d.type], [d.score != null ? traced(`dimensions[${d.id}].score`, d.score, 'index', []) : 'Not scored'], [count(`dimensions[${d.id}].answered`, d.answered)], [count(`dimensions[${d.id}].unanswered`, d.unanswered ?? 0)]] as Seg[][]);
   return { id: 'calculation', title: 'How we calculated this', appendix: true, blocks: [
-    weightedResult(c.i) ? { kind: 'paragraph', segs: ['Each scored question maps every answer to a fixed value on a scale where a higher value is stronger practice; on a critical question the weakest answer is ', ref('0'), '. Each question carries a weight: ', ref('3'), ' if critical, ', ref('2'), ' if important, ', ref('1'), ' if supporting, adjusted within ', ref('0.75'), ' to ', ref('1.5'), ' for a regulated client, the size of the estate and the share of work done by external parties. A dimension score is the weighted average of the values of its questions; it is scored only when at least one critical answer, or two others, is in. A critical question at ', ref('0'), ' holds its dimension at ', ref(String(c.i.result.scoring?.criticalGapCap ?? 50)), ' or below. The cost headline and the value headline are the means of their dimension scores, weighted by the split of spend where one is recorded.'] }
+    weightedResult(c.i) ? { kind: 'paragraph', segs: [...methodLead(c.i), 'Each scored question maps every answer to a fixed value on a scale where a higher value is stronger practice; on a critical question the weakest answer is ', ref('0'), '. Each question carries a weight: ', ref('3'), ' if critical, ', ref('2'), ' if important, ', ref('1'), ' if supporting, adjusted within ', ref('0.75'), ' to ', ref('1.5'), ' for a regulated client, the size of the estate and the share of work done by external parties. A dimension score is the weighted average of the values of its questions; it is scored only when at least one critical answer, or two others, is in. A critical question at ', ref('0'), ' holds its dimension at ', ref(String(c.i.result.scoring?.criticalGapCap ?? 50)), ' or below. The cost headline and the value headline are the means of their dimension scores, weighted by the split of spend where one is recorded.'] }
       : { kind: 'paragraph', segs: ['Each scored question maps every answer to a fixed value on a scale where a higher value is stronger practice. A dimension score is the mean of the values of the scored questions asked for it, each counting equally; a question asked and left blank counts as "We do not know". The cost headline and the value headline are the means of their dimension scores, each dimension counting equally; a dimension with no question asked is left out, not counted as zero.'] },
     { kind: 'table', head: ['Dimension', 'Kind', 'Score', 'Answered', 'Left blank'], widths: ['*', 50, 50, 60, 60], small: true, rows },
     weightedResult(c.i) ? { kind: 'paragraph', style: 'small', segs: ['On a critical question, "We do not know" and a question asked and left blank take the value ', ref('0'), ': not knowing a critical control is itself a finding. On any other question they are left out of the score and lower the coverage shown with the scores instead. Context questions and hypotheses are recorded but never scored.'] }

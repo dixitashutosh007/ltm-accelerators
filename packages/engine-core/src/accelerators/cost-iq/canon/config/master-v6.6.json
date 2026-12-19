@@ -2,8 +2,8 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.0.0",
-    "releaseId": "COSTIQ-2.2.0-PREVIEW",
+    "masterVersion": "9.1.0",
+    "releaseId": "COSTIQ-2.3.0-PREVIEW",
     "releaseStatus": "approved",
     "lastUpdated": "2026-12-18",
     "author": "LTM Cost IQ Methodology",
@@ -1395,12 +1395,12 @@
           "VALUE-05"
         ],
         "defaultMap": {
-          "FAST": 100.0,
-          "QUARTER": 80.0,
-          "SLOW": 60.0,
-          "COMMITTED": 40.0,
-          "VERY_HARD": 20.0,
-          "UNKNOWN": 20.0
+          "FAST": 100,
+          "QUARTER": 80,
+          "SLOW": 60,
+          "COMMITTED": 40,
+          "VERY_HARD": 20,
+          "UNKNOWN": 20
         },
         "weightTier": "important"
       },
@@ -1531,14 +1531,14 @@
           "COST-02"
         ],
         "defaultMap": {
-          "SERVICES": 100.0,
-          "BUSINESS": 82.0,
-          "TOWERS": 65.0,
-          "VENDORS": 48.0,
-          "PROJECTS": 35.0,
-          "GL": 25.0,
-          "MIXED": 55.0,
-          "UNKNOWN": 25.0
+          "SERVICES": 100,
+          "BUSINESS": 82,
+          "TOWERS": 65,
+          "VENDORS": 48,
+          "PROJECTS": 35,
+          "GL": 25,
+          "MIXED": 55,
+          "UNKNOWN": 25
         },
         "note": "Score reflects decision usefulness of cost attribution, not preference for a specific accounting model.",
         "weightTier": "important"
@@ -1691,14 +1691,14 @@
           "COST-02"
         ],
         "defaultMap": {
-          "CONTINUOUS": 100.0,
-          "MONTHLY": 88.0,
-          "QUARTERLY": 72.0,
-          "SEMIA": 55.0,
-          "ANNUAL": 40.0,
-          "ADHOC": 25.0,
-          "NONE": 15.0,
-          "UNKNOWN": 15.0
+          "CONTINUOUS": 100,
+          "MONTHLY": 88,
+          "QUARTERLY": 72,
+          "SEMIA": 55,
+          "ANNUAL": 40,
+          "ADHOC": 25,
+          "NONE": 15,
+          "UNKNOWN": 15
         },
         "note": "Cadence is one contributor to governance maturity; data quality still drives confidence separately.",
         "weightTier": "supporting"
@@ -1858,12 +1858,12 @@
           "VALUE-02"
         ],
         "defaultMap": {
-          "ENTERPRISE_PORTFOLIO": 100.0,
-          "TECH_LEADERSHIP": 82.0,
-          "FINANCE_PROCUREMENT": 65.0,
-          "OWNER": 45.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "ENTERPRISE_PORTFOLIO": 100,
+          "TECH_LEADERSHIP": 82,
+          "FINANCE_PROCUREMENT": 65,
+          "OWNER": 45,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "weightTier": "important"
       },
@@ -2099,13 +2099,13 @@
           "VALUE-01"
         ],
         "defaultMap": {
-          "OUTCOME": 100.0,
-          "SERVICE": 82.0,
-          "PROJECT": 62.0,
-          "TOWER": 48.0,
-          "FIXED": 30.0,
-          "MIXED": 55.0,
-          "UNKNOWN": 30.0
+          "OUTCOME": 100,
+          "SERVICE": 82,
+          "PROJECT": 62,
+          "TOWER": 48,
+          "FIXED": 30,
+          "MIXED": 55,
+          "UNKNOWN": 30
         },
         "note": "Model type is not judged in isolation; score should be reconciled with actual redirectability and governance evidence.",
         "weightTier": "important"
@@ -2168,12 +2168,12 @@
           "VALUE-02"
         ],
         "defaultMap": {
-          "THRESHOLD": 100.0,
-          "PORTFOLIO": 80.0,
-          "BUDGET": 60.0,
-          "PROBLEM": 40.0,
-          "RARE": 20.0,
-          "UNKNOWN": 20.0
+          "THRESHOLD": 100,
+          "PORTFOLIO": 80,
+          "BUDGET": 60,
+          "PROBLEM": 40,
+          "RARE": 20,
+          "UNKNOWN": 20
         },
         "weightTier": "important"
       },
@@ -2318,13 +2318,13 @@
           "COST-04"
         ],
         "defaultMap": {
-          "A": 100.0,
-          "B": 80.0,
-          "C": 60.0,
-          "D": 40.0,
-          "E": 20.0,
-          "F": 15.0,
-          "UNKNOWN": 15.0
+          "A": 100,
+          "B": 80,
+          "C": 60,
+          "D": 40,
+          "E": 20,
+          "F": 15,
+          "UNKNOWN": 15
         },
         "weightTier": "important"
       },
@@ -2400,13 +2400,13 @@
           "COST-03"
         ],
         "defaultMap": {
-          "A": 100.0,
-          "B": 82.0,
-          "C": 62.0,
-          "D": 42.0,
-          "E": 25.0,
-          "F": 15.0,
-          "UNKNOWN": 15.0
+          "A": 100,
+          "B": 82,
+          "C": 62,
+          "D": 42,
+          "E": 25,
+          "F": 15,
+          "UNKNOWN": 15
         },
         "weightTier": "important"
       },
@@ -2794,13 +2794,13 @@
           "COST-05"
         ],
         "defaultMap": {
-          "A": 100.0,
-          "B": 82.0,
-          "C": 64.0,
-          "D": 42.0,
-          "E": 24.0,
-          "F": 14.0,
-          "UNKNOWN": 14.0
+          "A": 100,
+          "B": 82,
+          "C": 64,
+          "D": 42,
+          "E": 24,
+          "F": 14,
+          "UNKNOWN": 14
         },
         "weightTier": "important"
       },
@@ -2910,12 +2910,12 @@
         ],
         "method": "semantic-option-map",
         "defaultMap": {
-          "ALIGNED": 100.0,
-          "MOSTLY_ALIGNED": 80.0,
-          "MIXED": 60.0,
-          "MISMATCH": 35.0,
-          "NOT_MEASURED": 20.0,
-          "UNKNOWN": 20.0
+          "ALIGNED": 100,
+          "MOSTLY_ALIGNED": 80,
+          "MIXED": 60,
+          "MISMATCH": 35,
+          "NOT_MEASURED": 20,
+          "UNKNOWN": 20
         },
         "weightTier": "important"
       },
@@ -3042,12 +3042,12 @@
         ],
         "method": "semantic-option-map",
         "defaultMap": {
-          "OUTCOME_LED": 100.0,
-          "REGULAR": 82.0,
-          "SLA_LED": 62.0,
-          "RENEWAL_LED": 40.0,
-          "LIMITED": 20.0,
-          "UNKNOWN": 20.0
+          "OUTCOME_LED": 100,
+          "REGULAR": 82,
+          "SLA_LED": 62,
+          "RENEWAL_LED": 40,
+          "LIMITED": 20,
+          "UNKNOWN": 20
         },
         "weightTier": "important"
       },
@@ -3486,12 +3486,12 @@
         ],
         "method": "semantic-option-map",
         "defaultMap": {
-          "QUANTIFIED": 100.0,
-          "KPI_REVIEW": 82.0,
-          "ACTIVITY_ONLY": 60.0,
-          "INCONSISTENT": 40.0,
-          "NOT_MEASURED": 20.0,
-          "UNKNOWN": 20.0
+          "QUANTIFIED": 100,
+          "KPI_REVIEW": 82,
+          "ACTIVITY_ONLY": 60,
+          "INCONSISTENT": 40,
+          "NOT_MEASURED": 20,
+          "UNKNOWN": 20
         },
         "weightTier": "important"
       },
@@ -3641,12 +3641,12 @@
           "COST-04"
         ],
         "defaultMap": {
-          "NONE": 100.0,
-          "1_2": 80.0,
-          "3_5": 60.0,
-          "6_10": 40.0,
-          "GT10": 20.0,
-          "UNKNOWN": 20.0
+          "NONE": 100,
+          "1_2": 80,
+          "3_5": 60,
+          "6_10": 40,
+          "GT10": 20,
+          "UNKNOWN": 20
         },
         "basis": "A condition scale: fewer materially overlapping SaaS platforms is better. FinOps Framework Licensing and SaaS capability asks leadership to have a process so teams do not buy what already exists or offers similar functionality; the count bands are LTM heuristic and are not normalised by estate size (30 platforms versus 1,000), so the score is a screen, not a benchmark. UNKNOWN is rated equal to the worst band.",
         "weightTier": "supporting"
@@ -3712,11 +3712,11 @@
           "COST-04"
         ],
         "defaultMap": {
-          "AUTOMATED": 100.0,
-          "TIMELY": 80.0,
-          "PERIODIC": 60.0,
-          "RENEWAL": 40.0,
-          "UNCLEAR": 20.0
+          "AUTOMATED": 100,
+          "TIMELY": 80,
+          "PERIODIC": 60,
+          "RENEWAL": 40,
+          "UNCLEAR": 20
         },
         "basis": "Ordered process-maturity scale that maps onto the FinOps maturity model: AUTOMATED = Run (\"Reclamation triggers are automated against usage thresholds\" in the Licensing and SaaS capability); TIMELY and PERIODIC = Walk (a defined, repeated process); RENEWAL = Crawl (\"terms are reviewed at renewal, largely after the commitment is already in place\"); UNCLEAR = below Crawl. The numeric steps (100/80/60/40/20) are LTM heuristic.",
         "weightTier": "important"
@@ -3914,11 +3914,11 @@
           "COST-05"
         ],
         "defaultMap": {
-          "1": 20.0,
-          "2": 40.0,
-          "3": 60.0,
-          "4": 80.0,
-          "5": 100.0
+          "1": 20,
+          "2": 40,
+          "3": 60,
+          "4": 80,
+          "5": 100
         },
         "basis": "Five anchored levels from \"visible excess capacity or no reliable demand data\" to \"actively optimised against demand, resilience and forecast\". Missing demand data sits in level 1, so lack of knowledge does not flatter. To keep one scale shape across COST-05 (option maps run 100 to 20), use a keyed map 1 to 5 mapped to 20 to 100 instead of the linear star method (0 to 100). A numeric answer matches the map key in scoreQuestion; do not set scaleMax or method on this question. Basis is LTM heuristic; the Data Center scope in the FinOps Framework exists but I could not read its content (the capability page returned 404). The prompt says \"How confident are you\" while the anchors describe practice; consider \"How well is\" (minor, owner optional). Needs applicability gating (ON_PREM).",
         "weightTier": "supporting"
@@ -4054,11 +4054,11 @@
           "COST-05"
         ],
         "defaultMap": {
-          "CONTINUOUS": 100.0,
-          "PLANNED": 80.0,
-          "PERIODIC": 60.0,
-          "RENEWAL": 40.0,
-          "UNCLEAR": 20.0
+          "CONTINUOUS": 100,
+          "PLANNED": 80,
+          "PERIODIC": 60,
+          "RENEWAL": 40,
+          "UNCLEAR": 20
         },
         "basis": "Ordered review cadence scale, continuous to renewal-only to not visible; follows the Crawl/Walk/Run pattern (review at renewal only = Crawl). Step values are LTM heuristic. Dependency: there is no \"we do not use colocation\" option, so a client without colocation would be forced to pick UNCLEAR and be scored low. The question must be gated on COLO (CORE-23 option; keep it when merged into CORE-01). If gating cannot be built, a not-applicable option is needed, which changes what a client sees and needs the owner.",
         "weightTier": "supporting"
@@ -4119,11 +4119,11 @@
           "COST-07"
         ],
         "defaultMap": {
-          "OUTCOME_LINKED": 100.0,
-          "DEMAND_LINKED": 80.0,
-          "SLA_ONLY": 60.0,
-          "FIXED": 40.0,
-          "UNRECONCILED": 20.0
+          "OUTCOME_LINKED": 100,
+          "DEMAND_LINKED": 80,
+          "SLA_ONLY": 60,
+          "FIXED": 40,
+          "UNRECONCILED": 20
         },
         "basis": "Ordered by how closely charges are tied to consumption and outcomes: OUTCOME_LINKED, DEMAND_LINKED, SLA_ONLY, FIXED, UNRECONCILED. A CIO recognises the ladder (outcome-based, volume-based, service-level, fixed fee, unreconciled). No published scale found; LTM heuristic. Order of SLA_ONLY above FIXED is a judgement. Gate on MANAGED services being in the footprint.",
         "weightTier": "important"
@@ -4257,12 +4257,12 @@
           "COST-06"
         ],
         "defaultMap": {
-          "ECONOMICS_LED": 100.0,
-          "POLICY_LED": 80.0,
-          "CAPACITY_LED": 60.0,
-          "LOCKED_IN": 40.0,
-          "UNMEASURED": 20.0,
-          "UNKNOWN": 20.0
+          "ECONOMICS_LED": 100,
+          "POLICY_LED": 80,
+          "CAPACITY_LED": 60,
+          "LOCKED_IN": 40,
+          "UNMEASURED": 20,
+          "UNKNOWN": 20
         },
         "basis": "The options mix two scales: the first two describe a deliberate decision (build strategic skills; balance by economics), the last three describe a state of dependence or missing data. Whether STRATEGIC_BUILD ranks above ECONOMIC_BALANCE is not a maturity question, and the file elsewhere (CORE-36) states a higher external share is not inherently worse. No monotonic map is defensible on the current options. Replacement wording below keeps one scale, how the mix is decided and reviewed. The wording and scale are LTM heuristic; I found no published maturity scale for build-buy-borrow. The question also carries valueDimensionIds VALUE-04, ignored by the engine.",
         "weightTier": "important"
@@ -4506,12 +4506,12 @@
           "COST-10"
         ],
         "defaultMap": {
-          "MANAGED": 100.0,
-          "PERIODIC": 80.0,
-          "PROJECT": 60.0,
-          "LIMITED": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "MANAGED": 100,
+          "PERIODIC": 80,
+          "PROJECT": 60,
+          "LIMITED": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how lifecycle decisions use value and total cost: all four factors together, periodic portfolio review, only when a project or technology event forces it, ownership without comparison, no consistent governance. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. PROJECT is placed above LIMITED because an event-driven decision at least makes a decision; this is a judgement. There is no Unknown option, so NONE is the lowest level; adding UNKNOWN at 20 is recommended (a client-visible change, owner optional). Overlaps in theme with CORE-41 (how retain, modernise, retire is decided); ADP-23 asks about the link to value and cost, so keep. No published source verified.",
         "weightTier": "important"
@@ -4627,11 +4627,11 @@
           "COST-09"
         ],
         "defaultMap": {
-          "BALANCED": 100.0,
-          "POLICY": 80.0,
-          "MIXED": 60.0,
-          "COST_LAST": 40.0,
-          "UNKNOWN": 20.0
+          "BALANCED": 100,
+          "POLICY": 80,
+          "MIXED": 60,
+          "COST_LAST": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale from retention explicitly mapped to cost and reviewed by the data owner, down to not being able to judge. Options are in best-to-worst order in the master, UNKNOWN last at the lowest level. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Retention periods can be set by law or contract; the scale rewards knowing and balancing the cost, not shortening retention. The dimension is COST-09 in the master although the question sits in the Data section; kept as is. No published source verified.",
         "weightTier": "supporting"
@@ -4664,11 +4664,11 @@
           "COST-12"
         ],
         "defaultMap": {
-          "1": 20.0,
-          "2": 40.0,
-          "3": 60.0,
-          "4": 80.0,
-          "5": 100.0
+          "1": 20,
+          "2": 40,
+          "3": 60,
+          "4": 80,
+          "5": 100
         },
         "basis": "Five anchored levels from \"Poor visibility\" to \"Comprehensively validated\". Missing visibility sits in level 1, so lack of knowledge does not flatter. Same keyed 1 to 5 map (20 to 100) as ADP-11 so COST-05 keeps one scale shape; do not set scaleMax or method. The prompt says \"How confidently can you say\" while the labels describe the understanding, which is consistent enough. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. No published source verified for network contract fit. Methodology 8.0.0 moves it from COST-05 to COST-12 (Workplace, Network & Support Economics); wording and scores unchanged.",
         "weightTier": "supporting"
@@ -4734,11 +4734,11 @@
           "VALUE-02"
         ],
         "defaultMap": {
-          "OUTCOME": 100.0,
-          "MEASURED": 80.0,
-          "PARTIAL": 60.0,
-          "CONTROL": 40.0,
-          "UNKNOWN": 20.0
+          "OUTCOME": 100,
+          "MEASURED": 80,
+          "PARTIAL": 60,
+          "CONTROL": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how far security spend is tied to risk reduction and outcomes: quantified before investment, measured after deployment, partial, reported only as controls or compliance, no evidence. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. The PARTIAL over CONTROL order is a judgement: a compliance-only view is a legitimate state for a regulated client, so the owner may prefer to rate PARTIAL and CONTROL equally (both 50). Score the question as written. Security investment is often mandated, so the finding text should say \"not linked to outcomes\", not \"wasted\". No published source verified.",
         "weightTier": "supporting"
@@ -4875,12 +4875,12 @@
           "VALUE-03"
         ],
         "defaultMap": {
-          "ACTIVE": 100.0,
-          "GOVERNED": 80.0,
-          "PLANNED": 60.0,
-          "LATE": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "ACTIVE": 100,
+          "GOVERNED": 80,
+          "PLANNED": 60,
+          "LATE": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how reliably material changes in cost, timeline or benefit lead to a formal re-baseline. GAO guidance on IT programmes says a rebaseline policy should state valid reasons, require validation, management review and documentation (GAO-08-925), and that rebaselining resets reported cost growth to zero (GAO-20-195G), so re-baselining is a governance control and not an end in itself. Read through a search summary only; the PDFs were not read in full. Caution: ACTIVE (\"whenever economics change\") can mask variance if re-baselining is frequent but unreviewed, and the question title says \"how often\" while the options describe how. The map follows the option order; the owner may prefer to rate ACTIVE and GOVERNED equally (for example both 90). LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. No Unknown option; NONE is lowest.",
         "weightTier": "supporting"
@@ -4935,11 +4935,11 @@
           "VALUE-02"
         ],
         "defaultMap": {
-          "SEPARATE": 100.0,
-          "PARTIAL": 80.0,
-          "MIXED": 60.0,
-          "NONE": 40.0,
-          "UNKNOWN": 20.0
+          "SEPARATE": 100,
+          "PARTIAL": 80,
+          "MIXED": 60,
+          "NONE": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how separately AI cost and benefit are tracked while still reconciling to enterprise spend. The FinOps for AI paper says to allocate at the grain the business measures value, and that FinOps supplies the cost while the business owns the value claim. It does not give a scale; the map is LTM heuristic. MIXED and NONE overlap in meaning (limited visibility versus not visible), so respondents may split them arbitrarily: consider collapsing to four options (owner optional). Cloud and GPU cost of AI is FinOps IQ territory; this question stays at whole-estate level.",
         "weightTier": "supporting"
@@ -5000,11 +5000,11 @@
           "VALUE-03"
         ],
         "defaultMap": {
-          "DEFINED": 100.0,
-          "KPIS": 80.0,
-          "ACTIVITY": 60.0,
-          "EXPERIMENTAL": 40.0,
-          "UNKNOWN": 20.0
+          "DEFINED": 100,
+          "KPIS": 80,
+          "ACTIVITY": 60,
+          "EXPERIMENTAL": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how far AI investments have defined outcomes and adoption targets before funding, down to not visible. FinOps for AI: report cost per successful outcome and tie unit costs to outcomes an owner can defend. The scale confuses discipline with stage: an exploratory programme with firm spend limits is acceptable at Crawl, yet scores 40. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Overlaps in theme with CORE-44 (benefits measured) but is AI specific; keep.",
         "weightTier": "supporting"
@@ -5069,12 +5069,12 @@
           "COST-01"
         ],
         "defaultMap": {
-          "INFLUENCE": 100.0,
-          "REVIEW": 80.0,
-          "LATE": 60.0,
-          "LIMITED": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "INFLUENCE": 100,
+          "REVIEW": 80,
+          "LATE": 60,
+          "LIMITED": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how early IT shapes purchases made by business functions. The FinOps Licensing and SaaS capability describes a review process so teams do not buy what already exists, and FinOps involvement when licences or SaaS are acquired outside cloud providers (carried from batch 1). It gives no scale; the map is LTM heuristic. No Unknown option; NONE is lowest, and adding UNKNOWN at 20 is recommended (owner optional). CORE-16 (is there material business-led spend) is the natural gate; the master already says \"BusinessLedIT=Yes\" and CORE-16 says \"True/Unsure activates shadow-tech questions\".",
         "weightTier": "important"
@@ -5140,12 +5140,12 @@
           "COST-04"
         ],
         "defaultMap": {
-          "SYSTEMATIC": 100.0,
-          "PERIODIC": 80.0,
-          "RENEWAL": 60.0,
-          "CASE": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "SYSTEMATIC": 100,
+          "PERIODIC": 80,
+          "RENEWAL": 60,
+          "CASE": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how often business-led purchases are consolidated with enterprise capability, best to worst. Same Licensing and SaaS basis as ADP-06 and ADP-33 (a review process so teams do not buy what exists). LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Overlaps with ADP-06 (platform overlap count) and CORE-27 (what happens when two SaaS products overlap): ADP-34 is limited to business-led purchases; keep, but do not present the three as independent evidence. No Unknown option.",
         "weightTier": "supporting"
@@ -5211,12 +5211,12 @@
           "COST-07"
         ],
         "defaultMap": {
-          "BENCHMARK": 100.0,
-          "PERIODIC": 80.0,
-          "RENEWAL": 60.0,
-          "LIMITED": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "BENCHMARK": 100,
+          "PERIODIC": 80,
+          "RENEWAL": 60,
+          "LIMITED": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how often outsourced services are challenged against internal or alternative sourcing. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Overlaps with CORE-37 (vendor governance, RENEWAL_LED) and ADP-19/20 (renewal and leverage context): ADP-36 is about make-or-buy challenge; keep, and do not present as independent of CORE-37. No Unknown option; NONE lowest. Gate on EXTERNAL. No published source verified.",
         "weightTier": "important"
@@ -5320,10 +5320,10 @@
           "COST-05"
         ],
         "defaultMap": {
-          "NONE": 100.0,
-          "SOME": 60.0,
-          "SIGNIFICANT": 40.0,
-          "UNKNOWN": 20.0
+          "NONE": 100,
+          "SOME": 60,
+          "SIGNIFICANT": 40,
+          "UNKNOWN": 20
         },
         "basis": "Four ordered states: proportionate, some components larger than needed, a material portion exceeds requirement, cannot judge. Four options so the map is 100/60/40/20 (the 80 step is skipped to keep the same spacing at the low end). The answer is an opinion that capacity \"appears\" proportionate, so it is a screen. Unknown is lowest. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. A SaaS-only client has no DR capacity to size, so gate on any non-SaaS estate. No published source verified; DR sizing depends on the recovery objectives, which this question does not ask for.",
         "weightTier": "important"
@@ -5388,11 +5388,11 @@
           "COST-08"
         ],
         "defaultMap": {
-          "VALUE": 100.0,
-          "MANAGED": 80.0,
-          "PARTIAL": 60.0,
-          "GROWING": 40.0,
-          "UNKNOWN": 20.0
+          "VALUE": 100,
+          "MANAGED": 80,
+          "PARTIAL": 60,
+          "GROWING": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how observability tooling and telemetry cost is managed against value, down to not visible. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Telemetry growth is a cost driver in cloud estates, but I found no neutral published range and cite none. No footprint answer gates it reliably (observability applies to any estate); the Operations focus-area selection is the gate.",
         "weightTier": "supporting"
@@ -5504,11 +5504,11 @@
           "COST-10"
         ],
         "defaultMap": {
-          "FULL": 100.0,
-          "PARTIAL": 80.0,
-          "TECH_ONLY": 60.0,
-          "SHARED": 40.0,
-          "UNKNOWN": 20.0
+          "FULL": 100,
+          "PARTIAL": 80,
+          "TECH_ONLY": 60,
+          "SHARED": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how fully product or application teams own technology cost. The FinOps Allocation capability describes shared platform owners moving from absorbing shared costs (Crawl) to showback (Walk) to full allocation and chargeback (Run), and product and engineering being aware of their share; the Decision and Accountability Structure page (previous Framework version) moves authority to the edge as maturity grows. Neither gives a scale for this question; the map is LTM heuristic. The Product Operating Model section is shown with the Applications focus area. A client without a product model would answer SHARED and score 40; the owner may want a not-applicable option or a routing question (no setter exists today).",
         "weightTier": "supporting"
@@ -5567,12 +5567,12 @@
           "COST-03"
         ],
         "defaultMap": {
-          "INTELLIGENT": 100.0,
-          "MANAGED": 80.0,
-          "EMERGING": 60.0,
-          "LIMITED": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "INTELLIGENT": 100,
+          "MANAGED": 80,
+          "EMERGING": 60,
+          "LIMITED": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "LTM five-level ordinal scale over the FinOps Foundation maturity model (Crawl, Walk, Run). One self-reported answer: it screens and routes to FinOps IQ, which assesses each capability.",
         "weightTier": "important"
@@ -5637,12 +5637,12 @@
           "COST-09"
         ],
         "defaultMap": {
-          "GOVERNED": 100.0,
-          "REVIEW": 80.0,
-          "RARE": 60.0,
-          "LOCKED": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "GOVERNED": 100,
+          "REVIEW": 80,
+          "RARE": 60,
+          "LOCKED": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how architecture standards are challenged when cost and value diverge: actively, on review of exceptions, rarely, difficult to change, no mechanism. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. LOCKED (a mechanism exists but is blocked by governance or platform constraints) is placed above NONE in the master's order; that is a judgement, and a tie at 30 would be as defensible. There is no Unknown option, so NONE is the lowest level; adding UNKNOWN at 20 is recommended (client-visible, owner optional). The prompt says 'How often' while the options describe practice, a minor mismatch. Overlaps in theme with CORE-40 and ADP-46 (all COST-09): they measure the cost of complexity, ADP-45 measures whether anyone challenges it. No published source verified.",
         "weightTier": "supporting"
@@ -5740,12 +5740,12 @@
           "COST-07"
         ],
         "defaultMap": {
-          "EARLY": 100.0,
-          "PLANNING": 80.0,
-          "LATE": 50.0,
-          "RENEWAL": 50.0,
-          "LIMITED": 20.0,
-          "UNKNOWN": 20.0
+          "EARLY": 100,
+          "PLANNING": 80,
+          "LATE": 50,
+          "RENEWAL": 50,
+          "LIMITED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how early procurement shapes technology decisions: early, at planning, after the choice, at renewal only, limited. The FinOps Intersecting Disciplines page supports the direction: its Crawl stage leaves renewal and exit ownership undefined until a contract is near expiry, Walk assigns it at signature with procurement and finance, Run monitors it continuously. It is written for cloud and licensing and gives no scores. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. There is no Unknown option, so LIMITED is the lowest level. Overlaps in theme with ADP-48 and CORE-37; present them as one commercial picture, not independent evidence.",
         "weightTier": "important"
@@ -5800,11 +5800,11 @@
           "COST-07"
         ],
         "defaultMap": {
-          "PORTFOLIO": 100.0,
-          "CATEGORY": 80.0,
-          "PROJECT": 60.0,
-          "LOCAL": 40.0,
-          "UNKNOWN": 20.0
+          "PORTFOLIO": 100,
+          "CATEGORY": 80,
+          "PROJECT": 60,
+          "LOCAL": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how consistently purchases are aggregated for leverage: across the enterprise, by category, by project or team, independently by business unit despite overlap, cannot assess. UNKNOWN last at the lowest level. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. Aggregation helps only where there is real overlap, which the options acknowledge ('when scale can improve terms'). The strongest statement, LOCAL, is a direct description of commercial leakage and could corroborate F-011; I do not propose that trigger because F-011 is already reachable through CORE-28 and CORE-37 and a single hit fires a high-severity finding. No published source verified.",
         "weightTier": "important"
@@ -5855,10 +5855,10 @@
           "COST-01"
         ],
         "defaultMap": {
-          "LOW": 100.0,
-          "MODERATE": 80.0,
-          "HIGH": 40.0,
-          "UNKNOWN": 20.0
+          "LOW": 100,
+          "MODERATE": 80,
+          "HIGH": 40,
+          "UNKNOWN": 20
         },
         "basis": "Four options, so the map is 100/80/40/20 (skip 60) rather than 100/80/60/40/20: the question reads whether regional cost differences are understood, not whether they exist. MODERATE (differences with clear local drivers) is a transparent state and scores close to LOW; HIGH (large differences with limited explanation) is a spend-transparency gap; UNKNOWN (no regional unit-cost comparison) at the lowest level. Dimension stays COST-01 Spend Transparency as in the master. Regional cost differences can be legitimate (labour, regulation, data residency), so the score is not a ranking of countries and must never be adjusted by region (GLOBAL-COVERAGE rule); the gate must be a fact about the client's operation, never the identity of a country. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. LOW can also mean nobody has compared, a weakness the question cannot separate from true similarity; present it with that caveat. No published source verified.",
         "weightTier": "supporting"
@@ -5925,12 +5925,12 @@
           "COST-08"
         ],
         "defaultMap": {
-          "STANDARDIZED": 100.0,
-          "MOSTLY": 80.0,
-          "MIXED": 60.0,
-          "LOCAL": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "STANDARDIZED": 100,
+          "MOSTLY": 80,
+          "MIXED": 60,
+          "LOCAL": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how deliberately technology services are standardised across regions where it would reduce cost or complexity: deliberately, mostly, mixed, regions run their own, little. The prompt limits the target to cases 'where standardization would reduce cost or complexity', so a region that must stay separate for data-residency or sovereignty reasons is not penalised by the wording; respondents should be told so. MIXED sits in the order by option position (the bank test excludes it from the monotonic check by design). LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. Complements, does not replace, ADP-51 (costs) and the new CTX-03 and CTX-05 (where and how many). No published source verified.",
         "weightTier": "supporting"
@@ -6061,12 +6061,12 @@
           "VALUE-06"
         ],
         "defaultMap": {
-          "OFTEN": 100.0,
-          "QUARTERLY": 80.0,
-          "PLANNING": 60.0,
-          "ESCALATION": 40.0,
-          "RARE": 20.0,
-          "UNKNOWN": 20.0
+          "OFTEN": 100,
+          "QUARTERLY": 80,
+          "PLANNING": 60,
+          "ESCALATION": 40,
+          "RARE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how routinely the business challenges technology on value versus cost: regularly and used to reprioritise, in periodic governance, at annual planning, only when dissatisfied or under cost pressure, rarely. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. The scale reads how routinely the challenge happens, which is a governance practice; whether the business is satisfied is CORE-43's question (VALUE-06, stars), so the two together give VALUE-06 two scored answers and the dimension is still thin. There is no Unknown option, so RARE is the lowest level; adding UNKNOWN is optional. No published source verified.",
         "weightTier": "important"
@@ -6341,12 +6341,12 @@
           "COST-08"
         ],
         "defaultMap": {
-          "DISCIPLINED": 100.0,
-          "GOVERNED": 80.0,
-          "MIXED": 60.0,
-          "LIMITED": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "DISCIPLINED": 100,
+          "GOVERNED": 80,
+          "MIXED": 60,
+          "LIMITED": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how technology demand is prioritised against funding and capacity: continuously ranked with lower-value demand stopped, governed in periodic cycles, prioritised but with differing approaches, sponsorship-led, no mechanism. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. MIXED sits in the middle by option position. There is no Unknown option, so NONE is the lowest level; adding UNKNOWN is optional. The master's costDimension is empty and valueDimension reads 'Operations Economics' while scoring.dimensionIds is COST-08 (the Cost dimension of that name); the engine reads dimensionIds only, so it scores into COST-08. Overlaps in theme with CORE-18 and CORE-22 (challenge of low-value spend) and CORE-10 (funding); ADP-59 asks about the demand queue, not the funding model. No published source verified.",
         "weightTier": "important"
@@ -6401,11 +6401,11 @@
           "COST-08"
         ],
         "defaultMap": {
-          "DIFFERENTIATED": 100.0,
-          "MAJOR": 80.0,
-          "MIXED": 60.0,
-          "UNIFORM": 40.0,
-          "UNKNOWN": 20.0
+          "DIFFERENTIATED": 100,
+          "MAJOR": 80,
+          "MIXED": 60,
+          "UNIFORM": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how far service levels and cost are differentiated by business criticality: deliberately, for critical services only, some, uniform, not transparent enough to say. UNKNOWN last at the lowest level. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. Uniform service levels are not always wasteful (a small estate may not justify tiers) and a regulator may require them; the scale reads whether the choice is deliberate. MIXED sits in the middle by option position. Overlaps ADP-21 (criticality concentration, context) and ADP-38 (disaster-recovery sizing); present with them. No published source verified.",
         "weightTier": "important"
@@ -6520,11 +6520,11 @@
           "COST-06"
         ],
         "defaultMap": {
-          "LOADED_USED": 100.0,
-          "LOADED_REPORTED": 80.0,
-          "ONE_GROUP": 60.0,
-          "BUDGET_ONLY": 40.0,
-          "UNKNOWN": 20.0
+          "LOADED_USED": 100,
+          "LOADED_REPORTED": 80,
+          "ONE_GROUP": 60,
+          "BUDGET_ONLY": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how completely technology people cost is known and used, down to not known, with UNKNOWN at the lowest level. LTM heuristic: the options and the 100/80/60/40/20 steps are LTM's. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. No published scale for workforce cost visibility was found. The TBM Staffing cost pool (internal labour plus staff augmentation) and the FinOps Unit Economics reference to fully loaded costs support the construct only; the FinOps wording is about unit cost of technology resources, not workforce. Gated on WORKFORCE or EXTERNAL in CORE-01 because there is no not-applicable option. Complements ADP-18 (how the internal and contractor mix is decided) and CORE-35 (capacity alignment): this asks whether the cost basis for those decisions exists. Do not present as independent evidence with ADP-18.",
         "weightTier": "important"
@@ -6590,11 +6590,11 @@
           "COST-06"
         ],
         "defaultMap": {
-          "GOVERNED": 100.0,
-          "APPROVED_RATES": 80.0,
-          "APPROVED_ONLY": 60.0,
-          "UNCONTROLLED": 40.0,
-          "UNKNOWN": 20.0
+          "GOVERNED": 100,
+          "APPROVED_RATES": 80,
+          "APPROVED_ONLY": 60,
+          "UNCONTROLLED": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale across the three controls named in the prompt (approval, rates, conversion), from all three in place to none and not known, with UNKNOWN at the lowest level. LTM heuristic: the ladder and the 100/80/60/40/20 steps are LTM's; no published scale for contractor governance was found. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. NO_CONTRACTORS is an unscored option (it has no entry in the map), so a client with no contractors is not rated low. Gating on WORKFORCE or EXTERNAL narrows the audience but a client with no contractors would still be scored low if it answers; the answerDesign tells such clients to leave it unanswered, and an unanswered question is not scored. Owner may prefer a CORE-36 based gate (the share of workforce supplied externally is already asked) but applicableWhen supports only CORE-01 options. Complements ADP-18 (how the internal and contractor balance is decided: strategy level) and CORE-36 (external share, context): this asks about day-to-day demand control. Wording overlap with ADP-18's 'reviewed' is small but real: ADP-18 asks whether the mix is reviewed against economics, this asks about approval, rates and conversion of individual roles.",
         "weightTier": "important"
@@ -6656,11 +6656,11 @@
           "COST-12"
         ],
         "defaultMap": {
-          "PER_PERSONA": 100.0,
-          "PER_USER": 80.0,
-          "COMPONENTS": 60.0,
-          "TOTAL_ONLY": 40.0,
-          "UNKNOWN": 20.0
+          "PER_PERSONA": 100,
+          "PER_USER": 80,
+          "COMPONENTS": 60,
+          "TOTAL_ONLY": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how completely end-user cost is known per user, from by-persona and used down to not known, with UNKNOWN at the lowest level. Scored on COST-05, as the owner-approved Q3 brief proposed ('COST-05 or a new workplace item'); the closest TBM element, the End User tower, is not one of the towers the taxonomy mapping names for COST-05 (Data Center, Compute, Storage, Network), so the mapping is a judgement. LTM heuristic: the ladder and steps are LTM's. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. Gated on END_USER in CORE-01 because there is no not-applicable option. Overlaps in theme with ADP-06 and CORE-26 (SaaS overlap and licence counts) only where workplace software is a SaaS product: those ask about overlap and reclamation, this asks about cost per user. Complements ADP-65 (lifecycle and refresh). Methodology 8.0.0 moves it from COST-05 to COST-12 (Workplace, Network & Support Economics); wording and scores unchanged.",
         "weightTier": "important"
@@ -6721,11 +6721,11 @@
           "COST-12"
         ],
         "defaultMap": {
-          "GOVERNED": 100.0,
-          "POLICY_LED": 80.0,
-          "SUPPORT_DRIVEN": 60.0,
-          "ON_FAILURE": 40.0,
-          "UNKNOWN": 20.0
+          "GOVERNED": 100,
+          "POLICY_LED": 80,
+          "SUPPORT_DRIVEN": 60,
+          "ON_FAILURE": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how deliberately end-user lifecycle is governed, from policy set on cost and risk with an inventory down to replacement on failure and not known, with UNKNOWN at the lowest level. LTM heuristic: the ladder and steps are LTM's; I found no published scale. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. Longer is not always better: a short cycle can be right for security or productivity reasons, so the scale reads whether the cycle is decided and tracked, not its length. Gated on END_USER in CORE-01. Wording overlap: CORE-33 asks what drives infrastructure capacity planning and refresh (ungated, data-centre framing) and ADP-12 asks the on-premises share nearing end of life (context); this asks about devices and workplace software only, so it complements both. Do not present as independent evidence with CORE-33. Methodology 8.0.0 moves it from COST-05 to COST-12 (Workplace, Network & Support Economics); wording and scores unchanged.",
         "weightTier": "important"
@@ -6786,11 +6786,11 @@
           "COST-05"
         ],
         "defaultMap": {
-          "UNIT_COMPARED": 100.0,
-          "UNIT_SHOWN_BACK": 80.0,
-          "UNIT_INTERNAL": 60.0,
-          "TOTAL_ONLY": 40.0,
-          "UNKNOWN": 20.0
+          "UNIT_COMPARED": 100,
+          "UNIT_SHOWN_BACK": 80,
+          "UNIT_INTERNAL": 60,
+          "TOTAL_ONLY": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how fully internal infrastructure unit cost is known, shown and compared, from compared with alternatives down to not known, with UNKNOWN at the lowest level. Scored on COST-05 only; COST-01 is not credited because the engine would then count one answer in two dimensions (and valueDimensionIds is ignored). The construct follows FinOps Unit Economics (data centres at Walk; unit metrics shape workload placement at Run) and Architecting & Workload Placement (value comparison across placement options including data center and private cloud). The ladder and steps are LTM's. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. FinOps Invoicing & Chargeback says chargeback is optional and neither showback nor chargeback is more mature; the ladder therefore credits showback or chargeback equally. Gated on ON_PREM, PRIVATE_CLOUD, VMWARE or COLO in CORE-01 because there is no not-applicable option. Overlaps: CORE-13 (the level at which cost is understood, whose top option names unit economics) is general; ADP-09 (virtualization licensing, infrastructure and alternatives, gated) asks about platform renewal analysis; ADP-11 and ADP-37 ask about capacity utilisation; ADP-13 asks about colocation contract economics. This question complements all of them by asking for unit cost and comparison; it should not be read as independent evidence with ADP-09.",
         "weightTier": "important"
@@ -6854,11 +6854,11 @@
           "VALUE-04"
         ],
         "defaultMap": {
-          "UNIT_USED": 100.0,
-          "UNIT_TRACKED": 80.0,
-          "TOP_LEVEL": 60.0,
-          "NOT_TRACKED": 40.0,
-          "UNKNOWN": 20.0
+          "UNIT_USED": 100,
+          "UNIT_TRACKED": 80,
+          "TOP_LEVEL": 60,
+          "NOT_TRACKED": 40,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale of how fully technology cost is related to business output, from used in decisions down to not known, with UNKNOWN at the lowest level. Scored on VALUE-04 only. VALUE-04 now holds CORE-34 (manual-effort share) and CORE-35 (workforce alignment), both shared with cost dimensions; this question is the first that feeds VALUE-04 from an output-based measure (COVERAGE-MATRIX section 11, Q5). The construct follows FinOps Unit Economics (business denominators per transaction, customer or case; revenue views) and Executive Strategy Alignment (unit measures such as cost per transaction or per active user); the ladder and steps are LTM's. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. A top-level ratio such as IT spend as a share of revenue is shown as a weaker rung and no benchmark value is used. Overlaps: CORE-13 (the level at which cost is understood, top option mentions unit economics) is about cost allocation; ADP-66 asks the same idea for internal infrastructure only. Complements both; do not present as independent evidence with CORE-13.",
         "weightTier": "important"
@@ -6973,11 +6973,11 @@
           "COST-01"
         ],
         "defaultMap": {
-          "ALIGNED": 100.0,
-          "REPORTED": 70.0,
-          "FINANCE_ONLY": 40.0,
-          "INCONSISTENT": 20.0,
-          "UNKNOWN": 20.0
+          "ALIGNED": 100,
+          "REPORTED": 70,
+          "FINANCE_ONLY": 40,
+          "INCONSISTENT": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Capital and operating treatment is set by each organisation's accounting policy; Cost IQ scores consistency and planning, not the accounting answer, and gives no accounting advice.",
         "weightTier": "important"
@@ -7031,11 +7031,11 @@
           "COST-02"
         ],
         "defaultMap": {
-          "ROLLING": 100.0,
-          "QUARTERLY": 70.0,
-          "ANNUAL": 40.0,
-          "LATE": 20.0,
-          "UNKNOWN": 20.0
+          "ROLLING": 100,
+          "QUARTERLY": 70,
+          "ANNUAL": 40,
+          "LATE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Forecasting and variance management are standard financial controls; the levels and their order are LTM's.",
         "weightTier": "important"
@@ -7089,11 +7089,11 @@
           "COST-07"
         ],
         "defaultMap": {
-          "MANAGED": 100.0,
-          "KNOWN": 70.0,
-          "PARTIAL": 40.0,
-          "NOT_CONSOLIDATED": 20.0,
-          "UNKNOWN": 20.0
+          "MANAGED": 100,
+          "KNOWN": 70,
+          "PARTIAL": 40,
+          "NOT_CONSOLIDATED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Supplier concentration is a standard procurement view; Cost IQ scores whether it is known and managed, with no target share.",
         "weightTier": "supporting"
@@ -7151,11 +7151,11 @@
           "COST-04"
         ],
         "defaultMap": {
-          "MATCHED": 100.0,
-          "REVIEWED": 70.0,
-          "BROAD": 40.0,
-          "NOT_KNOWN": 20.0,
-          "UNKNOWN": 20.0
+          "MATCHED": 100,
+          "REVIEWED": 70,
+          "BROAD": 40,
+          "NOT_KNOWN": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Matching licences to use is the same practice as for any subscription; the AI seat case is named because it is new and growing. Sized by FinOps IQ, which owns SaaS and AI consumption, so Cost IQ does not size it. NOT_APPLICABLE is not scored (as ADP-49), so a client without this cost is neither rewarded nor penalised.",
         "weightTier": "supporting"
@@ -7213,11 +7213,11 @@
           "COST-03"
         ],
         "defaultMap": {
-          "CONTROLLED": 100.0,
-          "TRACKED": 70.0,
-          "INVOICE": 40.0,
-          "UNTRACKED": 20.0,
-          "UNKNOWN": 20.0
+          "CONTROLLED": 100,
+          "TRACKED": 70,
+          "INVOICE": 40,
+          "UNTRACKED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Cost allocation and unit cost follow the FinOps Framework's approach for any metered cost; the levels are LTM's. FinOps IQ sizes this cost. NOT_APPLICABLE is not scored (as ADP-49), so a client without this cost is neither rewarded nor penalised.",
         "weightTier": "important"
@@ -7330,11 +7330,11 @@
           "COST-12"
         ],
         "defaultMap": {
-          "MANAGED": 100.0,
-          "REVIEWED": 70.0,
-          "INVOICE_ONLY": 40.0,
-          "UNMANAGED": 20.0,
-          "UNKNOWN": 20.0
+          "MANAGED": 100,
+          "REVIEWED": 70,
+          "INVOICE_ONLY": 40,
+          "UNMANAGED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Inventory reconciliation is standard telecom expense management practice; the levels are LTM's. Methodology 8.0.0 moves it from COST-05 to COST-12 (Workplace, Network & Support Economics); wording and scores unchanged.",
         "weightTier": "important"
@@ -7388,11 +7388,11 @@
           "COST-09"
         ],
         "defaultMap": {
-          "RATIONALISED": 100.0,
-          "MAPPED": 70.0,
-          "AD_HOC": 40.0,
-          "NOT_REVIEWED": 20.0,
-          "UNKNOWN": 20.0
+          "RATIONALISED": 100,
+          "MAPPED": 70,
+          "AD_HOC": 40,
+          "NOT_REVIEWED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Mapping tools to controls follows common security architecture practice; the levels are LTM's. Consolidation must not reduce protection.",
         "weightTier": "supporting"
@@ -7446,11 +7446,11 @@
           "COST-07"
         ],
         "defaultMap": {
-          "DECIDED": 100.0,
-          "SELECTIVE": 70.0,
-          "DEFAULT": 40.0,
-          "LAPSED": 20.0,
-          "UNKNOWN": 20.0
+          "DECIDED": 100,
+          "SELECTIVE": 70,
+          "DEFAULT": 40,
+          "LAPSED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Support sourcing is a standard commercial lever; the levels are LTM's. Lapsed support scores lowest because it is an unmanaged risk, and is not a saving.",
         "weightTier": "important"
@@ -7584,11 +7584,11 @@
           "COST-09"
         ],
         "defaultMap": {
-          "GOVERNED": 100.0,
-          "TRACKED": 70.0,
-          "INVOICE": 40.0,
-          "UNGOVERNED": 20.0,
-          "UNKNOWN": 20.0
+          "GOVERNED": 100,
+          "TRACKED": 70,
+          "INVOICE": 40,
+          "UNGOVERNED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The FinOps Framework names data cloud platforms as a technology category; the levels are LTM's. If FinOps IQ is linked and sizes data platforms, Cost IQ's range for this finding should be dropped (to confirm with the practice lead). NOT_APPLICABLE is not scored (as ADP-49), so a client without this cost is neither rewarded nor penalised.",
         "weightTier": "important"
@@ -7642,11 +7642,11 @@
           "COST-06"
         ],
         "defaultMap": {
-          "MANAGED": 100.0,
-          "MEASURED": 70.0,
-          "ON_REORG": 40.0,
-          "NOT_MEASURED": 20.0,
-          "UNKNOWN": 20.0
+          "MANAGED": 100,
+          "MEASURED": 70,
+          "ON_REORG": 40,
+          "NOT_MEASURED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's; Cost IQ sets no target span or number of layers.",
         "weightTier": "supporting"
@@ -7700,11 +7700,11 @@
           "COST-06"
         ],
         "defaultMap": {
-          "STRATEGY": 100.0,
-          "CASE_BY_CASE": 70.0,
-          "SUPPLIER_LED": 40.0,
-          "HISTORIC": 20.0,
-          "UNKNOWN": 20.0
+          "STRATEGY": 100,
+          "CASE_BY_CASE": 70,
+          "SUPPLIER_LED": 40,
+          "HISTORIC": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's; Cost IQ recommends no location.",
         "weightTier": "important"
@@ -7758,11 +7758,11 @@
           "VALUE-06"
         ],
         "defaultMap": {
-          "SURVEYED_USED": 100.0,
-          "SURVEYED": 70.0,
-          "INFORMAL": 40.0,
-          "NOT_GATHERED": 20.0,
-          "UNKNOWN": 20.0
+          "SURVEYED_USED": 100,
+          "SURVEYED": 70,
+          "INFORMAL": 40,
+          "NOT_GATHERED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's.",
         "weightTier": "important"
@@ -7816,11 +7816,11 @@
           "VALUE-01"
         ],
         "defaultMap": {
-          "JOINT": 100.0,
-          "JOINT_ANNUAL": 70.0,
-          "TECH_LED": 40.0,
-          "SPONSOR_LED": 20.0,
-          "UNKNOWN": 20.0
+          "JOINT": 100,
+          "JOINT_ANNUAL": 70,
+          "TECH_LED": 40,
+          "SPONSOR_LED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's.",
         "weightTier": "important"
@@ -7874,11 +7874,11 @@
           "COST-05"
         ],
         "defaultMap": {
-          "MANAGED": 100.0,
-          "METERED": 70.0,
-          "BILLED": 40.0,
-          "HIDDEN": 20.0,
-          "UNKNOWN": 20.0
+          "MANAGED": 100,
+          "METERED": 70,
+          "BILLED": 40,
+          "HIDDEN": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Power usage effectiveness is defined in ISO/IEC 30134-2 (not opened in this review); the levels are LTM's.",
         "weightTier": "supporting"
@@ -8087,12 +8087,12 @@
           "COST-11"
         ],
         "defaultMap": {
-          "LIFECYCLE": 100.0,
-          "TIERED": 80.0,
-          "PARTIAL": 60.0,
-          "SINGLE": 40.0,
-          "NOTRACK": 20.0,
-          "UNKNOWN": 20.0
+          "LIFECYCLE": 100,
+          "TIERED": 80,
+          "PARTIAL": 60,
+          "SINGLE": 40,
+          "NOTRACK": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -8162,12 +8162,12 @@
           "COST-11"
         ],
         "defaultMap": {
-          "MATCHED": 100.0,
-          "MOSTLY": 80.0,
-          "DEFAULT": 60.0,
-          "EXCESS": 40.0,
-          "UNMANAGED": 20.0,
-          "UNKNOWN": 20.0
+          "MATCHED": 100,
+          "MOSTLY": 80,
+          "DEFAULT": 60,
+          "EXCESS": 40,
+          "UNMANAGED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -8394,12 +8394,12 @@
           "COST-11"
         ],
         "defaultMap": {
-          "OPTIMISED": 100.0,
-          "MOSTLY": 80.0,
-          "MIXED": 60.0,
-          "PRODUCTION": 40.0,
-          "UNREVIEWED": 20.0,
-          "UNKNOWN": 20.0
+          "OPTIMISED": 100,
+          "MOSTLY": 80,
+          "MIXED": 60,
+          "PRODUCTION": 40,
+          "UNREVIEWED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -8469,12 +8469,12 @@
           "COST-11"
         ],
         "defaultMap": {
-          "SYNTHETIC_MASKED": 100.0,
-          "MOSTLY": 80.0,
-          "MIXED": 60.0,
-          "FULL_COPIES": 40.0,
-          "UNREVIEWED": 20.0,
-          "UNKNOWN": 20.0
+          "SYNTHETIC_MASKED": 100,
+          "MOSTLY": 80,
+          "MIXED": 60,
+          "FULL_COPIES": 40,
+          "UNREVIEWED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "supporting"
@@ -8544,12 +8544,12 @@
           "VALUE-05"
         ],
         "defaultMap": {
-          "FUNDED": 100.0,
-          "PLANNED": 80.0,
-          "OPPORTUNISTIC": 60.0,
-          "DEFERRED": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "FUNDED": 100,
+          "PLANNED": 80,
+          "OPPORTUNISTIC": 60,
+          "DEFERRED": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. Under-investment is scored on the Value side (Strategic Agility) so that under-funding never reads as cost efficiency.",
         "weightTier": "important"
@@ -8752,12 +8752,12 @@
           "COST-07"
         ],
         "defaultMap": {
-          "MODELLED": 100.0,
-          "MAJOR": 80.0,
-          "SOMETIMES": 60.0,
-          "RENEW": 40.0,
-          "NO_DATA": 20.0,
-          "UNKNOWN": 20.0
+          "MODELLED": 100,
+          "MAJOR": 80,
+          "SOMETIMES": 60,
+          "RENEW": 40,
+          "NO_DATA": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -8947,12 +8947,12 @@
           "COST-11"
         ],
         "defaultMap": {
-          "OPTIMISED": 100.0,
-          "TRACKED": 80.0,
-          "PARTIAL": 60.0,
-          "INVOICE": 40.0,
-          "UNTRACKED": 20.0,
-          "UNKNOWN": 20.0
+          "OPTIMISED": 100,
+          "TRACKED": 80,
+          "PARTIAL": 60,
+          "INVOICE": 40,
+          "UNTRACKED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. NOT_APPLICABLE is not scored: the question is left out of its dimension, as for ADP-79.",
         "weightTier": "important"
@@ -9021,12 +9021,12 @@
           "COST-12"
         ],
         "defaultMap": {
-          "MATCHED": 100.0,
-          "KNOWN": 80.0,
-          "PARTIAL": 60.0,
-          "DEFAULT": 40.0,
-          "COST_UNKNOWN": 20.0,
-          "UNKNOWN": 20.0
+          "MATCHED": 100,
+          "KNOWN": 80,
+          "PARTIAL": 60,
+          "DEFAULT": 40,
+          "COST_UNKNOWN": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions. NO_VDI is not scored: the question is left out of its dimension, as for ADP-79.",
         "weightTier": "important"
@@ -9091,12 +9091,12 @@
           "COST-12"
         ],
         "defaultMap": {
-          "MATCHED": 100.0,
-          "REVIEWED": 80.0,
-          "SINGLE": 60.0,
-          "OVERLAP": 40.0,
-          "UNREVIEWED": 20.0,
-          "UNKNOWN": 20.0
+          "MATCHED": 100,
+          "REVIEWED": 80,
+          "SINGLE": 60,
+          "OVERLAP": 40,
+          "UNREVIEWED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -9162,12 +9162,12 @@
           "COST-08"
         ],
         "defaultMap": {
-          "RETIRED": 100.0,
-          "REVIEWED": 80.0,
-          "OCCASIONAL": 60.0,
-          "GROWING": 40.0,
-          "NO_LIST": 20.0,
-          "UNKNOWN": 20.0
+          "RETIRED": 100,
+          "REVIEWED": 80,
+          "OCCASIONAL": 60,
+          "GROWING": 40,
+          "NO_LIST": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "supporting"
@@ -9225,12 +9225,12 @@
           "COST-12"
         ],
         "defaultMap": {
-          "MANAGED": 100.0,
-          "KNOWN": 80.0,
-          "TOTAL": 60.0,
-          "VOLUME": 40.0,
-          "COST_UNKNOWN": 20.0,
-          "UNKNOWN": 20.0
+          "MANAGED": 100,
+          "KNOWN": 80,
+          "TOTAL": 60,
+          "VOLUME": 40,
+          "COST_UNKNOWN": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -9288,12 +9288,12 @@
           "COST-12"
         ],
         "defaultMap": {
-          "AUTOMATED": 100.0,
-          "MOSTLY": 80.0,
-          "MANUAL": 60.0,
-          "LATE": 40.0,
-          "NOT_TRACKED": 20.0,
-          "UNKNOWN": 20.0
+          "AUTOMATED": 100,
+          "MOSTLY": 80,
+          "MANUAL": 60,
+          "LATE": 40,
+          "NOT_TRACKED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -9351,12 +9351,12 @@
           "COST-05"
         ],
         "defaultMap": {
-          "ACCURATE": 100.0,
-          "MOSTLY": 80.0,
-          "PARTIAL": 60.0,
-          "STALE": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "ACCURATE": 100,
+          "MOSTLY": 80,
+          "PARTIAL": 60,
+          "STALE": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "supporting"
@@ -9424,12 +9424,12 @@
           "COST-05"
         ],
         "defaultMap": {
-          "MATCHED": 100.0,
-          "MOSTLY": 80.0,
-          "PARTIAL": 60.0,
-          "UNIFORM": 40.0,
-          "UNDEFINED": 20.0,
-          "UNKNOWN": 20.0
+          "MATCHED": 100,
+          "MOSTLY": 80,
+          "PARTIAL": 60,
+          "UNIFORM": 40,
+          "UNDEFINED": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -9498,12 +9498,12 @@
           "COST-01"
         ],
         "defaultMap": {
-          "CHARGEBACK": 100.0,
-          "SHOWBACK": 80.0,
-          "ALLOCATED": 60.0,
-          "PARTIAL": 40.0,
-          "NONE": 20.0,
-          "UNKNOWN": 20.0
+          "CHARGEBACK": 100,
+          "SHOWBACK": 80,
+          "ALLOCATED": 60,
+          "PARTIAL": 40,
+          "NONE": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "important"
@@ -9561,12 +9561,12 @@
           "COST-12"
         ],
         "defaultMap": {
-          "REDESIGN": 100.0,
-          "MAJOR": 80.0,
-          "PRICE": 60.0,
-          "ROLLOVER": 40.0,
-          "UNCLEAR": 20.0,
-          "UNKNOWN": 20.0
+          "REDESIGN": 100,
+          "MAJOR": 80,
+          "PRICE": 60,
+          "ROLLOVER": 40,
+          "UNCLEAR": 20,
+          "UNKNOWN": 20
         },
         "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
         "weightTier": "supporting"
@@ -10883,7 +10883,7 @@
   ],
   "settings": {
     "confidenceModifiers": {
-      "high": 1.0,
+      "high": 1,
       "medium": 0.8,
       "low": 0.6
     },
@@ -10952,7 +10952,7 @@
       "rateSource": "ECB euro foreign exchange reference rates (daily XML, https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml); for information only, not for transactions",
       "rateDate": "2026-11-02",
       "ratesPerEUR": {
-        "EUR": 1.0,
+        "EUR": 1,
         "GBP": 0.8358,
         "CHF": 0.9193,
         "CAD": 1.5673,
@@ -11115,138 +11115,150 @@
       }
     },
     "scoring": {
-      "model": "weighted",
-      "since": "9.0.0",
-      "tierWeights": {
-        "critical": 3,
-        "important": 2,
-        "supporting": 1
-      },
-      "unknown": {
-        "critical": "lowest",
-        "other": "excluded"
-      },
-      "criticalGapCap": 50,
-      "minimumWeight": 3,
-      "factorBounds": [
-        0.75,
-        1.5
-      ],
-      "modifiers": [
-        {
-          "id": "M2",
-          "name": "Regulated",
-          "factor": 1.5,
-          "questions": [
-            "ADP-38",
-            "ADP-105",
-            "ADP-94",
-            "ADP-27",
-            "ADP-76",
-            "ADP-93"
+      "registry": "costiq-scoring-methods/1",
+      "method": "gravitas",
+      "since": "9.1.0",
+      "note": "The scoring methods this bank can score with, by id; `method` is the method of record, used unless a run names another. Each method gives its parameters and the engine model that applies them, so a new method is a new entry here, not an engine change. Only a method approved by the product owner may be added. Gravitas is the 9.0.0 weighting unchanged. Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights.",
+      "methods": {
+        "gravitas": {
+          "name": "Gravitas",
+          "role": "Method of record",
+          "summary": "Diagnostic weight: each question counts by how much it says about cost and value control (critical 3, important 2, supporting 1), adjusted within bounds for the client's situation; a critical gap caps its dimension.",
+          "approvedBy": "Product owner",
+          "approvedOn": "2026-12-18",
+          "model": "weighted",
+          "since": "9.0.0",
+          "tierWeights": {
+            "critical": 3,
+            "important": 2,
+            "supporting": 1
+          },
+          "unknown": {
+            "critical": "lowest",
+            "other": "excluded"
+          },
+          "criticalGapCap": 50,
+          "minimumWeight": 3,
+          "factorBounds": [
+            0.75,
+            1.5
           ],
-          "when": {
-            "any": [
-              {
-                "questionId": "CORE-02",
-                "anyOf": [
-                  "BANKING_FINANCIAL_SERVICES",
-                  "INSURANCE",
-                  "HEALTHCARE_LIFE_SCIENCES",
-                  "ENERGY_UTILITIES",
-                  "PUBLIC_SECTOR",
-                  "TELECOM"
-                ]
-              },
-              {
-                "questionId": "ADP-28",
-                "atLeast": 20
-              }
-            ]
-          }
-        },
-        {
-          "id": "M3",
-          "name": "Scale (large)",
-          "factor": 1.25,
-          "questions": [
-            "CORE-30",
-            "ADP-74",
-            "ADP-89",
-            "ADP-95",
-            "ADP-96",
-            "ADP-97",
-            "ADP-104",
-            "ADP-71",
-            "ADP-48"
-          ],
-          "when": {
-            "any": [
-              {
-                "questionId": "CORE-04",
-                "anyOf": [
-                  "100M_500M",
-                  "500M_1B",
-                  "GT1B"
+          "modifiers": [
+            {
+              "id": "M2",
+              "name": "Regulated",
+              "factor": 1.5,
+              "questions": [
+                "ADP-38",
+                "ADP-105",
+                "ADP-94",
+                "ADP-27",
+                "ADP-76",
+                "ADP-93"
+              ],
+              "when": {
+                "any": [
+                  {
+                    "questionId": "CORE-02",
+                    "anyOf": [
+                      "BANKING_FINANCIAL_SERVICES",
+                      "INSURANCE",
+                      "HEALTHCARE_LIFE_SCIENCES",
+                      "ENERGY_UTILITIES",
+                      "PUBLIC_SECTOR",
+                      "TELECOM"
+                    ]
+                  },
+                  {
+                    "questionId": "ADP-28",
+                    "atLeast": 20
+                  }
                 ]
               }
-            ]
-          }
-        },
-        {
-          "id": "M3S",
-          "name": "Scale (small)",
-          "factor": 0.75,
-          "questions": [
-            "CORE-47",
-            "ADP-80",
-            "ADP-67",
-            "ADP-69",
-            "ADP-62"
-          ],
-          "when": {
-            "any": [
-              {
-                "questionId": "CORE-04",
-                "anyOf": [
-                  "LT5M",
-                  "5M_25M"
+            },
+            {
+              "id": "M3",
+              "name": "Scale (large)",
+              "factor": 1.25,
+              "questions": [
+                "CORE-30",
+                "ADP-74",
+                "ADP-89",
+                "ADP-95",
+                "ADP-96",
+                "ADP-97",
+                "ADP-104",
+                "ADP-71",
+                "ADP-48"
+              ],
+              "when": {
+                "any": [
+                  {
+                    "questionId": "CORE-04",
+                    "anyOf": [
+                      "100M_500M",
+                      "500M_1B",
+                      "GT1B"
+                    ]
+                  }
                 ]
               }
-            ]
-          }
-        },
-        {
-          "id": "M4",
-          "name": "Sourcing",
-          "factor": 1.5,
-          "questions": [
-            "ADP-14",
-            "ADP-36",
-            "CORE-37",
-            "ADP-63",
-            "ADP-18"
-          ],
-          "when": {
-            "any": [
-              {
-                "questionId": "CORE-36",
-                "anyOf": [
-                  "50_75",
-                  "GT75"
+            },
+            {
+              "id": "M3S",
+              "name": "Scale (small)",
+              "factor": 0.75,
+              "questions": [
+                "CORE-47",
+                "ADP-80",
+                "ADP-67",
+                "ADP-69",
+                "ADP-62"
+              ],
+              "when": {
+                "any": [
+                  {
+                    "questionId": "CORE-04",
+                    "anyOf": [
+                      "LT5M",
+                      "5M_25M"
+                    ]
+                  }
                 ]
               }
-            ]
-          }
+            },
+            {
+              "id": "M4",
+              "name": "Sourcing",
+              "factor": 1.5,
+              "questions": [
+                "ADP-14",
+                "ADP-36",
+                "CORE-37",
+                "ADP-63",
+                "ADP-18"
+              ],
+              "when": {
+                "any": [
+                  {
+                    "questionId": "CORE-36",
+                    "anyOf": [
+                      "50_75",
+                      "GT75"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
-      ],
-      "note": "Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights."
+      }
     }
   },
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.0.0 (18 Dec 2026): weighted scoring by question tier and answer curve, critical-gap cap, coverage, bounded modifiers; CORE-19 and ADP-20 scored.",
+    "lastChange": "9.1.0 (18 Dec 2026): scoring methods become a named registry; Gravitas, the 9.0.0 weighting unchanged, is the method of record. Scores, findings and wording of questions are unchanged.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",
