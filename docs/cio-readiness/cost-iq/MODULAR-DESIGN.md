@@ -98,7 +98,7 @@ Results saved under 9.0.0 name no method and keep their wording; banks before 9.
 - **Automatic.** The bank build (`build:costiq-bank`) archives a bank the first time it is built with `releaseStatus: "approved"`. A release needs no hand-made copy.
 - **A released version cannot change.** If a source edit would alter a bank whose version is already archived, the build refuses and leaves `master-v6.6.json` unchanged; bump `masterVersion` and mark it draft instead. A draft is never archived. `--check` fails when the archive or its index is out of date.
 - **Reports read their own version.** A report regenerated from a stored calculation reads the questions, answer labels, focus areas and recommendation titles of the exact released version it was completed under. Versions never archived keep the earlier rules: this build's bank from 8.0.0 on, and 7.0.1 before.
-- **Protection.** The test `cost-iq-bank-archive.test.ts` pins each archived bank's sha256. The archive files are not yet in the version lock or the governed-file list. Adding them changes the governance verifier, which is the product owner's decision.
+- **Protection.** The archive folder is governed (owner decision of 19 Dec 2026, "Govern the archive"): a pull request that adds, edits or deletes anything in it needs the owner's advisory and decision comments. It is classified by folder, so each new release's bank is covered with no change to the verifier. The test `cost-iq-bank-archive.test.ts` also pins each archived bank's sha256.
 
 Edit types, now step 4 is in:
 

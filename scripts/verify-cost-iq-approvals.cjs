@@ -56,7 +56,11 @@ const METHODOLOGY_FILES = [...VERSION_LOCK_FILES, 'component-versions.cjs', 'com
 const METHODOLOGY_CHECKER_PATH = 'scripts/check-cost-iq-methodology.cjs';
 /** The release's approval authority: kept apart from VERSION_LOCK_FILES, which must match the lock's COMPONENTS exactly. */
 const RELEASE_AUTHORITY_FILES = ['canon/RELEASE_MANIFEST.json'].map(costIqPath);
-const GOVERNED_PREFIXES = ['governance/', 'packages/engine-core/src/claims/', 'packages/engine-core/src/report-checks/'];
+// The released-bank archive (modular design step 4, 19 Dec 2026, owner decision "Govern the archive"): every released bank and
+// the generated index the services load. Classified by folder, so a bank archived at a later release is governed without a
+// change here.
+const ARCHIVE_PREFIX = costIqPath('canon/config/archive') + '/';
+const GOVERNED_PREFIXES = ['governance/', 'packages/engine-core/src/claims/', 'packages/engine-core/src/report-checks/', ARCHIVE_PREFIX];
 const GOVERNED_FILES = [CODEOWNERS_PATH, WORKFLOW_PATH, SCRIPT_PATH, METHODOLOGY_CHECKER_PATH, ...METHODOLOGY_FILES, ...RELEASE_AUTHORITY_FILES];
 const ADVISOR = 'ChatGPT (advisory, not an approver)';
 const ADVISORY_SOURCE = 'text supplied by the methodology owner';

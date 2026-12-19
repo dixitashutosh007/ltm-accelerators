@@ -36,7 +36,9 @@ const bytesOf = (bank: any) => Buffer.from(JSON.stringify(bank, null, 2) + '\n')
 
 describe('Cost IQ bank archive: what is kept', () => {
   it('keeps every released bank, byte for byte as released, and the generated index matches the files', () => {
-    expect(Object.keys(INDEX)).toEqual(['7.0.1', '8.0.0', '9.0.0', '9.1.0']);
+    // Later releases are added by the build; the ones released so far stay, in order.
+    expect(Object.keys(INDEX).slice(0, 4)).toEqual(['7.0.1', '8.0.0', '9.0.0', '9.1.0']);
+    for (const e of Object.values<any>(INDEX)) expect(archive.sha256(readFileSync(join(archive.ARCHIVE, e.file))), e.file).toBe(e.sha256);
     for (const [v, sha] of Object.entries(RELEASED)) {
       expect(archive.sha256(readFileSync(join(archive.ARCHIVE, `master-${v}.json`))), v).toBe(sha);
       expect(INDEX[v].sha256, v).toBe(sha);
@@ -60,7 +62,7 @@ describe('Cost IQ bank archive: the build archives a release and refuses to chan
     expect(problems).toEqual([]);
     expect(writes.map((w: any) => w.file.split(/[\\/]/).pop())).toEqual(['master-9.9.0.json', 'index.cjs']);
     for (const w of writes) writeFileSync(w.file, w.bytes);
-    expect(archive.archived(dir).map((e: any) => e.version)).toEqual(['7.0.1', '8.0.0', '9.0.0', '9.1.0', '9.9.0']);
+    expect(archive.archived(dir).map((e: any) => e.version).slice(-1)).toEqual(['9.9.0']);
     expect(readFileSync(join(dir, 'index.cjs'), 'utf8')).toContain("'9.9.0': Object.freeze({ file: 'master-9.9.0.json', releaseId: \"COSTIQ-TEST\"");
     expect(archive.plan(bytesOf(next), dir)).toEqual({ problems: [], writes: [] });
   });
