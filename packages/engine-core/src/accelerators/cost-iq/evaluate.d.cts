@@ -10,6 +10,8 @@ export function metadata(): Record<string, unknown>;
 export function questions(): Record<string, unknown>;
 export function scopeCounts(input?: { answers?: Record<string, unknown>; scope?: Record<string, unknown> | null; methodologyVersion?: string | null }): { shown: number; answered: number };
 /** The bank an assessment was scored under: the archived 7.0.1 bank for methodology 7.x or earlier, else the current one. */
+/** Step 4: every released bank by methodology version, byte for byte as released (canon/config/archive/index.cjs). */
+export const ARCHIVED_BANKS: Readonly<Record<string, { file: string; releaseId: string | null; sha256: string; bank: any }>>;
 export function bankForMethodology(methodologyVersion?: string | null): { questions: any[]; settings: { selection: { areas: Record<string, string[]> } } } & Record<string, any>;
 export interface CostIqInputIssue { path: string; code: string }
 export interface CostIqInputCheck { ok: boolean; errors: CostIqInputIssue[] }

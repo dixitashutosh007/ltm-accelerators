@@ -29,14 +29,16 @@ describe('the archived 7.0.1 bank', () => {
     expect(adapter.bankForMethodology('7.0.0')).toBe(BANK_701);
     expect(adapter.bankForMethodology('7.0.1')).toBe(BANK_701);
     expect(adapter.bankForMethodology('6.6.0')).toBe(BANK_701);
-    expect(adapter.bankForMethodology('8.0.0')).toBe(BANK);
+    // Step 4: a released version reads its own archived bank; this build's version and unreadable versions read this build's.
+    expect(adapter.bankForMethodology('8.0.0')).toBe(adapter.ARCHIVED_BANKS['8.0.0'].bank);
+    expect(adapter.bankForMethodology(BANK.manifest.masterVersion)).toBe(BANK);
     expect(adapter.bankForMethodology(null)).toBe(BANK);
     expect(adapter.bankForMethodology(undefined)).toBe(BANK);
     const calc = (completed: string | null, now: string) => ({ calculation: { completion: { methodologyVersion: completed }, versions: { methodologyVersion: now } } as any });
-    expect(bankFor({ calculation: undefined })).toBe('8+');
+    expect(bankFor({ calculation: undefined })).toBe(BANK.manifest.masterVersion);
     // A revision calculated under 8.0.0 of an assessment scored under 7.0.0 keeps the 7.0.1 wording: the stored result is 7.x.
     expect(bankFor(calc('7.0.0', '8.0.0'))).toBe('7.0.1');
-    expect(bankFor(calc('8.0.0', '8.0.0'))).toBe('8+');
+    expect(bankFor(calc('8.0.0', '8.0.0'))).toBe('8.0.0');
     expect(bankFor(calc(null, '7.0.1'))).toBe('7.0.1');
   });
 

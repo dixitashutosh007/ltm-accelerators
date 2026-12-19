@@ -40,7 +40,9 @@ const references = require('./published-references.json');
 // methodologies keep the scores they were completed with; their reports keep the equal-weight wording.
 // 11.1.0: methodology 9.1.0, scoring methods are a named registry in the bank (settings.scoring.methods). Gravitas, the
 // 9.0.0 weighting unchanged, is the method of record; the result and the report name the method. Scores are unchanged.
-const ENGINE_VERSION = '11.1.0';
+// 11.2.0: modular design step 4. A report regenerated from a stored calculation reads the bank of the exact methodology
+// version it was completed under, from the archive the bank build keeps (canon/config/archive). Calculations are unchanged.
+const ENGINE_VERSION = '11.2.0';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';
