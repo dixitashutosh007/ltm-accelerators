@@ -1,0 +1,36 @@
+id: westpac
+display_name: Westpac
+segment: BFSI
+sector: Banking
+sub_sector: Australian and New Zealand major bank
+public:
+  hq: Sydney, Australia
+  listed: ASX (WBC)
+  revenue_usd_bn: 14
+  employees: 35000
+  footprint: Australia, New Zealand, small offices in London, New York, Singapore
+  regions: [Asia-Pacific, United Kingdom, United States]
+  regulators: [APRA (CPS 230 operational risk, CPS 234 information security), ASIC, AUSTRAC, Australian Privacy Act, SOCI Act (critical infrastructure), RBNZ]
+  notes: Running a large public technology simplification programme called UNITE.
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 2000
+  run_change_split_pct: {run: 55, change: 45}
+  clouds_usd_m: {AWS: 70, Azure: 40}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Kubernetes / containers, Data cloud platforms]
+  data_centres: 2 owned in New South Wales plus New Zealand sites
+  saas_usd_m: 120
+  software_licences_usd_m: 200
+  it_fte: 8000
+  outsourced_pct: 40
+  partners: [Hyperscalers, Indian IT services firms, Core banking vendor]
+  applications: 3000
+  core_platforms: [Multiple core banking systems from brands (St George, BankSA, Bank of Melbourne), Mobile apps, Payments]
+  ai: Fraud and scam detection, GenAI for staff
+  data: Customer data in Australia; NZ data in NZ; customer-managed keys
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 4, sovereignty: 4, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: high, sovereignty_control: high}
+cio_priorities: [Deliver UNITE simplification, CPS 230 compliance, Retire duplicate brand platforms]
+pain_points: [Too many applications, Long programme timelines, Scam losses]
+answer_hints: [SOCI applies (banking is a critical infrastructure sector in Australia); AUD currency]

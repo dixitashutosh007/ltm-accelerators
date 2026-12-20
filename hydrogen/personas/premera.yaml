@@ -1,0 +1,36 @@
+id: premera
+display_name: Premera Blue Cross
+segment: BFSI
+sector: Insurance
+sub_sector: Not-for-profit health insurer
+public:
+  hq: Mountlake Terrace, Washington, United States
+  listed: Not listed (not-for-profit)
+  revenue_usd_bn: 11
+  employees: 3500
+  members: About 2.5 million in Washington and Alaska
+  regions: [United States]
+  regulators: [Washington Office of the Insurance Commissioner, Alaska Division of Insurance, HIPAA and HITECH (HHS OCR), CMS for government programmes, Blue Cross Blue Shield Association standards, state privacy laws including the Washington My Health My Data Act]
+  notes: Reported a large cyber incident in 2015 affecting about 11 million records; settled with regulators.
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 420
+  run_change_split_pct: {run: 70, change: 30}
+  clouds_usd_m: {Azure: 28, AWS: 6}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Data cloud platforms]
+  data_centres: 1 owned plus 1 recovery colocation
+  saas_usd_m: 45
+  software_licences_usd_m: 60
+  it_fte: 900
+  outsourced_pct: 40
+  partners: [Claims platform vendor, Indian IT services firm, Microsoft]
+  applications: 600
+  core_platforms: [Claims administration platform, Member and provider portals, Epic Payer Platform integration, Salesforce Health Cloud]
+  ai: Prior-authorisation automation pilots; strict PHI controls on AI
+  data: PHI is the most sensitive class; US only; customer-managed keys for PHI in Azure; backups in a second US region
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 3, security: 4, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: high}
+cio_priorities: [Replace legacy claims system, Interoperability under CMS rules, Lower administrative cost per member, Keep security posture strong after past breach]
+pain_points: [Legacy claims system, Medical cost pressure squeezing IT budget, Many point solutions for provider data]
+answer_hints: [Health insurer; choose Insurance where a sector is asked, and treat health data as the highest class]

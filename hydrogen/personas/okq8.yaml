@@ -1,0 +1,35 @@
+id: okq8
+display_name: OKQ8
+segment: Other
+sector: Retail
+sub_sector: Fuel and convenience retail, EV charging and a consumer bank
+public:
+  hq: Stockholm, Sweden
+  listed: Not listed; owned by OK ekonomisk forening and Kuwait Petroleum (Q8)
+  revenue_usd_bn: 4.5
+  employees: 3000
+  footprint: About 700 stations in Sweden; OKQ8 Bank; Q8 brand in Denmark is a related business
+  regions: [European Union]
+  regulators: [GDPR and IMY, NIS2 (energy, fuel distribution), Swedish FSA for OKQ8 Bank, PCI DSS, DORA for the bank]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 70
+  run_change_split_pct: {run: 65, change: 35}
+  clouds_usd_m: {Azure: 6, AWS: 1}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, SaaS, Software licensing, Colocation]
+  data_centres: 1 colocation site in Sweden
+  saas_usd_m: 9
+  software_licences_usd_m: 6
+  it_fte: 180
+  outsourced_pct: 55
+  partners: [Nordic IT services firms, Microsoft, Station POS vendor]
+  applications: 250
+  core_platforms: [Station POS and forecourt control, Loyalty and app, Fuel card platform, ERP]
+  ai: Pricing and demand forecasting
+  data: Card and loyalty data in EU; bank data under Swedish FSA rules
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 2}
+board: {risk_appetite: medium, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [EV charging platform, Loyalty and app growth, NIS2 readiness]
+pain_points: [Forecourt systems uptime, Many small vendors, Bank and retail on shared IT]
+answer_hints: [EU only (Sweden); SEK currency]

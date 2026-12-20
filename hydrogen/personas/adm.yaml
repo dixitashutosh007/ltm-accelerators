@@ -1,0 +1,36 @@
+id: adm
+display_name: ADM
+segment: Other
+sector: Manufacturing
+sub_sector: Agricultural processing, ingredients and nutrition
+public:
+  hq: Chicago, Illinois, United States
+  listed: NYSE (ADM)
+  revenue_usd_bn: 85
+  employees: 41000
+  footprint: Operations in about 200 countries; processing plants, grain elevators and transport assets
+  regions: [United States, European Union, United Kingdom, Asia-Pacific, Other (Latin America)]
+  regulators: [CFTC for trading, FDA food safety, CISA (food and agriculture critical infrastructure), GDPR, CCPA, Brazil LGPD]
+  notes: Press reports in 2025 linked a large LTIMindtree services deal to ADM.
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 1000
+  run_change_split_pct: {run: 66, change: 34}
+  clouds_usd_m: {Google Cloud: 40, Azure: 30, AWS: 10}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Data cloud platforms]
+  data_centres: 2 owned in Illinois
+  saas_usd_m: 80
+  software_licences_usd_m: 110
+  it_fte: 3500
+  outsourced_pct: 50
+  partners: [LTIMindtree (reported), Google Cloud, SAP]
+  applications: 1800
+  core_platforms: [SAP (1ADM transformation), Commodity trading platform, Plant OT systems]
+  ai: Demand forecasting, crop insights
+  data: Trading data, farmer data, plant OT data
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Standardise processes on one ERP, Cost savings programme, OT cyber in plants]
+pain_points: [Many ERPs, Plant OT risk, Cost pressure from lower margins]
+answer_hints: [Food and agriculture is a critical infrastructure sector in the US]

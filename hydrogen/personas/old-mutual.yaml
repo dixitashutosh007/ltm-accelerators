@@ -1,0 +1,35 @@
+id: old-mutual
+display_name: Old Mutual
+segment: BFSI
+sector: Insurance
+sub_sector: Life insurance, savings, asset management and banking in Africa
+public:
+  hq: Johannesburg, South Africa
+  listed: JSE (OMU); primary listing moved to JSE
+  revenue_usd_bn: 7
+  employees: 30000
+  footprint: South Africa and about 12 other African countries; OM Bank launched 2025
+  regions: [Other (Africa)]
+  regulators: [SARB Prudential Authority, FSCA, POPIA, Joint Standard on IT governance and cyber resilience, local regulators]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 380
+  run_change_split_pct: {run: 68, change: 32}
+  clouds_usd_m: {Azure: 20, AWS: 8}
+  cloud_change_12m_pct: 30
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing]
+  data_centres: 2
+  saas_usd_m: 30
+  software_licences_usd_m: 50
+  it_fte: 2800
+  outsourced_pct: 45
+  partners: [Microsoft, South African and Indian IT services firms]
+  applications: 1000
+  core_platforms: [Several policy administration systems, New bank core platform, SAP]
+  ai: Service bots; early GenAI
+  data: Policyholder data in South Africa; other countries local; provider-managed keys
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Launch and scale OM Bank, Simplify policy platforms, Cost efficiency]
+pain_points: [Many legacy policy systems, Rand weakness raises USD software costs, Power outages]
+answer_hints: [Use Other (Africa) for region, ZAR currency]

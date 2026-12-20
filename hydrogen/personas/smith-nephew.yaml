@@ -1,0 +1,35 @@
+id: smith-nephew
+display_name: Smith+Nephew
+segment: Other
+sector: Healthcare
+sub_sector: Medical technology (orthopaedics, sports medicine, wound care)
+public:
+  hq: Watford, United Kingdom
+  listed: London Stock Exchange and NYSE (SN)
+  revenue_usd_bn: 5.8
+  employees: 17000
+  footprint: Sales in about 100 countries; manufacturing in the US, UK, Costa Rica, Malaysia and China
+  regions: [United Kingdom, United States, European Union, Asia-Pacific, Other (Latin America)]
+  regulators: [FDA (including cybersecurity for medical devices), EU MDR, UK MHRA, HIPAA where it handles patient data, GDPR, UK GDPR, China PIPL]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 230
+  run_change_split_pct: {run: 65, change: 35}
+  clouds_usd_m: {Azure: 14, AWS: 6}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing]
+  data_centres: 2
+  saas_usd_m: 25
+  software_licences_usd_m: 30
+  it_fte: 900
+  outsourced_pct: 45
+  partners: [Microsoft, SAP, Indian IT services firms]
+  applications: 700
+  core_platforms: [SAP, Quality management system, Robotic surgery platform software, Salesforce]
+  ai: Surgical planning, quality inspection
+  data: Patient imaging data for robotics; validated GxP systems
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Support the 12-point operational plan, ERP simplification, Device cybersecurity]
+pain_points: [Validated systems slow change, Supply chain disruptions]
+answer_hints: [Healthcare (medtech); GxP validation affects change speed]
