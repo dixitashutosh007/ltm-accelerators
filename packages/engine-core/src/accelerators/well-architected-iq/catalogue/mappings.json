@@ -1,0 +1,2420 @@
+{
+  "catalogueVersion": "0.1.0",
+  "status": "draft",
+  "statusAsOf": "2026-12-20",
+  "note": "Where each control relates to the provider frameworks (inspiration only, never the source of wording) and which LTM questions it was adapted from. Every provider reference stays verified: false until checked against the provider's published framework; the catalogue cannot be released while any are unverified.",
+  "frameworks": {
+    "aws": {
+      "name": "AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+    },
+    "azure": {
+      "name": "Microsoft Azure Well-Architected Framework",
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/"
+    },
+    "gcp": {
+      "name": "Google Cloud Well-Architected Framework",
+      "url": "https://cloud.google.com/architecture/framework"
+    },
+    "oci": {
+      "name": "Best practices framework for Oracle Cloud Infrastructure",
+      "url": "https://docs.oracle.com/en/solutions/oci-best-practices/"
+    }
+  },
+  "ltmBanks": {
+    "cloud-iq": {
+      "name": "Cloud IQ",
+      "bankVersion": "2.2",
+      "path": "packages/engine-core/src/accelerators/cloud-iq/knowledge-base.json"
+    },
+    "sovereign-iq": {
+      "name": "Sovereign IQ",
+      "bankVersion": "4.3.0",
+      "path": "packages/engine-core/src/accelerators/sovereign-iq/v4/question-bank.json"
+    },
+    "finops-iq": {
+      "name": "FinOps IQ",
+      "bankVersion": "3.2.0",
+      "path": "packages/engine-core/src/accelerators/finops-iq/v3/question-bank.json"
+    },
+    "resilience-iq": {
+      "name": "Resilience IQ",
+      "bankVersion": "1.0",
+      "path": "resilience-iq/knowledge/question-bank.json"
+    },
+    "ai-readiness-iq": {
+      "name": "AI Readiness IQ",
+      "bankVersion": "page",
+      "path": "Accelerators/ai-readiness-iq.html"
+    }
+  },
+  "controls": {
+    "OPS-01": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 2",
+          "title": "How do you structure your organization to support your business outcomes?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:01",
+          "title": "Team culture and responsibilities",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "UN-05",
+          "use": "adapted"
+        }
+      ]
+    },
+    "OPS-02": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 1",
+          "title": "How do you determine what your priorities are?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:04",
+          "title": "Reliability targets",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "OPS-03": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 4",
+          "title": "How do you implement observability in your workload?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "OPS 8",
+          "title": "How do you utilize workload observability in your organization?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:07",
+          "title": "Monitoring system",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q5.2",
+          "use": "adapted"
+        }
+      ]
+    },
+    "OPS-04": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 10",
+          "title": "How do you manage workload and operations events?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "OPS 11",
+          "title": "How do you evolve operations?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:08",
+          "title": "Incident management",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "OPS-05": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 5",
+          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "OPS 6",
+          "title": "How do you mitigate deployment risks?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:11",
+          "title": "Safe deployment practices",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:12",
+          "title": "Deployment failure mitigation",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "OPS-06": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 7",
+          "title": "How do you know that you are ready to support a workload?",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "OPS-07": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 1",
+          "title": "How do you securely operate your workload?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "COST 2",
+          "title": "How do you govern usage?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:04",
+          "title": "Segmentation",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:04",
+          "title": "Spending guardrails",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q8.1",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "MP-07",
+          "use": "adapted"
+        }
+      ]
+    },
+    "OPS-08": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 9",
+          "title": "How do you understand the health of your operations?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "OPS 11",
+          "title": "How do you evolve operations?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:01",
+          "title": "Team culture and responsibilities",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "OPS-09": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 10",
+          "title": "How do you manage workload and operations events?",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SEC-01": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 1",
+          "title": "How do you securely operate your workload?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:01",
+          "title": "Security baseline",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SEC-02": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 2",
+          "title": "How do you manage authentication for people and machines?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:05",
+          "title": "Identity and access management",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q8.3",
+          "use": "adapted"
+        }
+      ]
+    },
+    "SEC-03": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 3",
+          "title": "How do you manage permissions for people and machines?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:05",
+          "title": "Identity and access management",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SEC-04": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 2",
+          "title": "How do you manage authentication for people and machines?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:09",
+          "title": "Application secrets",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SEC-05": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 5",
+          "title": "How do you protect your network resources?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:04",
+          "title": "Segmentation",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:06",
+          "title": "Network controls",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SEC-06": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 7",
+          "title": "How do you classify your data?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:03",
+          "title": "Data classification",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "ai-readiness-iq",
+          "bankVersion": "page",
+          "question": "A1.2",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "D1",
+          "use": "adapted"
+        }
+      ]
+    },
+    "SEC-07": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 8",
+          "title": "How do you protect your data at rest?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "SEC 9",
+          "title": "How do you protect your data in transit?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:07",
+          "title": "Encryption",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "K1",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "K3",
+          "use": "adapted"
+        }
+      ]
+    },
+    "SEC-08": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 6",
+          "title": "How do you protect your compute resources?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:08",
+          "title": "Hardening",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SEC-09": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 4",
+          "title": "How do you detect and investigate security events?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:10",
+          "title": "Monitoring and threat detection",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SEC-10": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 10",
+          "title": "How do you anticipate, respond to, and recover from incidents?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:12",
+          "title": "Incident response",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "G2",
+          "use": "adapted"
+        }
+      ]
+    },
+    "SEC-11": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 11",
+          "title": "How do you incorporate and validate the security properties of applications throughout the design, development, and deployment lifecycle?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:02",
+          "title": "Secure development lifecycle",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:11",
+          "title": "Security testing",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SEC-12": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 8",
+          "title": "How do you protect your data at rest?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:06",
+          "title": "Network controls",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "REL-01": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 13",
+          "title": "How do you plan for disaster recovery (DR)?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:04",
+          "title": "Reliability targets",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "EX-03",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "EX-04",
+          "use": "adapted"
+        }
+      ]
+    },
+    "REL-02": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 10",
+          "title": "How do you use fault isolation to protect your workload?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "REL 11",
+          "title": "How do you design your workload to withstand component failures?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:05",
+          "title": "Redundancy",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "AF-CL-01",
+          "use": "adapted"
+        }
+      ]
+    },
+    "REL-03": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 9",
+          "title": "How do you back up data?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:09",
+          "title": "Business continuity and disaster recovery",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "EX-09",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "AF-CY-01",
+          "use": "adapted"
+        }
+      ]
+    },
+    "REL-04": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 12",
+          "title": "How do you test reliability?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "REL 13",
+          "title": "How do you plan for disaster recovery (DR)?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:08",
+          "title": "Reliability testing",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:09",
+          "title": "Business continuity and disaster recovery",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "EX-06",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "EX-07",
+          "use": "adapted"
+        }
+      ]
+    },
+    "REL-05": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 7",
+          "title": "How do you design your workload to adapt to changes in demand?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:06",
+          "title": "Scaling",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "REL-06": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 1",
+          "title": "How do you manage service quotas and constraints?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:02",
+          "title": "Capacity planning",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "REL-07": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 4",
+          "title": "How do you design interactions in a distributed system to prevent failures?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "REL 5",
+          "title": "How do you design interactions in a distributed system to mitigate or withstand failures?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:03",
+          "title": "Failure mode analysis",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:07",
+          "title": "Self-healing and self-preservation",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "EX-05",
+          "use": "adapted"
+        }
+      ]
+    },
+    "REL-08": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 6",
+          "title": "How do you monitor workload resources?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:10",
+          "title": "Health monitoring and alerting",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "REL-09": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 12",
+          "title": "How do you test reliability?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:08",
+          "title": "Reliability testing",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "REL-10": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 13",
+          "title": "How do you plan for disaster recovery (DR)?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:05",
+          "title": "Redundancy",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "REL",
+          "title": "Reliability pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "REL",
+          "title": "Reliability and resilience",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "EX-11",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "X1",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "X2",
+          "use": "adapted"
+        }
+      ]
+    },
+    "PERF-01": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "PERF 1",
+          "title": "How do you select appropriate cloud resources and architecture patterns for your workload?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:01",
+          "title": "Performance targets",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:09",
+          "title": "Prioritise critical flows",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "PERF",
+          "title": "Performance optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "PERF-02": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "PERF 1",
+          "title": "How do you select appropriate cloud resources and architecture patterns for your workload?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:03",
+          "title": "Select the right services",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "PERF",
+          "title": "Performance optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q3.2",
+          "use": "adapted"
+        }
+      ]
+    },
+    "PERF-03": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "PERF 2",
+          "title": "How do you select and use compute resources in your workload?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:07",
+          "title": "Optimise code and infrastructure",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "PERF",
+          "title": "Performance optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-04",
+          "use": "adapted"
+        }
+      ]
+    },
+    "PERF-04": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "PERF 3",
+          "title": "How do you store, manage, and access data in your workload?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:08",
+          "title": "Optimise data usage",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "PERF",
+          "title": "Performance optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "PERF-05": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "PERF 4",
+          "title": "How do you select and configure networking resources in your workload?",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "PERF",
+          "title": "Performance optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "PERF-06": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "PERF 5",
+          "title": "What process do you use to support more performance efficiency for your workload?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:06",
+          "title": "Performance testing",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "PERF",
+          "title": "Performance optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "PERF-07": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "PERF 5",
+          "title": "What process do you use to support more performance efficiency for your workload?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:04",
+          "title": "Collect performance data",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:12",
+          "title": "Continuous performance optimisation",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "PERF",
+          "title": "Performance optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "PERF-08": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 9",
+          "title": "How do you manage demand, and supply resources?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:02",
+          "title": "Capacity planning",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "PERF",
+          "title": "Performance optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "COST-01": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 1",
+          "title": "How do you implement cloud financial management?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "COST 3",
+          "title": "How do you monitor your cost and usage?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:01",
+          "title": "Culture of financial responsibility",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:03",
+          "title": "Cost data collection",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "UN-04",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "MP-09",
+          "use": "adapted"
+        }
+      ]
+    },
+    "COST-02": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 3",
+          "title": "How do you monitor your cost and usage?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:04",
+          "title": "Spending guardrails",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "UN-10",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "QV-03",
+          "use": "adapted"
+        }
+      ]
+    },
+    "COST-03": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 7",
+          "title": "How do you use pricing models to reduce cost?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:05",
+          "title": "Best rates from providers",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-01",
+          "use": "adapted"
+        }
+      ]
+    },
+    "COST-04": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 4",
+          "title": "How do you decommission resources?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "COST 6",
+          "title": "How do you meet cost targets when you select resource type, size and number?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:07",
+          "title": "Component costs",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:12",
+          "title": "Scaling costs",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-04",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-05",
+          "use": "adapted"
+        }
+      ]
+    },
+    "COST-05": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 9",
+          "title": "How do you manage demand, and supply resources?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:08",
+          "title": "Environment costs",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-06",
+          "use": "adapted"
+        }
+      ]
+    },
+    "COST-06": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 8",
+          "title": "How do you plan for data transfer charges?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:10",
+          "title": "Data costs",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-07",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-09",
+          "use": "adapted"
+        }
+      ]
+    },
+    "COST-07": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 1",
+          "title": "How do you implement cloud financial management?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:02",
+          "title": "Cost model",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "QV-05",
+          "use": "adapted"
+        }
+      ]
+    },
+    "COST-08": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 5",
+          "title": "How do you evaluate cost when you select services?",
+          "verified": false
+        },
+        {
+          "framework": "aws",
+          "ref": "COST 10",
+          "title": "How do you evaluate new services?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:07",
+          "title": "Component costs",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-10",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "QV-04",
+          "use": "adapted"
+        }
+      ]
+    },
+    "COST-09": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "COST 2",
+          "title": "How do you govern usage?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:04",
+          "title": "Spending guardrails",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "COST",
+          "title": "Cost optimization pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "PERFCOST",
+          "title": "Performance and cost optimization",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "MP-06",
+          "use": "adapted"
+        }
+      ]
+    },
+    "SUS-01": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SUS 1",
+          "title": "How do you select Regions for your workload?",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SUS",
+          "title": "Sustainability pillar",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SUS-02": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SUS 2",
+          "title": "How do you align cloud resources to your demand?",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SUS",
+          "title": "Sustainability pillar",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SUS-03": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SUS 4",
+          "title": "How do you take advantage of data management policies and patterns to support your sustainability goals?",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SUS",
+          "title": "Sustainability pillar",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SUS-04": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SUS 5",
+          "title": "How do you select and use cloud hardware and services in your architecture to support your sustainability goals?",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SUS",
+          "title": "Sustainability pillar",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "SUS-05": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SUS 6",
+          "title": "How do your organizational processes support your sustainability goals?",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SUS",
+          "title": "Sustainability pillar",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-15",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AUTO-01": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 5",
+          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:05",
+          "title": "Infrastructure as code",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q6.1",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AUTO-02": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 5",
+          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:04",
+          "title": "Development tools and processes",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:06",
+          "title": "Workload supply chain and pipelines",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "AUTO-03": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "SEC 1",
+          "title": "How do you securely operate your workload?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "SE:01",
+          "title": "Security baseline",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:05",
+          "title": "Infrastructure as code",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "SEC",
+          "title": "Security, privacy, and compliance pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "SEC",
+          "title": "Security and compliance",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "AUTO-04": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 8",
+          "title": "How do you implement change?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:05",
+          "title": "Infrastructure as code",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "AUTO-05": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 10",
+          "title": "How do you manage workload and operations events?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:09",
+          "title": "Task automation",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:10",
+          "title": "Automation design",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:07",
+          "title": "Self-healing and self-preservation",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "AUTO-06": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 5",
+          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:04",
+          "title": "Development tools and processes",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q6.2",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AUTO-07": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 10",
+          "title": "How do you manage workload and operations events?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:07",
+          "title": "Monitoring system",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "AUTO-08": {
+      "wording": "ltm-new",
+      "baseline": [],
+      "ltmSources": []
+    },
+    "AUTO-09": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "OPS 5",
+          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
+          "verified": false
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:04",
+          "title": "Development tools and processes",
+          "verified": false
+        },
+        {
+          "framework": "gcp",
+          "ref": "OPS",
+          "title": "Operational excellence pillar",
+          "verified": false
+        },
+        {
+          "framework": "oci",
+          "ref": "OPS",
+          "title": "Operational efficiency",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q6.3",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AIR-01": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "ai-readiness-iq",
+          "bankVersion": "page",
+          "question": "A1.1",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q9.1",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AIR-02": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "ai-readiness-iq",
+          "bankVersion": "page",
+          "question": "A1.2",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AIR-03": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "ai-readiness-iq",
+          "bankVersion": "page",
+          "question": "A2.2",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "I1",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AIR-04": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "AIR-05": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    },
+    "AIR-06": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "ai-readiness-iq",
+          "bankVersion": "page",
+          "question": "A3.1",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AIR-07": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "ai-readiness-iq",
+          "bankVersion": "page",
+          "question": "A3.2",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "I2",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AIR-08": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "ai-readiness-iq",
+          "bankVersion": "page",
+          "question": "A6.1",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "OP-12",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "finops-iq",
+          "bankVersion": "3.2.0",
+          "question": "QV-07",
+          "use": "adapted"
+        }
+      ]
+    },
+    "AIR-09": {
+      "wording": "ltm-new",
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "AI",
+          "title": "AI and ML perspective",
+          "verified": false
+        }
+      ],
+      "ltmSources": []
+    }
+  }
+}

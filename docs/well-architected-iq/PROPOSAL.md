@@ -173,7 +173,7 @@ Peer benchmarks appear only if a sourced dataset is approved (W-D8).
 | # | Phase | Outcome |
 |---|---|---|
 | W0 | Decisions | The open points in section 11 are answered and practice leads are assigned |
-| W1 | Control catalogue | Base controls for the eight pillars in LTM's own wording, each linked to the related items in the four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review |
+| W1 | Control catalogue | Base controls for the eight pillars in LTM's own wording, each linked to the related items in the four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review. **Draft built 20 Dec 2026:** 71 controls, 22 executive questions; provider links unverified and review pending ([W1-CATALOGUE.md](W1-CATALOGUE.md)) |
 | W2 | Engine and both modes | Scoring with maturity and confidence, workload and estate scope, per-cloud scores with an overall roll-up, executive and workshop modes, contract, golden outputs, audit. Both questionnaires work end to end without any cloud data |
 | W3 | Offline collector | Collector scripts for AWS, Azure, Google Cloud and OCI, the bundle format, automated checks, and the override flow |
 | W4 | Report | PDF and backlog, roadmap, How LTM can help, coverage statement |

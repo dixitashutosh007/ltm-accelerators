@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "updated": "2026-12-10",
+  "updated": "2026-12-20",
   "claims": [
     {
       "id": "CLM-SOV-001",
@@ -15452,6 +15452,54 @@
       "lastReviewed": "2026-11-06",
       "nextReview": "2027-05-06",
       "notes": "Closes S11 D8 (RTS part). Read in full 6 Nov 2026 from the EUR-Lex text (https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj/eng): Art. 6 'Encryption and cryptographic controls' (1)-(3); Art. 7 'Cryptographic key management' (1)-(5); Art. 21 'Access control' (a)-(f), incl. (e)(iv) access rights updated at least once a year, and at least every 6 months for ICT systems supporting critical or important functions. The Regulation also has a simplified framework for entities under DORA Art. 16 (not read here). The last sentence of the statement is the practice lead's reading (judgement). Counsel review before external use."
+    },
+    {
+      "id": "CLM-WAF-001",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ rates each control on a maturity scale from 0 (absent) to 4 (optimised and continuously improved), with a written anchor for each level so that two consultants rate the same evidence the same way.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "cloud-modernization-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-20",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM judgement: a five-point scale matches the other LTM accelerators and the common shape of maturity models. What would settle it: practice-lead review in W1 and calibration of anchors in W2 reference scenarios.",
+      "notes": "Referenced from packages/engine-core/src/accelerators/well-architected-iq/catalogue/controls.json (W1)."
+    },
+    {
+      "id": "CLM-WAF-002",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ weights each control 1 (standard), 2 (high) or 3 (critical) within its pillar; identity, encryption, audit logging, public data exposure, recovery objectives, backups and disaster-recovery testing are weighted critical.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "cloud-modernization-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-20",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM judgement on which controls most often decide the outcome of a cloud incident. What would settle it: practice-lead review in W1 and the W2 scoring audit (npm run audit:engines).",
+      "notes": "Referenced from packages/engine-core/src/accelerators/well-architected-iq/catalogue/controls.json (W1)."
+    },
+    {
+      "id": "CLM-WAF-003",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "The Well-Architected IQ executive mode asks between 16 and 24 questions, at least two per pillar, so that it fits a 15 to 20 minute conversation with a CIO.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "cloud-modernization-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-20",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM judgement of under a minute per question, consistent with the executive-mode time box in the CIO-readiness scorecard (area 4). What would settle it: timed dry runs in W2.",
+      "notes": "Referenced from packages/engine-core/src/accelerators/well-architected-iq/catalogue/controls.json (W1)."
     }
   ]
 }
