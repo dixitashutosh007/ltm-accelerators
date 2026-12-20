@@ -27,6 +27,13 @@ It combines two kinds of input in one assessment:
 | W-D9 | Pillars | **Automation and AI** is a pillar of its own, alongside AI readiness (see section 4) |
 | W-D10 | GCC (owner, 20 Dec 2026) | **GCC is in scope for this module.** LTM has GCC clients for this assessment, which meets G2's "named opportunity" condition. G2 is unchanged for the other accelerators |
 | W-D11 | Data residency (owner, 20 Dec 2026) | **Deferred.** Hosting stays in AWS Mumbai. The cross-border transfer of collected cloud data stays an open risk under workstream S6, to be revisited before live connectors (W6) |
+| W-D13 | Pillars (owner, 20 Dec 2026) | **Eight pillars.** Automation and AI (P7) and AI readiness (P8) stay separate |
+| W-D14 | FMCG and RCG (owner, 20 Dec 2026) | **One shared overlay**, with a few questions that apply only to retail or only to FMCG |
+| W-D15 | GCC countries (owner, 20 Dec 2026) | **Saudi Arabia, the UAE and Qatar** are sourced first. Oman, Bahrain and Kuwait show as "not covered" in the coverage statement |
+| W-D16 | First overlay (owner, 20 Dec 2026) | **BFSI first**, across the US, EU, UK and the three GCC countries |
+| W-D17 | OCI (owner, 20 Dec 2026) | **Live OCI connector in W6**, alongside AWS, Azure and Google Cloud |
+| W-D18 | Estate scoring (owner, 20 Dec 2026) | **Each cloud scored on its own, then rolled up** into an overall score. The roll-up weighting (share of spend or of workloads) is an LTM heuristic, set and labelled in W2 |
+| W-D19 | Modes (owner, 20 Dec 2026) | **Two modes on one engine:** a 15–20 minute executive mode for a first CIO conversation, and the full workshop mode. The executive mode asks fewer questions and its report shows the lower confidence that follows |
 | W-D12 | Question wording (owner, 20 Dec 2026) | **LTM writes its own question bank.** Provider frameworks are inspiration only. Their questions are substantially reframed for this module, never copied, and each control links to the provider items it relates to |
 
 ### Resolved: MEA and decision G2
@@ -57,7 +64,7 @@ Free alternatives a CIO can already use: the AWS Well-Architected Tool, the Azur
 | P7 | **Automation and AI** | Partly in operational excellence | Infrastructure as code coverage, policy as code, CI/CD, drift detection, self-healing, AIOps and agent-driven operations |
 | P8 | **AI readiness** | Not covered as a pillar | Data foundations and lineage, GPU and quota capacity, model operations, guardrails, AI governance (NIST AI RMF, ISO/IEC 42001; EU AI Act for the EU) |
 
-**Open point (Q1):** P7 and P8 could be one pillar or two. This proposal keeps them separate, because one is about *how the cloud is run* and the other is about *what the cloud can host*.
+P7 and P8 stay separate (W-D13): one is about *how the cloud is run*, the other about *what the cloud can host*.
 
 ## 5. Control and question model
 
@@ -100,7 +107,7 @@ An overlay is data: extra controls, weight changes, and clause mappings. Every r
 |---|---|---|---|---|
 | BFSI | FFIEC guidance, NYDFS 23 NYCRR 500, PCI DSS | DORA, EBA outsourcing guidelines, PCI DSS | PRA SS2/21 and SS1/21, FCA operational resilience | SAMA Cyber Security Framework, CBUAE guidance, QCB rules |
 | Healthcare | HIPAA Security Rule, HITRUST | GDPR Article 9, EHDS | NHS DSPT, UK GDPR | UAE and Saudi health data rules |
-| FMCG, RCG | PCI DSS, state privacy laws (e.g. CCPA/CPRA) | GDPR, NIS2 where it applies | UK GDPR | National data protection laws |
+| FMCG and RCG (one overlay) | PCI DSS, state privacy laws (e.g. CCPA/CPRA) | GDPR, NIS2 where it applies | UK GDPR | National data protection laws |
 | Media and entertainment | Content security (e.g. MPA best practices, TPN) | Same, plus GDPR | Same, plus UK GDPR | Same |
 | Manufacturing | IEC 62443 for OT connected to cloud | NIS2, IEC 62443, Cyber Resilience Act | NIS Regulations, IEC 62443 | IEC 62443, national rules |
 
@@ -108,7 +115,7 @@ Cross-sector regional layers: GDPR, NIS2, the EU AI Act and the Data Act (EU); U
 
 **Industry-specific posture themes** that need no regulation to justify them: peak-season elasticity (RCG, FMCG, M&E), content delivery and protection (M&E), OT and edge connectivity (manufacturing), and data segregation for regulated data (BFSI, healthcare).
 
-**Open point (Q2):** FMCG and RCG overlap heavily, and one overlay may be enough.
+FMCG and RCG share one overlay (W-D14).
 
 ## 7. Automated evidence
 
@@ -167,22 +174,14 @@ Peer benchmarks appear only if a sourced dataset is approved (W-D8).
 |---|---|---|
 | W0 | Decisions | The open points in section 11 are answered and practice leads are assigned |
 | W1 | Control catalogue | Base controls for the eight pillars in LTM's own wording, each linked to the related items in the four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review |
-| W2 | Engine and consultant mode | Scoring with maturity and confidence, workload and estate scope, contract, golden outputs, audit. The full questionnaire works end to end without any cloud data |
+| W2 | Engine and both modes | Scoring with maturity and confidence, workload and estate scope, per-cloud scores with an overall roll-up, executive and workshop modes, contract, golden outputs, audit. Both questionnaires work end to end without any cloud data |
 | W3 | Offline collector | Collector scripts for AWS, Azure, Google Cloud and OCI, the bundle format, automated checks, and the override flow |
 | W4 | Report | PDF and backlog, roadmap, How LTM can help, coverage statement |
-| W5 | First overlays | One industry across US, EU and UK, sourced and reviewed by counsel. BFSI is suggested because the regulation is densest |
-| W6 | Live connectors | Temporary read-only access for each cloud and the scan audit log. The owner decides on data residency (W-D11) before the first live scan |
-| W7 | Remaining overlays | Healthcare, FMCG/RCG, M&E, manufacturing, and the GCC |
+| W5 | First overlay | BFSI across the US, EU, UK, Saudi Arabia, the UAE and Qatar, sourced and reviewed by counsel |
+| W6 | Live connectors | Temporary read-only access for AWS, Azure, Google Cloud and OCI, and the scan audit log. The owner decides on data residency (W-D11) before the first live scan |
+| W7 | Remaining overlays | Healthcare, FMCG and RCG, M&E and manufacturing, for the same markets |
 | W8 | Scorecard review | All 13 CIO-readiness areas assessed; validation report written |
 
-## 11. Open questions for the owner
+## 11. Open questions
 
-| # | Question |
-|---|---|
-| Q1 | Should Automation and AI (P7) and AI readiness (P8) be two pillars, as proposed, or one? |
-| Q2 | Should FMCG and RCG be one overlay or two? |
-| Q3 | Which GCC countries come first (for example Saudi Arabia, the UAE, Qatar), based on where the current clients are? Is MEA beyond the GCC needed? |
-| Q4 | Should OCI have live connectors from W6, or only the offline collector at first? |
-| Q5 | For estate reviews: one score across all clouds, or a score per cloud with an overall roll-up? |
-| Q6 | Which industry goes first in W5? |
-| Q7 | Is an executive mode (15–20 minutes) needed for a first CIO conversation, or is the workshop mode enough, given that consultants run it? |
+All open questions were answered on 20 Dec 2026 (W-D10 to W-D19). New questions will be added here as W1 raises them.
