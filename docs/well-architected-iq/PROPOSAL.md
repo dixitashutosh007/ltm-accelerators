@@ -1,0 +1,186 @@
+# Well-Architected IQ (working name): design proposal
+
+**Date:** 20 Dec 2026  **Status:** proposal for the product owner. Nothing is built.  **Owner:** product owner. Practice leads (AI agents) to be assigned: `cloud-modernization-lead` (main), with `sovereignty-compliance-lead`, `resilience-lead`, `finops-cost-lead` and `strategy-lead` for the pillars they know.
+
+The name is a placeholder; the module will be renamed before release. "Posture IQ" is not available: it was merged into Sovereign IQ on 26 Oct 2026.
+
+## 1. Purpose
+
+A consultant-led review of a client's **public cloud** posture across AWS, Azure, Google Cloud and Oracle Cloud (OCI). It covers one workload or the whole cloud estate. It answers one CIO question: *how good is our cloud posture, where does it fall short, and what do we fix first?*
+
+It combines two kinds of input in one assessment:
+- **Automated evidence**, read from the client's cloud using temporary read-only credentials.
+- **Consultant questions**, with objective and subjective answers, for whatever the cloud data cannot show (process, people, intent, governance).
+
+## 2. Owner decisions (20 Dec 2026)
+
+| # | Topic | Decision |
+|---|---|---|
+| W-D1 | Who runs it | LTM consultants only. No client self-service mode for now |
+| W-D2 | Unit of assessment | Either a **single workload** or the **whole cloud estate**, chosen when the assessment starts |
+| W-D3 | Relationship to other modules | **Standalone**, with no runtime dependency on other accelerators. Questions may be **copied** from earlier LTM assessments, with their source recorded. The AWS, Azure, Google Cloud and Oracle well-architected frameworks form the baseline; the bank goes deeper and can be customised |
+| W-D4 | Markets and industries | Regions: **US, EU, UK, MEA**. Industries: **BFSI, healthcare, FMCG, media and entertainment, retail and consumer goods (RCG), manufacturing** |
+| W-D5 | Cloud access | **Temporary read-only credentials.** The automated feed sits alongside objective and subjective questions; it does not replace them |
+| W-D6 | Output | All of the following: posture scores, a compliance view, what works well, what does not, what to improve, a priority list, actionable items and a roadmap |
+| W-D7 | Scope | **Public cloud only.** On-premises, private cloud and hybrid estates are out |
+| W-D8 | Benchmarks | Peer comparisons only if a sourced dataset is found. Otherwise none |
+| W-D9 | Pillars | **Automation and AI** is a pillar of its own, alongside AI readiness (see section 4) |
+
+### Conflict to resolve
+
+**MEA and decision G2.** On 4 Nov 2026 (G2, [GLOBAL-COVERAGE.md](../cio-readiness/GLOBAL-COVERAGE.md)) the owner decided that GCC content stays out until a named opportunity exists. W-D4 brings MEA in. Before any MEA regulatory content is sourced, the owner should either reopen G2 for this module or confirm that MEA is limited to the base framework, with no regional regulatory overlay.
+
+## 3. What sets it apart (scorecard area 1)
+
+Free alternatives a CIO can already use: the AWS Well-Architected Tool, the Azure Well-Architected Review, the Google Cloud Architecture Framework, Oracle's best-practices framework, and the cloud providers' own advisors and posture tools (Trusted Advisor, Azure Advisor, Defender for Cloud, Security Command Center, OCI Cloud Guard). This module goes further in six ways:
+
+1. **One control catalogue across four clouds.** Each control is written once, independent of any cloud, and linked to how AWS, Azure, Google Cloud and OCI implement it. A multi-cloud estate gets one comparable score; the provider tools each score only their own cloud.
+2. **Evidence-graded scoring.** Every answer records how it is known: checked automatically in the cloud, backed by a document, stated by the client, or unknown. The report shows **maturity** and **confidence** side by side. Where an automated check contradicts a client's statement, that contradiction is itself a finding.
+3. **Industry and regional overlays.** These add questions, raise the weight of controls that matter more in that sector, and map controls to the clauses they help meet. The provider frameworks offer only a few industry lenses, and no regional regulatory mapping.
+4. **Two pillars the provider frameworks don't have.** *Automation and AI* (how the estate is run) and *AI readiness* (whether the estate can host AI workloads safely).
+5. **A roadmap rather than a list of findings.** Findings are prioritised, sequenced and turned into actions, each with an owner and a time frame. A per-cloud technical backlog comes with it.
+6. **Commercial follow-through.** Every finding appears under "How LTM can help", typed as advisory, implementation or transformation, as the CIO-readiness framework requires.
+
+## 4. Pillars
+
+| # | Pillar | Baseline from | Where this module goes deeper |
+|---|---|---|---|
+| P1 | Operational excellence | All four frameworks | Operating model, platform engineering, landing-zone maturity, ownership and tagging |
+| P2 | Security | All four frameworks | Identity across clouds, data protection, key ownership, detection and response, supply chain |
+| P3 | Reliability | All four frameworks | Recovery objectives checked against the architecture actually deployed, and multi-region design |
+| P4 | Performance efficiency | All four frameworks | Right-sizing evidence, scaling behaviour, cost of performance |
+| P5 | Cost optimisation | All four frameworks | Unit economics, commitment coverage, waste found by the automated checks |
+| P6 | Sustainability | AWS, Azure, Google Cloud | Lighter coverage: region carbon data, utilisation, lifecycle policies. Full sustainability reporting is out of scope |
+| P7 | **Automation and AI** | Partly in operational excellence | Infrastructure as code coverage, policy as code, CI/CD, drift detection, self-healing, AIOps and agent-driven operations |
+| P8 | **AI readiness** | Not covered as a pillar | Data foundations and lineage, GPU and quota capacity, model operations, guardrails, AI governance (NIST AI RMF, ISO/IEC 42001; EU AI Act for the EU) |
+
+**Open point (Q1):** P7 and P8 could be one pillar or two. This proposal keeps them separate, because one is about *how the cloud is run* and the other is about *what the cloud can host*.
+
+## 5. Control and question model
+
+The question bank is data, edited as separate sources the way the Cost IQ bank is (questions, scoring and framework mapping are separate files). Each **control** carries:
+
+| Field | Purpose |
+|---|---|
+| `id`, `pillar`, `statement`, `rationale` | Written in LTM's own words |
+| `baseline` | Links to the equivalent AWS, Azure, Google Cloud and OCI framework items |
+| `provenance` | Where the wording came from: new, copied from another LTM accelerator (named, with version), or adapted from a provider framework |
+| `evidence` | How the control can be known: automated check per cloud, objective question, subjective question, document |
+| `maturity` | Levels 0–4, with a written anchor for each level so two consultants score the same way |
+| `weight` | Base weight; overlays may change it |
+| `scope` | Workload, estate, or both |
+| `overlays` | The industries and regions that add to it or reweight it |
+| `playbook` | Remediation per cloud, with a step to verify the fix (scorecard area 11) |
+
+### Question types
+
+- **Automated check:** a rule over the collected cloud data, for example "share of storage buckets with public access blocked". It fills the answer in and records the result as *verified*.
+- **Objective question:** has a factual answer, with options that don't overlap, plus *Unknown*. For example: "Are recovery objectives defined for this workload?"
+- **Subjective question:** a maturity rating against the written anchors, with the consultant's rationale. For example: "How well does the team practise incident response?"
+- **Evidence upload:** a document that turns a stated answer into an evidenced one.
+
+*Unknown* is always offered, and it counts as risk; it never flatters the score.
+
+### Hybrid flow
+
+1. The consultant sets the scope (workload or estate), the clouds, the industry and the regions.
+2. The automated feed runs and fills in every answer it can.
+3. The consultant reviews each automated answer. They may override one, but must give a reason, and the override is logged.
+4. The consultant asks the remaining objective and subjective questions in a workshop.
+5. The engine scores on the server (AGENT.md rule 2) and produces maturity and confidence for each control, each pillar and overall.
+
+## 6. Industry and regional overlays
+
+An overlay is data: extra controls, weight changes, and clause mappings. Every regulatory statement needs a primary source in the claims register, and counsel must review it before external use (scorecard areas 8 and 9). The regimes below are **candidates for the practice leads to source**; none has been verified yet.
+
+| Industry | US | EU | UK | MEA (subject to G2) |
+|---|---|---|---|---|
+| BFSI | FFIEC guidance, NYDFS 23 NYCRR 500, PCI DSS | DORA, EBA outsourcing guidelines, PCI DSS | PRA SS2/21 and SS1/21, FCA operational resilience | SAMA Cyber Security Framework, CBUAE guidance |
+| Healthcare | HIPAA Security Rule, HITRUST | GDPR Article 9, EHDS | NHS DSPT, UK GDPR | UAE and Saudi health data rules |
+| FMCG, RCG | PCI DSS, state privacy laws (e.g. CCPA/CPRA) | GDPR, NIS2 where it applies | UK GDPR | National data protection laws |
+| Media and entertainment | Content security (e.g. MPA best practices, TPN) | Same, plus GDPR | Same, plus UK GDPR | Same |
+| Manufacturing | IEC 62443 for OT connected to cloud | NIS2, IEC 62443, Cyber Resilience Act | NIS Regulations, IEC 62443 | IEC 62443, national rules |
+
+Cross-sector regional layers: GDPR, NIS2, the EU AI Act and the Data Act (EU); UK GDPR and the NIS Regulations (UK); federal and state privacy laws (US); and the national data protection laws and cloud controls, such as the Saudi NCA controls (MEA).
+
+**Industry-specific posture themes** that need no regulation to justify them: peak-season elasticity (RCG, FMCG, M&E), content delivery and protection (M&E), OT and edge connectivity (manufacturing), and data segregation for regulated data (BFSI, healthcare).
+
+**Open point (Q2):** FMCG and RCG overlap heavily, and one overlay may be enough.
+
+## 7. Automated evidence
+
+### Access: temporary and read-only
+
+| Cloud | Recommended access | Read-only scope (to be minimised in W3) |
+|---|---|---|
+| AWS | Cross-account IAM role assumed through STS with an ExternalId; the session expires on its own | `SecurityAudit`, plus view-only access for configuration |
+| Azure | App registration with a short-lived secret, or federated credentials | Reader and Security Reader on the scoped subscriptions |
+| Google Cloud | Service-account impersonation or workload identity federation; short-lived tokens | Viewer and Security Reviewer on the scoped projects |
+| OCI | API signing key for a user in a read-only group, removed after the scan | `inspect` and `read` policies on the scoped compartments |
+
+**Offline alternative:** a collector script that the client runs in their own cloud shell. It produces a JSON bundle the consultant uploads. This is for clients who will not issue any credentials, which is common in BFSI and the public sector. It also produces the same data the live connectors do, so it is built first and the connectors reuse its format.
+
+### Sources read (configuration only, never data contents)
+
+- **AWS:** Config, Security Hub, Trusted Advisor, IAM Access Analyzer, Cost Explorer, and the Well-Architected Tool API (to import reviews the client has already done)
+- **Azure:** Resource Graph, Advisor, Defender for Cloud, Policy, Cost Management
+- **Google Cloud:** Cloud Asset Inventory, Recommender, Security Command Center, billing export
+- **OCI:** Cloud Guard, Cloud Advisor, the Search service, cost reports
+
+### Handling rules
+
+- Credentials are held in memory for one scan job only. They are never written to storage, never logged, and never sent to the browser.
+- Every scan is logged: who ran it, which scope, which permissions were used, and when the access ended.
+- The collected data is client data. Hosting is AWS Mumbai (ap-south-1), so data from US, EU, UK and MEA clients is transferred to India. This falls under workstream S6 and needs a documented transfer basis before the first live scan.
+- Before scanning, the consultant shows the client exactly which permissions will be used.
+
+## 8. Output
+
+Following the CIO-readiness report structure:
+
+1. **Executive summary:** overall posture, the top risks, the top five decisions.
+2. **Posture by pillar:** maturity and confidence for each of the eight pillars, by cloud when the estate is multi-cloud.
+3. **What works well / what does not / what to improve:** for each pillar.
+4. **Compliance view:** controls mapped to the clauses of the overlays that apply, with a coverage statement listing the jurisdictions *not* assessed.
+5. **Priority list:** findings ranked by risk and effort.
+6. **Roadmap:** now, next and later, with owners and time frames.
+7. **Actionable backlog:** per cloud, exportable as CSV (Jira later).
+8. **How LTM can help:** each finding typed as advisory, implementation or transformation.
+9. **Methodology and sources:** the evidence grading, overrides, the provenance of the bank, and any assumptions.
+
+Peer benchmarks appear only if a sourced dataset is approved (W-D8).
+
+## 9. Build on the platform as it stands
+
+- The engine lives at `packages/engine-core/src/accelerators/well-architected-iq/`, with a request contract, golden outputs, and a place in `npm run audit:engines`.
+- The bank follows Cost IQ's modular layout: separate question, scoring and framework sources, named scoring methods, and an archive of every released bank.
+- Every API route uses the Cognito JWT authorizer. The page uses the shared session.
+- Constants are labelled as LTM heuristics. Every claim goes into the claims register.
+- The collector and the connectors are a separate service with their own IAM. The page never holds credentials.
+
+## 10. Phases
+
+| # | Phase | Outcome |
+|---|---|---|
+| W0 | Decisions | The open points in section 11 are answered, G2 is settled for MEA, and practice leads are assigned |
+| W1 | Control catalogue | Base controls for the eight pillars, mapped to all four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review |
+| W2 | Engine and consultant mode | Scoring with maturity and confidence, workload and estate scope, contract, golden outputs, audit. The full questionnaire works end to end without any cloud data |
+| W3 | Offline collector | Collector scripts for AWS, Azure, Google Cloud and OCI, the bundle format, automated checks, and the override flow |
+| W4 | Report | PDF and backlog, roadmap, How LTM can help, coverage statement |
+| W5 | First overlays | One industry across US, EU and UK, sourced and reviewed by counsel. BFSI is suggested because the regulation is densest |
+| W6 | Live connectors | Temporary read-only access for each cloud, the scan audit log, and S6 in place |
+| W7 | Remaining overlays | Healthcare, FMCG/RCG, M&E, manufacturing, and MEA if G2 allows |
+| W8 | Scorecard review | All 13 CIO-readiness areas assessed; validation report written |
+
+## 11. Open questions for the owner
+
+| # | Question |
+|---|---|
+| Q1 | Should Automation and AI (P7) and AI readiness (P8) be two pillars, as proposed, or one? |
+| Q2 | Should FMCG and RCG be one overlay or two? |
+| Q3 | MEA: reopen G2 for this module, or cover MEA with the base framework only? Which MEA countries come first? |
+| Q4 | Should OCI have live connectors from W6, or only the offline collector at first? |
+| Q5 | For estate reviews: one score across all clouds, or a score per cloud with an overall roll-up? |
+| Q6 | Which industry goes first in W5? |
+| Q7 | Provider framework wording: check the licence of each provider's published text before adapting any of it. The safer default is LTM wording with a link to each provider item |
+| Q8 | Is an executive mode (15–20 minutes) needed for a first CIO conversation, or is the workshop mode enough, given that consultants run it? |
