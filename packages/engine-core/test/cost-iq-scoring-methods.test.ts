@@ -1,7 +1,7 @@
 /**
  * Methodology 9.1.0 (modular design, step 3): scoring methods are a named registry in the bank (settings.scoring.methods), and
- * `method` names the method of record. Gravitas, the 9.0.0 weighting unchanged, is the method of record; Amplitude (9.2.0) is below. A further method
- * (Fulcrum, a Meridian profile) is a new entry in the registry, not an engine change, and needs the product owner's
+ * `method` names the method of record. Gravitas, the 9.0.0 weighting unchanged, is the method of record; Amplitude (9.2.0) and Fulcrum (9.3.0) are below. A further method
+ * (a Meridian profile) is a new entry in the registry, not an engine change, and needs the product owner's
  * approval like any methodology change. A method that is not registered is refused, never replaced by the default.
  */
 import { describe, it, expect } from 'vitest';
@@ -34,7 +34,7 @@ describe('Cost IQ 9.1.0: the scoring-method registry', () => {
   it('registers Gravitas as the method of record and Amplitude (9.2.0) as a comparison method, both approved by the product owner', () => {
     const sc = cfg.settings.scoring;
     expect(sc).toMatchObject({ registry: 'costiq-scoring-methods/1', method: 'gravitas', since: '9.1.0' });
-    expect(Object.keys(sc.methods)).toEqual(['gravitas', 'amplitude']);
+    expect(Object.keys(sc.methods)).toEqual(['gravitas', 'amplitude', 'fulcrum']);
     expect(sc.methods.amplitude).toMatchObject({ name: 'Amplitude', role: 'Comparison', model: 'weighted', since: '9.2.0', approvedBy: 'Product owner', approvedOn: '2026-12-20' });
     expect(sc.methods.gravitas).toMatchObject({ name: 'Gravitas', role: 'Method of record', model: 'weighted', since: '9.0.0', approvedBy: 'Product owner', approvedOn: '2026-12-18' });
     for (const k of ['model', 'tierWeights', 'criticalGapCap', 'minimumWeight', 'modifiers']) expect(sc[k], k).toBeUndefined();
@@ -57,7 +57,7 @@ describe('Cost IQ 9.1.0: the scoring-method registry', () => {
 
   it('refuses a method that is not registered, or one with an unknown model, rather than falling back to the default', () => {
     const a = goldens.clients[0].answers;
-    expect(() => engine.evaluate(cfg, { answers: a, options: { scoringMethod: 'fulcrum' } })).toThrow('scoring method fulcrum is not registered in this bank');
+    expect(() => engine.evaluate(cfg, { answers: a, options: { scoringMethod: 'meridian' } })).toThrow('scoring method meridian is not registered in this bank');
     expect(() => engine.evaluate(cfg, { answers: a, options: { scoringMethod: 'toString' } })).toThrow('not registered');
     const bad = clone(cfg); bad.settings.scoring.methods.gravitas.model = 'spend';
     expect(() => engine.evaluate(bad, { answers: a })).toThrow('scoring method gravitas has an unknown model: spend');
@@ -139,5 +139,52 @@ describe('Cost IQ 9.2.0: Amplitude, the comparison method', () => {
   it('is not reachable through the services: they refuse engine options, so every stored result is scored with Gravitas', () => {
     expect(() => adapter.evaluateCostIq({ answers: client('profile: mixed'), options: { scoringMethod: 'amplitude' } })).toThrow();
     expect(adapter.evaluateCostIq({ answers: client('profile: mixed') }).scoring.method).toEqual({ id: 'gravitas', name: 'Gravitas' });
+  });
+});
+
+/**
+ * Methodology 9.3.0 (owner decision of 20 Dec 2026, "Fulcrum Option 1"): Fulcrum is Gravitas with the spend weighting of the cost headline unbounded. Gravitas
+ * weights each spend-tied cost dimension by its share of spend relative to the average, held between half and twice an equal weight (decision 1, 30 Nov
+ * 2026); Fulcrum drops those bounds. Spend transparency, cost governance and operations keep weight 1; dimension scores and the value headline are
+ * Gravitas's. It needs a valid spend split and refuses to score without one. A comparison method, not reachable from the services.
+ */
+describe('Cost IQ 9.3.0: Fulcrum, the spend-weighted comparison method', () => {
+  const ful = cfg.settings.scoring.methods.fulcrum, grav = cfg.settings.scoring.methods.gravitas;
+  // Illustrative split used in the design of 20 Dec 2026 (percentages only, not client data).
+  const SPLIT = { CLOUD: 40, SAAS: 15, APPS: 15, PEOPLE: 15, INFRA: 10, NETWORK: 5 };
+  const withSplit = (id: string) => ({ ...goldens.clients.find((x: any) => x.id === id).answers, ...Object.fromEntries(Object.entries(SPLIT).map(([k, v]) => [`BASE:SHARE:${k}`, v])) });
+
+  it('is Gravitas plus an unbounded spend weighting that requires a valid split', () => {
+    expect(ful).toMatchObject({ name: 'Fulcrum', role: 'Comparison', model: 'weighted', since: '9.3.0', approvedBy: 'Product owner', approvedOn: '2026-12-20', headlineWeighting: { basis: 'spend-split', bounds: null, requiresValidSplit: true } });
+    for (const k of ['tierWeights', 'unknown', 'criticalGapCap', 'minimumWeight', 'factorBounds', 'modifiers']) expect(ful[k], k).toEqual(grav[k]);
+    expect(grav.headlineWeighting).toBeUndefined();
+  });
+
+  it('scores the illustrative split as measured in the design, with Gravitas\'s dimensions and value headline', () => {
+    const expected: Record<string, [number, number]> = { 'profile: mixed': [49, 48], 'profile: outsourced': [43, 39], 'profile: cloud-heavy': [57, 58] };
+    for (const [id, [gCost, fCost]] of Object.entries(expected)) {
+      const g = adapter.evaluateCostIq({ answers: withSplit(id) }), f = adapter.evaluateWithMethod({ answers: withSplit(id) }, 'fulcrum');
+      expect([g.headlines.costIQ, f.headlines.costIQ], id).toEqual([gCost, fCost]);
+      expect(f.headlines.valueIQ, id).toBe(g.headlines.valueIQ);
+      expect(f.dimensions.map((d: any) => d.score), id).toEqual(g.dimensions.map((d: any) => d.score));
+      expect(f.scoring.method, id).toEqual({ id: 'fulcrum', name: 'Fulcrum' });
+      for (const d of ['COST-01', 'COST-02', 'COST-08']) expect(f.weighting.weights[d], `${id} ${d}`).toBe(1);
+    }
+    // Unbounded: a dimension with 40% of spend counts more than twice an equal weight under Fulcrum, and exactly twice under Gravitas.
+    expect(adapter.evaluateWithMethod({ answers: withSplit('profile: cloud-heavy') }, 'fulcrum').weighting.weights['COST-03']).toBeGreaterThan(2);
+    expect(adapter.evaluateCostIq({ answers: withSplit('profile: cloud-heavy') }).weighting.weights['COST-03']).toBe(2);
+  });
+
+  it('refuses to score without a valid spend split rather than falling back', () => {
+    const a = goldens.clients.find((x: any) => x.id === 'profile: mixed').answers;
+    expect(() => adapter.evaluateWithMethod({ answers: a }, 'fulcrum')).toThrow('scoring method fulcrum needs a valid spend split');
+    // A split that does not sum to 95-105 is already refused by the input contract, whatever the method.
+    expect(() => adapter.evaluateWithMethod({ answers: { ...a, 'BASE:SHARE:CLOUD': 40 } }, 'fulcrum')).toThrow('share_total');
+  });
+
+  it('leaves the method of record unchanged and is not reachable through the services', () => {
+    for (const id of ['profile: mixed', 'profile: outsourced']) expect(adapter.evaluateWithMethod({ answers: withSplit(id) }, null)).toEqual(adapter.evaluateCostIq({ answers: withSplit(id) }));
+    expect(() => adapter.evaluateCostIq({ answers: withSplit('profile: mixed'), options: { scoringMethod: 'fulcrum' } })).toThrow();
+    expect(() => adapter.evaluateWithMethod({ answers: withSplit('profile: mixed') }, 'meridian')).toThrow('not registered');
   });
 });

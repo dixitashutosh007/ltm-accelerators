@@ -2,9 +2,9 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.2.0",
-    "releaseId": "COSTIQ-2.4.0-PREVIEW",
-    "releaseStatus": "approved",
+    "masterVersion": "9.3.0",
+    "releaseId": "COSTIQ-2.5.0-PREVIEW",
+    "releaseStatus": "draft",
     "lastUpdated": "2026-12-20",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
@@ -11118,7 +11118,7 @@
       "registry": "costiq-scoring-methods/1",
       "method": "gravitas",
       "since": "9.1.0",
-      "note": "The scoring methods this bank can score with, by id; `method` is the method of record, used unless a run names another. Each method gives its parameters and the engine model that applies them, so a new method is a new entry here, not an engine change. Only a method approved by the product owner may be added. Gravitas is the 9.0.0 weighting unchanged. Amplitude (9.2.0) is Gravitas with the weighting removed, for comparison only. Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights.",
+      "note": "The scoring methods this bank can score with, by id; `method` is the method of record, used unless a run names another. Each method gives its parameters and the engine model that applies them, so a new method is a new entry here, not an engine change. Only a method approved by the product owner may be added. Gravitas is the 9.0.0 weighting unchanged. Amplitude (9.2.0) is Gravitas with the weighting removed, for comparison only. Fulcrum (9.3.0) is Gravitas with the spend weighting of the cost headline unbounded, and needs a valid spend split. Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights.",
       "methods": {
         "gravitas": {
           "name": "Gravitas",
@@ -11276,6 +11276,143 @@
             1
           ],
           "modifiers": []
+        },
+        "fulcrum": {
+          "name": "Fulcrum",
+          "role": "Comparison",
+          "summary": "Spend-weighted: Gravitas, with the cost headline weighted fully by the client's split of spend. Each cost dimension tied to spend categories counts in proportion to its share of spend relative to the average, with no bounds (Gravitas holds it between half and twice an equal weight); spend transparency, cost governance and operations count equally. Dimension scores and the value headline are Gravitas's. It needs a valid spend split and refuses to score without one.",
+          "approvedBy": "Product owner",
+          "approvedOn": "2026-12-20",
+          "model": "weighted",
+          "since": "9.3.0",
+          "tierWeights": {
+            "critical": 3,
+            "important": 2,
+            "supporting": 1
+          },
+          "unknown": {
+            "critical": "lowest",
+            "other": "excluded"
+          },
+          "criticalGapCap": 50,
+          "minimumWeight": 3,
+          "factorBounds": [
+            0.75,
+            1.5
+          ],
+          "modifiers": [
+            {
+              "id": "M2",
+              "name": "Regulated",
+              "factor": 1.5,
+              "questions": [
+                "ADP-38",
+                "ADP-105",
+                "ADP-94",
+                "ADP-27",
+                "ADP-76",
+                "ADP-93"
+              ],
+              "when": {
+                "any": [
+                  {
+                    "questionId": "CORE-02",
+                    "anyOf": [
+                      "BANKING_FINANCIAL_SERVICES",
+                      "INSURANCE",
+                      "HEALTHCARE_LIFE_SCIENCES",
+                      "ENERGY_UTILITIES",
+                      "PUBLIC_SECTOR",
+                      "TELECOM"
+                    ]
+                  },
+                  {
+                    "questionId": "ADP-28",
+                    "atLeast": 20
+                  }
+                ]
+              }
+            },
+            {
+              "id": "M3",
+              "name": "Scale (large)",
+              "factor": 1.25,
+              "questions": [
+                "CORE-30",
+                "ADP-74",
+                "ADP-89",
+                "ADP-95",
+                "ADP-96",
+                "ADP-97",
+                "ADP-104",
+                "ADP-71",
+                "ADP-48"
+              ],
+              "when": {
+                "any": [
+                  {
+                    "questionId": "CORE-04",
+                    "anyOf": [
+                      "100M_500M",
+                      "500M_1B",
+                      "GT1B"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "M3S",
+              "name": "Scale (small)",
+              "factor": 0.75,
+              "questions": [
+                "CORE-47",
+                "ADP-80",
+                "ADP-67",
+                "ADP-69",
+                "ADP-62"
+              ],
+              "when": {
+                "any": [
+                  {
+                    "questionId": "CORE-04",
+                    "anyOf": [
+                      "LT5M",
+                      "5M_25M"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "M4",
+              "name": "Sourcing",
+              "factor": 1.5,
+              "questions": [
+                "ADP-14",
+                "ADP-36",
+                "CORE-37",
+                "ADP-63",
+                "ADP-18"
+              ],
+              "when": {
+                "any": [
+                  {
+                    "questionId": "CORE-36",
+                    "anyOf": [
+                      "50_75",
+                      "GT75"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "headlineWeighting": {
+            "basis": "spend-split",
+            "bounds": null,
+            "requiresValidSplit": true
+          }
         }
       }
     }
@@ -11283,7 +11420,7 @@
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.2.0 (20 Dec 2026): Amplitude added to the scoring-method registry as a comparison method (Gravitas with the weighting removed); Gravitas stays the method of record. Scores, findings and question wording are unchanged.",
+    "lastChange": "9.3.0 (20 Dec 2026): Fulcrum added to the scoring-method registry as a comparison method (Gravitas with the spend weighting of the cost headline unbounded; needs a valid spend split); Gravitas stays the method of record. Scores, findings and question wording are unchanged.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",
