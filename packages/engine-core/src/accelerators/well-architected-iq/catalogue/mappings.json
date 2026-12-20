@@ -2,23 +2,31 @@
   "catalogueVersion": "0.1.0",
   "status": "draft",
   "statusAsOf": "2026-12-20",
-  "note": "Where each control relates to the provider frameworks (inspiration only, never the source of wording) and which LTM questions it was adapted from. Every provider reference stays verified: false until checked against the provider's published framework; the catalogue cannot be released while any are unverified.",
+  "note": "Where each control relates to the provider frameworks (inspiration only, never the source of wording) and which LTM questions it was adapted from. verified: true means the item exists under that ID and title in the provider's published framework as read on the date in 'frameworks'; whether the item fits the control is a judgement for the practice-lead review. Google Cloud links name principle pages; Oracle links name topics on the framework's overview page.",
   "frameworks": {
     "aws": {
       "name": "AWS Well-Architected Framework",
-      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+      "edition": "latest; document history entry dated 16 Nov 2026",
+      "readOn": "2026-12-20"
     },
     "azure": {
       "name": "Microsoft Azure Well-Architected Framework",
-      "url": "https://learn.microsoft.com/en-us/azure/well-architected/"
+      "url": "https://learn.microsoft.com/en-us/azure/well-architected/",
+      "edition": "design-review checklists: reliability, security and cost dated Nov 2023; operational excellence 11 Feb 2026; performance efficiency 20 Apr 2026",
+      "readOn": "2026-12-20"
     },
     "gcp": {
       "name": "Google Cloud Well-Architected Framework",
-      "url": "https://cloud.google.com/architecture/framework"
+      "url": "https://docs.cloud.google.com/architecture/framework",
+      "edition": "last updated 13 Oct 2026",
+      "readOn": "2026-12-20"
     },
     "oci": {
-      "name": "Best practices framework for Oracle Cloud Infrastructure",
-      "url": "https://docs.oracle.com/en/solutions/oci-best-practices/"
+      "name": "Well-Architected Framework for Oracle Cloud Infrastructure",
+      "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+      "edition": "page dated 2 May 2025",
+      "readOn": "2026-12-20"
     }
   },
   "ltmBanks": {
@@ -54,27 +62,31 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 2",
-          "title": "How do you structure your organization to support your business outcomes?",
-          "verified": false
+          "ref": "FND 4",
+          "title": "Resource and inventory management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd04.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:01",
-          "title": "Team culture and responsibilities",
-          "verified": false
+          "title": "Define your standard practices to develop and operate your workload",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/devops-culture",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "operational-excellence/manage-and-optimize-cloud-resources",
+          "title": "Operational excellence: Manage and optimize cloud resources",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-and-optimize-cloud-resources",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Cost tracking and management",
+          "title": "Performance and cost optimization: Cost tracking and management",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -91,27 +103,38 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 1",
-          "title": "How do you determine what your priorities are?",
-          "verified": false
+          "ref": "OPS 2",
+          "title": "Derive essential insights",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "PERF 1",
+          "title": "Validate workload performance requirements",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf01.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:04",
-          "title": "Reliability targets",
-          "verified": false
+          "title": "Define reliability and recovery targets",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "reliability/set-targets",
+          "title": "Reliability: Set realistic targets for reliability",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/set-targets",
+          "verified": true
         },
         {
-          "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "framework": "gcp",
+          "ref": "reliability/define-reliability-based-on-user-experience-goals",
+          "title": "Reliability: Define reliability based on user-experience goals",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/define-reliability-based-on-user-experience-goals",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -121,33 +144,38 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 4",
-          "title": "How do you implement observability in your workload?",
-          "verified": false
+          "ref": "OPS 1",
+          "title": "Observe from multiple perspectives",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops01.html",
+          "verified": true
         },
         {
           "framework": "aws",
-          "ref": "OPS 8",
-          "title": "How do you utilize workload observability in your organization?",
-          "verified": false
+          "ref": "FND 3",
+          "title": "Central observability management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd03.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:07",
-          "title": "Monitoring system",
-          "verified": false
+          "title": "Design a monitoring stack",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/observability",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "reliability/observability",
+          "title": "Reliability: Detect potential failures by using observability",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/observability",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Workload monitoring",
+          "title": "Operational efficiency: Workload monitoring",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -164,33 +192,38 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 10",
-          "title": "How do you manage workload and operations events?",
-          "verified": false
+          "ref": "OPS 6",
+          "title": "Create an effective event response",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops06.html",
+          "verified": true
         },
         {
           "framework": "aws",
-          "ref": "OPS 11",
-          "title": "How do you evolve operations?",
-          "verified": false
+          "ref": "OPS 7",
+          "title": "Learn and evolve from events",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:08",
-          "title": "Incident management",
-          "verified": false
+          "title": "Establish a clear, structured incident management process",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/incident-response",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "operational-excellence/manage-incidents-and-problems",
+          "title": "Operational excellence: Manage incidents and problems",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-incidents-and-problems",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Operations support",
+          "title": "Operational efficiency: Operations support",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -200,39 +233,38 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 5",
-          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
-          "verified": false
+          "ref": "OPS 3",
+          "title": "Adopt change flow processes with quality gates",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03.html",
+          "verified": true
         },
         {
           "framework": "aws",
-          "ref": "OPS 6",
-          "title": "How do you mitigate deployment risks?",
-          "verified": false
+          "ref": "OPS 4",
+          "title": "Mitigate deployment risks",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops04.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:11",
-          "title": "Safe deployment practices",
-          "verified": false
-        },
-        {
-          "framework": "azure",
-          "ref": "OE:12",
-          "title": "Deployment failure mitigation",
-          "verified": false
+          "title": "Clearly define your workload's safe deployment practices",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "operational-excellence/automate-and-manage-change",
+          "title": "Operational excellence: Automate and manage change",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Deployment strategy",
+          "title": "Operational efficiency: Deployment strategy",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -242,21 +274,31 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 7",
-          "title": "How do you know that you are ready to support a workload?",
-          "verified": false
+          "ref": "OPS 5",
+          "title": "Establish workload supportability for production",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops05.html",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:02",
+          "title": "Use standardization as a way to make routine, ad-hoc, and emergency operations consistent and predictable",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/formalize-operations-tasks",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "title": "Operational excellence: Ensure operational readiness and performance using CloudOps",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Operations support",
+          "title": "Operational efficiency: Operations support",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -266,39 +308,45 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "SEC 1",
-          "title": "How do you securely operate your workload?",
-          "verified": false
+          "ref": "FND 1",
+          "title": "Multi-account environment",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd01.html",
+          "verified": true
         },
         {
           "framework": "aws",
-          "ref": "COST 2",
-          "title": "How do you govern usage?",
-          "verified": false
+          "ref": "SEC 1",
+          "title": "Securely operate your workload",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec01.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:04",
-          "title": "Segmentation",
-          "verified": false
+          "title": "Create intentional segmentation and perimeters",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/segmentation",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:04",
-          "title": "Spending guardrails",
-          "verified": false
+          "title": "Set spending guardrails",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/set-spending-guardrails",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "operational-excellence/manage-and-optimize-cloud-resources",
+          "title": "Operational excellence: Manage and optimize cloud resources",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-and-optimize-cloud-resources",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Resource isolation and access control",
+          "title": "Security and compliance: Resource isolation and access control",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -321,33 +369,24 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 9",
-          "title": "How do you understand the health of your operations?",
-          "verified": false
-        },
-        {
-          "framework": "aws",
-          "ref": "OPS 11",
-          "title": "How do you evolve operations?",
-          "verified": false
+          "ref": "OPS 7",
+          "title": "Learn and evolve from events",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:01",
-          "title": "Team culture and responsibilities",
-          "verified": false
+          "title": "Define your standard practices to develop and operate your workload",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/devops-culture",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "operational-excellence/continuously-improve-and-innovate",
+          "title": "Operational excellence: Continuously improve and innovate",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/continuously-improve-and-innovate",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -357,21 +396,31 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 10",
-          "title": "How do you manage workload and operations events?",
-          "verified": false
+          "ref": "OPS 5",
+          "title": "Establish workload supportability for production",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops05.html",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:08",
+          "title": "Establish a clear, structured incident management process",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/incident-response",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "title": "Operational excellence: Ensure operational readiness and performance using CloudOps",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Operations support",
+          "title": "Operational efficiency: Operations support",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -382,26 +431,37 @@
         {
           "framework": "aws",
           "ref": "SEC 1",
-          "title": "How do you securely operate your workload?",
-          "verified": false
+          "title": "Securely operate your workload",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec01.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 5",
+          "title": "Security and compliance",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd05.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:01",
-          "title": "Security baseline",
-          "verified": false
+          "title": "Establish a security baseline",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/establish-baseline",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-security-by-design",
+          "title": "Security, privacy, and compliance: Implement security by design",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-security-by-design",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Optimizing security postures",
+          "title": "Security and compliance: Optimizing security postures",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -412,26 +472,37 @@
         {
           "framework": "aws",
           "ref": "SEC 2",
-          "title": "How do you manage authentication for people and machines?",
-          "verified": false
+          "title": "Identity management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec02.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 2",
+          "title": "Identity and access management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd02.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:05",
-          "title": "Identity and access management",
-          "verified": false
+          "title": "Implement strict, conditional, and auditable identity and access management (IAM)",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-zero-trust",
+          "title": "Security, privacy, and compliance: Implement zero trust",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-zero-trust",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "User authentication and authorization",
+          "title": "Security and compliance: User authentication and authorization",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -449,26 +520,30 @@
         {
           "framework": "aws",
           "ref": "SEC 3",
-          "title": "How do you manage permissions for people and machines?",
-          "verified": false
+          "title": "Permissions management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec03.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:05",
-          "title": "Identity and access management",
-          "verified": false
+          "title": "Implement strict, conditional, and auditable identity and access management (IAM)",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-zero-trust",
+          "title": "Security, privacy, and compliance: Implement zero trust",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-zero-trust",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Resource isolation and access control",
+          "title": "Security and compliance: Resource isolation and access control",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -479,26 +554,30 @@
         {
           "framework": "aws",
           "ref": "SEC 2",
-          "title": "How do you manage authentication for people and machines?",
-          "verified": false
+          "title": "Identity management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec02.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:09",
-          "title": "Application secrets",
-          "verified": false
+          "title": "Protect application secrets",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-security-by-design",
+          "title": "Security, privacy, and compliance: Implement security by design",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-security-by-design",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "User authentication and authorization",
+          "title": "Security and compliance: User authentication and authorization",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -509,32 +588,37 @@
         {
           "framework": "aws",
           "ref": "SEC 5",
-          "title": "How do you protect your network resources?",
-          "verified": false
+          "title": "Protecting networks",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:04",
-          "title": "Segmentation",
-          "verified": false
+          "title": "Create intentional segmentation and perimeters",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/segmentation",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:06",
-          "title": "Network controls",
-          "verified": false
+          "title": "Isolate, filter, and control network traffic",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/networking",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-zero-trust",
+          "title": "Security, privacy, and compliance: Implement zero trust",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-zero-trust",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Network security",
+          "title": "Security and compliance: Network security",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -545,26 +629,30 @@
         {
           "framework": "aws",
           "ref": "SEC 7",
-          "title": "How do you classify your data?",
-          "verified": false
+          "title": "Data classification",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec07.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:03",
-          "title": "Data classification",
-          "verified": false
+          "title": "Classify and consistently apply sensitivity and information type labels",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/data-classification",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/meet-regulatory-compliance-and-privacy-needs",
+          "title": "Security, privacy, and compliance: Meet regulatory, compliance, and privacy needs",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/meet-regulatory-compliance-and-privacy-needs",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Data protection",
+          "title": "Security and compliance: Data protection",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -588,32 +676,44 @@
         {
           "framework": "aws",
           "ref": "SEC 8",
-          "title": "How do you protect your data at rest?",
-          "verified": false
+          "title": "Protecting data at rest",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec08.html",
+          "verified": true
         },
         {
           "framework": "aws",
           "ref": "SEC 9",
-          "title": "How do you protect your data in transit?",
-          "verified": false
+          "title": "Protecting data in transit",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec09.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:07",
-          "title": "Encryption",
-          "verified": false
+          "title": "Encrypt data by using modern, industry-standard methods",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/encryption",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-security-by-design",
+          "title": "Security, privacy, and compliance: Implement security by design",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-security-by-design",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Data protection",
+          "title": "Security and compliance: Data protection",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
+        },
+        {
+          "framework": "oci",
+          "ref": "Database security",
+          "title": "Security and compliance: Database security",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -637,26 +737,37 @@
         {
           "framework": "aws",
           "ref": "SEC 6",
-          "title": "How do you protect your compute resources?",
-          "verified": false
+          "title": "Protecting compute",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec06.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:08",
-          "title": "Hardening",
-          "verified": false
+          "title": "Harden all workload components",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/harden-resources",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-preemptive-cyber-defense",
+          "title": "Security, privacy, and compliance: Implement preemptive cyber defense",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-preemptive-cyber-defense",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Optimizing security postures",
+          "title": "Security and compliance: Optimizing security postures",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
+        },
+        {
+          "framework": "oci",
+          "ref": "OS management",
+          "title": "Operational efficiency: OS management",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -667,26 +778,30 @@
         {
           "framework": "aws",
           "ref": "SEC 4",
-          "title": "How do you detect and investigate security events?",
-          "verified": false
+          "title": "Detection",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec04.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:10",
-          "title": "Monitoring and threat detection",
-          "verified": false
+          "title": "Implement a holistic monitoring strategy",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/monitor-threats",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-preemptive-cyber-defense",
+          "title": "Security, privacy, and compliance: Implement preemptive cyber defense",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-preemptive-cyber-defense",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Environment monitoring and auditing",
+          "title": "Security and compliance: Environment monitoring and auditing",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -697,26 +812,30 @@
         {
           "framework": "aws",
           "ref": "SEC 10",
-          "title": "How do you anticipate, respond to, and recover from incidents?",
-          "verified": false
+          "title": "Incident response",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec10.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:12",
-          "title": "Incident response",
-          "verified": false
+          "title": "Define and test effective incident response procedures",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/incident-response",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-preemptive-cyber-defense",
+          "title": "Security, privacy, and compliance: Implement preemptive cyber defense",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-preemptive-cyber-defense",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Environment monitoring and auditing",
+          "title": "Security and compliance: Environment monitoring and auditing",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -734,32 +853,30 @@
         {
           "framework": "aws",
           "ref": "SEC 11",
-          "title": "How do you incorporate and validate the security properties of applications throughout the design, development, and deployment lifecycle?",
-          "verified": false
+          "title": "Application security",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec11.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:02",
-          "title": "Secure development lifecycle",
-          "verified": false
+          "title": "Align secure development lifecycle (SDL) throughout the software development lifecycle",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/secure-development-lifecycle",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:11",
-          "title": "Security testing",
-          "verified": false
+          "title": "Establish a comprehensive testing regimen",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/test",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "security/implement-shift-left-security",
+          "title": "Security, privacy, and compliance: Implement shift-left security",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-shift-left-security",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -769,27 +886,38 @@
       "baseline": [
         {
           "framework": "aws",
+          "ref": "SEC 3",
+          "title": "Permissions management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec03.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
           "ref": "SEC 8",
-          "title": "How do you protect your data at rest?",
-          "verified": false
+          "title": "Protecting data at rest",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec08.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:06",
-          "title": "Network controls",
-          "verified": false
+          "title": "Isolate, filter, and control network traffic",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/networking",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-zero-trust",
+          "title": "Security, privacy, and compliance: Implement zero trust",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-zero-trust",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Data protection",
+          "title": "Security and compliance: Data protection",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -800,26 +928,30 @@
         {
           "framework": "aws",
           "ref": "REL 13",
-          "title": "How do you plan for disaster recovery (DR)?",
-          "verified": false
+          "title": "Plan for Disaster Recovery (DR)",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:04",
-          "title": "Reliability targets",
-          "verified": false
+          "title": "Define reliability and recovery targets",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
+          "ref": "reliability/set-targets",
+          "title": "Reliability: Set realistic targets for reliability",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/set-targets",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "Disaster recovery",
+          "title": "Reliability and resilience: Disaster recovery",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -843,32 +975,37 @@
         {
           "framework": "aws",
           "ref": "REL 10",
-          "title": "How do you use fault isolation to protect your workload?",
-          "verified": false
+          "title": "Use fault isolation to protect your workload",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10.html",
+          "verified": true
         },
         {
           "framework": "aws",
           "ref": "REL 11",
-          "title": "How do you design your workload to withstand component failures?",
-          "verified": false
+          "title": "Design your workload to withstand component failures",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel11.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:05",
-          "title": "Redundancy",
-          "verified": false
+          "title": "Add redundancy at different levels, especially for critical flows",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
+          "ref": "reliability/build-highly-available-systems",
+          "title": "Reliability: Build high availability through redundancy",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/build-highly-available-systems",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "Fault-tolerant network architecture",
+          "title": "Reliability and resilience: Fault-tolerant network architecture",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -886,26 +1023,30 @@
         {
           "framework": "aws",
           "ref": "REL 9",
-          "title": "How do you back up data?",
-          "verified": false
+          "title": "Back up data",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:09",
-          "title": "Business continuity and disaster recovery",
-          "verified": false
+          "title": "Implement structured, tested, and documented disaster recovery (DR) plans",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
+          "ref": "reliability/perform-testing-for-recovery-from-data-loss",
+          "title": "Reliability: Perform testing for recovery from data loss",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-data-loss",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "Data backup",
+          "title": "Reliability and resilience: Data backup",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -929,38 +1070,44 @@
         {
           "framework": "aws",
           "ref": "REL 12",
-          "title": "How do you test reliability?",
-          "verified": false
+          "title": "Test reliability",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel12.html",
+          "verified": true
         },
         {
           "framework": "aws",
           "ref": "REL 13",
-          "title": "How do you plan for disaster recovery (DR)?",
-          "verified": false
+          "title": "Plan for Disaster Recovery (DR)",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:08",
-          "title": "Reliability testing",
-          "verified": false
+          "title": "Test for resiliency and availability scenarios by applying the principles of chaos engineering",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/reliability-test",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:09",
-          "title": "Business continuity and disaster recovery",
-          "verified": false
+          "title": "Implement structured, tested, and documented disaster recovery (DR) plans",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
+          "ref": "reliability/perform-testing-for-recovery-from-failures",
+          "title": "Reliability: Perform testing for recovery from failures",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-failures",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "Disaster recovery",
+          "title": "Reliability and resilience: Disaster recovery",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -984,26 +1131,37 @@
         {
           "framework": "aws",
           "ref": "REL 7",
-          "title": "How do you design your workload to adapt to changes in demand?",
-          "verified": false
+          "title": "Design your workload to adapt to changes in demand",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel07.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:06",
-          "title": "Scaling",
-          "verified": false
+          "title": "Implement a timely and reliable scaling strategy at the application, data, and infrastructure levels",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/scaling",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
+          "ref": "reliability/horizontal-scalability",
+          "title": "Reliability: Take advantage of horizontal scalability",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/horizontal-scalability",
+          "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "performance-optimization/elasticity",
+          "title": "Performance optimization: Take advantage of elasticity",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/elasticity",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "Scalability",
+          "title": "Reliability and resilience: Scalability",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1014,26 +1172,30 @@
         {
           "framework": "aws",
           "ref": "REL 1",
-          "title": "How do you manage service quotas and constraints?",
-          "verified": false
+          "title": "Manage service quotas and constraints",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel01.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:02",
-          "title": "Capacity planning",
-          "verified": false
+          "title": "Conduct capacity planning",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/capacity-planning",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
+          "ref": "performance-optimization/plan-resource-allocation",
+          "title": "Performance optimization: Plan resource allocation",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/plan-resource-allocation",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "Service limits and quotas",
+          "title": "Reliability and resilience: Service limits and quotas",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1044,38 +1206,37 @@
         {
           "framework": "aws",
           "ref": "REL 4",
-          "title": "How do you design interactions in a distributed system to prevent failures?",
-          "verified": false
+          "title": "Design interactions in a distributed system to prevent failures",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04.html",
+          "verified": true
         },
         {
           "framework": "aws",
           "ref": "REL 5",
-          "title": "How do you design interactions in a distributed system to mitigate or withstand failures?",
-          "verified": false
+          "title": "Design interactions in a distributed system to mitigate or withstand failures",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:03",
-          "title": "Failure mode analysis",
-          "verified": false
+          "title": "Use failure mode analysis (FMA) to identify potential failures in your workload",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/failure-mode-analysis",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:07",
-          "title": "Self-healing and self-preservation",
-          "verified": false
+          "title": "Strengthen the resiliency of your workload by implementing self-preservation and self-healing measures",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/self-preservation",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "reliability/graceful-degradation",
+          "title": "Reliability: Design for graceful degradation",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/graceful-degradation",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1093,26 +1254,30 @@
         {
           "framework": "aws",
           "ref": "REL 6",
-          "title": "How do you monitor workload resources?",
-          "verified": false
+          "title": "Monitor workload resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel06.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:10",
-          "title": "Health monitoring and alerting",
-          "verified": false
+          "title": "Continuously measure and track system health using uptime and reliability indicators",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/monitoring",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
+          "ref": "reliability/observability",
+          "title": "Reliability: Detect potential failures by using observability",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/observability",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "Health checks",
+          "title": "Reliability and resilience: Health checks",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1123,26 +1288,23 @@
         {
           "framework": "aws",
           "ref": "REL 12",
-          "title": "How do you test reliability?",
-          "verified": false
+          "title": "Test reliability",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel12.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:08",
-          "title": "Reliability testing",
-          "verified": false
+          "title": "Test for resiliency and availability scenarios by applying the principles of chaos engineering",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/reliability-test",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "reliability/perform-testing-for-recovery-from-failures",
+          "title": "Reliability: Perform testing for recovery from failures",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-failures",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1153,26 +1315,30 @@
         {
           "framework": "aws",
           "ref": "REL 13",
-          "title": "How do you plan for disaster recovery (DR)?",
-          "verified": false
+          "title": "Plan for Disaster Recovery (DR)",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:05",
-          "title": "Redundancy",
-          "verified": false
+          "title": "Add redundancy at different levels, especially for critical flows",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "REL",
-          "title": "Reliability pillar",
-          "verified": false
+          "ref": "reliability/build-highly-available-systems",
+          "title": "Reliability: Build high availability through redundancy",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/build-highly-available-systems",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "REL",
-          "title": "Reliability and resilience",
-          "verified": false
+          "ref": "Resilience and disaster recovery",
+          "title": "Distributed cloud: Resilience and disaster recovery",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1202,32 +1368,30 @@
         {
           "framework": "aws",
           "ref": "PERF 1",
-          "title": "How do you select appropriate cloud resources and architecture patterns for your workload?",
-          "verified": false
+          "title": "Validate workload performance requirements",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf01.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:01",
-          "title": "Performance targets",
-          "verified": false
+          "title": "Define performance targets",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-targets",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:09",
-          "title": "Prioritise critical flows",
-          "verified": false
+          "title": "Prioritize the performance of critical flows",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/prioritize-critical-flows",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "PERF",
-          "title": "Performance optimization pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "performance-optimization/continuously-monitor-and-improve-performance",
+          "title": "Performance optimization: Continuously monitor and improve performance",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/continuously-monitor-and-improve-performance",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1237,27 +1401,31 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "PERF 1",
-          "title": "How do you select appropriate cloud resources and architecture patterns for your workload?",
-          "verified": false
+          "ref": "PERF 2",
+          "title": "Compute and hardware",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "PERF 3",
+          "title": "Data management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf03.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:03",
           "title": "Select the right services",
-          "verified": false
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/select-services",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "PERF",
-          "title": "Performance optimization pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "performance-optimization/promote-modular-design",
+          "title": "Performance optimization: Promote modular design",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/promote-modular-design",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1275,26 +1443,30 @@
         {
           "framework": "aws",
           "ref": "PERF 2",
-          "title": "How do you select and use compute resources in your workload?",
-          "verified": false
+          "title": "Compute and hardware",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:07",
-          "title": "Optimise code and infrastructure",
-          "verified": false
+          "title": "Optimize code and infrastructure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/optimize-code-infrastructure",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "PERF",
-          "title": "Performance optimization pillar",
-          "verified": false
+          "ref": "performance-optimization/plan-resource-allocation",
+          "title": "Performance optimization: Plan resource allocation",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/plan-resource-allocation",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Compute sizing",
+          "title": "Performance and cost optimization: Compute sizing",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1312,26 +1484,23 @@
         {
           "framework": "aws",
           "ref": "PERF 3",
-          "title": "How do you store, manage, and access data in your workload?",
-          "verified": false
+          "title": "Data management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf03.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:08",
-          "title": "Optimise data usage",
-          "verified": false
-        },
-        {
-          "framework": "gcp",
-          "ref": "PERF",
-          "title": "Performance optimization pillar",
-          "verified": false
+          "title": "Optimize data usage",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/optimize-data-performance",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Storage strategy",
+          "title": "Performance and cost optimization: Storage strategy",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1342,20 +1511,16 @@
         {
           "framework": "aws",
           "ref": "PERF 4",
-          "title": "How do you select and configure networking resources in your workload?",
-          "verified": false
-        },
-        {
-          "framework": "gcp",
-          "ref": "PERF",
-          "title": "Performance optimization pillar",
-          "verified": false
+          "title": "Networking and content delivery",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf04.html",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Network monitoring and tuning",
+          "title": "Performance and cost optimization: Network monitoring and tuning",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1366,26 +1531,23 @@
         {
           "framework": "aws",
           "ref": "PERF 5",
-          "title": "What process do you use to support more performance efficiency for your workload?",
-          "verified": false
+          "title": "Monitor, test, and improve workload performance",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf05.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:06",
-          "title": "Performance testing",
-          "verified": false
+          "title": "Optimize your workload's performance by regularly testing in a production-like environment",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "PERF",
-          "title": "Performance optimization pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "performance-optimization/continuously-monitor-and-improve-performance",
+          "title": "Performance optimization: Continuously monitor and improve performance",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/continuously-monitor-and-improve-performance",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1396,32 +1558,30 @@
         {
           "framework": "aws",
           "ref": "PERF 5",
-          "title": "What process do you use to support more performance efficiency for your workload?",
-          "verified": false
+          "title": "Monitor, test, and improve workload performance",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf05.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:04",
-          "title": "Collect performance data",
-          "verified": false
+          "title": "Establish consistent performance measurement",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/monitoring",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:12",
-          "title": "Continuous performance optimisation",
-          "verified": false
+          "title": "Continuously optimize performance",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/continuous-performance-optimize",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "PERF",
-          "title": "Performance optimization pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "performance-optimization/continuously-monitor-and-improve-performance",
+          "title": "Performance optimization: Continuously monitor and improve performance",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/continuously-monitor-and-improve-performance",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1431,27 +1591,31 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "COST 9",
-          "title": "How do you manage demand, and supply resources?",
-          "verified": false
+          "ref": "COST 8",
+          "title": "Manage demand and supply resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost08.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "PE:02",
-          "title": "Capacity planning",
-          "verified": false
+          "title": "Conduct capacity planning",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/capacity-planning",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "PERF",
-          "title": "Performance optimization pillar",
-          "verified": false
+          "ref": "performance-optimization/plan-resource-allocation",
+          "title": "Performance optimization: Plan resource allocation",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/plan-resource-allocation",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Scalability",
+          "title": "Reliability and resilience: Scalability",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1461,39 +1625,45 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "COST 1",
-          "title": "How do you implement cloud financial management?",
-          "verified": false
+          "ref": "COST 2",
+          "title": "Monitor cost and usage",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02.html",
+          "verified": true
         },
         {
           "framework": "aws",
-          "ref": "COST 3",
-          "title": "How do you monitor your cost and usage?",
-          "verified": false
+          "ref": "COST 1",
+          "title": "Practice cloud financial management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost01.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:01",
-          "title": "Culture of financial responsibility",
-          "verified": false
+          "title": "Create a culture of financial responsibility",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/create-culture-financial-responsibility",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:03",
-          "title": "Cost data collection",
-          "verified": false
+          "title": "Collect and review cost data",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/collect-review-cost-data",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
+          "ref": "cost-optimization/foster-culture-cost-awareness",
+          "title": "Cost optimization: Foster a culture of cost awareness",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/foster-culture-cost-awareness",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Cost tracking and management",
+          "title": "Performance and cost optimization: Cost tracking and management",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1516,27 +1686,45 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "COST 3",
-          "title": "How do you monitor your cost and usage?",
-          "verified": false
+          "ref": "COST 1",
+          "title": "Practice cloud financial management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost01.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "COST 2",
+          "title": "Monitor cost and usage",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:04",
-          "title": "Spending guardrails",
-          "verified": false
+          "title": "Set spending guardrails",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/set-spending-guardrails",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:03",
+          "title": "Collect and review cost data",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/collect-review-cost-data",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
+          "ref": "cost-optimization/foster-culture-cost-awareness",
+          "title": "Cost optimization: Foster a culture of cost awareness",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/foster-culture-cost-awareness",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Cost tracking and management",
+          "title": "Performance and cost optimization: Cost tracking and management",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1560,26 +1748,30 @@
         {
           "framework": "aws",
           "ref": "COST 7",
-          "title": "How do you use pricing models to reduce cost?",
-          "verified": false
+          "title": "Select the best pricing model",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost07.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:05",
-          "title": "Best rates from providers",
-          "verified": false
+          "title": "Get the best rates from providers",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/get-best-rates",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
+          "ref": "cost-optimization/optimize-resource-usage",
+          "title": "Cost optimization: Optimize resource usage",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-resource-usage",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Cost tracking and management",
+          "title": "Performance and cost optimization: Cost tracking and management",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1596,39 +1788,45 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "COST 4",
-          "title": "How do you decommission resources?",
-          "verified": false
+          "ref": "COST 3",
+          "title": "Manage the lifecycle of resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html",
+          "verified": true
         },
         {
           "framework": "aws",
           "ref": "COST 6",
-          "title": "How do you meet cost targets when you select resource type, size and number?",
-          "verified": false
+          "title": "Select the correct resource type, size, and number",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost06.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:07",
-          "title": "Component costs",
-          "verified": false
+          "title": "Optimize component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:12",
-          "title": "Scaling costs",
-          "verified": false
+          "title": "Optimize scaling costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-scaling-costs",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
+          "ref": "cost-optimization/optimize-resource-usage",
+          "title": "Cost optimization: Optimize resource usage",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-resource-usage",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Compute sizing",
+          "title": "Performance and cost optimization: Compute sizing",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1651,27 +1849,24 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "COST 9",
-          "title": "How do you manage demand, and supply resources?",
-          "verified": false
+          "ref": "COST 8",
+          "title": "Manage demand and supply resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost08.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:08",
-          "title": "Environment costs",
-          "verified": false
+          "title": "Optimize environment costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-environment-costs",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "cost-optimization/optimize-resource-usage",
+          "title": "Cost optimization: Optimize resource usage",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-resource-usage",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1688,27 +1883,38 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "COST 8",
-          "title": "How do you plan for data transfer charges?",
-          "verified": false
+          "ref": "COST 3",
+          "title": "Manage the lifecycle of resources",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost03.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "COST 4",
+          "title": "Plan for data transfer",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost04.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:10",
-          "title": "Data costs",
-          "verified": false
+          "title": "Optimize data costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-data-costs",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
+          "ref": "cost-optimization/optimize-resource-usage",
+          "title": "Cost optimization: Optimize resource usage",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-resource-usage",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Storage strategy",
+          "title": "Performance and cost optimization: Storage strategy",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1731,27 +1937,24 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "COST 1",
-          "title": "How do you implement cloud financial management?",
-          "verified": false
+          "ref": "COST 2",
+          "title": "Monitor cost and usage",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:02",
-          "title": "Cost model",
-          "verified": false
+          "title": "Create and maintain a cost model",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/cost-model",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "cost-optimization/align-cloud-spending-business-value",
+          "title": "Cost optimization: Align spending with business value",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/align-cloud-spending-business-value",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1769,32 +1972,23 @@
         {
           "framework": "aws",
           "ref": "COST 5",
-          "title": "How do you evaluate cost when you select services?",
-          "verified": false
-        },
-        {
-          "framework": "aws",
-          "ref": "COST 10",
-          "title": "How do you evaluate new services?",
-          "verified": false
+          "title": "Evaluate cost when selecting services",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost05.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:07",
-          "title": "Component costs",
-          "verified": false
+          "title": "Optimize component costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-component-costs",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "cost-optimization/align-cloud-spending-business-value",
+          "title": "Cost optimization: Align spending with business value",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/align-cloud-spending-business-value",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1817,27 +2011,31 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "COST 2",
-          "title": "How do you govern usage?",
-          "verified": false
+          "ref": "FND 6",
+          "title": "Cloud financial management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd06.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "CO:04",
-          "title": "Spending guardrails",
-          "verified": false
+          "title": "Set spending guardrails",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/set-spending-guardrails",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "COST",
-          "title": "Cost optimization pillar",
-          "verified": false
+          "ref": "cost-optimization/foster-culture-cost-awareness",
+          "title": "Cost optimization: Foster a culture of cost awareness",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/foster-culture-cost-awareness",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "PERFCOST",
-          "title": "Performance and cost optimization",
-          "verified": false
+          "ref": "Cost tracking and management",
+          "title": "Performance and cost optimization: Cost tracking and management",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1855,14 +2053,16 @@
         {
           "framework": "aws",
           "ref": "SUS 1",
-          "title": "How do you select Regions for your workload?",
-          "verified": false
+          "title": "Measure and monitor sustainability",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus01.html",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SUS",
-          "title": "Sustainability pillar",
-          "verified": false
+          "ref": "sustainability/low-carbon-regions",
+          "title": "Sustainability: Use low-carbon regions",
+          "url": "https://docs.cloud.google.com/architecture/framework/sustainability/low-carbon-regions",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1873,14 +2073,16 @@
         {
           "framework": "aws",
           "ref": "SUS 2",
-          "title": "How do you align cloud resources to your demand?",
-          "verified": false
+          "title": "Optimize resource provisioning",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus02.html",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SUS",
-          "title": "Sustainability pillar",
-          "verified": false
+          "ref": "sustainability/optimize-resource-usage",
+          "title": "Sustainability: Optimize resource usage",
+          "url": "https://docs.cloud.google.com/architecture/framework/sustainability/optimize-resource-usage",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1891,14 +2093,16 @@
         {
           "framework": "aws",
           "ref": "SUS 4",
-          "title": "How do you take advantage of data management policies and patterns to support your sustainability goals?",
-          "verified": false
+          "title": "Optimize data and processing",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus04.html",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SUS",
-          "title": "Sustainability pillar",
-          "verified": false
+          "ref": "sustainability/optimize-storage",
+          "title": "Sustainability: Optimize data and storage",
+          "url": "https://docs.cloud.google.com/architecture/framework/sustainability/optimize-storage",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1908,15 +2112,17 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "SUS 5",
-          "title": "How do you select and use cloud hardware and services in your architecture to support your sustainability goals?",
-          "verified": false
+          "ref": "SUS 3",
+          "title": "Enhance workload efficiency",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus03.html",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SUS",
-          "title": "Sustainability pillar",
-          "verified": false
+          "ref": "sustainability/energy-efficient-software",
+          "title": "Sustainability: Develop energy-efficient software",
+          "url": "https://docs.cloud.google.com/architecture/framework/sustainability/energy-efficient-software",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1926,15 +2132,17 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "SUS 6",
-          "title": "How do your organizational processes support your sustainability goals?",
-          "verified": false
+          "ref": "SUS 1",
+          "title": "Measure and monitor sustainability",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus01.html",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SUS",
-          "title": "Sustainability pillar",
-          "verified": false
+          "ref": "sustainability/continuously-measure-improve",
+          "title": "Sustainability: Continuously measure and improve",
+          "url": "https://docs.cloud.google.com/architecture/framework/sustainability/continuously-measure-improve",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1951,27 +2159,38 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 5",
-          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
-          "verified": false
+          "ref": "OPS 3",
+          "title": "Adopt change flow processes with quality gates",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "REL 8",
+          "title": "Implement change",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel08.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:05",
-          "title": "Infrastructure as code",
-          "verified": false
+          "title": "Use a standardized infrastructure as code (IaC) approach to prepare resources and configurations",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "operational-excellence/automate-and-manage-change",
+          "title": "Operational excellence: Automate and manage change",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Deployment strategy",
+          "title": "Operational efficiency: Deployment strategy",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1988,33 +2207,38 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 5",
-          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
-          "verified": false
+          "ref": "OPS 3",
+          "title": "Adopt change flow processes with quality gates",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:04",
-          "title": "Development tools and processes",
-          "verified": false
+          "title": "Enhance software development and quality assurance",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/tools-processes",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:06",
-          "title": "Workload supply chain and pipelines",
-          "verified": false
+          "title": "Build a workload supply chain that drives changes",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/workload-supply-chain",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "ref": "operational-excellence/automate-and-manage-change",
+          "title": "Operational excellence: Automate and manage change",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Deployment strategy",
+          "title": "Operational efficiency: Deployment strategy",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2025,32 +2249,44 @@
         {
           "framework": "aws",
           "ref": "SEC 1",
-          "title": "How do you securely operate your workload?",
-          "verified": false
+          "title": "Securely operate your workload",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec01.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 5",
+          "title": "Security and compliance",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd05.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "SE:01",
-          "title": "Security baseline",
-          "verified": false
+          "title": "Establish a security baseline",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/security/establish-baseline",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:05",
-          "title": "Infrastructure as code",
-          "verified": false
+          "title": "Use a standardized infrastructure as code (IaC) approach to prepare resources and configurations",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "SEC",
-          "title": "Security, privacy, and compliance pillar",
-          "verified": false
+          "ref": "security/implement-security-by-design",
+          "title": "Security, privacy, and compliance: Implement security by design",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-security-by-design",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "SEC",
-          "title": "Security and compliance",
-          "verified": false
+          "ref": "Optimizing security postures",
+          "title": "Security and compliance: Optimizing security postures",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2061,26 +2297,23 @@
         {
           "framework": "aws",
           "ref": "REL 8",
-          "title": "How do you implement change?",
-          "verified": false
+          "title": "Implement change",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel08.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:05",
-          "title": "Infrastructure as code",
-          "verified": false
+          "title": "Use a standardized infrastructure as code (IaC) approach to prepare resources and configurations",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/infrastructure-as-code-design",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "operational-excellence/automate-and-manage-change",
+          "title": "Operational excellence: Automate and manage change",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2090,39 +2323,38 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 10",
-          "title": "How do you manage workload and operations events?",
-          "verified": false
+          "ref": "OPS 6",
+          "title": "Create an effective event response",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops06.html",
+          "verified": true
         },
         {
-          "framework": "azure",
-          "ref": "OE:09",
-          "title": "Task automation",
-          "verified": false
+          "framework": "aws",
+          "ref": "COST 10",
+          "title": "Automate operations",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost10.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:10",
-          "title": "Automation design",
-          "verified": false
+          "title": "Design automation to be reliable, secure, and maintainable",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/enable-automation",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "RE:07",
-          "title": "Self-healing and self-preservation",
-          "verified": false
+          "title": "Strengthen the resiliency of your workload by implementing self-preservation and self-healing measures",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/self-preservation",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "title": "Operational excellence: Ensure operational readiness and performance using CloudOps",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2132,27 +2364,31 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 5",
-          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
-          "verified": false
+          "ref": "OPS 3",
+          "title": "Adopt change flow processes with quality gates",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03.html",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:02",
+          "title": "Use standardization as a way to make routine, ad-hoc, and emergency operations consistent and predictable",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/formalize-operations-tasks",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:04",
-          "title": "Development tools and processes",
-          "verified": false
+          "title": "Enhance software development and quality assurance",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/tools-processes",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "operational-excellence/automate-and-manage-change",
+          "title": "Operational excellence: Automate and manage change",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -2169,34 +2405,39 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 10",
-          "title": "How do you manage workload and operations events?",
-          "verified": false
+          "ref": "OPS 2",
+          "title": "Derive essential insights",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:07",
-          "title": "Monitoring system",
-          "verified": false
-        },
-        {
-          "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
+          "title": "Design a monitoring stack",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/observability",
+          "verified": true
         },
         {
           "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "Workload monitoring",
+          "title": "Operational efficiency: Workload monitoring",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
     },
     "AUTO-08": {
       "wording": "ltm-new",
-      "baseline": [],
+      "baseline": [
+        {
+          "framework": "gcp",
+          "ref": "security/use-ai-securely-and-responsibly",
+          "title": "Security, privacy, and compliance: Use AI securely and responsibly",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/use-ai-securely-and-responsibly",
+          "verified": true
+        }
+      ],
       "ltmSources": []
     },
     "AUTO-09": {
@@ -2204,27 +2445,24 @@
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 5",
-          "title": "How do you reduce defects, ease remediation, and improve flow into production?",
-          "verified": false
+          "ref": "OPS 3",
+          "title": "Adopt change flow processes with quality gates",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03.html",
+          "verified": true
         },
         {
           "framework": "azure",
           "ref": "OE:04",
-          "title": "Development tools and processes",
-          "verified": false
+          "title": "Enhance software development and quality assurance",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/tools-processes",
+          "verified": true
         },
         {
           "framework": "gcp",
-          "ref": "OPS",
-          "title": "Operational excellence pillar",
-          "verified": false
-        },
-        {
-          "framework": "oci",
-          "ref": "OPS",
-          "title": "Operational efficiency",
-          "verified": false
+          "ref": "operational-excellence/automate-and-manage-change",
+          "title": "Operational excellence: Automate and manage change",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -2241,9 +2479,10 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "AI",
+          "ref": "perspectives/ai-ml",
           "title": "AI and ML perspective",
-          "verified": false
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -2266,9 +2505,10 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "AI",
-          "title": "AI and ML perspective",
-          "verified": false
+          "ref": "perspectives/ai-ml/security",
+          "title": "AI and ML perspective: Security",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -2285,9 +2525,17 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "AI",
-          "title": "AI and ML perspective",
-          "verified": false
+          "ref": "perspectives/ai-ml/security",
+          "title": "AI and ML perspective: Security",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security",
+          "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "security/use-ai-securely-and-responsibly",
+          "title": "Security, privacy, and compliance: Use AI securely and responsibly",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/use-ai-securely-and-responsibly",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -2310,9 +2558,10 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "AI",
-          "title": "AI and ML perspective",
-          "verified": false
+          "ref": "perspectives/ai-ml/operational-excellence",
+          "title": "AI and ML perspective: Operational excellence",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2321,10 +2570,18 @@
       "wording": "ltm-new",
       "baseline": [
         {
+          "framework": "aws",
+          "ref": "PERF 2",
+          "title": "Compute and hardware",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf02.html",
+          "verified": true
+        },
+        {
           "framework": "gcp",
-          "ref": "AI",
-          "title": "AI and ML perspective",
-          "verified": false
+          "ref": "perspectives/ai-ml/performance-optimization",
+          "title": "AI and ML perspective: Performance optimization",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/performance-optimization",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2334,9 +2591,10 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "AI",
-          "title": "AI and ML perspective",
-          "verified": false
+          "ref": "security/use-ai-securely-and-responsibly",
+          "title": "Security, privacy, and compliance: Use AI securely and responsibly",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/use-ai-securely-and-responsibly",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -2353,9 +2611,10 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "AI",
-          "title": "AI and ML perspective",
-          "verified": false
+          "ref": "security/use-ai-securely-and-responsibly",
+          "title": "Security, privacy, and compliance: Use AI securely and responsibly",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/use-ai-securely-and-responsibly",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -2378,9 +2637,10 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "AI",
-          "title": "AI and ML perspective",
-          "verified": false
+          "ref": "perspectives/ai-ml/cost-optimization",
+          "title": "AI and ML perspective: Cost optimization",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/cost-optimization",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -2409,9 +2669,10 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "AI",
-          "title": "AI and ML perspective",
-          "verified": false
+          "ref": "perspectives/ai-ml/operational-excellence",
+          "title": "AI and ML perspective: Operational excellence",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence",
+          "verified": true
         }
       ],
       "ltmSources": []

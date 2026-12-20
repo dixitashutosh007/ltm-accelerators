@@ -42,7 +42,7 @@ G2 ([GLOBAL-COVERAGE.md](../cio-readiness/GLOBAL-COVERAGE.md)) kept GCC content 
 
 ## 3. What sets it apart (scorecard area 1)
 
-Free alternatives a CIO can already use: the AWS Well-Architected Tool, the Azure Well-Architected Review, the Google Cloud Architecture Framework, Oracle's best-practices framework, and the cloud providers' own advisors and posture tools (Trusted Advisor, Azure Advisor, Defender for Cloud, Security Command Center, OCI Cloud Guard). This module goes further in six ways:
+Free alternatives a CIO can already use: the AWS Well-Architected Tool, the Azure Well-Architected Review, the Google Cloud Architecture Framework, the Oracle Cloud Infrastructure Well-Architected Framework, and the cloud providers' own advisors and posture tools (Trusted Advisor, Azure Advisor, Defender for Cloud, Security Command Center, OCI Cloud Guard). This module goes further in six ways:
 
 1. **One control catalogue across four clouds.** Each control is written once, independent of any cloud, and linked to how AWS, Azure, Google Cloud and OCI implement it. A multi-cloud estate gets one comparable score; the provider tools each score only their own cloud.
 2. **Evidence-graded scoring.** Every answer records how it is known: checked automatically in the cloud, backed by a document, stated by the client, or unknown. The report shows **maturity** and **confidence** side by side. Where an automated check contradicts a client's statement, that contradiction is itself a finding.
@@ -173,7 +173,7 @@ Peer benchmarks appear only if a sourced dataset is approved (W-D8).
 | # | Phase | Outcome |
 |---|---|---|
 | W0 | Decisions | The open points in section 11 are answered and practice leads are assigned |
-| W1 | Control catalogue | Base controls for the eight pillars in LTM's own wording, each linked to the related items in the four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review. **Draft built 20 Dec 2026:** 71 controls, 22 executive questions; provider links unverified and review pending ([W1-CATALOGUE.md](W1-CATALOGUE.md)) |
+| W1 | Control catalogue | Base controls for the eight pillars in LTM's own wording, each linked to the related items in the four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review. **Draft built 20 Dec 2026:** 71 controls, 22 executive questions, 264 provider links verified; practice-lead review pending ([W1-CATALOGUE.md](W1-CATALOGUE.md)) |
 | W2 | Engine and both modes | Scoring with maturity and confidence, workload and estate scope, per-cloud scores with an overall roll-up, executive and workshop modes, contract, golden outputs, audit. Both questionnaires work end to end without any cloud data |
 | W3 | Offline collector | Collector scripts for AWS, Azure, Google Cloud and OCI, the bundle format, automated checks, and the override flow |
 | W4 | Report | PDF and backlog, roadmap, How LTM can help, coverage statement |

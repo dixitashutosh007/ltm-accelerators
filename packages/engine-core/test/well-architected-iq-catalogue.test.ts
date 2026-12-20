@@ -61,9 +61,22 @@ describe('Well-Architected IQ catalogue: structure', () => {
     }
   });
 
-  it('uses well-formed provider references', () => {
-    const pattern = { aws: /^(OPS|SEC|REL|PERF|COST|SUS) \d{1,2}$/, azure: /^(RE|SE|CO|OE|PE):\d{2}$/, gcp: /^(OPS|SEC|REL|COST|PERF|SUS|AI)$/, oci: /^(SEC|REL|PERFCOST|OPS)$/ };
-    for (const [id, m] of Object.entries(catalogue.mappings)) for (const r of m.baseline) expect(r.ref, `${id} ${r.framework}`).toMatch(pattern[r.framework]);
+  it('uses well-formed provider references that point at the providers\' own pages', () => {
+    const awsPage = (ref: string) => { const [p, n] = ref.split(' '); return `https://docs.aws.amazon.com/wellarchitected/latest/framework/${p.toLowerCase()}${n.padStart(2, '0')}.html`; };
+    const pattern = {
+      aws: /^(FND|OPS|SEC|REL|PERF|COST|SUS) \d{1,2}$/, azure: /^(RE|SE|CO|OE|PE):\d{2}$/,
+      gcp: /^(operational-excellence|security|reliability|cost-optimization|performance-optimization|sustainability|perspectives\/ai-ml)(\/[a-z0-9-]+)?$/,
+      oci: /^[A-Z][A-Za-z ,-]+$/
+    };
+    for (const [id, m] of Object.entries(catalogue.mappings)) for (const r of m.baseline) {
+      expect(r.ref, `${id} ${r.framework}`).toMatch(pattern[r.framework]);
+      if (r.framework === 'aws') expect(r.url, `${id} ${r.ref}`).toBe(awsPage(r.ref));
+      if (r.framework === 'gcp') expect(r.url, `${id} ${r.ref}`).toBe(`https://docs.cloud.google.com/architecture/framework/${r.ref}`);
+    }
+  });
+
+  it('records which edition of each provider framework the links were checked against', () => {
+    for (const f of Object.values(catalogue.frameworks)) expect(f.readOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
 
@@ -139,8 +152,19 @@ describe('Well-Architected IQ catalogue: release gate', () => {
     if (blockers.length) expect(catalogue.status).toBe('draft');
   });
 
-  it('counts unverified provider references as a blocker', () => {
-    expect(releaseBlockers(catalogue).join('\n')).toMatch(/provider framework references are not verified/);
+  it('has every provider reference checked against the published frameworks', () => {
+    expect(releaseBlockers(catalogue).join('\n')).not.toMatch(/provider framework references are not verified/);
+  });
+
+  it('counts an unverified provider reference as a blocker', () => {
+    const r = raw();
+    const first = Object.values(r.mappings.controls as Record<string, { baseline: { verified: boolean }[] }>)[0];
+    first.baseline[0].verified = false;
+    expect(releaseBlockers(parseCatalogue(r)).join('\n')).toMatch(/1 provider framework references are not verified/);
+  });
+
+  it('still needs the practice-lead review before release', () => {
+    expect(releaseBlockers(catalogue).join('\n')).toMatch(/practice-lead review/);
   });
 
   it('contains no banned overclaiming phrases', () => {

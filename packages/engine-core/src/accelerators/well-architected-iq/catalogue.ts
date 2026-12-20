@@ -67,6 +67,7 @@ const BaselineRef = z.strictObject({
   framework: z.enum(CLOUDS),
   ref: z.string().min(2),
   title: z.string().min(3),
+  url: z.string().regex(/^https:\/\/(docs\.aws\.amazon\.com|learn\.microsoft\.com|docs\.cloud\.google\.com|docs\.oracle\.com)\//),
   verified: z.boolean()
 });
 const Mapping = z.strictObject({
@@ -82,7 +83,12 @@ const ControlsFile = z.strictObject({ ...header, controls: z.array(Control) });
 const QuestionsFile = z.strictObject({ ...header, questions: z.array(Question) });
 const MappingsFile = z.strictObject({
   ...header,
-  frameworks: z.record(z.enum(CLOUDS), z.strictObject({ name: z.string(), url: z.string().regex(/^https:\/\//) })),
+  frameworks: z.record(z.enum(CLOUDS), z.strictObject({
+    name: z.string(), url: z.string().regex(/^https:\/\//),
+    /** The version or page date read, so a later framework revision can be spotted. */
+    edition: z.string().min(4),
+    readOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+  })),
   ltmBanks: z.record(z.string(), z.strictObject({ name: z.string(), bankVersion: z.string(), path: z.string() })),
   controls: z.record(z.string(), Mapping)
 });

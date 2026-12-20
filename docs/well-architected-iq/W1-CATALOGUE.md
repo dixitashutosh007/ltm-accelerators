@@ -1,6 +1,6 @@
 # Well-Architected IQ W1: control catalogue
 
-**Date:** 20 Dec 2026  **Status:** draft catalogue built; **not released**. Two gates remain open (section 5).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
+**Date:** 20 Dec 2026  **Status:** draft catalogue built and provider links verified; **not released** until the practice-lead review (section 5).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
 
 ## 1. What was built
 
@@ -11,7 +11,7 @@
 | Questions (71, one per control) | `.../catalogue/questions.json` |
 | Provider links and LTM provenance | `.../catalogue/mappings.json` |
 | Types, cross-file checks, release gate | `.../well-architected-iq/catalogue.ts` |
-| Tests (17) | `packages/engine-core/test/well-architected-iq-catalogue.test.ts` |
+| Tests (20) | `packages/engine-core/test/well-architected-iq-catalogue.test.ts` |
 | Heuristics in the claims register | `CLM-WAF-001` maturity scale, `CLM-WAF-002` weights, `CLM-WAF-003` executive time box |
 
 The four JSON files are the source of truth and are edited directly, as Cost IQ's bank is. `scripts/check-claims.cjs` now checks them for unregistered claim IDs and banned phrases.
@@ -34,7 +34,9 @@ No scoring is built in this phase; that is W2.
 
 - **Executive mode:** 22 questions, at least two per pillar. That's under a minute each in a 15–20 minute conversation (W-D19, CLM-WAF-003).
 - **Workshop mode:** all 71 questions.
-- **Provider links:** 266 links to provider framework items (AWS 73, Google Cloud 70, Azure 67, OCI 56). AWS and Azure links point to individual questions or checklist items. Google Cloud and OCI links point to a pillar or area for now, and will be narrowed to principles and topics when verified.
+- **Provider links:** 264 links, all checked on 20 Dec 2026 against the published frameworks (AWS 82, Google Cloud 71, Azure 69, OCI 42). Every control has at least one.
+  - AWS links point to a question page, Azure links to a checklist item, and Google Cloud links to a principle page.
+  - Oracle publishes no separate pages for its topics, so each OCI link names a topic on the framework's overview page.
 - **LTM reuse:** 52 links to existing LTM questions: FinOps IQ 20, Resilience IQ 9, Cloud IQ 8, Sovereign IQ 8, AI Readiness IQ 7. Each question is adapted to the cloud context; the bank version it came from is recorded, and a test fails if the question disappears or the bank version moves.
 
 ## 3. How a control is built
@@ -55,7 +57,7 @@ Every control has one question of one of two types:
 Where a question can be filled in from cloud data, it is marked `prefill`. The consultant confirms or overrides the proposed answer, with a reason (proposal section 5).
 
 **Where the catalogue goes beyond the provider frameworks:**
-- **AUTO-08**, governance of AI assistants and agents in operations, has no provider equivalent. It is the only control with no provider link, which the checks allow for the AUTO and AIR pillars only.
+- **AUTO-08**, governance of AI assistants and agents in operations, has no equivalent in the provider frameworks' operations guidance. Its only link is Google Cloud's security principle "Use AI securely and responsibly".
 - **REL-10**, concentration risk, carries over the exit and concentration questions from Sovereign IQ and Resilience IQ.
 - **AIR-03**, model hosting and data boundary, carries over Sovereign IQ I1.
 
@@ -74,14 +76,27 @@ Where a question can be filled in from cloud data, it is marked `prefill`. The c
 
 **Release gate:** `releaseBlockers()` lists what stops the status changing from `draft` to `released`. A test keeps the status at `draft` while that list is not empty.
 
-## 5. Open gates before release
+## 5. Provider links: what checking them found
+
+The links were first written from memory, then checked against the published frameworks once the four provider documentation sites were allowed on 20 Dec 2026. That check changed a lot:
+
+| Provider | Edition read | What changed in the catalogue |
+|---|---|---|
+| AWS | The current framework, document history dated 16 Nov 2026 | AWS has **restructured** the framework. Operational excellence now has 7 questions (OPS 1 "Observe from multiple perspectives" to OPS 7 "Learn and evolve from events"), cost has 10 and sustainability 4. A new **Foundations** section (FND 1–7) covers the multi-account environment, identity, central observability, inventory, security and compliance, cloud financial management, and networking. Every operations, cost and sustainability link was remapped, and FND links were added where they fit. Security, reliability and performance numbering was unchanged |
+| Azure | Design-review checklists: reliability, security and cost dated Nov 2023; operational excellence 11 Feb 2026; performance efficiency 20 Apr 2026 | **OE:12 no longer exists**; the operational-excellence checklist ends at OE:11, so OPS-05 now links to OE:11 only. **OE:09 now covers workload quality, not task automation**, so AUTO-05 links to OE:10. The other IDs matched |
+| Google Cloud | Framework last updated 13 Oct 2026 | Links are narrowed from pillars to **principle pages**, and AI readiness controls now point to the **AI and ML perspective** pages. Google also publishes a **financial services perspective**, which W5 (the BFSI overlay) should use |
+| Oracle | "Well-Architected Framework for Oracle Cloud Infrastructure", page dated 2 May 2025 | The framework has been **renamed** and has five pillars; the new one is **distributed cloud**. Links now name its topics, such as "Data backup" and "Service limits and quotas". REL-10 (concentration) links to the distributed-cloud topic "Resilience and disaster recovery" |
+
+`verified: true` means the item exists under that ID and title in the edition read. Whether an item is the *right* link for a control is still a judgement for the practice-lead review. `mappings.json` records the edition and the date read for each framework, so a later revision can be spotted.
+
+## 6. Open gate before release
 
 | # | Gate | What it needs |
 |---|---|---|
-| G-W1-1 | **Verify the 266 provider references** | The provider sites (docs.aws.amazon.com, learn.microsoft.com, docs.cloud.google.com, docs.oracle.com) are blocked from this environment. Web search confirmed only fragments: AWS question topics such as REL 1 (quotas), REL 9 (backup) and REL 13 (DR), and Azure SE:01 (baseline), SE:12 (incident response), RE:01 (simplicity) and RE:10 (health monitoring). Search found nothing for **OE:12**; the operational-excellence checklist may now end at OE:11, which would make OPS-05's link wrong. AWS also publishes several framework versions (2023-10-03, 2024-06-27 and 2025-02-25 appear), so the links must be pinned to one version. Every reference stays `verified: false` until it is checked against the published page |
-| G-W1-2 | **Practice-lead review** | `cloud-modernization-lead` reviews the whole catalogue. `sovereignty-compliance-lead` reviews SEC, `resilience-lead` REL, `finops-cost-lead` COST and SUS, and `strategy-lead` AIR. The product owner approves |
+| G-W1-1 | ~~Verify the provider references~~ | **Done 20 Dec 2026**: all 264 verified (section 5) |
+| G-W1-2 | **Practice-lead review** | `cloud-modernization-lead` reviews the whole catalogue, including the fit of each provider link. `sovereignty-compliance-lead` reviews SEC, `resilience-lead` REL, `finops-cost-lead` COST and SUS, and `strategy-lead` AIR. The product owner approves |
 
-## 6. Carried into later phases
+## 7. Carried into later phases
 
 - **W2:** scoring with maturity and confidence, the roll-up per cloud and overall (W-D18), follow-up questions in workshop mode triggered by answers, and timed dry runs of the executive set (CLM-WAF-003).
 - **W3:** turn each automated signal into a collector rule. Until then, each signal names the provider service and setting to read and is a candidate, not a verified capability. GCP, Azure and OCI have no signal for REL-09 (fault-injection history), and OCI has none for AIR-06 (guardrails) or SUS-05 (carbon data); W3 confirms whether those sources exist.
