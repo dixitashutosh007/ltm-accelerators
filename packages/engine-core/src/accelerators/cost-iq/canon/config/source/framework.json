@@ -13,10 +13,10 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.1.0",
-    "releaseId": "COSTIQ-2.3.0-PREVIEW",
-    "releaseStatus": "approved",
-    "lastUpdated": "2026-12-18",
+    "masterVersion": "9.2.0",
+    "releaseId": "COSTIQ-2.4.0-PREVIEW",
+    "releaseStatus": "draft",
+    "lastUpdated": "2026-12-20",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
     "methodologyOwner": "Infrastructure Technology Advisory",
@@ -1628,7 +1628,7 @@
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.1.0 (18 Dec 2026): scoring methods become a named registry; Gravitas, the 9.0.0 weighting unchanged, is the method of record. Scores, findings and wording of questions are unchanged.",
+    "lastChange": "9.2.0 (20 Dec 2026): Amplitude added to the scoring-method registry as a comparison method (Gravitas with the weighting removed); Gravitas stays the method of record. Scores, findings and question wording are unchanged.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",

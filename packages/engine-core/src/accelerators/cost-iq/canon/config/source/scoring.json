@@ -3,7 +3,7 @@
     "registry": "costiq-scoring-methods/1",
     "method": "gravitas",
     "since": "9.1.0",
-    "note": "The scoring methods this bank can score with, by id; `method` is the method of record, used unless a run names another. Each method gives its parameters and the engine model that applies them, so a new method is a new entry here, not an engine change. Only a method approved by the product owner may be added. Gravitas is the 9.0.0 weighting unchanged. Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights.",
+    "note": "The scoring methods this bank can score with, by id; `method` is the method of record, used unless a run names another. Each method gives its parameters and the engine model that applies them, so a new method is a new entry here, not an engine change. Only a method approved by the product owner may be added. Gravitas is the 9.0.0 weighting unchanged. Amplitude (9.2.0) is Gravitas with the weighting removed, for comparison only. Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights.",
     "methods": {
       "gravitas": {
         "name": "Gravitas",
@@ -136,6 +136,31 @@
             }
           }
         ]
+      },
+      "amplitude": {
+        "name": "Amplitude",
+        "role": "Comparison",
+        "summary": "Equal weight: Gravitas with the weighting removed. Every question counts the same, no adjustment for the client's situation and no critical-gap cap; an area is scored once one of its questions is answered. A difference from Gravitas comes from the weighting alone.",
+        "approvedBy": "Product owner",
+        "approvedOn": "2026-12-20",
+        "model": "weighted",
+        "since": "9.2.0",
+        "tierWeights": {
+          "critical": 1,
+          "important": 1,
+          "supporting": 1
+        },
+        "unknown": {
+          "critical": "lowest",
+          "other": "excluded"
+        },
+        "criticalGapCap": 100,
+        "minimumWeight": 1,
+        "factorBounds": [
+          1,
+          1
+        ],
+        "modifiers": []
       }
     }
   },

@@ -74,11 +74,12 @@ describe('Cost IQ bank archive: the build archives a release and refuses to chan
   });
 
   it('refuses a change to a released version, naming the way forward', () => {
-    const edited = JSON.parse(JSON.stringify(master));
+    // A released bank (9.1.0, from the archive), edited: the current bank may be a draft, which can still change.
+    const edited = JSON.parse(readFileSync(join(archive.ARCHIVE, 'master-9.1.0.json'), 'utf8'));
     edited.questions[0].prompt = 'Edited wording';
     const { problems, writes } = archive.plan(bytesOf(edited), scratch());
     expect(writes).toEqual([]);
-    expect(problems).toEqual([`methodology ${master.manifest.masterVersion} was released and is archived, and this bank differs from it. A released bank cannot change: bump manifest.masterVersion in framework.json and set releaseStatus to "draft".`]);
+    expect(problems).toEqual([`methodology 9.1.0 was released and is archived, and this bank differs from it. A released bank cannot change: bump manifest.masterVersion in framework.json and set releaseStatus to "draft".`]);
   });
 
   it('a hand edit of the index is put back by the build', () => {
