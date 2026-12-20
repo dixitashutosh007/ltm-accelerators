@@ -58,7 +58,7 @@ describe('Cost IQ 9.0.0: the weighted model as configured', () => {
       expect(m.factor, m.id).toBeLessThanOrEqual(1.5);
       for (const id of m.questions) expect(Q.get(id)?.scoring?.weightTier, `${m.id} ${id}`).toBeTruthy();
     }
-    expect(cfg.manifest).toMatchObject({ masterVersion: '9.1.0', releaseId: 'COSTIQ-2.3.0-PREVIEW' });
+    expect(cfg.manifest).toMatchObject({ masterVersion: '9.2.0', releaseId: 'COSTIQ-2.4.0-PREVIEW' });
   });
 
   it('gives every scored question a tier, 107 in all, and nothing outside the three tiers', () => {
