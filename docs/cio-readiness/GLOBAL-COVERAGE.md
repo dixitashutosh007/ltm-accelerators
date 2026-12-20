@@ -7,7 +7,7 @@
 | # | Decision |
 |---|---|
 | G1 | Add **Switzerland** as a covered market (UK/EU sovereignty is the focus). Add **India** to Resilience IQ (Sovereign IQ already holds four Indian regimes). |
-| G2 | **Revisit D1** (GCC content). **Decided 4 Nov 2026, recommended option: A now, C when a named opportunity exists.** GCC content stays out; every report's coverage statement says so. |
+| G2 | **Revisit D1** (GCC content). **Decided 4 Nov 2026, recommended option: A now, C when a named opportunity exists.** GCC content stays out; every report's coverage statement says so. **Exception (20 Dec 2026):** the owner brought GCC into Well-Architected IQ, which has named GCC opportunities ([PROPOSAL.md](../well-architected-iq/PROPOSAL.md), W-D10). |
 | G3 | Every report carries a **coverage statement**: the jurisdictions it assesses and those it does not. **Built** (below). |
 | G4 | **Currency (decided 3 Nov 2026, recommended option):** bands and figures in the client's own currency; any FX conversion is a dated, sourced rate recorded in the assumption register, never a silent default. |
 

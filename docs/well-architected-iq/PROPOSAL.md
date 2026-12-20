@@ -25,10 +25,13 @@ It combines two kinds of input in one assessment:
 | W-D7 | Scope | **Public cloud only.** On-premises, private cloud and hybrid estates are out |
 | W-D8 | Benchmarks | Peer comparisons only if a sourced dataset is found. Otherwise none |
 | W-D9 | Pillars | **Automation and AI** is a pillar of its own, alongside AI readiness (see section 4) |
+| W-D10 | GCC (owner, 20 Dec 2026) | **GCC is in scope for this module.** LTM has GCC clients for this assessment, which meets G2's "named opportunity" condition. G2 is unchanged for the other accelerators |
+| W-D11 | Data residency (owner, 20 Dec 2026) | **Deferred.** Hosting stays in AWS Mumbai. The cross-border transfer of collected cloud data stays an open risk under workstream S6, to be revisited before live connectors (W6) |
+| W-D12 | Question wording (owner, 20 Dec 2026) | **LTM writes its own question bank.** Provider frameworks are inspiration only. Their questions are substantially reframed for this module, never copied, and each control links to the provider items it relates to |
 
-### Conflict to resolve
+### Resolved: MEA and decision G2
 
-**MEA and decision G2.** On 4 Nov 2026 (G2, [GLOBAL-COVERAGE.md](../cio-readiness/GLOBAL-COVERAGE.md)) the owner decided that GCC content stays out until a named opportunity exists. W-D4 brings MEA in. Before any MEA regulatory content is sourced, the owner should either reopen G2 for this module or confirm that MEA is limited to the base framework, with no regional regulatory overlay.
+G2 ([GLOBAL-COVERAGE.md](../cio-readiness/GLOBAL-COVERAGE.md)) kept GCC content out until a named opportunity existed. W-D10 records that this module has such opportunities, so GCC overlays are in scope here. Which GCC countries come first is still open (Q3).
 
 ## 3. What sets it apart (scorecard area 1)
 
@@ -64,7 +67,7 @@ The question bank is data, edited as separate sources the way the Cost IQ bank i
 |---|---|
 | `id`, `pillar`, `statement`, `rationale` | Written in LTM's own words |
 | `baseline` | Links to the equivalent AWS, Azure, Google Cloud and OCI framework items |
-| `provenance` | Where the wording came from: new, copied from another LTM accelerator (named, with version), or adapted from a provider framework |
+| `provenance` | Where the wording came from: new LTM wording, or copied from another LTM accelerator (named, with version). Provider framework items it was inspired by are listed under `baseline`, never as the source of the wording (W-D12) |
 | `evidence` | How the control can be known: automated check per cloud, objective question, subjective question, document |
 | `maturity` | Levels 0–4, with a written anchor for each level so two consultants score the same way |
 | `weight` | Base weight; overlays may change it |
@@ -93,15 +96,15 @@ The question bank is data, edited as separate sources the way the Cost IQ bank i
 
 An overlay is data: extra controls, weight changes, and clause mappings. Every regulatory statement needs a primary source in the claims register, and counsel must review it before external use (scorecard areas 8 and 9). The regimes below are **candidates for the practice leads to source**; none has been verified yet.
 
-| Industry | US | EU | UK | MEA (subject to G2) |
+| Industry | US | EU | UK | MEA, GCC first (W-D10) |
 |---|---|---|---|---|
-| BFSI | FFIEC guidance, NYDFS 23 NYCRR 500, PCI DSS | DORA, EBA outsourcing guidelines, PCI DSS | PRA SS2/21 and SS1/21, FCA operational resilience | SAMA Cyber Security Framework, CBUAE guidance |
+| BFSI | FFIEC guidance, NYDFS 23 NYCRR 500, PCI DSS | DORA, EBA outsourcing guidelines, PCI DSS | PRA SS2/21 and SS1/21, FCA operational resilience | SAMA Cyber Security Framework, CBUAE guidance, QCB rules |
 | Healthcare | HIPAA Security Rule, HITRUST | GDPR Article 9, EHDS | NHS DSPT, UK GDPR | UAE and Saudi health data rules |
 | FMCG, RCG | PCI DSS, state privacy laws (e.g. CCPA/CPRA) | GDPR, NIS2 where it applies | UK GDPR | National data protection laws |
 | Media and entertainment | Content security (e.g. MPA best practices, TPN) | Same, plus GDPR | Same, plus UK GDPR | Same |
 | Manufacturing | IEC 62443 for OT connected to cloud | NIS2, IEC 62443, Cyber Resilience Act | NIS Regulations, IEC 62443 | IEC 62443, national rules |
 
-Cross-sector regional layers: GDPR, NIS2, the EU AI Act and the Data Act (EU); UK GDPR and the NIS Regulations (UK); federal and state privacy laws (US); and the national data protection laws and cloud controls, such as the Saudi NCA controls (MEA).
+Cross-sector regional layers: GDPR, NIS2, the EU AI Act and the Data Act (EU); UK GDPR and the NIS Regulations (UK); federal and state privacy laws (US); and for the GCC, national data protection laws (such as the UAE and Saudi PDPLs) and national cloud and cyber controls (such as the Saudi NCA ECC and CCC). All are candidates to source.
 
 **Industry-specific posture themes** that need no regulation to justify them: peak-season elasticity (RCG, FMCG, M&E), content delivery and protection (M&E), OT and edge connectivity (manufacturing), and data segregation for regulated data (BFSI, healthcare).
 
@@ -131,7 +134,7 @@ Cross-sector regional layers: GDPR, NIS2, the EU AI Act and the Data Act (EU); U
 
 - Credentials are held in memory for one scan job only. They are never written to storage, never logged, and never sent to the browser.
 - Every scan is logged: who ran it, which scope, which permissions were used, and when the access ended.
-- The collected data is client data. Hosting is AWS Mumbai (ap-south-1), so data from US, EU, UK and MEA clients is transferred to India. This falls under workstream S6 and needs a documented transfer basis before the first live scan.
+- The collected data is client data. Hosting is AWS Mumbai (ap-south-1), so data from US, EU, UK and MEA clients is transferred to India. The owner has deferred this (W-D11); it stays an open risk under workstream S6. It is revisited at W6, because live connectors move client data directly, and some GCC regimes restrict where government and regulated data may be processed. The offline collector keeps the client in control of what leaves their cloud.
 - Before scanning, the consultant shows the client exactly which permissions will be used.
 
 ## 8. Output
@@ -162,14 +165,14 @@ Peer benchmarks appear only if a sourced dataset is approved (W-D8).
 
 | # | Phase | Outcome |
 |---|---|---|
-| W0 | Decisions | The open points in section 11 are answered, G2 is settled for MEA, and practice leads are assigned |
-| W1 | Control catalogue | Base controls for the eight pillars, mapped to all four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review |
+| W0 | Decisions | The open points in section 11 are answered and practice leads are assigned |
+| W1 | Control catalogue | Base controls for the eight pillars in LTM's own wording, each linked to the related items in the four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review |
 | W2 | Engine and consultant mode | Scoring with maturity and confidence, workload and estate scope, contract, golden outputs, audit. The full questionnaire works end to end without any cloud data |
 | W3 | Offline collector | Collector scripts for AWS, Azure, Google Cloud and OCI, the bundle format, automated checks, and the override flow |
 | W4 | Report | PDF and backlog, roadmap, How LTM can help, coverage statement |
 | W5 | First overlays | One industry across US, EU and UK, sourced and reviewed by counsel. BFSI is suggested because the regulation is densest |
-| W6 | Live connectors | Temporary read-only access for each cloud, the scan audit log, and S6 in place |
-| W7 | Remaining overlays | Healthcare, FMCG/RCG, M&E, manufacturing, and MEA if G2 allows |
+| W6 | Live connectors | Temporary read-only access for each cloud and the scan audit log. The owner decides on data residency (W-D11) before the first live scan |
+| W7 | Remaining overlays | Healthcare, FMCG/RCG, M&E, manufacturing, and the GCC |
 | W8 | Scorecard review | All 13 CIO-readiness areas assessed; validation report written |
 
 ## 11. Open questions for the owner
@@ -178,9 +181,8 @@ Peer benchmarks appear only if a sourced dataset is approved (W-D8).
 |---|---|
 | Q1 | Should Automation and AI (P7) and AI readiness (P8) be two pillars, as proposed, or one? |
 | Q2 | Should FMCG and RCG be one overlay or two? |
-| Q3 | MEA: reopen G2 for this module, or cover MEA with the base framework only? Which MEA countries come first? |
+| Q3 | Which GCC countries come first (for example Saudi Arabia, the UAE, Qatar), based on where the current clients are? Is MEA beyond the GCC needed? |
 | Q4 | Should OCI have live connectors from W6, or only the offline collector at first? |
 | Q5 | For estate reviews: one score across all clouds, or a score per cloud with an overall roll-up? |
 | Q6 | Which industry goes first in W5? |
-| Q7 | Provider framework wording: check the licence of each provider's published text before adapting any of it. The safer default is LTM wording with a link to each provider item |
-| Q8 | Is an executive mode (15–20 minutes) needed for a first CIO conversation, or is the workshop mode enough, given that consultants run it? |
+| Q7 | Is an executive mode (15–20 minutes) needed for a first CIO conversation, or is the workshop mode enough, given that consultants run it? |
