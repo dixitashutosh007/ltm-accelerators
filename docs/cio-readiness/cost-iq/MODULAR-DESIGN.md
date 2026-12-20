@@ -91,7 +91,7 @@ Results saved under 9.0.0 name no method and keep their wording; banks before 9.
 3. If it needs a calculation the engine cannot express yet (Fulcrum weights by spend), that calculation is an engine change, made once and then reused by any method that names it.
 4. Offering a choice of method to consultants is a separate page and API change.
 
-**Amplitude (methodology 9.2.0, draft).** Registered on 20 Dec 2026 as a comparison method: Gravitas with the weighting removed (every question weight 1, no modifiers, no critical-gap cap, one answered question scores a dimension). It uses the existing weighted model, so it needed no engine change. It is not offered on the page or the API. See `methodology-9.2.0-change-record.md`.
+**Amplitude (methodology 9.2.0, release 2.4.0 approved 20 Dec 2026).** Registered on 20 Dec 2026 as a comparison method: Gravitas with the weighting removed (every question weight 1, no modifiers, no critical-gap cap, one answered question scores a dimension). It uses the existing weighted model, so it needed no engine change. It is not offered on the page or the API. See `methodology-9.2.0-change-record.md`.
 
 ## 6. Step 4: every released bank archived automatically (done; engine 11.2.0)
 

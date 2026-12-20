@@ -2,7 +2,7 @@
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
   "releaseId": "COSTIQ-2.4.0-PREVIEW",
-  "status": "DRAFT_PENDING_PRACTICE_LEAD",
+  "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
@@ -32,7 +32,9 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "decision": "PENDING",
-    "note": "Draft: methodology 9.2.0 adds Amplitude, a comparison scoring method (Gravitas with the weighting removed), to the registry. Gravitas stays the method of record, so scores are unchanged from 9.1.0; Amplitude is not offered on the page or the API. Until the manifest records the product owner's release decision, production serves this release only to pilot users (COST_IQ_DRAFT_RELEASE_USERS). The previous release, COSTIQ-2.3.0-PREVIEW (methodology 9.1.0), was approved by the product owner on 18 Dec 2026."
+    "approvedBy": "Product owner",
+    "approvedOn": "2026-12-20",
+    "decision": "APPROVED",
+    "note": "Sales Preview: approved by the product owner on 20 Dec 2026 for consultant-led use only. Methodology 9.2.0 adds Amplitude, a comparison scoring method (Gravitas with the weighting removed); Gravitas stays the method of record, so scores are unchanged from 9.1.0, and Amplitude is not offered on the page or the API. No practice-lead validation of methodology 9.2.0, its question weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }

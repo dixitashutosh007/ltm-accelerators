@@ -15,7 +15,7 @@
     "schemaVersion": "1.2",
     "masterVersion": "9.2.0",
     "releaseId": "COSTIQ-2.4.0-PREVIEW",
-    "releaseStatus": "draft",
+    "releaseStatus": "approved",
     "lastUpdated": "2026-12-20",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",

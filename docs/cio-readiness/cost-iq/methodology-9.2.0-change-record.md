@@ -1,19 +1,19 @@
 # Cost IQ methodology 9.2.0: change record
 
 **Date:** 20 Dec 2026
-**Release:** `COSTIQ-2.4.0-PREVIEW`, status `DRAFT_PENDING_PRACTICE_LEAD`, pending the product owner's release decision.
+**Release:** `COSTIQ-2.4.0-PREVIEW`, status `APPROVED` (product owner, 20 Dec 2026).
 **Previous release:** `COSTIQ-2.3.0-PREVIEW`, methodology 9.1.0, approved by the product owner on 18 Dec 2026.
 **Source:** the modular design (`MODULAR-DESIGN.md`), section 5. On 20 Dec 2026 the product owner chose to design Amplitude first, then chose its definition ("Option 1": Gravitas with the weighting removed) over the alternative (the pre-9.0.0 simple average).
 
 ## 1. Release status
 
-**Draft.** Until the product owner records a release decision in the manifest, production serves this release only to pilot users (`COST_IQ_DRAFT_RELEASE_USERS`). No approval identity or date is filled in. As a governed change it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
+**Approved by the product owner on 20 Dec 2026** ("Approve release 2.4.0"): status `APPROVED`, Sales Preview, consultant-led use, as for 2.0.0 to 2.3.0. The manifest records the approver as "Product owner"; no individual is named. No practice-lead validation is recorded, and the owner accepted that risk (`RELEASE-DECISION.md`). As a governed change it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
 
 The registry entry records the owner's approval of Amplitude's *design* (20 Dec 2026). That is separate from the release decision.
 
 ## 2. Versions
 
-| Component | 2.3.0 release | 2.4.0 draft |
+| Component | 2.3.0 release | 2.4.0 release |
 |---|---|---|
 | Methodology (bank) | 9.1.0 | **9.2.0** |
 | Engine | 11.2.0 | 11.2.0 (no code change) |
@@ -21,7 +21,7 @@ The registry entry records the owner's approval of Amplitude's *design* (20 Dec 
 | Opportunity gates | 7.1.0 | 7.1.0 |
 | Consultant inputs | 1.2.0 | 1.2.0 |
 
-The 9.1.0 bank is in the archive. 9.2.0 is archived automatically the first time it is built as approved.
+The 9.1.0 bank is in the archive, and the approved 9.2.0 bank was archived by the build (`archive/master-9.2.0.json`, sha256 pinned in `cost-iq-bank-archive.test.ts`).
 
 ## 3. What changed
 
