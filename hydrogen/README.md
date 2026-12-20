@@ -90,9 +90,9 @@ permission.
   annual reports and public information up to 2025. Every technology figure (spend, cloud mix, data centres,
   maturity) is an estimate. Never show a Hydrogen report to the named company or present it as their
   position.
-- **Assumed identities.** "Charles and Stanlet" is taken to mean Charles Stanley (UK wealth manager),
-  "FLS Mining" to mean FLSmidth, and "Langen" to mean the Langen packaging machinery group. Fix
-  `personas/langen.yaml` if you meant another company.
+- **Assumed identities.** "Charles and Stanlet" is taken to mean Charles Stanley (UK wealth manager)
+  and "FLS Mining" to mean FLSmidth. "Langen" is Langan Engineering and Environmental Services, a US
+  engineering consultancy.
 - **Repeatable.** The same persona and tool should give much the same answers each time, because the answers
   come from the persona file. To change a company's story, edit its YAML file.
 - **The answer log is QA for the tools.** Its "Tool issues seen" line records validation errors and confusing

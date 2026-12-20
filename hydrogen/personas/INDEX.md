@@ -46,7 +46,7 @@ To add a company, copy any file, keep the same keys, give it a new `id` that mat
 | 29 | ITV | `itv` | Telecoms and media | London, United Kingdom |
 | 30 | Knauf | `knauf` | Manufacturing | Iphofen, Germany |
 | 31 | Lakme | `lakme` | Retail | Mumbai, India |
-| 32 | Langen Group (assumed identity) | `langen` | Manufacturing | Mississauga, Canada (assumed) |
+| 32 | Langan | `langan` | Professional services | Parsippany, New Jersey, United States |
 | 33 | Lenovo | `lenovo` | Technology and SaaS | Hong Kong and Beijing, China |
 | 34 | Mediclinic | `mediclinic` | Healthcare | Stellenbosch, South Africa |
 | 35 | OKQ8 | `okq8` | Retail | Stockholm, Sweden |
