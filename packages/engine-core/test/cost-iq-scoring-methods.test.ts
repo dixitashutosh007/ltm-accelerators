@@ -1,7 +1,7 @@
 /**
  * Methodology 9.1.0 (modular design, step 3): scoring methods are a named registry in the bank (settings.scoring.methods), and
- * `method` names the method of record. Gravitas, the 9.0.0 weighting unchanged, is the only registered method. A further method
- * (Amplitude, Fulcrum, a Meridian profile) is a new entry in the registry, not an engine change, and needs the product owner's
+ * `method` names the method of record. Gravitas, the 9.0.0 weighting unchanged, is the method of record; Amplitude (9.2.0) is below. A further method
+ * (Fulcrum, a Meridian profile) is a new entry in the registry, not an engine change, and needs the product owner's
  * approval like any methodology change. A method that is not registered is refused, never replaced by the default.
  */
 import { describe, it, expect } from 'vitest';
@@ -31,10 +31,11 @@ function as900(): any {
 }
 
 describe('Cost IQ 9.1.0: the scoring-method registry', () => {
-  it('registers Gravitas, and only Gravitas, as the method of record, approved by the product owner', () => {
+  it('registers Gravitas as the method of record and Amplitude (9.2.0) as a comparison method, both approved by the product owner', () => {
     const sc = cfg.settings.scoring;
     expect(sc).toMatchObject({ registry: 'costiq-scoring-methods/1', method: 'gravitas', since: '9.1.0' });
-    expect(Object.keys(sc.methods)).toEqual(['gravitas']);
+    expect(Object.keys(sc.methods)).toEqual(['gravitas', 'amplitude']);
+    expect(sc.methods.amplitude).toMatchObject({ name: 'Amplitude', role: 'Comparison', model: 'weighted', since: '9.2.0', approvedBy: 'Product owner', approvedOn: '2026-12-20' });
     expect(sc.methods.gravitas).toMatchObject({ name: 'Gravitas', role: 'Method of record', model: 'weighted', since: '9.0.0', approvedBy: 'Product owner', approvedOn: '2026-12-18' });
     for (const k of ['model', 'tierWeights', 'criticalGapCap', 'minimumWeight', 'modifiers']) expect(sc[k], k).toBeUndefined();
   });
@@ -56,7 +57,7 @@ describe('Cost IQ 9.1.0: the scoring-method registry', () => {
 
   it('refuses a method that is not registered, or one with an unknown model, rather than falling back to the default', () => {
     const a = goldens.clients[0].answers;
-    expect(() => engine.evaluate(cfg, { answers: a, options: { scoringMethod: 'amplitude' } })).toThrow('scoring method amplitude is not registered in this bank');
+    expect(() => engine.evaluate(cfg, { answers: a, options: { scoringMethod: 'fulcrum' } })).toThrow('scoring method fulcrum is not registered in this bank');
     expect(() => engine.evaluate(cfg, { answers: a, options: { scoringMethod: 'toString' } })).toThrow('not registered');
     const bad = clone(cfg); bad.settings.scoring.methods.gravitas.model = 'spend';
     expect(() => engine.evaluate(bad, { answers: a })).toThrow('scoring method gravitas has an unknown model: spend');
@@ -99,5 +100,44 @@ describe('Cost IQ 9.1.0: the report names the scoring method', () => {
     const t = text({ ...i, result: { ...i.result, scoring } });
     expect(t).not.toContain('Scoring method:');
     expect(t).toContain('weighted average');
+  });
+});
+
+/**
+ * Methodology 9.2.0 (owner decision of 20 Dec 2026, "Option 1"): Amplitude is Gravitas with the weighting removed. Every question counts the same, no modifier
+ * applies, a critical gap does not cap its dimension, and a dimension is scored once one of its questions is answered. The other rules (a critical question not
+ * known scores its lowest; coverage) are Gravitas's, so a difference between the two comes from the weighting alone. It is a comparison method: never the
+ * method of record, and not offered on the page or the API (the services refuse engine options).
+ */
+describe('Cost IQ 9.2.0: Amplitude, the comparison method', () => {
+  const amp = cfg.settings.scoring.methods.amplitude, grav = cfg.settings.scoring.methods.gravitas;
+  const client = (id: string) => goldens.clients.find((x: any) => x.id === id).answers;
+  const head = (id: string, m: string | null) => engine.evaluate(cfg, { answers: client(id), selectedAreas: AREAS, options: m ? { scoringMethod: m } : {} }).headlines;
+
+  it('differs from Gravitas only in the weighting: equal tier weights, no modifiers, no cap, one question answered', () => {
+    expect(amp).toMatchObject({ tierWeights: { critical: 1, important: 1, supporting: 1 }, modifiers: [], factorBounds: [1, 1], criticalGapCap: 100, minimumWeight: 1 });
+    expect(amp.unknown).toEqual(grav.unknown);
+    const { name: _n, role: _r, summary: _s, approvedOn: _o, since: _v, tierWeights: _t, modifiers: _m, factorBounds: _f, criticalGapCap: _c, minimumWeight: _w, ...rest } = amp;
+    const { name: _gn, role: _gr, summary: _gs, approvedOn: _go, since: _gv, tierWeights: _gt, modifiers: _gm, factorBounds: _gf, criticalGapCap: _gc, minimumWeight: _gw, ...grest } = grav;
+    expect(rest).toEqual(grest);
+  });
+
+  it('scores the reference clients as measured in the design (20 Dec 2026), and Gravitas stays the default', () => {
+    const expected: Record<string, [number, number]> = { 'profile: on-premises-heavy': [57, 66], 'profile: cloud-heavy': [61, 59], 'profile: SaaS-heavy': [54, 52], 'profile: outsourced': [48, 56], 'profile: mixed': [57, 59], 'best possible answers': [100, 100], 'worst possible answers': [10, 11] };
+    for (const [id, [c, v]] of Object.entries(expected)) {
+      expect(head(id, 'amplitude'), id).toEqual({ costIQ: c, valueIQ: v });
+      expect(head(id, null), id).toEqual(head(id, 'gravitas'));
+    }
+  });
+
+  it('names itself on the result and applies no modifier where Gravitas applies some', () => {
+    const r = engine.evaluate(cfg, { answers: client('profile: outsourced'), selectedAreas: AREAS, options: { scoringMethod: 'amplitude' } });
+    expect(r.scoring).toMatchObject({ model: 'weighted', method: { id: 'amplitude', name: 'Amplitude' }, criticalGapCap: 100, minimumWeight: 1, modifiers: [] });
+    expect(engine.evaluate(cfg, { answers: client('profile: outsourced'), selectedAreas: AREAS }).scoring.modifiers.length).toBeGreaterThan(0);
+  });
+
+  it('is not reachable through the services: they refuse engine options, so every stored result is scored with Gravitas', () => {
+    expect(() => adapter.evaluateCostIq({ answers: client('profile: mixed'), options: { scoringMethod: 'amplitude' } })).toThrow();
+    expect(adapter.evaluateCostIq({ answers: client('profile: mixed') }).scoring.method).toEqual({ id: 'gravitas', name: 'Gravitas' });
   });
 });

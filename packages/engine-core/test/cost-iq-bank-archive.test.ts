@@ -23,7 +23,8 @@ const RELEASED: Record<string, string> = {
   '7.0.1': 'f3b8ff647a6cb1585d322ad46e812c8978c8bc0436791c72a076df56f2690a5f',
   '8.0.0': 'f1b936280cd8f3e4241c956ec50af9445cb260ec518554edbc8da6d686bc33e4',
   '9.0.0': '1b0359655eabc00df081d7114720d9c433fd75796c8f8a1ee3c405a38b0252f6',
-  '9.1.0': '2b9c78b3282f88318c75cd186eb13e5d3ed0ec095cb225f4d601c51ab6f54c90'
+  '9.1.0': '2b9c78b3282f88318c75cd186eb13e5d3ed0ec095cb225f4d601c51ab6f54c90',
+  '9.2.0': 'eda3fcf26a629b71f439357d95523730a30f65a460690473b89ab831c9a285fe'
 };
 
 /** A scratch copy of the archive folder, so the planner can be exercised without touching the repository. */
@@ -74,11 +75,12 @@ describe('Cost IQ bank archive: the build archives a release and refuses to chan
   });
 
   it('refuses a change to a released version, naming the way forward', () => {
-    const edited = JSON.parse(JSON.stringify(master));
+    // A released bank (9.1.0, from the archive), edited: the current bank may be a draft, which can still change.
+    const edited = JSON.parse(readFileSync(join(archive.ARCHIVE, 'master-9.1.0.json'), 'utf8'));
     edited.questions[0].prompt = 'Edited wording';
     const { problems, writes } = archive.plan(bytesOf(edited), scratch());
     expect(writes).toEqual([]);
-    expect(problems).toEqual([`methodology ${master.manifest.masterVersion} was released and is archived, and this bank differs from it. A released bank cannot change: bump manifest.masterVersion in framework.json and set releaseStatus to "draft".`]);
+    expect(problems).toEqual([`methodology 9.1.0 was released and is archived, and this bank differs from it. A released bank cannot change: bump manifest.masterVersion in framework.json and set releaseStatus to "draft".`]);
   });
 
   it('a hand edit of the index is put back by the build', () => {
