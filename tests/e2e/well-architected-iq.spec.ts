@@ -172,3 +172,37 @@ test('AI pilots asks only the four scored AI readiness questions; usable at 360p
   await expect(page.getByRole('heading', { name: 'Advice for scaling up AI' })).toBeVisible();
   await noScroll('result');
 });
+
+test.describe('Well-Architected IQ on the home page', () => {
+  test('a consultant with the permission sees the card and can open the page; without it, access is refused', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate("AUTH_USER = { email: 'consultant@ltm.com', role: 'advisor_viewer', permissions: { accelerators: { 'well-architected-iq': { take: true } } } }");
+    const card = page.locator('article[data-name="Well-Architected IQ"]');
+    await expect(card).toBeVisible();
+    await expect(card.locator('button[data-tool="well-architected-iq"]')).toHaveText('Take assessment');
+    expect(await page.evaluate("canUserTakeAssessment('well-architected-iq')")).toBe(true);
+    expect(await page.evaluate("acceleratorName('well-architected-iq')")).toBe('Well-Architected IQ');
+    await card.locator('button[data-tool="well-architected-iq"]').click();
+    await expect(page).toHaveURL(/\/well-architected-iq$/);
+    await page.goto('/');
+
+    await page.evaluate("AUTH_USER = { email: 'consultant@ltm.com', role: 'advisor_viewer', permissions: { take: ['cloud-iq'] } }");
+    expect(await page.evaluate("canUserTakeAssessment('well-architected-iq')")).toBe(false);
+  });
+
+  test('user administration grants and reads back the permission', async ({ page }) => {
+    await page.goto('/');
+    // Not granted by default when creating a user: access is a deliberate choice while scoring is calibrated.
+    expect(await page.locator('#perm_create_well-architected-iq_take').isChecked()).toBe(false);
+    await page.evaluate("toggleAccFull('create', 'well-architected-iq', true)");
+    const perms: any = await page.evaluate("collectGranularPermissions('create')");
+    expect(perms.accelerators['well-architected-iq']).toEqual({ full: true, take: true, edit: true, archive: true });
+    expect(perms.take).toContain('well-architected-iq');
+
+    await page.evaluate("populateGranularForm('editperm', { accelerators: { 'well-architected-iq': { take: true } } })");
+    expect(await page.locator('#perm_editperm_well-architected-iq_take').isChecked()).toBe(true);
+    expect(await page.locator('#perm_editperm_well-architected-iq_full').isChecked()).toBe(false);
+    const back: any = await page.evaluate("collectGranularPermissions('editperm')");
+    expect(back.accelerators['well-architected-iq'].take).toBe(true);
+  });
+});

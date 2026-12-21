@@ -690,6 +690,16 @@
             <button type="button" class="vt-btn vt-btn-sm vt-btn-outline btn-action-launch" data-tool="modernization-iq" data-label="Take assessment" onclick="handleLaunchClick('modernization-iq', '/modernization-iq')">Take assessment</button>
           </div>
         </article>
+
+        <article class="vt-card vt-reveal" data-group="cloud" data-name="Well-Architected IQ">
+          <div class="vt-card-top"><span class="vt-practice">Cloud and infrastructure</span><span class="vt-badge beta" title="Catalogue approved; scoring heuristics still being calibrated with the practice leads; internal consultant use only">Beta</span></div>
+          <h3>Well-Architected IQ</h3>
+          <p class="vt-card-text">Public-cloud posture across AWS, Azure, Google Cloud and OCI: eight pillars including Automation and AI, industry and regional overlays, findings and a priority list.</p>
+          <p class="vt-card-meta">73 controls · 8 pillars · 4 clouds</p>
+          <div class="vt-card-actions">
+            <button type="button" class="vt-btn vt-btn-sm vt-btn-outline btn-action-launch" data-tool="well-architected-iq" data-label="Take assessment" onclick="handleLaunchClick('well-architected-iq', '/well-architected-iq')">Take assessment</button>
+          </div>
+        </article>
       </div>
     </section>
   </main>
@@ -1036,6 +1046,19 @@
                   </div>
                 </div>
 
+                <!-- Well-Architected IQ -->
+                <div class="granular-acc-card">
+                  <div class="granular-acc-head">
+                    <span class="granular-acc-name">🏛️ Well-Architected IQ</span>
+                    <label class="full-perm-label"><input type="checkbox" id="perm_create_well-architected-iq_full" onchange="toggleAccFull('create', 'well-architected-iq', this.checked)"> Full</label>
+                  </div>
+                  <div class="granular-acc-options">
+                    <label><input type="checkbox" id="perm_create_well-architected-iq_take" onchange="syncAccFull('create', 'well-architected-iq')"> Take Assessment</label>
+                    <label><input type="checkbox" id="perm_create_well-architected-iq_edit" onchange="syncAccFull('create', 'well-architected-iq')"> Edit Engine</label>
+                    <label><input type="checkbox" id="perm_create_well-architected-iq_archive" onchange="syncAccFull('create', 'well-architected-iq')"> View Archive</label>
+                  </div>
+                </div>
+
                 <!-- Modernize IQ -->
                 <div class="granular-acc-card">
                   <div class="granular-acc-head">
@@ -1214,6 +1237,19 @@
               <label><input type="checkbox" id="perm_editperm_cloud-iq_take" onchange="syncAccFull('editperm', 'cloud-iq')"> Take Assessment</label>
               <label><input type="checkbox" id="perm_editperm_cloud-iq_edit" onchange="syncAccFull('editperm', 'cloud-iq')"> Edit Engine</label>
               <label><input type="checkbox" id="perm_editperm_cloud-iq_archive" onchange="syncAccFull('editperm', 'cloud-iq')"> View Archive</label>
+            </div>
+          </div>
+
+          <!-- Well-Architected IQ -->
+          <div class="granular-acc-card">
+            <div class="granular-acc-head">
+              <span class="granular-acc-name">🏛️ Well-Architected IQ</span>
+              <label class="full-perm-label"><input type="checkbox" id="perm_editperm_well-architected-iq_full" onchange="toggleAccFull('editperm', 'well-architected-iq', this.checked)"> Full</label>
+            </div>
+            <div class="granular-acc-options">
+              <label><input type="checkbox" id="perm_editperm_well-architected-iq_take" onchange="syncAccFull('editperm', 'well-architected-iq')"> Take Assessment</label>
+              <label><input type="checkbox" id="perm_editperm_well-architected-iq_edit" onchange="syncAccFull('editperm', 'well-architected-iq')"> Edit Engine</label>
+              <label><input type="checkbox" id="perm_editperm_well-architected-iq_archive" onchange="syncAccFull('editperm', 'well-architected-iq')"> View Archive</label>
             </div>
           </div>
 
@@ -1909,7 +1945,7 @@
     let ACTIVITY_USERS = [];
     let ACTIVITY_MODE = 'people';
     let ALL_ASSESSMENTS = [];
-    const ACCELERATOR_NAMES = { 'finops-iq': 'FinOps IQ', 'sovereign-iq': 'Sovereign IQ', 'cost-iq': 'Cost IQ', 'resilience-iq': 'Resilience IQ', 'cloud-iq': 'Cloud IQ', 'strategy-iq': 'Strategy IQ', 'modernization-iq': 'Modernize IQ', 'ai-readiness-iq': 'AI Readiness IQ' };
+    const ACCELERATOR_NAMES = { 'finops-iq': 'FinOps IQ', 'sovereign-iq': 'Sovereign IQ', 'cost-iq': 'Cost IQ', 'resilience-iq': 'Resilience IQ', 'cloud-iq': 'Cloud IQ', 'strategy-iq': 'Strategy IQ', 'modernization-iq': 'Modernize IQ', 'ai-readiness-iq': 'AI Readiness IQ', 'well-architected-iq': 'Well-Architected IQ' };
     const acceleratorName = id => ACCELERATOR_NAMES[id] || id;
     const STATUS_WORDS = { draft: 'Draft', in_progress: 'In progress', completed: 'Completed', archived: 'Archived' };
 
@@ -2177,7 +2213,8 @@
       { id: 'cloud-iq', name: 'Cloud IQ', icon: '☁️' },
       { id: 'modernization-iq', name: 'Modernize IQ', icon: '🏗️' },
       { id: 'cost-iq', name: 'Cost IQ', icon: '💡' },
-      { id: 'resilience-iq', name: 'Resilience IQ', icon: '🧭' }
+      { id: 'resilience-iq', name: 'Resilience IQ', icon: '🧭' },
+      { id: 'well-architected-iq', name: 'Well-Architected IQ', icon: '🏛️' }
     ];
 
     function toggleAccFull(prefix, toolId, checked) {
