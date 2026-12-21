@@ -1,5 +1,5 @@
 {
-  "catalogueVersion": "0.2.0",
+  "catalogueVersion": "0.3.0",
   "status": "draft",
   "statusAsOf": "2026-12-21",
   "note": "One question per control. The engine adds Unknown to every question and shows OPTION_RULE (catalogue.ts) with every objective question. notApplicable, where allowed, removes the control from the pillar score and lists it with its rationale in the coverage statement; it never raises a score above what the answered controls support.",
@@ -954,6 +954,19 @@
           "maturity": 4
         }
       ],
+      "unknown": true,
+      "prefill": false
+    },
+    {
+      "id": "REL-12-Q1",
+      "control": "REL-12",
+      "modes": [
+        "workshop"
+      ],
+      "scope": "both",
+      "type": "rating",
+      "text": "Could critical workloads be brought back if the failed region's management services, the main identity provider or production credentials were unavailable?",
+      "rationaleRequired": true,
       "unknown": true,
       "prefill": false
     },

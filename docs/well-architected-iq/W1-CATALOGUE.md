@@ -1,14 +1,14 @@
 # Well-Architected IQ W1: control catalogue
 
-**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.2.0, draft. Provider links verified, and four of the five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)). **Not released** until the security review and the owner's sign-off (section 6).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
+**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.3.0, draft. Provider links verified, and four of the five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)). **Not released** until the security review and the owner's sign-off (section 6).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
 
 ## 1. What was built
 
 | Item | Where |
 |---|---|
 | Pillars (8) | `packages/engine-core/src/accelerators/well-architected-iq/catalogue/pillars.json` |
-| Controls (72) | `.../catalogue/controls.json` |
-| Questions (72, one per control) | `.../catalogue/questions.json` |
+| Controls (73) | `.../catalogue/controls.json` |
+| Questions (73, one per control) | `.../catalogue/questions.json` |
 | Provider links and LTM provenance | `.../catalogue/mappings.json` |
 | Types, cross-file checks, release gate | `.../well-architected-iq/catalogue.ts` |
 | Tests (31) | `packages/engine-core/test/well-architected-iq-catalogue.test.ts` |
@@ -24,22 +24,22 @@ No scoring is built in this phase; that is W2.
 |---|---|---|---|---|---|---|
 | OPS Operational excellence | 9 | 3 / 2 | 4 | 3 | 4 | 6 / 3 |
 | SEC Security | 12 | 4 / 2 | 10 | 6 | 4 | 6 / 6 |
-| REL Reliability | 11 | 3 / 3 | 7 | 5 | 7 | 8 / 3 |
+| REL Reliability | 12 | 3 / 3 | 7 | 5 | 8 | 8 / 4 |
 | PERF Performance efficiency | 8 | 2 / 2 | 5 | 0 | 2 | 3 / 5 |
 | COST Cost optimisation | 9 | 2 / 2 | 7 | 2 | 9 | 9 / 0 |
 | SUS Sustainability | 5 | 2 / 2 | 3 | 0 | 1 | 4 / 1 |
 | AUTO Automation and AI operations | 9 | 3 / 2 | 7 | 3 | 3 | 7 / 2 |
 | AIR AI readiness | 9 | 3 / 2 | 8 | 2 | 6 | 6 / 3 |
-| **Total** | **72** | **22 / 17** | **51** | **21** | **36** | **49 / 23** |
+| **Total** | **73** | **22 / 17** | **51** | **21** | **37** | **49 / 24** |
 
 - **Executive mode:** 22 questions for an estate review and 17 for a workload review, each with at least two per pillar. That's under a minute each in a 15–20 minute conversation (W-D19, CLM-WAF-003).
-- **Workshop mode:** all 72 questions.
+- **Workshop mode:** all 73 questions.
 - **AI readiness** is scored only when AI is in scope (applicability profile). Six other questions allow *Not applicable* with a rationale.
-- **Provider links:** 314 links, all checked against the published frameworks on 20 and 21 Dec 2026 (AWS 91, Azure 87, Google Cloud 78, OCI 48, AWS lenses 10). Every control outside AUTO and AIR has at least one.
+- **Provider links:** 319 links, all checked against the published frameworks on 20 and 21 Dec 2026 (AWS 93, Azure 88, Google Cloud 79, OCI 49, AWS lenses 10). Every control outside AUTO and AIR has at least one.
   - AWS links point to a question page, Azure links to a checklist item or an AI workload or sustainability page, and Google Cloud links to a principle page.
   - Oracle publishes no separate pages for its topics, so each OCI link names a topic on the framework's overview page.
-  - Ten links go to the AWS Generative AI Lens or Machine Learning Lens and are marked as lens links. Seven links cover only part of their control and are marked `fit: partial`.
-- **LTM reuse:** 54 links to existing LTM questions: FinOps IQ 19, Resilience IQ 11, Cloud IQ 9, Sovereign IQ 8, AI Readiness IQ 7. Each question is adapted to the cloud context; the bank version it came from is recorded, and a test fails if the question disappears or the bank version moves.
+  - Ten links go to the AWS Generative AI Lens or Machine Learning Lens and are marked as lens links. Ten links cover only part of their control and are marked `fit: partial`.
+- **LTM reuse:** 59 links to existing LTM questions: FinOps IQ 19, Resilience IQ 16, Cloud IQ 9, Sovereign IQ 8, AI Readiness IQ 7. Each question is adapted to the cloud context; the bank version it came from is recorded, and a test fails if the question disappears or the bank version moves.
 
 ## 3. How a control is built
 
@@ -103,13 +103,13 @@ The links were first written from memory, then checked against the published fra
 
 | # | Gate | What it needs |
 |---|---|---|
-| G-W1-1 | ~~Verify the provider references~~ | **Done**: all 314 verified (section 5) |
-| G-W1-2 | **Practice-lead review** | Cloud modernisation, FinOps, resilience and strategy reviews **done and applied** in 0.2.0 ([W1-REVIEW.md](W1-REVIEW.md)). **Open:** the security review by `sovereignty-compliance-lead`, and the product owner's sign-off |
+| G-W1-1 | ~~Verify the provider references~~ | **Done**: all 319 verified (section 5) |
+| G-W1-2 | **Practice-lead review** | Cloud modernisation, FinOps, resilience and strategy reviews **done and applied** in 0.2.0 and 0.3.0 ([W1-REVIEW.md](W1-REVIEW.md)). **Open:** the security review by `sovereignty-compliance-lead`, and the product owner's sign-off |
 
 ## 7. Carried into later phases
 
 - **W2:** scoring with maturity and confidence, the roll-up per cloud and overall (W-D18), follow-up questions in workshop mode triggered by answers, and timed dry runs of both executive sets (CLM-WAF-003). The engine also applies the applicability profile and *Not applicable* (left out of the pillar score, never raising it), and the review's cross-checks (W1-REVIEW.md section 5).
 - **W3:** turn each automated signal into a collector rule. Until then, each signal names the provider service and setting to read and is a candidate, not a verified capability. GCP, Azure and OCI have no signal for REL-09 (fault-injection history); W3 confirms whether one exists. The collector reads existing drift results and never starts a detection job.
-  - **Permissions beyond the base read-only scope.** COST and SUS signals need billing and carbon read access, which `SecurityAudit` and view-only roles do not give (PROPOSAL section 7). The AWS signals for REL-09 and REL-11 need `fis:ListExperiments`, `fis:GetExperiment`, `resiliencehub:List*`, `resiliencehub:Describe*` and `drs:Describe*`; W3 adds them to the scan policy or drops the signals.
+  - **Permissions beyond the base read-only scope.** COST and SUS signals need billing and carbon read access, which `SecurityAudit` and view-only roles do not give (PROPOSAL section 7). REL-12 has no automated signals; it is a rating question backed by documents. The AWS signals for REL-09 and REL-11 need `fis:ListExperiments`, `fis:GetExperiment`, `resiliencehub:List*`, `resiliencehub:Describe*` and `drs:Describe*`; W3 adds them to the scan policy or drops the signals.
   - If a billing export is not enabled, that is recorded as evidence for COST-01 and COST-02, not as a failed signal.
 - **W5:** the BFSI overlay adds controls and reweights existing ones by sector and market.

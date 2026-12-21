@@ -1,6 +1,6 @@
 # Well-Architected IQ W1: practice-lead review and changes
 
-**Date:** 21 Dec 2026  **Catalogue:** 0.1.0 reviewed, 0.2.0 applies the review  **Status:** draft; **not released**. The security pillar review and the product owner's sign-off are still outstanding (section 6).
+**Date:** 21 Dec 2026  **Catalogue:** 0.1.0 reviewed, 0.2.0 applies the review, 0.3.0 adds REL-12  **Status:** draft; **not released**. The security pillar review and the product owner's sign-off are still outstanding (section 6).
 
 The practice-lead agents advise. The product owner decides. This page records what each lead found, what the owner decided, what was changed, and what is still open. The full reviews are in [reviews/](reviews/).
 
@@ -19,7 +19,7 @@ The practice-lead agents advise. The product owner decides. This page records wh
 | # | Question | Decision |
 |---|---|---|
 | WR-1 | How should controls that may not apply be handled (STL-01, CML-24, FCL-08)? | **Add an applicability profile.** AI readiness is scored only when AI is in scope. A few named questions may be answered *Not applicable*, with a rationale |
-| WR-2 | Which proposed new controls should be added (RL-01, RL-02, STL-03, STL-10)? | **REL-11 only** ("Recovery strategy matches the objectives"). REL-12, AIR-10 and AIR-11 are not added |
+| WR-2 | Which proposed new controls should be added (RL-01, RL-02, STL-03, STL-10)? | **REL-11** ("Recovery strategy matches the objectives") at first; **REL-12** ("Recovery does not depend on what has failed") added later the same day. AIR-10 and AIR-11 are not added |
 | WR-3 | Should REL-01 capture the recovery time and point values as unscored context (RL-08)? | Not decided. Nothing was added |
 | WR-4 | One executive set, or one per scope (CML-01)? | **Separate sets** for estate and workload reviews |
 
@@ -49,7 +49,7 @@ The other new controls proposed (OPS-10 lifecycle currency, COST-10 data transfe
 | Executive sets | CML-01, CML-37, FCL-17, STL-08 | Estate: OPS-02 replaces OPS-03, SUS-01 replaces SUS-02, AIR-02 replaces AIR-01. Workload set built from controls that apply per workload. PERF-01, AUTO-03, AIR-01 to AIR-03, AIR-05, AIR-08, COST-02, COST-07, SUS-01, REL-02 and PERF-08 widened to scope `both` |
 | Double counting | CML-07, CML-08, CML-13, FCL-03, FCL-05, FCL-16, FCL-19, FCL-24, RL-16, RL-21, RL-26, STL-13 | Right-sizing is scored once (PERF-03). COST-04 is now idle and orphaned resources only, and drops its FinOps IQ OP-04 source. SUS-02 is utilisation. SUS-03 is retention, and tiering stays in COST-06. Guardrail structure (OPS-07), engineering (AUTO-03) and cost content (COST-09) are separated. OPS-02 no longer scores recovery objectives. Each control that shares ground names where the other part is assessed |
 | Missing operating model | CML-08 | OPS-02 replaced by "Responsibilities for running the cloud are defined across teams, suppliers and providers" (estate, weight 2, adapted from Cloud IQ Q5.1) |
-| Recovery strategy | RL-01 | **REL-11 added**: recovery strategy deployed and able to meet the objectives, with data, keys, capacity and failback in the recovery location (weight 3, workshop) |
+| Recovery strategy | RL-01, RL-02 | **REL-11 added**: recovery strategy deployed and able to meet the objectives, with data, keys, capacity and failback in the recovery location (weight 3, workshop). **REL-12 added** (0.3.0): recovery still works without the failed region's control plane, the primary identity provider or production credentials, and keeps code, configuration, keys and secrets outside the failure domain (weight 2, workshop, rating; adapted from Resilience IQ AF-DR-04, AF-CL-02, AF-OP-03, EX-19 and AF-CY-03) |
 | Backup isolation | RL-03, RL-04, RL-12, RL-19 | REL-03 no longer accepts a same-account copy in another region as isolated, and names the lock states that cannot be removed. Options cover every combination of tested and locked. Signals cover coverage, lock state and restore jobs |
 | Answer options | CML-02 to CML-06, CML-14, CML-15, CML-23, RL-05, RL-09, RL-10, RL-14, RL-15, FCL-01, FCL-07, FCL-09, FCL-14, FCL-15, FCL-18, STL-02, STL-04, STL-05, STL-07 | Ladders made cumulative, with no overlaps and no disguised Unknown. Top levels no longer need several clouds (OPS-03, SEC-09, AIR-05). AUTO-01, AUTO-09 and OPS-01 use fixed bands (CLM-WAF-004). REL-04 has an answer for "tested recently, objectives missed". AUTO-04, AUTO-05, REL-06, COST-06 to COST-08, SUS-01, SUS-02, SUS-04, AIR-02 converted from rating to objective |
 | COST-01 bands | FCL-01 | Bands now match FinOps IQ: under 70%, 70% to under 85%, 85% to 90%, more than 90%, measured by cost (CLM-FIN-124). A client assessed in both modules gets the same allocation level |
@@ -57,7 +57,7 @@ The other new controls proposed (OPS-10 lifecycle currency, COST-10 data transfe
 | Signals | CML-10, CML-11, CML-16, CML-19, CML-28, RL-17, RL-18, FCL-07, FCL-15, STL-02, STL-04, STL-07, STL-12 to STL-14, STL-18, STL-20 | Drift signals read existing results only and never start a detection job. Console-origin signals not tied to a documented field are marked UNSOURCED for W3. New signals for AUTO-02, AUTO-07, PERF-04, PERF-05, PERF-07, PERF-08, REL-08, COST-05, SUS-02, SUS-04, AIR-02, AIR-07 to AIR-09. Vertex AI safety settings (per request, not readable) replaced by Model Armor; the Azure guardrail signal now reads content filter policies; OCI guardrails added. Product names updated to Microsoft Foundry and Gemini platform (Vertex AI). Amazon DevOps Guru is not used (AWS has announced its end of support) |
 | AI readiness content | STL-02, STL-07, STL-08, STL-09, STL-11 to STL-14 | AIR-03 asks where prompts are *processed*, not only where models run. AIR-07 cross-checks the declared AI inventory against AI services found in the cloud. AIR-01 is technology-neutral. AIR-02 covers retrieval indexes and vector stores. AIR-09 adds AI incident handling |
 | Weights | CML-16, CML-17, CML-21, CML-33, STL-05 | OPS-06, PERF-01, AUTO-02 and AUTO-08 raised to 2, on the basis now recorded in CLM-WAF-002 |
-| Provider links | CML-06, CML-08, CML-12 to CML-15, CML-25, FCL-14, FCL-21 to FCL-23, RL-01, RL-08, RL-17, RL-19, RL-20, STL-16, STL-17 | 64 links added and 14 removed or replaced: 314 links in all (AWS 91, Azure 87, Google Cloud 78, OCI 48, AWS lenses 10). Every new page was fetched on 21 Dec 2026 and found under the title used. The OCI topics were checked against the overview page read on 20 Dec. Azure sustainability and AI workload guidance now linked. 7 links marked `fit: partial` |
+| Provider links | CML-06, CML-08, CML-12 to CML-15, CML-25, FCL-14, FCL-21 to FCL-23, RL-01, RL-08, RL-17, RL-19, RL-20, STL-16, STL-17 | 64 links added and 14 removed or replaced: 314 links in all after 0.2.0 (AWS 91, Azure 87, Google Cloud 78, OCI 48, AWS lenses 10); REL-12 adds five more, for 319. Every new page was fetched on 21 Dec 2026 and found under the title used. The OCI topics were checked against the overview page read on 20 Dec. Azure sustainability and AI workload guidance now linked. 7 links marked `fit: partial` (10 with REL-12). The Google Cloud high-availability page title was aligned to the page as it reads on 21 Dec 2026 |
 | Evidence documents | CML-26 | Documents named for 16 OPS, PERF and AUTO controls and for REL-11. The other controls name none yet |
 | Provenance | STL-19, RL-23 | AI Readiness IQ bank version is now its page's `ACCEL_VERSION` ("0.9"), and the test reads it from the page |
 
@@ -78,7 +78,6 @@ The other new controls proposed (OPS-10 lifecycle currency, COST-10 data transfe
 
 ## 5. Not done in this pass
 
-- **Recovery that depends on what has failed (RL-02) is still a gap.** REL-12 was not added. The resilience lead's verdict of "approve with changes" assumed both REL-11 and REL-12. No other control checks recovery that depends on the failed region's control plane, the identity provider, or keys held in the failed region.
 - **Agentic AI workloads (STL-03) and model sourcing and retirement (STL-10) are not covered.** AUTO-08 covers agents that run the estate, not agents built into business applications.
 - **W2 engine rules** that the reviews call for: REL-11 consistency with Resilience IQ's pattern table (RL-30), the AIR-07 inventory cap, the AIR-08 cap when COST-01 is low, the REL-04 follow-up, the COST-01 container and multi-cloud follow-ups (FCL-13) and the COST-03 spot follow-up (FCL-28).
 - **W3 checks:** the exact API and permission for each signal; provider defaults for budgets and anomaly monitors (FCL-29); and the extra permissions for billing, carbon, FIS, Resilience Hub and Elastic Disaster Recovery (now in PROPOSAL section 7).
@@ -90,9 +89,9 @@ The other new controls proposed (OPS-10 lifecycle currency, COST-10 data transfe
 
 | # | Gate | Status |
 |---|---|---|
-| G-W1-1 | Provider links verified | **Done.** All 314 verified (20 and 21 Dec 2026) |
+| G-W1-1 | Provider links verified | **Done.** All 319 verified (20 and 21 Dec 2026) |
 | G-W1-2a | Reviews of OPS, PERF, AUTO, COST, SUS, REL and AIR | **Done and applied** (this page) |
 | G-W1-2b | Security pillar review by `sovereignty-compliance-lead` | **Open.** To be rerun; SEC has had only the cross-cutting fixes above. STL-25 (customer-managed keys for AI resources in SEC-07) and CML-30 (a separate network-foundation control) are waiting for it |
-| G-W1-2c | Product owner sign-off on 0.2.0 | **Open** |
+| G-W1-2c | Product owner sign-off on 0.3.0 | **Open** |
 
 `releaseBlockers()` keeps the catalogue at `draft` until both open gates are closed.
