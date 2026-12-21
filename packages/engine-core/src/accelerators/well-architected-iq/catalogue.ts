@@ -271,7 +271,7 @@ export function releaseBlockers(cat: WaiqCatalogue): string[] {
   const blockers: string[] = [];
   const unverified = Object.entries(cat.mappings).flatMap(([id, m]) => m.baseline.filter(r => !r.verified).map(r => `${id} → ${r.framework} ${r.ref}`));
   if (unverified.length) blockers.push(`${unverified.length} provider framework references are not verified against the published frameworks`);
-  blockers.push('practice-lead review of the catalogue is not recorded (security pillar review outstanding; product owner sign-off pending)');
+  blockers.push('product owner sign-off on the catalogue is not recorded (all five practice-lead reviews applied)');
   return blockers;
 }
 

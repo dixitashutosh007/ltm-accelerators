@@ -1,5 +1,5 @@
 {
-  "catalogueVersion": "0.3.0",
+  "catalogueVersion": "0.4.0",
   "status": "draft",
   "statusAsOf": "2026-12-21",
   "note": "Where each control relates to the provider frameworks (inspiration only, never the source of wording) and which LTM questions it was adapted from. verified: true means the item exists under that ID and title in the provider's published framework as read on the date in 'frameworks'; whether the item fits the control is a judgement for the practice-lead review. Google Cloud links name principle pages; Oracle links name topics on the framework's overview page. fit: 'partial' marks a link that covers only part of the control. bestPractice names the single best practice that carries the fit, where one does. lens marks an AWS lens page rather than the core framework (owner decision D2, recommended default). Resilience IQ adaptations keep its meaning and terms; maturity levels are not comparable across modules (Resilience IQ 1 to 5, Well-Architected IQ 0 to 4).",
@@ -524,7 +524,7 @@
       ]
     },
     "SEC-03": {
-      "wording": "ltm-new",
+      "wording": "ltm-adapted",
       "baseline": [
         {
           "framework": "aws",
@@ -553,9 +553,24 @@
           "title": "Security and compliance: Resource isolation and access control",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "security/meet-regulatory-compliance-and-privacy-needs",
+          "title": "Security, privacy, and compliance: Meet regulatory, compliance, and privacy needs",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/meet-regulatory-compliance-and-privacy-needs",
+          "verified": true,
+          "fit": "partial"
         }
       ],
-      "ltmSources": []
+      "ltmSources": [
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "O1",
+          "use": "adapted"
+        }
+      ]
     },
     "SEC-04": {
       "wording": "ltm-new",
@@ -676,6 +691,12 @@
           "bankVersion": "4.3.0",
           "question": "D1",
           "use": "adapted"
+        },
+        {
+          "accelerator": "sovereign-iq",
+          "bankVersion": "4.3.0",
+          "question": "R1",
+          "use": "adapted"
         }
       ]
     },
@@ -687,7 +708,8 @@
           "ref": "SEC 8",
           "title": "Protecting data at rest",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec08.html",
-          "verified": true
+          "verified": true,
+          "bestPractice": "SEC08-BP01"
         },
         {
           "framework": "aws",
@@ -886,6 +908,15 @@
           "title": "Security, privacy, and compliance: Implement shift-left security",
           "url": "https://docs.cloud.google.com/architecture/framework/security/implement-shift-left-security",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "SEC 6",
+          "title": "Protecting compute",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec06.html",
+          "verified": true,
+          "fit": "partial",
+          "bestPractice": "SEC06-BP04"
         }
       ],
       "ltmSources": []
@@ -898,7 +929,8 @@
           "ref": "SEC 3",
           "title": "Permissions management",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec03.html",
-          "verified": true
+          "verified": true,
+          "bestPractice": "SEC03-BP03"
         },
         {
           "framework": "aws",

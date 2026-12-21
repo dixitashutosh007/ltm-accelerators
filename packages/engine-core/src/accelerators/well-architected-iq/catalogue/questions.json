@@ -1,5 +1,5 @@
 {
-  "catalogueVersion": "0.3.0",
+  "catalogueVersion": "0.4.0",
   "status": "draft",
   "statusAsOf": "2026-12-21",
   "note": "One question per control. The engine adds Unknown to every question and shows OPTION_RULE (catalogue.ts) with every objective question. notApplicable, where allowed, removes the control from the pillar score and lists it with its rationale in the coverage statement; it never raises a score above what the answered controls support.",
@@ -218,7 +218,7 @@
         },
         {
           "id": "o3",
-          "label": "Hierarchy applied to every account, shared identity, logging and network held centrally",
+          "label": "Hierarchy applied to every account; identity, logging and network held centrally, with one address plan, central DNS and standard hybrid connectivity",
           "maturity": 3
         },
         {
@@ -310,17 +310,18 @@
         },
         {
           "id": "o3",
-          "label": "Measured in all clouds, reported to leadership",
+          "label": "Measured continuously in every account and cloud in scope, and reported to leadership",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Measured everywhere, exceptions time-limited, trend reported to the board",
+          "label": "Plus exceptions governed and time-limited, and the trend reported to the board",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": false,
+      "help": "Choose the highest option where every part is true. A recognised framework: for example the CIS Benchmarks, the NIST Cybersecurity Framework, ISO/IEC 27001 or the CSA Cloud Controls Matrix, or a regulator's control set. A provider's default posture score counts as measurement, but not as a baseline unless the organisation has adopted and tailored it."
     },
     {
       "id": "SEC-02-Q1",
@@ -335,32 +336,33 @@
       "options": [
         {
           "id": "o0",
-          "label": "Local users, passwords or long-lived keys",
+          "label": "Local users with passwords or long-lived access keys are the usual way in",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Central sign-in for some clouds, MFA optional",
+          "label": "Central sign-in for some clouds or users; MFA not enforced for all",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Central sign-in with MFA for most users",
+          "label": "Central sign-in for every cloud in scope, with MFA enforced for all human users",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Central sign-in with phishing-resistant MFA for all, no long-lived user keys",
+          "label": "Plus phishing-resistant MFA for all, and no long-lived user access keys",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Plus conditional access by device and risk, monitored break-glass accounts",
+          "label": "Plus access conditioned on device and sign-in risk, and break-glass accounts monitored and tested",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": true,
+      "help": "Choose the highest option where every part is true. Central sign-in: people use one identity provider federated to each cloud, not users created in each cloud. Phishing-resistant MFA: methods bound to the sign-in site, such as FIDO2 security keys, Windows Hello for Business or certificate-based authentication; one-time codes and push approvals do not count. Break-glass accounts and the AWS root user count as users: a root user without MFA rules out o2 and above. MFA that the provider enforces counts as MFA, not as phishing-resistant MFA."
     },
     {
       "id": "SEC-03-Q1",
@@ -400,32 +402,33 @@
       "options": [
         {
           "id": "o0",
-          "label": "Flat, with management ports open to the internet",
+          "label": "Management ports open to the internet, and networks flat",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Some segmentation, some open ports",
+          "label": "Management ports open to the internet or networks flat, not both",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Segmented, no open management ports",
+          "label": "Segmented by sensitivity, with no management ports open to the internet",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Plus private endpoints and protected internet entry points",
+          "label": "Plus private endpoints for platform services, and web-application and DDoS protection on internet entry points",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Plus continuous exposure monitoring with automatic remediation",
+          "label": "Plus segmentation tested, outbound traffic filtered with a data perimeter around sensitive services, and exposure remediated automatically",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": true,
+      "help": "Choose the highest option where every part is true. Management ports: remote administration and database ports, such as SSH and RDP. Flat: production and non-production, or data of different sensitivity, share a network with no filtering between them. In estate scope, an option holds only if it is true for every production account. Network topology, address space, DNS and hybrid connectivity are assessed in OPS-07."
     },
     {
       "id": "SEC-06-Q1",
@@ -453,32 +456,33 @@
       "options": [
         {
           "id": "o0",
-          "label": "Not enforced",
+          "label": "Some sensitive data stores or connections unencrypted",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Provider defaults at rest only",
+          "label": "Provider-default encryption at rest; in transit not enforced everywhere",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "At rest and in transit everywhere, provider-managed keys",
+          "label": "At rest and in transit everywhere, with provider-managed keys",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Plus customer-managed, rotated, logged keys for sensitive data",
+          "label": "Plus customer-managed, rotated keys with logged use for sensitive data, including AI resources",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Plus key ownership matched to classification and revocation tested",
+          "label": "Plus key custody matched to classification, and revocation tested",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": true,
+      "help": "Choose the highest option where every part is true. Customer-managed: the organisation controls the key's policy, rotation and deletion in the provider's key service (AWS KMS customer managed keys, Azure Key Vault or Managed HSM, Cloud KMS CMEK, OCI Vault). Level 4 does not need a dedicated HSM or an external key manager unless the classification, a contract or a regulator requires one; external key managers add availability risk, which is assessed in REL-12. Revocation tested: withdrawing the key was shown to make provider-held copies unreadable, or the exceptions were recorded (for example, Microsoft states that fine-tuned models already deployed keep serving traffic after key access is revoked). Customer-held keys limit what a provider can technically produce under a foreign legal order; they do not remove the provider's legal obligation (CLM-SOV-101). That exposure is assessed in Sovereign IQ."
     },
     {
       "id": "SEC-08-Q1",
@@ -506,32 +510,33 @@
       "options": [
         {
           "id": "o0",
-          "label": "Partial logs, no detection",
+          "label": "Audit logs missing in some accounts or regions, or no threat detection",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Logs per account, some detection",
+          "label": "Audit logs on in every account and region; threat detection in some accounts",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Central logs, detection across clouds",
+          "label": "Plus audit logs collected centrally, and threat detection on in every account",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Tamper-protected logs, detections triaged by a monitored team",
+          "label": "Plus logs protected from change by workload administrators, access to sensitive data logged, and detections triaged by a monitored team",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Tuned detections, correlated across every account and cloud in scope, with partly automated response",
+          "label": "Plus detections tuned and correlated across accounts and clouds, with response partly automated",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": false,
+      "help": "Choose the highest option where every part is true. Central: a log archive account, subscription, project or compartment that workload administrators cannot change. Access to sensitive data must be switched on deliberately: AWS CloudTrail does not log data events by default, and Google Cloud Data Access audit logs are off by default for most services."
     },
     {
       "id": "SEC-10-Q1",
@@ -544,7 +549,8 @@
       "text": "How prepared is the organisation to respond to a cloud security incident?",
       "rationaleRequired": true,
       "unknown": true,
-      "prefill": false
+      "prefill": false,
+      "help": "Rate against the anchors and record the rationale. 'Notification deadlines are known' means the organisation has listed, for each regime that applies to it, who must be told, by when and by whom. Examples from the claims register: DORA major ICT-related incidents, initial notification within 4 hours of classification and no later than 24 hours after becoming aware (CLM-SOV-036); US SEC Form 8-K Item 1.05, four business days after determining materiality (CLM-SOV-126); 23 NYCRR 500.17, 72 hours (CLM-SOV-121); MAS, 1 hour (CLM-SOV-135); APRA CPS 234, 72 hours (CLM-SOV-153). This is not legal advice."
     },
     {
       "id": "SEC-11-Q1",
@@ -563,36 +569,37 @@
       "id": "SEC-12-Q1",
       "control": "SEC-12",
       "modes": [
+        "executive",
         "workshop"
       ],
       "scope": "both",
       "type": "objective",
       "text": "Are storage buckets, disk snapshots and database snapshots protected from public access?",
-      "help": "Normally filled in from the automated scan; the consultant confirms.",
+      "help": "Normally filled in from the automated scan; the consultant confirms. Choose the highest option where every part is true. Default block: AWS S3 Block Public Access at account level and block public access for EBS snapshots in each Region in use; Azure storage accounts with AllowBlobPublicAccess set to false and managed disks with public network access disabled; Google Cloud public access prevention enforced on buckets. Organisation-level policy: for example an AWS declarative or service control policy, an Azure Policy deny assignment, the Google Cloud constraint storage.publicAccessPrevention, or an OCI Security Zone, which denies public access to resources in the zone.",
       "options": [
         {
           "id": "o0",
-          "label": "Unapproved public resources found",
+          "label": "Public resources found that their owners were unaware of",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Public resources known but not approved",
+          "label": "Public resources found that owners know of but have not approved",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "No unapproved public resources, no default block",
+          "label": "No unapproved public resources, but no default block",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Public access blocked by default at account level",
+          "label": "Plus public access blocked by default in every account, subscription or project",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Blocked by policy everywhere; exceptions approved and monitored",
+          "label": "Plus the block enforced by organisation-level policy, with approved exceptions recorded and monitored",
           "maturity": 4
         }
       ],

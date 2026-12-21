@@ -141,7 +141,8 @@
     {
       "id": "CLM-SOV-007",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -705,7 +706,8 @@
     {
       "id": "CLM-SOV-031",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -822,7 +824,8 @@
     {
       "id": "CLM-SOV-036",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -913,7 +916,8 @@
     {
       "id": "CLM-SOV-040",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -1877,7 +1881,8 @@
     {
       "id": "CLM-SOV-083",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
@@ -2286,7 +2291,8 @@
     {
       "id": "CLM-SOV-101",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "heuristic",
       "jurisdiction": "US",
@@ -2775,7 +2781,8 @@
     {
       "id": "CLM-SOV-121",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "US-NY",
@@ -2876,7 +2883,8 @@
     {
       "id": "CLM-SOV-126",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "US",
@@ -3078,7 +3086,8 @@
     {
       "id": "CLM-SOV-135",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "SG",
@@ -3480,7 +3489,8 @@
     {
       "id": "CLM-SOV-153",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "AU",
@@ -10984,7 +10994,8 @@
     {
       "id": "CLM-SOV-228",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -11031,7 +11042,8 @@
     {
       "id": "CLM-SOV-230",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -11267,7 +11279,8 @@
     {
       "id": "CLM-SOV-240",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -11541,7 +11554,8 @@
     {
       "id": "CLM-SOV-252",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -15483,7 +15497,7 @@
       "lastReviewed": "2026-12-21",
       "nextReview": "2027-06-20",
       "basisNote": "LTM judgement on which controls most often decide the outcome of a cloud incident. What would settle it: practice-lead review in W1 and the W2 scoring audit (npm run audit:engines). Basis adopted after the W1 practice-lead review (CML-33): base weight starts from the highest AWS 'level of risk exposed' among the linked best practices (High = 2, Medium or Low = 1); weight 3 is reserved for controls whose failure directly exposes data or stops recovery; deviations are written down per control. Pillar scores are weight-normalised, so adding controls to a pillar does not inflate it (STL-23).",
-      "notes": "Referenced from controls.json (W1). Weights raised to 2 in review 0.2.0: OPS-02 (new operating-model control), OPS-06, PERF-01, AUTO-02, AUTO-08. REL-11 added at weight 3, REL-12 at weight 2."
+      "notes": "Referenced from controls.json (W1). Weights raised to 2 in review 0.2.0: OPS-02 (new operating-model control), OPS-06, PERF-01, AUTO-02, AUTO-08. REL-11 added at weight 3, REL-12 at weight 2. Departures from the AWS risk level: SEC-12 (SEC03-BP03 Low) and SEC-09 are weight 3 because public exposure leaks data directly and missing audit logs prevent breach investigation and notice."
     },
     {
       "id": "CLM-WAF-003",
@@ -15492,7 +15506,7 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ's executive mode asks 16 to 24 questions, at least two per pillar, so that it fits a 15 to 20 minute conversation with a CIO. The set is chosen per assessment scope: 22 questions for an estate review and 17 for a single-workload review.",
+      "statement": "Well-Architected IQ's executive mode asks 16 to 24 questions, at least two per pillar, so that it fits a 15 to 20 minute conversation with a CIO. The set is chosen per assessment scope: 22 questions for an estate review and 18 for a single-workload review.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "cloud-modernization-lead (agent); approver: product owner",

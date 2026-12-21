@@ -1,6 +1,6 @@
 # Well-Architected IQ W2: engine design
 
-**Date:** 21 Dec 2026  **Status:** accepted 21 Dec 2026 (owner accepted every recommendation in section 9); built 21 Dec 2026, awaiting the W2 practice-lead review (section 11).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W2.  **Catalogue:** 0.3.0 ([W1-REVIEW.md](W1-REVIEW.md)).
+**Date:** 21 Dec 2026  **Status:** accepted 21 Dec 2026 (owner accepted every recommendation in section 9); built 21 Dec 2026, awaiting the W2 practice-lead review (section 11).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W2.  **Catalogue:** 0.4.0 ([W1-REVIEW.md](W1-REVIEW.md)).
 
 W2 builds the engine that scores an assessment, and the consultant page that runs both questionnaires end to end without any cloud data. Cloud data arrives in W3 and the report in W4. This note sets out how scoring works, what goes in and what comes out, and what the owner needs to decide.
 
@@ -237,7 +237,7 @@ These came up while building and follow the principles in section 1. They are op
 ## 10. Dependencies and risks
 
 - **The security review** (rerunning today) changes catalogue content only. The engine reads the catalogue, so W2 can start before it lands. The goldens are regenerated afterwards, with the diff explained (AGENT.md rule 3).
-- **Owner sign-off on catalogue 0.3.0** should come before the goldens are approved, because the goldens fix the catalogue's current wording and weights in place.
+- **Owner sign-off on catalogue 0.4.0** should come before the goldens are approved, because the goldens fix the catalogue's current wording and weights in place.
 - **WR-3** (recovery time and point capture) remains undecided. Without it, the check against Resilience IQ's pattern table can't be built.
 - **Calibration.** The heuristics in section 8 are first estimates. The plan is to run the nine scenarios past the practice leads in the W2 review, and to revisit after the first client assessments.
 
@@ -251,11 +251,11 @@ These came up while building and follow the principles in section 1. They are op
 | API | `evaluate-well-architected-iq` function and `POST /api/evaluate/well-architected-iq`, behind the JWT authoriser; `npm run check:backend` passes. The local dev server serves it |
 | Page | `Accelerators/well-architected-iq.html` with its question file (built by `npm run build:well-architected-iq-questions`, no scoring data). Save and load as a file (D7) |
 | Tests | Engine (goldens WS1–WS9, invariants, contract, page file), audit, handler and browser tests; full suite passes |
-| Golden outputs | New file `packages/engine-core/test/golden/well-architected-iq.json`; no earlier version, so there is no diff to explain. They wait for the practice leads' review and the owner's sign-off on catalogue 0.3.0 |
+| Golden outputs | New file `packages/engine-core/test/golden/well-architected-iq.json`; no earlier version, so there is no diff to explain. They wait for the practice leads' review and the owner's sign-off on catalogue 0.4.0. The security review (0.4.0) left them unchanged |
 | Engine audit | Adapter added. No dead questions; leaving answers blank lowers every score and the confidence. The shared audit report (`docs/phase3/AUTOMATED_AUDIT.md`) was not regenerated in this change, because the rerun also moved another engine's random-draw figures |
 
 What the build showed:
 
-- **"Not rated" cannot happen with catalogue 0.3.0.** No combination of the six Not applicable answers removes half of a pillar's weight. The rule is tested on a synthetic pillar and stays for future catalogue changes.
+- **"Not rated" cannot happen with catalogue 0.4.0.** No combination of the six Not applicable answers removes half of a pillar's weight. The rule is tested on a synthetic pillar and stays for future catalogue changes.
 - **The weakest-link cap is reported with whether it bound.** In the worked example it applies but does not lower the score; the page says "Cannot exceed 2.0" there and "Held at 2.0" where it does lower it.
 - **Not yet done:** the home-page card and the permission entry in the user administration page, so only super administrators can open the page today; the W3 rules in section 3.

@@ -1,6 +1,6 @@
 # Well-Architected IQ W1: control catalogue
 
-**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.3.0, draft. Provider links verified, and four of the five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)). **Not released** until the security review and the owner's sign-off (section 6).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
+**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.4.0, draft. Provider links verified, and all five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)). **Not released** until the owner's sign-off (section 6).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
 
 ## 1. What was built
 
@@ -23,23 +23,23 @@ No scoring is built in this phase; that is W2.
 | Pillar | Controls | Executive (estate / workload) | With automated signals | Prefilled | Adapted from LTM questions | Objective / rating questions |
 |---|---|---|---|---|---|---|
 | OPS Operational excellence | 9 | 3 / 2 | 4 | 3 | 4 | 6 / 3 |
-| SEC Security | 12 | 4 / 2 | 10 | 6 | 4 | 6 / 6 |
+| SEC Security | 12 | 4 / 3 | 11 | 4 | 5 | 6 / 6 |
 | REL Reliability | 12 | 3 / 3 | 7 | 5 | 8 | 8 / 4 |
 | PERF Performance efficiency | 8 | 2 / 2 | 5 | 0 | 2 | 3 / 5 |
 | COST Cost optimisation | 9 | 2 / 2 | 7 | 2 | 9 | 9 / 0 |
 | SUS Sustainability | 5 | 2 / 2 | 3 | 0 | 1 | 4 / 1 |
 | AUTO Automation and AI operations | 9 | 3 / 2 | 7 | 3 | 3 | 7 / 2 |
 | AIR AI readiness | 9 | 3 / 2 | 8 | 2 | 6 | 6 / 3 |
-| **Total** | **73** | **22 / 17** | **51** | **21** | **37** | **49 / 24** |
+| **Total** | **73** | **22 / 18** | **52** | **19** | **38** | **49 / 24** |
 
-- **Executive mode:** 22 questions for an estate review and 17 for a workload review, each with at least two per pillar. That's under a minute each in a 15–20 minute conversation (W-D19, CLM-WAF-003).
+- **Executive mode:** 22 questions for an estate review and 18 for a workload review, each with at least two per pillar. That's under a minute each in a 15–20 minute conversation (W-D19, CLM-WAF-003).
 - **Workshop mode:** all 73 questions.
 - **AI readiness** is scored only when AI is in scope (applicability profile). Six other questions allow *Not applicable* with a rationale.
-- **Provider links:** 319 links, all checked against the published frameworks on 20 and 21 Dec 2026 (AWS 93, Azure 88, Google Cloud 79, OCI 49, AWS lenses 10). Every control outside AUTO and AIR has at least one.
+- **Provider links:** 321 links, all checked against the published frameworks on 20 and 21 Dec 2026 (AWS 94, Azure 88, Google Cloud 80, OCI 49, AWS lenses 10). Every control outside AUTO and AIR has at least one.
   - AWS links point to a question page, Azure links to a checklist item or an AI workload or sustainability page, and Google Cloud links to a principle page.
   - Oracle publishes no separate pages for its topics, so each OCI link names a topic on the framework's overview page.
-  - Ten links go to the AWS Generative AI Lens or Machine Learning Lens and are marked as lens links. Ten links cover only part of their control and are marked `fit: partial`.
-- **LTM reuse:** 59 links to existing LTM questions: FinOps IQ 19, Resilience IQ 16, Cloud IQ 9, Sovereign IQ 8, AI Readiness IQ 7. Each question is adapted to the cloud context; the bank version it came from is recorded, and a test fails if the question disappears or the bank version moves.
+  - Ten links go to the AWS Generative AI Lens or Machine Learning Lens and are marked as lens links. Twelve links cover only part of their control and are marked `fit: partial`. SEC-11 has no OCI link, because OCI publishes no secure-development topic (overview read 21 Dec 2026).
+- **LTM reuse:** 61 links to existing LTM questions: FinOps IQ 19, Resilience IQ 16, Sovereign IQ 10, Cloud IQ 9, AI Readiness IQ 7. Each question is adapted to the cloud context; the bank version it came from is recorded, and a test fails if the question disappears or the bank version moves.
 
 ## 3. How a control is built
 
@@ -103,8 +103,22 @@ The links were first written from memory, then checked against the published fra
 
 | # | Gate | What it needs |
 |---|---|---|
-| G-W1-1 | ~~Verify the provider references~~ | **Done**: all 319 verified (section 5) |
-| G-W1-2 | **Practice-lead review** | Cloud modernisation, FinOps, resilience and strategy reviews **done and applied** in 0.2.0 and 0.3.0 ([W1-REVIEW.md](W1-REVIEW.md)). **Open:** the security review by `sovereignty-compliance-lead`, and the product owner's sign-off |
+| G-W1-1 | ~~Verify the provider references~~ | **Done**: all 321 verified (section 5 and the security review) |
+| G-W1-2 | **Practice-lead review** | All five reviews **done and applied**: cloud modernisation, FinOps, resilience and strategy in 0.2.0 and 0.3.0, security in 0.4.0 ([W1-REVIEW.md](W1-REVIEW.md)). **Open:** the product owner's sign-off |
+
+### Boundary with Sovereign IQ (security review, SCL-13 and SCL-27)
+
+SEC-03, SEC-06 and SEC-07 assess the technical state of provider access, data location and key custody across four clouds. Legal exposure, transfers, extraterritorial access and the sovereign target architecture are assessed in Sovereign IQ, and a weak result here points to it. Levels are not comparable across modules: Sovereign IQ measures key custody and operator access against legal exposure; this module measures security practice. How the two scales correspond:
+
+| Sovereign IQ 4.3.0 answer | Well-Architected IQ | Why they differ |
+|---|---|---|
+| K3 "no" / "partial" / "most" / "all" | SEC-07 level 0 / 1 / 1 / 2 or above | Same subject. SEC-07 adds key control above level 2 |
+| K1 "provider" | SEC-07 level 2 at most | Same |
+| K1 "byok" (state 1 of 3) | SEC-07 level 3 possible | Sovereign IQ measures custody against legal and operator access; SEC-07 measures security practice, where customer-managed keys are the target |
+| K1 "dedicated_hsm" or "external", with K2 "tested" | SEC-07 level 4 possible, if custody matches classification | Level 4 does not require them |
+| O1 "approve_log" / "log_only" / "standard" | SEC-03 provider-access part of level 3 met / not met / not met | SEC-03 accepts "approved where offered"; AWS has no approval step |
+| R1 "enforced" / "partial" / "convention" | SEC-06 location part of level 3 / level 2 / level 1 | Same subject |
+| G2 "tested" / "documented_untested" | SEC-10 level 3 possible / level 2 at most | SEC-10 also asks for cloud playbooks and forensic access |
 
 ## 7. Carried into later phases
 

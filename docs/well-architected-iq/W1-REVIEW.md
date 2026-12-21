@@ -1,6 +1,6 @@
 # Well-Architected IQ W1: practice-lead review and changes
 
-**Date:** 21 Dec 2026  **Catalogue:** 0.1.0 reviewed, 0.2.0 applies the review, 0.3.0 adds REL-12  **Status:** draft; **not released**. The security pillar review and the product owner's sign-off are still outstanding (section 6).
+**Date:** 21 Dec 2026  **Catalogue:** 0.1.0 reviewed, 0.2.0 applies the review, 0.3.0 adds REL-12, 0.4.0 applies the security review  **Status:** draft; **not released**. The product owner's sign-off is still outstanding (section 6).
 
 The practice-lead agents advise. The product owner decides. This page records what each lead found, what the owner decided, what was changed, and what is still open. The full reviews are in [reviews/](reviews/).
 
@@ -28,6 +28,13 @@ Two reviewer questions were not put to the owner. I applied the reviewers' recom
 - **AI executive slot (strategy D4):** AIR-02 (data access follows classification) replaces AIR-01 (data foundation) in the estate executive set.
 
 The other new controls proposed (OPS-10 lifecycle currency, COST-10 data transfer, COST-11 licensing) were also left out, under WR-2.
+
+The security review ([sovereignty-compliance-lead.md](reviews/sovereignty-compliance-lead.md), 21 Dec 2026) proposed no new controls. Its five decisions were not put to the owner; I applied the recommended defaults, and the owner can reverse any of them:
+- **Data location (its D1):** SEC-06 is extended to permitted locations (SCL-03). A separate SEC-13 control was not added.
+- **Network foundation (its D2, CML-30):** completed in OPS-07 (SCL-09). A separate network control was not added.
+- **Provider staff access (its D3):** SEC-03 is extended (SCL-10).
+- **SEC-12 in the workload executive set (its D4):** yes. The workload set goes from 17 to 18 (CLM-WAF-003 updated).
+- **Security pull-through (its D5):** mapped to Cloud Transformation and Sovereign Cloud for W4 (SCL-24); no new practice name.
 
 ## 3. What changed
 
@@ -85,13 +92,26 @@ The other new controls proposed (OPS-10 lifecycle currency, COST-10 data transfe
 - **W5 overlays:** DORA incident classification for OPS-04 (RL-28), BFSI reweighting of REL-03 and REL-04 (RL-29), UK and GCC equivalents of the DORA concentration rules (not yet sourced), and AI Act content (STL-24).
 - **Landing-zone links in the Azure Cloud Adoption Framework and the Google Architecture Center (CML-34).** The schema allows only the four well-architected frameworks and AWS lenses.
 
+### Security review applied (0.4.0, 21 Dec 2026)
+
+All 27 findings (7 must fix, 13 should fix, 7 consider) were applied as written, except where noted:
+- **Sourcing:** SEC-10's "why it matters" now cites the GDPR, UK GDPR and NIS2 deadlines through register claims, and its help gives other regimes' deadlines, each with a claim (SCL-01, SCL-14). SEC-07 no longer says key control "decides who can ever read the data", and cites CLM-SOV-101 (SCL-02). The cited CLM-SOV claims now list `well-architected-iq`.
+- **Cumulative options:** SEC-02, SEC-05, SEC-09 and SEC-12 (SCL-04 to SCL-07), with help text, and SEC-07 (SCL-12).
+- **Extensions:** SEC-06 data location (SCL-03, Sovereign IQ R1), SEC-03 supplier and provider staff access (SCL-10, Sovereign IQ O1), SEC-07 AI resources (SCL-08, STL-25 applied), OPS-07 network foundation (SCL-09, CML-30 applied), SEC-05 outbound filtering and data perimeter at level 4 (SCL-23), SEC-09 logging of access to sensitive data (SCL-18).
+- **Signals and links:** SEC-01 and SEC-09 now corroborate instead of prefill (SCL-11; prefilled questions 21 to 19). New signals on SEC-02, SEC-03, SEC-06, SEC-07, SEC-09, SEC-11 and SEC-12; AWS best practices SEC08-BP01 and SEC03-BP03 named; new links AWS SEC 6 (SEC06-BP04) for SEC-11 and Google Cloud "Meet regulatory, compliance, and privacy needs" for SEC-03 (321 links).
+- **Documents** for every SEC control (SCL-20) and overlap sentences (SCL-19).
+- **Recorded in the docs rather than the catalogue,** because the mappings schema has no per-control note: the Sovereign IQ correspondence and module boundary (SCL-13, SCL-27) in W1-CATALOGUE section 6, and SEC-11's missing OCI link in W1-CATALOGUE section 2.
+- **CLM-WAF-002** records the SEC-09 and SEC-12 weight departures (SCL-26).
+- **Left for W5:** the financial-services overlay for SEC-03, SEC-07 and SEC-10 (SCL-25). **UNSOURCED** in the review and not added: GCC notification deadlines, UK equivalents of the DORA key and access rules, an OCI data perimeter, and OCI deploy-time signature checks.
+- **W2 goldens** do not change: no weight or option-to-level mapping moved, and no reference scenario uses executive mode in workload scope.
+
 ## 6. Before release
 
 | # | Gate | Status |
 |---|---|---|
-| G-W1-1 | Provider links verified | **Done.** All 319 verified (20 and 21 Dec 2026) |
+| G-W1-1 | Provider links verified | **Done.** All 321 verified (20 and 21 Dec 2026) |
 | G-W1-2a | Reviews of OPS, PERF, AUTO, COST, SUS, REL and AIR | **Done and applied** (this page) |
-| G-W1-2b | Security pillar review by `sovereignty-compliance-lead` | **Open.** To be rerun; SEC has had only the cross-cutting fixes above. STL-25 (customer-managed keys for AI resources in SEC-07) and CML-30 (a separate network-foundation control) are waiting for it |
-| G-W1-2c | Product owner sign-off on 0.3.0 | **Open** |
+| G-W1-2b | Security pillar review by `sovereignty-compliance-lead` | **Done and applied** in 0.4.0 (21 Dec 2026). STL-25 applied in SEC-07; CML-30 applied in OPS-07 without a new control |
+| G-W1-2c | Product owner sign-off on 0.4.0, including the five security-review defaults in section 2 | **Open** |
 
 `releaseBlockers()` keeps the catalogue at `draft` until both open gates are closed.

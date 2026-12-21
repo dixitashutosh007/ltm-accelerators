@@ -1,5 +1,5 @@
 {
-  "catalogueVersion": "0.3.0",
+  "catalogueVersion": "0.4.0",
   "catalogueStatus": "draft",
   "engineVersion": "0.1.0",
   "optionRule": "Choose the highest option where every part is true for the scope being assessed. If no option is fully true, choose the first option.",
@@ -153,7 +153,7 @@
       "pillar": "SEC",
       "area": "Governance",
       "title": "A security baseline is defined and measured across all clouds",
-      "statement": "A security baseline mapped to a recognised framework is applied to every account, and the result is measured continuously and reported to leadership."
+      "statement": "A security baseline mapped to a recognised framework is applied to every account, and the result is measured continuously and reported to leadership. How guardrails are engineered is assessed in AUTO-03, and the account structure in OPS-07."
     },
     {
       "id": "SEC-02",
@@ -167,35 +167,35 @@
       "pillar": "SEC",
       "area": "Identity",
       "title": "Permissions follow least privilege and privileged access is time-limited",
-      "statement": "Permissions are granted to roles, reviewed regularly, unused access is removed, and privileged access is granted just in time with approval."
+      "statement": "Permissions are granted to roles, reviewed regularly, unused access is removed, and privileged access is granted just in time with approval. Access by suppliers, managed service providers and the cloud provider's own staff is known, approved where the provider offers approval, and logged. Identities of AI agents that act on the estate are assessed in AUTO-08."
     },
     {
       "id": "SEC-04",
       "pillar": "SEC",
       "area": "Identity",
       "title": "Workloads use managed identities and a secrets vault",
-      "statement": "Workloads authenticate with platform-managed identities; secrets that remain are kept in a vault and rotated automatically, never in code or images."
+      "statement": "Workloads authenticate with platform-managed identities; secrets that remain are kept in a vault and rotated automatically, never in code or images. Where recovery keeps the secrets it needs is assessed in REL-12."
     },
     {
       "id": "SEC-05",
       "pillar": "SEC",
       "area": "Network",
       "title": "Networks are segmented and exposure to the internet is controlled",
-      "statement": "Networks are segmented by sensitivity, management ports are not open to the internet, services are reached privately where possible, and internet entry points have web-application and DDoS protection."
+      "statement": "Networks are segmented by sensitivity, management ports are not open to the internet, services are reached privately where possible, and internet entry points have web-application and DDoS protection. Network topology, address space, DNS and hybrid connectivity are assessed in OPS-07."
     },
     {
       "id": "SEC-06",
       "pillar": "SEC",
       "area": "Data",
-      "title": "Data is classified and the classification drives controls",
-      "statement": "Data held in the cloud is classified by sensitivity, the classification is recorded on the resources that hold it, and controls follow from it."
+      "title": "Data is classified, and the classification sets its controls and permitted locations",
+      "statement": "Data held in the cloud is classified by sensitivity, the classification is recorded on the resources that hold it, and controls follow from it, including the regions where each class may be stored and processed, enforced by policy. How guardrails are engineered is assessed in AUTO-03, and where AI services process data in AIR-03."
     },
     {
       "id": "SEC-07",
       "pillar": "SEC",
       "area": "Data",
       "title": "Data is encrypted at rest and in transit, with keys under defined control",
-      "statement": "All data stores and connections are encrypted; keys for sensitive data are customer-managed, rotated, and their access is logged."
+      "statement": "All data stores and connections are encrypted. Keys for sensitive data are customer-managed, rotated, and their use is logged, and key custody (the provider's key service, a dedicated HSM or an external key manager) is chosen to match the data's classification and any contractual or regulatory requirement. This includes AI resources: fine-tuning data, custom models, stored prompts and responses, and vector indexes. Keys in the recovery location are assessed in REL-11, and recovery when a key service is unavailable in REL-12."
     },
     {
       "id": "SEC-08",
@@ -209,28 +209,28 @@
       "pillar": "SEC",
       "area": "Detection",
       "title": "Audit logging and threat detection cover the whole estate",
-      "statement": "Audit logs are on for every account and region, stored centrally where workload admins cannot change them, and threat detection feeds a monitored security operations process."
+      "statement": "Audit logs, including access to sensitive data, are on for every account and region, stored centrally where workload administrators cannot change them, and threat detection feeds a monitored security operations process. Operational telemetry is assessed in OPS-03."
     },
     {
       "id": "SEC-10",
       "pillar": "SEC",
       "area": "Response",
       "title": "Security incidents follow tested playbooks, including regulator notice",
-      "statement": "There are playbooks for common cloud incidents, forensic access is prepared, notification deadlines that apply are known, and the process is exercised."
+      "statement": "There are playbooks for common cloud incidents, forensic access is prepared, notification deadlines that apply are known, and the process is exercised. The operational incident process is assessed in OPS-04, AI incidents in AIR-09, and recovery from a destructive attack in REL-03 and REL-04."
     },
     {
       "id": "SEC-11",
       "pillar": "SEC",
       "area": "Supply chain",
       "title": "Security is built into development and the software supply chain",
-      "statement": "Code, dependencies, container images and infrastructure code are scanned in the pipeline, artefacts are signed, and findings block release by policy."
+      "statement": "Code, dependencies, container images and infrastructure code are scanned in the pipeline, artefacts are signed, and findings block release by policy. Pipeline automation is assessed in AUTO-02; this control assesses the security checks in it."
     },
     {
       "id": "SEC-12",
       "pillar": "SEC",
       "area": "Data",
       "title": "No storage or snapshots are exposed to the public by mistake",
-      "statement": "Public access to object storage, disk snapshots and database snapshots is blocked by default at account level, and any intentional public data is approved and recorded."
+      "statement": "Public access to object storage, disk snapshots and database snapshots is blocked by default at account or organisation level, and any intentional public data is approved and recorded."
     },
     {
       "id": "REL-01",
@@ -757,7 +757,7 @@
         },
         {
           "id": "o3",
-          "label": "Hierarchy applied to every account, shared identity, logging and network held centrally"
+          "label": "Hierarchy applied to every account; identity, logging and network held centrally, with one address plan, central DNS and standard hybrid connectivity"
         },
         {
           "id": "o4",
@@ -811,6 +811,7 @@
       "control": "SEC-01",
       "type": "objective",
       "text": "How is the cloud security baseline applied and measured?",
+      "help": "Choose the highest option where every part is true. A recognised framework: for example the CIS Benchmarks, the NIST Cybersecurity Framework, ISO/IEC 27001 or the CSA Cloud Controls Matrix, or a regulator's control set. A provider's default posture score counts as measurement, but not as a baseline unless the organisation has adopted and tailored it.",
       "options": [
         {
           "id": "o0",
@@ -826,11 +827,11 @@
         },
         {
           "id": "o3",
-          "label": "Measured in all clouds, reported to leadership"
+          "label": "Measured continuously in every account and cloud in scope, and reported to leadership"
         },
         {
           "id": "o4",
-          "label": "Measured everywhere, exceptions time-limited, trend reported to the board"
+          "label": "Plus exceptions governed and time-limited, and the trend reported to the board"
         }
       ]
     },
@@ -839,26 +840,27 @@
       "control": "SEC-02",
       "type": "objective",
       "text": "How do people sign in to the cloud consoles and APIs?",
+      "help": "Choose the highest option where every part is true. Central sign-in: people use one identity provider federated to each cloud, not users created in each cloud. Phishing-resistant MFA: methods bound to the sign-in site, such as FIDO2 security keys, Windows Hello for Business or certificate-based authentication; one-time codes and push approvals do not count. Break-glass accounts and the AWS root user count as users: a root user without MFA rules out o2 and above. MFA that the provider enforces counts as MFA, not as phishing-resistant MFA.",
       "options": [
         {
           "id": "o0",
-          "label": "Local users, passwords or long-lived keys"
+          "label": "Local users with passwords or long-lived access keys are the usual way in"
         },
         {
           "id": "o1",
-          "label": "Central sign-in for some clouds, MFA optional"
+          "label": "Central sign-in for some clouds or users; MFA not enforced for all"
         },
         {
           "id": "o2",
-          "label": "Central sign-in with MFA for most users"
+          "label": "Central sign-in for every cloud in scope, with MFA enforced for all human users"
         },
         {
           "id": "o3",
-          "label": "Central sign-in with phishing-resistant MFA for all, no long-lived user keys"
+          "label": "Plus phishing-resistant MFA for all, and no long-lived user access keys"
         },
         {
           "id": "o4",
-          "label": "Plus conditional access by device and risk, monitored break-glass accounts"
+          "label": "Plus access conditioned on device and sign-in risk, and break-glass accounts monitored and tested"
         }
       ]
     },
@@ -871,7 +873,7 @@
         "Broad admin rights are common",
         "Roles defined; reviews rare",
         "Periodic reviews; some unused access removed",
-        "Regular reviews, unused access removed, privileged access just in time",
+        "Regular reviews, unused access removed, privileged access just in time; supplier and provider staff access approved where offered, and logged",
         "Permissions generated from observed use; privileged sessions recorded"
       ]
     },
@@ -893,26 +895,27 @@
       "control": "SEC-05",
       "type": "objective",
       "text": "How are cloud networks segmented and protected from the internet?",
+      "help": "Choose the highest option where every part is true. Management ports: remote administration and database ports, such as SSH and RDP. Flat: production and non-production, or data of different sensitivity, share a network with no filtering between them. In estate scope, an option holds only if it is true for every production account. Network topology, address space, DNS and hybrid connectivity are assessed in OPS-07.",
       "options": [
         {
           "id": "o0",
-          "label": "Flat, with management ports open to the internet"
+          "label": "Management ports open to the internet, and networks flat"
         },
         {
           "id": "o1",
-          "label": "Some segmentation, some open ports"
+          "label": "Management ports open to the internet or networks flat, not both"
         },
         {
           "id": "o2",
-          "label": "Segmented, no open management ports"
+          "label": "Segmented by sensitivity, with no management ports open to the internet"
         },
         {
           "id": "o3",
-          "label": "Plus private endpoints and protected internet entry points"
+          "label": "Plus private endpoints for platform services, and web-application and DDoS protection on internet entry points"
         },
         {
           "id": "o4",
-          "label": "Plus continuous exposure monitoring with automatic remediation"
+          "label": "Plus segmentation tested, outbound traffic filtered with a data perimeter around sensitive services, and exposure remediated automatically"
         }
       ]
     },
@@ -922,11 +925,11 @@
       "type": "rating",
       "text": "How is data classified, and does the classification drive cloud controls?",
       "levels": [
-        "No classification",
-        "Policy exists, not applied",
-        "Applied to major data stores",
-        "Recorded on resources and used to set controls",
-        "Discovered automatically and checked against where data actually sits"
+        "No classification and no rule on where data may sit",
+        "Classification or location rules written, not applied",
+        "Applied to major data stores; permitted locations enforced in some accounts or clouds",
+        "Recorded on resources and used to set controls; permitted locations enforced by policy in every account in scope",
+        "Discovered automatically and checked against where data, backups and replicas actually sit"
       ]
     },
     {
@@ -934,26 +937,27 @@
       "control": "SEC-07",
       "type": "objective",
       "text": "How are data at rest and in transit encrypted, and who controls the keys for sensitive data?",
+      "help": "Choose the highest option where every part is true. Customer-managed: the organisation controls the key's policy, rotation and deletion in the provider's key service (AWS KMS customer managed keys, Azure Key Vault or Managed HSM, Cloud KMS CMEK, OCI Vault). Level 4 does not need a dedicated HSM or an external key manager unless the classification, a contract or a regulator requires one; external key managers add availability risk, which is assessed in REL-12. Revocation tested: withdrawing the key was shown to make provider-held copies unreadable, or the exceptions were recorded (for example, Microsoft states that fine-tuned models already deployed keep serving traffic after key access is revoked). Customer-held keys limit what a provider can technically produce under a foreign legal order; they do not remove the provider's legal obligation (CLM-SOV-101). That exposure is assessed in Sovereign IQ.",
       "options": [
         {
           "id": "o0",
-          "label": "Not enforced"
+          "label": "Some sensitive data stores or connections unencrypted"
         },
         {
           "id": "o1",
-          "label": "Provider defaults at rest only"
+          "label": "Provider-default encryption at rest; in transit not enforced everywhere"
         },
         {
           "id": "o2",
-          "label": "At rest and in transit everywhere, provider-managed keys"
+          "label": "At rest and in transit everywhere, with provider-managed keys"
         },
         {
           "id": "o3",
-          "label": "Plus customer-managed, rotated, logged keys for sensitive data"
+          "label": "Plus customer-managed, rotated keys with logged use for sensitive data, including AI resources"
         },
         {
           "id": "o4",
-          "label": "Plus key ownership matched to classification and revocation tested"
+          "label": "Plus key custody matched to classification, and revocation tested"
         }
       ]
     },
@@ -975,26 +979,27 @@
       "control": "SEC-09",
       "type": "objective",
       "text": "How are audit logs and threat detection set up across the estate?",
+      "help": "Choose the highest option where every part is true. Central: a log archive account, subscription, project or compartment that workload administrators cannot change. Access to sensitive data must be switched on deliberately: AWS CloudTrail does not log data events by default, and Google Cloud Data Access audit logs are off by default for most services.",
       "options": [
         {
           "id": "o0",
-          "label": "Partial logs, no detection"
+          "label": "Audit logs missing in some accounts or regions, or no threat detection"
         },
         {
           "id": "o1",
-          "label": "Logs per account, some detection"
+          "label": "Audit logs on in every account and region; threat detection in some accounts"
         },
         {
           "id": "o2",
-          "label": "Central logs, detection across clouds"
+          "label": "Plus audit logs collected centrally, and threat detection on in every account"
         },
         {
           "id": "o3",
-          "label": "Tamper-protected logs, detections triaged by a monitored team"
+          "label": "Plus logs protected from change by workload administrators, access to sensitive data logged, and detections triaged by a monitored team"
         },
         {
           "id": "o4",
-          "label": "Tuned detections, correlated across every account and cloud in scope, with partly automated response"
+          "label": "Plus detections tuned and correlated across accounts and clouds, with response partly automated"
         }
       ]
     },
@@ -1003,6 +1008,7 @@
       "control": "SEC-10",
       "type": "rating",
       "text": "How prepared is the organisation to respond to a cloud security incident?",
+      "help": "Rate against the anchors and record the rationale. 'Notification deadlines are known' means the organisation has listed, for each regime that applies to it, who must be told, by when and by whom. Examples from the claims register: DORA major ICT-related incidents, initial notification within 4 hours of classification and no later than 24 hours after becoming aware (CLM-SOV-036); US SEC Form 8-K Item 1.05, four business days after determining materiality (CLM-SOV-126); 23 NYCRR 500.17, 72 hours (CLM-SOV-121); MAS, 1 hour (CLM-SOV-135); APRA CPS 234, 72 hours (CLM-SOV-153). This is not legal advice.",
       "levels": [
         "No cloud incident playbooks",
         "General playbooks, not cloud-specific",
@@ -1029,27 +1035,27 @@
       "control": "SEC-12",
       "type": "objective",
       "text": "Are storage buckets, disk snapshots and database snapshots protected from public access?",
-      "help": "Normally filled in from the automated scan; the consultant confirms.",
+      "help": "Normally filled in from the automated scan; the consultant confirms. Choose the highest option where every part is true. Default block: AWS S3 Block Public Access at account level and block public access for EBS snapshots in each Region in use; Azure storage accounts with AllowBlobPublicAccess set to false and managed disks with public network access disabled; Google Cloud public access prevention enforced on buckets. Organisation-level policy: for example an AWS declarative or service control policy, an Azure Policy deny assignment, the Google Cloud constraint storage.publicAccessPrevention, or an OCI Security Zone, which denies public access to resources in the zone.",
       "options": [
         {
           "id": "o0",
-          "label": "Unapproved public resources found"
+          "label": "Public resources found that their owners were unaware of"
         },
         {
           "id": "o1",
-          "label": "Public resources known but not approved"
+          "label": "Public resources found that owners know of but have not approved"
         },
         {
           "id": "o2",
-          "label": "No unapproved public resources, no default block"
+          "label": "No unapproved public resources, but no default block"
         },
         {
           "id": "o3",
-          "label": "Public access blocked by default at account level"
+          "label": "Plus public access blocked by default in every account, subscription or project"
         },
         {
           "id": "o4",
-          "label": "Blocked by policy everywhere; exceptions approved and monitored"
+          "label": "Plus the block enforced by organisation-level policy, with approved exceptions recorded and monitored"
         }
       ]
     },
@@ -2507,6 +2513,7 @@
         "OPS-03-Q1",
         "SEC-02-Q1",
         "SEC-07-Q1",
+        "SEC-12-Q1",
         "REL-01-Q1",
         "REL-03-Q1",
         "REL-04-Q1",
@@ -2524,6 +2531,7 @@
         "OPS-03-Q1",
         "SEC-02-Q1",
         "SEC-07-Q1",
+        "SEC-12-Q1",
         "REL-01-Q1",
         "REL-03-Q1",
         "REL-04-Q1",
@@ -2542,6 +2550,7 @@
         "OPS-03-Q1",
         "SEC-02-Q1",
         "SEC-07-Q1",
+        "SEC-12-Q1",
         "REL-01-Q1",
         "REL-03-Q1",
         "REL-04-Q1",
@@ -2561,6 +2570,7 @@
         "OPS-03-Q1",
         "SEC-02-Q1",
         "SEC-07-Q1",
+        "SEC-12-Q1",
         "REL-01-Q1",
         "REL-03-Q1",
         "REL-04-Q1",
