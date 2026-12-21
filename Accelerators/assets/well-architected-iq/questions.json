@@ -1,6 +1,6 @@
 {
   "catalogueVersion": "0.4.0",
-  "catalogueStatus": "draft",
+  "catalogueStatus": "released",
   "engineVersion": "0.1.0",
   "optionRule": "Choose the highest option where every part is true for the scope being assessed. If no option is fully true, choose the first option.",
   "industries": [

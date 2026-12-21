@@ -1,6 +1,6 @@
 {
   "catalogueVersion": "0.4.0",
-  "status": "draft",
+  "status": "released",
   "statusAsOf": "2026-12-21",
   "note": "Control catalogue in LTM's own wording (W-D12). Maturity levels 0 to 4 are an LTM heuristic scale (CLM-WAF-001). Weights 1 to 3 are an LTM heuristic (CLM-WAF-002). Executive sets are chosen per scope to fit 15 to 20 minutes (CLM-WAF-003). Percentage and time bands are an LTM heuristic (CLM-WAF-004). evidence.use says whether the automated signals propose an answer (prefill) or are shown beside the client's answer to test it (corroborate). Automated signals are candidates until the W3 collector reads them. 0.2.0 applies the W1 practice-lead review and 0.3.0 adds REL-12 (docs/well-architected-iq/W1-REVIEW.md).",
   "controls": [

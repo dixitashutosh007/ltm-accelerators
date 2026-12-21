@@ -1,8 +1,14 @@
 {
   "catalogueVersion": "0.4.0",
-  "status": "draft",
+  "status": "released",
   "statusAsOf": "2026-12-21",
   "note": "Where each control relates to the provider frameworks (inspiration only, never the source of wording) and which LTM questions it was adapted from. verified: true means the item exists under that ID and title in the provider's published framework as read on the date in 'frameworks'; whether the item fits the control is a judgement for the practice-lead review. Google Cloud links name principle pages; Oracle links name topics on the framework's overview page. fit: 'partial' marks a link that covers only part of the control. bestPractice names the single best practice that carries the fit, where one does. lens marks an AWS lens page rather than the core framework (owner decision D2, recommended default). Resilience IQ adaptations keep its meaning and terms; maturity levels are not comparable across modules (Resilience IQ 1 to 5, Well-Architected IQ 0 to 4).",
+  "signOff": {
+    "version": "0.4.0",
+    "by": "product owner",
+    "on": "2026-12-21",
+    "note": "Accepted with the five security-review defaults recorded in docs/well-architected-iq/W1-REVIEW.md section 2."
+  },
   "frameworks": {
     "aws": {
       "name": "AWS Well-Architected Framework",

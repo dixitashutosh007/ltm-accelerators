@@ -1,6 +1,6 @@
 # Well-Architected IQ W1: control catalogue
 
-**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.4.0, draft. Provider links verified, and all five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)). **Not released** until the owner's sign-off (section 6).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
+**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.4.0, **released** 21 Dec 2026. Provider links verified, all five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)), and signed off by the product owner (section 6).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
 
 ## 1. What was built
 
@@ -104,7 +104,7 @@ The links were first written from memory, then checked against the published fra
 | # | Gate | What it needs |
 |---|---|---|
 | G-W1-1 | ~~Verify the provider references~~ | **Done**: all 321 verified (section 5 and the security review) |
-| G-W1-2 | **Practice-lead review** | All five reviews **done and applied**: cloud modernisation, FinOps, resilience and strategy in 0.2.0 and 0.3.0, security in 0.4.0 ([W1-REVIEW.md](W1-REVIEW.md)). **Open:** the product owner's sign-off |
+| G-W1-2 | **Practice-lead review** | All five reviews **done and applied**: cloud modernisation, FinOps, resilience and strategy in 0.2.0 and 0.3.0, security in 0.4.0 ([W1-REVIEW.md](W1-REVIEW.md)). Product owner sign-off **done** (21 Dec 2026) |
 
 ### Boundary with Sovereign IQ (security review, SCL-13 and SCL-27)
 

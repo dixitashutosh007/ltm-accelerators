@@ -234,10 +234,6 @@ describe('Well-Architected IQ catalogue: release gate', () => {
     expect(releaseBlockers(parseCatalogue(r)).join('\n')).toMatch(/1 provider framework references are not verified/);
   });
 
-  it('still needs the practice-lead review before release', () => {
-    expect(releaseBlockers(catalogue).join('\n')).toMatch(/practice-lead review/);
-  });
-
   it('makes no unsourced superlative or comparative claims in catalogue prose (CML-09)', () => {
     const superlatives = /most common|one of the (largest|most)|than any other|no amount of|increasingly expect/i;
     for (const c of catalogue.controls) for (const t of [c.statement, c.whyItMatters]) expect(t, c.id).not.toMatch(superlatives);
@@ -249,5 +245,18 @@ describe('Well-Architected IQ catalogue: release gate', () => {
       const text = fs.readFileSync(path.join(root, dir, f), 'utf8');
       for (const re of patterns) expect(text.match(re)?.[0], `${f}: ${re}`).toBeUndefined();
     }
+  });
+});
+
+describe('Well-Architected IQ catalogue: sign-off', () => {
+  it('0.4.0 is released with the owner sign-off recorded, and nothing blocks release', () => {
+    expect(catalogue.version).toBe('0.4.0');
+    expect(catalogue.signOff).toMatchObject({ version: '0.4.0', by: 'product owner', on: '2026-12-21' });
+    expect(releaseBlockers(catalogue)).toEqual([]);
+    expect(catalogue.status).toBe('released');
+  });
+
+  it('a sign-off for an earlier version blocks release of a later one', () => {
+    expect(releaseBlockers({ ...catalogue, version: '0.5.0' }).join('\n')).toMatch(/sign-off is not recorded for catalogue 0.5.0/);
   });
 });

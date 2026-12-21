@@ -138,6 +138,8 @@ const Edition = {
 };
 const MappingsFile = z.strictObject({
   ...header,
+  /** The product owner's sign-off. It names the version signed off, so any later version needs a new sign-off before release. */
+  signOff: z.strictObject({ version: z.string().regex(/^\d+\.\d+\.\d+$/), by: z.string().min(3), on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), note: z.string().optional() }).optional(),
   frameworks: z.record(z.enum(CLOUDS), z.strictObject(Edition)),
   lenses: z.record(z.string(), z.strictObject({ framework: z.enum(CLOUDS), ...Edition })),
   ltmBanks: z.record(z.string(), z.strictObject({ name: z.string(), bankVersion: z.string(), path: z.string() })),
@@ -160,6 +162,7 @@ export interface WaiqCatalogue {
   frameworks: z.infer<typeof MappingsFile>['frameworks'];
   lenses: z.infer<typeof MappingsFile>['lenses'];
   ltmBanks: z.infer<typeof MappingsFile>['ltmBanks'];
+  signOff?: z.infer<typeof MappingsFile>['signOff'];
   /** Version, status and date as each of the four files states them; checkCatalogue requires them to agree. */
   fileHeaders: { file: string; version: string; status: string; statusAsOf: string }[];
 }
@@ -177,7 +180,7 @@ export function parseCatalogue(raw: RawCatalogue = RAW): WaiqCatalogue {
   return {
     version: c.catalogueVersion, status: c.status, statusAsOf: c.statusAsOf,
     pillars: p.pillars, controls: c.controls, questions: q.questions, mappings: m.controls,
-    frameworks: m.frameworks, lenses: m.lenses, ltmBanks: m.ltmBanks,
+    frameworks: m.frameworks, lenses: m.lenses, ltmBanks: m.ltmBanks, signOff: m.signOff,
     fileHeaders: ([['pillars', p], ['controls', c], ['questions', q], ['mappings', m]] as const)
       .map(([file, h]) => ({ file, version: h.catalogueVersion, status: h.status, statusAsOf: h.statusAsOf }))
   };
@@ -271,7 +274,7 @@ export function releaseBlockers(cat: WaiqCatalogue): string[] {
   const blockers: string[] = [];
   const unverified = Object.entries(cat.mappings).flatMap(([id, m]) => m.baseline.filter(r => !r.verified).map(r => `${id} → ${r.framework} ${r.ref}`));
   if (unverified.length) blockers.push(`${unverified.length} provider framework references are not verified against the published frameworks`);
-  blockers.push('product owner sign-off on the catalogue is not recorded (all five practice-lead reviews applied)');
+  if (cat.signOff?.version !== cat.version) blockers.push(`product owner sign-off is not recorded for catalogue ${cat.version}`);
   return blockers;
 }
 

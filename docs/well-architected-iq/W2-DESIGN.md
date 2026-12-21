@@ -237,7 +237,7 @@ These came up while building and follow the principles in section 1. They are op
 ## 10. Dependencies and risks
 
 - **The security review** (rerunning today) changes catalogue content only. The engine reads the catalogue, so W2 can start before it lands. The goldens are regenerated afterwards, with the diff explained (AGENT.md rule 3).
-- **Owner sign-off on catalogue 0.4.0** should come before the goldens are approved, because the goldens fix the catalogue's current wording and weights in place.
+- **Owner sign-off on catalogue 0.4.0** was given on 21 Dec 2026, so the goldens can now be approved against it.
 - **WR-3** (recovery time and point capture) remains undecided. Without it, the check against Resilience IQ's pattern table can't be built.
 - **Calibration.** The heuristics in section 8 are first estimates. The plan is to run the nine scenarios past the practice leads in the W2 review, and to revisit after the first client assessments.
 
@@ -251,7 +251,7 @@ These came up while building and follow the principles in section 1. They are op
 | API | `evaluate-well-architected-iq` function and `POST /api/evaluate/well-architected-iq`, behind the JWT authoriser; `npm run check:backend` passes. The local dev server serves it |
 | Page | `Accelerators/well-architected-iq.html` with its question file (built by `npm run build:well-architected-iq-questions`, no scoring data). Save and load as a file (D7) |
 | Tests | Engine (goldens WS1–WS9, invariants, contract, page file), audit, handler and browser tests; full suite passes |
-| Golden outputs | New file `packages/engine-core/test/golden/well-architected-iq.json`; no earlier version, so there is no diff to explain. They wait for the practice leads' review and the owner's sign-off on catalogue 0.4.0. The security review (0.4.0) left them unchanged |
+| Golden outputs | New file `packages/engine-core/test/golden/well-architected-iq.json`; no earlier version, so there is no diff to explain. They wait for the practice leads' review. The security review (0.4.0) left them unchanged, and the owner signed off catalogue 0.4.0 on 21 Dec 2026 |
 | Engine audit | Adapter added. No dead questions; leaving answers blank lowers every score and the confidence. The shared audit report (`docs/phase3/AUTOMATED_AUDIT.md`) was not regenerated in this change, because the rerun also moved another engine's random-draw figures |
 
 What the build showed:

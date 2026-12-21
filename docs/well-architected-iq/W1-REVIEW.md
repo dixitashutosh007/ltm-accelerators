@@ -1,6 +1,6 @@
 # Well-Architected IQ W1: practice-lead review and changes
 
-**Date:** 21 Dec 2026  **Catalogue:** 0.1.0 reviewed, 0.2.0 applies the review, 0.3.0 adds REL-12, 0.4.0 applies the security review  **Status:** draft; **not released**. The product owner's sign-off is still outstanding (section 6).
+**Date:** 21 Dec 2026  **Catalogue:** 0.1.0 reviewed, 0.2.0 applies the review, 0.3.0 adds REL-12, 0.4.0 applies the security review  **Status:** **released** 21 Dec 2026: the product owner signed off catalogue 0.4.0 (section 6).
 
 The practice-lead agents advise. The product owner decides. This page records what each lead found, what the owner decided, what was changed, and what is still open. The full reviews are in [reviews/](reviews/).
 
@@ -112,6 +112,6 @@ All 27 findings (7 must fix, 13 should fix, 7 consider) were applied as written,
 | G-W1-1 | Provider links verified | **Done.** All 321 verified (20 and 21 Dec 2026) |
 | G-W1-2a | Reviews of OPS, PERF, AUTO, COST, SUS, REL and AIR | **Done and applied** (this page) |
 | G-W1-2b | Security pillar review by `sovereignty-compliance-lead` | **Done and applied** in 0.4.0 (21 Dec 2026). STL-25 applied in SEC-07; CML-30 applied in OPS-07 without a new control |
-| G-W1-2c | Product owner sign-off on 0.4.0, including the five security-review defaults in section 2 | **Open** |
+| G-W1-2c | Product owner sign-off on 0.4.0, including the five security-review defaults in section 2 | **Done.** Accepted 21 Dec 2026; recorded as `signOff` in `mappings.json` |
 
-`releaseBlockers()` keeps the catalogue at `draft` until both open gates are closed.
+`releaseBlockers()` now returns no blockers, and the catalogue status is `released`. The sign-off names version 0.4.0, so any later catalogue version is blocked again until the owner signs it off.
