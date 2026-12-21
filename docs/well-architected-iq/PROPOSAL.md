@@ -46,10 +46,14 @@ Free alternatives a CIO can already use: the AWS Well-Architected Tool, the Azur
 
 1. **One control catalogue across four clouds.** Each control is written once, independent of any cloud, and linked to how AWS, Azure, Google Cloud and OCI implement it. A multi-cloud estate gets one comparable score; the provider tools each score only their own cloud.
 2. **Evidence-graded scoring.** Every answer records how it is known: checked automatically in the cloud, backed by a document, stated by the client, or unknown. The report shows **maturity** and **confidence** side by side. Where an automated check contradicts a client's statement, that contradiction is itself a finding.
-3. **Industry and regional overlays.** These add questions, raise the weight of controls that matter more in that sector, and map controls to the clauses they help meet. The provider frameworks offer only a few industry lenses, and no regional regulatory mapping.
-4. **Two pillars the provider frameworks don't have.** *Automation and AI* (how the estate is run) and *AI readiness* (whether the estate can host AI workloads safely).
+3. **Industry and regional overlays.** These add questions, raise the weight of controls that matter more in that sector, and map controls to the clauses they help meet. AWS offers industry lenses for its own cloud. None maps controls across AWS, Azure, Google Cloud and OCI to US, EU, UK and GCC regulatory clauses.
+4. **AI scored on one cross-cloud scale.** AWS, Google Cloud and Azure publish AI and generative-AI guidance for their own platforms. This module scores *Automation and AI operations* (how the estate is run) and *AI readiness* (whether the estate can host AI workloads safely) as pillars on one scale across all four clouds.
 5. **A roadmap rather than a list of findings.** Findings are prioritised, sequenced and turned into actions, each with an owner and a time frame. A per-cloud technical backlog comes with it.
 6. **Commercial follow-through.** Every finding appears under "How LTM can help", typed as advisory, implementation or transformation, as the CIO-readiness framework requires.
+
+The free tools can be extended with custom lenses, so the pillar list alone is not the edge. The edge is the cross-cloud catalogue, evidence grading, regulatory overlays and a delivery-grade roadmap.
+
+**Relationship to FinOps IQ.** The cost pillar is a posture screen of nine controls across the core FinOps capabilities, scored with cloud evidence. FinOps IQ is the full practice assessment (69 questions, FinOps Framework domains and maturity, value model). Where the cost pillar scores below level 2, the report recommends a FinOps assessment as the next step. Allocation bands and option wording match FinOps IQ, so the two never disagree.
 
 ## 4. Pillars
 
@@ -128,14 +132,27 @@ FMCG and RCG share one overlay (W-D14).
 | Google Cloud | Service-account impersonation or workload identity federation; short-lived tokens | Viewer and Security Reviewer on the scoped projects |
 | OCI | API signing key for a user in a read-only group, removed after the scan | `inspect` and `read` policies on the scoped compartments |
 
+**Billing and carbon read (cost and sustainability pillars).** The scopes above cannot read most cost and carbon data: AWS `SecurityAudit` and view-only access hold no Cost Explorer, Budgets, Savings Plans or carbon actions, and Google Cloud and OCI keep billing data outside project and compartment scopes (finops-cost-lead review FCL-02, checked 20 Dec 2026). The cost and sustainability signals therefore need a second, equally read-only grant. W3 confirms the exact actions and minimises them.
+
+| Cloud | Billing and carbon read |
+|---|---|
+| AWS | A read-only billing policy in the management (payer) account covering Cost Explorer, Budgets, Savings Plans and Reserved Instances, Compute Optimizer, Cost Optimization Hub and `sustainability:GetCarbonFootprintSummary` |
+| Azure | Cost Management Reader at the management group, plus the Enterprise Agreement billing role where one applies. Emissions data is readable by subscription Readers |
+| Google Cloud | A billing-account viewer role with carbon permissions, plus read on the billing-export and carbon-export BigQuery datasets |
+| OCI | `read` on `usage-reports` and `carbon-emission-reports` in the tenancy |
+
+Some reliability signals also need actions outside these scopes: on AWS, fault-injection, Resilience Hub and Elastic Disaster Recovery reads (W1-CATALOGUE.md section 7).
+
 **Offline alternative:** a collector script that the client runs in their own cloud shell. It produces a JSON bundle the consultant uploads. This is for clients who will not issue any credentials, which is common in BFSI and the public sector. It also produces the same data the live connectors do, so it is built first and the connectors reuse its format.
 
-### Sources read (configuration only, never data contents)
+### Sources read (configuration and billing aggregates, never data contents)
 
 - **AWS:** Config, Security Hub, Trusted Advisor, IAM Access Analyzer, Cost Explorer, and the Well-Architected Tool API (to import reviews the client has already done)
 - **Azure:** Resource Graph, Advisor, Defender for Cloud, Policy, Cost Management
 - **Google Cloud:** Cloud Asset Inventory, Recommender, Security Command Center, billing export
 - **OCI:** Cloud Guard, Cloud Advisor, the Search service, cost reports
+
+Billing data is reduced to aggregates (coverage and allocation percentages, idle cost totals) by the collector inside the client's cloud. Line items and negotiated rates are not transferred, because they are commercially sensitive client data, not configuration. This is recorded under workstream S6.
 
 ### Handling rules
 
@@ -173,7 +190,7 @@ Peer benchmarks appear only if a sourced dataset is approved (W-D8).
 | # | Phase | Outcome |
 |---|---|---|
 | W0 | Decisions | The open points in section 11 are answered and practice leads are assigned |
-| W1 | Control catalogue | Base controls for the eight pillars in LTM's own wording, each linked to the related items in the four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review. **Draft built 20 Dec 2026:** 71 controls, 22 executive questions, 264 provider links verified; practice-lead review pending ([W1-CATALOGUE.md](W1-CATALOGUE.md)) |
+| W1 | Control catalogue | Base controls for the eight pillars in LTM's own wording, each linked to the related items in the four provider frameworks. Questions reused from LTM accelerators, with their provenance. Practice-lead review. **Draft built 20 Dec 2026** ([W1-CATALOGUE.md](W1-CATALOGUE.md)). **Review applied 21 Dec 2026** (catalogue 0.2.0, [W1-REVIEW.md](W1-REVIEW.md)): 72 controls, executive sets of 22 (estate) and 17 (workload), 314 provider links verified. Security review and owner sign-off pending |
 | W2 | Engine and both modes | Scoring with maturity and confidence, workload and estate scope, per-cloud scores with an overall roll-up, executive and workshop modes, contract, golden outputs, audit. Both questionnaires work end to end without any cloud data |
 | W3 | Offline collector | Collector scripts for AWS, Azure, Google Cloud and OCI, the bundle format, automated checks, and the override flow |
 | W4 | Report | PDF and backlog, roadmap, How LTM can help, coverage statement |

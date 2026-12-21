@@ -1,8 +1,8 @@
 {
-  "catalogueVersion": "0.1.0",
+  "catalogueVersion": "0.2.0",
   "status": "draft",
-  "statusAsOf": "2026-12-20",
-  "note": "One primary question per control. 'objective' questions map each option to a maturity level; 'rating' questions are rated against the control's maturity anchors with a recorded rationale. Unknown is always offered and never scores above level 0. 'prefill' means the automated feed can propose an answer for the consultant to confirm or override with a reason.",
+  "statusAsOf": "2026-12-21",
+  "note": "One question per control. The engine adds Unknown to every question and shows OPTION_RULE (catalogue.ts) with every objective question. notApplicable, where allowed, removes the control from the pillar score and lists it with its rationale in the coverage statement; it never raises a score above what the answered controls support.",
   "questions": [
     {
       "id": "OPS-01-Q1",
@@ -14,15 +14,16 @@
       "scope": "both",
       "type": "objective",
       "text": "What share of production resources carries an owner tag or label that names an accountable team?",
+      "help": "If coverage is not measured and cannot be measured in the session, answer Unknown.",
       "options": [
         {
           "id": "o0",
-          "label": "None, or not tracked",
+          "label": "None: no owner tag or label in use",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Under 25%",
+          "label": "1% to 24%",
           "maturity": 1
         },
         {
@@ -48,12 +49,39 @@
       "id": "OPS-02-Q1",
       "control": "OPS-02",
       "modes": [
+        "executive",
         "workshop"
       ],
-      "scope": "both",
-      "type": "rating",
-      "text": "How well are service-level objectives defined, agreed and used for critical workloads?",
-      "rationaleRequired": true,
+      "scope": "estate",
+      "type": "objective",
+      "text": "How clearly are responsibilities for running cloud workloads divided between internal teams, managed service providers and the cloud provider?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not defined; responsibilities assumed",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Defined for some internal teams; supplier and provider responsibilities not mapped",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "A responsibility matrix covers internal teams and suppliers for production",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Plus the provider's shared-responsibility split mapped per service, reflected in supplier contracts and on-call rotas, consistent across clouds",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "Plus reviewed at least yearly and after supplier or organisation changes, with gaps found in incidents fed back",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
       "prefill": false
     },
@@ -66,7 +94,7 @@
       ],
       "scope": "both",
       "type": "objective",
-      "text": "How is telemetry from production workloads collected and used?",
+      "text": "How well can your teams see what is happening in production systems, from logs, metrics and traces, in one place?",
       "options": [
         {
           "id": "o0",
@@ -90,7 +118,7 @@
         },
         {
           "id": "o4",
-          "label": "Unified across clouds and tied to service-level dashboards",
+          "label": "Correlated across every account and cloud in scope, with service-level dashboards",
           "maturity": 4
         }
       ],
@@ -132,7 +160,7 @@
         },
         {
           "id": "o2",
-          "label": "Automated, with a tested rollback",
+          "label": "Defined, tested rollback for most workloads",
           "maturity": 2
         },
         {
@@ -180,7 +208,7 @@
         },
         {
           "id": "o1",
-          "label": "Some separation, no central guardrails",
+          "label": "Some separation, no shared central services",
           "maturity": 1
         },
         {
@@ -190,12 +218,12 @@
         },
         {
           "id": "o3",
-          "label": "Hierarchy with central guardrails on all accounts",
+          "label": "Hierarchy applied to every account, shared identity, logging and network held centrally",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Landing zone as code; new accounts only through it",
+          "label": "Landing zone as code; new accounts created only through it",
           "maturity": 4
         }
       ],
@@ -227,32 +255,32 @@
       "options": [
         {
           "id": "o0",
-          "label": "Basic support only; notifications not routed",
+          "label": "Basic or free support on accounts running critical workloads, and health notices not set up",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Some paid support; notifications to a mailbox",
+          "label": "Paid support on some of those accounts, or notices reach only a shared mailbox",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Support plan matched to criticality",
+          "label": "Support tier matched to criticality on every account running critical workloads, and notices reach the owning team",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Notifications routed to on-call with agreed escalation",
+          "label": "Plus health events routed to on-call, with a provider escalation path agreed",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Integrated into incident tooling and exercised",
+          "label": "Plus health events feed incident tooling automatically, and provider escalation exercised in the last 12 months",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "SEC-01-Q1",
@@ -345,7 +373,7 @@
       "text": "How well are cloud permissions kept to least privilege, and how is privileged access controlled?",
       "rationaleRequired": true,
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "SEC-04-Q1",
@@ -358,7 +386,7 @@
       "text": "How do workloads authenticate and how are secrets stored and rotated?",
       "rationaleRequired": true,
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "SEC-05-Q1",
@@ -410,7 +438,7 @@
       "text": "How is data classified, and does the classification drive cloud controls?",
       "rationaleRequired": true,
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "SEC-07-Q1",
@@ -463,7 +491,7 @@
       "text": "How are compute resources hardened, patched and scanned?",
       "rationaleRequired": true,
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "SEC-09-Q1",
@@ -498,7 +526,7 @@
         },
         {
           "id": "o4",
-          "label": "Tuned, cross-cloud correlation with partly automated response",
+          "label": "Tuned detections, correlated across every account and cloud in scope, with partly automated response",
           "maturity": 4
         }
       ],
@@ -540,6 +568,7 @@
       "scope": "both",
       "type": "objective",
       "text": "Are storage buckets, disk snapshots and database snapshots protected from public access?",
+      "help": "Normally filled in from the automated scan; the consultant confirms.",
       "options": [
         {
           "id": "o0",
@@ -568,7 +597,6 @@
         }
       ],
       "unknown": true,
-      "help": "Normally filled in from the automated scan; the consultant confirms.",
       "prefill": true
     },
     {
@@ -581,30 +609,31 @@
       "scope": "both",
       "type": "objective",
       "text": "Are recovery time and recovery point objectives agreed with the business for critical workloads?",
+      "help": "In workload scope, choose o2 if the objectives are agreed with the business but not based on an impact assessment.",
       "options": [
         {
           "id": "o0",
-          "label": "No",
+          "label": "No recovery objectives",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Set by IT only",
+          "label": "Objectives exist but were set by IT without business agreement",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Agreed for some critical workloads",
+          "label": "Agreed with the business for some critical workloads",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Agreed for all critical workloads",
+          "label": "Agreed with the business for all critical workloads, based on business impact",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Agreed, reviewed after changes and used to fund recovery design",
+          "label": "Plus reviewed after major changes and used to choose and fund the recovery design",
           "maturity": 4
         }
       ],
@@ -617,9 +646,9 @@
       "modes": [
         "workshop"
       ],
-      "scope": "workload",
+      "scope": "both",
       "type": "objective",
-      "text": "How are critical workloads deployed across availability zones or fault domains?",
+      "text": "How are critical workloads deployed across availability zones?",
       "options": [
         {
           "id": "o0",
@@ -628,7 +657,7 @@
         },
         {
           "id": "o1",
-          "label": "Some tiers multi-zone, single points remain",
+          "label": "Some tiers multi-zone with single points remaining, or spread only across fault domains or availability sets",
           "maturity": 1
         },
         {
@@ -643,7 +672,7 @@
         },
         {
           "id": "o4",
-          "label": "Zone loss handled automatically, verified by tests",
+          "label": "Zone loss handled automatically within the workload's objectives, verified by tests",
           "maturity": 4
         }
       ],
@@ -660,30 +689,31 @@
       "scope": "both",
       "type": "objective",
       "text": "How are backups of critical data made and protected?",
+      "help": "Isolated: production administrators cannot change or delete the copy; a copy in another region of the same account is not isolated. Locked: a retention lock no one can shorten or remove once in effect, for example AWS Backup Vault Lock in compliance mode or a logically air-gapped vault, an Azure Backup immutable vault in the Locked state, a Google Cloud backup vault with locked enforced retention, or an OCI Object Storage locked retention rule. In estate scope, an option applies only if it holds for all critical workloads.",
       "options": [
         {
           "id": "o0",
-          "label": "No consistent backups",
+          "label": "No consistent backups of critical data",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Same-account backups, untested",
+          "label": "Backups exist but are manual, partial or never restore-tested",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Automated, some restores tested",
+          "label": "Automated, with either a recent restore test or an isolated locked copy, not both",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Separate account or region, retention-locked, restores tested",
+          "label": "Automated, restore-tested in the last 12 months, and an isolated locked copy",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Plus clean restore tested after a simulated compromise",
+          "label": "Plus a clean restore from the isolated copy tested after a simulated compromise",
           "maturity": 4
         }
       ],
@@ -700,30 +730,31 @@
       "scope": "both",
       "type": "objective",
       "text": "When was disaster recovery for a critical workload last tested end to end, and did it meet its objectives?",
+      "help": "End to end means the workload was brought into service in the recovery location, including data, identity, network and business validation, with the actual recovery time and data loss recorded. In estate scope, answer for the least-tested critical workload.",
       "options": [
         {
           "id": "o0",
-          "label": "Never",
+          "label": "Never tested",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Only component tests",
+          "label": "Component tests only (for example one database restore)",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "End-to-end, more than 12 months ago",
+          "label": "End-to-end test over 12 months ago, or a recent test that missed the objectives",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "In the last 12 months, objectives met",
+          "label": "End-to-end test in the last 12 months met the recovery time and point objectives",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Regularly, including regional loss, with gaps fixed and retested",
+          "label": "Plus tested after major changes, including the scenarios the strategy covers; gaps fixed and retested",
           "maturity": 4
         }
       ],
@@ -742,27 +773,27 @@
       "options": [
         {
           "id": "o0",
-          "label": "Fixed capacity",
+          "label": "Fixed capacity; no measured headroom above peak",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Manual scaling",
+          "label": "Scaled manually, or fixed capacity with estimated headroom",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Automatic scaling for some tiers",
+          "label": "Automatic scaling for some critical tiers, or fixed capacity with headroom proven by a load test",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Automatic for all critical tiers, load-tested to peak",
+          "label": "Automatic scaling for all critical tiers, load-tested to peak",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Predictive scaling, tested beyond peak",
+          "label": "Predictive or scheduled scaling for known peaks, tested beyond peak with headroom known",
           "maturity": 4
         }
       ],
@@ -776,9 +807,35 @@
         "workshop"
       ],
       "scope": "estate",
-      "type": "rating",
+      "type": "objective",
       "text": "How are cloud quotas and service limits managed?",
-      "rationaleRequired": true,
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not tracked",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Raised only when a limit is hit",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Tracked for key services in production regions",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Alerts before limits, and quotas in the recovery region sized for failover",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "Quota management automated and part of capacity planning",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
       "prefill": true
     },
@@ -861,13 +918,53 @@
       "prefill": false
     },
     {
+      "id": "REL-11-Q1",
+      "control": "REL-11",
+      "modes": [
+        "workshop"
+      ],
+      "scope": "both",
+      "type": "objective",
+      "text": "Which recovery strategy is in place for critical workloads, and can it meet their recovery objectives?",
+      "help": "Strategies, from slowest to fastest: backup and restore, pilot light, warm standby, hot standby or active-passive, active-active (provider names: AWS backup and restore to multi-site active/active; Google Cloud cold, warm, hot; Azure active-passive cold or warm standby, active-active). In estate scope, an option applies only if it holds for all critical workloads.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No defined recovery strategy",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Defined but not deployed, or cannot meet the objectives",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Deployed and consistent with objectives for some critical workloads",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Deployed and consistent for all critical workloads, with data, keys, capacity and failback planned",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "Plus consistency checked automatically and reviewed when objectives or architecture change",
+          "maturity": 4
+        }
+      ],
+      "unknown": true,
+      "prefill": false
+    },
+    {
       "id": "PERF-01-Q1",
       "control": "PERF-01",
       "modes": [
         "executive",
         "workshop"
       ],
-      "scope": "workload",
+      "scope": "both",
       "type": "objective",
       "text": "Are performance targets set and measured for critical user journeys?",
       "options": [
@@ -893,7 +990,7 @@
         },
         {
           "id": "o4",
-          "label": "Tied to business outcomes and reviewed",
+          "label": "Targets tied to business outcomes, with the cost of each performance level known and reviewed",
           "maturity": 4
         }
       ],
@@ -951,7 +1048,7 @@
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "PERF-04-Q1",
@@ -963,6 +1060,11 @@
       "type": "rating",
       "text": "How well are data stores designed and tuned for their access patterns?",
       "rationaleRequired": true,
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "when": "The workload holds no data of its own (stateless)"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -976,6 +1078,11 @@
       "type": "rating",
       "text": "How well are network placement and content delivery designed for user locations?",
       "rationaleRequired": true,
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "when": "Internal batch workload with no interactive users"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -1037,7 +1144,7 @@
       "modes": [
         "workshop"
       ],
-      "scope": "estate",
+      "scope": "both",
       "type": "rating",
       "text": "How is capacity planned ahead of seasonal and planned peaks?",
       "rationaleRequired": true,
@@ -1053,31 +1160,31 @@
       ],
       "scope": "both",
       "type": "objective",
-      "text": "What share of cloud spend is allocated to an accountable owner?",
+      "text": "What share of cloud cost, measured by cost, is allocated to an accountable owner (team, product or cost centre) by tags or labels, account structure or shared-cost rules?",
       "options": [
         {
           "id": "o0",
-          "label": "Not allocated or not known",
+          "label": "Allocation is not measured",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Under 25%",
+          "label": "Under 70%",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "25% to 74%",
+          "label": "70% to under 85%",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "75% to 94%, owners see their own costs",
+          "label": "85% to 90%",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "95% or more, shown back or charged back",
+          "label": "More than 90%",
           "maturity": 4
         }
       ],
@@ -1090,38 +1197,38 @@
       "modes": [
         "workshop"
       ],
-      "scope": "estate",
+      "scope": "both",
       "type": "objective",
       "text": "How are cloud costs budgeted, forecast and watched for anomalies?",
       "options": [
         {
           "id": "o0",
-          "label": "Not at all",
+          "label": "Found on the invoice; no budgets or alerts",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Monthly bill review only",
+          "label": "Monthly bill review, or one central budget",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Budgets for some teams",
+          "label": "Budgets with alerts for major owners; no automated anomaly detection",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Budgets, alerts and anomaly detection, explained within days",
+          "label": "Budgets with alerts for all owners, and automated anomaly detection on all accounts routed to the owner",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Plus forecast accuracy tracked and anomalies acted on within a day",
+          "label": "As level 3, with anomalies triaged within one business day and forecast variance reviewed monthly",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "COST-03-Q1",
@@ -1132,46 +1239,52 @@
       ],
       "scope": "estate",
       "type": "objective",
-      "text": "How are commitment discounts (Savings Plans, reservations, committed use discounts) managed?",
+      "text": "How are commitment discounts (for example Savings Plans, reservations, committed use discounts or provider commitment agreements) managed?",
       "options": [
         {
           "id": "o0",
-          "label": "None",
+          "label": "None bought",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Some, not managed",
+          "label": "Ad hoc purchases by individual teams",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Reviewed periodically",
+          "label": "Bought centrally; coverage and utilisation reviewed at least quarterly",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Managed against coverage and utilisation targets",
+          "label": "Central portfolio managed against written coverage and utilisation targets, reviewed at least monthly",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Managed continuously, including renewals and negotiated agreements",
+          "label": "As level 3, with purchases sized from forecasts and expiries and renewals planned",
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "when": "No usage steady enough for a commitment (for example an all-serverless or all-spot estate)"
+      },
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "COST-04-Q1",
       "control": "COST-04",
       "modes": [
+        "executive",
         "workshop"
       ],
       "scope": "both",
       "type": "objective",
-      "text": "How often are idle, orphaned or oversized resources removed or right-sized?",
+      "text": "How often are idle and orphaned resources found and removed?",
       "options": [
         {
           "id": "o0",
@@ -1180,27 +1293,27 @@
         },
         {
           "id": "o1",
-          "label": "Occasionally",
+          "label": "Only in occasional clean-ups, the last more than a quarter ago",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Quarterly",
+          "label": "By routine, at least quarterly",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Monthly, with owners accountable",
+          "label": "By routine, at least monthly, with owners accountable",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Automatically, with guardrails",
+          "label": "Continuously by automation, with a grace period or approval before deletion",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "COST-05-Q1",
@@ -1214,30 +1327,35 @@
       "options": [
         {
           "id": "o0",
-          "label": "Always on",
+          "label": "Run around the clock",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Manually by some teams",
+          "label": "Stopped on manual request",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Scheduled for some environments",
+          "label": "Scheduled for some teams",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Off by default outside working hours",
+          "label": "Default schedule on all non-production, exceptions approved",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Created on demand and expired automatically",
+          "label": "As level 3, and temporary environments created on demand and expired automatically",
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "when": "No non-production environments in this cloud"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -1248,11 +1366,37 @@
         "workshop"
       ],
       "scope": "both",
-      "type": "rating",
-      "text": "How are storage lifecycle and data-transfer costs managed?",
-      "rationaleRequired": true,
+      "type": "objective",
+      "text": "Do automated lifecycle policies move data to cheaper tiers and expire old snapshots and backups, and is data transfer monitored for cost?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "None",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Occasional manual clean-up",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Lifecycle policies on primary stores",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "On all stores, including snapshots and backups, and the largest transfer flows reviewed",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with transfer monitored per service and limited by design (private endpoints, local routing, caching)",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "COST-07-Q1",
@@ -1260,10 +1404,36 @@
       "modes": [
         "workshop"
       ],
-      "scope": "estate",
-      "type": "rating",
-      "text": "Are unit costs known and used for key products?",
-      "rationaleRequired": true,
+      "scope": "both",
+      "type": "objective",
+      "text": "Is the cost of serving one customer, transaction or unit of output known and trended?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Unit costs not calculated",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Calculated once or ad hoc",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Defined for at least one key product, reported at least quarterly",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Defined for all key products, trended at least monthly",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, and used in pricing, roadmap or architecture decisions",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
       "prefill": false
     },
@@ -1274,9 +1444,35 @@
         "workshop"
       ],
       "scope": "both",
-      "type": "rating",
-      "text": "Is expected cost a required criterion in architecture and placement decisions?",
-      "rationaleRequired": true,
+      "type": "objective",
+      "text": "Before a new workload or major change goes ahead, is its running cost estimated and approved?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not considered",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Discussed informally",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Estimate required for major projects",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Estimate required for all new workloads and major changes, and reviewed in architecture reviews",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with estimates compared with actuals after go-live",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
       "prefill": false
     },
@@ -1292,7 +1488,7 @@
       "options": [
         {
           "id": "o0",
-          "label": "No",
+          "label": "None",
           "maturity": 0
         },
         {
@@ -1302,17 +1498,17 @@
         },
         {
           "id": "o2",
-          "label": "Some enforced",
+          "label": "Detective (audit-only) policies on some accounts",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Tags, regions and sizes enforced by policy",
+          "label": "Preventive policies for mandatory tags and allowed regions on all production accounts",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Enforced and tuned continuously from cost data",
+          "label": "Preventive policies for tags, regions and sizes on all accounts, with exceptions approved and reviewed",
           "maturity": 4
         }
       ],
@@ -1323,12 +1519,44 @@
       "id": "SUS-01-Q1",
       "control": "SUS-01",
       "modes": [
+        "executive",
         "workshop"
       ],
-      "scope": "estate",
-      "type": "rating",
-      "text": "Is carbon intensity considered when choosing regions?",
-      "rationaleRequired": true,
+      "scope": "both",
+      "type": "objective",
+      "text": "Is carbon intensity a recorded criterion when choosing regions?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not considered",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Considered informally, not recorded",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Recorded criterion for new workloads",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Recorded for new workloads, and existing workloads reviewed",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with moves or carbon-aware scheduling acted on where requirements allow",
+          "maturity": 4
+        }
+      ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "when": "Region fixed by data residency or regulation for every in-scope workload"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -1336,13 +1564,38 @@
       "id": "SUS-02-Q1",
       "control": "SUS-02",
       "modes": [
-        "executive",
         "workshop"
       ],
       "scope": "both",
-      "type": "rating",
-      "text": "How well are resources matched to demand to avoid idle capacity?",
-      "rationaleRequired": true,
+      "type": "objective",
+      "text": "Is utilisation of production compute measured and targeted?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not measured",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Measured, not acted on",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Acted on for the largest workloads",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Targets set and tracked for all production workloads",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with elastic or scale-to-zero designs where demand varies",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
       "prefill": false
     },
@@ -1363,12 +1616,39 @@
       "id": "SUS-04-Q1",
       "control": "SUS-04",
       "modes": [
+        "executive",
         "workshop"
       ],
       "scope": "both",
-      "type": "rating",
-      "text": "Are energy-efficient hardware and managed services preferred?",
-      "rationaleRequired": true,
+      "type": "objective",
+      "text": "Is the share of compute on energy-efficient processors and managed or serverless services known and rising?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not tracked",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Known for some workloads",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Known across the estate",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Known, with a target for new workloads",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "Target met, and existing workloads migrated where it pays back",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
       "prefill": false
     },
@@ -1382,35 +1662,36 @@
       "scope": "estate",
       "type": "objective",
       "text": "Are cloud emissions measured and reported?",
+      "help": "Credit measurement only where the client has configured an export or saved report; the provider tool existing is not evidence of measurement.",
       "options": [
         {
           "id": "o0",
-          "label": "No",
+          "label": "Not measured",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Measured once",
+          "label": "Measured once or ad hoc",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "For some clouds",
+          "label": "Measured regularly, but not for every in-scope cloud or not reported to leadership",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "For all clouds, reported to leadership",
+          "label": "Measured regularly for every in-scope cloud and reported to leadership",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Targets set and tracked alongside cost",
+          "label": "As level 3, with reduction targets tracked alongside cost",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "AUTO-01-Q1",
@@ -1422,30 +1703,31 @@
       "scope": "both",
       "type": "objective",
       "text": "What share of production infrastructure is created and changed through version-controlled code?",
+      "help": "The recommended automated measure in every cloud is the share of production writes made by human identities rather than workload or pipeline identities.",
       "options": [
         {
           "id": "o0",
-          "label": "Little or none",
+          "label": "Under 10%, built mainly by hand in consoles",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Under 25%",
+          "label": "10% to 49%",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "25% to 74%",
+          "label": "50% to 89%",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "75% or more, console changes detected",
+          "label": "90% or more, and console changes in production are detected",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Nearly all, environments rebuilt routinely from code",
+          "label": "90% or more, console write access in production limited to break-glass, and environments rebuilt from code routinely",
           "maturity": 4
         }
       ],
@@ -1456,6 +1738,7 @@
       "id": "AUTO-02-Q1",
       "control": "AUTO-02",
       "modes": [
+        "executive",
         "workshop"
       ],
       "scope": "both",
@@ -1479,17 +1762,17 @@
         },
         {
           "id": "o3",
-          "label": "Applications and infrastructure via pipelines, approvals recorded",
+          "label": "Applications and infrastructure via pipelines, approvals recorded, short-lived federated credentials",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Pipelines are the only path to production",
+          "label": "Pipelines are the only path to production; no long-lived pipeline keys",
           "maturity": 4
         }
       ],
       "unknown": true,
-      "prefill": false
+      "prefill": true
     },
     {
       "id": "AUTO-03-Q1",
@@ -1498,9 +1781,9 @@
         "executive",
         "workshop"
       ],
-      "scope": "estate",
+      "scope": "both",
       "type": "objective",
-      "text": "How are security, cost and data-location guardrails enforced?",
+      "text": "How are guardrails engineered and enforced across accounts?",
       "options": [
         {
           "id": "o0",
@@ -1538,11 +1821,37 @@
         "workshop"
       ],
       "scope": "both",
-      "type": "rating",
+      "type": "objective",
       "text": "How is configuration drift detected and corrected?",
-      "rationaleRequired": true,
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not detected",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Found only during audits or incidents",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Detected on a schedule, at least monthly, and corrected by hand",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Detected on every pipeline run or continuously, and corrected through code",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "Plus safe classes of drift corrected automatically, with drift trends reported",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "AUTO-05-Q1",
@@ -1551,11 +1860,37 @@
         "workshop"
       ],
       "scope": "both",
-      "type": "rating",
+      "type": "objective",
       "text": "How much of routine operations and known-failure response is automated?",
-      "rationaleRequired": true,
+      "options": [
+        {
+          "id": "o0",
+          "label": "All manual",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Scripts run by hand for some tasks",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Common tasks run as automated runbooks",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Plus known failures remediated automatically from alerts",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "Plus toil measured and falling year on year",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "AUTO-06-Q1",
@@ -1579,6 +1914,7 @@
       "scope": "estate",
       "type": "rating",
       "text": "How is machine learning used to detect and correlate operational events?",
+      "help": "Third-party observability and AIOps tools count. A missing native cloud signal doesn't lower the answer. Don't treat Amazon DevOps Guru as a current option: AWS has announced its end of support.",
       "rationaleRequired": true,
       "unknown": true,
       "prefill": false
@@ -1593,35 +1929,40 @@
       "scope": "estate",
       "type": "objective",
       "text": "How are AI assistants or agents used in cloud operations governed?",
+      "help": "Include coding assistants and agents that engineers run with their own cloud credentials. \"Not used, not checked\" is answered as Unknown.",
       "options": [
         {
           "id": "o0",
-          "label": "Used without rules, or use unknown",
+          "label": "AI tools act on the estate with a person's or a broad role's permissions, without rules",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Policy written, not enforced",
+          "label": "Rules written; permissions and approvals not enforced",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Read-only or suggestions only",
+          "label": "Read-only or suggestion use only, enforced by permissions",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Scoped permissions, logged actions, human approval for changes",
+          "label": "Own scoped identity per agent; every action logged; human approval for production changes",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Plus measured outcomes and tested guardrails",
+          "label": "Plus permissions and tools reviewed regularly, guardrails tested, outcomes measured",
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "when": "AI is not used in operations, by a decision that is enforced (for example blocked by policy)"
+      },
       "unknown": true,
-      "help": "Choose 'Read-only or suggestions only' if AI is not used in operations by decision.",
       "prefill": false
     },
     {
@@ -1632,31 +1973,31 @@
       ],
       "scope": "estate",
       "type": "objective",
-      "text": "Typically, how long does it take to provision a production-grade environment?",
+      "text": "From an approved request, how long does it typically take to provision a new production-grade environment (network, identity, security and monitoring in place)?",
       "options": [
         {
           "id": "o0",
-          "label": "Months",
+          "label": "More than 4 weeks",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Weeks",
+          "label": "1 to 4 weeks",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Days",
+          "label": "1 to 5 working days",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Hours",
+          "label": "Under 1 working day",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Minutes, through self-service",
+          "label": "Under 1 hour",
           "maturity": 4
         }
       ],
@@ -1667,36 +2008,35 @@
       "id": "AIR-01-Q1",
       "control": "AIR-01",
       "modes": [
-        "executive",
         "workshop"
       ],
-      "scope": "estate",
+      "scope": "both",
       "type": "objective",
-      "text": "How ready is the data foundation for AI?",
+      "text": "How well governed is the data that AI will use?",
       "options": [
         {
           "id": "o0",
-          "label": "Siloed, no data platform",
+          "label": "Held in separate systems with no shared catalogue or owners",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Data lake with ad hoc governance",
+          "label": "Partly catalogued; ownership and quality informal",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Governed lake or lakehouse",
+          "label": "Catalogued, with named owners for the main data sets",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Data products with owners, quality measures and lineage",
+          "label": "Plus quality measures and lineage for the data sets AI uses",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Plus quality and freshness monitored, lineage end to end",
+          "label": "Plus quality and freshness monitored with alerts; lineage end to end into AI systems",
           "maturity": 4
         }
       ],
@@ -1707,12 +2047,39 @@
       "id": "AIR-02-Q1",
       "control": "AIR-02",
       "modes": [
+        "executive",
         "workshop"
       ],
-      "scope": "estate",
-      "type": "rating",
-      "text": "How is access to data by AI services controlled and audited?",
-      "rationaleRequired": true,
+      "scope": "both",
+      "type": "objective",
+      "text": "Can AI services reach only the data their classification allows, including through retrieval indexes and vector stores?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "AI services can reach data with no check against its classification",
+          "maturity": 0
+        },
+        {
+          "id": "o1",
+          "label": "Rules written for AI use of data, not enforced",
+          "maturity": 1
+        },
+        {
+          "id": "o2",
+          "label": "Enforced for some AI use cases only",
+          "maturity": 2
+        },
+        {
+          "id": "o3",
+          "label": "Enforced for all AI use, including retrieval indexes and vector stores that honour source permissions; access logged",
+          "maturity": 3
+        },
+        {
+          "id": "o4",
+          "label": "Plus audited regularly, with lineage from source data into each AI system",
+          "maturity": 4
+        }
+      ],
       "unknown": true,
       "prefill": false
     },
@@ -1723,33 +2090,34 @@
         "executive",
         "workshop"
       ],
-      "scope": "estate",
+      "scope": "both",
       "type": "objective",
-      "text": "Where do AI models run, and is the handling of your data controlled?",
+      "text": "Where do your AI models run, where are prompts and responses processed, and is that controlled?",
+      "help": "Processing location is set by the deployment or endpoint type: for example Bedrock geographic or global cross-Region inference, Microsoft Foundry Global, Data Zone or regional deployments, and Gemini platform global, multi-region or regional endpoints. On Google Cloud the endpoint is chosen per request, so ask; configuration can't show it. Data the service stores (abuse-monitoring stores, stored completions, conversation threads) counts as data at rest. Where a gateway can fail over to a third-party endpoint, prompts leave the provider's cloud.",
       "options": [
         {
           "id": "o0",
-          "label": "Unknown or uncontrolled",
+          "label": "No record of which AI services are used or what data they receive",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Public APIs, terms not reviewed",
+          "label": "Services known, but public endpoints and default settings; processing location not chosen",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Approved providers, terms reviewed",
+          "label": "Approved services and models only; processing location chosen to match residency needs",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Private endpoints for sensitive use; provider training on your data excluded",
+          "label": "Plus private network paths and a review of data the service stores, for sensitive use",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Hosting matched to data classification, dedicated options where required",
+          "label": "Plus hosting matched to each data classification and enforced by policy",
           "maturity": 4
         }
       ],
@@ -1764,10 +2132,10 @@
       ],
       "scope": "both",
       "type": "rating",
-      "text": "How are models and prompts versioned, evaluated and deployed?",
+      "text": "How are models and prompts versioned, evaluated against test data and deployed?",
       "rationaleRequired": true,
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "AIR-05-Q1",
@@ -1775,46 +2143,47 @@
       "modes": [
         "workshop"
       ],
-      "scope": "estate",
+      "scope": "both",
       "type": "rating",
       "text": "How is GPU and accelerator capacity planned against AI plans?",
       "rationaleRequired": true,
       "unknown": true,
-      "prefill": true
+      "prefill": false
     },
     {
       "id": "AIR-06-Q1",
       "control": "AIR-06",
       "modes": [
+        "executive",
         "workshop"
       ],
       "scope": "both",
       "type": "objective",
-      "text": "How mature are guardrails for AI applications?",
+      "text": "How are guardrails applied to your AI applications, and are they tested?",
       "options": [
         {
           "id": "o0",
-          "label": "None",
+          "label": "No guardrails on AI applications",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Basic filters only",
+          "label": "Provider default content filters only",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Documented policy",
+          "label": "Guardrails configured for some applications (content, prompt attacks, personal data)",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Enforced with logging",
+          "label": "Guardrails configured and enforced for every production AI application; blocked events logged",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Continuous evaluation and red-teaming",
+          "label": "Plus adversarial testing before release and after major changes, with results tracked to closure",
           "maturity": 4
         }
       ],
@@ -1831,30 +2200,31 @@
       "scope": "estate",
       "type": "objective",
       "text": "Is there an AI risk and governance framework, and is it applied?",
+      "help": "The automated feed lists where AI services run. It can't propose levels 3 or 4. If services are found that the client's inventory doesn't list, the answer is capped at level 2 and the gap is recorded as a finding.",
       "options": [
         {
           "id": "o0",
-          "label": "No",
+          "label": "No AI governance framework",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Under discussion",
+          "label": "Framework under discussion",
           "maturity": 1
         },
         {
           "id": "o2",
-          "label": "Documented",
+          "label": "Framework documented and applied to some use cases",
           "maturity": 2
         },
         {
           "id": "o3",
-          "label": "Applied to every use case, with an inventory",
+          "label": "Applied to every use case, with an inventory that matches the AI services found in the cloud",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Plus board oversight and reporting",
+          "label": "Plus board oversight with regular reporting",
           "maturity": 4
         }
       ],
@@ -1867,18 +2237,18 @@
       "modes": [
         "workshop"
       ],
-      "scope": "estate",
+      "scope": "both",
       "type": "objective",
       "text": "How are AI costs tracked and managed?",
       "options": [
         {
           "id": "o0",
-          "label": "No visibility",
+          "label": "No visibility of AI costs",
           "maturity": 0
         },
         {
           "id": "o1",
-          "label": "Bill review only",
+          "label": "AI spend seen on the bill only",
           "maturity": 1
         },
         {
@@ -1888,12 +2258,12 @@
         },
         {
           "id": "o3",
-          "label": "Allocated per use case with unit costs",
+          "label": "Allocated per use case, with cost per request known",
           "maturity": 3
         },
         {
           "id": "o4",
-          "label": "Model routing and choice optimised continuously",
+          "label": "Plus model choice, prompt length, caching and capacity type reviewed against cost per request",
           "maturity": 4
         }
       ],
@@ -1908,7 +2278,7 @@
       ],
       "scope": "both",
       "type": "rating",
-      "text": "How are AI systems monitored in production?",
+      "text": "How are AI systems monitored in production, and how are AI incidents handled?",
       "rationaleRequired": true,
       "unknown": true,
       "prefill": false

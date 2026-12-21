@@ -1,8 +1,8 @@
 {
-  "catalogueVersion": "0.1.0",
+  "catalogueVersion": "0.2.0",
   "status": "draft",
-  "statusAsOf": "2026-12-20",
-  "note": "Control catalogue in LTM's own wording (W-D12). Maturity levels 0 to 4 are an LTM heuristic scale (CLM-WAF-001). Weights 1 to 3 are an LTM heuristic (CLM-WAF-002). The executive set is chosen to fit 15 to 20 minutes (CLM-WAF-003). Automated signals are candidates until the W3 collector reads them.",
+  "statusAsOf": "2026-12-21",
+  "note": "Control catalogue in LTM's own wording (W-D12). Maturity levels 0 to 4 are an LTM heuristic scale (CLM-WAF-001). Weights 1 to 3 are an LTM heuristic (CLM-WAF-002). Executive sets are chosen per scope to fit 15 to 20 minutes (CLM-WAF-003). Percentage and time bands are an LTM heuristic (CLM-WAF-004). evidence.use says whether the automated signals propose an answer (prefill) or are shown beside the client's answer to test it (corroborate). Automated signals are candidates until the W3 collector reads them. 0.2.0 applies the W1 practice-lead review (docs/well-architected-iq/W1-REVIEW.md).",
   "controls": [
     {
       "id": "OPS-01",
@@ -13,7 +13,10 @@
       "whyItMatters": "Without owners, risks, incidents and costs have no one to act on them, and every other finding stalls.",
       "scope": "both",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -51,44 +54,54 @@
             "Search service: owner-tag coverage of production resources"
           ]
         },
-        "documents": []
-      }
+        "use": "prefill",
+        "documents": [
+          "Ownership register or tagging policy"
+        ]
+      },
+      "claims": [
+        "CLM-WAF-004"
+      ]
     },
     {
       "id": "OPS-02",
       "pillar": "OPS",
-      "area": "Priorities",
-      "title": "Operating priorities and service levels are written down",
-      "statement": "Each critical workload has written service-level objectives (availability, latency, recovery) agreed with the business, and operations priorities follow them.",
-      "whyItMatters": "Teams that do not know what 'good enough' is either overspend on gold-plating or miss what the business actually needs.",
-      "scope": "both",
-      "weight": 1,
-      "executive": false,
+      "area": "Operating model",
+      "title": "Responsibilities for running the cloud are defined across teams, suppliers and providers",
+      "statement": "Who builds, runs, secures and pays for cloud workloads is defined across central platform teams, product teams, managed service providers and each cloud provider's shared-responsibility model, and is applied the same way in every cloud.",
+      "whyItMatters": "When it is unclear whether an internal team, a managed service provider or the cloud provider owns a task, that task is at risk of not being done.",
+      "scope": "estate",
+      "weight": 2,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "No written targets"
+          "anchor": "Not defined; responsibilities assumed"
         },
         {
           "level": 1,
-          "anchor": "Targets exist for a few workloads but are not agreed with the business"
+          "anchor": "Defined for some internal teams; supplier and provider responsibilities not mapped"
         },
         {
           "level": 2,
-          "anchor": "Agreed targets for most critical workloads"
+          "anchor": "A responsibility matrix covers internal teams and suppliers for production"
         },
         {
           "level": 3,
-          "anchor": "Targets agreed, measured and reported for all critical workloads"
+          "anchor": "Plus the provider's shared-responsibility split mapped per service, reflected in supplier contracts and on-call rotas, consistent across clouds"
         },
         {
           "level": 4,
-          "anchor": "Targets drive error budgets and change decisions"
+          "anchor": "Plus reviewed at least yearly and after supplier or organisation changes, with gaps found in incidents fed back"
         }
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Responsibility matrix; managed service provider contract schedule"
+        ]
       }
     },
     {
@@ -100,7 +113,9 @@
       "whyItMatters": "Without correlated telemetry, incidents take longer to diagnose and the same failures recur.",
       "scope": "both",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -120,7 +135,7 @@
         },
         {
           "level": 4,
-          "anchor": "One view across clouds, with service-level dashboards and trend analysis"
+          "anchor": "One correlated view across every account and cloud in scope, with service-level dashboards and trend analysis"
         }
       ],
       "evidence": {
@@ -130,7 +145,7 @@
             "AWS X-Ray or OpenTelemetry tracing configured"
           ],
           "azure": [
-            "Azure Monitor: diagnostic settings coverage and Log Analytics workspaces"
+            "Azure Monitor diagnostic settings per resource (or Azure Policy compliance for diagnostic-settings policies); Log Analytics workspaces"
           ],
           "gcp": [
             "Cloud Logging sinks and retention; Cloud Monitoring alerting policies"
@@ -139,6 +154,7 @@
             "OCI Logging and Monitoring: log groups, alarms"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -151,7 +167,7 @@
       "whyItMatters": "A defined process shortens outages and stops the same incident happening again.",
       "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -163,11 +179,11 @@
         },
         {
           "level": 2,
-          "anchor": "Severities, runbooks and reviews for major incidents"
+          "anchor": "Severities, runbooks (including for provider outages) and reviews for major incidents"
         },
         {
           "level": 3,
-          "anchor": "Reviews for all significant incidents, actions tracked to closure"
+          "anchor": "Reviews for all significant incidents, actions tracked to closure, stakeholder communication defined"
         },
         {
           "level": 4,
@@ -176,7 +192,9 @@
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Incident process; last three major-incident reviews"
+        ]
       }
     },
     {
@@ -185,10 +203,10 @@
       "area": "Change",
       "title": "Changes reach production in small, reversible steps",
       "statement": "Changes are small, tested automatically, released progressively (for example canary or blue-green) and can be rolled back quickly.",
-      "whyItMatters": "Large, manual releases are the most common cause of avoidable outages.",
+      "whyItMatters": "Small, tested, reversible releases limit the impact of a bad change and shorten recovery from it.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -200,7 +218,7 @@
         },
         {
           "level": 2,
-          "anchor": "Automated releases with tested rollback for most workloads"
+          "anchor": "Releases follow a defined, tested rollback for most workloads"
         },
         {
           "level": 3,
@@ -213,7 +231,9 @@
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Release process; change failure rate report"
+        ]
       }
     },
     {
@@ -224,8 +244,8 @@
       "statement": "Before go-live, each workload is checked for monitoring, runbooks, backups, support routing, security sign-off and capacity.",
       "whyItMatters": "Workloads that go live without readiness checks fail in ways nobody is prepared to handle.",
       "scope": "workload",
-      "weight": 1,
-      "executive": false,
+      "weight": 2,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -250,7 +270,9 @@
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Readiness checklist with a recent sign-off"
+        ]
       }
     },
     {
@@ -258,11 +280,13 @@
       "pillar": "OPS",
       "area": "Landing zone",
       "title": "The cloud estate sits in a governed landing zone",
-      "statement": "Accounts, subscriptions, projects or compartments follow a defined hierarchy that separates production from non-production and applies central guardrails.",
+      "statement": "Accounts, subscriptions, projects or compartments follow a defined hierarchy that separates production from non-production, with shared identity, logging and network services held centrally, and network connectivity, DNS and address space designed centrally.",
       "whyItMatters": "A governed structure limits the blast radius of mistakes and attacks and makes cost and policy manageable.",
       "scope": "estate",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -270,37 +294,40 @@
         },
         {
           "level": 1,
-          "anchor": "Some separation, no central guardrails"
+          "anchor": "Some separation; no shared central services"
         },
         {
           "level": 2,
-          "anchor": "Defined hierarchy with production separated"
+          "anchor": "Defined hierarchy; production separated"
         },
         {
           "level": 3,
-          "anchor": "Hierarchy with central guardrails applied to all accounts"
+          "anchor": "Hierarchy applied to every account, with shared identity, logging and network services held centrally"
         },
         {
           "level": 4,
-          "anchor": "Landing zone delivered as code, with new accounts created through it"
+          "anchor": "Landing zone delivered as code; new accounts created only through it"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "AWS Organizations: organisational units, service control policies, account placement"
+            "AWS Organizations: organisational units and account placement"
           ],
           "azure": [
-            "Management group hierarchy and Azure Policy assignments"
+            "Management group hierarchy and subscription placement"
           ],
           "gcp": [
-            "Resource hierarchy (folders, projects) and organisation policies"
+            "Resource hierarchy: folders and projects"
           ],
           "oci": [
-            "Compartment hierarchy and IAM policies at tenancy level"
+            "Compartment hierarchy"
           ]
         },
-        "documents": []
+        "use": "prefill",
+        "documents": [
+          "Landing-zone design"
+        ]
       }
     },
     {
@@ -312,7 +339,7 @@
       "whyItMatters": "Without measurement, operations cost and risk drift upwards unnoticed.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -337,7 +364,9 @@
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Operations metrics review pack"
+        ]
       }
     },
     {
@@ -349,33 +378,33 @@
       "whyItMatters": "Provider outages and planned changes catch teams unprepared when notifications go nowhere.",
       "scope": "estate",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Basic support, notifications not routed"
+          "anchor": "Basic or free support on accounts running critical workloads, and health notices not set up"
         },
         {
           "level": 1,
-          "anchor": "Paid support for some accounts; notifications to a shared mailbox"
+          "anchor": "Paid support on some of those accounts, or notices reach only a shared mailbox"
         },
         {
           "level": 2,
-          "anchor": "Support plan matched to critical workloads"
+          "anchor": "Support tier matched to criticality on every account running critical workloads, and notices reach the owning team"
         },
         {
           "level": 3,
-          "anchor": "Service-health events routed to on-call with escalation paths agreed"
+          "anchor": "Plus health events routed to on-call, with a provider escalation path agreed"
         },
         {
           "level": 4,
-          "anchor": "Provider escalation exercised; health events integrated into incident tooling"
+          "anchor": "Plus health events feed incident tooling automatically, and provider escalation exercised in the last 12 months"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "AWS Health: organisational view and event notifications configured"
+            "EventBridge rules matching aws.health events and their targets; AWS Health organisational view (available only with Business Support+ or higher, so its absence also indicates the support tier)"
           ],
           "azure": [
             "Service Health alert rules"
@@ -387,7 +416,10 @@
             "Announcements subscriptions"
           ]
         },
-        "documents": []
+        "use": "corroborate",
+        "documents": [
+          "Support contracts; escalation runbook"
+        ]
       }
     },
     {
@@ -399,7 +431,9 @@
       "whyItMatters": "Without a measured baseline, leadership cannot tell whether security is improving or where the gaps are.",
       "scope": "estate",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -437,6 +471,7 @@
             "Cloud Guard: problems by recipe; Security Zones in use"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -446,10 +481,13 @@
       "area": "Identity",
       "title": "People sign in through a central identity provider with strong authentication",
       "statement": "Human access to every cloud goes through a central identity provider with multi-factor authentication; there are no long-lived user access keys and root or break-glass accounts are locked down.",
-      "whyItMatters": "Stolen credentials are the most common way into cloud estates; central, strong sign-in closes that door.",
+      "whyItMatters": "Stolen or weak credentials give attackers a direct route into a cloud estate; central, strong sign-in narrows it.",
       "scope": "both",
       "weight": 3,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -488,6 +526,7 @@
             "IAM identity domains: MFA policy; users with API keys"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -500,7 +539,7 @@
       "whyItMatters": "Excess permissions turn a single compromised account into an estate-wide incident.",
       "scope": "both",
       "weight": 3,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -538,6 +577,7 @@
             "IAM policies granting manage all-resources"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -547,10 +587,10 @@
       "area": "Identity",
       "title": "Workloads use managed identities and a secrets vault",
       "statement": "Workloads authenticate with platform-managed identities; secrets that remain are kept in a vault and rotated automatically, never in code or images.",
-      "whyItMatters": "Secrets in code or long-lived machine keys are found and abused by attackers within hours.",
+      "whyItMatters": "Secrets in code or long-lived machine keys can be reused by anyone who gains access to the code or image.",
       "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -588,6 +628,7 @@
             "OCI Vault secrets; API keys on service users"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -600,7 +641,7 @@
       "whyItMatters": "Open management ports and flat networks are a direct path to a breach.",
       "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -638,6 +679,7 @@
             "Security lists and network security groups open to 0.0.0.0/0; OCI WAF policies"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -650,7 +692,7 @@
       "whyItMatters": "Without classification, sensitive data gets the same weak controls as everything else, or everything gets expensive controls.",
       "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -688,6 +730,7 @@
             "Data Safe sensitive data discovery (databases)"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -700,7 +743,10 @@
       "whyItMatters": "Encryption limits the impact of exposure, and key control decides who can ever read the data.",
       "scope": "both",
       "weight": 3,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -738,6 +784,7 @@
             "Vault keys on block volumes, buckets and databases"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -747,10 +794,10 @@
       "area": "Workloads",
       "title": "Compute is hardened, patched and scanned for vulnerabilities",
       "statement": "Images are built from hardened baselines, patched within defined windows, and hosts, containers and functions are scanned for vulnerabilities continuously.",
-      "whyItMatters": "Unpatched, known vulnerabilities remain the cheapest way in for attackers.",
+      "whyItMatters": "Known vulnerabilities that stay unpatched give attackers a documented way in.",
       "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -788,6 +835,7 @@
             "Vulnerability Scanning Service; OS Management Hub"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -800,7 +848,9 @@
       "whyItMatters": "Attacks that are not logged or not watched are found late, if at all.",
       "scope": "estate",
       "weight": 3,
-      "executive": true,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -820,7 +870,7 @@
         },
         {
           "level": 4,
-          "anchor": "Detections tuned, correlated across clouds, and response partly automated"
+          "anchor": "Detections tuned, correlated across every account and cloud in scope, and response partly automated"
         }
       ],
       "evidence": {
@@ -838,6 +888,7 @@
             "Audit log retention; Cloud Guard enabled"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -850,7 +901,7 @@
       "whyItMatters": "Regulators judge organisations on how they respond and notify, not only on whether they were breached.",
       "scope": "estate",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -884,10 +935,10 @@
       "area": "Supply chain",
       "title": "Security is built into development and the software supply chain",
       "statement": "Code, dependencies, container images and infrastructure code are scanned in the pipeline, artefacts are signed, and findings block release by policy.",
-      "whyItMatters": "Most vulnerabilities enter through code and dependencies; catching them early is far cheaper.",
+      "whyItMatters": "Vulnerabilities in code and dependencies are cheaper to fix before release than after.",
       "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -921,10 +972,10 @@
       "area": "Data",
       "title": "No storage or snapshots are exposed to the public by mistake",
       "statement": "Public access to object storage, disk snapshots and database snapshots is blocked by default at account level, and any intentional public data is approved and recorded.",
-      "whyItMatters": "Publicly exposed storage is one of the most frequent causes of cloud data leaks.",
+      "whyItMatters": "Publicly exposed storage can leak data to anyone on the internet without any intrusion.",
       "scope": "both",
       "weight": 3,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -962,6 +1013,7 @@
             "Object Storage buckets with public visibility"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -970,11 +1022,14 @@
       "pillar": "REL",
       "area": "Objectives",
       "title": "Recovery objectives are set for each critical workload",
-      "statement": "Each critical workload has a recovery time and recovery point objective agreed with the business, based on the impact of disruption.",
+      "statement": "Every workload is tiered by business criticality, and each critical workload has a recovery time objective and a recovery point objective agreed with the business, based on the impact of disruption.",
       "whyItMatters": "Without agreed objectives, recovery design is guesswork and cannot be tested against anything.",
       "scope": "both",
       "weight": 3,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -990,11 +1045,11 @@
         },
         {
           "level": 3,
-          "anchor": "Agreed for all critical workloads, based on business impact"
+          "anchor": "Workloads tiered; objectives agreed for all critical workloads, based on business impact"
         },
         {
           "level": 4,
-          "anchor": "Reviewed after major changes and used to fund recovery design"
+          "anchor": "Reviewed after major changes and used to choose and fund the recovery design"
         }
       ],
       "evidence": {
@@ -1007,11 +1062,11 @@
       "pillar": "REL",
       "area": "Fault isolation",
       "title": "Critical workloads survive the loss of a zone",
-      "statement": "Critical tiers run across more than one availability zone or fault domain, with no single-zone component that stops the service.",
+      "statement": "Critical tiers run across at least two availability zones, with no single-zone component that stops the service. Where a region has only one zone (for example single-availability-domain OCI regions), spread across fault domains counts as partial protection only: fault domains and Azure availability sets protect against hardware failure, not the loss of a data centre.",
       "whyItMatters": "Zone failures happen; single-zone designs turn them into outages.",
-      "scope": "workload",
+      "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1019,7 +1074,7 @@
         },
         {
           "level": 1,
-          "anchor": "Some tiers multi-zone; single points remain"
+          "anchor": "Some tiers multi-zone with single points remaining, or spread only across fault domains or availability sets"
         },
         {
           "level": 2,
@@ -1031,16 +1086,18 @@
         },
         {
           "level": 4,
-          "anchor": "Zone loss handled automatically without customer impact, verified by tests"
+          "anchor": "Zone loss handled automatically within the workload's objectives, verified by tests"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Single-AZ RDS instances, Auto Scaling groups and subnets used by critical workloads"
+            "Single-AZ RDS instances, Auto Scaling groups and subnets used by critical workloads",
+            "NAT gateways and load balancers per Availability Zone; ElastiCache Multi-AZ; EFS One Zone file systems"
           ],
           "azure": [
-            "Zone redundancy settings on compute, databases and storage"
+            "Zone redundancy settings on compute, databases and storage",
+            "Availability sets (fault domains only, not zone-redundant); public IP and load balancer zone configuration"
           ],
           "gcp": [
             "Zonal versus regional resources (instance groups, Cloud SQL, GKE)"
@@ -1049,6 +1106,7 @@
             "Fault-domain and availability-domain spread of instances"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -1056,49 +1114,61 @@
       "id": "REL-03",
       "pillar": "REL",
       "area": "Backup",
-      "title": "Backups are automated, isolated and protected from deletion",
-      "statement": "Backups of critical data are automated, copied to a separate account or region, protected by a retention lock against deletion, and restores are tested.",
-      "whyItMatters": "Ransomware and operator error target backups first; unprotected backups fail when they are needed most.",
+      "title": "Backups are automated, tested and out of reach of production administrators",
+      "statement": "Backups of all critical data are automated and restore-tested. At least one copy is held in a separate account, subscription, project or tenancy that production administrators cannot change, under a retention lock that no one can shorten or remove once it takes effect, and recovery points are checked for safety before use.",
+      "whyItMatters": "Ransomware and operator error target backups first; backups that production credentials can delete fail when they are needed most.",
       "scope": "both",
       "weight": 3,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "No consistent backups"
+          "anchor": "No consistent backups of critical data"
         },
         {
           "level": 1,
-          "anchor": "Backups exist in the same account, not tested"
+          "anchor": "Backups exist but are manual, partial or never restore-tested"
         },
         {
           "level": 2,
-          "anchor": "Automated backups, some restores tested"
+          "anchor": "Automated, and either restore-tested in the last 12 months or held as an isolated, retention-locked copy, not both"
         },
         {
           "level": 3,
-          "anchor": "Copied to a separate account or region, retention-locked, restores tested"
+          "anchor": "Automated, restore-tested in the last 12 months, and an isolated retention-locked copy exists"
         },
         {
           "level": 4,
-          "anchor": "Clean-restore tested from isolated copies after a simulated compromise"
+          "anchor": "Clean restore from the isolated copy tested after a simulated compromise; recovery points checked for safety before use"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "AWS Backup plans, cross-account copies and Vault Lock"
+            "AWS Backup plans, selections and protected resources (coverage of critical resources)",
+            "Backup vaults: Vault Lock mode (governance or compliance), lock date and minimum retention; logically air-gapped vaults; copy rules to another account",
+            "AWS Backup restore jobs history (restore testing)",
+            "Native backups: RDS automated backup retention, DynamoDB point-in-time recovery"
           ],
           "azure": [
-            "Azure Backup vault soft delete and immutable vault (retention lock) settings"
+            "Recovery Services and Backup vaults: protected items (coverage), soft-delete state and immutability state (Disabled, Enabled, Locked)",
+            "Multi-user authorization (Resource Guard) on vaults",
+            "Restore jobs in Backup center"
           ],
           "gcp": [
-            "Backup and DR Service backup vaults and retention lock"
+            "Backup and DR backup vaults: minimum enforced retention, lock effective time and access restriction setting",
+            "Backup plans and protected data sources (coverage)",
+            "Cloud SQL automated backups and point-in-time recovery; Compute Engine snapshot schedules"
           ],
           "oci": [
-            "Block volume and database backup policies; cross-region copies"
+            "Block volume and database backup policies and their assignments (coverage); cross-region backup copies",
+            "Object Storage retention rules and whether they are locked"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -1111,7 +1181,10 @@
       "whyItMatters": "An untested recovery plan is an assumption, not a capability.",
       "scope": "both",
       "weight": 3,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -1119,48 +1192,52 @@
         },
         {
           "level": 1,
-          "anchor": "Component tests only"
+          "anchor": "Component tests only (for example one database restore)"
         },
         {
           "level": 2,
-          "anchor": "End-to-end test more than a year ago"
+          "anchor": "End-to-end test over 12 months ago, or a recent test that missed the objectives"
         },
         {
           "level": 3,
-          "anchor": "Tested end to end in the last year; results meet objectives"
+          "anchor": "End-to-end test in the last 12 months met the recovery time and point objectives"
         },
         {
           "level": 4,
-          "anchor": "Tested regularly, including regional loss; gaps fixed and retested"
+          "anchor": "Tested yearly and after major changes, including the scenarios the strategy covers (such as region loss or a destructive cyber attack); gaps fixed and retested"
         }
       ],
       "evidence": {
         "automated": {},
         "documents": []
-      }
+      },
+      "claims": [
+        "CLM-WAF-005",
+        "CLM-RES-040"
+      ]
     },
     {
       "id": "REL-05",
       "pillar": "REL",
       "area": "Demand",
       "title": "Workloads scale with demand automatically",
-      "statement": "Critical workloads scale out and in automatically on demand signals, and have been load-tested beyond expected peaks.",
+      "statement": "Critical workloads scale out and in automatically on demand signals, and their scaling behaviour has been proven under load beyond expected peaks. Latency and throughput testing against targets is assessed in PERF-06.",
       "whyItMatters": "Peaks that exceed fixed capacity cause outages at exactly the moments the business earns most.",
       "scope": "workload",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Fixed capacity"
+          "anchor": "Fixed capacity; no measured headroom above peak"
         },
         {
           "level": 1,
-          "anchor": "Manual scaling"
+          "anchor": "Scaled manually, or fixed capacity with estimated headroom"
         },
         {
           "level": 2,
-          "anchor": "Automatic scaling for some tiers"
+          "anchor": "Automatic scaling for some critical tiers, or fixed capacity with headroom proven by a load test"
         },
         {
           "level": 3,
@@ -1168,7 +1245,7 @@
         },
         {
           "level": 4,
-          "anchor": "Predictive scaling; tested beyond peak with headroom known"
+          "anchor": "Predictive or scheduled scaling for known peaks, tested beyond peak with headroom known"
         }
       ],
       "evidence": {
@@ -1186,6 +1263,7 @@
             "Instance pool autoscaling configurations"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -1198,7 +1276,7 @@
       "whyItMatters": "Hitting a quota during failover or a peak stops scaling just when it is needed.",
       "scope": "estate",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1206,15 +1284,15 @@
         },
         {
           "level": 1,
-          "anchor": "Raised when hit"
+          "anchor": "Raised only when a limit is hit"
         },
         {
           "level": 2,
-          "anchor": "Tracked for key services"
+          "anchor": "Tracked for key services in production regions"
         },
         {
           "level": 3,
-          "anchor": "Alerts before limits; headroom for failover planned"
+          "anchor": "Alerts before limits, and quotas in the recovery region sized for failover"
         },
         {
           "level": 4,
@@ -1224,18 +1302,19 @@
       "evidence": {
         "automated": {
           "aws": [
-            "Service Quotas utilisation and CloudWatch usage metrics"
+            "Service Quotas applied values against CloudWatch AWS/Usage metrics, alarms on usage metrics, and quotas in recovery Regions"
           ],
           "azure": [
-            "Quota usage for compute and networking"
+            "Compute and network usage against limits, and alert rules on quota usage where configured"
           ],
           "gcp": [
-            "Quota metrics in Cloud Monitoring"
+            "Cloud Quotas values against quota usage metrics, and alerting policies on quota metrics"
           ],
           "oci": [
-            "Service limits and usage"
+            "Limits service resource availability and quota policies"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -1248,7 +1327,7 @@
       "whyItMatters": "Unmapped dependencies cause cascading failures that no one anticipated.",
       "scope": "workload",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1268,7 +1347,7 @@
         },
         {
           "level": 4,
-          "anchor": "Kept current automatically and validated by fault-injection tests"
+          "anchor": "Dependency map kept current automatically and reviewed at each major change; failure-mode analysis updated after incidents"
         }
       ],
       "evidence": {
@@ -1285,7 +1364,7 @@
       "whyItMatters": "Monitoring that only watches servers misses the failures users actually experience.",
       "scope": "workload",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1309,7 +1388,21 @@
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "CloudWatch Synthetics canaries and their last runs; Application Signals service-level objectives"
+          ],
+          "azure": [
+            "Application Insights availability tests"
+          ],
+          "gcp": [
+            "Cloud Monitoring uptime checks and service-level objectives"
+          ],
+          "oci": [
+            "Health Checks monitors"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1322,7 +1415,7 @@
       "whyItMatters": "Fault injection finds weaknesses before real incidents do.",
       "scope": "workload",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1354,6 +1447,7 @@
             "Azure Chaos Studio experiment history"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -1361,12 +1455,12 @@
       "id": "REL-10",
       "pillar": "REL",
       "area": "Concentration",
-      "title": "Concentration on one region or provider is understood and planned for",
+      "title": "Concentration on one provider or region is assessed and exit is planned",
       "statement": "The organisation knows which critical services depend on a single region or provider, has decided which risks to accept, and has an exit or alternative plan for the rest.",
-      "whyItMatters": "Regulators in several markets now expect concentration and exit risk to be understood and managed.",
+      "whyItMatters": "A regional outage or a provider failure can stop every service concentrated on it at once. In the EU, financial entities must assess ICT concentration risk and keep exit strategies for ICT services supporting critical or important functions (DORA, Regulation (EU) 2022/2554, Articles 28(8) and 29).",
       "scope": "estate",
       "weight": 2,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1392,6 +1486,69 @@
       "evidence": {
         "automated": {},
         "documents": []
+      },
+      "claims": [
+        "CLM-RES-052",
+        "CLM-SOV-040"
+      ]
+    },
+    {
+      "id": "REL-11",
+      "pillar": "REL",
+      "area": "Recovery strategy",
+      "title": "Recovery strategy matches the objectives",
+      "statement": "Each critical workload has a defined recovery strategy (backup and restore, pilot light, warm standby, hot standby or active-passive, or active-active) deployed to a separate region or location, with data replicated or copied there, encryption keys and enough capacity and quota available there, and a planned return to the primary, so that the strategy can meet the workload's recovery time and recovery point objectives.",
+      "whyItMatters": "A strategy that cannot meet the objectives leaves the business exposed to outages longer than it agreed to tolerate, and it is often found only during a real event.",
+      "scope": "both",
+      "weight": 3,
+      "executive": [],
+      "maturity": [
+        {
+          "level": 0,
+          "anchor": "No defined recovery strategy; recovery would be improvised"
+        },
+        {
+          "level": 1,
+          "anchor": "Strategy defined on paper but not deployed, or it cannot meet the objectives"
+        },
+        {
+          "level": 2,
+          "anchor": "Deployed and consistent with the objectives for some critical workloads"
+        },
+        {
+          "level": 3,
+          "anchor": "Deployed and consistent for all critical workloads, with data, keys and capacity in the recovery location and a failback plan"
+        },
+        {
+          "level": 4,
+          "anchor": "Consistency checked automatically against the objectives and reviewed whenever objectives or architecture change"
+        }
+      ],
+      "evidence": {
+        "automated": {
+          "aws": [
+            "Cross-Region replication: S3 replication rules, RDS and Aurora cross-Region replicas or global databases, DynamoDB global tables",
+            "AWS Backup copy rules to another Region; multi-Region KMS keys",
+            "Resilience Hub applications, resiliency policies and assessment results; Elastic Disaster Recovery source servers (needs read actions beyond SecurityAudit and ViewOnlyAccess)"
+          ],
+          "azure": [
+            "Site Recovery replicated items and replication health",
+            "Azure SQL failover groups; storage account redundancy (GRS, RA-GRS, GZRS); Cosmos DB multi-region accounts",
+            "Backup vault cross-region restore setting"
+          ],
+          "gcp": [
+            "Cloud SQL cross-region read replicas; Spanner and Cloud Storage dual-region or multi-region configurations",
+            "Backup and DR backup plans targeting vaults in another region"
+          ],
+          "oci": [
+            "Full Stack Disaster Recovery protection groups and DR plans",
+            "Data Guard and Autonomous Database standby databases; Object Storage replication policies; block volume cross-region replication"
+          ]
+        },
+        "use": "corroborate",
+        "documents": [
+          "DR strategy per critical workload; failover and failback runbooks"
+        ]
       }
     },
     {
@@ -1399,11 +1556,14 @@
       "pillar": "PERF",
       "area": "Targets",
       "title": "Performance targets are set for critical user journeys",
-      "statement": "Critical user journeys have latency and throughput targets agreed with the business and measured in production.",
+      "statement": "Critical user journeys have latency and throughput targets agreed with the business, with the cost of meeting them understood, and are measured in production.",
       "whyItMatters": "Without targets, performance work is either neglected or never finished.",
-      "scope": "workload",
-      "weight": 1,
-      "executive": true,
+      "scope": "both",
+      "weight": 2,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -1423,12 +1583,14 @@
         },
         {
           "level": 4,
-          "anchor": "Targets tied to business outcomes and reviewed"
+          "anchor": "Targets tied to business outcomes, with the cost of each performance level known and reviewed"
         }
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Performance targets and latest measurements"
+        ]
       }
     },
     {
@@ -1440,44 +1602,49 @@
       "whyItMatters": "Poor service choices lock in cost and performance problems for years.",
       "scope": "workload",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Lift-and-shift by default"
+          "anchor": "No recorded basis for service or platform choices"
         },
         {
           "level": 1,
-          "anchor": "Chosen by habit"
+          "anchor": "Choices recorded for some workloads, without stated requirements"
         },
         {
           "level": 2,
-          "anchor": "Chosen against requirements for new workloads"
+          "anchor": "Choices made against documented requirements for new workloads, including the migration route (rehost, replatform, refactor or replace)"
         },
         {
           "level": 3,
-          "anchor": "Documented decisions, managed services preferred, reviewed periodically"
+          "anchor": "Documented for all critical workloads, managed services preferred where they meet requirements, reviewed periodically"
         },
         {
           "level": 4,
-          "anchor": "Regular reviews of new offerings with measured trials"
+          "anchor": "Plus new provider offerings reviewed with measured trials, and modernisation candidates fed into the roadmap"
         }
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Architecture decision records"
+        ]
       }
     },
     {
       "id": "PERF-03",
       "pillar": "PERF",
       "area": "Compute",
-      "title": "Compute is right-sized and on current generations",
-      "statement": "Instance types and sizes match measured use, current-generation or more efficient processor types are used, and recommendations are acted on.",
+      "title": "Compute is right-sized for performance and on current generations",
+      "statement": "Instance types and sizes match measured use in both directions (no resource that breaches its performance target for lack of capacity, none far above need), current generations are used, and recommendations are acted on.",
       "whyItMatters": "Oversized or old-generation compute costs more and often performs worse.",
       "scope": "both",
       "weight": 1,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -1503,7 +1670,7 @@
       "evidence": {
         "automated": {
           "aws": [
-            "AWS Compute Optimizer recommendations; previous-generation instance families"
+            "AWS Compute Optimizer recommendations and previous-generation instance families; Compute Optimizer enrolment status (not enrolled is recorded as no evidence, never as zero findings)"
           ],
           "azure": [
             "Azure Advisor right-size recommendations"
@@ -1515,6 +1682,7 @@
             "Cloud Advisor right-size recommendations"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1524,10 +1692,10 @@
       "area": "Data",
       "title": "Data stores are designed and tuned for their access patterns",
       "statement": "Data stores match access patterns, with caching, read replicas, partitioning and indexing where needed, and query performance is monitored.",
-      "whyItMatters": "Data access is the most common performance bottleneck.",
+      "whyItMatters": "Data-access design sets a ceiling on user-facing performance and is costly to change once the workload is live.",
       "scope": "workload",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1551,7 +1719,21 @@
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "RDS Performance Insights or Database Insights enabled; ElastiCache clusters; read replicas"
+          ],
+          "azure": [
+            "Azure SQL Query Store and Azure Cache for Redis in use"
+          ],
+          "gcp": [
+            "Cloud SQL Query Insights enabled; Memorystore instances"
+          ],
+          "oci": [
+            "Database Management and Ops Insights enabled"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1561,10 +1743,10 @@
       "area": "Network",
       "title": "Network paths and content delivery suit where users are",
       "statement": "Workloads are placed near users, content is served through a content delivery network where it helps, and private connectivity is sized for hybrid traffic.",
-      "whyItMatters": "Distance and congested paths add latency no amount of compute can remove.",
+      "whyItMatters": "Network distance and congested paths add latency that extra compute does not remove.",
       "scope": "workload",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1588,7 +1770,18 @@
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "CloudFront distributions on internet-facing workloads"
+          ],
+          "azure": [
+            "Front Door or Azure CDN profiles"
+          ],
+          "gcp": [
+            "Cloud CDN enabled on backend services"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1597,11 +1790,11 @@
       "pillar": "PERF",
       "area": "Testing",
       "title": "Performance is tested before release",
-      "statement": "Load and performance tests run before release for critical workloads, with results compared with targets.",
+      "statement": "Load and performance tests run before release for critical workloads, with latency and throughput compared with targets. Scaling behaviour under load is assessed in REL-05.",
       "whyItMatters": "Performance problems found in production cost more and damage trust.",
       "scope": "workload",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1626,7 +1819,9 @@
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Latest load-test report"
+        ]
       }
     },
     {
@@ -1638,7 +1833,7 @@
       "whyItMatters": "Performance decays over time without continuous attention.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1662,7 +1857,21 @@
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "CloudWatch Synthetics canaries and Application Signals"
+          ],
+          "azure": [
+            "Application Insights resources and availability tests"
+          ],
+          "gcp": [
+            "Cloud Trace and Cloud Profiler in use; uptime checks"
+          ],
+          "oci": [
+            "Application Performance Monitoring domains"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1671,11 +1880,11 @@
       "pillar": "PERF",
       "area": "Capacity",
       "title": "Capacity is planned ahead of known demand",
-      "statement": "Capacity is forecast for seasonal and planned peaks, including scarce resource types, and reserved where needed.",
+      "statement": "Capacity for seasonal and planned peaks is forecast and, where supply is uncertain, reserved ahead. Accelerator capacity is assessed in AIR-05 and quota headroom in REL-06.",
       "whyItMatters": "Scarce capacity cannot be bought on the day it is needed.",
-      "scope": "estate",
+      "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -1699,8 +1908,24 @@
         }
       ],
       "evidence": {
-        "automated": {},
-        "documents": []
+        "automated": {
+          "aws": [
+            "EC2 On-Demand Capacity Reservations and their utilisation"
+          ],
+          "azure": [
+            "On-demand capacity reservation groups"
+          ],
+          "gcp": [
+            "Compute Engine reservations"
+          ],
+          "oci": [
+            "Compute capacity reservations"
+          ]
+        },
+        "use": "corroborate",
+        "documents": [
+          "Peak capacity plan"
+        ]
       }
     },
     {
@@ -1708,50 +1933,58 @@
       "pillar": "COST",
       "area": "Accountability",
       "title": "Cloud spend is allocated to accountable owners",
-      "statement": "Most cloud spend is allocated to an accountable team, product or cost centre, using tags, labels or account structure, and owners see their own costs.",
+      "statement": "More than 90% of cloud cost, measured by cost, is allocated to an accountable team, product or cost centre, using tags, labels, account structure or shared-cost rules, and owners see their own costs.",
       "whyItMatters": "Spend that nobody owns is spend nobody manages.",
       "scope": "both",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Not allocated"
+          "anchor": "Allocation not measured"
         },
         {
           "level": 1,
-          "anchor": "Under a quarter allocated"
+          "anchor": "Under 70% of cost allocated"
         },
         {
           "level": 2,
-          "anchor": "A quarter to three quarters allocated"
+          "anchor": "70% to under 85% allocated"
         },
         {
           "level": 3,
-          "anchor": "Over three quarters allocated, owners see their costs"
+          "anchor": "85% to 90% allocated"
         },
         {
           "level": 4,
-          "anchor": "Nearly all allocated, shown back or charged back to business units"
+          "anchor": "More than 90% allocated"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Cost and Usage Report: cost allocation tag coverage by cost"
+            "Share of amortised cost in the last full month with a value for the agreed owner tag or label, or in an account, subscription, project or compartment mapped to an owner",
+            "Cost allocation tags must be activated in the management account; inactive tags read as unallocated. Check activation before proposing an answer."
           ],
           "azure": [
-            "Cost Management: cost by tag coverage"
+            "Share of amortised cost in the last full month with a value for the agreed owner tag or label, or in an account, subscription, project or compartment mapped to an owner"
           ],
           "gcp": [
-            "Billing export: cost by label coverage"
+            "Share of amortised cost in the last full month with a value for the agreed owner tag or label, or in an account, subscription, project or compartment mapped to an owner"
           ],
           "oci": [
-            "Cost reports: cost-tracking tag coverage"
+            "Share of amortised cost in the last full month with a value for the agreed owner tag or label, or in an account, subscription, project or compartment mapped to an owner"
           ]
         },
+        "use": "prefill",
         "documents": []
-      }
+      },
+      "claims": [
+        "CLM-FIN-124"
+      ]
     },
     {
       "id": "COST-02",
@@ -1760,29 +1993,29 @@
       "title": "Budgets, forecasts and anomaly alerts are in place",
       "statement": "Teams have budgets with alerts, unexpected cost increases are detected automatically and explained quickly, and forecasts are compared with actuals.",
       "whyItMatters": "Surprise bills erode trust with finance and the board.",
-      "scope": "estate",
+      "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "None"
+          "anchor": "Found on the invoice; no budgets or alerts"
         },
         {
           "level": 1,
-          "anchor": "Monthly bill review only"
+          "anchor": "Monthly bill review, or one central budget"
         },
         {
           "level": 2,
-          "anchor": "Budgets for some teams"
+          "anchor": "Budgets with alerts for major owners; no automated anomaly detection"
         },
         {
           "level": 3,
-          "anchor": "Budgets with alerts and anomaly detection, explained within days"
+          "anchor": "Budgets with alerts for all owners, and automated anomaly detection on all accounts routed to the owner"
         },
         {
           "level": 4,
-          "anchor": "Forecast accuracy tracked; anomalies acted on within a day"
+          "anchor": "As level 3, with anomalies triaged within one business day and forecast variance reviewed monthly"
         }
       ],
       "evidence": {
@@ -1800,6 +2033,7 @@
             "Budgets and alert rules"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1809,30 +2043,32 @@
       "area": "Rates",
       "title": "Commitment discounts cover steady usage",
       "statement": "Steady usage is covered by commitment discounts or negotiated rates, with coverage and utilisation managed actively.",
-      "whyItMatters": "Paying on-demand rates for steady usage is one of the largest avoidable costs.",
+      "whyItMatters": "Steady usage paid at on-demand rates costs more than the same usage under a commitment the business could have made.",
       "scope": "estate",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "No commitments"
+          "anchor": "None bought"
         },
         {
           "level": 1,
-          "anchor": "Some commitments, unmanaged"
+          "anchor": "Ad hoc purchases by individual teams"
         },
         {
           "level": 2,
-          "anchor": "Coverage managed periodically"
+          "anchor": "Bought centrally; coverage and utilisation reviewed at least quarterly"
         },
         {
           "level": 3,
-          "anchor": "Coverage and utilisation managed against targets"
+          "anchor": "Central portfolio managed against written coverage and utilisation targets, reviewed at least monthly"
         },
         {
           "level": 4,
-          "anchor": "Managed continuously, including renewals and negotiated agreements"
+          "anchor": "As level 3, with purchases sized from forecasts and expiries and renewals planned"
         }
       ],
       "evidence": {
@@ -1850,6 +2086,7 @@
             "Commitment and subscription usage"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1857,12 +2094,14 @@
       "id": "COST-04",
       "pillar": "COST",
       "area": "Waste",
-      "title": "Idle and oversized resources are removed regularly",
-      "statement": "Idle, orphaned and oversized resources are found and removed or right-sized on a regular cycle, with owners accountable.",
-      "whyItMatters": "Idle resources are pure cost with no value.",
+      "title": "Idle and orphaned resources are removed regularly",
+      "statement": "Idle and orphaned resources (unattached disks, old snapshots, unused IP addresses, idle load balancers and instances) are found and removed on a regular cycle, with owners accountable. Standby capacity kept for recovery is tagged and excluded. Right-sizing is assessed in PERF-03.",
+      "whyItMatters": "Resources nobody uses still appear on the bill.",
       "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -1870,36 +2109,37 @@
         },
         {
           "level": 1,
-          "anchor": "Occasional clean-ups"
+          "anchor": "Only in occasional clean-ups, the last more than a quarter ago"
         },
         {
           "level": 2,
-          "anchor": "Quarterly reviews"
+          "anchor": "By routine, at least quarterly"
         },
         {
           "level": 3,
-          "anchor": "Monthly with owners accountable"
+          "anchor": "By routine, at least monthly, with owners accountable"
         },
         {
           "level": 4,
-          "anchor": "Automated detection and removal with guardrails"
+          "anchor": "Continuously by automation, with a grace period or approval before deletion"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Unattached EBS volumes, idle load balancers, unused Elastic IPs, old snapshots; Cost Optimization Hub"
+            "Unattached EBS volumes, idle load balancers, unused Elastic IPs, old snapshots; Cost Optimization Hub idle-resource recommendations"
           ],
           "azure": [
-            "Unattached disks, idle public IPs; Azure Advisor cost recommendations"
+            "Unattached disks, idle public IPs; Azure Advisor idle-resource recommendations"
           ],
           "gcp": [
             "Idle resource recommenders (disks, IPs, VMs)"
           ],
           "oci": [
-            "Cloud Advisor cost recommendations; unattached block volumes"
+            "Unattached block volumes; Cloud Advisor idle-resource recommendations"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1909,34 +2149,48 @@
       "area": "Environments",
       "title": "Non-production environments run only when needed",
       "statement": "Non-production environments are switched off outside working hours by default, and temporary environments expire automatically.",
-      "whyItMatters": "Non-production environments often run around the clock for no reason.",
+      "whyItMatters": "Non-production environments left running outside working hours are billed for hours nobody uses.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Always on"
+          "anchor": "Run around the clock"
         },
         {
           "level": 1,
-          "anchor": "Switched off manually by some teams"
+          "anchor": "Stopped on manual request"
         },
         {
           "level": 2,
-          "anchor": "Scheduled for some environments"
+          "anchor": "Scheduled for some teams"
         },
         {
           "level": 3,
-          "anchor": "Off outside working hours by default"
+          "anchor": "Default schedule on all non-production, exceptions approved"
         },
         {
           "level": 4,
-          "anchor": "Created on demand and expired automatically"
+          "anchor": "As level 3, and temporary environments created on demand and expired automatically"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "Running hours per week of compute tagged or labelled non-production, from cost and usage data (last 30 days)"
+          ],
+          "azure": [
+            "Running hours per week of compute tagged or labelled non-production, from cost and usage data (last 30 days)"
+          ],
+          "gcp": [
+            "Running hours per week of compute tagged or labelled non-production, from cost and usage data (last 30 days)"
+          ],
+          "oci": [
+            "Running hours per week of compute tagged or labelled non-production, from cost and usage data (last 30 days)"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1944,32 +2198,32 @@
       "id": "COST-06",
       "pillar": "COST",
       "area": "Data",
-      "title": "Storage tiers, retention and data transfer are managed for cost",
-      "statement": "Lifecycle policies move data to cheaper tiers and expire it; data transfer between zones, regions and the internet is monitored and designed for cost.",
-      "whyItMatters": "Storage and transfer costs grow silently until they become significant.",
+      "title": "Storage is tiered and expired by policy, and data transfer is watched",
+      "statement": "Lifecycle policies move data to cheaper tiers and expire old snapshots and backups on all storage, and the largest data-transfer flows between zones, regions, on-premises and the internet are monitored and designed for cost. Data retention and deletion are assessed in SUS-03.",
+      "whyItMatters": "Storage and transfer charges follow from data volumes and architecture, so they rise without any new resource being created.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Not managed"
+          "anchor": "None"
         },
         {
           "level": 1,
-          "anchor": "Occasional clean-ups"
+          "anchor": "Occasional manual clean-up"
         },
         {
           "level": 2,
-          "anchor": "Lifecycle policies on main stores"
+          "anchor": "Lifecycle policies on primary stores"
         },
         {
           "level": 3,
-          "anchor": "Lifecycle everywhere, transfer monitored"
+          "anchor": "On all stores, including snapshots and backups, and the largest transfer flows reviewed"
         },
         {
           "level": 4,
-          "anchor": "Designed for cost from the start; transfer optimised by architecture"
+          "anchor": "As level 3, with transfer monitored per service and limited by design (private endpoints, local routing, caching)"
         }
       ],
       "evidence": {
@@ -1987,6 +2241,7 @@
             "Object lifecycle policies; outbound data transfer"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -1997,29 +2252,29 @@
       "title": "Unit costs link cloud spend to business value",
       "statement": "The cost of serving one customer, transaction or unit of output is known for key products and trended over time.",
       "whyItMatters": "Unit costs show whether spend growth is healthy growth or inefficiency.",
-      "scope": "estate",
+      "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Not known"
+          "anchor": "Unit costs not calculated"
         },
         {
           "level": 1,
-          "anchor": "Estimated once"
+          "anchor": "Calculated once or ad hoc"
         },
         {
           "level": 2,
-          "anchor": "Known for one product"
+          "anchor": "Defined for at least one key product, reported at least quarterly"
         },
         {
           "level": 3,
-          "anchor": "Known for key products and trended"
+          "anchor": "Defined for all key products, trended at least monthly"
         },
         {
           "level": 4,
-          "anchor": "Used in pricing, roadmap and architecture decisions"
+          "anchor": "As level 3, and used in pricing, roadmap or architecture decisions"
         }
       ],
       "evidence": {
@@ -2032,31 +2287,31 @@
       "pillar": "COST",
       "area": "Design",
       "title": "Cost is a criterion in architecture decisions",
-      "statement": "Expected running cost is estimated and approved before new workloads or major changes, and cost is reviewed in architecture reviews.",
-      "whyItMatters": "Most cloud cost is decided at design time.",
+      "statement": "Expected running cost is estimated and approved before new workloads or major changes, and cost is reviewed in architecture reviews and workload placement.",
+      "whyItMatters": "Running cost that is not estimated at design time is first seen on the bill, when it is harder to change.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Never considered"
+          "anchor": "Not considered"
         },
         {
           "level": 1,
-          "anchor": "Considered informally"
+          "anchor": "Discussed informally"
         },
         {
           "level": 2,
-          "anchor": "Estimated for major projects"
+          "anchor": "Estimate required for major projects"
         },
         {
           "level": 3,
-          "anchor": "Required in architecture reviews"
+          "anchor": "Estimate required for all new workloads and major changes, and reviewed in architecture reviews"
         },
         {
           "level": 4,
-          "anchor": "Cost targets tracked after go-live"
+          "anchor": "As level 3, with estimates compared with actuals after go-live"
         }
       ],
       "evidence": {
@@ -2069,11 +2324,11 @@
       "pillar": "COST",
       "area": "Guardrails",
       "title": "Cost policies are enforced automatically",
-      "statement": "Mandatory tags, allowed regions and resource sizes, and budget guardrails are enforced by policy rather than by request.",
+      "statement": "Mandatory tags, allowed regions and resource sizes, and budget actions that restrict spend when a limit is reached are enforced by policy rather than by request. How guardrails are engineered (code, tests, exceptions) is assessed in AUTO-03.",
       "whyItMatters": "Manual cost rules are not followed consistently at cloud speed.",
       "scope": "estate",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -2085,15 +2340,15 @@
         },
         {
           "level": 2,
-          "anchor": "Some policies enforced"
+          "anchor": "Detective (audit-only) policies on some accounts"
         },
         {
           "level": 3,
-          "anchor": "Tagging, regions and sizes enforced by policy"
+          "anchor": "Preventive policies for mandatory tags and allowed regions on all production accounts"
         },
         {
           "level": 4,
-          "anchor": "Policies tuned continuously from cost data"
+          "anchor": "Preventive policies for tags, regions and sizes on all accounts, with exceptions approved and reviewed"
         }
       ],
       "evidence": {
@@ -2111,6 +2366,7 @@
             "Tag defaults and quota policies"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -2120,10 +2376,13 @@
       "area": "Placement",
       "title": "Region choice weighs carbon alongside latency and compliance",
       "statement": "Where requirements allow, workloads are placed in regions with lower carbon intensity, and the trade-off is recorded.",
-      "whyItMatters": "Region choice is one of the largest single levers on cloud emissions.",
-      "scope": "estate",
+      "whyItMatters": "The same workload has different emissions in different regions, because grid carbon intensity differs.",
+      "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -2131,19 +2390,19 @@
         },
         {
           "level": 1,
-          "anchor": "Considered informally"
+          "anchor": "Considered informally, not recorded"
         },
         {
           "level": 2,
-          "anchor": "Considered for new workloads"
+          "anchor": "Recorded criterion for new workloads"
         },
         {
           "level": 3,
-          "anchor": "Documented criterion in placement decisions"
+          "anchor": "Recorded for new workloads, and existing workloads reviewed"
         },
         {
           "level": 4,
-          "anchor": "Reviewed for existing workloads and acted on"
+          "anchor": "As level 3, with moves or carbon-aware scheduling acted on where requirements allow"
         }
       ],
       "evidence": {
@@ -2155,36 +2414,50 @@
       "id": "SUS-02",
       "pillar": "SUS",
       "area": "Utilisation",
-      "title": "Resources are matched to demand to avoid idle capacity",
-      "statement": "Workloads scale to demand, idle capacity is removed, and utilisation is tracked as an efficiency measure.",
+      "title": "Utilisation of production compute is measured and targeted",
+      "statement": "Utilisation is measured and targeted for production compute, and elastic or scale-to-zero designs are used where demand varies. Idle-resource removal is assessed in COST-04, right-sizing in PERF-03 and scaling in REL-05.",
       "whyItMatters": "Idle capacity wastes energy as well as money.",
       "scope": "both",
       "weight": 1,
-      "executive": true,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Not tracked"
+          "anchor": "Not measured"
         },
         {
           "level": 1,
-          "anchor": "Tracked, not acted on"
+          "anchor": "Measured, not acted on"
         },
         {
           "level": 2,
-          "anchor": "Acted on for large workloads"
+          "anchor": "Acted on for the largest workloads"
         },
         {
           "level": 3,
-          "anchor": "Utilisation targets set and tracked"
+          "anchor": "Targets set and tracked for all production workloads"
         },
         {
           "level": 4,
-          "anchor": "Scale-to-zero and high utilisation by design"
+          "anchor": "As level 3, with elastic or scale-to-zero designs where demand varies"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "Average CPU utilisation of production compute (last 30 days), from CloudWatch or Compute Optimizer"
+          ],
+          "azure": [
+            "Average CPU utilisation of production compute (last 30 days), from Azure Monitor"
+          ],
+          "gcp": [
+            "Average CPU utilisation of production compute (last 30 days), from Cloud Monitoring"
+          ],
+          "oci": [
+            "Average CPU utilisation of production compute (last 30 days), from OCI Monitoring"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2193,11 +2466,11 @@
       "pillar": "SUS",
       "area": "Data",
       "title": "Data is minimised and kept only as long as needed",
-      "statement": "Retention periods are set and enforced, duplicate and unused data is removed, and cold data moves to efficient tiers.",
+      "statement": "Retention periods are set and enforced, and duplicate, unused and obsolete data is deleted. Moving data to cheaper tiers is assessed in COST-06.",
       "whyItMatters": "Stored data consumes energy for as long as it is kept.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -2230,35 +2503,51 @@
       "pillar": "SUS",
       "area": "Hardware",
       "title": "Efficient hardware and managed services are preferred",
-      "statement": "More efficient processor types and managed or serverless services are preferred where they meet requirements.",
+      "statement": "The share of compute on energy-efficient processor families and on managed or serverless services is known and rising where requirements allow.",
       "whyItMatters": "Efficient hardware and shared managed services cut energy per unit of work.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Not considered"
+          "anchor": "Not tracked"
         },
         {
           "level": 1,
-          "anchor": "Considered occasionally"
+          "anchor": "Known for some workloads"
         },
         {
           "level": 2,
-          "anchor": "Preferred for new workloads"
+          "anchor": "Known across the estate"
         },
         {
           "level": 3,
-          "anchor": "Preferred and tracked across the estate"
+          "anchor": "Known, with a target for new workloads"
         },
         {
           "level": 4,
-          "anchor": "Migrated proactively where it pays back"
+          "anchor": "Target met, and existing workloads migrated where it pays back"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "Share of vCPU on the provider's energy-efficient processor families, from inventory"
+          ],
+          "azure": [
+            "Share of vCPU on the provider's energy-efficient processor families, from inventory"
+          ],
+          "gcp": [
+            "Share of vCPU on the provider's energy-efficient processor families, from inventory"
+          ],
+          "oci": [
+            "Share of vCPU on the provider's energy-efficient processor families, from inventory"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2271,7 +2560,9 @@
       "whyItMatters": "What is not measured cannot be managed or reported credibly.",
       "scope": "estate",
       "weight": 1,
-      "executive": true,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -2279,33 +2570,37 @@
         },
         {
           "level": 1,
-          "anchor": "Measured once"
+          "anchor": "Measured once or ad hoc"
         },
         {
           "level": 2,
-          "anchor": "Measured for some clouds"
+          "anchor": "Measured regularly, but not for every in-scope cloud or not reported to leadership"
         },
         {
           "level": 3,
-          "anchor": "Measured for all clouds, reported to leadership"
+          "anchor": "Measured regularly for every in-scope cloud and reported to leadership"
         },
         {
           "level": 4,
-          "anchor": "Targets set and tracked alongside cost"
+          "anchor": "As level 3, with reduction targets tracked alongside cost"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Customer Carbon Footprint Tool data export"
+            "Data Exports: carbon emissions table configured (needs sustainability:GetCarbonFootprintSummary)"
           ],
           "azure": [
-            "Emissions Impact Dashboard or carbon optimisation data"
+            "Carbon optimization: carbon emission reports API (Microsoft.Carbon)"
           ],
           "gcp": [
-            "Carbon Footprint export"
+            "Carbon Footprint export to BigQuery configured"
+          ],
+          "oci": [
+            "Emissions Management: Carbon Emissions Analysis reports (Usage API)"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2318,46 +2613,55 @@
       "whyItMatters": "Infrastructure as code makes environments repeatable, reviewable and fast to rebuild after failure.",
       "scope": "both",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Built by hand in consoles"
+          "anchor": "Under 10% in code"
         },
         {
           "level": 1,
-          "anchor": "Scripts for some resources"
+          "anchor": "10–49% in code, often as scripts"
         },
         {
           "level": 2,
-          "anchor": "Code for most new infrastructure"
+          "anchor": "50–89% in code"
         },
         {
           "level": 3,
-          "anchor": "Code for nearly all production; console changes detected"
+          "anchor": "90% or more in code; console changes in production detected"
         },
         {
           "level": 4,
-          "anchor": "All environments from code, rebuilt routinely; console write access removed"
+          "anchor": "90% or more in code; console write access limited to break-glass; environments rebuilt from code routinely"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Resources managed by CloudFormation stacks or tagged by Terraform; CloudTrail console write events in production"
+            "CloudTrail management events: share of production write events with sessionCredentialFromConsole = true; share of resources that belong to CloudFormation stacks; Terraform default tags where the client uses them"
           ],
           "azure": [
-            "Resources deployed through ARM, Bicep or Terraform; Activity log portal-originated writes"
+            "Deployment history per resource group; Activity log write events by caller type (user, service principal or managed identity). How to identify portal-originated writes: UNSOURCED, confirm in W3."
           ],
           "gcp": [
-            "Infrastructure Manager deployments or Terraform labels; console-originated admin activity"
+            "Infrastructure Manager deployments; Admin Activity audit log writes by principal type (user or service account). Terraform attribution label and console origin: UNSOURCED, confirm in W3."
           ],
           "oci": [
-            "Resource Manager stacks; console-originated audit events"
+            "Resource Manager stacks and their resources; Audit write events by principal type. Console origin: UNSOURCED, confirm in W3."
           ]
         },
-        "documents": []
-      }
+        "use": "prefill",
+        "documents": [
+          "Infrastructure-as-code repository coverage report"
+        ]
+      },
+      "claims": [
+        "CLM-WAF-004"
+      ]
     },
     {
       "id": "AUTO-02",
@@ -2367,8 +2671,10 @@
       "statement": "Applications and infrastructure are built, tested and deployed through automated pipelines with approvals recorded, not by individuals.",
       "whyItMatters": "Pipelines make change faster, safer and auditable.",
       "scope": "both",
-      "weight": 1,
-      "executive": false,
+      "weight": 2,
+      "executive": [
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -2384,15 +2690,29 @@
         },
         {
           "level": 3,
-          "anchor": "Applications and infrastructure through pipelines with recorded approvals"
+          "anchor": "Applications and infrastructure through pipelines with recorded approvals; pipelines use short-lived federated credentials"
         },
         {
           "level": 4,
-          "anchor": "Pipelines are the only path to production"
+          "anchor": "Pipelines are the only path to production; no long-lived pipeline keys remain"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "IAM OIDC identity providers and roles trusted by them; access keys on IAM users used by pipelines; share of production write events by pipeline roles"
+          ],
+          "azure": [
+            "Federated identity credentials on app registrations and managed identities; Activity log writes by service principals"
+          ],
+          "gcp": [
+            "Workload identity pools and providers; user-managed service-account keys"
+          ],
+          "oci": [
+            "Audit write events by principal type"
+          ]
+        },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -2401,11 +2721,13 @@
       "pillar": "AUTO",
       "area": "Policy as code",
       "title": "Guardrails are enforced as policy as code",
-      "statement": "Preventive and detective guardrails (security, cost, data location) are written as code, tested, versioned and applied across all accounts.",
-      "whyItMatters": "Policy as code stops misconfiguration before it happens, at the speed engineers work.",
-      "scope": "estate",
+      "statement": "Preventive and detective guardrails (security and data location) are written as code, tested, versioned and applied across all accounts. The content of cost policies is assessed in COST-09; this control assesses how all guardrails are engineered.",
+      "whyItMatters": "Policy as code blocks known misconfigurations before deployment and applies the same rules in every account.",
+      "scope": "both",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
@@ -2443,7 +2765,10 @@
             "Security Zones and IAM policy conditions"
           ]
         },
-        "documents": []
+        "use": "prefill",
+        "documents": [
+          "Policy repository and exceptions register"
+        ]
       }
     },
     {
@@ -2455,7 +2780,7 @@
       "whyItMatters": "Drift silently reopens risks that were closed.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -2463,36 +2788,37 @@
         },
         {
           "level": 1,
-          "anchor": "Found during audits"
+          "anchor": "Found only during audits or incidents"
         },
         {
           "level": 2,
-          "anchor": "Detected periodically"
+          "anchor": "Detected on a schedule, at least monthly, and corrected by hand"
         },
         {
           "level": 3,
-          "anchor": "Detected continuously, corrected through code"
+          "anchor": "Detected on every pipeline run or continuously, and corrected through code"
         },
         {
           "level": 4,
-          "anchor": "Corrected automatically where safe"
+          "anchor": "Plus safe classes of drift corrected automatically, with drift trends reported"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "AWS Config compliance timeline; CloudFormation drift detection"
+            "CloudFormation: stack drift status and time of the last drift detection (DescribeStacks DriftInformation, DescribeStackResourceDrifts). Read existing results only; the collector never starts a detection."
           ],
           "azure": [
-            "Azure Policy compliance state"
+            "No native drift record for infrastructure as code. Deployment history (Microsoft.Resources/deployments) as partial evidence; the consultant confirms drift reports from the client's IaC tool."
           ],
           "gcp": [
-            "Security Command Center misconfiguration findings"
+            "No native drift record for Terraform. Config Sync sync status for GKE where used; the consultant confirms drift reports from the client's IaC tool."
           ],
           "oci": [
-            "Cloud Guard detector problems"
+            "Resource Manager: drift status from earlier detections (ListStackResourceDriftDetails). The collector never starts a detection."
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2505,7 +2831,7 @@
       "whyItMatters": "Automation cuts toil and shortens recovery from known failures.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -2513,36 +2839,39 @@
         },
         {
           "level": 1,
-          "anchor": "Some scripts"
+          "anchor": "Scripts run by hand for some tasks"
         },
         {
           "level": 2,
-          "anchor": "Runbooks automated for common tasks"
+          "anchor": "Common tasks run as automated runbooks"
         },
         {
           "level": 3,
-          "anchor": "Known failures remediated automatically"
+          "anchor": "Plus known failures remediated automatically from alerts"
         },
         {
           "level": 4,
-          "anchor": "Self-healing by design, toil measured and falling"
+          "anchor": "Plus toil measured and falling year on year"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Systems Manager Automation runbooks and executions"
+            "Systems Manager Automation runbooks and executions",
+            "EventBridge rules and CloudWatch alarm actions that target Systems Manager Automation or Lambda"
           ],
           "azure": [
-            "Azure Automation runbooks; Logic Apps"
+            "Azure Automation runbooks; Logic Apps",
+            "Azure Monitor action groups with Automation runbook or Logic App actions"
           ],
           "gcp": [
-            "Workflows and Cloud Functions triggered by alerts"
+            "Cloud Monitoring notification channels of type Pub/Sub or webhook, and Eventarc triggers targeting functions or workflows"
           ],
           "oci": [
             "Events rules triggering Functions"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2555,7 +2884,7 @@
       "whyItMatters": "Self-service on paved paths makes the secure, cost-aware way also the fastest way.",
       "scope": "estate",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -2580,7 +2909,9 @@
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Platform catalogue and adoption figures"
+        ]
       }
     },
     {
@@ -2592,7 +2923,7 @@
       "whyItMatters": "Alert floods hide real incidents; correlation shortens diagnosis.",
       "scope": "estate",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -2600,7 +2931,7 @@
         },
         {
           "level": 1,
-          "anchor": "Piloted"
+          "anchor": "Trialled on a few services, not relied on"
         },
         {
           "level": 2,
@@ -2612,11 +2943,22 @@
         },
         {
           "level": 4,
-          "anchor": "Likely causes and remediation suggested automatically"
+          "anchor": "Probable cause and a suggested fix presented to responders automatically"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "CloudWatch alarms that use anomaly detection bands"
+          ],
+          "azure": [
+            "Azure Monitor alert rules with dynamic thresholds"
+          ],
+          "oci": [
+            "Logging Analytics or Ops Insights in use"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2625,36 +2967,48 @@
       "pillar": "AUTO",
       "area": "AI in operations",
       "title": "AI assistants and agents in operations are governed",
-      "statement": "Where AI assistants or agents write infrastructure code, triage incidents or act on the estate, their permissions are limited, actions are logged, and changes need human approval.",
-      "whyItMatters": "AI agents with broad permissions can make mistakes at machine speed; governance keeps the gains without the risk.",
+      "statement": "Where AI assistants or agents write infrastructure code, triage incidents or act on the estate, each runs under its own scoped identity, its actions are logged, and changes to production need human approval.",
+      "whyItMatters": "An AI agent with broad permissions can make a damaging change faster than a person can notice it.",
       "scope": "estate",
-      "weight": 1,
-      "executive": true,
+      "weight": 2,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Used without rules, or use unknown"
+          "anchor": "AI tools act on the estate with a person's or a broad role's permissions, without rules"
         },
         {
           "level": 1,
-          "anchor": "Policy written, not enforced"
+          "anchor": "Rules written; permissions and approvals not enforced"
         },
         {
           "level": 2,
-          "anchor": "Limited to read-only or suggestion use"
+          "anchor": "Read-only or suggestion use only, enforced by permissions"
         },
         {
           "level": 3,
-          "anchor": "Scoped permissions, logged actions, human approval for changes"
+          "anchor": "Own scoped identity per agent; every action logged; human approval for production changes"
         },
         {
           "level": 4,
-          "anchor": "Measured outcomes; guardrails tested; reviewed regularly"
+          "anchor": "Plus permissions and tools reviewed regularly, guardrails tested, outcomes measured"
         }
       ],
       "evidence": {
-        "automated": {},
-        "documents": []
+        "automated": {
+          "aws": [
+            "AWS Ops Agent Agent Spaces and the IAM roles they use (candidate, W3)"
+          ],
+          "azure": [
+            "Azure SRE Agent: managed identity role assignments and run mode (Review or Autonomous)"
+          ]
+        },
+        "use": "corroborate",
+        "documents": [
+          "AI-in-operations policy; agent permission sets"
+        ]
       }
     },
     {
@@ -2662,68 +3016,71 @@
       "pillar": "AUTO",
       "area": "Speed",
       "title": "Production-ready environments can be provisioned quickly",
-      "statement": "A production-grade environment, with networking, security and monitoring, can be provisioned in hours rather than weeks.",
+      "statement": "A production-grade environment, with networking, identity, security and monitoring in place, can be provisioned quickly from an approved request.",
       "whyItMatters": "Slow provisioning delays every project and pushes teams to work around controls.",
       "scope": "estate",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Months"
+          "anchor": "More than 4 weeks"
         },
         {
           "level": 1,
-          "anchor": "Weeks"
+          "anchor": "1 to 4 weeks"
         },
         {
           "level": 2,
-          "anchor": "Days"
+          "anchor": "1 to 5 working days"
         },
         {
           "level": 3,
-          "anchor": "Hours"
+          "anchor": "Under 1 working day"
         },
         {
           "level": 4,
-          "anchor": "Minutes, through self-service"
+          "anchor": "Under 1 hour"
         }
       ],
       "evidence": {
         "automated": {},
         "documents": []
-      }
+      },
+      "claims": [
+        "CLM-WAF-004"
+      ]
     },
     {
       "id": "AIR-01",
       "pillar": "AIR",
       "area": "Data foundations",
       "title": "Data for AI is governed, catalogued and of known quality",
-      "statement": "The data AI will use is catalogued, has owners, quality measures and lineage, and can be reached through governed access.",
+      "statement": "The data AI will use is catalogued, has named owners, quality measures and lineage, and can be reached through governed access, whatever the platform architecture.",
       "whyItMatters": "AI built on poor or ungoverned data produces poor or risky results.",
-      "scope": "estate",
+      "scope": "both",
       "weight": 2,
-      "executive": true,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Siloed, no platform"
+          "anchor": "Held in separate systems with no shared catalogue or owners"
         },
         {
           "level": 1,
-          "anchor": "Data lake with ad hoc governance"
+          "anchor": "Partly catalogued; ownership and quality informal"
         },
         {
           "level": 2,
-          "anchor": "Governed lake or lakehouse"
+          "anchor": "Catalogued, with named owners for the main data sets"
         },
         {
           "level": 3,
-          "anchor": "Data products with owners, quality measures and lineage"
+          "anchor": "Plus quality measures and lineage for the data sets AI uses"
         },
         {
           "level": 4,
-          "anchor": "Quality and freshness monitored; lineage end to end"
+          "anchor": "Plus quality and freshness monitored with alerts; lineage end to end into AI systems"
         }
       ],
       "evidence": {
@@ -2736,35 +3093,48 @@
       "pillar": "AIR",
       "area": "Data access",
       "title": "Access to data for AI follows its classification",
-      "statement": "Data used for training, retrieval or prompts is checked against its classification, and access by AI services is limited and logged.",
+      "statement": "Data used for training, retrieval or prompts is checked against its classification; retrieval indexes and vector stores keep the source's access rules; and access by AI services is limited and logged.",
       "whyItMatters": "AI can expose sensitive data in ways traditional access controls do not anticipate.",
-      "scope": "estate",
+      "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "No controls specific to AI"
+          "anchor": "AI services can reach data with no check against its classification"
         },
         {
           "level": 1,
-          "anchor": "Policy only"
+          "anchor": "Rules written for AI use of data, not enforced"
         },
         {
           "level": 2,
-          "anchor": "Controls for major AI use cases"
+          "anchor": "Enforced for some AI use cases only"
         },
         {
           "level": 3,
-          "anchor": "Classification enforced for all AI data access, logged"
+          "anchor": "Enforced for all AI use, including retrieval indexes and vector stores that honour source permissions; access logged"
         },
         {
           "level": 4,
-          "anchor": "Continuously audited with lineage into AI systems"
+          "anchor": "Plus audited regularly, with lineage from source data into each AI system"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "Amazon Bedrock Knowledge Bases: data sources and the vector store each uses, with its network access"
+          ],
+          "azure": [
+            "Azure AI Search: public network access, private endpoints and key-based authentication"
+          ],
+          "gcp": [
+            "Gemini platform (Vertex AI) RAG Engine corpora and Vector Search endpoints: network access"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2773,48 +3143,56 @@
       "pillar": "AIR",
       "area": "Model hosting",
       "title": "Where models run, and what happens to the data, is controlled",
-      "statement": "The organisation knows where its models run (public API, private endpoint, dedicated capacity), whether providers may train on its data, and network paths are private for sensitive use.",
-      "whyItMatters": "Model hosting choices decide data exposure, residency and regulatory position.",
-      "scope": "estate",
+      "statement": "The organisation knows where each model runs and where its prompts and responses are processed and stored, uses only approved models and services, keeps processing within the geographies its data requires, and uses private network paths for sensitive use.",
+      "whyItMatters": "Model hosting and routing choices affect data exposure, data residency and the organisation's regulatory position.",
+      "scope": "both",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate",
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "Unknown or uncontrolled"
+          "anchor": "No record of which AI services are used or what data they receive"
         },
         {
           "level": 1,
-          "anchor": "Public APIs only, terms not reviewed"
+          "anchor": "Services known; public endpoints and default settings; processing location not chosen"
         },
         {
           "level": 2,
-          "anchor": "Approved providers, terms reviewed"
+          "anchor": "Approved services and models only; processing location chosen to match residency needs"
         },
         {
           "level": 3,
-          "anchor": "Private endpoints for sensitive use, provider training on data excluded"
+          "anchor": "Plus private network paths and a review of data the service stores (logs, stored prompts, abuse monitoring) for sensitive use"
         },
         {
           "level": 4,
-          "anchor": "Hosting matched to data classification; sovereign or dedicated options where required"
+          "anchor": "Hosting matched to each data classification and enforced by policy (allowed models, regions or deployment types)"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Amazon Bedrock VPC endpoints and model invocation logging"
+            "Amazon Bedrock interface VPC endpoints (AWS PrivateLink) in workload VPCs",
+            "Cross-Region inference in use: geographic or global inference profiles, from invocation logs or CloudTrail (candidate, W3); service control policies on aws:RequestedRegion"
           ],
           "azure": [
-            "Azure OpenAI and AI Foundry private endpoints"
+            "Microsoft Foundry (formerly Azure AI Foundry; includes Azure OpenAI) accounts: public network access and private endpoints",
+            "Deployment type of each model deployment: Global, Data Zone, or regional (Standard or Provisioned)"
           ],
           "gcp": [
-            "Vertex AI behind VPC Service Controls"
+            "VPC Service Controls perimeters that restrict the Gemini platform (Vertex AI) API",
+            "Organisation policy gcp.resourceLocations on AI projects"
           ],
           "oci": [
-            "OCI Generative AI dedicated AI clusters and private endpoints"
+            "Generative AI private endpoints",
+            "Dedicated AI clusters and their regions"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -2823,11 +3201,11 @@
       "pillar": "AIR",
       "area": "MLOps",
       "title": "Models are built, evaluated and deployed through a governed platform",
-      "statement": "Models and prompts are versioned in a registry, evaluated before release, deployed through pipelines, and can be rolled back.",
+      "statement": "Models and prompts are versioned in a registry, evaluated against versioned evaluation data sets before release, deployed through pipelines, and can be rolled back.",
       "whyItMatters": "Without a governed path, AI changes reach production untested and cannot be traced.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -2843,7 +3221,7 @@
         },
         {
           "level": 3,
-          "anchor": "Registry, evaluation gates and pipeline deployment"
+          "anchor": "Registry, evaluation against versioned evaluation data sets, and pipeline deployment"
         },
         {
           "level": 4,
@@ -2853,18 +3231,19 @@
       "evidence": {
         "automated": {
           "aws": [
-            "SageMaker Model Registry and pipelines"
+            "Amazon SageMaker AI Model Registry and pipelines"
           ],
           "azure": [
-            "Azure Machine Learning registries and pipelines"
+            "Azure Machine Learning and Microsoft Foundry registries and pipelines"
           ],
           "gcp": [
-            "Vertex AI Model Registry and pipelines"
+            "Gemini platform (Vertex AI) Model Registry and pipelines"
           ],
           "oci": [
             "OCI Data Science model catalog"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2873,11 +3252,11 @@
       "pillar": "AIR",
       "area": "Capacity",
       "title": "Accelerator capacity and quotas match AI plans",
-      "statement": "GPU and accelerator quotas, reservations and regional availability are planned against the AI roadmap.",
-      "whyItMatters": "Accelerator capacity is scarce; plans fail when capacity is found to be missing late.",
-      "scope": "estate",
+      "statement": "GPU and accelerator quotas, model throughput quotas (tokens or requests per minute, provisioned throughput) and regional availability are planned against the AI roadmap.",
+      "whyItMatters": "AI plans fail late when the accelerator or model-throughput quota they need is not available in the chosen region.",
+      "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -2893,28 +3272,32 @@
         },
         {
           "level": 3,
-          "anchor": "Capacity planned against the roadmap with reservations where needed"
+          "anchor": "Capacity and throughput planned against the roadmap, reserved or provisioned where needed"
         },
         {
           "level": 4,
-          "anchor": "Multi-region and multi-provider capacity options planned"
+          "anchor": "Fallback capacity in another region or model planned and tested"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Service Quotas for accelerated instance families; capacity reservations"
+            "Service Quotas for accelerated instance families; capacity reservations",
+            "Service Quotas for Amazon Bedrock (tokens and requests per minute); Provisioned Throughput in use"
           ],
           "azure": [
-            "Quota for GPU VM families"
+            "Quota for GPU VM families",
+            "Microsoft Foundry model quota (tokens per minute) by region; provisioned deployments"
           ],
           "gcp": [
-            "GPU and TPU quotas; reservations"
+            "GPU and TPU quotas; reservations",
+            "Gemini platform (Vertex AI) quotas and Provisioned Throughput"
           ],
           "oci": [
-            "Service limits for GPU shapes"
+            "Service limits for GPU shapes and for dedicated AI clusters"
           ]
         },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -2923,45 +3306,51 @@
       "pillar": "AIR",
       "area": "Guardrails",
       "title": "AI applications have guardrails and are tested against misuse",
-      "statement": "AI applications filter harmful content, defend against prompt injection, redact personal data, and are red-teamed before release.",
+      "statement": "AI applications filter harmful content, detect prompt injection, protect personal data, and are tested adversarially before release and after major changes.",
       "whyItMatters": "Unguarded AI applications can leak data or produce harmful output in the organisation's name.",
       "scope": "both",
       "weight": 2,
-      "executive": false,
+      "executive": [
+        "workload"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "None"
+          "anchor": "No guardrails on AI applications"
         },
         {
           "level": 1,
-          "anchor": "Basic filters only"
+          "anchor": "Provider default content filters only"
         },
         {
           "level": 2,
-          "anchor": "Documented guardrail policy"
+          "anchor": "Guardrails configured for some applications (content, prompt attacks, personal data)"
         },
         {
           "level": 3,
-          "anchor": "Enforced guardrails with logging"
+          "anchor": "Guardrails configured and enforced for every production AI application; blocked events logged"
         },
         {
           "level": 4,
-          "anchor": "Continuous evaluation and red-teaming"
+          "anchor": "Plus adversarial testing before release and after major changes, with results tracked to closure"
         }
       ],
       "evidence": {
         "automated": {
           "aws": [
-            "Amazon Bedrock Guardrails configured"
+            "Amazon Bedrock Guardrails defined, and IAM policies that require them through the bedrock:GuardrailIdentifier condition key"
           ],
           "azure": [
-            "Azure AI Content Safety configuration"
+            "Content filter policies on each Microsoft Foundry model deployment, including Prompt Shields"
           ],
           "gcp": [
-            "Vertex AI safety settings; Model Armor"
+            "Model Armor templates and floor settings at organisation, folder or project level"
+          ],
+          "oci": [
+            "Guardrails configured on Generative AI dedicated AI cluster endpoints"
           ]
         },
+        "use": "prefill",
         "documents": []
       }
     },
@@ -2970,35 +3359,51 @@
       "pillar": "AIR",
       "area": "Governance",
       "title": "AI risk is governed through a recognised framework",
-      "statement": "AI use cases are inventoried, risk-assessed and approved under a framework such as the NIST AI Risk Management Framework or ISO/IEC 42001, with the organisation's role under AI regulation identified where it applies.",
-      "whyItMatters": "Regulators and customers increasingly expect evidence of AI governance.",
+      "statement": "AI use cases are inventoried, risk-assessed and approved under a recognised framework (for example the NIST AI Risk Management Framework or ISO/IEC 42001), and the inventory matches the AI services actually found in the cloud estate.",
+      "whyItMatters": "Without a complete inventory and risk assessment, the organisation can't show which AI systems it runs, who owns them, or which obligations apply to them.",
       "scope": "estate",
       "weight": 2,
-      "executive": true,
+      "executive": [
+        "estate"
+      ],
       "maturity": [
         {
           "level": 0,
-          "anchor": "No framework"
+          "anchor": "No AI governance framework"
         },
         {
           "level": 1,
-          "anchor": "Under discussion"
+          "anchor": "Framework under discussion"
         },
         {
           "level": 2,
-          "anchor": "Documented framework"
+          "anchor": "Framework documented and applied to some use cases"
         },
         {
           "level": 3,
-          "anchor": "Applied to every use case with an inventory"
+          "anchor": "Applied to every use case, with an inventory that matches the AI services found in the cloud"
         },
         {
           "level": 4,
-          "anchor": "Board oversight with reporting"
+          "anchor": "Plus board oversight with regular reporting"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "AI services in use by account: Amazon Bedrock, Amazon SageMaker AI and Amazon Q resources or usage"
+          ],
+          "azure": [
+            "Azure Resource Graph: Microsoft Foundry, Azure OpenAI and Azure Machine Learning resources by subscription"
+          ],
+          "gcp": [
+            "Cloud Asset Inventory: Gemini platform (Vertex AI) resources and enabled AI APIs by project"
+          ],
+          "oci": [
+            "Search service: Generative AI and Data Science resources by compartment"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -3007,19 +3412,19 @@
       "pillar": "AIR",
       "area": "AI cost",
       "title": "AI costs are visible per use case and managed",
-      "statement": "Model, GPU and token costs are allocated per use case, unit costs such as cost per request are known, and model choice considers cost.",
-      "whyItMatters": "AI costs can grow faster than any other cloud cost line.",
-      "scope": "estate",
+      "statement": "Model, accelerator and token costs are allocated per use case, cost per request or transaction is known, and the levers specific to AI (model choice, prompt length, caching, batch processing, provisioned versus on-demand capacity) are reviewed. Allocation and unit cost across the estate are assessed in COST-01 and COST-07.",
+      "whyItMatters": "Shared model endpoints make AI spend hard to attribute to a use case unless it is tracked deliberately, so overruns surface late.",
+      "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
-          "anchor": "No visibility"
+          "anchor": "No visibility of AI costs"
         },
         {
           "level": 1,
-          "anchor": "Bill review only"
+          "anchor": "AI spend seen on the bill only"
         },
         {
           "level": 2,
@@ -3027,15 +3432,29 @@
         },
         {
           "level": 3,
-          "anchor": "Allocated per use case with unit costs"
+          "anchor": "Allocated per use case, with cost per request known"
         },
         {
           "level": 4,
-          "anchor": "Routing and model choice optimised continuously for cost"
+          "anchor": "Plus model choice, prompt length, caching and capacity type reviewed against cost per request"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "Amazon Bedrock application inference profiles with cost allocation tags; Provisioned Throughput in use"
+          ],
+          "azure": [
+            "Cost Management: Microsoft Foundry (Azure OpenAI) cost by tag; provisioned deployments"
+          ],
+          "gcp": [
+            "Billing export: Gemini platform (Vertex AI) SKUs by label"
+          ],
+          "oci": [
+            "Cost reports: Generative AI cost by cost-tracking tag"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     },
@@ -3043,12 +3462,12 @@
       "id": "AIR-09",
       "pillar": "AIR",
       "area": "Observability",
-      "title": "AI systems are monitored for quality, drift, latency and cost",
-      "statement": "Prompts, responses and model behaviour are logged within privacy limits and monitored for quality, drift, latency and cost.",
-      "whyItMatters": "AI quality degrades silently without monitoring.",
+      "title": "AI systems are monitored, and AI incidents are handled",
+      "statement": "Prompts, responses and model behaviour are logged within privacy limits and monitored for quality, drift and latency. AI-specific incidents (harmful output, data leakage, model failure) have an owner, a playbook and a way to roll back or switch off the feature.",
+      "whyItMatters": "AI output can degrade or cause harm without any infrastructure error, so it needs its own monitoring and a way to switch it off.",
       "scope": "both",
       "weight": 1,
-      "executive": false,
+      "executive": [],
       "maturity": [
         {
           "level": 0,
@@ -3060,19 +3479,31 @@
         },
         {
           "level": 2,
-          "anchor": "Usage and cost monitored"
+          "anchor": "Usage monitored"
         },
         {
           "level": 3,
-          "anchor": "Quality and drift monitored with alerts"
+          "anchor": "Quality and drift monitored with alerts; AI incident playbook with a switch-off or rollback path"
         },
         {
           "level": 4,
-          "anchor": "Feedback loops improve models and prompts"
+          "anchor": "Plus playbook exercised; feedback from incidents and users improves models and prompts"
         }
       ],
       "evidence": {
-        "automated": {},
+        "automated": {
+          "aws": [
+            "Amazon Bedrock model invocation logging configuration (destinations, data types logged)",
+            "CloudWatch alarms on Amazon Bedrock invocation metrics"
+          ],
+          "azure": [
+            "Diagnostic settings on Microsoft Foundry (Azure OpenAI) accounts"
+          ],
+          "gcp": [
+            "Request-response logging on Gemini platform (Vertex AI) endpoints (candidate, W3)"
+          ]
+        },
+        "use": "corroborate",
         "documents": []
       }
     }

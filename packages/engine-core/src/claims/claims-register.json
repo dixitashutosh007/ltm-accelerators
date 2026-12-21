@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "claims": [
     {
       "id": "CLM-SOV-001",
@@ -15464,10 +15464,10 @@
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "cloud-modernization-lead (agent); approver: product owner",
-      "lastReviewed": "2026-12-20",
+      "lastReviewed": "2026-12-21",
       "nextReview": "2027-06-20",
-      "basisNote": "LTM judgement: a five-point scale matches the other LTM accelerators and the common shape of maturity models. What would settle it: practice-lead review in W1 and calibration of anchors in W2 reference scenarios.",
-      "notes": "Referenced from packages/engine-core/src/accelerators/well-architected-iq/catalogue/controls.json (W1)."
+      "basisNote": "LTM judgement: a five-point scale matches the other LTM accelerators and the common shape of maturity models. What would settle it: practice-lead review in W1 and calibration of anchors in W2 reference scenarios. For COST controls adapted from FinOps IQ: L0 = Not yet, L1 and L2 = Crawl, L3 = Walk, L4 = Run (LTM mapping, not a FinOps Foundation statement; finops-cost-lead review FCL-26).",
+      "notes": "Referenced from packages/engine-core/src/accelerators/well-architected-iq/catalogue/controls.json (W1). Reviewed in the W1 practice-lead review, 21 Dec 2026 (docs/well-architected-iq/W1-REVIEW.md)."
     },
     {
       "id": "CLM-WAF-002",
@@ -15480,10 +15480,10 @@
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "cloud-modernization-lead (agent); approver: product owner",
-      "lastReviewed": "2026-12-20",
+      "lastReviewed": "2026-12-21",
       "nextReview": "2027-06-20",
-      "basisNote": "LTM judgement on which controls most often decide the outcome of a cloud incident. What would settle it: practice-lead review in W1 and the W2 scoring audit (npm run audit:engines).",
-      "notes": "Referenced from packages/engine-core/src/accelerators/well-architected-iq/catalogue/controls.json (W1)."
+      "basisNote": "LTM judgement on which controls most often decide the outcome of a cloud incident. What would settle it: practice-lead review in W1 and the W2 scoring audit (npm run audit:engines). Basis adopted after the W1 practice-lead review (CML-33): base weight starts from the highest AWS 'level of risk exposed' among the linked best practices (High = 2, Medium or Low = 1); weight 3 is reserved for controls whose failure directly exposes data or stops recovery; deviations are written down per control. Pillar scores are weight-normalised, so adding controls to a pillar does not inflate it (STL-23).",
+      "notes": "Referenced from controls.json (W1). Weights raised to 2 in review 0.2.0: OPS-02 (new operating-model control), OPS-06, PERF-01, AUTO-02, AUTO-08. REL-11 added at weight 3."
     },
     {
       "id": "CLM-WAF-003",
@@ -15492,14 +15492,46 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "The Well-Architected IQ executive mode asks between 16 and 24 questions, at least two per pillar, so that it fits a 15 to 20 minute conversation with a CIO.",
+      "statement": "Well-Architected IQ's executive mode asks 16 to 24 questions, at least two per pillar, so that it fits a 15 to 20 minute conversation with a CIO. The set is chosen per assessment scope: 22 questions for an estate review and 17 for a single-workload review.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "cloud-modernization-lead (agent); approver: product owner",
-      "lastReviewed": "2026-12-20",
+      "lastReviewed": "2026-12-21",
       "nextReview": "2027-06-20",
       "basisNote": "LTM judgement of under a minute per question, consistent with the executive-mode time box in the CIO-readiness scorecard (area 4). What would settle it: timed dry runs in W2.",
-      "notes": "Referenced from packages/engine-core/src/accelerators/well-architected-iq/catalogue/controls.json (W1)."
+      "notes": "Referenced from controls.json (W1). Executive sets per scope adopted by owner decision, 21 Dec 2026 (W1 practice-lead review CML-01)."
+    },
+    {
+      "id": "CLM-WAF-004",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ's coverage and time questions use fixed bands: owner-tag coverage of 1-24%, 25-74%, 75-94% and 95% or more (OPS-01); infrastructure in code under 10%, 10-49%, 50-89% and 90% or more (AUTO-01); and environment provisioning in more than 4 weeks, 1-4 weeks, 1-5 working days, under 1 working day and under 1 hour (AUTO-09).",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "cloud-modernization-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-21",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM judgement, set in the W1 practice-lead review (CML-03, CML-15) so that bands do not overlap and each level is observable. Cost allocation bands are not covered here: COST-01 uses the FinOps IQ bands (CLM-FIN-124). What would settle it: calibration against W2 reference scenarios and the first client assessments.",
+      "notes": "Referenced from controls.json (OPS-01, AUTO-01, AUTO-09)."
+    },
+    {
+      "id": "CLM-WAF-005",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ treats an end-to-end disaster recovery test within the last 12 months as current (REL-04).",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "resilience-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-21",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM heuristic, consistent with DORA Article 11(6) for EU financial entities (testing of ICT response and recovery plans at least yearly and after substantive changes; CLM-RES-040) and with Resilience IQ EX-07's 12-month boundary. Outside the EU financial sector it is a judgement, not a requirement. What would settle it: the W5 overlays, which source the interval per sector and jurisdiction.",
+      "notes": "Referenced from controls.json (REL-04). Raised by resilience-lead in the W1 review (RL-11)."
     }
   ]
 }

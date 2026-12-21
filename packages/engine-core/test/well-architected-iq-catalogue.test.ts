@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  BEYOND_PROVIDER_PILLARS, PILLAR_IDS, catalogue, checkCatalogue, parseCatalogue, releaseBlockers, summarise
+  BEYOND_PROVIDER_PILLARS, DISGUISED_UNKNOWN, OPTION_RULE, PILLAR_IDS, SCOPES, catalogue, checkCatalogue, parseCatalogue, releaseBlockers, summarise
 } from '../src/accelerators/well-architected-iq/catalogue';
 import banned from '../src/report-checks/banned-phrases.json' with { type: 'json' };
 
@@ -37,11 +37,42 @@ describe('Well-Architected IQ catalogue: structure', () => {
     }
   });
 
-  it('keeps the executive set to a 15 to 20 minute conversation, covering every pillar (CLM-WAF-003)', () => {
+  it('keeps each scope\'s executive set to a 15 to 20 minute conversation, covering every pillar (CLM-WAF-003)', () => {
     const s = summarise(catalogue);
-    expect(s.executiveQuestions).toBeGreaterThanOrEqual(16);
-    expect(s.executiveQuestions).toBeLessThanOrEqual(24);
-    for (const id of PILLAR_IDS) expect(s.byPillar[id].executive, id).toBeGreaterThanOrEqual(2);
+    for (const scope of SCOPES) {
+      expect(s.executiveQuestions[scope], scope).toBeGreaterThanOrEqual(16);
+      expect(s.executiveQuestions[scope], scope).toBeLessThanOrEqual(24);
+      for (const id of PILLAR_IDS) expect(s.byPillar[id].executive[scope], `${id} ${scope}`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('asks executive questions only where the control applies to that scope', () => {
+    for (const c of catalogue.controls) for (const scope of c.executive) expect(['both', scope], c.id).toContain(c.scope);
+  });
+
+  it('gives the engine one rule for choosing between cumulative options', () => {
+    expect(OPTION_RULE).toMatch(/highest option where every part is true/);
+  });
+
+  it('prefills only objective questions, and only from signals marked prefill', () => {
+    for (const q of catalogue.questions) {
+      const c = catalogue.controls.find(x => x.id === q.control)!;
+      expect(q.prefill, q.id).toBe(c.evidence.use === 'prefill');
+      if (q.prefill) expect(q.type, q.id).toBe('objective');
+    }
+  });
+
+  it('allows Not applicable only on the questions the reviewers named', () => {
+    const allowed = catalogue.questions.filter(q => q.notApplicable).map(q => q.control).sort();
+    expect(allowed).toEqual(['AUTO-08', 'COST-03', 'COST-05', 'PERF-04', 'PERF-05', 'SUS-01']);
+  });
+
+  it('scores AI readiness only when AI is in scope (applicability profile)', () => {
+    const air = catalogue.pillars.find(p => p.id === 'AIR')!;
+    const byId = Object.fromEntries(air.applicability!.options.map(o => [o.id, o.scored]));
+    expect(byId.none).toBe('none');
+    expect(byId.production).toBe('all');
+    expect(byId.pilots).toEqual(['AIR-01', 'AIR-02', 'AIR-03', 'AIR-07']);
   });
 
   it('offers objective options from worst to best and never lists Unknown as an option', () => {
@@ -50,6 +81,7 @@ describe('Well-Architected IQ catalogue: structure', () => {
       if (q.type === 'objective') {
         expect(q.options[0].maturity, q.id).toBe(0);
         expect(q.options[q.options.length - 1].maturity, q.id).toBe(4);
+        for (const o of q.options) expect(o.label, q.id).not.toMatch(DISGUISED_UNKNOWN);
       }
     }
   });
@@ -64,19 +96,21 @@ describe('Well-Architected IQ catalogue: structure', () => {
   it('uses well-formed provider references that point at the providers\' own pages', () => {
     const awsPage = (ref: string) => { const [p, n] = ref.split(' '); return `https://docs.aws.amazon.com/wellarchitected/latest/framework/${p.toLowerCase()}${n.padStart(2, '0')}.html`; };
     const pattern = {
-      aws: /^(FND|OPS|SEC|REL|PERF|COST|SUS) \d{1,2}$/, azure: /^(RE|SE|CO|OE|PE):\d{2}$/,
+      aws: /^(FND|OPS|SEC|REL|PERF|COST|SUS) \d{1,2}$|^(GEN|ML)[A-Z]+\d{2}(-BP\d{2})?$/, azure: /^(RE|SE|CO|OE|PE):\d{2}$|^(ai|sustainability)\/[a-z-]+$/,
       gcp: /^(operational-excellence|security|reliability|cost-optimization|performance-optimization|sustainability|perspectives\/ai-ml)(\/[a-z0-9-]+)?$/,
       oci: /^[A-Z][A-Za-z ,-]+$/
     };
     for (const [id, m] of Object.entries(catalogue.mappings)) for (const r of m.baseline) {
       expect(r.ref, `${id} ${r.framework}`).toMatch(pattern[r.framework]);
-      if (r.framework === 'aws') expect(r.url, `${id} ${r.ref}`).toBe(awsPage(r.ref));
+      if (r.framework === 'aws' && !r.lens) expect(r.url, `${id} ${r.ref}`).toBe(awsPage(r.ref));
+      if (r.lens) expect(r.url, `${id} ${r.ref}`).toBe(`${catalogue.lenses[r.lens].url.replace(/[^/]+$/, '')}${r.ref.toLowerCase()}.html`);
+      if (r.framework === 'azure' && r.ref.includes('/')) expect(r.url, `${id} ${r.ref}`).toBe(`https://learn.microsoft.com/en-us/azure/well-architected/${r.ref}`);
       if (r.framework === 'gcp') expect(r.url, `${id} ${r.ref}`).toBe(`https://docs.cloud.google.com/architecture/framework/${r.ref}`);
     }
   });
 
   it('records which edition of each provider framework the links were checked against', () => {
-    for (const f of Object.values(catalogue.frameworks)) expect(f.readOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const f of [...Object.values(catalogue.frameworks), ...Object.values(catalogue.lenses)]) expect(f.readOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
 
@@ -106,6 +140,39 @@ describe('Well-Architected IQ catalogue: checks catch broken data', () => {
     expect(checkCatalogue(parseCatalogue(r))).toContain('SEC-02 has no question');
   });
 
+  it('rejects an option that is Unknown in other words', () => {
+    const r = raw();
+    const q = r.questions.questions.find((x: { control: string }) => x.control === 'COST-01');
+    q.options[0].label = 'Not allocated or not known';
+    expect(checkCatalogue(parseCatalogue(r)).join('\n')).toMatch(/COST-01-Q1: Unknown is added by the engine/);
+  });
+
+  it('rejects an executive scope the control does not cover', () => {
+    const r = raw();
+    r.controls.controls.find((c: { id: string }) => c.id === 'OPS-07').executive = ['workload'];
+    expect(checkCatalogue(parseCatalogue(r)).join('\n')).toMatch(/OPS-07: executive in workload scope but the control is estate-only/);
+  });
+
+  it('rejects a rating question marked for prefill', () => {
+    const r = raw();
+    const c = r.controls.controls.find((x: { id: string }) => x.id === 'SEC-03');
+    c.evidence.use = 'prefill';
+    r.questions.questions.find((x: { control: string }) => x.control === 'SEC-03').prefill = true;
+    expect(checkCatalogue(parseCatalogue(r)).join('\n')).toMatch(/SEC-03-Q1: only objective questions can be prefilled/);
+  });
+
+  it('rejects automated signals without a stated use', () => {
+    const r = raw();
+    delete r.controls.controls.find((x: { id: string }) => x.id === 'OPS-01').evidence.use;
+    expect(checkCatalogue(parseCatalogue(r)).join('\n')).toMatch(/OPS-01: evidence.use is required/);
+  });
+
+  it('rejects an applicability profile that scores another pillar\'s control', () => {
+    const r = raw();
+    r.pillars.pillars.find((p: { id: string }) => p.id === 'AIR').applicability.options[1].scored = ['AIR-01', 'SEC-01'];
+    expect(checkCatalogue(parseCatalogue(r)).join('\n')).toMatch(/scores SEC-01, which is not one of its controls/);
+  });
+
   it('rejects fields the schema does not know', () => {
     const r = raw();
     r.controls.controls[0].score = 5;
@@ -129,7 +196,11 @@ describe('Well-Architected IQ catalogue: provenance of reused LTM questions', ()
   };
   const banks: Record<string, { ids: Set<string>; version: string }> = {};
   for (const [key, b] of Object.entries(catalogue.ltmBanks)) {
-    if (b.path.endsWith('.html')) { banks[key] = { ids: htmlIds(b.path), version: 'page' }; continue; }
+    if (b.path.endsWith('.html')) {
+      const version = fs.readFileSync(path.join(root, b.path), 'utf8').match(/ACCEL_VERSION\s*=\s*["']([^"']+)["']/)?.[1] ?? 'unversioned';
+      banks[key] = { ids: htmlIds(b.path), version };
+      continue;
+    }
     const d = read(b.path);
     const version = d.questionSetVersion ?? d.meta?.version ?? d.schema_version;
     banks[key] = { ids: collectIds(d), version: String(version) };
@@ -165,6 +236,11 @@ describe('Well-Architected IQ catalogue: release gate', () => {
 
   it('still needs the practice-lead review before release', () => {
     expect(releaseBlockers(catalogue).join('\n')).toMatch(/practice-lead review/);
+  });
+
+  it('makes no unsourced superlative or comparative claims in catalogue prose (CML-09)', () => {
+    const superlatives = /most common|one of the (largest|most)|than any other|no amount of|increasingly expect/i;
+    for (const c of catalogue.controls) for (const t of [c.statement, c.whyItMatters]) expect(t, c.id).not.toMatch(superlatives);
   });
 
   it('contains no banned overclaiming phrases', () => {

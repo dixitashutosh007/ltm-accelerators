@@ -1,8 +1,8 @@
 {
-  "catalogueVersion": "0.1.0",
+  "catalogueVersion": "0.2.0",
   "status": "draft",
-  "statusAsOf": "2026-12-20",
-  "note": "Well-Architected IQ pillars (W-D13). Each pillar lists its controls in report order.",
+  "statusAsOf": "2026-12-21",
+  "note": "Well-Architected IQ pillars (W-D13). Each pillar lists its controls in report order. A pillar with an applicability profile is scored only for the controls the profile answer names.",
   "pillars": [
     {
       "id": "OPS",
@@ -53,7 +53,8 @@
         "REL-07",
         "REL-08",
         "REL-09",
-        "REL-10"
+        "REL-10",
+        "REL-11"
       ]
     },
     {
@@ -129,7 +130,36 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "applicability": {
+        "question": "Which AI workloads are in scope (models, AI applications or agents running in or called from this cloud estate or workload)?",
+        "options": [
+          {
+            "id": "none",
+            "label": "None",
+            "scored": "none",
+            "effect": "AI readiness is not assessed: not scored, not counted as zero, and listed in the coverage statement"
+          },
+          {
+            "id": "pilots",
+            "label": "Pilots or experiments only",
+            "scored": [
+              "AIR-01",
+              "AIR-02",
+              "AIR-03",
+              "AIR-07"
+            ],
+            "effect": "AIR-01, AIR-02, AIR-03 and AIR-07 are scored; the others are reported as advice for scaling up"
+          },
+          {
+            "id": "production",
+            "label": "At least one AI workload in production",
+            "scored": "all",
+            "effect": "All AI readiness controls are scored"
+          }
+        ],
+        "unknownEffect": "All AI readiness controls are scored; Unknown answers count as risk"
+      }
     }
   ]
 }

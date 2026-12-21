@@ -1,8 +1,8 @@
 {
-  "catalogueVersion": "0.1.0",
+  "catalogueVersion": "0.2.0",
   "status": "draft",
-  "statusAsOf": "2026-12-20",
-  "note": "Where each control relates to the provider frameworks (inspiration only, never the source of wording) and which LTM questions it was adapted from. verified: true means the item exists under that ID and title in the provider's published framework as read on the date in 'frameworks'; whether the item fits the control is a judgement for the practice-lead review. Google Cloud links name principle pages; Oracle links name topics on the framework's overview page.",
+  "statusAsOf": "2026-12-21",
+  "note": "Where each control relates to the provider frameworks (inspiration only, never the source of wording) and which LTM questions it was adapted from. verified: true means the item exists under that ID and title in the provider's published framework as read on the date in 'frameworks'; whether the item fits the control is a judgement for the practice-lead review. Google Cloud links name principle pages; Oracle links name topics on the framework's overview page. fit: 'partial' marks a link that covers only part of the control. bestPractice names the single best practice that carries the fit, where one does. lens marks an AWS lens page rather than the core framework (owner decision D2, recommended default). Resilience IQ adaptations keep its meaning and terms; maturity levels are not comparable across modules (Resilience IQ 1 to 5, Well-Architected IQ 0 to 4).",
   "frameworks": {
     "aws": {
       "name": "AWS Well-Architected Framework",
@@ -13,8 +13,8 @@
     "azure": {
       "name": "Microsoft Azure Well-Architected Framework",
       "url": "https://learn.microsoft.com/en-us/azure/well-architected/",
-      "edition": "design-review checklists: reliability, security and cost dated Nov 2023; operational excellence 11 Feb 2026; performance efficiency 20 Apr 2026",
-      "readOn": "2026-12-20"
+      "edition": "design-review checklists: reliability last updated 29 May 2026; security and cost dated Nov 2023; operational excellence 11 Feb 2026; performance efficiency 20 Apr 2026; AI workload and sustainability guidance read 21 Dec 2026",
+      "readOn": "2026-12-21"
     },
     "gcp": {
       "name": "Google Cloud Well-Architected Framework",
@@ -52,7 +52,7 @@
     },
     "ai-readiness-iq": {
       "name": "AI Readiness IQ",
-      "bankVersion": "page",
+      "bankVersion": "0.9",
       "path": "Accelerators/ai-readiness-iq.html"
     }
   },
@@ -87,6 +87,14 @@
           "title": "Performance and cost optimization: Cost tracking and management",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 1",
+          "title": "Multi-account environment",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd01.html",
+          "verified": true,
+          "bestPractice": "FND01-BP02"
         }
       ],
       "ltmSources": [
@@ -99,45 +107,32 @@
       ]
     },
     "OPS-02": {
-      "wording": "ltm-new",
+      "wording": "ltm-adapted",
       "baseline": [
         {
           "framework": "aws",
-          "ref": "OPS 2",
-          "title": "Derive essential insights",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02.html",
-          "verified": true
-        },
-        {
-          "framework": "aws",
-          "ref": "PERF 1",
-          "title": "Validate workload performance requirements",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf01.html",
-          "verified": true
+          "ref": "FND 1",
+          "title": "Multi-account environment",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd01.html",
+          "verified": true,
+          "bestPractice": "FND01-BP02"
         },
         {
           "framework": "azure",
-          "ref": "RE:04",
-          "title": "Define reliability and recovery targets",
-          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics",
-          "verified": true
-        },
-        {
-          "framework": "gcp",
-          "ref": "reliability/set-targets",
-          "title": "Reliability: Set realistic targets for reliability",
-          "url": "https://docs.cloud.google.com/architecture/framework/reliability/set-targets",
-          "verified": true
-        },
-        {
-          "framework": "gcp",
-          "ref": "reliability/define-reliability-based-on-user-experience-goals",
-          "title": "Reliability: Define reliability based on user-experience goals",
-          "url": "https://docs.cloud.google.com/architecture/framework/reliability/define-reliability-based-on-user-experience-goals",
+          "ref": "OE:01",
+          "title": "Define your standard practices to develop and operate your workload",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/devops-culture",
           "verified": true
         }
       ],
-      "ltmSources": []
+      "ltmSources": [
+        {
+          "accelerator": "cloud-iq",
+          "bankVersion": "2.2",
+          "question": "Q5.1",
+          "use": "adapted"
+        }
+      ]
     },
     "OPS-03": {
       "wording": "ltm-adapted",
@@ -174,6 +169,13 @@
           "framework": "oci",
           "ref": "Workload monitoring",
           "title": "Operational efficiency: Workload monitoring",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
+        },
+        {
+          "framework": "oci",
+          "ref": "Unified operations and optimization",
+          "title": "Distributed cloud: Unified operations and optimization",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
         }
@@ -223,6 +225,20 @@
           "ref": "Operations support",
           "title": "Operational efficiency: Operations support",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "OPS 5",
+          "title": "Establish workload supportability for production",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops05.html",
+          "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "reliability/conduct-postmortems",
+          "title": "Reliability: Conduct thorough postmortems",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/conduct-postmortems",
           "verified": true
         }
       ],
@@ -328,24 +344,24 @@
           "verified": true
         },
         {
-          "framework": "azure",
-          "ref": "CO:04",
-          "title": "Set spending guardrails",
-          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/set-spending-guardrails",
-          "verified": true
-        },
-        {
-          "framework": "gcp",
-          "ref": "operational-excellence/manage-and-optimize-cloud-resources",
-          "title": "Operational excellence: Manage and optimize cloud resources",
-          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-and-optimize-cloud-resources",
-          "verified": true
-        },
-        {
           "framework": "oci",
           "ref": "Resource isolation and access control",
           "title": "Security and compliance: Resource isolation and access control",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "security/implement-security-by-design",
+          "title": "Security, privacy, and compliance: Implement security by design",
+          "url": "https://docs.cloud.google.com/architecture/framework/security/implement-security-by-design",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 7",
+          "title": "Networking and connectivity",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd07.html",
           "verified": true
         }
       ],
@@ -406,13 +422,6 @@
           "ref": "OE:08",
           "title": "Establish a clear, structured incident management process",
           "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/incident-response",
-          "verified": true
-        },
-        {
-          "framework": "gcp",
-          "ref": "operational-excellence/operational-readiness-and-performance-using-cloudops",
-          "title": "Operational excellence: Ensure operational readiness and performance using CloudOps",
-          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops",
           "verified": true
         },
         {
@@ -658,7 +667,7 @@
       "ltmSources": [
         {
           "accelerator": "ai-readiness-iq",
-          "bankVersion": "page",
+          "bankVersion": "0.9",
           "question": "A1.2",
           "use": "adapted"
         },
@@ -952,6 +961,13 @@
           "title": "Reliability and resilience: Disaster recovery",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:02",
+          "title": "Identify and rate user and system flows",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/identify-flows",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1025,7 +1041,8 @@
           "ref": "REL 9",
           "title": "Back up data",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09.html",
-          "verified": true
+          "verified": true,
+          "bestPractice": "REL09-BP05"
         },
         {
           "framework": "azure",
@@ -1162,6 +1179,13 @@
           "title": "Reliability and resilience: Scalability",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:05",
+          "title": "Optimize scaling and partitioning",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/scale-partition",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1181,7 +1205,8 @@
           "ref": "PE:02",
           "title": "Conduct capacity planning",
           "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/capacity-planning",
-          "verified": true
+          "verified": true,
+          "fit": "partial"
         },
         {
           "framework": "gcp",
@@ -1278,6 +1303,13 @@
           "title": "Reliability and resilience: Health checks",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "reliability/define-reliability-based-on-user-experience-goals",
+          "title": "Reliability: Define reliability based on user-experience goals",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/define-reliability-based-on-user-experience-goals",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1313,31 +1345,33 @@
       "wording": "ltm-adapted",
       "baseline": [
         {
-          "framework": "aws",
-          "ref": "REL 13",
-          "title": "Plan for Disaster Recovery (DR)",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html",
-          "verified": true
-        },
-        {
           "framework": "azure",
           "ref": "RE:05",
           "title": "Add redundancy at different levels, especially for critical flows",
           "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy",
-          "verified": true
+          "verified": true,
+          "fit": "partial"
         },
         {
           "framework": "gcp",
           "ref": "reliability/build-highly-available-systems",
           "title": "Reliability: Build high availability through redundancy",
           "url": "https://docs.cloud.google.com/architecture/framework/reliability/build-highly-available-systems",
-          "verified": true
+          "verified": true,
+          "fit": "partial"
         },
         {
           "framework": "oci",
           "ref": "Resilience and disaster recovery",
           "title": "Distributed cloud: Resilience and disaster recovery",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "REL 10",
+          "title": "Use fault isolation to protect your workload",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10.html",
           "verified": true
         }
       ],
@@ -1358,6 +1392,61 @@
           "accelerator": "sovereign-iq",
           "bankVersion": "4.3.0",
           "question": "X2",
+          "use": "adapted"
+        }
+      ]
+    },
+    "REL-11": {
+      "wording": "ltm-adapted",
+      "baseline": [
+        {
+          "framework": "aws",
+          "ref": "REL 13",
+          "title": "Plan for Disaster Recovery (DR)",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html",
+          "verified": true,
+          "bestPractice": "REL13-BP02"
+        },
+        {
+          "framework": "azure",
+          "ref": "RE:09",
+          "title": "Implement structured, tested, and documented disaster recovery (DR) plans",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery",
+          "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "reliability/build-highly-available-systems",
+          "title": "Reliability: Build highly available systems through resource redundancy",
+          "url": "https://docs.cloud.google.com/architecture/framework/reliability/build-highly-available-systems",
+          "verified": true
+        },
+        {
+          "framework": "oci",
+          "ref": "Data replication",
+          "title": "Reliability and resilience: Data replication",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
+        },
+        {
+          "framework": "oci",
+          "ref": "Disaster recovery",
+          "title": "Reliability and resilience: Disaster recovery",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
+        }
+      ],
+      "ltmSources": [
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "AF-OP-01",
+          "use": "adapted"
+        },
+        {
+          "accelerator": "resilience-iq",
+          "bankVersion": "1.0",
+          "question": "AF-DR-06",
           "use": "adapted"
         }
       ]
@@ -1467,6 +1556,13 @@
           "title": "Performance and cost optimization: Compute sizing",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "operational-excellence/manage-and-optimize-cloud-resources",
+          "title": "Operational excellence: Manage and optimize cloud resources",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-and-optimize-cloud-resources",
+          "verified": true
         }
       ],
       "ltmSources": [
@@ -1521,6 +1617,13 @@
           "title": "Performance and cost optimization: Network monitoring and tuning",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "performance-optimization/plan-resource-allocation",
+          "title": "Performance optimization: Plan resource allocation",
+          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/plan-resource-allocation",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1544,9 +1647,9 @@
         },
         {
           "framework": "gcp",
-          "ref": "performance-optimization/continuously-monitor-and-improve-performance",
-          "title": "Performance optimization: Continuously monitor and improve performance",
-          "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/continuously-monitor-and-improve-performance",
+          "ref": "operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "title": "Operational excellence: Ensure operational readiness and performance using CloudOps",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops",
           "verified": true
         }
       ],
@@ -1582,6 +1685,20 @@
           "title": "Performance optimization: Continuously monitor and improve performance",
           "url": "https://docs.cloud.google.com/architecture/framework/performance-optimization/continuously-monitor-and-improve-performance",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "PE:11",
+          "title": "Respond to live performance issues",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/respond-live-performance-issues",
+          "verified": true
+        },
+        {
+          "framework": "oci",
+          "ref": "Workload monitoring",
+          "title": "Operational efficiency: Workload monitoring",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1616,6 +1733,13 @@
           "title": "Reliability and resilience: Scalability",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "title": "Operational excellence: Ensure operational readiness and performance using CloudOps",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -1628,13 +1752,6 @@
           "ref": "COST 2",
           "title": "Monitor cost and usage",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02.html",
-          "verified": true
-        },
-        {
-          "framework": "aws",
-          "ref": "COST 1",
-          "title": "Practice cloud financial management",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost01.html",
           "verified": true
         },
         {
@@ -1664,6 +1781,14 @@
           "title": "Performance and cost optimization: Cost tracking and management",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 6",
+          "title": "Cloud financial management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd06.html",
+          "verified": true,
+          "bestPractice": "FND06-BP02"
         }
       ],
       "ltmSources": [
@@ -1764,7 +1889,8 @@
           "ref": "cost-optimization/optimize-resource-usage",
           "title": "Cost optimization: Optimize resource usage",
           "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-resource-usage",
-          "verified": true
+          "verified": true,
+          "fit": "partial"
         },
         {
           "framework": "oci",
@@ -1772,6 +1898,14 @@
           "title": "Performance and cost optimization: Cost tracking and management",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 6",
+          "title": "Cloud financial management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd06.html",
+          "verified": true,
+          "bestPractice": "FND06-BP06"
         }
       ],
       "ltmSources": [
@@ -1827,15 +1961,16 @@
           "title": "Performance and cost optimization: Compute sizing",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "cost-optimization/optimize-continuously",
+          "title": "Cost optimization: Optimize continuously",
+          "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/optimize-continuously",
+          "verified": true
         }
       ],
       "ltmSources": [
-        {
-          "accelerator": "finops-iq",
-          "bankVersion": "3.2.0",
-          "question": "OP-04",
-          "use": "adapted"
-        },
         {
           "accelerator": "finops-iq",
           "bankVersion": "3.2.0",
@@ -1915,6 +2050,22 @@
           "title": "Performance and cost optimization: Storage strategy",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "CO:09",
+          "title": "Optimize flow costs",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/optimize-flow-costs",
+          "verified": true,
+          "fit": "partial"
+        },
+        {
+          "framework": "oci",
+          "ref": "Network monitoring and tuning",
+          "title": "Performance and cost optimization: Network monitoring and tuning",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true,
+          "fit": "partial"
         }
       ],
       "ltmSources": [
@@ -1940,7 +2091,8 @@
           "ref": "COST 2",
           "title": "Monitor cost and usage",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02.html",
-          "verified": true
+          "verified": true,
+          "bestPractice": "COST02-BP02"
         },
         {
           "framework": "azure",
@@ -1955,6 +2107,14 @@
           "title": "Cost optimization: Align spending with business value",
           "url": "https://docs.cloud.google.com/architecture/framework/cost-optimization/align-cloud-spending-business-value",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 6",
+          "title": "Cloud financial management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd06.html",
+          "verified": true,
+          "bestPractice": "FND06-BP05"
         }
       ],
       "ltmSources": [
@@ -2014,7 +2174,8 @@
           "ref": "FND 6",
           "title": "Cloud financial management",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd06.html",
-          "verified": true
+          "verified": true,
+          "fit": "partial"
         },
         {
           "framework": "azure",
@@ -2055,13 +2216,21 @@
           "ref": "SUS 1",
           "title": "Measure and monitor sustainability",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus01.html",
-          "verified": true
+          "verified": true,
+          "bestPractice": "SUS01-BP03"
         },
         {
           "framework": "gcp",
           "ref": "sustainability/low-carbon-regions",
           "title": "Sustainability: Use low-carbon regions",
           "url": "https://docs.cloud.google.com/architecture/framework/sustainability/low-carbon-regions",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "sustainability/sustainability-get-started",
+          "title": "Sustainable workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/sustainability/sustainability-get-started",
           "verified": true
         }
       ],
@@ -2083,6 +2252,13 @@
           "title": "Sustainability: Optimize resource usage",
           "url": "https://docs.cloud.google.com/architecture/framework/sustainability/optimize-resource-usage",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "sustainability/sustainability-get-started",
+          "title": "Sustainable workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/sustainability/sustainability-get-started",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2103,6 +2279,13 @@
           "title": "Sustainability: Optimize data and storage",
           "url": "https://docs.cloud.google.com/architecture/framework/sustainability/optimize-storage",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "sustainability/sustainability-get-started",
+          "title": "Sustainable workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/sustainability/sustainability-get-started",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2115,13 +2298,28 @@
           "ref": "SUS 3",
           "title": "Enhance workload efficiency",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus03.html",
-          "verified": true
+          "verified": true,
+          "bestPractice": "SUS03-BP04"
         },
         {
           "framework": "gcp",
           "ref": "sustainability/energy-efficient-software",
           "title": "Sustainability: Develop energy-efficient software",
           "url": "https://docs.cloud.google.com/architecture/framework/sustainability/energy-efficient-software",
+          "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "sustainability/ai-ml-energy-efficiency",
+          "title": "Sustainability: Optimize AI and ML workloads for energy efficiency",
+          "url": "https://docs.cloud.google.com/architecture/framework/sustainability/ai-ml-energy-efficiency",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "sustainability/sustainability-get-started",
+          "title": "Sustainable workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/sustainability/sustainability-get-started",
           "verified": true
         }
       ],
@@ -2135,13 +2333,21 @@
           "ref": "SUS 1",
           "title": "Measure and monitor sustainability",
           "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus01.html",
-          "verified": true
+          "verified": true,
+          "bestPractice": "SUS01-BP02"
         },
         {
           "framework": "gcp",
           "ref": "sustainability/continuously-measure-improve",
           "title": "Sustainability: Continuously measure and improve",
           "url": "https://docs.cloud.google.com/architecture/framework/sustainability/continuously-measure-improve",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "sustainability/sustainability-get-started",
+          "title": "Sustainable workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/sustainability/sustainability-get-started",
           "verified": true
         }
       ],
@@ -2239,6 +2445,13 @@
           "title": "Operational efficiency: Deployment strategy",
           "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "OE:10",
+          "title": "Design automation to be reliable, secure, and maintainable",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/enable-automation",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2314,6 +2527,21 @@
           "title": "Operational excellence: Automate and manage change",
           "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 5",
+          "title": "Security and compliance",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd05.html",
+          "verified": true,
+          "bestPractice": "FND05-BP06"
+        },
+        {
+          "framework": "oci",
+          "ref": "Deployment strategy",
+          "title": "Operational efficiency: Deployment strategy",
+          "url": "https://docs.oracle.com/en/solutions/oci-best-practices/index.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2351,9 +2579,9 @@
         },
         {
           "framework": "gcp",
-          "ref": "operational-excellence/operational-readiness-and-performance-using-cloudops",
-          "title": "Operational excellence: Ensure operational readiness and performance using CloudOps",
-          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/operational-readiness-and-performance-using-cloudops",
+          "ref": "operational-excellence/manage-incidents-and-problems",
+          "title": "Operational excellence: Manage incidents and problems",
+          "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/manage-incidents-and-problems",
           "verified": true
         }
       ],
@@ -2389,6 +2617,14 @@
           "title": "Operational excellence: Automate and manage change",
           "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 4",
+          "title": "Resource and inventory management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd04.html",
+          "verified": true,
+          "bestPractice": "FND04-BP03"
         }
       ],
       "ltmSources": [
@@ -2436,6 +2672,29 @@
           "title": "Security, privacy, and compliance: Use AI securely and responsibly",
           "url": "https://docs.cloud.google.com/architecture/framework/security/use-ai-securely-and-responsibly",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "OPS 2",
+          "title": "Derive essential insights",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops02.html",
+          "verified": true,
+          "bestPractice": "OPS02-BP06"
+        },
+        {
+          "framework": "aws",
+          "ref": "PERF 5",
+          "title": "Monitor, test, and improve workload performance",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf05.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENSEC05-BP01",
+          "title": "Implement least privilege access and permissions boundaries for agentic workflows",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/gensec05-bp01.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2443,13 +2702,6 @@
     "AUTO-09": {
       "wording": "ltm-adapted",
       "baseline": [
-        {
-          "framework": "aws",
-          "ref": "OPS 3",
-          "title": "Adopt change flow processes with quality gates",
-          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops03.html",
-          "verified": true
-        },
         {
           "framework": "azure",
           "ref": "OE:04",
@@ -2463,6 +2715,14 @@
           "title": "Operational excellence: Automate and manage change",
           "url": "https://docs.cloud.google.com/architecture/framework/operational-excellence/automate-and-manage-change",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "ref": "FND 4",
+          "title": "Resource and inventory management",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/fnd04.html",
+          "verified": true,
+          "bestPractice": "FND04-BP03"
         }
       ],
       "ltmSources": [
@@ -2479,16 +2739,31 @@
       "baseline": [
         {
           "framework": "gcp",
-          "ref": "perspectives/ai-ml",
-          "title": "AI and ML perspective",
-          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml",
+          "ref": "perspectives/ai-ml/reliability",
+          "title": "AI and ML perspective: Reliability",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "ai/data-platform",
+          "title": "Data platform for AI workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/data-platform",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-machine-learning",
+          "ref": "MLREL02-BP01",
+          "title": "Use a data catalog",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/machine-learning-lens/mlrel02-bp01.html",
           "verified": true
         }
       ],
       "ltmSources": [
         {
           "accelerator": "ai-readiness-iq",
-          "bankVersion": "page",
+          "bankVersion": "0.9",
           "question": "A1.1",
           "use": "adapted"
         },
@@ -2509,12 +2784,27 @@
           "title": "AI and ML perspective: Security",
           "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/security",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "ai/grounding-data-design",
+          "title": "Grounding data design for AI workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/grounding-data-design",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENSEC01-BP03",
+          "title": "Implement least privilege access permissions for foundation models accessing data stores",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/gensec01-bp03.html",
+          "verified": true
         }
       ],
       "ltmSources": [
         {
           "accelerator": "ai-readiness-iq",
-          "bankVersion": "page",
+          "bankVersion": "0.9",
           "question": "A1.2",
           "use": "adapted"
         }
@@ -2536,12 +2826,20 @@
           "title": "Security, privacy, and compliance: Use AI securely and responsibly",
           "url": "https://docs.cloud.google.com/architecture/framework/security/use-ai-securely-and-responsibly",
           "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENSEC01-BP02",
+          "title": "Implement private network communication between foundation models and applications",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/gensec01-bp02.html",
+          "verified": true
         }
       ],
       "ltmSources": [
         {
           "accelerator": "ai-readiness-iq",
-          "bankVersion": "page",
+          "bankVersion": "0.9",
           "question": "A2.2",
           "use": "adapted"
         },
@@ -2561,6 +2859,36 @@
           "ref": "perspectives/ai-ml/operational-excellence",
           "title": "AI and ML perspective: Operational excellence",
           "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "ai/mlops-genaiops",
+          "title": "MLOps and GenAIOps for AI workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/mlops-genaiops",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "ai/test",
+          "title": "Test and evaluate AI workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/test",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENOPS04-BP02",
+          "title": "Implement GenAIOps to optimize the application lifecycle",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/genops04-bp02.html",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENPERF01-BP01",
+          "title": "Define a ground truth data set of prompts and responses",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/genperf01-bp01.html",
           "verified": true
         }
       ],
@@ -2582,6 +2910,21 @@
           "title": "AI and ML perspective: Performance optimization",
           "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/performance-optimization",
           "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "perspectives/ai-ml/reliability",
+          "title": "AI and ML perspective: Reliability",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENREL01-BP01",
+          "title": "Scale and balance foundation model throughput as a function of utilization",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/genrel01-bp01.html",
+          "verified": true
         }
       ],
       "ltmSources": []
@@ -2595,12 +2938,27 @@
           "title": "Security, privacy, and compliance: Use AI securely and responsibly",
           "url": "https://docs.cloud.google.com/architecture/framework/security/use-ai-securely-and-responsibly",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "ai/responsible-ai",
+          "title": "Responsible AI in Azure workloads",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/responsible-ai",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENSEC02-BP01",
+          "title": "Implement guardrails to mitigate harmful or incorrect model responses",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/gensec02-bp01.html",
+          "verified": true
         }
       ],
       "ltmSources": [
         {
           "accelerator": "ai-readiness-iq",
-          "bankVersion": "page",
+          "bankVersion": "0.9",
           "question": "A3.1",
           "use": "adapted"
         }
@@ -2615,12 +2973,19 @@
           "title": "Security, privacy, and compliance: Use AI securely and responsibly",
           "url": "https://docs.cloud.google.com/architecture/framework/security/use-ai-securely-and-responsibly",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "ai/responsible-ai",
+          "title": "Responsible AI in Azure workloads",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/responsible-ai",
+          "verified": true
         }
       ],
       "ltmSources": [
         {
           "accelerator": "ai-readiness-iq",
-          "bankVersion": "page",
+          "bankVersion": "0.9",
           "question": "A3.2",
           "use": "adapted"
         },
@@ -2641,12 +3006,27 @@
           "title": "AI and ML perspective: Cost optimization",
           "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/cost-optimization",
           "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "ai/design-principles",
+          "title": "Design principles for AI workloads on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/design-principles",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENCOST02-BP01",
+          "title": "Balance cost and performance when selecting inference paradigms",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/gencost02-bp01.html",
+          "verified": true
         }
       ],
       "ltmSources": [
         {
           "accelerator": "ai-readiness-iq",
-          "bankVersion": "page",
+          "bankVersion": "0.9",
           "question": "A6.1",
           "use": "adapted"
         },
@@ -2673,9 +3053,47 @@
           "title": "AI and ML perspective: Operational excellence",
           "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/operational-excellence",
           "verified": true
+        },
+        {
+          "framework": "gcp",
+          "ref": "perspectives/ai-ml/reliability",
+          "title": "AI and ML perspective: Reliability",
+          "url": "https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability",
+          "verified": true
+        },
+        {
+          "framework": "azure",
+          "ref": "ai/operations",
+          "title": "AI workload operations on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/ai/operations",
+          "verified": true
+        },
+        {
+          "framework": "aws",
+          "lens": "aws-generative-ai",
+          "ref": "GENOPS02-BP02",
+          "title": "Monitor foundation model metrics",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/genops02-bp02.html",
+          "verified": true
         }
       ],
       "ltmSources": []
+    }
+  },
+  "lenses": {
+    "aws-generative-ai": {
+      "framework": "aws",
+      "name": "AWS Well-Architected Generative AI Lens",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
+      "edition": "publication date 19 Nov 2025",
+      "readOn": "2026-12-21"
+    },
+    "aws-machine-learning": {
+      "framework": "aws",
+      "name": "AWS Well-Architected Machine Learning Lens",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/machine-learning-lens/machine-learning-lens.html",
+      "edition": "publication date 19 Nov 2025",
+      "readOn": "2026-12-21"
     }
   }
 }

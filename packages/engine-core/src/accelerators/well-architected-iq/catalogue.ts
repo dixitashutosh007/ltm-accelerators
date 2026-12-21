@@ -13,6 +13,12 @@ import mappingsFile from './catalogue/mappings.json' with { type: 'json' };
 
 export const PILLAR_IDS = ['OPS', 'SEC', 'REL', 'PERF', 'COST', 'SUS', 'AUTO', 'AIR'] as const;
 export const CLOUDS = ['aws', 'azure', 'gcp', 'oci'] as const;
+export const SCOPES = ['estate', 'workload'] as const;
+/** Shown by the engine with every objective question (practice-lead review CML-04, FCL-30): options are cumulative. */
+export const OPTION_RULE = 'Choose the highest option where every part is true for the scope being assessed. If no option is fully true, choose the first option.';
+/** Option labels that are Unknown in disguise; the engine adds Unknown itself (FCL-10, STL-21). */
+export const DISGUISED_UNKNOWN = /\bunknown\b|don.t know|not known|not sure/i;
+const CLAIM_ID = /^CLM-[A-Z]{2,5}-\d{3,}$/;
 /** Pillars the provider frameworks do not cover as pillars; their controls may have no provider reference. */
 export const BEYOND_PROVIDER_PILLARS: readonly string[] = ['AUTO', 'AIR'];
 
@@ -23,11 +29,22 @@ const header = {
   note: z.string().optional()
 };
 
+/** Asked at set-up; decides which of the pillar's controls are scored (owner decision on STL-01, 21 Dec 2026). */
+const Applicability = z.strictObject({
+  question: z.string().min(10),
+  options: z.array(z.strictObject({
+    id: z.string(), label: z.string().min(2), effect: z.string().min(10),
+    scored: z.union([z.literal('all'), z.literal('none'), z.array(z.string()).min(1)])
+  })).min(2),
+  unknownEffect: z.string().min(10)
+});
+
 const Pillar = z.strictObject({
   id: z.enum(PILLAR_IDS),
   name: z.string().min(3),
   cioQuestion: z.string().min(10),
-  controls: z.array(z.string()).min(1)
+  controls: z.array(z.string()).min(1),
+  applicability: Applicability.optional()
 });
 
 const Control = z.strictObject({
@@ -39,12 +56,17 @@ const Control = z.strictObject({
   whyItMatters: z.string().min(20),
   scope: z.enum(['workload', 'estate', 'both']),
   weight: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  executive: z.boolean(),
+  /** Scopes in which the control is in the executive set; empty means workshop only (CML-01). */
+  executive: z.array(z.enum(SCOPES)),
   maturity: z.array(z.strictObject({ level: z.number().int().min(0).max(4), anchor: z.string().min(3) })).length(5),
   evidence: z.strictObject({
     automated: z.partialRecord(z.enum(CLOUDS), z.array(z.string().min(5)).min(1)),
+    /** prefill: the signals propose an answer. corroborate: they are shown beside the answer and a disagreement is a finding (CML-22, FCL-04). */
+    use: z.enum(['prefill', 'corroborate']).optional(),
     documents: z.array(z.string())
-  })
+  }),
+  /** Claims register entries the control's wording or bands rely on. */
+  claims: z.array(z.string().regex(CLAIM_ID)).optional()
 });
 
 const Option = z.strictObject({ id: z.string(), label: z.string().min(2), maturity: z.number().int().min(0).max(4) });
@@ -55,6 +77,8 @@ const QuestionBase = {
   scope: z.enum(['workload', 'estate', 'both']),
   text: z.string().min(10),
   help: z.string().optional(),
+  /** Allowed only where a control can genuinely not apply (CML-24, FCL-08); the rationale is required and shown in the coverage statement. */
+  notApplicable: z.strictObject({ allowed: z.literal(true), rationaleRequired: z.literal(true), when: z.string().min(10) }).optional(),
   unknown: z.literal(true),
   prefill: z.boolean()
 };
@@ -68,7 +92,13 @@ const BaselineRef = z.strictObject({
   ref: z.string().min(2),
   title: z.string().min(3),
   url: z.string().regex(/^https:\/\/(docs\.aws\.amazon\.com|learn\.microsoft\.com|docs\.cloud\.google\.com|docs\.oracle\.com)\//),
-  verified: z.boolean()
+  verified: z.boolean(),
+  /** The link covers only part of the control. */
+  fit: z.literal('partial').optional(),
+  /** The single best practice that carries the fit, where one does (for example FND06-BP02). */
+  bestPractice: z.string().regex(/^[A-Z]+\d{2}-BP\d{2}$/).optional(),
+  /** A provider lens rather than the core framework; names an entry in the mappings file's lenses. */
+  lens: z.string().optional()
 });
 const Mapping = z.strictObject({
   wording: z.enum(['ltm-new', 'ltm-adapted']),
@@ -81,14 +111,16 @@ const Mapping = z.strictObject({
 const PillarsFile = z.strictObject({ ...header, pillars: z.array(Pillar) });
 const ControlsFile = z.strictObject({ ...header, controls: z.array(Control) });
 const QuestionsFile = z.strictObject({ ...header, questions: z.array(Question) });
+const Edition = {
+  name: z.string(), url: z.string().regex(/^https:\/\//),
+  /** The version or page date read, so a later framework revision can be spotted. */
+  edition: z.string().min(4),
+  readOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+};
 const MappingsFile = z.strictObject({
   ...header,
-  frameworks: z.record(z.enum(CLOUDS), z.strictObject({
-    name: z.string(), url: z.string().regex(/^https:\/\//),
-    /** The version or page date read, so a later framework revision can be spotted. */
-    edition: z.string().min(4),
-    readOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-  })),
+  frameworks: z.record(z.enum(CLOUDS), z.strictObject(Edition)),
+  lenses: z.record(z.string(), z.strictObject({ framework: z.enum(CLOUDS), ...Edition })),
   ltmBanks: z.record(z.string(), z.strictObject({ name: z.string(), bankVersion: z.string(), path: z.string() })),
   controls: z.record(z.string(), Mapping)
 });
@@ -107,6 +139,7 @@ export interface WaiqCatalogue {
   questions: WaiqQuestion[];
   mappings: Record<string, WaiqMapping>;
   frameworks: z.infer<typeof MappingsFile>['frameworks'];
+  lenses: z.infer<typeof MappingsFile>['lenses'];
   ltmBanks: z.infer<typeof MappingsFile>['ltmBanks'];
   /** Version, status and date as each of the four files states them; checkCatalogue requires them to agree. */
   fileHeaders: { file: string; version: string; status: string; statusAsOf: string }[];
@@ -125,7 +158,7 @@ export function parseCatalogue(raw: RawCatalogue = RAW): WaiqCatalogue {
   return {
     version: c.catalogueVersion, status: c.status, statusAsOf: c.statusAsOf,
     pillars: p.pillars, controls: c.controls, questions: q.questions, mappings: m.controls,
-    frameworks: m.frameworks, ltmBanks: m.ltmBanks,
+    frameworks: m.frameworks, lenses: m.lenses, ltmBanks: m.ltmBanks,
     fileHeaders: ([['pillars', p], ['controls', c], ['questions', q], ['mappings', m]] as const)
       .map(([file, h]) => ({ file, version: h.catalogueVersion, status: h.status, statusAsOf: h.statusAsOf }))
   };
@@ -142,6 +175,10 @@ export function checkCatalogue(cat: WaiqCatalogue): string[] {
     controlIds.add(c.id);
     if (!c.id.startsWith(`${c.pillar}-`)) problems.push(`${c.id}: id does not match pillar ${c.pillar}`);
     c.maturity.forEach((m, i) => { if (m.level !== i) problems.push(`${c.id}: maturity levels must run 0 to 4 in order`); });
+    for (const s of c.executive) if (c.scope !== 'both' && c.scope !== s) problems.push(`${c.id}: executive in ${s} scope but the control is ${c.scope}-only`);
+    if (new Set(c.executive).size !== c.executive.length) problems.push(`${c.id}: executive scope listed twice`);
+    const hasSignals = Object.keys(c.evidence.automated).length > 0;
+    if (hasSignals !== (c.evidence.use !== undefined)) problems.push(`${c.id}: evidence.use is required with automated signals, and only then`);
   }
 
   const listed = new Set<string>();
@@ -155,6 +192,9 @@ export function checkCatalogue(cat: WaiqCatalogue): string[] {
     if (c && c.pillar !== p.id) problems.push(`${id} is listed under ${p.id} but belongs to ${c.pillar}`);
   }
   for (const id of controlIds) if (!listed.has(id)) problems.push(`${id} is not listed by any pillar`);
+  for (const p of cat.pillars) for (const o of p.applicability?.options ?? []) {
+    if (Array.isArray(o.scored)) for (const id of o.scored) if (!p.controls.includes(id)) problems.push(`pillar ${p.id} applicability '${o.id}' scores ${id}, which is not one of its controls`);
+  }
 
   const questionIds = new Set<string>();
   const asked = new Set<string>();
@@ -166,16 +206,17 @@ export function checkCatalogue(cat: WaiqCatalogue): string[] {
     if (!q.id.startsWith(`${q.control}-`)) problems.push(`${q.id}: id does not match control ${q.control}`);
     asked.add(q.control);
     if (q.scope !== c.scope) problems.push(`${q.id}: scope ${q.scope} differs from its control's ${c.scope}`);
-    if (q.modes.includes('executive') !== c.executive) problems.push(`${q.id}: executive mode differs from its control`);
+    if (q.modes.includes('executive') !== c.executive.length > 0) problems.push(`${q.id}: executive mode differs from its control`);
     if (!q.modes.includes('workshop')) problems.push(`${q.id}: every question is asked in workshop mode`);
-    if (q.prefill !== Object.keys(c.evidence.automated).length > 0) problems.push(`${q.id}: prefill must match whether the control has automated signals`);
+    if (q.prefill !== (c.evidence.use === 'prefill')) problems.push(`${q.id}: prefill must match the control's evidence.use`);
+    if (q.prefill && q.type !== 'objective') problems.push(`${q.id}: only objective questions can be prefilled from signals`);
     if (q.type === 'objective') {
       const levels = q.options.map(o => o.maturity);
       if (new Set(q.options.map(o => o.id)).size !== q.options.length) problems.push(`${q.id}: duplicate option ids`);
       if (new Set(q.options.map(o => o.label.toLowerCase())).size !== q.options.length) problems.push(`${q.id}: duplicate option labels`);
       if (levels.some((l, i) => i > 0 && l < levels[i - 1])) problems.push(`${q.id}: options must run from worst to best`);
       if (!levels.includes(0) || !levels.includes(4)) problems.push(`${q.id}: options must reach both level 0 and level 4`);
-      if (q.options.some(o => /^unknown$|don.t know/i.test(o.label))) problems.push(`${q.id}: Unknown is added by the engine, not listed as an option`);
+      if (q.options.some(o => DISGUISED_UNKNOWN.test(o.label))) problems.push(`${q.id}: Unknown is added by the engine, not listed as an option`);
     }
   }
   for (const id of controlIds) if (!asked.has(id)) problems.push(`${id} has no question`);
@@ -189,6 +230,7 @@ export function checkCatalogue(cat: WaiqCatalogue): string[] {
     for (const s of m.ltmSources) if (!cat.ltmBanks[s.accelerator]) problems.push(`${id}: unknown LTM bank ${s.accelerator}`);
     for (const s of m.ltmSources) if (cat.ltmBanks[s.accelerator] && cat.ltmBanks[s.accelerator].bankVersion !== s.bankVersion) problems.push(`${id}: ${s.accelerator} bank version differs from ltmBanks`);
     for (const r of m.baseline) if (!cat.frameworks[r.framework]) problems.push(`${id}: unknown framework ${r.framework}`);
+    for (const r of m.baseline) if (r.lens && cat.lenses[r.lens]?.framework !== r.framework) problems.push(`${id}: unknown ${r.framework} lens ${r.lens}`);
   }
   for (const id of Object.keys(cat.mappings)) if (!controlIds.has(id)) problems.push(`mapping for unknown control ${id}`);
   return problems;
@@ -199,18 +241,19 @@ export function releaseBlockers(cat: WaiqCatalogue): string[] {
   const blockers: string[] = [];
   const unverified = Object.entries(cat.mappings).flatMap(([id, m]) => m.baseline.filter(r => !r.verified).map(r => `${id} → ${r.framework} ${r.ref}`));
   if (unverified.length) blockers.push(`${unverified.length} provider framework references are not verified against the published frameworks`);
-  blockers.push('practice-lead review of the catalogue is not recorded');
+  blockers.push('practice-lead review of the catalogue is not recorded (security pillar review outstanding; product owner sign-off pending)');
   return blockers;
 }
 
 /** Counts used in the W1 report and by the tests. */
 export function summarise(cat: WaiqCatalogue) {
+  const exec = (pillar: string | null, s: typeof SCOPES[number]) => cat.controls.filter(c => (pillar === null || c.pillar === pillar) && c.executive.includes(s)).length;
   const byPillar = Object.fromEntries(cat.pillars.map(p => [p.id, {
     controls: p.controls.length,
-    executive: cat.controls.filter(c => c.pillar === p.id && c.executive).length,
+    executive: { estate: exec(p.id, 'estate'), workload: exec(p.id, 'workload') },
     automated: cat.controls.filter(c => c.pillar === p.id && Object.keys(c.evidence.automated).length > 0).length
   }]));
-  const executiveQuestions = cat.questions.filter(q => q.modes.includes('executive')).length;
+  const executiveQuestions = { estate: exec(null, 'estate'), workload: exec(null, 'workload') };
   return {
     controls: cat.controls.length,
     questions: cat.questions.length,
@@ -218,6 +261,8 @@ export function summarise(cat: WaiqCatalogue) {
     objective: cat.questions.filter(q => q.type === 'objective').length,
     rating: cat.questions.filter(q => q.type === 'rating').length,
     withAutomatedSignals: cat.controls.filter(c => Object.keys(c.evidence.automated).length > 0).length,
+    prefilled: cat.questions.filter(q => q.prefill).length,
+    notApplicableAllowed: cat.questions.filter(q => q.notApplicable).length,
     adaptedFromLtm: Object.values(cat.mappings).filter(m => m.wording === 'ltm-adapted').length,
     byPillar
   };

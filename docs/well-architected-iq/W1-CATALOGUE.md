@@ -1,18 +1,18 @@
 # Well-Architected IQ W1: control catalogue
 
-**Date:** 20 Dec 2026  **Status:** draft catalogue built and provider links verified; **not released** until the practice-lead review (section 5).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
+**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.2.0, draft. Provider links verified, and four of the five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)). **Not released** until the security review and the owner's sign-off (section 6).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
 
 ## 1. What was built
 
 | Item | Where |
 |---|---|
 | Pillars (8) | `packages/engine-core/src/accelerators/well-architected-iq/catalogue/pillars.json` |
-| Controls (71) | `.../catalogue/controls.json` |
-| Questions (71, one per control) | `.../catalogue/questions.json` |
+| Controls (72) | `.../catalogue/controls.json` |
+| Questions (72, one per control) | `.../catalogue/questions.json` |
 | Provider links and LTM provenance | `.../catalogue/mappings.json` |
 | Types, cross-file checks, release gate | `.../well-architected-iq/catalogue.ts` |
-| Tests (20) | `packages/engine-core/test/well-architected-iq-catalogue.test.ts` |
-| Heuristics in the claims register | `CLM-WAF-001` maturity scale, `CLM-WAF-002` weights, `CLM-WAF-003` executive time box |
+| Tests (31) | `packages/engine-core/test/well-architected-iq-catalogue.test.ts` |
+| Heuristics in the claims register | `CLM-WAF-001` maturity scale, `CLM-WAF-002` weights, `CLM-WAF-003` executive time box, `CLM-WAF-004` percentage and time bands, `CLM-WAF-005` 12-month DR test interval |
 
 The four JSON files are the source of truth and are edited directly, as Cost IQ's bank is. `scripts/check-claims.cjs` now checks them for unregistered claim IDs and banned phrases.
 
@@ -20,24 +20,26 @@ No scoring is built in this phase; that is W2.
 
 ## 2. The catalogue in numbers
 
-| Pillar | Controls | Executive | With automated signals | Adapted from LTM questions | Objective / rating questions |
-|---|---|---|---|---|---|
-| OPS Operational excellence | 9 | 3 | 4 | 3 | 5 / 4 |
-| SEC Security | 12 | 4 | 10 | 4 | 6 / 6 |
-| REL Reliability | 10 | 3 | 5 | 6 | 6 / 4 |
-| PERF Performance efficiency | 8 | 2 | 1 | 2 | 3 / 5 |
-| COST Cost optimisation | 9 | 2 | 6 | 9 | 6 / 3 |
-| SUS Sustainability | 5 | 2 | 1 | 1 | 1 / 4 |
-| AUTO Automation and AI operations | 9 | 3 | 4 | 3 | 5 / 4 |
-| AIR AI readiness | 9 | 3 | 4 | 6 | 5 / 4 |
-| **Total** | **71** | **22** | **35** | **34** | **37 / 34** |
+| Pillar | Controls | Executive (estate / workload) | With automated signals | Prefilled | Adapted from LTM questions | Objective / rating questions |
+|---|---|---|---|---|---|---|
+| OPS Operational excellence | 9 | 3 / 2 | 4 | 3 | 4 | 6 / 3 |
+| SEC Security | 12 | 4 / 2 | 10 | 6 | 4 | 6 / 6 |
+| REL Reliability | 11 | 3 / 3 | 7 | 5 | 7 | 8 / 3 |
+| PERF Performance efficiency | 8 | 2 / 2 | 5 | 0 | 2 | 3 / 5 |
+| COST Cost optimisation | 9 | 2 / 2 | 7 | 2 | 9 | 9 / 0 |
+| SUS Sustainability | 5 | 2 / 2 | 3 | 0 | 1 | 4 / 1 |
+| AUTO Automation and AI operations | 9 | 3 / 2 | 7 | 3 | 3 | 7 / 2 |
+| AIR AI readiness | 9 | 3 / 2 | 8 | 2 | 6 | 6 / 3 |
+| **Total** | **72** | **22 / 17** | **51** | **21** | **36** | **49 / 23** |
 
-- **Executive mode:** 22 questions, at least two per pillar. That's under a minute each in a 15–20 minute conversation (W-D19, CLM-WAF-003).
-- **Workshop mode:** all 71 questions.
-- **Provider links:** 264 links, all checked on 20 Dec 2026 against the published frameworks (AWS 82, Google Cloud 71, Azure 69, OCI 42). Every control has at least one.
-  - AWS links point to a question page, Azure links to a checklist item, and Google Cloud links to a principle page.
+- **Executive mode:** 22 questions for an estate review and 17 for a workload review, each with at least two per pillar. That's under a minute each in a 15–20 minute conversation (W-D19, CLM-WAF-003).
+- **Workshop mode:** all 72 questions.
+- **AI readiness** is scored only when AI is in scope (applicability profile). Six other questions allow *Not applicable* with a rationale.
+- **Provider links:** 314 links, all checked against the published frameworks on 20 and 21 Dec 2026 (AWS 91, Azure 87, Google Cloud 78, OCI 48, AWS lenses 10). Every control outside AUTO and AIR has at least one.
+  - AWS links point to a question page, Azure links to a checklist item or an AI workload or sustainability page, and Google Cloud links to a principle page.
   - Oracle publishes no separate pages for its topics, so each OCI link names a topic on the framework's overview page.
-- **LTM reuse:** 52 links to existing LTM questions: FinOps IQ 20, Resilience IQ 9, Cloud IQ 8, Sovereign IQ 8, AI Readiness IQ 7. Each question is adapted to the cloud context; the bank version it came from is recorded, and a test fails if the question disappears or the bank version moves.
+  - Ten links go to the AWS Generative AI Lens or Machine Learning Lens and are marked as lens links. Seven links cover only part of their control and are marked `fit: partial`.
+- **LTM reuse:** 54 links to existing LTM questions: FinOps IQ 19, Resilience IQ 11, Cloud IQ 9, Sovereign IQ 8, AI Readiness IQ 7. Each question is adapted to the cloud context; the bank version it came from is recorded, and a test fails if the question disappears or the bank version moves.
 
 ## 3. How a control is built
 
@@ -46,19 +48,21 @@ Each control has:
 - **why it matters**, as a business consequence;
 - a **scope** (workload, estate, or both) and a **weight** of 1–3;
 - **five maturity anchors**, levels 0 to 4;
-- **automated signals** for each cloud where the W3 collector can propose an answer.
+- **automated signals** for each cloud, marked either to *prefill* an answer or to *corroborate* the client's answer;
+- where relevant, the **documents** that would back an answer and the **claims** its wording relies on.
 
 Every control has one question of one of two types:
-- **Objective:** options run from worst to best, each mapped to a maturity level.
+- **Objective:** options run from worst to best, each mapped to a maturity level. The options are cumulative, and the engine shows one rule with every objective question: choose the highest option where every part is true.
 - **Rating:** the consultant rates against the anchors and must record a rationale.
 
 *Unknown* is always available and is never listed as an option, because the engine adds it.
 
-Where a question can be filled in from cloud data, it is marked `prefill`. The consultant confirms or overrides the proposed answer, with a reason (proposal section 5).
+Where cloud data can select the answer, the question is marked `prefill`, and the consultant confirms or overrides it with a reason (proposal section 5). Where the data shows a state but not the level asked, the signals *corroborate*: they are shown beside the client's answer, and a disagreement is a finding. Only objective questions are prefilled.
 
 **Where the catalogue goes beyond the provider frameworks:**
-- **AUTO-08**, governance of AI assistants and agents in operations, has no equivalent in the provider frameworks' operations guidance. Its only link is Google Cloud's security principle "Use AI securely and responsibly".
-- **REL-10**, concentration risk, carries over the exit and concentration questions from Sovereign IQ and Resilience IQ.
+- **AUTO-08**, governance of AI assistants and agents in operations, goes further than the provider guidance. AWS covers AI assistants in observability (OPS02-BP06) and agent-assisted remediation (PERF 5), and Google Cloud covers using AI securely. None gives a cross-cloud maturity scale for agents that act on the estate.
+- **REL-10**, concentration risk, carries over the exit and concentration questions from Sovereign IQ and Resilience IQ. None of the AWS, Azure or Google Cloud frameworks addresses provider concentration or exit; only OCI's distributed-cloud pillar touches it.
+- **AIR-07** cross-checks the client's declared AI inventory against the AI services found in the cloud.
 - **AIR-03**, model hosting and data boundary, carries over Sovereign IQ I1.
 
 ## 4. What the checks enforce
@@ -66,13 +70,19 @@ Where a question can be filled in from cloud data, it is marked `prefill`. The c
 `checkCatalogue()` and the tests reject:
 - a control with no question, or with more than one;
 - a question pointing at an unknown control;
-- a mismatch between a question and its control in scope, executive flag or prefill;
-- objective options that are out of order, don't reach both level 0 and level 4, are duplicated, or list Unknown;
+- a mismatch between a question and its control in scope, executive mode or prefill;
+- an executive scope the control does not cover;
+- automated signals without a stated use, or a rating question marked for prefill;
+- an applicability profile that scores another pillar's control;
+- objective options that are out of order, don't reach both level 0 and level 4, are duplicated, or list Unknown in any wording ("not known", "not sure");
+- unsourced superlatives in statements and "why it matters" lines ("most common", "one of the largest");
 - a control outside AUTO and AIR with no provider link;
 - an LTM source that doesn't exist or whose bank version has moved;
 - the four files disagreeing on version, status or date;
 - unknown fields;
 - banned overclaiming phrases. The check caught one ("immutable rebuilds"), which was reworded.
+
+The link test also checks that each AWS lens link and Azure page link points at the provider's own URL for that reference.
 
 **Release gate:** `releaseBlockers()` lists what stops the status changing from `draft` to `released`. A test keeps the status at `draft` while that list is not empty.
 
@@ -87,17 +97,19 @@ The links were first written from memory, then checked against the published fra
 | Google Cloud | Framework last updated 13 Oct 2026 | Links are narrowed from pillars to **principle pages**, and AI readiness controls now point to the **AI and ML perspective** pages. Google also publishes a **financial services perspective**, which W5 (the BFSI overlay) should use |
 | Oracle | "Well-Architected Framework for Oracle Cloud Infrastructure", page dated 2 May 2025 | The framework has been **renamed** and has five pillars; the new one is **distributed cloud**. Links now name its topics, such as "Data backup" and "Service limits and quotas". REL-10 (concentration) links to the distributed-cloud topic "Resilience and disaster recovery" |
 
-`verified: true` means the item exists under that ID and title in the edition read. Whether an item is the *right* link for a control is still a judgement for the practice-lead review. `mappings.json` records the edition and the date read for each framework, so a later revision can be spotted.
+`verified: true` means the item exists under that ID and title in the edition read. The practice-lead review then judged fit: 14 links were removed or replaced, 64 added, and 7 marked as partial fits ([W1-REVIEW.md](W1-REVIEW.md)). The Azure reliability checklist now reads "last updated 29 May 2026". `mappings.json` records the edition and the date read for each framework, so a later revision can be spotted.
 
-## 6. Open gate before release
+## 6. Open gates before release
 
 | # | Gate | What it needs |
 |---|---|---|
-| G-W1-1 | ~~Verify the provider references~~ | **Done 20 Dec 2026**: all 264 verified (section 5) |
-| G-W1-2 | **Practice-lead review** | `cloud-modernization-lead` reviews the whole catalogue, including the fit of each provider link. `sovereignty-compliance-lead` reviews SEC, `resilience-lead` REL, `finops-cost-lead` COST and SUS, and `strategy-lead` AIR. The product owner approves |
+| G-W1-1 | ~~Verify the provider references~~ | **Done**: all 314 verified (section 5) |
+| G-W1-2 | **Practice-lead review** | Cloud modernisation, FinOps, resilience and strategy reviews **done and applied** in 0.2.0 ([W1-REVIEW.md](W1-REVIEW.md)). **Open:** the security review by `sovereignty-compliance-lead`, and the product owner's sign-off |
 
 ## 7. Carried into later phases
 
-- **W2:** scoring with maturity and confidence, the roll-up per cloud and overall (W-D18), follow-up questions in workshop mode triggered by answers, and timed dry runs of the executive set (CLM-WAF-003).
-- **W3:** turn each automated signal into a collector rule. Until then, each signal names the provider service and setting to read and is a candidate, not a verified capability. GCP, Azure and OCI have no signal for REL-09 (fault-injection history), and OCI has none for AIR-06 (guardrails) or SUS-05 (carbon data); W3 confirms whether those sources exist.
+- **W2:** scoring with maturity and confidence, the roll-up per cloud and overall (W-D18), follow-up questions in workshop mode triggered by answers, and timed dry runs of both executive sets (CLM-WAF-003). The engine also applies the applicability profile and *Not applicable* (left out of the pillar score, never raising it), and the review's cross-checks (W1-REVIEW.md section 5).
+- **W3:** turn each automated signal into a collector rule. Until then, each signal names the provider service and setting to read and is a candidate, not a verified capability. GCP, Azure and OCI have no signal for REL-09 (fault-injection history); W3 confirms whether one exists. The collector reads existing drift results and never starts a detection job.
+  - **Permissions beyond the base read-only scope.** COST and SUS signals need billing and carbon read access, which `SecurityAudit` and view-only roles do not give (PROPOSAL section 7). The AWS signals for REL-09 and REL-11 need `fis:ListExperiments`, `fis:GetExperiment`, `resiliencehub:List*`, `resiliencehub:Describe*` and `drs:Describe*`; W3 adds them to the scan policy or drops the signals.
+  - If a billing export is not enabled, that is recorded as evidence for COST-01 and COST-02, not as a failed signal.
 - **W5:** the BFSI overlay adds controls and reweights existing ones by sector and market.
