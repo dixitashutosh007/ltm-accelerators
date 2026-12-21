@@ -1,0 +1,174 @@
+/**
+ * Well-Architected IQ page (W2):
+ *   - executive and workshop set-up; every question asked renders and can be answered; scored on the server;
+ *   - follow-ups appear when an answer calls for them and reach the finding;
+ *   - per-cloud answers and the weakest cloud; client view hides rationales and document references;
+ *   - contract errors from the server are shown; save to file and load again;
+ *   - WCAG 2.2 AA; usable at 360px.
+ * The fake API runs the real Lambda handler.
+ */
+import { test, expect, makeIdToken, signedIn } from './fixtures';
+import type { Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
+import { handler as scoreHandler } from '../../amplify/functions/evaluate-well-architected-iq/handler';
+import { setPermissionSource } from '../../amplify/functions/_shared/access';
+import { questionPlan } from '../../packages/engine-core/src/accelerators/well-architected-iq';
+
+const EMAIL = 'consultant@ltm.com';
+let scored: Array<{ query: Record<string, string>; body: any; status: number; data: any }>;
+
+async function lambda(fn: (e: any) => Promise<any>, req: { method: string; path: string; body: any; query: Record<string, string>; claims: Record<string, any> }) {
+  const out = await fn({
+    rawPath: req.path, headers: {}, queryStringParameters: Object.keys(req.query).length ? req.query : undefined,
+    requestContext: { requestId: 'e2e', http: { method: req.method }, authorizer: { jwt: { claims: req.claims } } },
+    body: JSON.stringify(req.body), isBase64Encoded: false
+  });
+  return { status: out.statusCode, body: JSON.parse(out.body || '{}') };
+}
+
+test.beforeEach(async ({ context, world }) => {
+  setPermissionSource(async () => ({ take: ['well-architected-iq'] }));
+  scored = [];
+  world.on('POST', '/api/evaluate/well-architected-iq', async req => {
+    const out = await lambda(scoreHandler, req);
+    scored.push({ query: req.query, body: req.body, status: out.status, data: out.body.data });
+    return out;
+  });
+  await signedIn(context, { email: EMAIL, token: makeIdToken(EMAIL), role: 'super_admin', permissions: {} });
+});
+
+async function setUp(page: Page, o: { mode: 'executive' | 'workshop'; scope?: 'estate' | 'workload'; clouds: string[]; client?: string; aiUse?: string }) {
+  await page.goto('/well-architected-iq');
+  await expect(page.getByRole('heading', { level: 1, name: 'Well-Architected IQ' })).toBeVisible();
+  await page.getByLabel('Client organisation').fill(o.client ?? 'Example Bank');
+  await page.getByRole('radio', { name: o.mode === 'executive' ? 'Executive' : 'Workshop' }).check();
+  await page.getByRole('radio', { name: o.scope === 'workload' ? 'One workload' : 'Whole cloud estate' }).check();
+  for (const c of o.clouds) await page.getByRole('checkbox', { name: c }).check();
+  if (o.aiUse) await page.getByRole('radio', { name: o.aiUse }).check();
+  await page.getByRole('button', { name: 'Start assessment' }).click();
+  await expect(page.locator('#step-h')).toBeFocused();
+}
+
+/** Answers every question on every pillar step: option 2 or level 2 with a rationale. */
+async function answerAll(page: Page) {
+  const steps = page.locator('nav.steps li button');
+  const n = await steps.count();
+  for (let i = 0; i < n - 1; i++) {
+    await steps.nth(i).click();
+    const cards = page.locator('section.question');
+    const count = await cards.count();
+    for (let k = 0; k < count; k++) {
+      const card = cards.nth(k);
+      await card.locator('label.option').nth(2).click();
+      const why = card.locator('textarea[required]');
+      if (await why.count()) await why.fill('Consultant judgement from the workshop.');
+    }
+  }
+}
+
+async function score(page: Page) {
+  await page.locator('nav.steps li button').last().click();
+  await expect(page.locator('#result-h')).toBeFocused({ timeout: 10_000 });
+}
+
+async function axe(page: Page, where: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(violations.map(v => `${v.id} (${v.impact}): ${v.nodes.slice(0, 4).map(n => n.html.slice(0, 120)).join(' | ')}`), where).toEqual([]);
+}
+
+test('executive, estate: every question asked renders and can be answered; scored on the server', async ({ page, world }) => {
+  test.setTimeout(90_000);
+  await setUp(page, { mode: 'executive', clouds: ['AWS'] });
+  await axe(page, 'questions');
+  await answerAll(page);
+  await score(page);
+  const sent = scored.at(-1)!;
+  expect(sent.status).toBe(200);
+  expect(Object.keys(sent.body.answers).sort()).toEqual(questionPlan({ mode: 'executive', scope: 'estate', aiUse: 'production' }).questions.map(q => q.id).sort());
+  expect(sent.body).not.toHaveProperty('client');
+  await expect(page.getByRole('heading', { name: 'Overall posture' })).toBeVisible();
+  await expect(page.locator('#pillars-h + .table-wrap tbody tr')).toHaveCount(8);
+  await expect(page.getByText('Not asked in executive mode')).toBeVisible();
+  await axe(page, 'result');
+  expect(world.pageErrors).toEqual([]);
+});
+
+test('workshop: the REL-04 follow-up appears after option o2 and raises the recovery capability gap', async ({ page }) => {
+  test.setTimeout(60_000);
+  await setUp(page, { mode: 'workshop', clouds: ['AWS'] });
+  await page.locator('nav.steps button', { hasText: 'Reliability' }).click();
+  const card = page.locator('#card-REL-04-Q1');
+  await expect(card.locator('.follow-up')).toHaveCount(0);
+  await card.locator('label.option').nth(2).click();
+  await expect(card.locator('.follow-up')).toHaveCount(1);
+  await card.getByLabel('Which describes the last end-to-end disaster recovery test?').selectOption('f2');
+  await score(page);
+  expect(scored.at(-1)!.body.answers['REL-04-Q1'].followUps).toEqual({ 'REL-04-F1': 'f2' });
+  await expect(page.getByText('Recovery capability gap')).toBeVisible();
+});
+
+test('two clouds: a per-cloud answer, the weakest cloud named, and the client view without rationale or documents', async ({ page }) => {
+  test.setTimeout(60_000);
+  await setUp(page, { mode: 'executive', clouds: ['AWS', 'Microsoft Azure'] });
+  await page.locator('nav.steps button', { hasText: 'Security' }).click();
+  const card = page.locator('#card-SEC-02-Q1');
+  await card.locator('label.option').nth(4).click();
+  await card.getByLabel('Rationale (optional)').fill('Seen in the identity review.');
+  await card.getByLabel('Evidence').selectOption('document');
+  await card.getByLabel('Document reference (required)').fill('IAM standard v2');
+  await card.getByText('Different answer for one cloud').click();
+  await card.getByLabel('Microsoft Azure').selectOption('o0');
+  await score(page);
+  const sent = scored.at(-1)!;
+  expect(sent.body.answers['SEC-02-Q1']).toEqual({ value: 'o4', rationale: 'Seen in the identity review.', evidence: 'document', document: 'IAM standard v2', byCloud: { azure: { value: 'o0' } } });
+  await expect(page.getByText('Weakest cloud: Microsoft Azure')).toBeVisible();
+  await page.getByRole('button', { name: 'Show client view' }).click();
+  await expect(page.getByText('Client view: rationales and document references are removed by the server.')).toBeVisible();
+  expect(scored.at(-1)!.query).toEqual({ view: 'client' });
+  expect(JSON.stringify(scored.at(-1)!.data)).not.toContain('IAM standard v2');
+  await expect(page.locator('body')).not.toContainText('IAM standard v2');
+});
+
+test('server contract errors are shown, and a missing rationale can be fixed', async ({ page }) => {
+  await setUp(page, { mode: 'workshop', clouds: ['AWS'] });
+  await page.locator('nav.steps button', { hasText: 'Reliability' }).click();
+  const card = page.locator('#card-REL-12-Q1');
+  await card.locator('label.option').nth(2).click();
+  await page.locator('nav.steps li button').last().click();
+  await expect(page.getByRole('alert')).toContainText('a rating needs a rationale');
+  await page.locator('nav.steps button', { hasText: 'Reliability' }).click();
+  await page.locator('#card-REL-12-Q1 textarea').fill('Break-glass access exists but recovery without the identity provider is untested.');
+  await score(page);
+});
+
+test('save to file and load it again', async ({ page }) => {
+  await setUp(page, { mode: 'executive', clouds: ['Google Cloud'], client: 'Saved Bank' });
+  await page.locator('#card-OPS-01-Q1 label.option').nth(3).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save to file' }).click();
+  const file = await (await download).path();
+  const saved = JSON.parse(readFileSync(file!, 'utf8'));
+  expect(saved).toMatchObject({ format: 'ltm-well-architected-iq-assessment', client: 'Saved Bank', setup: { mode: 'executive', clouds: ['gcp'] } });
+  expect(saved.answers['OPS-01-Q1'].value).toBe('o3');
+  await page.goto('/well-architected-iq');
+  await page.locator('#load-file').setInputFiles(file!);
+  await expect(page.locator('#step-h')).toHaveText(/Saved Bank/);
+  await expect(page.locator('#ans-OPS-01-Q1-o3')).toBeChecked();
+});
+
+test('AI pilots asks only the four scored AI readiness questions; usable at 360px', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 360, height: 780 });
+  const noScroll = async (where: string) => {
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(sw, where).toBeLessThanOrEqual(cw + 1);
+  };
+  await setUp(page, { mode: 'workshop', clouds: ['AWS'], aiUse: 'Pilots or experiments only' });
+  await noScroll('questions');
+  await page.locator('nav.steps button', { hasText: 'AI readiness' }).click();
+  await expect(page.locator('section.question')).toHaveCount(4);
+  await score(page);
+  await expect(page.getByRole('heading', { name: 'Advice for scaling up AI' })).toBeVisible();
+  await noScroll('result');
+});

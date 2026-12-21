@@ -1,0 +1,54 @@
+/* Well-Architected IQ page (W2): additions to the shared FinOps IQ design system (/assets/finops-iq/app.css). Same
+   tokens, WCAG 2.2 AA contrast and 360px layout. */
+
+.setup-grid { display: grid; gap: 18px; max-width: 760px; }
+.setup-grid fieldset { border: 1px solid var(--line-2); border-radius: var(--radius); padding: 12px 14px; margin: 0; background: var(--card); }
+.setup-grid legend { font-weight: 600; padding: 0 4px; }
+.choice-row { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.choice-row label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.choice-row input { width: 20px; height: 20px; accent-color: var(--red); }
+.shares { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+.option-rule { border-left: 4px solid var(--blue); background: var(--blue-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 13px; margin-bottom: 14px; }
+
+.question h3 { font-size: 16px; margin: 0 0 4px; }
+.question .q-question { margin: 0 0 6px; font-weight: 600; }
+.question .hint { font-size: 13px; color: var(--ink-3); margin: 0 0 10px; }
+.question fieldset { border: 0; padding: 0; margin: 0; }
+.question .answer-extra { display: grid; gap: 10px; margin-top: 12px; }
+.question .answer-extra label { font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px; }
+.question textarea { min-height: 64px; }
+.question details { margin-top: 10px; }
+.question summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--blue); min-height: 32px; }
+.per-cloud { display: grid; gap: 8px; margin-top: 8px; }
+.per-cloud-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center; }
+.follow-up { border: 1px dashed var(--blue); background: var(--blue-bg); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+.follow-up p { margin: 0 0 6px; }
+.q-answered { border-left-color: var(--green); }
+.steps button { display: flex; justify-content: space-between; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 8px; font: 600 14px var(--sans); color: var(--ink); cursor: pointer; min-height: 44px; }
+.steps button[aria-current="step"] { background: #FFF5F3; color: var(--crit); }
+.steps .count { font-weight: 500; color: var(--ink-3); font-size: 12px; }
+
+.errors { border-left: 4px solid var(--crit); background: var(--crit-bg); padding: 12px 14px; border-radius: 0 6px 6px 0; margin-bottom: 16px; }
+.errors ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+
+tbody th[scope="row"] { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); }
+.score-cell { font: 700 18px var(--head); white-space: nowrap; }
+.band { display: inline-block; white-space: nowrap; font: 700 11px/1.6 var(--sans); border-radius: 999px; padding: 0 8px; }
+.band.High { background: var(--green-bg); color: var(--green); }
+.band.Medium { background: var(--amber-bg); color: var(--amber); }
+.band.Low { background: var(--crit-bg); color: var(--crit); }
+.sev { display: inline-block; font: 700 11px/1.6 var(--sans); border-radius: 999px; padding: 0 8px; color: #fff; }
+.sev.Critical { background: var(--crit); }
+.sev.High { background: var(--amber); }
+.sev.Medium { background: var(--blue); }
+.sev.Low { background: var(--green); }
+.bar { height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; min-width: 80px; }
+.bar > span { display: block; height: 100%; background: var(--red-fill); }
+.overall { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.overall .big { font: 800 40px/1 var(--head); }
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .steps { position: static; }
+  .per-cloud-row { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,14 @@
+/**
+ * Writes the Well-Architected IQ page's question file (Accelerators/assets/well-architected-iq/questions.json) from the
+ * catalogue. Run after changing the catalogue: npm run build:well-architected-iq-questions. CI fails when the file is
+ * out of date. The file carries no scoring data (no weights, maturity levels, applicability rules or targets).
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pageSchema } from '../packages/engine-core/src/accelerators/well-architected-iq/page-schema';
+
+const out = fileURLToPath(new URL('../Accelerators/assets/well-architected-iq/questions.json', import.meta.url));
+mkdirSync(dirname(out), { recursive: true });
+writeFileSync(out, JSON.stringify(pageSchema(), null, 2) + '\n');
+console.log(`Wrote ${out}`);

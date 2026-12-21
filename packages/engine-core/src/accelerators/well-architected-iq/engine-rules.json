@@ -1,0 +1,51 @@
+{
+  "rulesVersion": "0.1.0",
+  "statusAsOf": "2026-12-21",
+  "rule": "Well-Architected IQ W2 scoring constants (docs/well-architected-iq/W2-DESIGN.md, owner decisions D1-D7 accepted 21 Dec 2026). Every constant is an LTM heuristic and cites its claim in the claims register. Controls, weights, scopes and options come from the catalogue, not from here.",
+  "targetLevel": {
+    "value": 3,
+    "claimIds": ["CLM-WAF-006"]
+  },
+  "weakestLink": {
+    "weight": 3,
+    "cap": 2,
+    "note": "A control of this weight at level 0, Unknown or not answered caps its pillar at this score.",
+    "claimIds": ["CLM-WAF-007"]
+  },
+  "confidence": {
+    "points": { "automated": 1, "document": 0.8, "stated": 0.5, "none": 0 },
+    "bands": { "High": 0.75, "Medium": 0.5 },
+    "lowWhenWeightUnknown": 3,
+    "claimIds": ["CLM-WAF-008"]
+  },
+  "severity": {
+    "unknownGapFromLevel": 0,
+    "bands": { "Critical": 6, "High": 4, "Medium": 2, "Low": 1 },
+    "claimIds": ["CLM-WAF-009"]
+  },
+  "rollup": {
+    "minScoredWeightShare": 0.5,
+    "pillarWeighting": "equal",
+    "cloudWeighting": "shares, else equal",
+    "claimIds": ["CLM-WAF-010"]
+  },
+  "dependencies": [
+    {
+      "id": "REL-01-objectives",
+      "when": { "control": "REL-01", "atOrBelow": 1 },
+      "cap": { "controls": ["REL-04", "REL-11"], "level": 2 },
+      "reason": "Recovery objectives are not agreed (REL-01 at level 1 or below), so disaster recovery cannot be shown to meet them.",
+      "nextStep": "Agree recovery time and recovery point objectives with the business for each critical workload (REL-01); until then this control cannot count above level 2.",
+      "claimIds": ["CLM-WAF-011"]
+    }
+  ],
+  "folds": [
+    {
+      "id": "AIR-08-into-COST-01",
+      "control": "AIR-08",
+      "into": "COST-01",
+      "when": { "control": "COST-01", "atOrBelow": 1 },
+      "reason": "AI cost allocation cannot be fixed separately from cost allocation as a whole (strategy lead, STL-13): one gap, one finding. AIR-08's score is not changed."
+    }
+  ]
+}

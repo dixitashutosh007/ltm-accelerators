@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { serveSite } from '../tests/support/static-server.mjs';
 import { handler as finopsIq } from '../amplify/functions/evaluate-finops-iq/handler';
 import { handler as sovereignIq } from '../amplify/functions/evaluate-sovereign-iq/handler';
+import { handler as wellArchitectedIq } from '../amplify/functions/evaluate-well-architected-iq/handler';
 import { handler as cloudIq } from '../amplify/functions/evaluate-cloud-iq/handler';
 import { handler as strategyIq } from '../amplify/functions/evaluate-strategy-iq/handler';
 import { handler as modernizationIq } from '../amplify/functions/evaluate-modernization-iq/handler';
@@ -118,6 +119,7 @@ const ROUTES: Record<string, LambdaHandler> = {
   'POST /api/sessions': sessions(savedSessions),
   'POST /api/evaluate/finops-iq/v3': finopsIq,
   'POST /api/evaluate/sovereign-iq/v4': sovereignIq,
+  'POST /api/evaluate/well-architected-iq': wellArchitectedIq,
   'GET /api/sovereign-iq/assessment': sovereignAssessment(sovereignAssessments),
   'POST /api/sovereign-iq/assessment': sovereignAssessment(sovereignAssessments),
   'GET /api/cost-iq/report': costReport(costAssessments),

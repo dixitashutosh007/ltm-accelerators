@@ -759,7 +759,30 @@
         }
       ],
       "unknown": true,
-      "prefill": false
+      "prefill": false,
+      "followUps": [
+        {
+          "id": "REL-04-F1",
+          "askWhen": {
+            "answerIn": [
+              "o2"
+            ]
+          },
+          "text": "Which describes the last end-to-end disaster recovery test?",
+          "options": [
+            {
+              "id": "f1",
+              "label": "The last end-to-end test was more than 12 months ago"
+            },
+            {
+              "id": "f2",
+              "label": "A test in the last 12 months missed the recovery time or recovery point objective",
+              "flag": "recovery-capability-gap"
+            }
+          ],
+          "source": "resilience-lead RL-05; Resilience IQ BR-08"
+        }
+      ]
     },
     {
       "id": "REL-05-Q1",
@@ -1202,7 +1225,69 @@
         }
       ],
       "unknown": true,
-      "prefill": true
+      "prefill": true,
+      "followUps": [
+        {
+          "id": "COST-01-F1",
+          "askWhen": {
+            "consultant": "Kubernetes or another container platform is in scope"
+          },
+          "text": "Are container platform costs allocated to teams or products, including idle and shared cluster cost?",
+          "options": [
+            {
+              "id": "f0",
+              "label": "One shared pool"
+            },
+            {
+              "id": "f1",
+              "label": "Rough splits"
+            },
+            {
+              "id": "f2",
+              "label": "Allocated by namespace or label; idle and shared cost unallocated"
+            },
+            {
+              "id": "f3",
+              "label": "Allocated including idle and shared cost"
+            },
+            {
+              "id": "f4",
+              "label": "Allocated including idle and shared cost, reconciled to the bill"
+            }
+          ],
+          "source": "finops-cost-lead FCL-13; adapted from FinOps IQ UN-09"
+        },
+        {
+          "id": "COST-01-F2",
+          "askWhen": {
+            "cloudsAtLeast": 2
+          },
+          "text": "Is cost data from every cloud normalised into one model, for example the FOCUS specification?",
+          "options": [
+            {
+              "id": "f0",
+              "label": "Not comparable"
+            },
+            {
+              "id": "f1",
+              "label": "Per-cloud data reconciled by hand"
+            },
+            {
+              "id": "f2",
+              "label": "Most clouds normalised"
+            },
+            {
+              "id": "f3",
+              "label": "All clouds normalised (FOCUS or an equivalent model)"
+            },
+            {
+              "id": "f4",
+              "label": "All clouds normalised from provider FOCUS exports, with completeness checks"
+            }
+          ],
+          "source": "finops-cost-lead FCL-13; adapted from FinOps IQ UN-03"
+        }
+      ]
     },
     {
       "id": "COST-02-Q1",
@@ -1286,7 +1371,31 @@
         "when": "No usage steady enough for a commitment (for example an all-serverless or all-spot estate)"
       },
       "unknown": true,
-      "prefill": false
+      "prefill": false,
+      "followUps": [
+        {
+          "id": "COST-03-F1",
+          "askWhen": {
+            "consultant": "Some workloads can tolerate interruption (batch, test, stateless or fault-tolerant services)"
+          },
+          "text": "Is spot or preemptible capacity used for workloads that tolerate interruption, with interruptions handled automatically?",
+          "options": [
+            {
+              "id": "f0",
+              "label": "Not used"
+            },
+            {
+              "id": "f1",
+              "label": "Used by some teams, interruptions handled by hand"
+            },
+            {
+              "id": "f2",
+              "label": "Used for most tolerant workloads, interruptions handled automatically"
+            }
+          ],
+          "source": "finops-cost-lead FCL-28; adapted from FinOps IQ OP-08"
+        }
+      ]
     },
     {
       "id": "COST-04-Q1",

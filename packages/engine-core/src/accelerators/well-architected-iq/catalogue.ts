@@ -80,7 +80,26 @@ const QuestionBase = {
   /** Allowed only where a control can genuinely not apply (CML-24, FCL-08); the rationale is required and shown in the coverage statement. */
   notApplicable: z.strictObject({ allowed: z.literal(true), rationaleRequired: z.literal(true), when: z.string().min(10) }).optional(),
   unknown: z.literal(true),
-  prefill: z.boolean()
+  prefill: z.boolean(),
+  /**
+   * Workshop follow-ups (W2): extra detail for the control's finding, never scored. askWhen: answerIn (after the listed
+   * options), cloudsAtLeast (when that many clouds are in scope) or consultant (when the consultant judges it relevant).
+   */
+  followUps: z.array(z.strictObject({
+    id: z.string().regex(/^[A-Z]+-\d{2}-F\d+$/),
+    askWhen: z.union([
+      z.strictObject({ answerIn: z.array(z.string()).min(1) }),
+      z.strictObject({ cloudsAtLeast: z.number().int().min(2) }),
+      z.strictObject({ consultant: z.string().min(10) })
+    ]),
+    text: z.string().min(10),
+    options: z.array(z.strictObject({
+      id: z.string().regex(/^f\d$/), label: z.string().min(2),
+      /** Raised on the control's finding when this option is chosen. */
+      flag: z.enum(['recovery-capability-gap']).optional()
+    })).min(2),
+    source: z.string().optional()
+  })).optional()
 };
 const Question = z.discriminatedUnion('type', [
   z.strictObject({ ...QuestionBase, type: z.literal('objective'), options: z.array(Option).min(2) }),
@@ -197,6 +216,7 @@ export function checkCatalogue(cat: WaiqCatalogue): string[] {
   }
 
   const questionIds = new Set<string>();
+  const followUpIds = new Set<string>();
   const asked = new Set<string>();
   for (const q of cat.questions) {
     if (questionIds.has(q.id)) problems.push(`${q.id}: duplicate question id`);
@@ -217,6 +237,16 @@ export function checkCatalogue(cat: WaiqCatalogue): string[] {
       if (levels.some((l, i) => i > 0 && l < levels[i - 1])) problems.push(`${q.id}: options must run from worst to best`);
       if (!levels.includes(0) || !levels.includes(4)) problems.push(`${q.id}: options must reach both level 0 and level 4`);
       if (q.options.some(o => DISGUISED_UNKNOWN.test(o.label))) problems.push(`${q.id}: Unknown is added by the engine, not listed as an option`);
+    }
+    for (const f of q.followUps ?? []) {
+      if (followUpIds.has(f.id)) problems.push(`${f.id}: duplicate follow-up id`);
+      followUpIds.add(f.id);
+      if (!f.id.startsWith(`${q.control}-F`)) problems.push(`${f.id}: id does not match control ${q.control}`);
+      if (new Set(f.options.map(o => o.id)).size !== f.options.length) problems.push(`${f.id}: duplicate option ids`);
+      if ('answerIn' in f.askWhen) {
+        const ids = q.type === 'objective' ? q.options.map(o => o.id) : [];
+        for (const o of f.askWhen.answerIn) if (!ids.includes(o)) problems.push(`${f.id}: asked after option ${o}, which ${q.id} does not have`);
+      }
     }
   }
   for (const id of controlIds) if (!asked.has(id)) problems.push(`${id} has no question`);

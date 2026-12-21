@@ -1,0 +1,2310 @@
+{
+  "WS1 single-cloud AWS estate, workshop, mixed answers": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 1.7,
+      "confidence": {
+        "value": 0.5,
+        "band": "Low",
+        "lowBecause": [
+          "REL-04",
+          "SEC-09"
+        ]
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO",
+        "AIR"
+      ],
+      "notAssessed": []
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 1.8,
+        "confidence": "0.45 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 1.8
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.49 Low",
+        "cap": [
+          "SEC-09"
+        ],
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 1.7,
+        "confidence": "0.47 Low",
+        "cap": [
+          "REL-04"
+        ],
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 1.7
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 1.4,
+        "confidence": "0.62 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 1.4
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 1.7,
+        "confidence": "0.52 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 1.7
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.56 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 1.5,
+        "confidence": "0.45 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 1.5
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 1.7,
+        "confidence": "0.44 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 1.7
+        }
+      }
+    ],
+    "findings": [
+      "Critical 9 REL-04 [aws] unknown",
+      "Critical 9 SEC-09 [aws] unknown",
+      "Critical 6 REL-03 [aws] level 1",
+      "Critical 6 SEC-03 [aws] level 1",
+      "Critical 6 AIR-06 [aws] unknown",
+      "Critical 6 AUTO-01 [aws] blank",
+      "Critical 6 OPS-07 [aws] unknown",
+      "Critical 6 PERF-01 [aws] level 0",
+      "Critical 6 SEC-05 [aws] level 0",
+      "High 4 COST-03 [aws] level 1",
+      "High 4 OPS-03 [aws] level 1",
+      "High 4 REL-10 [aws] level 1",
+      "High 4 SEC-11 [aws] level 1",
+      "Medium 3 REL-01 [aws] level 2",
+      "Medium 3 AIR-05 [aws] blank",
+      "Medium 3 AUTO-04 [aws] unknown",
+      "Medium 3 AUTO-07 [aws] level 0",
+      "Medium 3 COST-02 [aws] blank",
+      "Medium 3 COST-05 [aws] level 0",
+      "Medium 3 COST-07 [aws] unknown",
+      "Medium 3 OPS-05 [aws] level 0",
+      "Medium 3 OPS-09 [aws] blank",
+      "Medium 3 SUS-04 [aws] level 0",
+      "Medium 2 AIR-01 [aws] level 2",
+      "Medium 2 AIR-02 [aws] level 2",
+      "Medium 2 AIR-07 [aws] level 2",
+      "Medium 2 AUTO-02 [aws] level 2",
+      "Medium 2 AUTO-03 [aws] level 2",
+      "Medium 2 AUTO-08 [aws] level 2",
+      "Medium 2 COST-01 [aws] level 2",
+      "Medium 2 OPS-01 [aws] level 2",
+      "Medium 2 REL-12 [aws] level 2",
+      "Medium 2 SEC-01 [aws] level 2",
+      "Medium 2 SEC-06 [aws] level 2",
+      "Medium 2 SEC-08 [aws] level 2",
+      "Medium 2 AIR-04 [aws] level 1",
+      "Medium 2 AUTO-05 [aws] level 1",
+      "Medium 2 SUS-02 [aws] level 1",
+      "Low 1 AIR-09 [aws] level 2",
+      "Low 1 COST-06 [aws] level 2",
+      "Low 1 COST-08 [aws] level 2",
+      "Low 1 COST-09 [aws] level 2",
+      "Low 1 PERF-03 [aws] level 2",
+      "Low 1 PERF-08 [aws] level 2",
+      "Low 1 REL-06 [aws] level 2",
+      "Low 1 SUS-05 [aws] level 2"
+    ],
+    "worksWell": [
+      "OPS-02 [aws] 3 stated",
+      "OPS-04 [aws] 4 stated",
+      "OPS-08 [aws] 3 stated",
+      "SEC-02 [aws] 3 stated",
+      "SEC-04 [aws] 4 stated",
+      "SEC-07 [aws] 3 stated",
+      "SEC-10 [aws] 3 stated",
+      "SEC-12 [aws] 4 stated",
+      "REL-02 [aws] 3 stated",
+      "REL-11 [aws] 3 stated",
+      "PERF-07 [aws] 3 stated",
+      "COST-04 [aws] 4 stated",
+      "SUS-01 [aws] 3 stated",
+      "SUS-03 [aws] 4 stated",
+      "AUTO-06 [aws] 4 stated",
+      "AUTO-09 [aws] 3 stated",
+      "AIR-03 [aws] 3 stated",
+      "AIR-08 [aws] 3 stated"
+    ],
+    "advice": [],
+    "coverage": {
+      "asked": 64,
+      "answered": 60,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [
+        "OPS-07",
+        "SEC-09",
+        "REL-04",
+        "COST-07",
+        "AUTO-04",
+        "AIR-06"
+      ],
+      "notAnswered": [
+        "OPS-09",
+        "COST-02",
+        "AUTO-01",
+        "AIR-05"
+      ],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  },
+  "WS2 AWS and Azure estate, Azure weaker": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws",
+      "azure"
+    ],
+    "cloudShares": {
+      "aws": 0.6,
+      "azure": 0.4
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 2,
+      "confidence": {
+        "value": 0.5,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO",
+        "AIR"
+      ],
+      "notAssessed": []
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 2.1,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": "azure",
+        "byCloud": {
+          "aws": 2.9,
+          "azure": 0.9
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 1.9,
+        "confidence": "0.5 Medium",
+        "cap": [
+          "SEC-02",
+          "SEC-07",
+          "SEC-09",
+          "SEC-12"
+        ],
+        "weakestCloud": "azure",
+        "byCloud": {
+          "aws": 2.7,
+          "azure": 0.7
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 2.1,
+        "confidence": "0.5 Medium",
+        "cap": [
+          "REL-11"
+        ],
+        "weakestCloud": "azure",
+        "byCloud": {
+          "aws": 2.9,
+          "azure": 0.9
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 1.8,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": "azure",
+        "byCloud": {
+          "aws": 2.6,
+          "azure": 0.6
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 2.1,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": "azure",
+        "byCloud": {
+          "aws": 2.9,
+          "azure": 0.9
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": "azure",
+        "byCloud": {
+          "aws": 2.8,
+          "azure": 0.8
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": "azure",
+        "byCloud": {
+          "aws": 2.8,
+          "azure": 0.8
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 2.1,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": "azure",
+        "byCloud": {
+          "aws": 2.9,
+          "azure": 0.9
+        }
+      }
+    ],
+    "findings": [
+      "Critical 9 REL-11 [azure] level 0",
+      "Critical 9 SEC-02 [azure] level 0",
+      "Critical 9 SEC-07 [azure] level 0",
+      "Critical 9 SEC-09 [azure] level 0",
+      "Critical 9 SEC-12 [azure] level 0",
+      "Critical 6 REL-01 [azure] level 1",
+      "Critical 6 REL-04 [azure] level 1",
+      "Critical 6 SEC-03 [azure] level 1",
+      "Critical 6 AIR-02 [azure] level 0",
+      "Critical 6 AIR-07 [azure] level 0",
+      "Critical 6 AUTO-01 [azure] level 0",
+      "Critical 6 COST-03 [azure] level 0",
+      "Critical 6 OPS-02 [azure] level 0",
+      "Critical 6 REL-02 [azure] level 0",
+      "Critical 6 SEC-04 [azure] level 0",
+      "High 4 AIR-01 [azure] level 1",
+      "High 4 AIR-06 [azure] level 1",
+      "High 4 AUTO-03 [azure] level 1",
+      "High 4 AUTO-08 [azure] level 1",
+      "High 4 COST-04 [azure] level 1",
+      "High 4 OPS-01 [azure] level 1",
+      "High 4 OPS-04 [azure] level 1",
+      "High 4 OPS-07 [azure] level 1",
+      "High 4 PERF-01 [azure] level 1",
+      "High 4 REL-10 [azure] level 1",
+      "High 4 SEC-01 [azure] level 1",
+      "High 4 SEC-06 [azure] level 1",
+      "High 4 SEC-08 [azure] level 1",
+      "High 4 SEC-11 [azure] level 1",
+      "Medium 3 REL-03 [azure] level 2",
+      "Medium 3 REL-11 [aws] level 2",
+      "Medium 3 SEC-02 [aws] level 2",
+      "Medium 3 SEC-07 [aws] level 2",
+      "Medium 3 SEC-09 [aws] level 2",
+      "Medium 3 SEC-12 [aws] level 2",
+      "Medium 3 AIR-05 [azure] level 0",
+      "Medium 3 AUTO-04 [azure] level 0",
+      "Medium 3 AUTO-06 [azure] level 0",
+      "Medium 3 AUTO-09 [azure] level 0",
+      "Medium 3 COST-05 [azure] level 0",
+      "Medium 3 COST-08 [azure] level 0",
+      "Medium 3 OPS-05 [azure] level 0",
+      "Medium 3 OPS-08 [azure] level 0",
+      "Medium 3 PERF-03 [azure] level 0",
+      "Medium 3 PERF-08 [azure] level 0",
+      "Medium 3 REL-06 [azure] level 0",
+      "Medium 3 SUS-01 [azure] level 0",
+      "Medium 3 SUS-04 [azure] level 0",
+      "Medium 2 AIR-02 [aws] level 2",
+      "Medium 2 AIR-03 [azure] level 2",
+      "Medium 2 AIR-07 [aws] level 2",
+      "Medium 2 AUTO-01 [aws] level 2",
+      "Medium 2 AUTO-02 [azure] level 2",
+      "Medium 2 COST-01 [azure] level 2",
+      "Medium 2 COST-03 [aws] level 2",
+      "Medium 2 OPS-02 [aws] level 2",
+      "Medium 2 OPS-03 [azure] level 2",
+      "Medium 2 REL-02 [aws] level 2",
+      "Medium 2 REL-12 [azure] level 2",
+      "Medium 2 SEC-04 [aws] level 2",
+      "Medium 2 SEC-05 [azure] level 2",
+      "Medium 2 SEC-10 [azure] level 2",
+      "Medium 2 AIR-04 [azure] level 1",
+      "Medium 2 AIR-09 [azure] level 1",
+      "Medium 2 AUTO-05 [azure] level 1",
+      "Medium 2 COST-02 [azure] level 1",
+      "Medium 2 COST-07 [azure] level 1",
+      "Medium 2 COST-09 [azure] level 1",
+      "Medium 2 PERF-07 [azure] level 1",
+      "Medium 2 SUS-03 [azure] level 1",
+      "Medium 2 SUS-05 [azure] level 1",
+      "Low 1 AIR-05 [aws] level 2",
+      "Low 1 AIR-08 [azure] level 2",
+      "Low 1 AUTO-04 [aws] level 2",
+      "Low 1 AUTO-06 [aws] level 2",
+      "Low 1 AUTO-07 [azure] level 2",
+      "Low 1 AUTO-09 [aws] level 2",
+      "Low 1 COST-05 [aws] level 2",
+      "Low 1 COST-06 [azure] level 2",
+      "Low 1 COST-08 [aws] level 2",
+      "Low 1 OPS-05 [aws] level 2",
+      "Low 1 OPS-08 [aws] level 2",
+      "Low 1 OPS-09 [azure] level 2",
+      "Low 1 PERF-03 [aws] level 2",
+      "Low 1 PERF-08 [aws] level 2",
+      "Low 1 REL-06 [aws] level 2",
+      "Low 1 SUS-01 [aws] level 2",
+      "Low 1 SUS-02 [azure] level 2",
+      "Low 1 SUS-04 [aws] level 2"
+    ],
+    "worksWell": [
+      "OPS-01 [aws] 3 stated",
+      "OPS-03 [aws] 4 stated",
+      "OPS-04 [aws] 3 stated",
+      "OPS-07 [aws] 3 stated",
+      "OPS-09 [aws] 4 stated",
+      "SEC-01 [aws] 3 stated",
+      "SEC-03 [aws] 3 stated",
+      "SEC-05 [aws] 4 stated",
+      "SEC-06 [aws] 3 stated",
+      "SEC-08 [aws] 3 stated",
+      "SEC-10 [aws] 4 stated",
+      "SEC-11 [aws] 3 stated",
+      "REL-01 [aws] 3 stated",
+      "REL-03 [aws] 4 stated",
+      "REL-04 [aws] 3 stated",
+      "REL-10 [aws] 3 stated",
+      "REL-12 [aws] 4 stated",
+      "PERF-01 [aws] 3 stated",
+      "PERF-07 [aws] 3 stated",
+      "COST-01 [aws] 4 stated",
+      "COST-02 [aws] 3 stated",
+      "COST-04 [aws] 3 stated",
+      "COST-06 [aws] 4 stated",
+      "COST-07 [aws] 3 stated",
+      "COST-09 [aws] 3 stated",
+      "SUS-02 [aws] 4 stated",
+      "SUS-03 [aws] 3 stated",
+      "SUS-05 [aws] 3 stated",
+      "AUTO-02 [aws] 4 stated",
+      "AUTO-03 [aws] 3 stated",
+      "AUTO-05 [aws] 3 stated",
+      "AUTO-07 [aws] 4 stated",
+      "AUTO-08 [aws] 3 stated",
+      "AIR-01 [aws] 3 stated",
+      "AIR-03 [aws] 4 stated",
+      "AIR-04 [aws] 3 stated",
+      "AIR-06 [aws] 3 stated",
+      "AIR-08 [aws] 4 stated",
+      "AIR-09 [aws] 3 stated"
+    ],
+    "advice": [],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  },
+  "WS3 workload review, no AI in scope": {
+    "mode": "workshop",
+    "scope": "workload",
+    "clouds": [
+      "gcp"
+    ],
+    "cloudShares": {
+      "gcp": 1
+    },
+    "aiUse": "none",
+    "overall": {
+      "score": 1.7,
+      "confidence": {
+        "value": 0.49,
+        "band": "Low",
+        "lowBecause": [
+          "SEC-03"
+        ]
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO"
+      ],
+      "notAssessed": [
+        "AIR"
+      ]
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 1.6,
+        "confidence": "0.57 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "gcp": 1.6
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.49 Low",
+        "cap": [
+          "SEC-03"
+        ],
+        "weakestCloud": null,
+        "byCloud": {
+          "gcp": 2
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 1.8,
+        "confidence": "0.43 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "gcp": 1.8
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 1.8,
+        "confidence": "0.51 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "gcp": 1.8
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 1.4,
+        "confidence": "0.37 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "gcp": 1.4
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 2.5,
+        "confidence": "0.58 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "gcp": 2.5
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 1,
+        "confidence": "0.49 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "gcp": 1
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": false,
+        "rated": false,
+        "score": null,
+        "confidence": null,
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {}
+      }
+    ],
+    "findings": [
+      "Critical 9 SEC-03 [gcp] blank",
+      "Critical 6 REL-04 [gcp] level 1",
+      "Critical 6 AUTO-01 [gcp] level 0",
+      "Critical 6 AUTO-03 [gcp] blank",
+      "Critical 6 COST-01 [gcp] blank",
+      "Critical 6 OPS-06 [gcp] level 0",
+      "Critical 6 REL-02 [gcp] unknown",
+      "Critical 6 REL-07 [gcp] blank",
+      "Critical 6 SEC-08 [gcp] level 0",
+      "High 4 OPS-04 [gcp] level 1",
+      "High 4 SEC-06 [gcp] level 1",
+      "Medium 3 REL-01 [gcp] level 2",
+      "Medium 3 REL-11 [gcp] level 2",
+      "Medium 3 COST-05 [gcp] level 0",
+      "Medium 3 COST-07 [gcp] unknown",
+      "Medium 3 OPS-08 [gcp] unknown",
+      "Medium 3 PERF-03 [gcp] unknown",
+      "Medium 3 PERF-04 [gcp] level 0",
+      "Medium 2 AUTO-02 [gcp] level 2",
+      "Medium 2 OPS-01 [gcp] level 2",
+      "Medium 2 REL-12 [gcp] level 2",
+      "Medium 2 SEC-04 [gcp] level 2",
+      "Medium 2 SEC-11 [gcp] level 2",
+      "Medium 2 COST-02 [gcp] level 1",
+      "Medium 2 PERF-02 [gcp] level 1",
+      "Medium 2 SUS-03 [gcp] level 1",
+      "Low 1 AUTO-04 [gcp] level 2",
+      "Low 1 AUTO-05 [gcp] level 2",
+      "Low 1 COST-06 [gcp] level 2",
+      "Low 1 COST-08 [gcp] level 2",
+      "Low 1 PERF-05 [gcp] level 2",
+      "Low 1 PERF-07 [gcp] level 2",
+      "Low 1 PERF-08 [gcp] level 2",
+      "Low 1 REL-08 [gcp] level 2",
+      "Low 1 SUS-01 [gcp] level 2"
+    ],
+    "worksWell": [
+      "OPS-03 [gcp] 3 stated",
+      "OPS-05 [gcp] 4 stated",
+      "SEC-02 [gcp] 3 stated",
+      "SEC-05 [gcp] 3 stated",
+      "SEC-07 [gcp] 4 stated",
+      "SEC-12 [gcp] 3 stated",
+      "REL-03 [gcp] 3 stated",
+      "REL-05 [gcp] 4 stated",
+      "REL-09 [gcp] 3 stated",
+      "PERF-01 [gcp] 3 stated",
+      "PERF-06 [gcp] 3 stated",
+      "COST-04 [gcp] 4 stated",
+      "SUS-02 [gcp] 3 stated",
+      "SUS-04 [gcp] 4 stated"
+    ],
+    "advice": [],
+    "coverage": {
+      "asked": 49,
+      "answered": 45,
+      "notInScope": [
+        "OPS-02",
+        "OPS-07",
+        "OPS-09",
+        "SEC-01",
+        "SEC-09",
+        "SEC-10",
+        "REL-06",
+        "REL-10",
+        "COST-03",
+        "COST-09",
+        "SUS-05",
+        "AUTO-06",
+        "AUTO-07",
+        "AUTO-08",
+        "AUTO-09",
+        "AIR-07"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [
+        "OPS-08",
+        "REL-02",
+        "PERF-03",
+        "COST-07"
+      ],
+      "notAnswered": [
+        "SEC-03",
+        "REL-07",
+        "COST-01",
+        "AUTO-03"
+      ],
+      "pillarsNotAssessed": [
+        {
+          "pillar": "AIR",
+          "reason": "AI readiness is not assessed: not scored, not counted as zero, and listed in the coverage statement"
+        }
+      ],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  },
+  "WS4 executive mode, estate, GCC bank": {
+    "mode": "executive",
+    "scope": "estate",
+    "clouds": [
+      "aws",
+      "azure"
+    ],
+    "cloudShares": {
+      "aws": 0.5,
+      "azure": 0.5
+    },
+    "aiUse": "pilots",
+    "overall": {
+      "score": 2,
+      "confidence": {
+        "value": 0.61,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO",
+        "AIR"
+      ],
+      "notAssessed": []
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.6 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2,
+          "azure": 2
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.64 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2,
+          "azure": 2
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 2.3,
+        "confidence": "0.6 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.3,
+          "azure": 2.3
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 1.3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 1.3,
+          "azure": 1.3
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 2.5,
+        "confidence": "0.65 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.5,
+          "azure": 2.5
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 1.5,
+        "confidence": "0.65 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 1.5,
+          "azure": 1.5
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.6 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2,
+          "azure": 2
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 2.3,
+        "confidence": "0.6 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.3,
+          "azure": 2.3
+        }
+      }
+    ],
+    "findings": [
+      "Critical 6 SEC-09 [aws,azure] level 1",
+      "High 4 AUTO-08 [aws,azure] level 1",
+      "High 4 OPS-07 [aws,azure] level 1",
+      "High 4 PERF-01 [aws,azure] level 1",
+      "Medium 3 REL-01 [aws,azure] level 2",
+      "Medium 3 REL-03 [aws,azure] level 2",
+      "Medium 3 SEC-02 [aws,azure] level 2",
+      "Medium 2 AIR-02 [aws,azure] level 2",
+      "Medium 2 AIR-03 [aws,azure] level 2",
+      "Medium 2 AUTO-01 [aws,azure] level 2",
+      "Medium 2 COST-01 [aws,azure] level 2",
+      "Medium 2 OPS-01 [aws,azure] level 2",
+      "Medium 2 SEC-01 [aws,azure] level 2",
+      "Medium 2 SUS-01 [aws,azure] level 1",
+      "Low 1 PERF-03 [aws,azure] level 2",
+      "Low 1 SUS-05 [aws,azure] level 2"
+    ],
+    "worksWell": [
+      "OPS-02 [aws,azure] 3 stated",
+      "SEC-07 [aws,azure] 3 stated",
+      "REL-04 [aws,azure] 3 document",
+      "COST-03 [aws,azure] 3 stated",
+      "AUTO-03 [aws,azure] 3 stated",
+      "AIR-07 [aws,azure] 3 document"
+    ],
+    "advice": [],
+    "coverage": {
+      "asked": 22,
+      "answered": 22,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [
+        "OPS-03",
+        "OPS-04",
+        "OPS-05",
+        "OPS-08",
+        "OPS-09",
+        "SEC-03",
+        "SEC-04",
+        "SEC-05",
+        "SEC-06",
+        "SEC-08",
+        "SEC-10",
+        "SEC-11",
+        "SEC-12",
+        "REL-02",
+        "REL-06",
+        "REL-10",
+        "REL-11",
+        "REL-12",
+        "PERF-07",
+        "PERF-08",
+        "COST-02",
+        "COST-04",
+        "COST-05",
+        "COST-06",
+        "COST-07",
+        "COST-08",
+        "COST-09",
+        "SUS-02",
+        "SUS-03",
+        "SUS-04",
+        "AUTO-02",
+        "AUTO-04",
+        "AUTO-05",
+        "AUTO-06",
+        "AUTO-07",
+        "AUTO-09",
+        "AIR-01",
+        "AIR-04",
+        "AIR-05",
+        "AIR-06",
+        "AIR-08",
+        "AIR-09"
+      ],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [
+        {
+          "kind": "industry",
+          "value": "bfsi"
+        },
+        {
+          "kind": "region",
+          "value": "sa"
+        },
+        {
+          "kind": "region",
+          "value": "ae"
+        }
+      ],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  },
+  "WS5 every answer Unknown": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "unknown",
+    "overall": {
+      "score": 0,
+      "confidence": {
+        "value": 0,
+        "band": "Low",
+        "lowBecause": [
+          "REL-01",
+          "REL-03",
+          "REL-04",
+          "REL-11",
+          "SEC-02",
+          "SEC-03",
+          "SEC-07",
+          "SEC-09",
+          "SEC-12"
+        ]
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO",
+        "AIR"
+      ],
+      "notAssessed": []
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 0,
+        "confidence": "0 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 0
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 0,
+        "confidence": "0 Low",
+        "cap": [
+          "SEC-02",
+          "SEC-03",
+          "SEC-07",
+          "SEC-09",
+          "SEC-12"
+        ],
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 0
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 0,
+        "confidence": "0 Low",
+        "cap": [
+          "REL-01",
+          "REL-03",
+          "REL-04",
+          "REL-11"
+        ],
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 0
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 0,
+        "confidence": "0 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 0
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 0,
+        "confidence": "0 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 0
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 0,
+        "confidence": "0 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 0
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 0,
+        "confidence": "0 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 0
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 0,
+        "confidence": "0 Low",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 0
+        }
+      }
+    ],
+    "findings": [
+      "Critical 9 REL-01 [aws] unknown",
+      "Critical 9 REL-03 [aws] unknown",
+      "Critical 9 REL-04 [aws] unknown",
+      "Critical 9 REL-11 [aws] unknown",
+      "Critical 9 SEC-02 [aws] unknown",
+      "Critical 9 SEC-03 [aws] unknown",
+      "Critical 9 SEC-07 [aws] unknown",
+      "Critical 9 SEC-09 [aws] unknown",
+      "Critical 9 SEC-12 [aws] unknown",
+      "Critical 6 AIR-01 [aws] unknown",
+      "Critical 6 AIR-02 [aws] unknown",
+      "Critical 6 AIR-03 [aws] unknown",
+      "Critical 6 AIR-06 [aws] unknown",
+      "Critical 6 AIR-07 [aws] unknown",
+      "Critical 6 AUTO-01 [aws] unknown",
+      "Critical 6 AUTO-02 [aws] unknown",
+      "Critical 6 AUTO-03 [aws] unknown",
+      "Critical 6 AUTO-08 [aws] unknown",
+      "Critical 6 COST-01 [aws] unknown +AIR-08",
+      "Critical 6 COST-03 [aws] unknown",
+      "Critical 6 COST-04 [aws] unknown",
+      "Critical 6 OPS-01 [aws] unknown",
+      "Critical 6 OPS-02 [aws] unknown",
+      "Critical 6 OPS-03 [aws] unknown",
+      "Critical 6 OPS-04 [aws] unknown",
+      "Critical 6 OPS-07 [aws] unknown",
+      "Critical 6 PERF-01 [aws] unknown",
+      "Critical 6 REL-02 [aws] unknown",
+      "Critical 6 REL-10 [aws] unknown",
+      "Critical 6 REL-12 [aws] unknown",
+      "Critical 6 SEC-01 [aws] unknown",
+      "Critical 6 SEC-04 [aws] unknown",
+      "Critical 6 SEC-05 [aws] unknown",
+      "Critical 6 SEC-06 [aws] unknown",
+      "Critical 6 SEC-08 [aws] unknown",
+      "Critical 6 SEC-10 [aws] unknown",
+      "Critical 6 SEC-11 [aws] unknown",
+      "Medium 3 AIR-04 [aws] unknown",
+      "Medium 3 AIR-05 [aws] unknown",
+      "Medium 3 AIR-09 [aws] unknown",
+      "Medium 3 AUTO-04 [aws] unknown",
+      "Medium 3 AUTO-05 [aws] unknown",
+      "Medium 3 AUTO-06 [aws] unknown",
+      "Medium 3 AUTO-07 [aws] unknown",
+      "Medium 3 AUTO-09 [aws] unknown",
+      "Medium 3 COST-02 [aws] unknown",
+      "Medium 3 COST-05 [aws] unknown",
+      "Medium 3 COST-06 [aws] unknown",
+      "Medium 3 COST-07 [aws] unknown",
+      "Medium 3 COST-08 [aws] unknown",
+      "Medium 3 COST-09 [aws] unknown",
+      "Medium 3 OPS-05 [aws] unknown",
+      "Medium 3 OPS-08 [aws] unknown",
+      "Medium 3 OPS-09 [aws] unknown",
+      "Medium 3 PERF-03 [aws] unknown",
+      "Medium 3 PERF-07 [aws] unknown",
+      "Medium 3 PERF-08 [aws] unknown",
+      "Medium 3 REL-06 [aws] unknown",
+      "Medium 3 SUS-01 [aws] unknown",
+      "Medium 3 SUS-02 [aws] unknown",
+      "Medium 3 SUS-03 [aws] unknown",
+      "Medium 3 SUS-04 [aws] unknown",
+      "Medium 3 SUS-05 [aws] unknown"
+    ],
+    "worksWell": [],
+    "advice": [],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [
+        "OPS-01",
+        "OPS-02",
+        "OPS-03",
+        "OPS-04",
+        "OPS-05",
+        "OPS-07",
+        "OPS-08",
+        "OPS-09",
+        "SEC-01",
+        "SEC-02",
+        "SEC-03",
+        "SEC-04",
+        "SEC-05",
+        "SEC-06",
+        "SEC-07",
+        "SEC-08",
+        "SEC-09",
+        "SEC-10",
+        "SEC-11",
+        "SEC-12",
+        "REL-01",
+        "REL-02",
+        "REL-03",
+        "REL-04",
+        "REL-06",
+        "REL-10",
+        "REL-11",
+        "REL-12",
+        "PERF-01",
+        "PERF-03",
+        "PERF-07",
+        "PERF-08",
+        "COST-01",
+        "COST-02",
+        "COST-03",
+        "COST-04",
+        "COST-05",
+        "COST-06",
+        "COST-07",
+        "COST-08",
+        "COST-09",
+        "SUS-01",
+        "SUS-02",
+        "SUS-03",
+        "SUS-04",
+        "SUS-05",
+        "AUTO-01",
+        "AUTO-02",
+        "AUTO-03",
+        "AUTO-04",
+        "AUTO-05",
+        "AUTO-06",
+        "AUTO-07",
+        "AUTO-08",
+        "AUTO-09",
+        "AIR-01",
+        "AIR-02",
+        "AIR-03",
+        "AIR-04",
+        "AIR-05",
+        "AIR-06",
+        "AIR-07",
+        "AIR-08",
+        "AIR-09"
+      ],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  },
+  "WS6 every answer at the top, with documents": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 4,
+      "confidence": {
+        "value": 0.8,
+        "band": "High",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO",
+        "AIR"
+      ],
+      "notAssessed": []
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 4
+        }
+      }
+    ],
+    "findings": [],
+    "worksWell": [
+      "OPS-01 [aws] 4 document",
+      "OPS-02 [aws] 4 document",
+      "OPS-03 [aws] 4 document",
+      "OPS-04 [aws] 4 document",
+      "OPS-05 [aws] 4 document",
+      "OPS-07 [aws] 4 document",
+      "OPS-08 [aws] 4 document",
+      "OPS-09 [aws] 4 document",
+      "SEC-01 [aws] 4 document",
+      "SEC-02 [aws] 4 document",
+      "SEC-03 [aws] 4 document",
+      "SEC-04 [aws] 4 document",
+      "SEC-05 [aws] 4 document",
+      "SEC-06 [aws] 4 document",
+      "SEC-07 [aws] 4 document",
+      "SEC-08 [aws] 4 document",
+      "SEC-09 [aws] 4 document",
+      "SEC-10 [aws] 4 document",
+      "SEC-11 [aws] 4 document",
+      "SEC-12 [aws] 4 document",
+      "REL-01 [aws] 4 document",
+      "REL-02 [aws] 4 document",
+      "REL-03 [aws] 4 document",
+      "REL-04 [aws] 4 document",
+      "REL-06 [aws] 4 document",
+      "REL-10 [aws] 4 document",
+      "REL-11 [aws] 4 document",
+      "REL-12 [aws] 4 document",
+      "PERF-01 [aws] 4 document",
+      "PERF-03 [aws] 4 document",
+      "PERF-07 [aws] 4 document",
+      "PERF-08 [aws] 4 document",
+      "COST-01 [aws] 4 document",
+      "COST-02 [aws] 4 document",
+      "COST-03 [aws] 4 document",
+      "COST-04 [aws] 4 document",
+      "COST-05 [aws] 4 document",
+      "COST-06 [aws] 4 document",
+      "COST-07 [aws] 4 document",
+      "COST-08 [aws] 4 document",
+      "COST-09 [aws] 4 document",
+      "SUS-01 [aws] 4 document",
+      "SUS-02 [aws] 4 document",
+      "SUS-03 [aws] 4 document",
+      "SUS-04 [aws] 4 document",
+      "SUS-05 [aws] 4 document",
+      "AUTO-01 [aws] 4 document",
+      "AUTO-02 [aws] 4 document",
+      "AUTO-03 [aws] 4 document",
+      "AUTO-04 [aws] 4 document",
+      "AUTO-05 [aws] 4 document",
+      "AUTO-06 [aws] 4 document",
+      "AUTO-07 [aws] 4 document",
+      "AUTO-08 [aws] 4 document",
+      "AUTO-09 [aws] 4 document",
+      "AIR-01 [aws] 4 document",
+      "AIR-02 [aws] 4 document",
+      "AIR-03 [aws] 4 document",
+      "AIR-04 [aws] 4 document",
+      "AIR-05 [aws] 4 document",
+      "AIR-06 [aws] 4 document",
+      "AIR-07 [aws] 4 document",
+      "AIR-08 [aws] 4 document",
+      "AIR-09 [aws] 4 document"
+    ],
+    "advice": [],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  },
+  "WS7 stateless batch workload using Not applicable": {
+    "mode": "workshop",
+    "scope": "workload",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "none",
+    "overall": {
+      "score": 3,
+      "confidence": {
+        "value": 0.5,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO"
+      ],
+      "notAssessed": [
+        "AIR"
+      ]
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": false,
+        "rated": false,
+        "score": null,
+        "confidence": null,
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {}
+      }
+    ],
+    "findings": [],
+    "worksWell": [
+      "OPS-01 [aws] 3 stated",
+      "OPS-03 [aws] 3 stated",
+      "OPS-04 [aws] 3 stated",
+      "OPS-05 [aws] 3 stated",
+      "OPS-06 [aws] 3 stated",
+      "OPS-08 [aws] 3 stated",
+      "SEC-02 [aws] 3 stated",
+      "SEC-03 [aws] 3 stated",
+      "SEC-04 [aws] 3 stated",
+      "SEC-05 [aws] 3 stated",
+      "SEC-06 [aws] 3 stated",
+      "SEC-07 [aws] 3 stated",
+      "SEC-08 [aws] 3 stated",
+      "SEC-11 [aws] 3 stated",
+      "SEC-12 [aws] 3 stated",
+      "REL-01 [aws] 3 stated",
+      "REL-02 [aws] 3 stated",
+      "REL-03 [aws] 3 stated",
+      "REL-04 [aws] 3 stated",
+      "REL-05 [aws] 3 stated",
+      "REL-07 [aws] 3 stated",
+      "REL-08 [aws] 3 stated",
+      "REL-09 [aws] 3 stated",
+      "REL-11 [aws] 3 stated",
+      "REL-12 [aws] 3 stated",
+      "PERF-01 [aws] 3 stated",
+      "PERF-02 [aws] 3 stated",
+      "PERF-03 [aws] 3 stated",
+      "PERF-06 [aws] 3 stated",
+      "PERF-07 [aws] 3 stated",
+      "PERF-08 [aws] 3 stated",
+      "COST-01 [aws] 3 stated",
+      "COST-02 [aws] 3 stated",
+      "COST-04 [aws] 3 stated",
+      "COST-05 [aws] 3 stated",
+      "COST-06 [aws] 3 stated",
+      "COST-07 [aws] 3 stated",
+      "COST-08 [aws] 3 stated",
+      "SUS-02 [aws] 3 stated",
+      "SUS-03 [aws] 3 stated",
+      "SUS-04 [aws] 3 stated",
+      "AUTO-01 [aws] 3 stated",
+      "AUTO-02 [aws] 3 stated",
+      "AUTO-03 [aws] 3 stated",
+      "AUTO-04 [aws] 3 stated",
+      "AUTO-05 [aws] 3 stated"
+    ],
+    "advice": [],
+    "coverage": {
+      "asked": 49,
+      "answered": 49,
+      "notInScope": [
+        "OPS-02",
+        "OPS-07",
+        "OPS-09",
+        "SEC-01",
+        "SEC-09",
+        "SEC-10",
+        "REL-06",
+        "REL-10",
+        "COST-03",
+        "COST-09",
+        "SUS-05",
+        "AUTO-06",
+        "AUTO-07",
+        "AUTO-08",
+        "AUTO-09",
+        "AIR-07"
+      ],
+      "notInMode": [],
+      "notApplicable": [
+        {
+          "control": "PERF-04",
+          "clouds": [
+            "aws"
+          ],
+          "rationale": "Overnight batch reconciliation; no interactive users."
+        },
+        {
+          "control": "PERF-05",
+          "clouds": [
+            "aws"
+          ],
+          "rationale": "Overnight batch reconciliation; no interactive users."
+        },
+        {
+          "control": "SUS-01",
+          "clouds": [
+            "aws"
+          ],
+          "rationale": "Region fixed by data residency regulation."
+        }
+      ],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [
+        {
+          "pillar": "AIR",
+          "reason": "AI readiness is not assessed: not scored, not counted as zero, and listed in the coverage statement"
+        }
+      ],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  },
+  "WS8 AI pilots only": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "pilots",
+    "overall": {
+      "score": 2.5,
+      "confidence": {
+        "value": 0.5,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO",
+        "AIR"
+      ],
+      "notAssessed": []
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 2.5,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.5
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 2.5,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.5
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 2.5,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.5
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 2.6,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.6
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 2.6,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.6
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 2.4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.4
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 2.5,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.5
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 2.5,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.5
+        }
+      }
+    ],
+    "findings": [
+      "Medium 3 REL-04 [aws] level 2",
+      "Medium 3 SEC-02 [aws] level 2",
+      "Medium 3 SEC-12 [aws] level 2",
+      "Medium 2 AIR-01 [aws] level 2",
+      "Medium 2 AIR-03 [aws] level 2",
+      "Medium 2 AUTO-02 [aws] level 2",
+      "Medium 2 AUTO-08 [aws] level 2",
+      "Medium 2 COST-04 [aws] level 2",
+      "Medium 2 OPS-02 [aws] level 2",
+      "Medium 2 OPS-04 [aws] level 2",
+      "Medium 2 OPS-07 [aws] level 2",
+      "Medium 2 REL-02 [aws] level 2",
+      "Medium 2 REL-10 [aws] level 2",
+      "Medium 2 REL-12 [aws] level 2",
+      "Medium 2 SEC-04 [aws] level 2",
+      "Medium 2 SEC-06 [aws] level 2",
+      "Medium 2 SEC-08 [aws] level 2",
+      "Medium 2 SEC-10 [aws] level 2",
+      "Low 1 AUTO-04 [aws] level 2",
+      "Low 1 AUTO-06 [aws] level 2",
+      "Low 1 COST-02 [aws] level 2",
+      "Low 1 COST-06 [aws] level 2",
+      "Low 1 COST-08 [aws] level 2",
+      "Low 1 OPS-09 [aws] level 2",
+      "Low 1 PERF-03 [aws] level 2",
+      "Low 1 PERF-08 [aws] level 2",
+      "Low 1 SUS-01 [aws] level 2",
+      "Low 1 SUS-03 [aws] level 2",
+      "Low 1 SUS-05 [aws] level 2"
+    ],
+    "worksWell": [
+      "OPS-01 [aws] 3 stated",
+      "OPS-03 [aws] 3 stated",
+      "OPS-05 [aws] 3 stated",
+      "OPS-08 [aws] 3 stated",
+      "SEC-01 [aws] 3 stated",
+      "SEC-03 [aws] 3 stated",
+      "SEC-05 [aws] 3 stated",
+      "SEC-07 [aws] 3 stated",
+      "SEC-09 [aws] 3 stated",
+      "SEC-11 [aws] 3 stated",
+      "REL-01 [aws] 3 stated",
+      "REL-03 [aws] 3 stated",
+      "REL-06 [aws] 3 stated",
+      "REL-11 [aws] 3 stated",
+      "PERF-01 [aws] 3 stated",
+      "PERF-07 [aws] 3 stated",
+      "COST-01 [aws] 3 stated",
+      "COST-03 [aws] 3 stated",
+      "COST-05 [aws] 3 stated",
+      "COST-07 [aws] 3 stated",
+      "COST-09 [aws] 3 stated",
+      "SUS-02 [aws] 3 stated",
+      "SUS-04 [aws] 3 stated",
+      "AUTO-01 [aws] 3 stated",
+      "AUTO-03 [aws] 3 stated",
+      "AUTO-05 [aws] 3 stated",
+      "AUTO-07 [aws] 3 stated",
+      "AUTO-09 [aws] 3 stated",
+      "AIR-02 [aws] 3 stated",
+      "AIR-07 [aws] 3 stated"
+    ],
+    "advice": [
+      "AIR-04",
+      "AIR-05",
+      "AIR-06",
+      "AIR-08",
+      "AIR-09"
+    ],
+    "coverage": {
+      "asked": 59,
+      "answered": 59,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [
+        "AIR-04",
+        "AIR-05",
+        "AIR-06",
+        "AIR-08",
+        "AIR-09"
+      ],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  },
+  "WS9 recovery objectives at level 1, DR and strategy at level 4": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 2.9,
+      "confidence": {
+        "value": 0.5,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO",
+        "AIR"
+      ],
+      "notAssessed": []
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 2.4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 2.4
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 3,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "byCloud": {
+          "aws": 3
+        }
+      }
+    ],
+    "findings": [
+      "Critical 6 REL-01 [aws] level 1",
+      "Medium 3 REL-04 [aws] level 2 capped",
+      "Medium 3 REL-11 [aws] level 2 capped"
+    ],
+    "worksWell": [
+      "OPS-01 [aws] 3 stated",
+      "OPS-02 [aws] 3 stated",
+      "OPS-03 [aws] 3 stated",
+      "OPS-04 [aws] 3 stated",
+      "OPS-05 [aws] 3 stated",
+      "OPS-07 [aws] 3 stated",
+      "OPS-08 [aws] 3 stated",
+      "OPS-09 [aws] 3 stated",
+      "SEC-01 [aws] 3 stated",
+      "SEC-02 [aws] 3 stated",
+      "SEC-03 [aws] 3 stated",
+      "SEC-04 [aws] 3 stated",
+      "SEC-05 [aws] 3 stated",
+      "SEC-06 [aws] 3 stated",
+      "SEC-07 [aws] 3 stated",
+      "SEC-08 [aws] 3 stated",
+      "SEC-09 [aws] 3 stated",
+      "SEC-10 [aws] 3 stated",
+      "SEC-11 [aws] 3 stated",
+      "SEC-12 [aws] 3 stated",
+      "REL-02 [aws] 3 stated",
+      "REL-03 [aws] 3 stated",
+      "REL-06 [aws] 3 stated",
+      "REL-10 [aws] 3 stated",
+      "REL-12 [aws] 3 stated",
+      "PERF-01 [aws] 3 stated",
+      "PERF-03 [aws] 3 stated",
+      "PERF-07 [aws] 3 stated",
+      "PERF-08 [aws] 3 stated",
+      "COST-01 [aws] 3 stated",
+      "COST-02 [aws] 3 stated",
+      "COST-03 [aws] 3 stated",
+      "COST-04 [aws] 3 stated",
+      "COST-05 [aws] 3 stated",
+      "COST-06 [aws] 3 stated",
+      "COST-07 [aws] 3 stated",
+      "COST-08 [aws] 3 stated",
+      "COST-09 [aws] 3 stated",
+      "SUS-01 [aws] 3 stated",
+      "SUS-02 [aws] 3 stated",
+      "SUS-03 [aws] 3 stated",
+      "SUS-04 [aws] 3 stated",
+      "SUS-05 [aws] 3 stated",
+      "AUTO-01 [aws] 3 stated",
+      "AUTO-02 [aws] 3 stated",
+      "AUTO-03 [aws] 3 stated",
+      "AUTO-04 [aws] 3 stated",
+      "AUTO-05 [aws] 3 stated",
+      "AUTO-06 [aws] 3 stated",
+      "AUTO-07 [aws] 3 stated",
+      "AUTO-08 [aws] 3 stated",
+      "AUTO-09 [aws] 3 stated",
+      "AIR-01 [aws] 3 stated",
+      "AIR-02 [aws] 3 stated",
+      "AIR-03 [aws] 3 stated",
+      "AIR-04 [aws] 3 stated",
+      "AIR-05 [aws] 3 stated",
+      "AIR-06 [aws] 3 stated",
+      "AIR-07 [aws] 3 stated",
+      "AIR-08 [aws] 3 stated",
+      "AIR-09 [aws] 3 stated"
+    ],
+    "advice": [],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011"
+      ]
+    }
+  }
+}

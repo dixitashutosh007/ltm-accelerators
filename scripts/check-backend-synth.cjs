@@ -55,7 +55,7 @@ if (advisory) {
   // 3 scoring routes; FinOps IQ v3 and Sovereign IQ v4 scoring, save/resume and report (and Sovereign IQ's narrative);
   // identity, user administration and reports archive routes.
   const required = ['POST /api/evaluate/cloud-iq', 'POST /api/evaluate/strategy-iq',
-    'POST /api/evaluate/sovereign-iq/v4', 'GET /api/sovereign-iq/assessment', 'POST /api/sovereign-iq/assessment',
+    'POST /api/evaluate/sovereign-iq/v4', 'POST /api/evaluate/well-architected-iq', 'GET /api/sovereign-iq/assessment', 'POST /api/sovereign-iq/assessment',
     'GET /api/sovereign-iq/report', 'POST /api/sovereign-iq/narrative',
     'POST /api/evaluate/modernization-iq', 'POST /api/evaluate/finops-iq/v3', 'GET /api/finops-iq/assessment',
     'POST /api/finops-iq/assessment', 'GET /api/finops-iq/report', 'GET /api/me', 'GET /api/users', 'POST /api/users/create',
@@ -179,9 +179,9 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
 
 // Accelerator access on the server (24 Oct 2026): every accelerator service can read the saved permissions.
 {
-  const services = /(evaluate(finops|sovereign|cloud|strategy|modernization|resilience)iq|manage(finops|sovereign)assessment|(finops|sovereign)iqreport|manageresilience(assessment|evidence))lambda/i;
+  const services = /(evaluate(finops|sovereign|cloud|strategy|modernization|resilience|wellarchitected)iq|manage(finops|sovereign)assessment|(finops|sovereign)iqreport|manageresilience(assessment|evidence))lambda/i;
   const fns = ofType('AWS::Lambda::Function').filter(f => services.test(f.id));
-  check(fns.length === 12, `expected 12 accelerator services, found ${fns.length}`);
+  check(fns.length === 13, `expected 13 accelerator services, found ${fns.length}`);
   for (const f of fns) {
     const env = f.Properties.Environment?.Variables || {};
     check(!!env.REPORTS_BUCKET && 'SUPER_ADMIN_EMAILS' in env && !!env.ADMIN_GROUP, `${f.id} cannot check accelerator access (REPORTS_BUCKET, SUPER_ADMIN_EMAILS, ADMIN_GROUP)`);
@@ -339,7 +339,7 @@ check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.Att
     .some(st => st.Effect === 'Allow' && /ssm:GetParameters/.test([].concat(st.Action).join(',')) && JSON.stringify(st.Resource).includes(String(param?.Properties.Name || '-').replace(/^\//, ''))));
   check(ssmGrant, 'the narrative worker cannot read the table-name parameter');
 }
-for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative']) {
+for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative', 'evaluate-well-architected-iq']) {
   const groups = ofType('AWS::Logs::LogGroup').filter(g => JSON.stringify(g.Properties.LogGroupName ?? '').includes(fn) || g.id.toLowerCase().includes(fn.replace(/-/g, '')));
   check(groups.length > 0 && groups.every(g => g.Properties.RetentionInDays === 365), `${fn} log group must keep logs for one year (found ${groups.map(g => g.Properties.RetentionInDays).join(', ') || 'none'})`);
 }

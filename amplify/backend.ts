@@ -12,6 +12,7 @@ import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { evaluateFinOpsIqFunction } from './functions/evaluate-finops-iq/resource';
 import { evaluateSovereignIqFunction } from './functions/evaluate-sovereign-iq/resource';
+import { evaluateWellArchitectedIqFunction } from './functions/evaluate-well-architected-iq/resource';
 import { evaluateCloudIqFunction } from './functions/evaluate-cloud-iq/resource';
 import { evaluateCostIqFunction } from './functions/evaluate-cost-iq/resource';
 import { evaluateStrategyIqFunction } from './functions/evaluate-strategy-iq/resource';
@@ -42,6 +43,7 @@ export const backend = defineBackend({
   data,
   evaluateFinOpsIqFunction,
   evaluateSovereignIqFunction,
+  evaluateWellArchitectedIqFunction,
   evaluateCloudIqFunction,
   evaluateCostIqFunction,
   evaluateStrategyIqFunction,
@@ -163,7 +165,7 @@ backend.data.resources.cfnResources.amplifyDynamoDbTables['SavedSession'].timeTo
     backend.manageResilienceEvidenceFunction, backend.manageResilienceAssessmentFunction, backend.manageFinOpsAssessmentFunction,
     backend.manageSovereignAssessmentFunction, backend.manageSessionFunction, manage, backend.retentionSweepFunction,
     backend.sovereignIqReportFunction, backend.costIqReportFunction, backend.sovereignIqNarrativeFunction, narrative,
-    backend.costIqNarrativeWorkerFunction, backend.finopsIqReportFunction
+    backend.costIqNarrativeWorkerFunction, backend.finopsIqReportFunction, backend.evaluateWellArchitectedIqFunction
   ];
   const deniedFor = (fn: unknown) => [
     ...AUDIT_CHANGE, ...ASSESSMENT_DELETE, ...ASSESSMENT_WATCH,
@@ -212,7 +214,8 @@ for (const fn of [
   backend.evaluateSovereignIqFunction, backend.evaluateCloudIqFunction,
   backend.evaluateStrategyIqFunction, backend.evaluateModernizationIqFunction, backend.evaluateResilienceIqFunction,
   backend.manageResilienceAssessmentFunction, backend.manageResilienceEvidenceFunction, backend.manageSovereignAssessmentFunction, backend.manageSessionFunction, backend.manageCostAssessmentFunction, backend.sovereignIqReportFunction, backend.costIqReportFunction,
-  backend.sovereignIqNarrativeFunction, backend.costIqNarrativeFunction, backend.evaluateCostIqFunction
+  backend.sovereignIqNarrativeFunction, backend.costIqNarrativeFunction, backend.evaluateCostIqFunction,
+  backend.evaluateWellArchitectedIqFunction
 ]) {
   fn.addEnvironment('REPORTS_BUCKET', REPORTS_BUCKET);
   fn.addEnvironment('SUPER_ADMIN_EMAILS', SUPER_ADMIN_EMAILS);
@@ -324,6 +327,7 @@ const integrations = {
   costNarrative: integrate('AdvisoryCostIqNarrative', backend.costIqNarrativeFunction),
   finopsReport: integrate('AdvisoryFinOpsIqReport', backend.finopsIqReportFunction),
   sovereign: integrate('AdvisorySovereignIq', backend.evaluateSovereignIqFunction),
+  wellArchitected: integrate('AdvisoryWellArchitectedIq', backend.evaluateWellArchitectedIqFunction),
   cloud: integrate('AdvisoryCloudIq', backend.evaluateCloudIqFunction),
   strategy: integrate('AdvisoryStrategyIq', backend.evaluateStrategyIqFunction),
   modernization: integrate('AdvisoryModernizationIq', backend.evaluateModernizationIqFunction),
@@ -343,6 +347,8 @@ route('/api/finops-iq/report', [HttpMethod.GET], integrations.finopsReport);
 // Sovereign IQ (engine v4; Posture IQ is part of it). The v1 engine, the Posture IQ engine and their routes were
 // retired at the switch-over (PLAN S5, 26 Oct 2026).
 route('/api/evaluate/sovereign-iq/v4', [HttpMethod.POST], integrations.sovereign);
+// Well-Architected IQ (W2): scoring only; the page saves assessments as files until the W3 store.
+route('/api/evaluate/well-architected-iq', [HttpMethod.POST], integrations.wellArchitected);
 route('/api/sovereign-iq/assessment', [HttpMethod.GET, HttpMethod.POST], integrations.sovereignAssessment);
 route('/api/sessions', [HttpMethod.GET, HttpMethod.POST], integrations.sessions);
 route('/api/cost-iq/assessment', [HttpMethod.GET, HttpMethod.POST], integrations.costAssessment);

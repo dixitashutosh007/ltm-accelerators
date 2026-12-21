@@ -1,0 +1,3057 @@
+{
+  "catalogueVersion": "0.3.0",
+  "catalogueStatus": "draft",
+  "engineVersion": "0.1.0",
+  "optionRule": "Choose the highest option where every part is true for the scope being assessed. If no option is fully true, choose the first option.",
+  "industries": [
+    "bfsi",
+    "healthcare",
+    "fmcg-rcg",
+    "media-entertainment",
+    "manufacturing",
+    "public-sector",
+    "other"
+  ],
+  "regions": [
+    "us",
+    "eu",
+    "uk",
+    "sa",
+    "ae",
+    "qa",
+    "mea-other"
+  ],
+  "aiProfile": {
+    "question": "Which AI workloads are in scope (models, AI applications or agents running in or called from this cloud estate or workload)?",
+    "options": [
+      {
+        "id": "none",
+        "label": "None",
+        "effect": "AI readiness is not assessed: not scored, not counted as zero, and listed in the coverage statement"
+      },
+      {
+        "id": "pilots",
+        "label": "Pilots or experiments only",
+        "effect": "AIR-01, AIR-02, AIR-03 and AIR-07 are scored; the others are reported as advice for scaling up"
+      },
+      {
+        "id": "production",
+        "label": "At least one AI workload in production",
+        "effect": "All AI readiness controls are scored"
+      }
+    ],
+    "unknownEffect": "All AI readiness controls are scored; Unknown answers count as risk"
+  },
+  "pillars": [
+    {
+      "id": "OPS",
+      "name": "Operational excellence",
+      "cioQuestion": "Can the organisation run, change and improve its cloud workloads safely and predictably?"
+    },
+    {
+      "id": "SEC",
+      "name": "Security",
+      "cioQuestion": "Are identities, data, networks and workloads protected, and are attacks detected and handled?"
+    },
+    {
+      "id": "REL",
+      "name": "Reliability",
+      "cioQuestion": "Will critical workloads keep running, or come back within the time the business can tolerate?"
+    },
+    {
+      "id": "PERF",
+      "name": "Performance efficiency",
+      "cioQuestion": "Do workloads meet their performance targets with resources that fit the demand?"
+    },
+    {
+      "id": "COST",
+      "name": "Cost optimisation",
+      "cioQuestion": "Is cloud spend owned, visible and matched to the value it delivers?"
+    },
+    {
+      "id": "SUS",
+      "name": "Sustainability",
+      "cioQuestion": "Is the environmental impact of the cloud estate measured and kept down?"
+    },
+    {
+      "id": "AUTO",
+      "name": "Automation and AI operations",
+      "cioQuestion": "How much of the estate is built, governed and run by automation, and is AI in operations used safely?"
+    },
+    {
+      "id": "AIR",
+      "name": "AI readiness",
+      "cioQuestion": "Can the cloud estate host AI workloads safely, at the scale and cost the business plans?"
+    }
+  ],
+  "controls": [
+    {
+      "id": "OPS-01",
+      "pillar": "OPS",
+      "area": "Ownership",
+      "title": "Every workload and account has a named owner",
+      "statement": "Each production workload, account, subscription, project or compartment has a named business owner and a named technical owner, recorded where the cloud data can show it."
+    },
+    {
+      "id": "OPS-02",
+      "pillar": "OPS",
+      "area": "Operating model",
+      "title": "Responsibilities for running the cloud are defined across teams, suppliers and providers",
+      "statement": "Who builds, runs, secures and pays for cloud workloads is defined across central platform teams, product teams, managed service providers and each cloud provider's shared-responsibility model, and is applied the same way in every cloud."
+    },
+    {
+      "id": "OPS-03",
+      "pillar": "OPS",
+      "area": "Observability",
+      "title": "Logs, metrics and traces are collected centrally and correlated",
+      "statement": "Workload and platform telemetry is collected into a central place, kept for a defined period, and can be correlated across services and clouds."
+    },
+    {
+      "id": "OPS-04",
+      "pillar": "OPS",
+      "area": "Incidents",
+      "title": "Incidents are handled through a defined process and learned from",
+      "statement": "There is an on-call rota, severity levels, runbooks for known failures, and a blameless review after every major incident whose actions are tracked to closure."
+    },
+    {
+      "id": "OPS-05",
+      "pillar": "OPS",
+      "area": "Change",
+      "title": "Changes reach production in small, reversible steps",
+      "statement": "Changes are small, tested automatically, released progressively (for example canary or blue-green) and can be rolled back quickly."
+    },
+    {
+      "id": "OPS-06",
+      "pillar": "OPS",
+      "area": "Readiness",
+      "title": "Workloads pass an operational readiness review before go-live",
+      "statement": "Before go-live, each workload is checked for monitoring, runbooks, backups, support routing, security sign-off and capacity."
+    },
+    {
+      "id": "OPS-07",
+      "pillar": "OPS",
+      "area": "Landing zone",
+      "title": "The cloud estate sits in a governed landing zone",
+      "statement": "Accounts, subscriptions, projects or compartments follow a defined hierarchy that separates production from non-production, with shared identity, logging and network services held centrally, and network connectivity, DNS and address space designed centrally."
+    },
+    {
+      "id": "OPS-08",
+      "pillar": "OPS",
+      "area": "Improvement",
+      "title": "Operations are measured and improved continuously",
+      "statement": "Operational metrics (incidents, toil, change failure rate, time to restore) are reviewed regularly and improvements are planned into team backlogs."
+    },
+    {
+      "id": "OPS-09",
+      "pillar": "OPS",
+      "area": "Provider support",
+      "title": "Provider support and service health match workload criticality",
+      "statement": "The support plan with each cloud provider fits the criticality of the workloads, and provider service-health events are routed to the people on call."
+    },
+    {
+      "id": "SEC-01",
+      "pillar": "SEC",
+      "area": "Governance",
+      "title": "A security baseline is defined and measured across all clouds",
+      "statement": "A security baseline mapped to a recognised framework is applied to every account, and the result is measured continuously and reported to leadership."
+    },
+    {
+      "id": "SEC-02",
+      "pillar": "SEC",
+      "area": "Identity",
+      "title": "People sign in through a central identity provider with strong authentication",
+      "statement": "Human access to every cloud goes through a central identity provider with multi-factor authentication; there are no long-lived user access keys and root or break-glass accounts are locked down."
+    },
+    {
+      "id": "SEC-03",
+      "pillar": "SEC",
+      "area": "Identity",
+      "title": "Permissions follow least privilege and privileged access is time-limited",
+      "statement": "Permissions are granted to roles, reviewed regularly, unused access is removed, and privileged access is granted just in time with approval."
+    },
+    {
+      "id": "SEC-04",
+      "pillar": "SEC",
+      "area": "Identity",
+      "title": "Workloads use managed identities and a secrets vault",
+      "statement": "Workloads authenticate with platform-managed identities; secrets that remain are kept in a vault and rotated automatically, never in code or images."
+    },
+    {
+      "id": "SEC-05",
+      "pillar": "SEC",
+      "area": "Network",
+      "title": "Networks are segmented and exposure to the internet is controlled",
+      "statement": "Networks are segmented by sensitivity, management ports are not open to the internet, services are reached privately where possible, and internet entry points have web-application and DDoS protection."
+    },
+    {
+      "id": "SEC-06",
+      "pillar": "SEC",
+      "area": "Data",
+      "title": "Data is classified and the classification drives controls",
+      "statement": "Data held in the cloud is classified by sensitivity, the classification is recorded on the resources that hold it, and controls follow from it."
+    },
+    {
+      "id": "SEC-07",
+      "pillar": "SEC",
+      "area": "Data",
+      "title": "Data is encrypted at rest and in transit, with keys under defined control",
+      "statement": "All data stores and connections are encrypted; keys for sensitive data are customer-managed, rotated, and their access is logged."
+    },
+    {
+      "id": "SEC-08",
+      "pillar": "SEC",
+      "area": "Workloads",
+      "title": "Compute is hardened, patched and scanned for vulnerabilities",
+      "statement": "Images are built from hardened baselines, patched within defined windows, and hosts, containers and functions are scanned for vulnerabilities continuously."
+    },
+    {
+      "id": "SEC-09",
+      "pillar": "SEC",
+      "area": "Detection",
+      "title": "Audit logging and threat detection cover the whole estate",
+      "statement": "Audit logs are on for every account and region, stored centrally where workload admins cannot change them, and threat detection feeds a monitored security operations process."
+    },
+    {
+      "id": "SEC-10",
+      "pillar": "SEC",
+      "area": "Response",
+      "title": "Security incidents follow tested playbooks, including regulator notice",
+      "statement": "There are playbooks for common cloud incidents, forensic access is prepared, notification deadlines that apply are known, and the process is exercised."
+    },
+    {
+      "id": "SEC-11",
+      "pillar": "SEC",
+      "area": "Supply chain",
+      "title": "Security is built into development and the software supply chain",
+      "statement": "Code, dependencies, container images and infrastructure code are scanned in the pipeline, artefacts are signed, and findings block release by policy."
+    },
+    {
+      "id": "SEC-12",
+      "pillar": "SEC",
+      "area": "Data",
+      "title": "No storage or snapshots are exposed to the public by mistake",
+      "statement": "Public access to object storage, disk snapshots and database snapshots is blocked by default at account level, and any intentional public data is approved and recorded."
+    },
+    {
+      "id": "REL-01",
+      "pillar": "REL",
+      "area": "Objectives",
+      "title": "Recovery objectives are set for each critical workload",
+      "statement": "Every workload is tiered by business criticality, and each critical workload has a recovery time objective and a recovery point objective agreed with the business, based on the impact of disruption."
+    },
+    {
+      "id": "REL-02",
+      "pillar": "REL",
+      "area": "Fault isolation",
+      "title": "Critical workloads survive the loss of a zone",
+      "statement": "Critical tiers run across at least two availability zones, with no single-zone component that stops the service. Where a region has only one zone (for example single-availability-domain OCI regions), spread across fault domains counts as partial protection only: fault domains and Azure availability sets protect against hardware failure, not the loss of a data centre."
+    },
+    {
+      "id": "REL-03",
+      "pillar": "REL",
+      "area": "Backup",
+      "title": "Backups are automated, tested and out of reach of production administrators",
+      "statement": "Backups of all critical data are automated and restore-tested. At least one copy is held in a separate account, subscription, project or tenancy that production administrators cannot change, under a retention lock that no one can shorten or remove once it takes effect, and recovery points are checked for safety before use."
+    },
+    {
+      "id": "REL-04",
+      "pillar": "REL",
+      "area": "Disaster recovery",
+      "title": "Disaster recovery is tested against the objectives",
+      "statement": "Disaster recovery is exercised end to end at least yearly, and the measured recovery time and data loss are compared with the objectives."
+    },
+    {
+      "id": "REL-05",
+      "pillar": "REL",
+      "area": "Demand",
+      "title": "Workloads scale with demand automatically",
+      "statement": "Critical workloads scale out and in automatically on demand signals, and their scaling behaviour has been proven under load beyond expected peaks. Latency and throughput testing against targets is assessed in PERF-06."
+    },
+    {
+      "id": "REL-06",
+      "pillar": "REL",
+      "area": "Limits",
+      "title": "Service quotas and limits are monitored with headroom",
+      "statement": "Quotas and service limits are tracked against usage, with alerts and headroom for failover and peak demand."
+    },
+    {
+      "id": "REL-07",
+      "pillar": "REL",
+      "area": "Design",
+      "title": "Dependencies are mapped and failure modes designed for",
+      "statement": "Each critical workload's dependencies are mapped, failure modes analysed, and the design uses timeouts, retries with backoff, and graceful degradation."
+    },
+    {
+      "id": "REL-08",
+      "pillar": "REL",
+      "area": "Health",
+      "title": "Workload health is monitored against service-level objectives",
+      "statement": "Health is measured from the user's point of view against service-level objectives, and alerts fire on symptoms before users notice."
+    },
+    {
+      "id": "REL-09",
+      "pillar": "REL",
+      "area": "Testing",
+      "title": "Resilience is tested by injecting faults",
+      "statement": "Fault injection (chaos) experiments are run against critical workloads in a controlled way, and the findings are fixed."
+    },
+    {
+      "id": "REL-10",
+      "pillar": "REL",
+      "area": "Concentration",
+      "title": "Concentration on one provider or region is assessed and exit is planned",
+      "statement": "The organisation knows which critical services depend on a single region or provider, has decided which risks to accept, and has an exit or alternative plan for the rest."
+    },
+    {
+      "id": "REL-11",
+      "pillar": "REL",
+      "area": "Recovery strategy",
+      "title": "Recovery strategy matches the objectives",
+      "statement": "Each critical workload has a defined recovery strategy (backup and restore, pilot light, warm standby, hot standby or active-passive, or active-active) deployed to a separate region or location, with data replicated or copied there, encryption keys and enough capacity and quota available there, and a planned return to the primary, so that the strategy can meet the workload's recovery time and recovery point objectives."
+    },
+    {
+      "id": "REL-12",
+      "pillar": "REL",
+      "area": "Recovery dependencies",
+      "title": "Recovery does not depend on what has failed",
+      "statement": "Recovery of critical workloads still works when the failed region's control plane, the primary identity provider or production credentials are unavailable: recovery shifts load to capacity that already exists, routes traffic with health checks rather than record changes, has an identity path independent of the primary identity provider, and keeps the infrastructure code, configuration, keys and secrets it needs outside the failure domain."
+    },
+    {
+      "id": "PERF-01",
+      "pillar": "PERF",
+      "area": "Targets",
+      "title": "Performance targets are set for critical user journeys",
+      "statement": "Critical user journeys have latency and throughput targets agreed with the business, with the cost of meeting them understood, and are measured in production."
+    },
+    {
+      "id": "PERF-02",
+      "pillar": "PERF",
+      "area": "Architecture",
+      "title": "Services and architecture patterns are chosen for the workload's needs",
+      "statement": "Compute, data and integration services are chosen against documented requirements, with managed services preferred where they fit, and choices are revisited as offerings change."
+    },
+    {
+      "id": "PERF-03",
+      "pillar": "PERF",
+      "area": "Compute",
+      "title": "Compute is right-sized for performance and on current generations",
+      "statement": "Instance types and sizes match measured use in both directions (no resource that breaches its performance target for lack of capacity, none far above need), current generations are used, and recommendations are acted on."
+    },
+    {
+      "id": "PERF-04",
+      "pillar": "PERF",
+      "area": "Data",
+      "title": "Data stores are designed and tuned for their access patterns",
+      "statement": "Data stores match access patterns, with caching, read replicas, partitioning and indexing where needed, and query performance is monitored."
+    },
+    {
+      "id": "PERF-05",
+      "pillar": "PERF",
+      "area": "Network",
+      "title": "Network paths and content delivery suit where users are",
+      "statement": "Workloads are placed near users, content is served through a content delivery network where it helps, and private connectivity is sized for hybrid traffic."
+    },
+    {
+      "id": "PERF-06",
+      "pillar": "PERF",
+      "area": "Testing",
+      "title": "Performance is tested before release",
+      "statement": "Load and performance tests run before release for critical workloads, with latency and throughput compared with targets. Scaling behaviour under load is assessed in REL-05."
+    },
+    {
+      "id": "PERF-07",
+      "pillar": "PERF",
+      "area": "Optimisation",
+      "title": "Performance data drives continuous optimisation",
+      "statement": "Performance data is collected continuously, regressions are detected, and optimisation work is planned into backlogs."
+    },
+    {
+      "id": "PERF-08",
+      "pillar": "PERF",
+      "area": "Capacity",
+      "title": "Capacity is planned ahead of known demand",
+      "statement": "Capacity for seasonal and planned peaks is forecast and, where supply is uncertain, reserved ahead. Accelerator capacity is assessed in AIR-05 and quota headroom in REL-06."
+    },
+    {
+      "id": "COST-01",
+      "pillar": "COST",
+      "area": "Accountability",
+      "title": "Cloud spend is allocated to accountable owners",
+      "statement": "More than 90% of cloud cost, measured by cost, is allocated to an accountable team, product or cost centre, using tags, labels, account structure or shared-cost rules, and owners see their own costs."
+    },
+    {
+      "id": "COST-02",
+      "pillar": "COST",
+      "area": "Visibility",
+      "title": "Budgets, forecasts and anomaly alerts are in place",
+      "statement": "Teams have budgets with alerts, unexpected cost increases are detected automatically and explained quickly, and forecasts are compared with actuals."
+    },
+    {
+      "id": "COST-03",
+      "pillar": "COST",
+      "area": "Rates",
+      "title": "Commitment discounts cover steady usage",
+      "statement": "Steady usage is covered by commitment discounts or negotiated rates, with coverage and utilisation managed actively."
+    },
+    {
+      "id": "COST-04",
+      "pillar": "COST",
+      "area": "Waste",
+      "title": "Idle and orphaned resources are removed regularly",
+      "statement": "Idle and orphaned resources (unattached disks, old snapshots, unused IP addresses, idle load balancers and instances) are found and removed on a regular cycle, with owners accountable. Standby capacity kept for recovery is tagged and excluded. Right-sizing is assessed in PERF-03."
+    },
+    {
+      "id": "COST-05",
+      "pillar": "COST",
+      "area": "Environments",
+      "title": "Non-production environments run only when needed",
+      "statement": "Non-production environments are switched off outside working hours by default, and temporary environments expire automatically."
+    },
+    {
+      "id": "COST-06",
+      "pillar": "COST",
+      "area": "Data",
+      "title": "Storage is tiered and expired by policy, and data transfer is watched",
+      "statement": "Lifecycle policies move data to cheaper tiers and expire old snapshots and backups on all storage, and the largest data-transfer flows between zones, regions, on-premises and the internet are monitored and designed for cost. Data retention and deletion are assessed in SUS-03."
+    },
+    {
+      "id": "COST-07",
+      "pillar": "COST",
+      "area": "Value",
+      "title": "Unit costs link cloud spend to business value",
+      "statement": "The cost of serving one customer, transaction or unit of output is known for key products and trended over time."
+    },
+    {
+      "id": "COST-08",
+      "pillar": "COST",
+      "area": "Design",
+      "title": "Cost is a criterion in architecture decisions",
+      "statement": "Expected running cost is estimated and approved before new workloads or major changes, and cost is reviewed in architecture reviews and workload placement."
+    },
+    {
+      "id": "COST-09",
+      "pillar": "COST",
+      "area": "Guardrails",
+      "title": "Cost policies are enforced automatically",
+      "statement": "Mandatory tags, allowed regions and resource sizes, and budget actions that restrict spend when a limit is reached are enforced by policy rather than by request. How guardrails are engineered (code, tests, exceptions) is assessed in AUTO-03."
+    },
+    {
+      "id": "SUS-01",
+      "pillar": "SUS",
+      "area": "Placement",
+      "title": "Region choice weighs carbon alongside latency and compliance",
+      "statement": "Where requirements allow, workloads are placed in regions with lower carbon intensity, and the trade-off is recorded."
+    },
+    {
+      "id": "SUS-02",
+      "pillar": "SUS",
+      "area": "Utilisation",
+      "title": "Utilisation of production compute is measured and targeted",
+      "statement": "Utilisation is measured and targeted for production compute, and elastic or scale-to-zero designs are used where demand varies. Idle-resource removal is assessed in COST-04, right-sizing in PERF-03 and scaling in REL-05."
+    },
+    {
+      "id": "SUS-03",
+      "pillar": "SUS",
+      "area": "Data",
+      "title": "Data is minimised and kept only as long as needed",
+      "statement": "Retention periods are set and enforced, and duplicate, unused and obsolete data is deleted. Moving data to cheaper tiers is assessed in COST-06."
+    },
+    {
+      "id": "SUS-04",
+      "pillar": "SUS",
+      "area": "Hardware",
+      "title": "Efficient hardware and managed services are preferred",
+      "statement": "The share of compute on energy-efficient processor families and on managed or serverless services is known and rising where requirements allow."
+    },
+    {
+      "id": "SUS-05",
+      "pillar": "SUS",
+      "area": "Measurement",
+      "title": "Cloud emissions are measured and reported",
+      "statement": "Cloud emissions are measured with the providers' carbon tools, reported to leadership, and reviewed alongside cost."
+    },
+    {
+      "id": "AUTO-01",
+      "pillar": "AUTO",
+      "area": "Infrastructure as code",
+      "title": "Infrastructure is defined and changed through code",
+      "statement": "Cloud infrastructure is created and changed through version-controlled code; console changes in production are rare and detected."
+    },
+    {
+      "id": "AUTO-02",
+      "pillar": "AUTO",
+      "area": "Pipelines",
+      "title": "Applications and infrastructure ship through automated pipelines",
+      "statement": "Applications and infrastructure are built, tested and deployed through automated pipelines with approvals recorded, not by individuals."
+    },
+    {
+      "id": "AUTO-03",
+      "pillar": "AUTO",
+      "area": "Policy as code",
+      "title": "Guardrails are enforced as policy as code",
+      "statement": "Preventive and detective guardrails (security and data location) are written as code, tested, versioned and applied across all accounts. The content of cost policies is assessed in COST-09; this control assesses how all guardrails are engineered."
+    },
+    {
+      "id": "AUTO-04",
+      "pillar": "AUTO",
+      "area": "Drift",
+      "title": "Configuration drift is detected and corrected",
+      "statement": "Differences between deployed configuration and the intended state are detected continuously and corrected, automatically where safe."
+    },
+    {
+      "id": "AUTO-05",
+      "pillar": "AUTO",
+      "area": "Remediation",
+      "title": "Routine operations and known failures are handled by automation",
+      "statement": "Routine operational tasks and responses to known failures run as automated runbooks, with humans handling only new situations."
+    },
+    {
+      "id": "AUTO-06",
+      "pillar": "AUTO",
+      "area": "Platform",
+      "title": "Teams use self-service paths to provision approved patterns",
+      "statement": "Engineering teams provision approved, pre-secured patterns through a self-service platform instead of tickets."
+    },
+    {
+      "id": "AUTO-07",
+      "pillar": "AUTO",
+      "area": "AIOps",
+      "title": "Machine learning helps detect and correlate operational events",
+      "statement": "Anomaly detection and event correlation using machine learning reduce alert noise and point teams to likely causes."
+    },
+    {
+      "id": "AUTO-08",
+      "pillar": "AUTO",
+      "area": "AI in operations",
+      "title": "AI assistants and agents in operations are governed",
+      "statement": "Where AI assistants or agents write infrastructure code, triage incidents or act on the estate, each runs under its own scoped identity, its actions are logged, and changes to production need human approval."
+    },
+    {
+      "id": "AUTO-09",
+      "pillar": "AUTO",
+      "area": "Speed",
+      "title": "Production-ready environments can be provisioned quickly",
+      "statement": "A production-grade environment, with networking, identity, security and monitoring in place, can be provisioned quickly from an approved request."
+    },
+    {
+      "id": "AIR-01",
+      "pillar": "AIR",
+      "area": "Data foundations",
+      "title": "Data for AI is governed, catalogued and of known quality",
+      "statement": "The data AI will use is catalogued, has named owners, quality measures and lineage, and can be reached through governed access, whatever the platform architecture."
+    },
+    {
+      "id": "AIR-02",
+      "pillar": "AIR",
+      "area": "Data access",
+      "title": "Access to data for AI follows its classification",
+      "statement": "Data used for training, retrieval or prompts is checked against its classification; retrieval indexes and vector stores keep the source's access rules; and access by AI services is limited and logged."
+    },
+    {
+      "id": "AIR-03",
+      "pillar": "AIR",
+      "area": "Model hosting",
+      "title": "Where models run, and what happens to the data, is controlled",
+      "statement": "The organisation knows where each model runs and where its prompts and responses are processed and stored, uses only approved models and services, keeps processing within the geographies its data requires, and uses private network paths for sensitive use."
+    },
+    {
+      "id": "AIR-04",
+      "pillar": "AIR",
+      "area": "MLOps",
+      "title": "Models are built, evaluated and deployed through a governed platform",
+      "statement": "Models and prompts are versioned in a registry, evaluated against versioned evaluation data sets before release, deployed through pipelines, and can be rolled back."
+    },
+    {
+      "id": "AIR-05",
+      "pillar": "AIR",
+      "area": "Capacity",
+      "title": "Accelerator capacity and quotas match AI plans",
+      "statement": "GPU and accelerator quotas, model throughput quotas (tokens or requests per minute, provisioned throughput) and regional availability are planned against the AI roadmap."
+    },
+    {
+      "id": "AIR-06",
+      "pillar": "AIR",
+      "area": "Guardrails",
+      "title": "AI applications have guardrails and are tested against misuse",
+      "statement": "AI applications filter harmful content, detect prompt injection, protect personal data, and are tested adversarially before release and after major changes."
+    },
+    {
+      "id": "AIR-07",
+      "pillar": "AIR",
+      "area": "Governance",
+      "title": "AI risk is governed through a recognised framework",
+      "statement": "AI use cases are inventoried, risk-assessed and approved under a recognised framework (for example the NIST AI Risk Management Framework or ISO/IEC 42001), and the inventory matches the AI services actually found in the cloud estate."
+    },
+    {
+      "id": "AIR-08",
+      "pillar": "AIR",
+      "area": "AI cost",
+      "title": "AI costs are visible per use case and managed",
+      "statement": "Model, accelerator and token costs are allocated per use case, cost per request or transaction is known, and the levers specific to AI (model choice, prompt length, caching, batch processing, provisioned versus on-demand capacity) are reviewed. Allocation and unit cost across the estate are assessed in COST-01 and COST-07."
+    },
+    {
+      "id": "AIR-09",
+      "pillar": "AIR",
+      "area": "Observability",
+      "title": "AI systems are monitored, and AI incidents are handled",
+      "statement": "Prompts, responses and model behaviour are logged within privacy limits and monitored for quality, drift and latency. AI-specific incidents (harmful output, data leakage, model failure) have an owner, a playbook and a way to roll back or switch off the feature."
+    }
+  ],
+  "questions": [
+    {
+      "id": "OPS-01-Q1",
+      "control": "OPS-01",
+      "type": "objective",
+      "text": "What share of production resources carries an owner tag or label that names an accountable team?",
+      "help": "If coverage is not measured and cannot be measured in the session, answer Unknown.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "None: no owner tag or label in use"
+        },
+        {
+          "id": "o1",
+          "label": "1% to 24%"
+        },
+        {
+          "id": "o2",
+          "label": "25% to 74%"
+        },
+        {
+          "id": "o3",
+          "label": "75% to 94%"
+        },
+        {
+          "id": "o4",
+          "label": "95% or more, enforced at creation"
+        }
+      ]
+    },
+    {
+      "id": "OPS-02-Q1",
+      "control": "OPS-02",
+      "type": "objective",
+      "text": "How clearly are responsibilities for running cloud workloads divided between internal teams, managed service providers and the cloud provider?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not defined; responsibilities assumed"
+        },
+        {
+          "id": "o1",
+          "label": "Defined for some internal teams; supplier and provider responsibilities not mapped"
+        },
+        {
+          "id": "o2",
+          "label": "A responsibility matrix covers internal teams and suppliers for production"
+        },
+        {
+          "id": "o3",
+          "label": "Plus the provider's shared-responsibility split mapped per service, reflected in supplier contracts and on-call rotas, consistent across clouds"
+        },
+        {
+          "id": "o4",
+          "label": "Plus reviewed at least yearly and after supplier or organisation changes, with gaps found in incidents fed back"
+        }
+      ]
+    },
+    {
+      "id": "OPS-03-Q1",
+      "control": "OPS-03",
+      "type": "objective",
+      "text": "How well can your teams see what is happening in production systems, from logs, metrics and traces, in one place?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not collected beyond defaults"
+        },
+        {
+          "id": "o1",
+          "label": "Collected per team or per cloud, not correlated"
+        },
+        {
+          "id": "o2",
+          "label": "Central logs and metrics for production"
+        },
+        {
+          "id": "o3",
+          "label": "Central logs, metrics and distributed traces, correlated"
+        },
+        {
+          "id": "o4",
+          "label": "Correlated across every account and cloud in scope, with service-level dashboards"
+        }
+      ]
+    },
+    {
+      "id": "OPS-04-Q1",
+      "control": "OPS-04",
+      "type": "rating",
+      "text": "How mature is incident management for cloud workloads?",
+      "levels": [
+        "No defined process; incidents handled ad hoc",
+        "On-call exists; no runbooks or reviews",
+        "Severities, runbooks (including for provider outages) and reviews for major incidents",
+        "Reviews for all significant incidents, actions tracked to closure, stakeholder communication defined",
+        "Incident data trended and used to drive engineering priorities"
+      ]
+    },
+    {
+      "id": "OPS-05-Q1",
+      "control": "OPS-05",
+      "type": "objective",
+      "text": "How are production changes released for critical workloads?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Manually, without a rollback plan"
+        },
+        {
+          "id": "o1",
+          "label": "Scripted, rollback is manual"
+        },
+        {
+          "id": "o2",
+          "label": "Defined, tested rollback for most workloads"
+        },
+        {
+          "id": "o3",
+          "label": "Progressive delivery with health checks"
+        },
+        {
+          "id": "o4",
+          "label": "Progressive delivery with automatic rollback and tracked change-failure rate"
+        }
+      ]
+    },
+    {
+      "id": "OPS-06-Q1",
+      "control": "OPS-06",
+      "type": "rating",
+      "text": "How consistently are workloads checked for operational readiness before go-live?",
+      "levels": [
+        "No readiness review",
+        "Informal review for some workloads",
+        "Checklist used for most new workloads",
+        "Mandatory review with sign-off for all production workloads",
+        "Review automated where possible and refreshed after major changes"
+      ]
+    },
+    {
+      "id": "OPS-07-Q1",
+      "control": "OPS-07",
+      "type": "objective",
+      "text": "How is the cloud estate organised into accounts, subscriptions, projects or compartments?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Single account or mixed use, no hierarchy"
+        },
+        {
+          "id": "o1",
+          "label": "Some separation, no shared central services"
+        },
+        {
+          "id": "o2",
+          "label": "Defined hierarchy, production separated"
+        },
+        {
+          "id": "o3",
+          "label": "Hierarchy applied to every account, shared identity, logging and network held centrally"
+        },
+        {
+          "id": "o4",
+          "label": "Landing zone as code; new accounts created only through it"
+        }
+      ]
+    },
+    {
+      "id": "OPS-08-Q1",
+      "control": "OPS-08",
+      "type": "rating",
+      "text": "How are operational metrics used to improve operations?",
+      "levels": [
+        "Not measured",
+        "Some metrics, not reviewed",
+        "Reviewed periodically by operations",
+        "Reviewed with engineering and business; improvements planned",
+        "Improvement targets set and tracked; toil reduced year on year"
+      ]
+    },
+    {
+      "id": "OPS-09-Q1",
+      "control": "OPS-09",
+      "type": "objective",
+      "text": "How are cloud provider support and service-health notifications set up for critical workloads?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Basic or free support on accounts running critical workloads, and health notices not set up"
+        },
+        {
+          "id": "o1",
+          "label": "Paid support on some of those accounts, or notices reach only a shared mailbox"
+        },
+        {
+          "id": "o2",
+          "label": "Support tier matched to criticality on every account running critical workloads, and notices reach the owning team"
+        },
+        {
+          "id": "o3",
+          "label": "Plus health events routed to on-call, with a provider escalation path agreed"
+        },
+        {
+          "id": "o4",
+          "label": "Plus health events feed incident tooling automatically, and provider escalation exercised in the last 12 months"
+        }
+      ]
+    },
+    {
+      "id": "SEC-01-Q1",
+      "control": "SEC-01",
+      "type": "objective",
+      "text": "How is the cloud security baseline applied and measured?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No baseline"
+        },
+        {
+          "id": "o1",
+          "label": "Written, not measured"
+        },
+        {
+          "id": "o2",
+          "label": "Measured in some accounts or clouds"
+        },
+        {
+          "id": "o3",
+          "label": "Measured in all clouds, reported to leadership"
+        },
+        {
+          "id": "o4",
+          "label": "Measured everywhere, exceptions time-limited, trend reported to the board"
+        }
+      ]
+    },
+    {
+      "id": "SEC-02-Q1",
+      "control": "SEC-02",
+      "type": "objective",
+      "text": "How do people sign in to the cloud consoles and APIs?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Local users, passwords or long-lived keys"
+        },
+        {
+          "id": "o1",
+          "label": "Central sign-in for some clouds, MFA optional"
+        },
+        {
+          "id": "o2",
+          "label": "Central sign-in with MFA for most users"
+        },
+        {
+          "id": "o3",
+          "label": "Central sign-in with phishing-resistant MFA for all, no long-lived user keys"
+        },
+        {
+          "id": "o4",
+          "label": "Plus conditional access by device and risk, monitored break-glass accounts"
+        }
+      ]
+    },
+    {
+      "id": "SEC-03-Q1",
+      "control": "SEC-03",
+      "type": "rating",
+      "text": "How well are cloud permissions kept to least privilege, and how is privileged access controlled?",
+      "levels": [
+        "Broad admin rights are common",
+        "Roles defined; reviews rare",
+        "Periodic reviews; some unused access removed",
+        "Regular reviews, unused access removed, privileged access just in time",
+        "Permissions generated from observed use; privileged sessions recorded"
+      ]
+    },
+    {
+      "id": "SEC-04-Q1",
+      "control": "SEC-04",
+      "type": "rating",
+      "text": "How do workloads authenticate and how are secrets stored and rotated?",
+      "levels": [
+        "Secrets in code or config files",
+        "Some secrets in a vault; machine keys long-lived",
+        "Most secrets in a vault",
+        "Managed identities by default; vault with rotation for the rest",
+        "Secret scanning blocks commits; no long-lived machine keys remain"
+      ]
+    },
+    {
+      "id": "SEC-05-Q1",
+      "control": "SEC-05",
+      "type": "objective",
+      "text": "How are cloud networks segmented and protected from the internet?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Flat, with management ports open to the internet"
+        },
+        {
+          "id": "o1",
+          "label": "Some segmentation, some open ports"
+        },
+        {
+          "id": "o2",
+          "label": "Segmented, no open management ports"
+        },
+        {
+          "id": "o3",
+          "label": "Plus private endpoints and protected internet entry points"
+        },
+        {
+          "id": "o4",
+          "label": "Plus continuous exposure monitoring with automatic remediation"
+        }
+      ]
+    },
+    {
+      "id": "SEC-06-Q1",
+      "control": "SEC-06",
+      "type": "rating",
+      "text": "How is data classified, and does the classification drive cloud controls?",
+      "levels": [
+        "No classification",
+        "Policy exists, not applied",
+        "Applied to major data stores",
+        "Recorded on resources and used to set controls",
+        "Discovered automatically and checked against where data actually sits"
+      ]
+    },
+    {
+      "id": "SEC-07-Q1",
+      "control": "SEC-07",
+      "type": "objective",
+      "text": "How are data at rest and in transit encrypted, and who controls the keys for sensitive data?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not enforced"
+        },
+        {
+          "id": "o1",
+          "label": "Provider defaults at rest only"
+        },
+        {
+          "id": "o2",
+          "label": "At rest and in transit everywhere, provider-managed keys"
+        },
+        {
+          "id": "o3",
+          "label": "Plus customer-managed, rotated, logged keys for sensitive data"
+        },
+        {
+          "id": "o4",
+          "label": "Plus key ownership matched to classification and revocation tested"
+        }
+      ]
+    },
+    {
+      "id": "SEC-08-Q1",
+      "control": "SEC-08",
+      "type": "rating",
+      "text": "How are compute resources hardened, patched and scanned?",
+      "levels": [
+        "No scanning; patching ad hoc",
+        "Scanning on some hosts; patching irregular",
+        "Scanning and patching for most production compute",
+        "Hardened images, continuous scanning of hosts and containers, patch windows met",
+        "Hosts rebuilt from patched images rather than patched in place; exposure measured and reported"
+      ]
+    },
+    {
+      "id": "SEC-09-Q1",
+      "control": "SEC-09",
+      "type": "objective",
+      "text": "How are audit logs and threat detection set up across the estate?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Partial logs, no detection"
+        },
+        {
+          "id": "o1",
+          "label": "Logs per account, some detection"
+        },
+        {
+          "id": "o2",
+          "label": "Central logs, detection across clouds"
+        },
+        {
+          "id": "o3",
+          "label": "Tamper-protected logs, detections triaged by a monitored team"
+        },
+        {
+          "id": "o4",
+          "label": "Tuned detections, correlated across every account and cloud in scope, with partly automated response"
+        }
+      ]
+    },
+    {
+      "id": "SEC-10-Q1",
+      "control": "SEC-10",
+      "type": "rating",
+      "text": "How prepared is the organisation to respond to a cloud security incident?",
+      "levels": [
+        "No cloud incident playbooks",
+        "General playbooks, not cloud-specific",
+        "Cloud playbooks and forensic access prepared",
+        "Exercised at least yearly, notification deadlines built in",
+        "Exercised with business and legal; lessons tracked; parts automated"
+      ]
+    },
+    {
+      "id": "SEC-11-Q1",
+      "control": "SEC-11",
+      "type": "rating",
+      "text": "How is security built into delivery pipelines and the software supply chain?",
+      "levels": [
+        "No security checks in delivery",
+        "Ad hoc scanning",
+        "Scanning in pipelines for most workloads",
+        "Code, dependency, image and infrastructure-code scanning, with release gates",
+        "Signed artefacts and provenance checked at deploy"
+      ]
+    },
+    {
+      "id": "SEC-12-Q1",
+      "control": "SEC-12",
+      "type": "objective",
+      "text": "Are storage buckets, disk snapshots and database snapshots protected from public access?",
+      "help": "Normally filled in from the automated scan; the consultant confirms.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Unapproved public resources found"
+        },
+        {
+          "id": "o1",
+          "label": "Public resources known but not approved"
+        },
+        {
+          "id": "o2",
+          "label": "No unapproved public resources, no default block"
+        },
+        {
+          "id": "o3",
+          "label": "Public access blocked by default at account level"
+        },
+        {
+          "id": "o4",
+          "label": "Blocked by policy everywhere; exceptions approved and monitored"
+        }
+      ]
+    },
+    {
+      "id": "REL-01-Q1",
+      "control": "REL-01",
+      "type": "objective",
+      "text": "Are recovery time and recovery point objectives agreed with the business for critical workloads?",
+      "help": "In workload scope, choose o2 if the objectives are agreed with the business but not based on an impact assessment.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No recovery objectives"
+        },
+        {
+          "id": "o1",
+          "label": "Objectives exist but were set by IT without business agreement"
+        },
+        {
+          "id": "o2",
+          "label": "Agreed with the business for some critical workloads"
+        },
+        {
+          "id": "o3",
+          "label": "Agreed with the business for all critical workloads, based on business impact"
+        },
+        {
+          "id": "o4",
+          "label": "Plus reviewed after major changes and used to choose and fund the recovery design"
+        }
+      ]
+    },
+    {
+      "id": "REL-02-Q1",
+      "control": "REL-02",
+      "type": "objective",
+      "text": "How are critical workloads deployed across availability zones?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Single zone throughout"
+        },
+        {
+          "id": "o1",
+          "label": "Some tiers multi-zone with single points remaining, or spread only across fault domains or availability sets"
+        },
+        {
+          "id": "o2",
+          "label": "Most critical tiers multi-zone"
+        },
+        {
+          "id": "o3",
+          "label": "All critical tiers multi-zone with tested failover"
+        },
+        {
+          "id": "o4",
+          "label": "Zone loss handled automatically within the workload's objectives, verified by tests"
+        }
+      ]
+    },
+    {
+      "id": "REL-03-Q1",
+      "control": "REL-03",
+      "type": "objective",
+      "text": "How are backups of critical data made and protected?",
+      "help": "Isolated: production administrators cannot change or delete the copy; a copy in another region of the same account is not isolated. Locked: a retention lock no one can shorten or remove once in effect, for example AWS Backup Vault Lock in compliance mode or a logically air-gapped vault, an Azure Backup immutable vault in the Locked state, a Google Cloud backup vault with locked enforced retention, or an OCI Object Storage locked retention rule. In estate scope, an option applies only if it holds for all critical workloads.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No consistent backups of critical data"
+        },
+        {
+          "id": "o1",
+          "label": "Backups exist but are manual, partial or never restore-tested"
+        },
+        {
+          "id": "o2",
+          "label": "Automated, with either a recent restore test or an isolated locked copy, not both"
+        },
+        {
+          "id": "o3",
+          "label": "Automated, restore-tested in the last 12 months, and an isolated locked copy"
+        },
+        {
+          "id": "o4",
+          "label": "Plus a clean restore from the isolated copy tested after a simulated compromise"
+        }
+      ]
+    },
+    {
+      "id": "REL-04-Q1",
+      "control": "REL-04",
+      "type": "objective",
+      "text": "When was disaster recovery for a critical workload last tested end to end, and did it meet its objectives?",
+      "help": "End to end means the workload was brought into service in the recovery location, including data, identity, network and business validation, with the actual recovery time and data loss recorded. In estate scope, answer for the least-tested critical workload.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Never tested"
+        },
+        {
+          "id": "o1",
+          "label": "Component tests only (for example one database restore)"
+        },
+        {
+          "id": "o2",
+          "label": "End-to-end test over 12 months ago, or a recent test that missed the objectives"
+        },
+        {
+          "id": "o3",
+          "label": "End-to-end test in the last 12 months met the recovery time and point objectives"
+        },
+        {
+          "id": "o4",
+          "label": "Plus tested after major changes, including the scenarios the strategy covers; gaps fixed and retested"
+        }
+      ],
+      "followUps": [
+        {
+          "id": "REL-04-F1",
+          "text": "Which describes the last end-to-end disaster recovery test?",
+          "askWhen": {
+            "answerIn": [
+              "o2"
+            ]
+          },
+          "options": [
+            {
+              "id": "f1",
+              "label": "The last end-to-end test was more than 12 months ago"
+            },
+            {
+              "id": "f2",
+              "label": "A test in the last 12 months missed the recovery time or recovery point objective"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "REL-05-Q1",
+      "control": "REL-05",
+      "type": "objective",
+      "text": "How do critical workloads handle changes in demand?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Fixed capacity; no measured headroom above peak"
+        },
+        {
+          "id": "o1",
+          "label": "Scaled manually, or fixed capacity with estimated headroom"
+        },
+        {
+          "id": "o2",
+          "label": "Automatic scaling for some critical tiers, or fixed capacity with headroom proven by a load test"
+        },
+        {
+          "id": "o3",
+          "label": "Automatic scaling for all critical tiers, load-tested to peak"
+        },
+        {
+          "id": "o4",
+          "label": "Predictive or scheduled scaling for known peaks, tested beyond peak with headroom known"
+        }
+      ]
+    },
+    {
+      "id": "REL-06-Q1",
+      "control": "REL-06",
+      "type": "objective",
+      "text": "How are cloud quotas and service limits managed?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not tracked"
+        },
+        {
+          "id": "o1",
+          "label": "Raised only when a limit is hit"
+        },
+        {
+          "id": "o2",
+          "label": "Tracked for key services in production regions"
+        },
+        {
+          "id": "o3",
+          "label": "Alerts before limits, and quotas in the recovery region sized for failover"
+        },
+        {
+          "id": "o4",
+          "label": "Quota management automated and part of capacity planning"
+        }
+      ]
+    },
+    {
+      "id": "REL-07-Q1",
+      "control": "REL-07",
+      "type": "rating",
+      "text": "How well are dependencies mapped and failure modes designed for in critical workloads?",
+      "levels": [
+        "Dependencies unknown",
+        "Partly documented",
+        "Mapped for critical workloads",
+        "Mapped, failure modes analysed, resilience patterns applied",
+        "Dependency map kept current automatically and reviewed at each major change; failure-mode analysis updated after incidents"
+      ]
+    },
+    {
+      "id": "REL-08-Q1",
+      "control": "REL-08",
+      "type": "rating",
+      "text": "How is workload health monitored and alerted on?",
+      "levels": [
+        "Not monitored",
+        "Infrastructure metrics only",
+        "Health checks and basic alerts",
+        "User-facing objectives measured, alerts on symptoms",
+        "Health models drive automated responses and capacity actions"
+      ]
+    },
+    {
+      "id": "REL-09-Q1",
+      "control": "REL-09",
+      "type": "objective",
+      "text": "Is fault injection (chaos testing) used on critical workloads?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Never"
+        },
+        {
+          "id": "o1",
+          "label": "Ad hoc"
+        },
+        {
+          "id": "o2",
+          "label": "Planned, non-production only"
+        },
+        {
+          "id": "o3",
+          "label": "Regular, including production, findings fixed"
+        },
+        {
+          "id": "o4",
+          "label": "Continuous, in the delivery pipeline"
+        }
+      ]
+    },
+    {
+      "id": "REL-10-Q1",
+      "control": "REL-10",
+      "type": "rating",
+      "text": "How well is dependence on a single region or cloud provider understood and planned for?",
+      "levels": [
+        "Not assessed",
+        "Known informally",
+        "Assessed; no plans",
+        "Assessed with decisions and exit plans for critical services",
+        "Exit plans tested; concentration reported to the board"
+      ]
+    },
+    {
+      "id": "REL-11-Q1",
+      "control": "REL-11",
+      "type": "objective",
+      "text": "Which recovery strategy is in place for critical workloads, and can it meet their recovery objectives?",
+      "help": "Strategies, from slowest to fastest: backup and restore, pilot light, warm standby, hot standby or active-passive, active-active (provider names: AWS backup and restore to multi-site active/active; Google Cloud cold, warm, hot; Azure active-passive cold or warm standby, active-active). In estate scope, an option applies only if it holds for all critical workloads.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No defined recovery strategy"
+        },
+        {
+          "id": "o1",
+          "label": "Defined but not deployed, or cannot meet the objectives"
+        },
+        {
+          "id": "o2",
+          "label": "Deployed and consistent with objectives for some critical workloads"
+        },
+        {
+          "id": "o3",
+          "label": "Deployed and consistent for all critical workloads, with data, keys, capacity and failback planned"
+        },
+        {
+          "id": "o4",
+          "label": "Plus consistency checked automatically and reviewed when objectives or architecture change"
+        }
+      ]
+    },
+    {
+      "id": "REL-12-Q1",
+      "control": "REL-12",
+      "type": "rating",
+      "text": "Could critical workloads be brought back if the failed region's management services, the main identity provider or production credentials were unavailable?",
+      "levels": [
+        "Not considered; recovery relies on the failed region, identity provider or pipeline",
+        "Known informally; some recovery steps need the failed control plane or identity provider",
+        "Recovery dependencies listed; break-glass access and infrastructure code held outside the primary region",
+        "Runbooks use only pre-provisioned capacity and data-plane actions; independent identity recovery path tested",
+        "Loss of control plane, identity provider and production credentials simulated in tests"
+      ]
+    },
+    {
+      "id": "PERF-01-Q1",
+      "control": "PERF-01",
+      "type": "objective",
+      "text": "Are performance targets set and measured for critical user journeys?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No"
+        },
+        {
+          "id": "o1",
+          "label": "Informal only"
+        },
+        {
+          "id": "o2",
+          "label": "For some journeys"
+        },
+        {
+          "id": "o3",
+          "label": "For all critical journeys, measured in production"
+        },
+        {
+          "id": "o4",
+          "label": "Targets tied to business outcomes, with the cost of each performance level known and reviewed"
+        }
+      ]
+    },
+    {
+      "id": "PERF-02-Q1",
+      "control": "PERF-02",
+      "type": "rating",
+      "text": "How are services and architecture patterns chosen and revisited?",
+      "levels": [
+        "No recorded basis for service or platform choices",
+        "Choices recorded for some workloads, without stated requirements",
+        "Choices made against documented requirements for new workloads, including the migration route (rehost, replatform, refactor or replace)",
+        "Documented for all critical workloads, managed services preferred where they meet requirements, reviewed periodically",
+        "Plus new provider offerings reviewed with measured trials, and modernisation candidates fed into the roadmap"
+      ]
+    },
+    {
+      "id": "PERF-03-Q1",
+      "control": "PERF-03",
+      "type": "objective",
+      "text": "How are compute sizes and generations kept in line with actual use?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not reviewed"
+        },
+        {
+          "id": "o1",
+          "label": "Occasionally"
+        },
+        {
+          "id": "o2",
+          "label": "Recommendations reviewed regularly"
+        },
+        {
+          "id": "o3",
+          "label": "Acted on within a set period; current generations by default"
+        },
+        {
+          "id": "o4",
+          "label": "Automated right-sizing with performance guardrails"
+        }
+      ]
+    },
+    {
+      "id": "PERF-04-Q1",
+      "control": "PERF-04",
+      "type": "rating",
+      "text": "How well are data stores designed and tuned for their access patterns?",
+      "levels": [
+        "Not considered",
+        "Tuned when problems occur",
+        "Designed for main access patterns",
+        "Caching, replicas and partitioning used, query performance monitored",
+        "Continuous tuning from query analytics"
+      ],
+      "naHint": "The workload holds no data of its own (stateless)"
+    },
+    {
+      "id": "PERF-05-Q1",
+      "control": "PERF-05",
+      "type": "rating",
+      "text": "How well are network placement and content delivery designed for user locations?",
+      "levels": [
+        "Not considered",
+        "Single region, no content delivery network",
+        "Content delivery for static content",
+        "Placement, content delivery and private connectivity designed for user locations",
+        "Network performance measured from user locations and tuned"
+      ],
+      "naHint": "Internal batch workload with no interactive users"
+    },
+    {
+      "id": "PERF-06-Q1",
+      "control": "PERF-06",
+      "type": "objective",
+      "text": "How is performance tested before release?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Never"
+        },
+        {
+          "id": "o1",
+          "label": "Before major launches only"
+        },
+        {
+          "id": "o2",
+          "label": "Regularly for critical workloads"
+        },
+        {
+          "id": "o3",
+          "label": "Automated in pipelines against targets"
+        },
+        {
+          "id": "o4",
+          "label": "Production-like, including failure scenarios"
+        }
+      ]
+    },
+    {
+      "id": "PERF-07-Q1",
+      "control": "PERF-07",
+      "type": "rating",
+      "text": "How is performance data used to drive optimisation?",
+      "levels": [
+        "Not collected",
+        "Collected, not reviewed",
+        "Reviewed after incidents",
+        "Regressions detected automatically, optimisation planned",
+        "Optimisation measured in business terms"
+      ]
+    },
+    {
+      "id": "PERF-08-Q1",
+      "control": "PERF-08",
+      "type": "rating",
+      "text": "How is capacity planned ahead of seasonal and planned peaks?",
+      "levels": [
+        "No planning",
+        "Reactive",
+        "Planned for known peaks",
+        "Forecast and reserved where needed, including scarce types",
+        "Integrated with business planning and continuously updated"
+      ]
+    },
+    {
+      "id": "COST-01-Q1",
+      "control": "COST-01",
+      "type": "objective",
+      "text": "What share of cloud cost, measured by cost, is allocated to an accountable owner (team, product or cost centre) by tags or labels, account structure or shared-cost rules?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Allocation is not measured"
+        },
+        {
+          "id": "o1",
+          "label": "Under 70%"
+        },
+        {
+          "id": "o2",
+          "label": "70% to under 85%"
+        },
+        {
+          "id": "o3",
+          "label": "85% to 90%"
+        },
+        {
+          "id": "o4",
+          "label": "More than 90%"
+        }
+      ],
+      "followUps": [
+        {
+          "id": "COST-01-F1",
+          "text": "Are container platform costs allocated to teams or products, including idle and shared cluster cost?",
+          "askWhen": {
+            "consultant": "Kubernetes or another container platform is in scope"
+          },
+          "options": [
+            {
+              "id": "f0",
+              "label": "One shared pool"
+            },
+            {
+              "id": "f1",
+              "label": "Rough splits"
+            },
+            {
+              "id": "f2",
+              "label": "Allocated by namespace or label; idle and shared cost unallocated"
+            },
+            {
+              "id": "f3",
+              "label": "Allocated including idle and shared cost"
+            },
+            {
+              "id": "f4",
+              "label": "Allocated including idle and shared cost, reconciled to the bill"
+            }
+          ]
+        },
+        {
+          "id": "COST-01-F2",
+          "text": "Is cost data from every cloud normalised into one model, for example the FOCUS specification?",
+          "askWhen": {
+            "cloudsAtLeast": 2
+          },
+          "options": [
+            {
+              "id": "f0",
+              "label": "Not comparable"
+            },
+            {
+              "id": "f1",
+              "label": "Per-cloud data reconciled by hand"
+            },
+            {
+              "id": "f2",
+              "label": "Most clouds normalised"
+            },
+            {
+              "id": "f3",
+              "label": "All clouds normalised (FOCUS or an equivalent model)"
+            },
+            {
+              "id": "f4",
+              "label": "All clouds normalised from provider FOCUS exports, with completeness checks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "COST-02-Q1",
+      "control": "COST-02",
+      "type": "objective",
+      "text": "How are cloud costs budgeted, forecast and watched for anomalies?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Found on the invoice; no budgets or alerts"
+        },
+        {
+          "id": "o1",
+          "label": "Monthly bill review, or one central budget"
+        },
+        {
+          "id": "o2",
+          "label": "Budgets with alerts for major owners; no automated anomaly detection"
+        },
+        {
+          "id": "o3",
+          "label": "Budgets with alerts for all owners, and automated anomaly detection on all accounts routed to the owner"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with anomalies triaged within one business day and forecast variance reviewed monthly"
+        }
+      ]
+    },
+    {
+      "id": "COST-03-Q1",
+      "control": "COST-03",
+      "type": "objective",
+      "text": "How are commitment discounts (for example Savings Plans, reservations, committed use discounts or provider commitment agreements) managed?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "None bought"
+        },
+        {
+          "id": "o1",
+          "label": "Ad hoc purchases by individual teams"
+        },
+        {
+          "id": "o2",
+          "label": "Bought centrally; coverage and utilisation reviewed at least quarterly"
+        },
+        {
+          "id": "o3",
+          "label": "Central portfolio managed against written coverage and utilisation targets, reviewed at least monthly"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with purchases sized from forecasts and expiries and renewals planned"
+        }
+      ],
+      "naHint": "No usage steady enough for a commitment (for example an all-serverless or all-spot estate)",
+      "followUps": [
+        {
+          "id": "COST-03-F1",
+          "text": "Is spot or preemptible capacity used for workloads that tolerate interruption, with interruptions handled automatically?",
+          "askWhen": {
+            "consultant": "Some workloads can tolerate interruption (batch, test, stateless or fault-tolerant services)"
+          },
+          "options": [
+            {
+              "id": "f0",
+              "label": "Not used"
+            },
+            {
+              "id": "f1",
+              "label": "Used by some teams, interruptions handled by hand"
+            },
+            {
+              "id": "f2",
+              "label": "Used for most tolerant workloads, interruptions handled automatically"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "COST-04-Q1",
+      "control": "COST-04",
+      "type": "objective",
+      "text": "How often are idle and orphaned resources found and removed?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Never"
+        },
+        {
+          "id": "o1",
+          "label": "Only in occasional clean-ups, the last more than a quarter ago"
+        },
+        {
+          "id": "o2",
+          "label": "By routine, at least quarterly"
+        },
+        {
+          "id": "o3",
+          "label": "By routine, at least monthly, with owners accountable"
+        },
+        {
+          "id": "o4",
+          "label": "Continuously by automation, with a grace period or approval before deletion"
+        }
+      ]
+    },
+    {
+      "id": "COST-05-Q1",
+      "control": "COST-05",
+      "type": "objective",
+      "text": "Are non-production environments switched off when not in use?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Run around the clock"
+        },
+        {
+          "id": "o1",
+          "label": "Stopped on manual request"
+        },
+        {
+          "id": "o2",
+          "label": "Scheduled for some teams"
+        },
+        {
+          "id": "o3",
+          "label": "Default schedule on all non-production, exceptions approved"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, and temporary environments created on demand and expired automatically"
+        }
+      ],
+      "naHint": "No non-production environments in this cloud"
+    },
+    {
+      "id": "COST-06-Q1",
+      "control": "COST-06",
+      "type": "objective",
+      "text": "Do automated lifecycle policies move data to cheaper tiers and expire old snapshots and backups, and is data transfer monitored for cost?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "None"
+        },
+        {
+          "id": "o1",
+          "label": "Occasional manual clean-up"
+        },
+        {
+          "id": "o2",
+          "label": "Lifecycle policies on primary stores"
+        },
+        {
+          "id": "o3",
+          "label": "On all stores, including snapshots and backups, and the largest transfer flows reviewed"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with transfer monitored per service and limited by design (private endpoints, local routing, caching)"
+        }
+      ]
+    },
+    {
+      "id": "COST-07-Q1",
+      "control": "COST-07",
+      "type": "objective",
+      "text": "Is the cost of serving one customer, transaction or unit of output known and trended?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Unit costs not calculated"
+        },
+        {
+          "id": "o1",
+          "label": "Calculated once or ad hoc"
+        },
+        {
+          "id": "o2",
+          "label": "Defined for at least one key product, reported at least quarterly"
+        },
+        {
+          "id": "o3",
+          "label": "Defined for all key products, trended at least monthly"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, and used in pricing, roadmap or architecture decisions"
+        }
+      ]
+    },
+    {
+      "id": "COST-08-Q1",
+      "control": "COST-08",
+      "type": "objective",
+      "text": "Before a new workload or major change goes ahead, is its running cost estimated and approved?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not considered"
+        },
+        {
+          "id": "o1",
+          "label": "Discussed informally"
+        },
+        {
+          "id": "o2",
+          "label": "Estimate required for major projects"
+        },
+        {
+          "id": "o3",
+          "label": "Estimate required for all new workloads and major changes, and reviewed in architecture reviews"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with estimates compared with actuals after go-live"
+        }
+      ]
+    },
+    {
+      "id": "COST-09-Q1",
+      "control": "COST-09",
+      "type": "objective",
+      "text": "Are cost policies (mandatory tags, allowed regions and sizes, budget guardrails) enforced automatically?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "None"
+        },
+        {
+          "id": "o1",
+          "label": "Written guidance only"
+        },
+        {
+          "id": "o2",
+          "label": "Detective (audit-only) policies on some accounts"
+        },
+        {
+          "id": "o3",
+          "label": "Preventive policies for mandatory tags and allowed regions on all production accounts"
+        },
+        {
+          "id": "o4",
+          "label": "Preventive policies for tags, regions and sizes on all accounts, with exceptions approved and reviewed"
+        }
+      ]
+    },
+    {
+      "id": "SUS-01-Q1",
+      "control": "SUS-01",
+      "type": "objective",
+      "text": "Is carbon intensity a recorded criterion when choosing regions?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not considered"
+        },
+        {
+          "id": "o1",
+          "label": "Considered informally, not recorded"
+        },
+        {
+          "id": "o2",
+          "label": "Recorded criterion for new workloads"
+        },
+        {
+          "id": "o3",
+          "label": "Recorded for new workloads, and existing workloads reviewed"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with moves or carbon-aware scheduling acted on where requirements allow"
+        }
+      ],
+      "naHint": "Region fixed by data residency or regulation for every in-scope workload"
+    },
+    {
+      "id": "SUS-02-Q1",
+      "control": "SUS-02",
+      "type": "objective",
+      "text": "Is utilisation of production compute measured and targeted?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not measured"
+        },
+        {
+          "id": "o1",
+          "label": "Measured, not acted on"
+        },
+        {
+          "id": "o2",
+          "label": "Acted on for the largest workloads"
+        },
+        {
+          "id": "o3",
+          "label": "Targets set and tracked for all production workloads"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with elastic or scale-to-zero designs where demand varies"
+        }
+      ]
+    },
+    {
+      "id": "SUS-03-Q1",
+      "control": "SUS-03",
+      "type": "rating",
+      "text": "How is data minimised and retention enforced?",
+      "levels": [
+        "No retention rules",
+        "Rules written, not enforced",
+        "Enforced for main stores",
+        "Enforced everywhere with lifecycle policies",
+        "Data minimisation designed in"
+      ]
+    },
+    {
+      "id": "SUS-04-Q1",
+      "control": "SUS-04",
+      "type": "objective",
+      "text": "Is the share of compute on energy-efficient processors and managed or serverless services known and rising?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not tracked"
+        },
+        {
+          "id": "o1",
+          "label": "Known for some workloads"
+        },
+        {
+          "id": "o2",
+          "label": "Known across the estate"
+        },
+        {
+          "id": "o3",
+          "label": "Known, with a target for new workloads"
+        },
+        {
+          "id": "o4",
+          "label": "Target met, and existing workloads migrated where it pays back"
+        }
+      ]
+    },
+    {
+      "id": "SUS-05-Q1",
+      "control": "SUS-05",
+      "type": "objective",
+      "text": "Are cloud emissions measured and reported?",
+      "help": "Credit measurement only where the client has configured an export or saved report; the provider tool existing is not evidence of measurement.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not measured"
+        },
+        {
+          "id": "o1",
+          "label": "Measured once or ad hoc"
+        },
+        {
+          "id": "o2",
+          "label": "Measured regularly, but not for every in-scope cloud or not reported to leadership"
+        },
+        {
+          "id": "o3",
+          "label": "Measured regularly for every in-scope cloud and reported to leadership"
+        },
+        {
+          "id": "o4",
+          "label": "As level 3, with reduction targets tracked alongside cost"
+        }
+      ]
+    },
+    {
+      "id": "AUTO-01-Q1",
+      "control": "AUTO-01",
+      "type": "objective",
+      "text": "What share of production infrastructure is created and changed through version-controlled code?",
+      "help": "The recommended automated measure in every cloud is the share of production writes made by human identities rather than workload or pipeline identities.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Under 10%, built mainly by hand in consoles"
+        },
+        {
+          "id": "o1",
+          "label": "10% to 49%"
+        },
+        {
+          "id": "o2",
+          "label": "50% to 89%"
+        },
+        {
+          "id": "o3",
+          "label": "90% or more, and console changes in production are detected"
+        },
+        {
+          "id": "o4",
+          "label": "90% or more, console write access in production limited to break-glass, and environments rebuilt from code routinely"
+        }
+      ]
+    },
+    {
+      "id": "AUTO-02-Q1",
+      "control": "AUTO-02",
+      "type": "objective",
+      "text": "How are applications and infrastructure deployed to production?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Manually"
+        },
+        {
+          "id": "o1",
+          "label": "Pipelines for some applications"
+        },
+        {
+          "id": "o2",
+          "label": "Pipelines for most applications"
+        },
+        {
+          "id": "o3",
+          "label": "Applications and infrastructure via pipelines, approvals recorded, short-lived federated credentials"
+        },
+        {
+          "id": "o4",
+          "label": "Pipelines are the only path to production; no long-lived pipeline keys"
+        }
+      ]
+    },
+    {
+      "id": "AUTO-03-Q1",
+      "control": "AUTO-03",
+      "type": "objective",
+      "text": "How are guardrails engineered and enforced across accounts?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not enforced"
+        },
+        {
+          "id": "o1",
+          "label": "Manual reviews"
+        },
+        {
+          "id": "o2",
+          "label": "Some preventive policies"
+        },
+        {
+          "id": "o3",
+          "label": "Preventive and detective policies everywhere, versioned"
+        },
+        {
+          "id": "o4",
+          "label": "Plus tested in pipelines; exceptions time-limited"
+        }
+      ]
+    },
+    {
+      "id": "AUTO-04-Q1",
+      "control": "AUTO-04",
+      "type": "objective",
+      "text": "How is configuration drift detected and corrected?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Not detected"
+        },
+        {
+          "id": "o1",
+          "label": "Found only during audits or incidents"
+        },
+        {
+          "id": "o2",
+          "label": "Detected on a schedule, at least monthly, and corrected by hand"
+        },
+        {
+          "id": "o3",
+          "label": "Detected on every pipeline run or continuously, and corrected through code"
+        },
+        {
+          "id": "o4",
+          "label": "Plus safe classes of drift corrected automatically, with drift trends reported"
+        }
+      ]
+    },
+    {
+      "id": "AUTO-05-Q1",
+      "control": "AUTO-05",
+      "type": "objective",
+      "text": "How much of routine operations and known-failure response is automated?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "All manual"
+        },
+        {
+          "id": "o1",
+          "label": "Scripts run by hand for some tasks"
+        },
+        {
+          "id": "o2",
+          "label": "Common tasks run as automated runbooks"
+        },
+        {
+          "id": "o3",
+          "label": "Plus known failures remediated automatically from alerts"
+        },
+        {
+          "id": "o4",
+          "label": "Plus toil measured and falling year on year"
+        }
+      ]
+    },
+    {
+      "id": "AUTO-06-Q1",
+      "control": "AUTO-06",
+      "type": "rating",
+      "text": "How do engineering teams provision infrastructure and environments?",
+      "levels": [
+        "Tickets for everything",
+        "Some templates",
+        "Self-service for common patterns",
+        "Self-service paved paths with guardrails for most needs",
+        "Platform run as a product with measured adoption"
+      ]
+    },
+    {
+      "id": "AUTO-07-Q1",
+      "control": "AUTO-07",
+      "type": "rating",
+      "text": "How is machine learning used to detect and correlate operational events?",
+      "help": "Third-party observability and AIOps tools count. A missing native cloud signal doesn't lower the answer. Don't treat Amazon DevOps Guru as a current option: AWS has announced its end of support.",
+      "levels": [
+        "None",
+        "Trialled on a few services, not relied on",
+        "Anomaly detection on key metrics",
+        "Correlation and noise reduction across tools",
+        "Probable cause and a suggested fix presented to responders automatically"
+      ]
+    },
+    {
+      "id": "AUTO-08-Q1",
+      "control": "AUTO-08",
+      "type": "objective",
+      "text": "How are AI assistants or agents used in cloud operations governed?",
+      "help": "Include coding assistants and agents that engineers run with their own cloud credentials. \"Not used, not checked\" is answered as Unknown.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "AI tools act on the estate with a person's or a broad role's permissions, without rules"
+        },
+        {
+          "id": "o1",
+          "label": "Rules written; permissions and approvals not enforced"
+        },
+        {
+          "id": "o2",
+          "label": "Read-only or suggestion use only, enforced by permissions"
+        },
+        {
+          "id": "o3",
+          "label": "Own scoped identity per agent; every action logged; human approval for production changes"
+        },
+        {
+          "id": "o4",
+          "label": "Plus permissions and tools reviewed regularly, guardrails tested, outcomes measured"
+        }
+      ],
+      "naHint": "AI is not used in operations, by a decision that is enforced (for example blocked by policy)"
+    },
+    {
+      "id": "AUTO-09-Q1",
+      "control": "AUTO-09",
+      "type": "objective",
+      "text": "From an approved request, how long does it typically take to provision a new production-grade environment (network, identity, security and monitoring in place)?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "More than 4 weeks"
+        },
+        {
+          "id": "o1",
+          "label": "1 to 4 weeks"
+        },
+        {
+          "id": "o2",
+          "label": "1 to 5 working days"
+        },
+        {
+          "id": "o3",
+          "label": "Under 1 working day"
+        },
+        {
+          "id": "o4",
+          "label": "Under 1 hour"
+        }
+      ]
+    },
+    {
+      "id": "AIR-01-Q1",
+      "control": "AIR-01",
+      "type": "objective",
+      "text": "How well governed is the data that AI will use?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "Held in separate systems with no shared catalogue or owners"
+        },
+        {
+          "id": "o1",
+          "label": "Partly catalogued; ownership and quality informal"
+        },
+        {
+          "id": "o2",
+          "label": "Catalogued, with named owners for the main data sets"
+        },
+        {
+          "id": "o3",
+          "label": "Plus quality measures and lineage for the data sets AI uses"
+        },
+        {
+          "id": "o4",
+          "label": "Plus quality and freshness monitored with alerts; lineage end to end into AI systems"
+        }
+      ]
+    },
+    {
+      "id": "AIR-02-Q1",
+      "control": "AIR-02",
+      "type": "objective",
+      "text": "Can AI services reach only the data their classification allows, including through retrieval indexes and vector stores?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "AI services can reach data with no check against its classification"
+        },
+        {
+          "id": "o1",
+          "label": "Rules written for AI use of data, not enforced"
+        },
+        {
+          "id": "o2",
+          "label": "Enforced for some AI use cases only"
+        },
+        {
+          "id": "o3",
+          "label": "Enforced for all AI use, including retrieval indexes and vector stores that honour source permissions; access logged"
+        },
+        {
+          "id": "o4",
+          "label": "Plus audited regularly, with lineage from source data into each AI system"
+        }
+      ]
+    },
+    {
+      "id": "AIR-03-Q1",
+      "control": "AIR-03",
+      "type": "objective",
+      "text": "Where do your AI models run, where are prompts and responses processed, and is that controlled?",
+      "help": "Processing location is set by the deployment or endpoint type: for example Bedrock geographic or global cross-Region inference, Microsoft Foundry Global, Data Zone or regional deployments, and Gemini platform global, multi-region or regional endpoints. On Google Cloud the endpoint is chosen per request, so ask; configuration can't show it. Data the service stores (abuse-monitoring stores, stored completions, conversation threads) counts as data at rest. Where a gateway can fail over to a third-party endpoint, prompts leave the provider's cloud.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No record of which AI services are used or what data they receive"
+        },
+        {
+          "id": "o1",
+          "label": "Services known, but public endpoints and default settings; processing location not chosen"
+        },
+        {
+          "id": "o2",
+          "label": "Approved services and models only; processing location chosen to match residency needs"
+        },
+        {
+          "id": "o3",
+          "label": "Plus private network paths and a review of data the service stores, for sensitive use"
+        },
+        {
+          "id": "o4",
+          "label": "Plus hosting matched to each data classification and enforced by policy"
+        }
+      ]
+    },
+    {
+      "id": "AIR-04-Q1",
+      "control": "AIR-04",
+      "type": "rating",
+      "text": "How are models and prompts versioned, evaluated against test data and deployed?",
+      "levels": [
+        "No platform",
+        "Notebooks and manual deployment",
+        "Registry for some models",
+        "Registry, evaluation against versioned evaluation data sets, and pipeline deployment",
+        "Continuous evaluation in production; rollback rehearsed"
+      ]
+    },
+    {
+      "id": "AIR-05-Q1",
+      "control": "AIR-05",
+      "type": "rating",
+      "text": "How is GPU and accelerator capacity planned against AI plans?",
+      "levels": [
+        "Not considered",
+        "Requested when needed",
+        "Quotas checked for current use",
+        "Capacity and throughput planned against the roadmap, reserved or provisioned where needed",
+        "Fallback capacity in another region or model planned and tested"
+      ]
+    },
+    {
+      "id": "AIR-06-Q1",
+      "control": "AIR-06",
+      "type": "objective",
+      "text": "How are guardrails applied to your AI applications, and are they tested?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No guardrails on AI applications"
+        },
+        {
+          "id": "o1",
+          "label": "Provider default content filters only"
+        },
+        {
+          "id": "o2",
+          "label": "Guardrails configured for some applications (content, prompt attacks, personal data)"
+        },
+        {
+          "id": "o3",
+          "label": "Guardrails configured and enforced for every production AI application; blocked events logged"
+        },
+        {
+          "id": "o4",
+          "label": "Plus adversarial testing before release and after major changes, with results tracked to closure"
+        }
+      ]
+    },
+    {
+      "id": "AIR-07-Q1",
+      "control": "AIR-07",
+      "type": "objective",
+      "text": "Is there an AI risk and governance framework, and is it applied?",
+      "help": "The automated feed lists where AI services run. It can't propose levels 3 or 4. If services are found that the client's inventory doesn't list, the answer is capped at level 2 and the gap is recorded as a finding.",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No AI governance framework"
+        },
+        {
+          "id": "o1",
+          "label": "Framework under discussion"
+        },
+        {
+          "id": "o2",
+          "label": "Framework documented and applied to some use cases"
+        },
+        {
+          "id": "o3",
+          "label": "Applied to every use case, with an inventory that matches the AI services found in the cloud"
+        },
+        {
+          "id": "o4",
+          "label": "Plus board oversight with regular reporting"
+        }
+      ]
+    },
+    {
+      "id": "AIR-08-Q1",
+      "control": "AIR-08",
+      "type": "objective",
+      "text": "How are AI costs tracked and managed?",
+      "options": [
+        {
+          "id": "o0",
+          "label": "No visibility of AI costs"
+        },
+        {
+          "id": "o1",
+          "label": "AI spend seen on the bill only"
+        },
+        {
+          "id": "o2",
+          "label": "Tagged and budgeted"
+        },
+        {
+          "id": "o3",
+          "label": "Allocated per use case, with cost per request known"
+        },
+        {
+          "id": "o4",
+          "label": "Plus model choice, prompt length, caching and capacity type reviewed against cost per request"
+        }
+      ]
+    },
+    {
+      "id": "AIR-09-Q1",
+      "control": "AIR-09",
+      "type": "rating",
+      "text": "How are AI systems monitored in production, and how are AI incidents handled?",
+      "levels": [
+        "Not monitored",
+        "Errors and latency only",
+        "Usage monitored",
+        "Quality and drift monitored with alerts; AI incident playbook with a switch-off or rollback path",
+        "Plus playbook exercised; feedback from incidents and users improves models and prompts"
+      ]
+    }
+  ],
+  "plans": {
+    "executive/estate": {
+      "none": [
+        "OPS-01-Q1",
+        "OPS-02-Q1",
+        "OPS-07-Q1",
+        "SEC-01-Q1",
+        "SEC-02-Q1",
+        "SEC-07-Q1",
+        "SEC-09-Q1",
+        "REL-01-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "COST-01-Q1",
+        "COST-03-Q1",
+        "SUS-01-Q1",
+        "SUS-05-Q1",
+        "AUTO-01-Q1",
+        "AUTO-03-Q1",
+        "AUTO-08-Q1"
+      ],
+      "pilots": [
+        "OPS-01-Q1",
+        "OPS-02-Q1",
+        "OPS-07-Q1",
+        "SEC-01-Q1",
+        "SEC-02-Q1",
+        "SEC-07-Q1",
+        "SEC-09-Q1",
+        "REL-01-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "COST-01-Q1",
+        "COST-03-Q1",
+        "SUS-01-Q1",
+        "SUS-05-Q1",
+        "AUTO-01-Q1",
+        "AUTO-03-Q1",
+        "AUTO-08-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1",
+        "AIR-07-Q1"
+      ],
+      "production": [
+        "OPS-01-Q1",
+        "OPS-02-Q1",
+        "OPS-07-Q1",
+        "SEC-01-Q1",
+        "SEC-02-Q1",
+        "SEC-07-Q1",
+        "SEC-09-Q1",
+        "REL-01-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "COST-01-Q1",
+        "COST-03-Q1",
+        "SUS-01-Q1",
+        "SUS-05-Q1",
+        "AUTO-01-Q1",
+        "AUTO-03-Q1",
+        "AUTO-08-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1",
+        "AIR-07-Q1"
+      ],
+      "unknown": [
+        "OPS-01-Q1",
+        "OPS-02-Q1",
+        "OPS-07-Q1",
+        "SEC-01-Q1",
+        "SEC-02-Q1",
+        "SEC-07-Q1",
+        "SEC-09-Q1",
+        "REL-01-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "COST-01-Q1",
+        "COST-03-Q1",
+        "SUS-01-Q1",
+        "SUS-05-Q1",
+        "AUTO-01-Q1",
+        "AUTO-03-Q1",
+        "AUTO-08-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1",
+        "AIR-07-Q1"
+      ]
+    },
+    "executive/workload": {
+      "none": [
+        "OPS-01-Q1",
+        "OPS-03-Q1",
+        "SEC-02-Q1",
+        "SEC-07-Q1",
+        "REL-01-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "COST-01-Q1",
+        "COST-04-Q1",
+        "SUS-01-Q1",
+        "SUS-04-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1"
+      ],
+      "pilots": [
+        "OPS-01-Q1",
+        "OPS-03-Q1",
+        "SEC-02-Q1",
+        "SEC-07-Q1",
+        "REL-01-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "COST-01-Q1",
+        "COST-04-Q1",
+        "SUS-01-Q1",
+        "SUS-04-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AIR-03-Q1"
+      ],
+      "production": [
+        "OPS-01-Q1",
+        "OPS-03-Q1",
+        "SEC-02-Q1",
+        "SEC-07-Q1",
+        "REL-01-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "COST-01-Q1",
+        "COST-04-Q1",
+        "SUS-01-Q1",
+        "SUS-04-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AIR-03-Q1",
+        "AIR-06-Q1"
+      ],
+      "unknown": [
+        "OPS-01-Q1",
+        "OPS-03-Q1",
+        "SEC-02-Q1",
+        "SEC-07-Q1",
+        "REL-01-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "COST-01-Q1",
+        "COST-04-Q1",
+        "SUS-01-Q1",
+        "SUS-04-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AIR-03-Q1",
+        "AIR-06-Q1"
+      ]
+    },
+    "workshop/estate": {
+      "none": [
+        "OPS-01-Q1",
+        "OPS-02-Q1",
+        "OPS-03-Q1",
+        "OPS-04-Q1",
+        "OPS-05-Q1",
+        "OPS-07-Q1",
+        "OPS-08-Q1",
+        "OPS-09-Q1",
+        "SEC-01-Q1",
+        "SEC-02-Q1",
+        "SEC-03-Q1",
+        "SEC-04-Q1",
+        "SEC-05-Q1",
+        "SEC-06-Q1",
+        "SEC-07-Q1",
+        "SEC-08-Q1",
+        "SEC-09-Q1",
+        "SEC-10-Q1",
+        "SEC-11-Q1",
+        "SEC-12-Q1",
+        "REL-01-Q1",
+        "REL-02-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "REL-06-Q1",
+        "REL-10-Q1",
+        "REL-11-Q1",
+        "REL-12-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "PERF-07-Q1",
+        "PERF-08-Q1",
+        "COST-01-Q1",
+        "COST-02-Q1",
+        "COST-03-Q1",
+        "COST-04-Q1",
+        "COST-05-Q1",
+        "COST-06-Q1",
+        "COST-07-Q1",
+        "COST-08-Q1",
+        "COST-09-Q1",
+        "SUS-01-Q1",
+        "SUS-02-Q1",
+        "SUS-03-Q1",
+        "SUS-04-Q1",
+        "SUS-05-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AUTO-03-Q1",
+        "AUTO-04-Q1",
+        "AUTO-05-Q1",
+        "AUTO-06-Q1",
+        "AUTO-07-Q1",
+        "AUTO-08-Q1",
+        "AUTO-09-Q1"
+      ],
+      "pilots": [
+        "OPS-01-Q1",
+        "OPS-02-Q1",
+        "OPS-03-Q1",
+        "OPS-04-Q1",
+        "OPS-05-Q1",
+        "OPS-07-Q1",
+        "OPS-08-Q1",
+        "OPS-09-Q1",
+        "SEC-01-Q1",
+        "SEC-02-Q1",
+        "SEC-03-Q1",
+        "SEC-04-Q1",
+        "SEC-05-Q1",
+        "SEC-06-Q1",
+        "SEC-07-Q1",
+        "SEC-08-Q1",
+        "SEC-09-Q1",
+        "SEC-10-Q1",
+        "SEC-11-Q1",
+        "SEC-12-Q1",
+        "REL-01-Q1",
+        "REL-02-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "REL-06-Q1",
+        "REL-10-Q1",
+        "REL-11-Q1",
+        "REL-12-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "PERF-07-Q1",
+        "PERF-08-Q1",
+        "COST-01-Q1",
+        "COST-02-Q1",
+        "COST-03-Q1",
+        "COST-04-Q1",
+        "COST-05-Q1",
+        "COST-06-Q1",
+        "COST-07-Q1",
+        "COST-08-Q1",
+        "COST-09-Q1",
+        "SUS-01-Q1",
+        "SUS-02-Q1",
+        "SUS-03-Q1",
+        "SUS-04-Q1",
+        "SUS-05-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AUTO-03-Q1",
+        "AUTO-04-Q1",
+        "AUTO-05-Q1",
+        "AUTO-06-Q1",
+        "AUTO-07-Q1",
+        "AUTO-08-Q1",
+        "AUTO-09-Q1",
+        "AIR-01-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1",
+        "AIR-07-Q1"
+      ],
+      "production": [
+        "OPS-01-Q1",
+        "OPS-02-Q1",
+        "OPS-03-Q1",
+        "OPS-04-Q1",
+        "OPS-05-Q1",
+        "OPS-07-Q1",
+        "OPS-08-Q1",
+        "OPS-09-Q1",
+        "SEC-01-Q1",
+        "SEC-02-Q1",
+        "SEC-03-Q1",
+        "SEC-04-Q1",
+        "SEC-05-Q1",
+        "SEC-06-Q1",
+        "SEC-07-Q1",
+        "SEC-08-Q1",
+        "SEC-09-Q1",
+        "SEC-10-Q1",
+        "SEC-11-Q1",
+        "SEC-12-Q1",
+        "REL-01-Q1",
+        "REL-02-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "REL-06-Q1",
+        "REL-10-Q1",
+        "REL-11-Q1",
+        "REL-12-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "PERF-07-Q1",
+        "PERF-08-Q1",
+        "COST-01-Q1",
+        "COST-02-Q1",
+        "COST-03-Q1",
+        "COST-04-Q1",
+        "COST-05-Q1",
+        "COST-06-Q1",
+        "COST-07-Q1",
+        "COST-08-Q1",
+        "COST-09-Q1",
+        "SUS-01-Q1",
+        "SUS-02-Q1",
+        "SUS-03-Q1",
+        "SUS-04-Q1",
+        "SUS-05-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AUTO-03-Q1",
+        "AUTO-04-Q1",
+        "AUTO-05-Q1",
+        "AUTO-06-Q1",
+        "AUTO-07-Q1",
+        "AUTO-08-Q1",
+        "AUTO-09-Q1",
+        "AIR-01-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1",
+        "AIR-04-Q1",
+        "AIR-05-Q1",
+        "AIR-06-Q1",
+        "AIR-07-Q1",
+        "AIR-08-Q1",
+        "AIR-09-Q1"
+      ],
+      "unknown": [
+        "OPS-01-Q1",
+        "OPS-02-Q1",
+        "OPS-03-Q1",
+        "OPS-04-Q1",
+        "OPS-05-Q1",
+        "OPS-07-Q1",
+        "OPS-08-Q1",
+        "OPS-09-Q1",
+        "SEC-01-Q1",
+        "SEC-02-Q1",
+        "SEC-03-Q1",
+        "SEC-04-Q1",
+        "SEC-05-Q1",
+        "SEC-06-Q1",
+        "SEC-07-Q1",
+        "SEC-08-Q1",
+        "SEC-09-Q1",
+        "SEC-10-Q1",
+        "SEC-11-Q1",
+        "SEC-12-Q1",
+        "REL-01-Q1",
+        "REL-02-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "REL-06-Q1",
+        "REL-10-Q1",
+        "REL-11-Q1",
+        "REL-12-Q1",
+        "PERF-01-Q1",
+        "PERF-03-Q1",
+        "PERF-07-Q1",
+        "PERF-08-Q1",
+        "COST-01-Q1",
+        "COST-02-Q1",
+        "COST-03-Q1",
+        "COST-04-Q1",
+        "COST-05-Q1",
+        "COST-06-Q1",
+        "COST-07-Q1",
+        "COST-08-Q1",
+        "COST-09-Q1",
+        "SUS-01-Q1",
+        "SUS-02-Q1",
+        "SUS-03-Q1",
+        "SUS-04-Q1",
+        "SUS-05-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AUTO-03-Q1",
+        "AUTO-04-Q1",
+        "AUTO-05-Q1",
+        "AUTO-06-Q1",
+        "AUTO-07-Q1",
+        "AUTO-08-Q1",
+        "AUTO-09-Q1",
+        "AIR-01-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1",
+        "AIR-04-Q1",
+        "AIR-05-Q1",
+        "AIR-06-Q1",
+        "AIR-07-Q1",
+        "AIR-08-Q1",
+        "AIR-09-Q1"
+      ]
+    },
+    "workshop/workload": {
+      "none": [
+        "OPS-01-Q1",
+        "OPS-03-Q1",
+        "OPS-04-Q1",
+        "OPS-05-Q1",
+        "OPS-06-Q1",
+        "OPS-08-Q1",
+        "SEC-02-Q1",
+        "SEC-03-Q1",
+        "SEC-04-Q1",
+        "SEC-05-Q1",
+        "SEC-06-Q1",
+        "SEC-07-Q1",
+        "SEC-08-Q1",
+        "SEC-11-Q1",
+        "SEC-12-Q1",
+        "REL-01-Q1",
+        "REL-02-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "REL-05-Q1",
+        "REL-07-Q1",
+        "REL-08-Q1",
+        "REL-09-Q1",
+        "REL-11-Q1",
+        "REL-12-Q1",
+        "PERF-01-Q1",
+        "PERF-02-Q1",
+        "PERF-03-Q1",
+        "PERF-04-Q1",
+        "PERF-05-Q1",
+        "PERF-06-Q1",
+        "PERF-07-Q1",
+        "PERF-08-Q1",
+        "COST-01-Q1",
+        "COST-02-Q1",
+        "COST-04-Q1",
+        "COST-05-Q1",
+        "COST-06-Q1",
+        "COST-07-Q1",
+        "COST-08-Q1",
+        "SUS-01-Q1",
+        "SUS-02-Q1",
+        "SUS-03-Q1",
+        "SUS-04-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AUTO-03-Q1",
+        "AUTO-04-Q1",
+        "AUTO-05-Q1"
+      ],
+      "pilots": [
+        "OPS-01-Q1",
+        "OPS-03-Q1",
+        "OPS-04-Q1",
+        "OPS-05-Q1",
+        "OPS-06-Q1",
+        "OPS-08-Q1",
+        "SEC-02-Q1",
+        "SEC-03-Q1",
+        "SEC-04-Q1",
+        "SEC-05-Q1",
+        "SEC-06-Q1",
+        "SEC-07-Q1",
+        "SEC-08-Q1",
+        "SEC-11-Q1",
+        "SEC-12-Q1",
+        "REL-01-Q1",
+        "REL-02-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "REL-05-Q1",
+        "REL-07-Q1",
+        "REL-08-Q1",
+        "REL-09-Q1",
+        "REL-11-Q1",
+        "REL-12-Q1",
+        "PERF-01-Q1",
+        "PERF-02-Q1",
+        "PERF-03-Q1",
+        "PERF-04-Q1",
+        "PERF-05-Q1",
+        "PERF-06-Q1",
+        "PERF-07-Q1",
+        "PERF-08-Q1",
+        "COST-01-Q1",
+        "COST-02-Q1",
+        "COST-04-Q1",
+        "COST-05-Q1",
+        "COST-06-Q1",
+        "COST-07-Q1",
+        "COST-08-Q1",
+        "SUS-01-Q1",
+        "SUS-02-Q1",
+        "SUS-03-Q1",
+        "SUS-04-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AUTO-03-Q1",
+        "AUTO-04-Q1",
+        "AUTO-05-Q1",
+        "AIR-01-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1"
+      ],
+      "production": [
+        "OPS-01-Q1",
+        "OPS-03-Q1",
+        "OPS-04-Q1",
+        "OPS-05-Q1",
+        "OPS-06-Q1",
+        "OPS-08-Q1",
+        "SEC-02-Q1",
+        "SEC-03-Q1",
+        "SEC-04-Q1",
+        "SEC-05-Q1",
+        "SEC-06-Q1",
+        "SEC-07-Q1",
+        "SEC-08-Q1",
+        "SEC-11-Q1",
+        "SEC-12-Q1",
+        "REL-01-Q1",
+        "REL-02-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "REL-05-Q1",
+        "REL-07-Q1",
+        "REL-08-Q1",
+        "REL-09-Q1",
+        "REL-11-Q1",
+        "REL-12-Q1",
+        "PERF-01-Q1",
+        "PERF-02-Q1",
+        "PERF-03-Q1",
+        "PERF-04-Q1",
+        "PERF-05-Q1",
+        "PERF-06-Q1",
+        "PERF-07-Q1",
+        "PERF-08-Q1",
+        "COST-01-Q1",
+        "COST-02-Q1",
+        "COST-04-Q1",
+        "COST-05-Q1",
+        "COST-06-Q1",
+        "COST-07-Q1",
+        "COST-08-Q1",
+        "SUS-01-Q1",
+        "SUS-02-Q1",
+        "SUS-03-Q1",
+        "SUS-04-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AUTO-03-Q1",
+        "AUTO-04-Q1",
+        "AUTO-05-Q1",
+        "AIR-01-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1",
+        "AIR-04-Q1",
+        "AIR-05-Q1",
+        "AIR-06-Q1",
+        "AIR-08-Q1",
+        "AIR-09-Q1"
+      ],
+      "unknown": [
+        "OPS-01-Q1",
+        "OPS-03-Q1",
+        "OPS-04-Q1",
+        "OPS-05-Q1",
+        "OPS-06-Q1",
+        "OPS-08-Q1",
+        "SEC-02-Q1",
+        "SEC-03-Q1",
+        "SEC-04-Q1",
+        "SEC-05-Q1",
+        "SEC-06-Q1",
+        "SEC-07-Q1",
+        "SEC-08-Q1",
+        "SEC-11-Q1",
+        "SEC-12-Q1",
+        "REL-01-Q1",
+        "REL-02-Q1",
+        "REL-03-Q1",
+        "REL-04-Q1",
+        "REL-05-Q1",
+        "REL-07-Q1",
+        "REL-08-Q1",
+        "REL-09-Q1",
+        "REL-11-Q1",
+        "REL-12-Q1",
+        "PERF-01-Q1",
+        "PERF-02-Q1",
+        "PERF-03-Q1",
+        "PERF-04-Q1",
+        "PERF-05-Q1",
+        "PERF-06-Q1",
+        "PERF-07-Q1",
+        "PERF-08-Q1",
+        "COST-01-Q1",
+        "COST-02-Q1",
+        "COST-04-Q1",
+        "COST-05-Q1",
+        "COST-06-Q1",
+        "COST-07-Q1",
+        "COST-08-Q1",
+        "SUS-01-Q1",
+        "SUS-02-Q1",
+        "SUS-03-Q1",
+        "SUS-04-Q1",
+        "AUTO-01-Q1",
+        "AUTO-02-Q1",
+        "AUTO-03-Q1",
+        "AUTO-04-Q1",
+        "AUTO-05-Q1",
+        "AIR-01-Q1",
+        "AIR-02-Q1",
+        "AIR-03-Q1",
+        "AIR-04-Q1",
+        "AIR-05-Q1",
+        "AIR-06-Q1",
+        "AIR-08-Q1",
+        "AIR-09-Q1"
+      ]
+    }
+  }
+}

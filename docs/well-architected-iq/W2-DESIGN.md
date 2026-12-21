@@ -1,6 +1,6 @@
 # Well-Architected IQ W2: engine design
 
-**Date:** 21 Dec 2026  **Status:** proposed; needs the owner's decisions in section 9 before build.  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W2.  **Catalogue:** 0.3.0 ([W1-REVIEW.md](W1-REVIEW.md)).
+**Date:** 21 Dec 2026  **Status:** accepted 21 Dec 2026 (owner accepted every recommendation in section 9); built 21 Dec 2026, awaiting the W2 practice-lead review (section 11).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W2.  **Catalogue:** 0.3.0 ([W1-REVIEW.md](W1-REVIEW.md)).
 
 W2 builds the engine that scores an assessment, and the consultant page that runs both questionnaires end to end without any cloud data. Cloud data arrives in W3 and the report in W4. This note sets out how scoring works, what goes in and what comes out, and what the owner needs to decide.
 
@@ -212,6 +212,8 @@ Each is UNSOURCED, an LTM heuristic, kept off client-facing text, and named in t
 
 ## 9. Decisions for the owner
 
+The owner accepted every recommended option on 21 Dec 2026: D1 (a), D2 (a), D3 (a), D4 (a), D5 level 3 for all, D6 (a), D7 (a).
+
 | # | Question | Options | Recommended |
 |---|---|---|---|
 | D1 | How does Unknown score? | (a) As level 0 in the score, shown as "Unknown", and lowers confidence; (b) left out of the score, lowers confidence only | **(a).** It matches the framework rule that Unknown counts as risk, and passes the audit's missing-data test. Under (b), a client who answers Unknown to everything weak would score higher |
@@ -222,9 +224,38 @@ Each is UNSOURCED, an LTM heuristic, kept off client-facing text, and named in t
 | D6 | Pillar results as numbers or named bands? | (a) "2.4 of 4"; (b) also a band name such as "Developing" | **(a) in W2.** Band names are one more heuristic to defend. They can be added in W4 if the report needs them |
 | D7 | Saved assessments in W2? | (a) Save and load as a file in W2, server store with W3; (b) server store in W2 | **(a).** It keeps W2 to the engine and the page |
 
+### Build choices not covered by D1–D7
+
+These came up while building and follow the principles in section 1. They are open to the W2 review.
+
+- **Follow-ups** carry a trigger: `answerIn` (asked only after the listed options, as REL-04-F1 after option o2), `cloudsAtLeast` (COST-01-F2 when two or more clouds are in scope) or `consultant` (asked when the consultant judges it relevant, as COST-01-F1 when a container platform is in scope). Follow-up answers never change a score. REL-04-F1 can raise the recovery capability gap flag on the REL-04 finding.
+- **Confidence across clouds and pillars** is the share-weighted mean of the values, banded as for a pillar, and Low whenever any weight-3 control behind it is Unknown or not answered.
+- **A cloud whose pillar is not rated** (too much Not applicable) is left out of that pillar's overall score and named in the coverage statement. Not applicable comes only with a rationale, so leaving the cloud out cannot hide a missing answer.
+- **The REL-01 rule** treats Unknown or not answered on REL-01 as level 0, so it applies then too: missing data never lifts the cap.
+- **Unknown or not answered findings** get the next step "Establish the current position" with the question, because the next level up is not known.
+
 ## 10. Dependencies and risks
 
 - **The security review** (rerunning today) changes catalogue content only. The engine reads the catalogue, so W2 can start before it lands. The goldens are regenerated afterwards, with the diff explained (AGENT.md rule 3).
 - **Owner sign-off on catalogue 0.3.0** should come before the goldens are approved, because the goldens fix the catalogue's current wording and weights in place.
 - **WR-3** (recovery time and point capture) remains undecided. Without it, the check against Resilience IQ's pattern table can't be built.
 - **Calibration.** The heuristics in section 8 are first estimates. The plan is to run the nine scenarios past the practice leads in the W2 review, and to revisit after the first client assessments.
+
+## 11. Build status (21 Dec 2026)
+
+| Item | State |
+|---|---|
+| Engine, rules, contract, client view | Built: `packages/engine-core/src/accelerators/well-architected-iq/` (engine 0.1.0, rules 0.1.0). The worked example in section 3 reproduces exactly: reliability 1.7, confidence 0.47 Low, same priorities |
+| Follow-ups | REL-04-F1, COST-01-F1, COST-01-F2 and COST-03-F1 in `questions.json`, with schema and checks |
+| Claims | CLM-WAF-006 to 011 in the register, each UNSOURCED, kept off client text |
+| API | `evaluate-well-architected-iq` function and `POST /api/evaluate/well-architected-iq`, behind the JWT authoriser; `npm run check:backend` passes. The local dev server serves it |
+| Page | `Accelerators/well-architected-iq.html` with its question file (built by `npm run build:well-architected-iq-questions`, no scoring data). Save and load as a file (D7) |
+| Tests | Engine (goldens WS1–WS9, invariants, contract, page file), audit, handler and browser tests; full suite passes |
+| Golden outputs | New file `packages/engine-core/test/golden/well-architected-iq.json`; no earlier version, so there is no diff to explain. They wait for the practice leads' review and the owner's sign-off on catalogue 0.3.0 |
+| Engine audit | Adapter added. No dead questions; leaving answers blank lowers every score and the confidence. The shared audit report (`docs/phase3/AUTOMATED_AUDIT.md`) was not regenerated in this change, because the rerun also moved another engine's random-draw figures |
+
+What the build showed:
+
+- **"Not rated" cannot happen with catalogue 0.3.0.** No combination of the six Not applicable answers removes half of a pillar's weight. The rule is tested on a synthetic pillar and stays for future catalogue changes.
+- **The weakest-link cap is reported with whether it bound.** In the worked example it applies but does not lower the score; the page says "Cannot exceed 2.0" there and "Held at 2.0" where it does lower it.
+- **Not yet done:** the home-page card and the permission entry in the user administration page, so only super administrators can open the page today; the W3 rules in section 3.

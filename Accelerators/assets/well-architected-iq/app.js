@@ -1,0 +1,494 @@
+/**
+ * Well-Architected IQ page (W2): set-up, both questionnaires (executive and workshop), answers per cloud, rationale
+ * and document references, workshop follow-ups, and the result as the server returns it.
+ *
+ * The page holds no scoring logic. Which questions a set-up asks comes from the generated question file
+ * (/assets/well-architected-iq/questions.json, built from the catalogue); the answers go to the server
+ * (POST /api/evaluate/well-architected-iq), which scores them. Client view asks the server for ?view=client, so
+ * rationales and document references never reach the browser in that view. Assessments are saved to and loaded from
+ * a JSON file on the consultant's machine (W2 decision D7); nothing is kept in the browser.
+ */
+(function () {
+  'use strict';
+
+  var API = window.LTM_API;
+  var EVALUATE = '/api/evaluate/well-architected-iq';
+  var FILE_FORMAT = 'ltm-well-architected-iq-assessment';
+  var CLOUDS = { aws: 'AWS', azure: 'Microsoft Azure', gcp: 'Google Cloud', oci: 'Oracle Cloud (OCI)' };
+  var MODES = {
+    executive: { label: 'Executive', text: 'The executive question set for the chosen scope, for the CIO or head of cloud.' },
+    workshop: { label: 'Workshop', text: 'Every question in scope, consultant-led with the cloud, security and finance leads.' }
+  };
+  var SCOPES = { estate: 'Whole cloud estate', workload: 'One workload' };
+  var INDUSTRY = { bfsi: 'Banking, financial services and insurance', healthcare: 'Healthcare', 'fmcg-rcg': 'FMCG, retail and consumer goods', 'media-entertainment': 'Media and entertainment', manufacturing: 'Manufacturing', 'public-sector': 'Public sector', other: 'Other' };
+  var REGION = { us: 'United States', eu: 'European Union', uk: 'United Kingdom', sa: 'Saudi Arabia', ae: 'United Arab Emirates', qa: 'Qatar', 'mea-other': 'Other Middle East and Africa' };
+  var EVIDENCE = { stated: 'Stated by the client', document: 'Backed by a document' };
+
+  var schema = null;
+  var Q = {};
+  var C = {};
+  var state = null;
+  var busy = 0;
+  var app = document.getElementById('app');
+  var actions = document.getElementById('topbar-actions');
+
+  /* ------------------------------- DOM helpers ------------------------------ */
+
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      var v = attrs[k];
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    }
+    for (var i = 2; i < arguments.length; i++) append(el, arguments[i]);
+    return el;
+  }
+  function append(el, c) {
+    if (c === undefined || c === null || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { append(el, x); }); return; }
+    el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function announce(text) {
+    var live = document.getElementById('live');
+    if (!live) return;
+    live.textContent = '';
+    setTimeout(function () { live.textContent = text; }, 50);
+  }
+  function render(focusId) {
+    var y = window.scrollY;
+    clear(app);
+    renderTopbar();
+    if (!state) renderSetup();
+    else if (state.step === 'result') renderResult();
+    else renderQuestions();
+    var el = focusId && document.getElementById(focusId);
+    if (el) el.focus({ preventScroll: true });
+    window.scrollTo(0, focusId === 'step-h' ? 0 : y);
+  }
+
+  /* ------------------------------ question plan ----------------------------- */
+
+  function asked() { return schema.plans[state.setup.mode + '/' + state.setup.scope][state.setup.aiUse]; }
+  function pillarsAsked() {
+    var ids = asked();
+    return schema.pillars.filter(function (p) { return ids.some(function (q) { return C[Q[q].control].pillar === p.id; }); });
+  }
+  function questionsOf(pillar) { return asked().filter(function (q) { return C[Q[q].control].pillar === pillar; }); }
+  function answered(qid) { var a = state.answers[qid]; return !!(a && a.value !== undefined && a.value !== ''); }
+
+  /** Follow-ups offered under this set-up and answer (the same rule as the server's contract). */
+  function followUpsFor(q) {
+    if (state.setup.mode !== 'workshop' || !q.followUps) return [];
+    var a = state.answers[q.id] || {};
+    var values = [a.value].concat(Object.keys(a.byCloud || {}).map(function (c) { return a.byCloud[c].value; }));
+    return q.followUps.filter(function (f) {
+      if (f.askWhen.answerIn) return values.some(function (v) { return f.askWhen.answerIn.indexOf(v) >= 0; });
+      if (f.askWhen.cloudsAtLeast) return state.setup.clouds.length >= f.askWhen.cloudsAtLeast;
+      return true;
+    });
+  }
+
+  /** The request the server scores: only asked questions, only offered follow-ups, empty fields left out. */
+  function request() {
+    var out = {};
+    asked().forEach(function (qid) {
+      var a = state.answers[qid];
+      if (!answered(qid)) return;
+      var q = Q[qid];
+      var x = core(q, a);
+      var byCloud = {};
+      Object.keys(a.byCloud || {}).forEach(function (c) {
+        if (state.setup.clouds.indexOf(c) >= 0 && a.byCloud[c].value !== '' && a.byCloud[c].value !== undefined) byCloud[c] = core(q, a.byCloud[c]);
+      });
+      if (Object.keys(byCloud).length) x.byCloud = byCloud;
+      var offered = followUpsFor(q).map(function (f) { return f.id; });
+      var fu = {};
+      Object.keys(a.followUps || {}).forEach(function (id) { if (offered.indexOf(id) >= 0 && a.followUps[id]) fu[id] = a.followUps[id]; });
+      if (Object.keys(fu).length) x.followUps = fu;
+      out[qid] = x;
+    });
+    var setup = { mode: state.setup.mode, scope: state.setup.scope, clouds: state.setup.clouds.slice(), aiUse: state.setup.aiUse };
+    if (state.setup.cloudShares) setup.cloudShares = state.setup.cloudShares;
+    if (state.setup.industry) setup.industry = state.setup.industry;
+    if (state.setup.regions && state.setup.regions.length) setup.regions = state.setup.regions.slice();
+    return { setup: setup, answers: out };
+  }
+  function core(q, a) {
+    var v = a.value;
+    var x = { value: q.type === 'rating' && /^[0-4]$/.test(String(v)) ? Number(v) : v };
+    var text = function (s) { return typeof s === 'string' && s.trim() ? s.trim() : null; };
+    if (text(a.rationale)) x.rationale = text(a.rationale);
+    if (v !== 'unknown' && v !== 'na') {
+      if (a.evidence === 'document') { x.evidence = 'document'; if (text(a.document)) x.document = text(a.document); }
+    }
+    return x;
+  }
+
+  /* --------------------------------- top bar -------------------------------- */
+
+  function renderTopbar() {
+    clear(actions);
+    if (!state) return;
+    actions.appendChild(h('button', { type: 'button', class: 'btn small', onclick: saveFile }, 'Save to file'));
+    actions.appendChild(h('button', { type: 'button', class: 'btn small', onclick: function () { if (confirm('Start a new assessment? Unsaved answers will be lost.')) { state = null; render('setup-h'); } } }, 'New assessment'));
+  }
+
+  /* ---------------------------------- set-up -------------------------------- */
+
+  function renderSetup() {
+    var form = h('form', { class: 'setup-grid', novalidate: true, onsubmit: function (e) { e.preventDefault(); start(form); } });
+    var radios = function (name, map, checked) {
+      return h('div', { class: 'choice-row' }, Object.keys(map).map(function (k) {
+        return h('label', null, h('input', { type: 'radio', name: name, value: k, checked: k === checked }), typeof map[k] === 'string' ? map[k] : map[k].label);
+      }));
+    };
+    var checks = function (name, map) {
+      return h('div', { class: 'choice-row' }, Object.keys(map).map(function (k) { return h('label', null, h('input', { type: 'checkbox', name: name, value: k }), map[k]); }));
+    };
+    var shares = h('div', { class: 'shares' }, Object.keys(CLOUDS).map(function (c) {
+      return h('div', null, h('label', { for: 'share-' + c, class: 'small' }, CLOUDS[c] + ' share (%)'), h('input', { type: 'number', id: 'share-' + c, name: 'share-' + c, min: '0', max: '100', step: '1', inputmode: 'numeric' }));
+    }));
+    append(form, [
+      h('div', { class: 'field' }, h('label', { for: 'client' }, 'Client organisation'), h('p', { class: 'hint' }, 'Kept in the saved file only; never sent for scoring.'), h('input', { type: 'text', id: 'client', name: 'client', autocomplete: 'off', maxlength: '120' })),
+      h('fieldset', null, h('legend', null, 'Mode'), radios('mode', MODES, 'workshop'),
+        h('p', { class: 'hint small' }, MODES.executive.label + ': ' + MODES.executive.text + ' ' + MODES.workshop.label + ': ' + MODES.workshop.text)),
+      h('fieldset', null, h('legend', null, 'Scope'), radios('scope', SCOPES, 'estate')),
+      h('fieldset', null, h('legend', null, 'Clouds in scope'), checks('clouds', CLOUDS),
+        h('details', null, h('summary', null, 'Optional: share of each cloud in the overall score'),
+          h('p', { class: 'hint small' }, 'Leave blank to weight clouds equally. Shares for the clouds in scope must add up to 100.'), shares)),
+      h('fieldset', null, h('legend', null, schema.aiProfile.question),
+        h('div', { class: 'choice-row' }, schema.aiProfile.options.concat([{ id: 'unknown', label: 'Not known', effect: schema.aiProfile.unknownEffect }]).map(function (o) {
+          return h('label', { title: o.effect }, h('input', { type: 'radio', name: 'aiUse', value: o.id, checked: o.id === 'production' }), o.label);
+        }))),
+      h('div', { class: 'field' }, h('label', { for: 'industry' }, 'Industry (recorded; overlays arrive later)'),
+        h('select', { id: 'industry', name: 'industry' }, h('option', { value: '' }, 'Not recorded'), Object.keys(INDUSTRY).map(function (k) { return h('option', { value: k }, INDUSTRY[k]); }))),
+      h('fieldset', null, h('legend', null, 'Markets (recorded; overlays arrive later)'), checks('regions', REGION)),
+      h('div', { id: 'setup-errors' }),
+      h('div', { class: 'actions' },
+        h('button', { type: 'submit', class: 'btn primary' }, 'Start assessment'),
+        h('label', { class: 'btn', for: 'load-file' }, 'Load from file'),
+        h('input', { type: 'file', id: 'load-file', accept: 'application/json,.json', class: 'visually-hidden', onchange: loadFile }))
+    ]);
+    append(app, [
+      h('h1', { id: 'setup-h', tabindex: '-1' }, 'Well-Architected IQ'),
+      h('p', { class: 'muted' }, 'Cloud posture review across AWS, Microsoft Azure, Google Cloud and Oracle Cloud: eight pillars, scored 0 to 4 with a separate confidence rating. Catalogue ' + schema.catalogueVersion + ' (' + schema.catalogueStatus + ').'),
+      form
+    ]);
+  }
+
+  function start(form) {
+    var fd = new FormData(form);
+    var errors = [];
+    var clouds = fd.getAll('clouds');
+    if (!clouds.length) errors.push('Choose at least one cloud.');
+    var shares = null;
+    var given = clouds.map(function (c) { return fd.get('share-' + c); }).filter(function (v) { return v !== '' && v !== null; });
+    if (given.length) {
+      if (given.length !== clouds.length) errors.push('Give a share for every cloud in scope, or leave them all blank.');
+      else {
+        shares = {};
+        var total = 0;
+        clouds.forEach(function (c) { var n = Number(fd.get('share-' + c)); shares[c] = n / 100; total += n; });
+        if (clouds.some(function (c) { return !(shares[c] > 0); })) errors.push('Each share must be above 0.');
+        if (Math.abs(total - 100) > 0.1) errors.push('Shares must add up to 100 (they add up to ' + total + ').');
+      }
+    }
+    var box = document.getElementById('setup-errors');
+    clear(box);
+    if (errors.length) { box.appendChild(errorList('Check the set-up', errors)); box.querySelector('.errors').focus(); return; }
+    state = {
+      client: String(fd.get('client') || '').trim(),
+      setup: { mode: fd.get('mode'), scope: fd.get('scope'), clouds: clouds, aiUse: fd.get('aiUse'), cloudShares: shares, industry: fd.get('industry') || null, regions: fd.getAll('regions') },
+      answers: {}, step: null, result: null, view: 'consultant', errors: null
+    };
+    state.step = pillarsAsked()[0].id;
+    render('step-h');
+    announce('Assessment started: ' + asked().length + ' questions.');
+  }
+
+  function errorList(title, items) {
+    return h('div', { class: 'errors', role: 'alert', tabindex: '-1' }, h('strong', null, title), h('ul', null, items.map(function (e) { return h('li', null, e); })));
+  }
+
+  /* -------------------------------- questions ------------------------------- */
+
+  function renderQuestions() {
+    var pillars = pillarsAsked();
+    var nav = h('nav', { class: 'steps', 'aria-label': 'Pillars' }, h('ol', { class: 'plain' }, pillars.map(function (p) {
+      var qs = questionsOf(p.id);
+      var done = qs.filter(answered).length;
+      return h('li', null, h('button', { type: 'button', 'aria-current': p.id === state.step ? 'step' : null, onclick: function () { state.step = p.id; render('step-h'); } },
+        h('span', null, p.name), h('span', { class: 'count' }, done + '/' + qs.length)));
+    }).concat([h('li', null, h('button', { type: 'button', onclick: score }, h('span', null, 'Score assessment'), h('span', { class: 'count' }, asked().filter(answered).length + '/' + asked().length)))])));
+    var p = schema.pillars.filter(function (x) { return x.id === state.step; })[0];
+    var idx = pillars.indexOf(p);
+    var body = h('div', null,
+      h('div', { class: 'step-head' },
+        h('h1', { id: 'step-h', tabindex: '-1' }, (state.client ? state.client + ': ' : '') + p.name),
+        h('p', { class: 'muted' }, p.cioQuestion),
+        h('p', { class: 'small muted' }, MODES[state.setup.mode].label + ' mode · ' + SCOPES[state.setup.scope] + ' · ' + state.setup.clouds.map(function (c) { return CLOUDS[c]; }).join(', '))),
+      h('p', { class: 'option-rule' }, schema.optionRule + ' A question left unanswered is scored as Unknown and shown as "Not answered".'),
+      state.errors ? errorList('The server could not score these answers', state.errors) : null,
+      questionsOf(p.id).map(questionCard),
+      h('div', { class: 'nav-row' },
+        idx > 0 ? h('button', { type: 'button', class: 'btn', onclick: function () { state.step = pillars[idx - 1].id; render('step-h'); } }, 'Previous pillar') : h('span'),
+        idx < pillars.length - 1
+          ? h('button', { type: 'button', class: 'btn primary', onclick: function () { state.step = pillars[idx + 1].id; render('step-h'); } }, 'Next pillar')
+          : h('button', { type: 'button', class: 'btn primary', onclick: score }, 'Score assessment')));
+    append(app, h('div', { class: 'layout' }, nav, body));
+  }
+
+  function choices(q) {
+    var list = q.type === 'objective'
+      ? q.options.map(function (o, i) { return { value: o.id, mark: String(i), label: o.label }; })
+      : q.levels.map(function (l, i) { return { value: String(i), mark: String(i), label: 'Level ' + i + ': ' + l }; });
+    list.push({ value: 'unknown', mark: '?', label: 'Unknown', cls: 'unknown' });
+    if (q.naHint) list.push({ value: 'na', mark: '–', label: 'Not applicable', note: 'Only when: ' + q.naHint, cls: 'unknown' });
+    return list;
+  }
+
+  function questionCard(qid) {
+    var q = Q[qid];
+    var c = C[q.control];
+    var a = state.answers[qid] || (state.answers[qid] = {});
+    var card = h('section', { class: 'question' + (answered(qid) ? ' q-answered' : ''), id: 'card-' + qid, 'aria-labelledby': 'title-' + qid });
+    var refresh = function (focus) { var fresh = questionCard(qid); card.replaceWith(fresh); var el = focus && document.getElementById(focus); if (el) el.focus(); updateNav(); };
+    var value = a.value === undefined ? '' : String(a.value);
+    var needsRationale = q.type === 'rating' || value === 'na';
+    append(card, [
+      h('div', { class: 'q-meta' }, h('span', { class: 'q-id' }, q.control), h('span', { class: 'q-cap' }, c.area)),
+      h('h3', { id: 'title-' + qid }, c.title),
+      h('p', { class: 'q-question' }, q.text),
+      q.help ? h('p', { class: 'hint' }, q.help) : null,
+      h('fieldset', null, h('legend', { class: 'visually-hidden' }, 'Answer for ' + q.control),
+        h('div', { class: 'options' }, choices(q).map(function (o) {
+          var id = 'ans-' + qid + '-' + o.value;
+          return h('label', { class: 'option' + (o.cls ? ' ' + o.cls : ''), for: id },
+            h('input', { type: 'radio', id: id, name: 'ans-' + qid, value: o.value, checked: value === o.value, onchange: function () { a.value = o.value; refresh(id); } }),
+            h('span', { class: 'opt-mark', 'aria-hidden': 'true' }, o.mark),
+            h('span', { class: 'opt-text' }, o.label, o.note ? h('span', { class: 'opt-note' }, o.note) : null));
+        }))),
+      answered(qid) ? h('div', { class: 'answer-extra' },
+        h('div', null, h('label', { for: 'why-' + qid }, needsRationale ? 'Rationale (required)' : 'Rationale (optional)'),
+          h('textarea', { id: 'why-' + qid, maxlength: '1000', required: needsRationale, oninput: function (e) { a.rationale = e.target.value; } }, a.rationale || '')),
+        value !== 'unknown' && value !== 'na' ? h('div', null, h('label', { for: 'ev-' + qid }, 'Evidence'),
+          h('select', { id: 'ev-' + qid, onchange: function (e) { a.evidence = e.target.value; refresh('ev-' + qid); } }, Object.keys(EVIDENCE).map(function (k) {
+            return h('option', { value: k, selected: (a.evidence || 'stated') === k }, EVIDENCE[k]);
+          }))) : null,
+        a.evidence === 'document' && value !== 'unknown' && value !== 'na' ? h('div', null, h('label', { for: 'doc-' + qid }, 'Document reference (required)'),
+          h('input', { type: 'text', id: 'doc-' + qid, maxlength: '300', value: a.document || '', oninput: function (e) { a.document = e.target.value; } })) : null
+      ) : null,
+      state.setup.clouds.length > 1 && answered(qid) ? perCloud(q, a, refresh) : null,
+      followUpsFor(q).map(function (f) { return followUp(f, a); })
+    ]);
+    return card;
+  }
+
+  function perCloud(q, a, refresh) {
+    a.byCloud = a.byCloud || {};
+    var opts = choices(q);
+    var open = Object.keys(a.byCloud).some(function (c) { return a.byCloud[c].value; });
+    return h('details', { open: open }, h('summary', null, 'Different answer for one cloud'),
+      h('div', { class: 'per-cloud' }, state.setup.clouds.map(function (cl) {
+        var ca = a.byCloud[cl] || (a.byCloud[cl] = {});
+        var id = 'cloud-' + q.id + '-' + cl;
+        var v = ca.value === undefined ? '' : String(ca.value);
+        return h('div', null,
+          h('div', { class: 'per-cloud-row' }, h('label', { for: id }, CLOUDS[cl]),
+            h('select', { id: id, onchange: function (e) { ca.value = e.target.value; refresh(id); } },
+              h('option', { value: '' }, 'Same as the main answer'),
+              opts.map(function (o) { return h('option', { value: o.value, selected: v === o.value }, o.label); }))),
+          v && (q.type === 'rating' || v === 'na') ? h('div', { class: 'per-cloud-row' }, h('label', { for: id + '-why' }, 'Rationale'),
+            h('input', { type: 'text', id: id + '-why', maxlength: '1000', value: ca.rationale || '', oninput: function (e) { ca.rationale = e.target.value; } })) : null);
+      })));
+  }
+
+  function followUp(f, a) {
+    a.followUps = a.followUps || {};
+    var id = 'fu-' + f.id;
+    return h('div', { class: 'follow-up' },
+      h('p', null, h('span', { class: 'q-follow' }, 'Follow-up'), ' ', f.askWhen.consultant ? h('span', { class: 'small muted' }, 'Ask if: ' + f.askWhen.consultant) : null),
+      h('label', { for: id }, f.text),
+      h('select', { id: id, onchange: function (e) { a.followUps[f.id] = e.target.value; } },
+        h('option', { value: '' }, 'Not asked'),
+        f.options.map(function (o) { return h('option', { value: o.id, selected: a.followUps[f.id] === o.id }, o.label); })),
+      h('p', { class: 'small muted' }, 'Adds detail to the finding; does not change the score.'));
+  }
+
+  function updateNav() {
+    var counts = app.querySelectorAll('.steps .count');
+    pillarsAsked().forEach(function (p, i) {
+      var qs = questionsOf(p.id);
+      if (counts[i]) counts[i].textContent = qs.filter(answered).length + '/' + qs.length;
+    });
+    var last = counts[counts.length - 1];
+    if (last) last.textContent = asked().filter(answered).length + '/' + asked().length;
+  }
+
+  /* --------------------------------- scoring -------------------------------- */
+
+  async function call(path, body) {
+    busy++;
+    try {
+      var res = await API.fetch(path, { method: 'POST', body: JSON.stringify(body) });
+      var json = await res.json().catch(function () { return {}; });
+      return { status: res.status, body: json };
+    } finally { busy--; }
+  }
+
+  async function score() {
+    state.errors = null;
+    announce('Scoring the assessment…');
+    var res;
+    try { res = await call(EVALUATE + (state.view === 'client' ? '?view=client' : ''), request()); }
+    catch (e) { res = { status: 0, body: {} }; }
+    if (res.status === 200 && res.body.ok) {
+      state.result = res.body.data;
+      state.step = 'result';
+      render('result-h');
+      announce('Assessment scored.');
+      return;
+    }
+    state.errors = res.body.details || [res.body.message || res.body.error || 'The assessment could not be scored. Check your connection and try again.'];
+    if (state.step === 'result') state.step = pillarsAsked()[0].id;
+    render('step-h');
+    var box = app.querySelector('.errors');
+    if (box) box.focus();
+  }
+
+  /* --------------------------------- result --------------------------------- */
+
+  function scoreText(s) { return s === null || s === undefined ? 'Not rated' : s.toFixed(1) + ' of 4'; }
+  function bandChip(c) { return c ? h('span', { class: 'band ' + c.band }, c.band + ' confidence') : h('span', { class: 'muted' }, '—'); }
+  function controlName(id) { return C[id] ? id + ' ' + C[id].title : id; }
+  function cloudList(cs) { return cs.map(function (c) { return CLOUDS[c] || c; }).join(', '); }
+  function bar(s) { return h('div', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: 'width:' + Math.round(((s || 0) / 4) * 100) + '%' })); }
+
+  function renderResult() {
+    var r = state.result;
+    var multi = r.clouds.length > 1;
+    var client = r.view === 'client';
+    append(app, [
+      h('div', { class: 'header-row' },
+        h('div', null,
+          h('h1', { id: 'result-h', tabindex: '-1' }, (state.client ? state.client + ': c' : 'C') + 'loud posture'),
+          h('p', { class: 'muted small' }, MODES[r.mode].label + ' mode · ' + SCOPES[r.scope] + ' · ' + cloudList(r.clouds) + ' · assessed ' + r.assessedOn + ' · catalogue ' + r.catalogueVersion + ' (' + r.catalogueStatus + ') · engine ' + r.engineVersion)),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn', onclick: function () { state.step = pillarsAsked()[0].id; render('step-h'); } }, 'Back to questions'),
+          h('button', { type: 'button', class: 'btn', 'aria-pressed': client ? 'true' : 'false', onclick: function () { state.view = client ? 'consultant' : 'client'; score(); } }, client ? 'Show consultant view' : 'Show client view'))),
+      client ? h('p', { class: 'notice' }, 'Client view: rationales and document references are removed by the server.') : null,
+      h('section', { class: 'card', 'aria-labelledby': 'overall-h' },
+        h('h2', { id: 'overall-h' }, 'Overall posture'),
+        h('div', { class: 'overall' },
+          h('span', { class: 'big' }, scoreText(r.overall.score)), bandChip(r.overall.confidence),
+          h('span', { class: 'small muted' }, 'Mean of ' + r.overall.ratedPillars.length + ' rated pillars, each weighted equally.' + (r.overall.notAssessed.length ? ' Not included: ' + r.overall.notAssessed.join(', ') + '.' : ''))),
+        r.overall.confidence && r.overall.confidence.lowBecause.length ? h('p', { class: 'small' }, 'Confidence is Low while these weight-3 controls are Unknown or not answered: ' + r.overall.confidence.lowBecause.join(', ') + '.') : null),
+      h('section', { class: 'card', 'aria-labelledby': 'pillars-h' },
+        h('h2', { id: 'pillars-h' }, 'Pillars'),
+        h('div', { class: 'table-wrap' }, h('table', null,
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Pillar'), h('th', { scope: 'col' }, 'Score'), h('th', { scope: 'col' }, ''), h('th', { scope: 'col' }, 'Confidence'),
+            multi ? h('th', { scope: 'col' }, 'By cloud') : null, h('th', { scope: 'col' }, 'Notes'))),
+          h('tbody', null, r.pillars.map(function (p) {
+            var notes = [];
+            if (!p.assessed) notes.push('Not assessed');
+            if (p.cap) notes.push((p.cap.binds ? 'Held at ' : 'Cannot exceed ') + p.cap.value.toFixed(1) + ' while ' + p.cap.by.map(function (b) { return b.control; }).join(', ') + ' is at level 0 or Unknown');
+            if (p.weakestCloud) notes.push('Weakest cloud: ' + CLOUDS[p.weakestCloud]);
+            if (p.notRatedClouds.length && p.assessed) notes.push('Not rated for ' + cloudList(p.notRatedClouds));
+            return h('tr', null, h('th', { scope: 'row' }, p.name), h('td', { class: 'score-cell' }, p.assessed ? scoreText(p.score) : '—'), h('td', null, bar(p.score)), h('td', null, bandChip(p.confidence)),
+              multi ? h('td', { class: 'small' }, Object.keys(p.byCloud).map(function (c) { return CLOUDS[c] + ' ' + scoreText(p.byCloud[c].score); }).join(' · ')) : null,
+              h('td', { class: 'small' }, notes.join('; ')));
+          }))))),
+      h('section', { class: 'card', 'aria-labelledby': 'findings-h' },
+        h('h2', { id: 'findings-h' }, 'What to improve (' + r.findings.length + ')'),
+        r.findings.length ? h('div', { class: 'table-wrap' }, h('table', null,
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Priority'), h('th', { scope: 'col' }, 'Control'), h('th', { scope: 'col' }, 'Today'), h('th', { scope: 'col' }, 'Next step'))),
+          h('tbody', null, r.findings.map(function (f) {
+            return h('tr', null,
+              h('td', null, h('span', { class: 'sev ' + f.severity }, f.severity), ' ', h('span', { class: 'small muted' }, String(f.priority))),
+              h('td', null, controlName(f.control), multi ? h('div', { class: 'small muted' }, cloudList(f.clouds)) : null,
+                f.alsoCovers.length ? h('div', { class: 'small' }, 'Also covers ' + f.alsoCovers.join(', ')) : null,
+                f.flags.length ? h('div', { class: 'small text-error' }, f.flags.map(function (x) { return x === 'recovery-capability-gap' ? 'Recovery capability gap' : x; }).join(', ')) : null),
+              h('td', { class: 'small' }, f.today, f.appliedRules.length ? h('div', { class: 'muted' }, f.appliedRules[0].reason) : null,
+                f.followUps.map(function (x) { return h('div', { class: 'muted' }, x.text + ' ' + x.answer); })),
+              h('td', { class: 'small' }, f.nextStep));
+          })))) : h('p', null, 'No control is below its target.')),
+      h('section', { class: 'card', 'aria-labelledby': 'well-h' },
+        h('h2', { id: 'well-h' }, 'What works well (' + r.worksWell.length + ')'),
+        r.worksWell.length ? h('ul', null, r.worksWell.map(function (w) {
+          return h('li', null, controlName(w.control) + ': level ' + w.level + ', ' + EVIDENCE[w.evidence].toLowerCase() + (multi ? ' (' + cloudList(w.clouds) + ')' : ''));
+        })) : h('p', null, 'No control is at or above its target yet.')),
+      r.advice.length ? h('section', { class: 'card', 'aria-labelledby': 'advice-h' },
+        h('h2', { id: 'advice-h' }, 'Advice for scaling up AI'),
+        h('ul', null, r.advice.map(function (a) { return h('li', null, h('strong', null, a.control + ' ' + a.title + '. '), a.statement); }))) : null,
+      h('section', { class: 'card methodology', 'aria-labelledby': 'coverage-h' },
+        h('h2', { id: 'coverage-h' }, 'Coverage and method'),
+        h('ul', null,
+          h('li', null, r.coverage.asked + ' questions asked, ' + r.coverage.answered + ' answered.'),
+          r.coverage.notAnswered.length ? h('li', null, 'Not answered (scored as Unknown): ' + r.coverage.notAnswered.join(', ') + '.') : null,
+          r.coverage.unknown.length ? h('li', null, 'Unknown: ' + r.coverage.unknown.join(', ') + '.') : null,
+          r.coverage.notInMode.length ? h('li', null, 'Not asked in ' + MODES[r.mode].label.toLowerCase() + ' mode: ' + r.coverage.notInMode.join(', ') + '.') : null,
+          r.coverage.notInScope.length ? h('li', null, 'Not in ' + r.scope + ' scope: ' + r.coverage.notInScope.join(', ') + '.') : null,
+          r.coverage.notApplicable.map(function (n) { return h('li', null, 'Not applicable: ' + controlName(n.control) + (n.rationale ? ' (' + n.rationale + ')' : '') + '.'); }),
+          r.coverage.pillarsNotAssessed.map(function (p) { return h('li', null, p.pillar + ' not assessed: ' + p.reason + '.'); }),
+          r.coverage.overlaysNotApplied.length ? h('li', null, 'Recorded but not yet applied (industry and market overlays arrive in a later phase): ' + r.coverage.overlaysNotApplied.map(function (o) { return o.kind === 'industry' ? INDUSTRY[o.value] : REGION[o.value]; }).join(', ') + '.') : null,
+          h('li', null, 'Scores are on a 0 to 4 maturity scale; Unknown and unanswered controls count as 0. Confidence reflects how the answers are known. Scoring constants are LTM heuristics (' + r.coverage.heuristics.join(', ') + ').')))
+    ]);
+  }
+
+  /* ------------------------------ save and load ----------------------------- */
+
+  function saveFile() {
+    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, setup: state.setup, answers: state.answers };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'well-architected-iq-' + (state.client || 'assessment').replace(/[^A-Za-z0-9-]+/g, '-').toLowerCase() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    announce('Assessment saved to a file.');
+  }
+
+  function loadFile(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var box = document.getElementById('setup-errors');
+      try {
+        var data = JSON.parse(String(reader.result));
+        if (!data || data.format !== FILE_FORMAT || !data.setup || !data.answers) throw new Error('not an assessment file');
+        state = { client: data.client || '', setup: data.setup, answers: data.answers, step: null, result: null, view: 'consultant', errors: null };
+        state.step = pillarsAsked()[0].id;
+        render('step-h');
+        announce('Assessment loaded' + (data.catalogueVersion !== schema.catalogueVersion ? '; it was saved with catalogue ' + data.catalogueVersion + ', so check the answers' : '') + '.');
+      } catch (err) {
+        state = null;
+        if (box) { clear(box); box.appendChild(errorList('That file could not be loaded', ['Choose a file saved from Well-Architected IQ.'])); box.querySelector('.errors').focus(); }
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------------------------------- start --------------------------------- */
+
+  async function init() {
+    try {
+      var res = await fetch('/assets/well-architected-iq/questions.json', { cache: 'no-cache' });
+      schema = await res.json();
+      schema.questions.forEach(function (q) { Q[q.id] = q; });
+      schema.controls.forEach(function (c) { C[c.id] = c; });
+    } catch (e) {
+      clear(app); app.appendChild(h('p', { class: 'notice error' }, 'Well-Architected IQ could not load its questions. Reload the page to try again.'));
+      return;
+    }
+    render();
+  }
+  // For browser tests: the page state, and whether scoring is in flight.
+  window.WELL_ARCHITECTED_IQ = { state: function () { return state; }, busy: function () { return busy > 0; } };
+  init();
+})();

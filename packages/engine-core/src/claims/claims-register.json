@@ -15532,6 +15532,102 @@
       "nextReview": "2027-06-20",
       "basisNote": "LTM heuristic, consistent with DORA Article 11(6) for EU financial entities (testing of ICT response and recovery plans at least yearly and after substantive changes; CLM-RES-040) and with Resilience IQ EX-07's 12-month boundary. Outside the EU financial sector it is a judgement, not a requirement. What would settle it: the W5 overlays, which source the interval per sector and jurisdiction.",
       "notes": "Referenced from controls.json (REL-04). Raised by resilience-lead in the W1 review (RL-11)."
+    },
+    {
+      "id": "CLM-WAF-006",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ sets a default target of maturity level 3 for every control; a control below its target raises a finding.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
+      "lastReviewed": "2026-12-21",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM heuristic (W2 decision D5). Level 3 is the first level at which each control's anchor describes a practice that is defined, applied across the scope and checked. Per-control targets are deferred to the W5 sector and market overlays. What would settle it: overlay evidence per sector, and calibration against the first client assessments.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (targetLevel)."
+    },
+    {
+      "id": "CLM-WAF-007",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ caps a pillar score at 2.0 of 4 while any weight-3 control in it is at level 0, Unknown or not answered.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
+      "lastReviewed": "2026-12-21",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM heuristic (W2 decision D2), so that one serious gap is not averaged away by good answers elsewhere. Resilience IQ applies a similar penalty for critical gaps. The cap value is a judgement. What would settle it: practice-lead calibration of the nine W2 reference scenarios.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (weakestLink)."
+    },
+    {
+      "id": "CLM-WAF-008",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ rates confidence from evidence points (checked in the cloud 1.0, document 0.8, stated by the client 0.5, Unknown or not answered 0), weighted by control weight: High at 0.75 or more, Medium from 0.5, Low below 0.5, and Low whenever a weight-3 control is Unknown or not answered.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
+      "lastReviewed": "2026-12-21",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM heuristic (W2 design section 3). The points order evidence by how independently it can be checked; the values and band boundaries are judgements, chosen so that an assessment built only on what the client says cannot reach High.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (confidence)."
+    },
+    {
+      "id": "CLM-WAF-009",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ ranks findings by priority = control weight × gap to target (an Unknown or unanswered control at target 3 has a gap of 3), with severity Critical at 6 or more, High at 4–5, Medium at 2–3 and Low at 1.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
+      "lastReviewed": "2026-12-21",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM heuristic (W2 design section 4). Weight follows the provider risk level (CLM-WAF-002); the multiplication and band boundaries are judgements.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (severity)."
+    },
+    {
+      "id": "CLM-WAF-010",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ rolls up scores as follows: each rated pillar counts equally in the overall posture; clouds combine by the consultant's stated shares or equally when none are given; a pillar is not rated unless at least half of its in-scope control weight could be scored.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
+      "lastReviewed": "2026-12-21",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM heuristic (W2 decisions D3 and D4). Equal pillar weighting keeps the 12 security controls from dominating; excluding unassessed pillars follows docs/phase3/SCORING_AUDIT.md. The half-weight threshold is a judgement. The weakest cloud is always named so that a strong cloud does not hide a weak one.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (rollup)."
+    },
+    {
+      "id": "CLM-WAF-011",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ caps REL-04 (disaster recovery tested against objectives) and REL-11 (recovery strategy meets objectives) at level 2 while REL-01 (recovery objectives) is at level 0 or 1, Unknown or not answered.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
+      "lastReviewed": "2026-12-21",
+      "nextReview": "2027-06-20",
+      "basisNote": "LTM heuristic from the W1 resilience review (RL-01, RL-05): objectives that were never agreed cannot be tested against or met. The cap level is a judgement.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (dependencies)."
     }
   ]
 }
