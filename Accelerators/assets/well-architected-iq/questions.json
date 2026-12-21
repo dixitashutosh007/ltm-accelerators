@@ -1,7 +1,7 @@
 {
-  "catalogueVersion": "0.4.0",
+  "catalogueVersion": "0.5.0",
   "catalogueStatus": "released",
-  "engineVersion": "0.1.0",
+  "engineVersion": "0.2.0",
   "optionRule": "Choose the highest option where every part is true for the scope being assessed. If no option is fully true, choose the first option.",
   "industries": [
     "bfsi",
@@ -2148,11 +2148,15 @@
       "control": "AUTO-08",
       "type": "objective",
       "text": "How are AI assistants or agents used in cloud operations governed?",
-      "help": "Include coding assistants and agents that engineers run with their own cloud credentials. \"Not used, not checked\" is answered as Unknown.",
+      "help": "Include coding assistants and agents that engineers run with their own cloud credentials. Unknown means the client cannot say. Not applicable is only for a decision that is enforced.",
       "options": [
         {
           "id": "o0",
           "label": "AI tools act on the estate with a person's or a broad role's permissions, without rules"
+        },
+        {
+          "id": "o5",
+          "label": "Not used in operations as far as known; not blocked or checked"
         },
         {
           "id": "o1",
@@ -2227,7 +2231,9 @@
           "id": "o4",
           "label": "Plus quality and freshness monitored with alerts; lineage end to end into AI systems"
         }
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     },
     {
       "id": "AIR-02-Q1",
@@ -2255,7 +2261,9 @@
           "id": "o4",
           "label": "Plus audited regularly, with lineage from source data into each AI system"
         }
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     },
     {
       "id": "AIR-03-Q1",
@@ -2284,7 +2292,9 @@
           "id": "o4",
           "label": "Plus hosting matched to each data classification and enforced by policy"
         }
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     },
     {
       "id": "AIR-04-Q1",
@@ -2297,7 +2307,9 @@
         "Registry for some models",
         "Registry, evaluation against versioned evaluation data sets, and pipeline deployment",
         "Continuous evaluation in production; rollback rehearsed"
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     },
     {
       "id": "AIR-05-Q1",
@@ -2310,7 +2322,9 @@
         "Quotas checked for current use",
         "Capacity and throughput planned against the roadmap, reserved or provisioned where needed",
         "Fallback capacity in another region or model planned and tested"
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     },
     {
       "id": "AIR-06-Q1",
@@ -2338,7 +2352,9 @@
           "id": "o4",
           "label": "Plus adversarial testing before release and after major changes, with results tracked to closure"
         }
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     },
     {
       "id": "AIR-07-Q1",
@@ -2367,7 +2383,9 @@
           "id": "o4",
           "label": "Plus board oversight with regular reporting"
         }
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     },
     {
       "id": "AIR-08-Q1",
@@ -2395,7 +2413,9 @@
           "id": "o4",
           "label": "Plus model choice, prompt length, caching and capacity type reviewed against cost per request"
         }
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     },
     {
       "id": "AIR-09-Q1",
@@ -2408,7 +2428,9 @@
         "Usage monitored",
         "Quality and drift monitored with alerts; AI incident playbook with a switch-off or rollback path",
         "Plus playbook exercised; feedback from incidents and users improves models and prompts"
-      ]
+      ],
+      "naHint": "No AI workloads in this cloud, while AI is used on another cloud in scope",
+      "naPerCloudOnly": true
     }
   ],
   "plans": {
@@ -2421,6 +2443,7 @@
         "SEC-02-Q1",
         "SEC-07-Q1",
         "SEC-09-Q1",
+        "SEC-12-Q1",
         "REL-01-Q1",
         "REL-03-Q1",
         "REL-04-Q1",
@@ -2442,6 +2465,7 @@
         "SEC-02-Q1",
         "SEC-07-Q1",
         "SEC-09-Q1",
+        "SEC-12-Q1",
         "REL-01-Q1",
         "REL-03-Q1",
         "REL-04-Q1",
@@ -2466,6 +2490,7 @@
         "SEC-02-Q1",
         "SEC-07-Q1",
         "SEC-09-Q1",
+        "SEC-12-Q1",
         "REL-01-Q1",
         "REL-03-Q1",
         "REL-04-Q1",
@@ -2490,6 +2515,7 @@
         "SEC-02-Q1",
         "SEC-07-Q1",
         "SEC-09-Q1",
+        "SEC-12-Q1",
         "REL-01-Q1",
         "REL-03-Q1",
         "REL-04-Q1",

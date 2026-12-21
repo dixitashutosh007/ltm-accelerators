@@ -347,7 +347,8 @@ const WAIQ_QS = waiqPlan(WAIQ_SETUP).questions;
 function waiqVariants(qid: string): unknown[] {
   const q: any = WAIQ_QUESTION.get(qid);
   const real = q.type === 'objective' ? q.options.map((o: any) => ({ value: o.id })) : range(5).map(v => ({ value: v, rationale: 'Audit rating' }));
-  return [...real, { value: 'unknown' }, ...(q.notApplicable ? [{ value: 'na', rationale: 'Audit: does not apply' }] : [])];
+  // One cloud: a question whose Not applicable is per cloud only cannot take it.
+  return [...real, { value: 'unknown' }, ...(q.notApplicable && !q.notApplicable.perCloudOnly ? [{ value: 'na', rationale: 'Audit: does not apply' }] : [])];
 }
 const waiqAt = (qid: string, best: boolean) => { const v = waiqVariants(qid).filter((x: any) => x.value !== 'unknown' && x.value !== 'na'); return best ? v[v.length - 1] : v[0]; };
 const waiqExtreme = (best: boolean) => ({ setup: WAIQ_SETUP, assessedOn: '2026-12-21', answers: Object.fromEntries(WAIQ_QS.map(q => [q.id, waiqAt(q.id, best)])) });
@@ -360,6 +361,7 @@ const WAIQ_ADAPTER: Adapter = {
   withAnswer: setAnswer, withoutAnswer: dropAnswer,
   evaluate: i => evaluateWellArchitectedIq(i),
   headlines: [
+    // Core posture: AI readiness is reported on its own and has its own headline below (calibration K7).
     { name: 'Overall posture (0-4)', scale: [0, 4], higherIsBetter: true, get: r => r.overall.score },
     // Every pillar: a weight-1 control can move its pillar without moving the overall score at one decimal place.
     ...(['OPS', 'SEC', 'REL', 'PERF', 'COST', 'SUS', 'AUTO', 'AIR'].map(id => ({ name: `${id} pillar (0-4)`, scale: [0, 4] as [number, number], higherIsBetter: true, get: waiqPillar(id) }))),

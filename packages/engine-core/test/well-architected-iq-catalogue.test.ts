@@ -63,8 +63,28 @@ describe('Well-Architected IQ catalogue: structure', () => {
   });
 
   it('allows Not applicable only on the questions the reviewers named', () => {
-    const allowed = catalogue.questions.filter(q => q.notApplicable).map(q => q.control).sort();
-    expect(allowed).toEqual(['AUTO-08', 'COST-03', 'COST-05', 'PERF-04', 'PERF-05', 'SUS-01']);
+    const whole = catalogue.questions.filter(q => q.notApplicable && !q.notApplicable.perCloudOnly).map(q => q.control).sort();
+    expect(whole).toEqual(['AUTO-08', 'COST-03', 'COST-05', 'PERF-04', 'PERF-05', 'SUS-01']);
+    // AI readiness: Not applicable for one cloud of several only, where AI runs on another cloud (calibration K10, CAL-STL-11).
+    const perCloud = catalogue.questions.filter(q => q.notApplicable?.perCloudOnly).map(q => q.control).sort();
+    expect(perCloud).toEqual(catalogue.pillars.find(p => p.id === 'AIR')!.controls.slice().sort());
+  });
+
+  it('marks the controls that cap their pillar separately from weight (calibration K3, CLM-WAF-007)', () => {
+    expect(summarise(catalogue).capsPillar.sort()).toEqual(['AIR-03', 'AIR-07', 'COST-01', 'OPS-04', 'OPS-07', 'REL-01', 'REL-03', 'REL-04', 'REL-11', 'SEC-02', 'SEC-03', 'SEC-07', 'SEC-09', 'SEC-12']);
+    for (const c of catalogue.controls) if (c.weight === 3) expect(c.capsPillar, c.id).toBe(true);
+    const bad = raw();
+    delete bad.controls.controls.find((c: any) => c.id === 'SEC-02').capsPillar;
+    expect(checkCatalogue(parseCatalogue(bad))).toContain('SEC-02: every weight-3 control caps its pillar');
+  });
+
+  it('carries the calibration data changes of catalogue 0.5.0 (K10)', () => {
+    const c = (id: string) => catalogue.controls.find(x => x.id === id)!;
+    expect(c('COST-02').weight).toBe(2);
+    expect(c('SEC-12').executive).toEqual(['estate', 'workload']);
+    for (const id of ['REL-01', 'REL-03', 'REL-04', 'REL-11']) expect(c(id).evidence.documents.length, id).toBeGreaterThan(0);
+    const auto08: any = catalogue.questions.find(q => q.control === 'AUTO-08');
+    expect(auto08.options.find((o: any) => o.id === 'o5')).toMatchObject({ maturity: 1, label: expect.stringMatching(/not blocked or checked/) });
   });
 
   it('scores AI readiness only when AI is in scope (applicability profile)', () => {
@@ -249,14 +269,14 @@ describe('Well-Architected IQ catalogue: release gate', () => {
 });
 
 describe('Well-Architected IQ catalogue: sign-off', () => {
-  it('0.4.0 is released with the owner sign-off recorded, and nothing blocks release', () => {
-    expect(catalogue.version).toBe('0.4.0');
-    expect(catalogue.signOff).toMatchObject({ version: '0.4.0', by: 'product owner', on: '2026-12-21' });
+  it('0.5.0 is released with the owner sign-off recorded, and nothing blocks release', () => {
+    expect(catalogue.version).toBe('0.5.0');
+    expect(catalogue.signOff).toMatchObject({ version: '0.5.0', by: 'product owner', on: '2026-12-21' });
     expect(releaseBlockers(catalogue)).toEqual([]);
     expect(catalogue.status).toBe('released');
   });
 
   it('a sign-off for an earlier version blocks release of a later one', () => {
-    expect(releaseBlockers({ ...catalogue, version: '0.5.0' }).join('\n')).toMatch(/sign-off is not recorded for catalogue 0.5.0/);
+    expect(releaseBlockers({ ...catalogue, version: '0.6.0' }).join('\n')).toMatch(/sign-off is not recorded for catalogue 0.6.0/);
   });
 });

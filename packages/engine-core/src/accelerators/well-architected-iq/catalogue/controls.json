@@ -1,8 +1,8 @@
 {
-  "catalogueVersion": "0.4.0",
+  "catalogueVersion": "0.5.0",
   "status": "released",
   "statusAsOf": "2026-12-21",
-  "note": "Control catalogue in LTM's own wording (W-D12). Maturity levels 0 to 4 are an LTM heuristic scale (CLM-WAF-001). Weights 1 to 3 are an LTM heuristic (CLM-WAF-002). Executive sets are chosen per scope to fit 15 to 20 minutes (CLM-WAF-003). Percentage and time bands are an LTM heuristic (CLM-WAF-004). evidence.use says whether the automated signals propose an answer (prefill) or are shown beside the client's answer to test it (corroborate). Automated signals are candidates until the W3 collector reads them. 0.2.0 applies the W1 practice-lead review and 0.3.0 adds REL-12 (docs/well-architected-iq/W1-REVIEW.md).",
+  "note": "Control catalogue in LTM's own wording (W-D12). Maturity levels 0 to 4 are an LTM heuristic scale (CLM-WAF-001). Weights 1 to 3 are an LTM heuristic (CLM-WAF-002). Executive sets are chosen per scope to fit 15 to 20 minutes (CLM-WAF-003). Percentage and time bands are an LTM heuristic (CLM-WAF-004). evidence.use says whether the automated signals propose an answer (prefill) or are shown beside the client's answer to test it (corroborate). Automated signals are candidates until the W3 collector reads them. 0.2.0 applies the W1 practice-lead review and 0.3.0 adds REL-12 (docs/well-architected-iq/W1-REVIEW.md). 0.5.0 applies the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md): capsPillar marks the controls that can hold their pillar down (CLM-WAF-007), separately from weight.",
   "controls": [
     {
       "id": "OPS-01",
@@ -167,6 +167,7 @@
       "whyItMatters": "A defined process shortens outages and stops the same incident happening again.",
       "scope": "both",
       "weight": 2,
+      "capsPillar": true,
       "executive": [],
       "maturity": [
         {
@@ -284,6 +285,7 @@
       "whyItMatters": "A governed structure limits the blast radius of mistakes and attacks and makes cost and policy manageable.",
       "scope": "estate",
       "weight": 2,
+      "capsPillar": true,
       "executive": [
         "estate"
       ],
@@ -491,6 +493,7 @@
       "whyItMatters": "Stolen or weak credentials give attackers a direct route into a cloud estate; central, strong sign-in narrows it.",
       "scope": "both",
       "weight": 3,
+      "capsPillar": true,
       "executive": [
         "estate",
         "workload"
@@ -549,6 +552,7 @@
       "whyItMatters": "Excess permissions turn a single compromised account into an estate-wide incident.",
       "scope": "both",
       "weight": 3,
+      "capsPillar": true,
       "executive": [],
       "maturity": [
         {
@@ -781,6 +785,7 @@
       "whyItMatters": "Encryption limits the impact of exposure. Who holds and can use the keys decides who can decrypt stored data, and how quickly that access can be withdrawn.",
       "scope": "both",
       "weight": 3,
+      "capsPillar": true,
       "executive": [
         "estate",
         "workload"
@@ -907,6 +912,7 @@
       "whyItMatters": "Attacks that are not logged or not watched are found late, if at all.",
       "scope": "estate",
       "weight": 3,
+      "capsPillar": true,
       "executive": [
         "estate"
       ],
@@ -1070,7 +1076,9 @@
       "whyItMatters": "Publicly exposed storage can leak data to anyone on the internet without any intrusion.",
       "scope": "both",
       "weight": 3,
+      "capsPillar": true,
       "executive": [
+        "estate",
         "workload"
       ],
       "maturity": [
@@ -1129,6 +1137,7 @@
       "whyItMatters": "Without agreed objectives, recovery design is guesswork and cannot be tested against anything.",
       "scope": "both",
       "weight": 3,
+      "capsPillar": true,
       "executive": [
         "estate",
         "workload"
@@ -1157,7 +1166,9 @@
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "Business impact analysis or signed recovery objectives per workload"
+        ]
       }
     },
     {
@@ -1222,6 +1233,7 @@
       "whyItMatters": "Ransomware and operator error target backups first; backups that production credentials can delete fail when they are needed most.",
       "scope": "both",
       "weight": 3,
+      "capsPillar": true,
       "executive": [
         "estate",
         "workload"
@@ -1272,7 +1284,10 @@
           ]
         },
         "use": "prefill",
-        "documents": []
+        "documents": [
+          "Restore test record within the last 12 months",
+          "Backup vault lock configuration export"
+        ]
       }
     },
     {
@@ -1284,6 +1299,7 @@
       "whyItMatters": "An untested recovery plan is an assumption, not a capability.",
       "scope": "both",
       "weight": 3,
+      "capsPillar": true,
       "executive": [
         "estate",
         "workload"
@@ -1312,7 +1328,9 @@
       ],
       "evidence": {
         "automated": {},
-        "documents": []
+        "documents": [
+          "DR test report with date, scope and measured recovery time and data loss against objectives"
+        ]
       },
       "claims": [
         "CLM-WAF-005",
@@ -1604,6 +1622,7 @@
       "whyItMatters": "A strategy that cannot meet the objectives leaves the business exposed to outages longer than it agreed to tolerate, and it is often found only during a real event.",
       "scope": "both",
       "weight": 3,
+      "capsPillar": true,
       "executive": [],
       "maturity": [
         {
@@ -1650,7 +1669,8 @@
         },
         "use": "corroborate",
         "documents": [
-          "DR strategy per critical workload; failover and failback runbooks"
+          "DR strategy per critical workload; failover and failback runbooks",
+          "DR design per critical workload naming the pattern, the recovery location and the failback plan"
         ]
       }
     },
@@ -2079,6 +2099,7 @@
       "whyItMatters": "Spend that nobody owns is spend nobody manages.",
       "scope": "both",
       "weight": 2,
+      "capsPillar": true,
       "executive": [
         "estate",
         "workload"
@@ -2136,7 +2157,7 @@
       "statement": "Teams have budgets with alerts, unexpected cost increases are detected automatically and explained quickly, and forecasts are compared with actuals.",
       "whyItMatters": "Surprise bills erode trust with finance and the board.",
       "scope": "both",
-      "weight": 1,
+      "weight": 2,
       "executive": [],
       "maturity": [
         {
@@ -3289,6 +3310,7 @@
       "whyItMatters": "Model hosting and routing choices affect data exposure, data residency and the organisation's regulatory position.",
       "scope": "both",
       "weight": 2,
+      "capsPillar": true,
       "executive": [
         "estate",
         "workload"
@@ -3505,6 +3527,7 @@
       "whyItMatters": "Without a complete inventory and risk assessment, the organisation can't show which AI systems it runs, who owns them, or which obligations apply to them.",
       "scope": "estate",
       "weight": 2,
+      "capsPillar": true,
       "executive": [
         "estate"
       ],

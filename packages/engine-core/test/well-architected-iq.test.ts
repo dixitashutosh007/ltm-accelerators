@@ -1,6 +1,7 @@
 /**
- * Well-Architected IQ engine (W2): the nine reference scenarios (golden outputs), the invariants and the contract.
- * Design: docs/well-architected-iq/W2-DESIGN.md.
+ * Well-Architected IQ engine (W2): the reference scenarios (golden outputs), the invariants and the contract.
+ * Design: docs/well-architected-iq/W2-DESIGN.md; calibration: docs/well-architected-iq/W2-CALIBRATION.md (K1-K12).
+ * WS1-WS9 are the W2 design scenarios; WS10-WS19 were added in the calibration from the practice leads' proposals.
  * To change an approved output on purpose: UPDATE_GOLDEN=1 npx vitest run well-architected-iq, then explain the diff
  * (AGENT.md rule 3) and have the practice leads review it.
  */
@@ -70,7 +71,31 @@ const SCENARIOS: Record<string, WaiqInput> = {
     } as Record<string, Answer>)[qid] ?? at(qid, 3)),
   'WS8 AI pilots only': build({ ...ESTATE, aiUse: 'pilots' }, (qid, i) => at(qid, [3, 2][i % 2])),
   'WS9 recovery objectives at level 1, DR and strategy at level 4': build(ESTATE, qid =>
-    qid === 'REL-01-Q1' ? at(qid, 1) : qid === 'REL-04-Q1' || qid === 'REL-11-Q1' ? at(qid, 4) : at(qid, 3))
+    qid === 'REL-01-Q1' ? at(qid, 1) : qid === 'REL-04-Q1' || qid === 'REL-11-Q1' ? at(qid, 4) : at(qid, 3)),
+  'WS10 realistic mid-maturity estate, one cloud': build(ESTATE, (qid, i) =>
+    i % 17 === 8 ? { value: 'unknown' } : at(qid, [3, 2, 3, 2, 3, 1, 2, 3, 2][i % 9], i % 3 === 0 ? 'document' : 'stated')),
+  'WS11 critical gap in the minority cloud (AWS 90, Azure 10)': (() => {
+    const i = build({ ...ESTATE, clouds: ['aws', 'azure'], cloudShares: { aws: 0.9, azure: 0.1 } }, qid => at(qid, 4, 'document'));
+    i.answers['SEC-02-Q1'] = { ...at('SEC-02-Q1', 4, 'document'), byCloud: { azure: at('SEC-02-Q1', 0) } };
+    return i;
+  })(),
+  'WS12 one critical security gap, everything else strong': build(ESTATE, qid => (qid === 'SEC-02-Q1' ? at(qid, 1) : at(qid, 4, 'document'))),
+  'WS13 hidden operations gap: no incident process': build(ESTATE, qid => (qid === 'OPS-04-Q1' ? at(qid, 0) : at(qid, 3))),
+  'WS14 regulated executive review, two stacked security gaps': build(
+    { mode: 'executive', scope: 'estate', clouds: ['aws'], aiUse: 'pilots', industry: 'bfsi', regions: ['sa', 'ae', 'qa'] },
+    (qid, i) => (qid === 'SEC-02-Q1' ? at(qid, 0) : qid === 'SEC-07-Q1' ? { value: 'unknown' } : at(qid, [3, 2][i % 2], i % 2 ? 'stated' : 'document'))),
+  'WS15 untested recovery: restores and DR at level 1, the rest strong with documents': build(ESTATE, qid =>
+    (qid === 'REL-03-Q1' || qid === 'REL-04-Q1' ? at(qid, 1) : at(qid, 4, 'document'))),
+  'WS16 crawl FinOps estate split 90/10': build(
+    { ...ESTATE, clouds: ['aws', 'azure'], cloudShares: { aws: 0.9, azure: 0.1 } },
+    qid => qid.startsWith('COST-') || qid.startsWith('SUS-')
+      ? (qid === 'COST-03-Q1' ? { ...at(qid, 1), byCloud: { azure: at(qid, 0) } } : at(qid, 1))
+      : at(qid, 2)),
+  'WS17 executive GCC bank, sustainability region fixed by regulation': build(
+    { mode: 'executive', scope: 'estate', clouds: ['aws'], aiUse: 'pilots', industry: 'bfsi', regions: ['sa'] },
+    qid => (qid === 'SUS-01-Q1' ? { value: 'na', rationale: 'Region fixed by Saudi data residency rules for the bank.' } : at(qid, 3))),
+  'WS18 AI in production without an AI inventory or governance': build(ESTATE, qid => (qid === 'AIR-03-Q1' || qid === 'AIR-07-Q1' ? at(qid, 0) : at(qid, 3))),
+  'WS19 the client cannot say whether AI is in use': build({ ...ESTATE, aiUse: 'unknown' }, qid => (qid.startsWith('AIR-') ? { value: 'unknown' } : at(qid, 3)))
 };
 
 /** What the golden file keeps: the numbers and lists a CIO sees, not every field. */
@@ -78,15 +103,21 @@ function goldenView(r: WaiqResult) {
   return {
     mode: r.mode, scope: r.scope, clouds: r.clouds, cloudShares: r.cloudShares, aiUse: r.aiUse,
     overall: r.overall,
+    aiReadiness: r.aiReadiness,
     pillars: r.pillars.map(p => ({
       id: p.id, assessed: p.assessed, rated: p.rated, score: p.score,
       confidence: p.confidence && `${p.confidence.value} ${p.confidence.band}`,
-      cap: p.cap?.by.map(b => b.control) ?? null, weakestCloud: p.weakestCloud,
+      cap: p.cap && `${p.cap.value} ${p.cap.binds ? 'held' : 'not binding'} by ${p.cap.by.map(b => b.control).join(',')}`, weakestCloud: p.weakestCloud,
+      belowTarget: p.belowTarget, selfReported: p.selfReported, coverageShare: p.coverageShare,
       byCloud: Object.fromEntries(Object.entries(p.byCloud).map(([c, x]) => [c, x!.score]))
     })),
     findings: r.findings.map(f => `${f.severity} ${f.priority} ${f.control} [${f.clouds.join(',')}] ${f.answer}${f.answer === 'level' ? ' ' + f.level : ''}${f.appliedRules.length ? ' capped' : ''}${f.alsoCovers.length ? ' +' + f.alsoCovers.join(',') : ''}`),
+    toComplete: r.toComplete.map(t => `${t.control} [${t.clouds.join(',')}]`),
     worksWell: r.worksWell.map(w => `${w.control} [${w.clouds.join(',')}] ${w.level} ${w.evidence}`),
+    reportedNotEvidenced: r.reportedNotEvidenced.map(w => `${w.control} [${w.clouds.join(',')}] ${w.level}`),
     advice: r.advice.map(a => a.control),
+    readyForClient: r.readyForClient,
+    notices: r.notices.map(n => n.id),
     coverage: { ...r.coverage }
   };
 }
@@ -108,11 +139,14 @@ describe('Well-Architected IQ reference scenarios (golden outputs)', () => {
     expect(actual).toEqual(JSON.parse(readFileSync(file, 'utf8')));
   });
 
-  it('WS1 contains the worked example: reliability 1.7 with Low confidence 0.47', () => {
-    const rel = evaluateWellArchitectedIq(SCENARIOS['WS1 single-cloud AWS estate, workshop, mixed answers']).pillars.find(p => p.id === 'REL')!;
-    expect(rel.score).toBe(1.7);
+  it('WS1 contains the worked example: reliability 1.5 with Low confidence 0.47 (REL-01 at level 2 now limits DR in an estate review)', () => {
+    const r = evaluateWellArchitectedIq(SCENARIOS['WS1 single-cloud AWS estate, workshop, mixed answers']);
+    const rel = r.pillars.find(p => p.id === 'REL')!;
+    expect(rel.score).toBe(1.5);
     expect(rel.confidence).toEqual({ value: 0.47, band: 'Low', lowBecause: ['REL-04'] });
-    expect(rel.cap!.by.map(b => b.control)).toEqual(['REL-04']);
+    // Untested restores (REL-03 at level 1) and an Unknown DR test both hold reliability at 2.0 (K4).
+    expect(rel.cap!.by.map(b => b.control)).toEqual(['REL-03', 'REL-04']);
+    expect(r.controls.find(c => c.id === 'REL-11')!.byCloud.aws!.appliedRules[0]).toMatchObject({ rule: 'REL-01-objectives', from: 3, to: 2 });
   });
 
   it('WS2 scores each cloud, combines by the shares and names Azure as the weakest cloud', () => {
@@ -121,34 +155,46 @@ describe('Well-Architected IQ reference scenarios (golden outputs)', () => {
     for (const p of r.pillars.filter(x => x.rated)) {
       expect(p.weakestCloud, p.id).toBe('azure');
       const aws = p.byCloud.aws!.score!, az = p.byCloud.azure!.score!;
-      expect(Math.abs(p.score! - (0.6 * aws + 0.4 * az)), p.id).toBeLessThanOrEqual(0.1);
+      // Combined by the shares, then held at the lowest cap any cloud carries (K1).
+      const expected = Math.min(0.6 * aws + 0.4 * az, p.cap?.value ?? 4);
+      expect(Math.abs(p.score! - expected), p.id).toBeLessThanOrEqual(0.1);
+      if (p.cap) expect(p.score!, p.id).toBeLessThanOrEqual(p.cap.value);
     }
+    expect(r.pillars.find(p => p.id === 'REL')!.score).toBe(2);
     expect(r.findings.some(f => f.clouds.length === 1 && f.clouds[0] === 'azure')).toBe(true);
   });
 
   it('WS3 leaves AI readiness out of the overall score when no AI is in scope', () => {
     const r = evaluateWellArchitectedIq(SCENARIOS['WS3 workload review, no AI in scope']);
-    expect(r.overall.notAssessed).toEqual(['AIR']);
+    expect(r.overall.ratedPillars).not.toContain('AIR');
+    expect(r.aiReadiness).toMatchObject({ profile: 'none', assessed: false, rated: false, score: null });
     expect(r.coverage.pillarsNotAssessed[0].pillar).toBe('AIR');
     expect(r.controls.some(c => c.pillar === 'AIR')).toBe(false);
     expect(r.coverage.asked).toBe(57 - 8);
   });
 
-  it('WS4 asks the 22 executive questions, lists the rest and records the overlay as not applied', () => {
+  it('WS4 asks the 23 executive questions, lists the rest and records the overlay as not applied', () => {
     const input = SCENARIOS['WS4 executive mode, estate, GCC bank'];
     const r = evaluateWellArchitectedIq(input);
-    expect(questionPlan({ mode: 'executive', scope: 'estate', aiUse: 'production' }).asked).toHaveLength(22);
+    expect(questionPlan({ mode: 'executive', scope: 'estate', aiUse: 'production' }).asked).toHaveLength(23);
+    expect(r.notices.map(n => n.id)).toEqual(['not-a-compliance-verdict', 'overlays-not-applied', 'indicative']);
+    expect(r.overall.indicative).toBe(true);
+    expect(r.overall.coverageShare).toBeLessThan(0.5);
     expect(r.coverage.notInMode.length + r.coverage.asked + r.coverage.adviceOnly.length).toBe(64);
     expect(r.pillars.every(p => p.weakestCloud === null), 'equal clouds name no weakest cloud').toBe(true);
     expect(r.coverage.overlaysNotApplied).toEqual([{ kind: 'industry', value: 'bfsi' }, { kind: 'region', value: 'sa' }, { kind: 'region', value: 'ae' }]);
   });
 
-  it('WS5 all Unknown: every pillar at 0 (capped where a weight-3 control exists) with Low confidence', () => {
+  it('WS5 all Unknown: every pillar at 0 with Low confidence, and the headline reads insufficient information', () => {
     const r = evaluateWellArchitectedIq(SCENARIOS['WS5 every answer Unknown']);
     expect(r.overall.score).toBe(0);
+    expect(r.overall).toMatchObject({ sufficient: false, missingShare: 1 });
+    expect(r.notices.map(n => n.id)).toContain('insufficient-information');
     for (const p of r.pillars) { expect(p.score, p.id).toBe(0); expect(p.confidence!.band, p.id).toBe('Low'); }
     expect(r.worksWell).toEqual([]);
-    expect(r.findings.every(f => f.answer === 'unknown' && f.gap === 3)).toBe(true);
+    expect(r.findings.every(f => f.answer === 'unknown' && f.gap === f.target)).toBe(true);
+    // Critical only where the control caps its pillar (K5).
+    expect(r.findings.filter(f => f.severity === 'Critical').every(f => f.capsPillar)).toBe(true);
   });
 
   it('WS6 all at the top with documents: 4.0 everywhere, High confidence, no findings', () => {
@@ -158,9 +204,11 @@ describe('Well-Architected IQ reference scenarios (golden outputs)', () => {
     expect(r.findings).toEqual([]);
   });
 
-  it('stated answers alone cannot reach High confidence', () => {
+  it('stated answers alone cannot reach High confidence, are labelled self-reported, and capping controls are not listed as working well', () => {
     const r = evaluateWellArchitectedIq(build(ESTATE, qid => at(qid, 4)));
-    for (const p of r.pillars) expect(p.confidence!.band).toBe('Medium');
+    for (const p of r.pillars) { expect(p.confidence!.band).toBe('Medium'); expect(p.selfReported, p.id).toBe(true); }
+    expect(r.worksWell.every(w => !r.controls.find(c => c.id === w.control)!.capsPillar)).toBe(true);
+    expect(r.reportedNotEvidenced.map(w => w.control).sort()).toEqual(r.controls.filter(c => c.capsPillar).map(c => c.id).sort());
   });
 
   it('WS7 leaves Not applicable controls out with their rationale', () => {
@@ -192,8 +240,8 @@ describe('Well-Architected IQ reference scenarios (golden outputs)', () => {
 describe('Well-Architected IQ rules', () => {
   it('every rule constant cites claims that are in the register, unsourced and kept off client text', () => {
     const claims = new Map((register as any).claims.map((c: any) => [c.id, c]));
-    const ids = [RULES.targetLevel, RULES.weakestLink, RULES.confidence, RULES.severity, RULES.rollup, ...RULES.dependencies].flatMap((x: any) => x.claimIds);
-    expect(ids.length).toBeGreaterThanOrEqual(6);
+    const ids = [RULES.targetLevel, RULES.weakestLink, RULES.confidence, RULES.severity, RULES.rollup, ...RULES.dependencies, ...RULES.folds, ...RULES.unknownFolds].flatMap((x: any) => x.claimIds);
+    expect(ids.length).toBeGreaterThanOrEqual(8);
     for (const id of ids) {
       const c: any = claims.get(id);
       expect(c, id).toBeTruthy();
@@ -202,12 +250,14 @@ describe('Well-Architected IQ rules', () => {
     }
   });
 
-  it('a pillar is not rated when under half its weight can be scored, and rated at exactly half', () => {
+  it('a pillar is not rated when under half its weight or fewer than two controls can be scored', () => {
     const lv = (n: number): CloudControl => ({ answer: 'level', level: n, scoredLevel: n, evidence: 'stated', appliedRules: [], gap: 0 });
     const na: CloudControl = { answer: 'na', level: null, scoredLevel: null, evidence: null, appliedRules: [], gap: null };
     const controls = [{ id: 'A', weight: 2 as const }, { id: 'B', weight: 1 as const }, { id: 'C', weight: 1 as const }];
     expect(pillarCloud(controls, new Map([['A', na], ['B', lv(3)], ['C', na]])).rated).toBe(false);
     expect(pillarCloud(controls, new Map([['A', na], ['B', lv(3)], ['C', lv(1)]])).rated).toBe(true);
+    const two = [{ id: 'A', weight: 3 as const }, { id: 'B', weight: 1 as const }];
+    expect(pillarCloud(two, new Map([['A', lv(3)], ['B', na]]))).toMatchObject({ rated: false, why: 'fewer than 2 controls scored' });
   });
 
   it('AIR-08 is folded into the COST-01 finding while COST-01 is at level 1 or below, without changing its score', () => {
@@ -228,6 +278,9 @@ describe('Well-Architected IQ rules', () => {
     const r = evaluateWellArchitectedIq(base);
     const f = r.findings.find(x => x.control === 'REL-04')!;
     expect(f.flags).toEqual(['recovery-capability-gap']);
+    // The flag raises the finding one band, Medium to High (K5); the score does not change.
+    expect(f.severity).toBe('High');
+    expect(evaluateWellArchitectedIq({ ...base, answers: { ...base.answers, 'REL-04-Q1': { value: 'o2' } } }).findings.find(x => x.control === 'REL-04')!.severity).toBe('Medium');
     expect(f.followUps[0].answer).toMatch(/missed/);
     expect(r.pillars.find(p => p.id === 'REL')!.score).toBe(evaluateWellArchitectedIq({ ...base, answers: { ...base.answers, 'REL-04-Q1': { value: 'o2' } } }).pillars.find(p => p.id === 'REL')!.score);
   });
@@ -239,6 +292,13 @@ describe('Well-Architected IQ rules', () => {
     expect(r.view).toBe('client');
     const r2 = JSON.stringify(clientView(evaluateWellArchitectedIq(SCENARIOS['WS6 every answer at the top, with documents'])));
     expect(r2).not.toContain('Evidence pack item');
+  });
+
+  it('the client headline carries no number when there is too little to score (K7); the consultant view keeps it', () => {
+    const r = evaluateWellArchitectedIq(SCENARIOS['WS5 every answer Unknown']);
+    expect(r.overall.score).toBe(0);
+    expect(clientView(r).overall.score).toBeNull();
+    expect(clientView(evaluateWellArchitectedIq(SCENARIOS['WS6 every answer at the top, with documents'])).overall.score).toBe(4);
   });
 });
 
@@ -417,5 +477,152 @@ describe('Well-Architected IQ weakest-link cap', () => {
     const sec = evaluateWellArchitectedIq(input).pillars.find(p => p.id === 'SEC')!;
     expect(sec.score).toBe(2);
     expect(sec.cap).toMatchObject({ value: 2, binds: true, by: [{ control: 'SEC-02', clouds: ['aws'] }] });
+  });
+});
+
+/* ------------------------- calibration (K1-K12) ------------------------- */
+
+describe('Well-Architected IQ calibration decisions', () => {
+  const strong = () => build(ESTATE, qid => at(qid, 4, 'document'));
+  const pillar = (r: WaiqResult, id: string) => r.pillars.find(p => p.id === id)!;
+
+  it('K1: a cap in one cloud holds the combined pillar, whatever that cloud\'s share', () => {
+    const r = evaluateWellArchitectedIq(SCENARIOS['WS11 critical gap in the minority cloud (AWS 90, Azure 10)']);
+    const sec = pillar(r, 'SEC');
+    expect(sec.byCloud.aws!.score).toBe(4);
+    expect(sec.score).toBe(2);
+    expect(sec.cap).toMatchObject({ value: 2, binds: true, by: [{ control: 'SEC-02', clouds: ['azure'] }] });
+    expect(r.overall.capped).toEqual([{ pillar: 'SEC', value: 2, by: ['SEC-02'] }]);
+  });
+
+  it('K2: blank answers raise no finding, are listed to complete, still score 0 and block the client view', () => {
+    const input = strong();
+    delete input.answers['SEC-02-Q1'];
+    const r = evaluateWellArchitectedIq(input);
+    expect(r.findings.some(f => f.control === 'SEC-02')).toBe(false);
+    expect(r.toComplete).toEqual([{ control: 'SEC-02', pillar: 'SEC', title: expect.any(String), question: 'SEC-02-Q1', clouds: ['aws'] }]);
+    expect(pillar(r, 'SEC').score).toBe(2);
+    expect(r.readyForClient).toBe(false);
+    expect(r.clientBlockers[0]).toMatch(/1 asked question is not answered/);
+    expect(evaluateWellArchitectedIq(strong()).readyForClient).toBe(true);
+  });
+
+  it('K3: controls flagged capsPillar cap pillars that have no weight-3 control (OPS, COST, AIR)', () => {
+    expect(pillar(evaluateWellArchitectedIq(SCENARIOS['WS13 hidden operations gap: no incident process']), 'OPS')).toMatchObject({ score: 2, cap: { value: 2, binds: true } });
+    const ai = evaluateWellArchitectedIq(SCENARIOS['WS18 AI in production without an AI inventory or governance']);
+    expect(pillar(ai, 'AIR').score).toBeLessThanOrEqual(1.5);
+    const cost = strong(); cost.answers['COST-01-Q1'] = { value: 'unknown' };
+    expect(pillar(evaluateWellArchitectedIq(cost), 'COST').score).toBe(2);
+    const perf = strong(); perf.answers['PERF-01-Q1'] = at('PERF-01-Q1', 0);
+    expect(pillar(evaluateWellArchitectedIq(perf), 'PERF').cap).toBeNull();
+  });
+
+  it('K4: level 1 caps at 2.5; untested restores, DR or strategy at 2.0; two gaps at level 0 stack to 1.5', () => {
+    expect(pillar(evaluateWellArchitectedIq(SCENARIOS['WS12 one critical security gap, everything else strong']), 'SEC').score).toBe(2.5);
+    for (const q of ['REL-03-Q1', 'REL-04-Q1', 'REL-11-Q1']) {
+      const i = strong(); i.answers[q] = at(q, 1);
+      expect(pillar(evaluateWellArchitectedIq(i), 'REL').score, q).toBe(2);
+    }
+    const two = strong(); two.answers['SEC-02-Q1'] = at('SEC-02-Q1', 0); two.answers['SEC-07-Q1'] = { value: 'unknown' };
+    expect(pillar(evaluateWellArchitectedIq(two), 'SEC')).toMatchObject({ score: 1.5, cap: { value: 1.5, by: [{ control: 'SEC-02' }, { control: 'SEC-07' }] } });
+  });
+
+  it('K5: Critical only for capping controls; a weight-2 control at 0 that does not cap is High', () => {
+    const i = strong(); i.answers['AUTO-01-Q1'] = at('AUTO-01-Q1', 0);
+    const f = evaluateWellArchitectedIq(i).findings.find(x => x.control === 'AUTO-01')!;
+    expect(f).toMatchObject({ weight: 2, priority: 6, capsPillar: false, severity: 'High' });
+    for (const name of Object.keys(SCENARIOS)) {
+      for (const g of evaluateWellArchitectedIq(SCENARIOS[name]).findings.filter(x => x.severity === 'Critical')) expect(g.capsPillar, `${name} ${g.control}`).toBe(true);
+    }
+  });
+
+  it('K6: Medium confidence from 0.4; executive mode never High; an untested design counts a document as 0.5', () => {
+    const exec = evaluateWellArchitectedIq(build({ ...ESTATE, mode: 'executive' }, qid => at(qid, 4, 'document')));
+    expect(exec.overall.confidence).toMatchObject({ value: 0.8, band: 'Medium' });
+    for (const p of exec.pillars) expect(p.confidence!.band, p.id).toBe('Medium');
+    const stated = build(ESTATE, qid => at(qid, 4));
+    stated.answers['AUTO-08-Q1'] = { value: 'unknown' };
+    expect(pillar(evaluateWellArchitectedIq(stated), 'AUTO').confidence!.band).toBe('Medium');
+    const r = evaluateWellArchitectedIq(SCENARIOS['WS15 untested recovery: restores and DR at level 1, the rest strong with documents']);
+    expect(r.controls.find(c => c.id === 'REL-11')!.byCloud.aws!.evidenceDiscount).toMatch(/not been tested/);
+    expect(r.worksWell.some(w => w.control === 'REL-11' || w.control === 'REL-12')).toBe(false);
+  });
+
+  it('K7: the overall score is core posture without AI readiness, which is reported on its own; guards sit beside it', () => {
+    const base = build(ESTATE, qid => at(qid, 3));
+    const prod = evaluateWellArchitectedIq(base);
+    const none = evaluateWellArchitectedIq({ ...base, setup: { ...ESTATE, aiUse: 'none' }, answers: Object.fromEntries(Object.entries(base.answers).filter(([q]) => !q.startsWith('AIR-'))) });
+    expect(prod.overall.score).toBe(none.overall.score);
+    expect(prod.overall.ratedPillars).toEqual(['OPS', 'SEC', 'REL', 'PERF', 'COST', 'SUS', 'AUTO']);
+    expect(prod.aiReadiness).toMatchObject({ profile: 'production', rated: true, score: 3 });
+    const r = evaluateWellArchitectedIq(SCENARIOS['WS2 AWS and Azure estate, Azure weaker']);
+    expect(r.overall.lowestPillar).toBeTruthy();
+    expect(Object.keys(r.overall.byCloud)).toEqual(['aws', 'azure']);
+    expect(r.overall.byCloud.azure!).toBeLessThan(r.overall.byCloud.aws!);
+  });
+
+  it('K8: a capping control at target works well only with document or cloud evidence', () => {
+    const i = strong(); i.answers['SEC-02-Q1'] = at('SEC-02-Q1', 4);
+    const r = evaluateWellArchitectedIq(i);
+    expect(r.worksWell.some(w => w.control === 'SEC-02')).toBe(false);
+    expect(r.reportedNotEvidenced.map(w => w.control)).toEqual(['SEC-02']);
+  });
+
+  it('K9: the new rules between controls', () => {
+    const rel12 = strong(); rel12.answers['REL-12-Q1'] = at('REL-12-Q1', 0);
+    expect(evaluateWellArchitectedIq(rel12).controls.find(c => c.id === 'REL-11')!.byCloud.aws!).toMatchObject({ level: 4, scoredLevel: 2 });
+    const cost = strong(); cost.answers['COST-01-Q1'] = at('COST-01-Q1', 1);
+    const rc = evaluateWellArchitectedIq(cost);
+    for (const id of ['COST-02', 'COST-07']) expect(rc.controls.find(c => c.id === id)!.byCloud.aws!.scoredLevel, id).toBe(2);
+    const w = build({ ...ESTATE, scope: 'workload' }, qid => (qid === 'REL-01-Q1' ? at(qid, 2) : at(qid, 4)));
+    expect(evaluateWellArchitectedIq(w).controls.find(c => c.id === 'REL-04')!.byCloud.aws!.scoredLevel).toBe(4);
+    const ai = evaluateWellArchitectedIq(SCENARIOS['WS19 the client cannot say whether AI is in use']);
+    const air = ai.findings.filter(f => f.pillar === 'AIR');
+    expect(air).toHaveLength(1);
+    expect(air[0].control).toBe('AIR-07');
+    expect(air[0].alsoCovers.length).toBe(ai.controls.filter(c => c.pillar === 'AIR').length - 1);
+    const known = build({ ...ESTATE, aiUse: 'unknown' }, qid => at(qid, 3));
+    expect(evaluateWellArchitectedIq(known).controls.find(c => c.id === 'AIR-07')!.byCloud.aws!.scoredLevel).toBe(1);
+  });
+
+  it('K10: AUTO-07 targets level 2, and the AUTO-08 "not used, not checked" option scores level 1', () => {
+    const i = build(ESTATE, qid => at(qid, 3));
+    i.answers['AUTO-07-Q1'] = at('AUTO-07-Q1', 2);
+    i.answers['AUTO-08-Q1'] = { value: 'o5' };
+    const r = evaluateWellArchitectedIq(i);
+    expect(r.findings.some(f => f.control === 'AUTO-07')).toBe(false);
+    expect(r.controls.find(c => c.id === 'AUTO-07')!.target).toBe(2);
+    expect(r.controls.find(c => c.id === 'AUTO-08')!.byCloud.aws!.scoredLevel).toBe(1);
+  });
+
+  it('K11: findings break ties by weight, confirmed gaps before Unknowns, then catalogue order; the weakest cloud needs a visible difference', () => {
+    const i = strong();
+    i.answers['SEC-07-Q1'] = { value: 'unknown' };
+    i.answers['REL-03-Q1'] = at('REL-03-Q1', 0);
+    const f = evaluateWellArchitectedIq(i).findings.slice(0, 2).map(x => x.control);
+    expect(f).toEqual(['REL-03', 'SEC-07']);
+    const near = build({ ...ESTATE, clouds: ['aws', 'azure'] }, qid => at(qid, 3));
+    near.answers['OPS-03-Q1'] = { ...at('OPS-03-Q1', 3), byCloud: { azure: at('OPS-03-Q1', 2) } };
+    const ops = pillar(evaluateWellArchitectedIq(near), 'OPS');
+    if (ops.byCloud.aws!.score === ops.byCloud.azure!.score) expect(ops.weakestCloud).toBeNull();
+    else expect(ops.weakestCloud).toBe('azure');
+  });
+
+  it('K11: every result says it is not a compliance verdict, and overlays are flagged as not applied', () => {
+    for (const name of Object.keys(SCENARIOS)) {
+      const r = evaluateWellArchitectedIq(SCENARIOS[name]);
+      expect(r.notices[0], name).toMatchObject({ id: 'not-a-compliance-verdict', text: expect.stringMatching(/not a compliance verdict.*Sovereign IQ/) });
+      expect(r.notices.some(n => n.id === 'overlays-not-applied'), name).toBe(r.coverage.overlaysNotApplied.length > 0);
+      expect(JSON.stringify(r.notices), name).not.toMatch(/\bcompliant\b/i);
+    }
+  });
+
+  it('K10: Not applicable on AI readiness is per cloud only', () => {
+    const two = { ...ESTATE, clouds: ['aws', 'azure'] as WaiqSetup['clouds'] };
+    const ok = (a: any, setup: WaiqSetup = two) => { const p = parseWellArchitectedIqInput({ setup, answers: { 'AIR-01-Q1': a }, assessedOn: DATE }); return p.ok ? [] : p.errors; };
+    expect(ok({ value: 'o2', byCloud: { aws: { value: 'na', rationale: 'No AI workloads on AWS.' } } })).toEqual([]);
+    expect(ok({ value: 'na', rationale: 'No AI anywhere.' }).join()).toMatch(/given per cloud/);
+    expect(ok({ value: 'o2', byCloud: { aws: { value: 'na', rationale: 'None here.' }, azure: { value: 'na', rationale: 'None here.' } } }).join()).toMatch(/cannot cover every cloud/);
+    expect(ok({ value: 'o2', byCloud: { aws: { value: 'na', rationale: 'None here.' } } }, ESTATE).join()).toMatch(/cannot cover every cloud/);
   });
 });

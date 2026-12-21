@@ -1,6 +1,6 @@
 # Well-Architected IQ W2: scoring calibration review
 
-Status: **reviews complete, owner decisions open** (21 Dec 2026). Nothing in the engine, catalogue, goldens or claims has changed yet.
+Status: **all defaults accepted and applied** (21 Dec 2026): engine 0.2.0, rules 0.2.0, catalogue 0.5.0 (released, owner sign-off recorded), claims CLM-WAF-002, 003 and 006 to 012. The release gate below is still open.
 
 Five practice-lead agents reviewed the W2 scoring heuristics against the nine reference scenarios (WS1–WS9) and their own probes. They advise. The product owner decides. Full reports are in [reviews/w2-calibration/](reviews/w2-calibration/).
 
@@ -37,7 +37,7 @@ Five practice-lead agents reviewed the W2 scoring heuristics against the nine re
 
 ## 3. Decisions for the owner
 
-Each has a recommended default. "Accept all defaults" applies every recommendation below.
+Each has a recommended default. The owner accepted all defaults on 21 Dec 2026 ("Accept all defaults").
 
 | # | Decision | Options | Recommended | Leads |
 |---|---|---|---|---|
@@ -79,6 +79,37 @@ The leads proposed 12 between them. Merged, with duplicates removed:
 - Overlays change data only (targets, weights, added controls, clause mappings), never the global constants (SCL O5): adopted as a W5 design principle.
 - Contradiction warnings between answers (CML-11); REL-03 caps REL-04 at 3 and REL-02 in the REL-01 rule (RES-09/10, owner's discretion).
 
-## 5. Sources and limits
+## 5. How the decisions were built
+
+| # | Where |
+|---|---|
+| K1 | `evaluate.ts`: the combined pillar is held at the lowest cap of any rated cloud; `cap.binds` is true when a cloud's cap lowered its score or the combined mean is above the cap |
+| K2 | Blanks go to `toComplete`, not `findings`; `readyForClient` and `clientBlockers`; the API returns 409 `complete_before_issue` for `?view=client` while blanks remain; the page disables the client view button and says why |
+| K3 | `capsPillar` in the catalogue schema and `controls.json` (14 controls); a check that every weight-3 control has it |
+| K4 | `engine-rules.json` `weakestLink.levels`, `strict`, `stacked` |
+| K5 | `severity.criticalOnlyForCapping`, `raiseOneBandWithFlag` |
+| K6 | `confidence.bands.Medium` 0.4, `executiveCeiling`; `selfReported` and `coverageShare` per pillar; `overall.indicative` |
+| K7 | `overall` is core posture (`rollup.headlineExcludes: ["AIR"]`) with `lowestPillar`, `belowTarget`, `capped`, `byCloud`, `sufficient`, `missingShare`; `aiReadiness` on its own; the client view nulls the headline when there is too little to score |
+| K8 | `reportedNotEvidenced`; `confidence.untestedDesign` (`evidenceDiscount` on the control) |
+| K9 | Three new `dependencies` (REL-12, COST-01, AI use unknown), the REL-01 threshold by scope, and `unknownFolds` |
+| K10 | Catalogue 0.5.0: COST-02 weight 2, SEC-12 in the estate executive set, AUTO-08 option `o5` (level 1), document types for REL-01/03/04/11, `notApplicable.perCloudOnly` on the nine AIR questions (contract and page enforce it); `targetLevel.byControl` sets AUTO-07 to 2 |
+| K11 | Finding order; weakest cloud on displayed scores; `rollup.minScoredControls: 2`; `notices` (not a compliance verdict; overlays not applied; indicative; insufficient information; complete before issue) |
+| K12 | Claims updated and CLM-WAF-012 added; goldens regenerated (section 6) and WS10–WS19 added |
+
+## 6. Golden diff (AGENT.md rule 3)
+
+WS1–WS9 were regenerated with `UPDATE_GOLDEN=1`. The golden view now also records `aiReadiness`, `toComplete`, `reportedNotEvidenced`, `readyForClient`, `notices` and, per pillar, the cap value and whether it held, `belowTarget`, `selfReported` and `coverageShare`. Score and severity changes:
+
+| Scenario | Change | Why |
+|---|---|---|
+| WS1 | REL 1.7 → 1.5; COST 1.7 → 1.5; core posture 1.7 (unchanged, now without AI readiness); Criticals 9 → 5; 4 blanks moved from findings to "complete before issue"; OPS, AUTO, AIR confidence Low → Medium | REL-01 at 2 now limits REL-11 in an estate review (K9); COST-02 weight 2 (K10); Critical only for capping controls (K5); blanks (K2); Medium from 0.4 (K6) |
+| WS2 | SEC 1.9 → 1.5; REL 2.1 → 2.0; AIR 2.1 → 2.0; core posture 2.0 → 1.9; Criticals 15 → 9 | Stacked cap: Azure has several critical security controls at 0 (K4); the cap carries to the combined pillar (K1); AIR-03 and AIR-07 now cap (K3); K5 |
+| WS3 | No score change; Criticals 9 → 1; 4 blanks moved out of findings; REL and AUTO confidence Low → Medium | K2, K5, K6 |
+| WS4 | 23 questions instead of 22; REL 2.3 → 2.0, COST 2.5 → 2.0, AIR 2.3 → 2.0, PERF 1.3 → 2.0, SUS 1.5 → 2.0; core posture 2.0 (unchanged); confidence ceiling Medium; indicative and overlay notices | SEC-12 joined the estate executive set (K10). The scenario gives each question a level by its position, so adding SEC-12 shifted the levels of the questions after it: that, not a rule, is why PERF and SUS rose. The REL, COST and AIR moves also reflect K3, K4 and K9 |
+| WS5 | No score change; core posture 0.0 with `sufficient: false`; findings 63 → 56; Criticals 37 → 13 | Headline reads "Insufficient information to score" (K7); the nine AI readiness Unknowns fold into one finding because AI use is unknown (K9); K5 |
+| WS6, WS7, WS9 | No score change | – |
+| WS8 | COST 2.6 → 2.5 | COST-02 weight 2 (K10) |
+
+## 7. Sources and limits
 
 Constants remain LTM heuristics in the claims register. The leads cited AWS Well-Architected pages (definitions, OPS10-BP01, REL09-BP04, REL13-BP03, COST01-BP01), checked 21 Dec 2026. Still unsourced: the AWS risk levels behind COST-05, 06, 08 and 09 weights; UK and GCC banking inputs for W5. The NIST AI RMF hosts and the EUR-Lex text of Delegated Regulation 2024/1774 could not be reached from this session.

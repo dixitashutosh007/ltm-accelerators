@@ -1,6 +1,6 @@
 # Well-Architected IQ W1: control catalogue
 
-**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.4.0, **released** 21 Dec 2026. Provider links verified, all five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)), and signed off by the product owner (section 6).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
+**Date:** 20 Dec 2026, updated 21 Dec 2026  **Status:** catalogue 0.5.0, **released** 21 Dec 2026. Provider links verified, all five practice-lead reviews applied ([W1-REVIEW.md](W1-REVIEW.md)), and signed off by the product owner (section 6). 0.5.0 applies the W2 calibration's catalogue changes ([W2-CALIBRATION.md](W2-CALIBRATION.md), K3 and K10).  **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W1.
 
 ## 1. What was built
 
@@ -23,17 +23,19 @@ No scoring is built in this phase; that is W2.
 | Pillar | Controls | Executive (estate / workload) | With automated signals | Prefilled | Adapted from LTM questions | Objective / rating questions |
 |---|---|---|---|---|---|---|
 | OPS Operational excellence | 9 | 3 / 2 | 4 | 3 | 4 | 6 / 3 |
-| SEC Security | 12 | 4 / 3 | 11 | 4 | 5 | 6 / 6 |
+| SEC Security | 12 | 5 / 3 | 11 | 4 | 5 | 6 / 6 |
 | REL Reliability | 12 | 3 / 3 | 7 | 5 | 8 | 8 / 4 |
 | PERF Performance efficiency | 8 | 2 / 2 | 5 | 0 | 2 | 3 / 5 |
 | COST Cost optimisation | 9 | 2 / 2 | 7 | 2 | 9 | 9 / 0 |
 | SUS Sustainability | 5 | 2 / 2 | 3 | 0 | 1 | 4 / 1 |
 | AUTO Automation and AI operations | 9 | 3 / 2 | 7 | 3 | 3 | 7 / 2 |
 | AIR AI readiness | 9 | 3 / 2 | 8 | 2 | 6 | 6 / 3 |
-| **Total** | **73** | **22 / 18** | **52** | **19** | **38** | **49 / 24** |
+| **Total** | **73** | **23 / 18** | **52** | **19** | **38** | **49 / 24** |
 
-- **Executive mode:** 22 questions for an estate review and 18 for a workload review, each with at least two per pillar. That's under a minute each in a 15–20 minute conversation (W-D19, CLM-WAF-003).
+- **Executive mode:** 23 questions for an estate review and 18 for a workload review, each with at least two per pillar. That's under a minute each in a 15–20 minute conversation (W-D19, CLM-WAF-003).
 - **Workshop mode:** all 73 questions.
+- **Controls that cap their pillar (`capsPillar`, 0.5.0):** the nine weight-3 controls plus OPS-04, OPS-07, AIR-03, AIR-07 and COST-01 (CLM-WAF-007).
+- **Calibration changes in 0.5.0:** COST-02 weight 2; SEC-12 in the estate executive set; AUTO-08 option "Not used in operations as far as known; not blocked or checked" at level 1; document types for REL-01, REL-03, REL-04 and REL-11; Not applicable on AI readiness questions for one cloud of several only.
 - **AI readiness** is scored only when AI is in scope (applicability profile). Six other questions allow *Not applicable* with a rationale.
 - **Provider links:** 321 links, all checked against the published frameworks on 20 and 21 Dec 2026 (AWS 94, Azure 88, Google Cloud 80, OCI 49, AWS lenses 10). Every control outside AUTO and AIR has at least one.
   - AWS links point to a question page, Azure links to a checklist item or an AI workload or sustainability page, and Google Cloud links to a principle page.

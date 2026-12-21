@@ -7,6 +7,8 @@
  * (POST /api/evaluate/well-architected-iq), which scores them. Client view asks the server for ?view=client, so
  * rationales and document references never reach the browser in that view. Assessments are saved to and loaded from
  * a JSON file on the consultant's machine (W2 decision D7); nothing is kept in the browser.
+ * Calibration (W2-CALIBRATION.md): the headline is core posture with AI readiness beside it; unanswered questions are
+ * listed to complete, and the server refuses the client view until they are answered.
  */
 (function () {
   'use strict';
@@ -232,7 +234,7 @@
         h('h1', { id: 'step-h', tabindex: '-1' }, (state.client ? state.client + ': ' : '') + p.name),
         h('p', { class: 'muted' }, p.cioQuestion),
         h('p', { class: 'small muted' }, MODES[state.setup.mode].label + ' mode · ' + SCOPES[state.setup.scope] + ' · ' + state.setup.clouds.map(function (c) { return CLOUDS[c]; }).join(', '))),
-      h('p', { class: 'option-rule' }, schema.optionRule + ' A question left unanswered is scored as Unknown and shown as "Not answered".'),
+      h('p', { class: 'option-rule' }, schema.optionRule + ' A question left unanswered scores level 0 and is listed to complete; the client view stays closed until every question is answered.'),
       state.errors ? errorList('The server could not score these answers', state.errors) : null,
       questionsOf(p.id).map(questionCard),
       h('div', { class: 'nav-row' },
@@ -243,12 +245,13 @@
     append(app, h('div', { class: 'layout' }, nav, body));
   }
 
-  function choices(q) {
+  /** forCloud: the choices for one cloud of several. Some questions allow Not applicable there only (naPerCloudOnly). */
+  function choices(q, forCloud) {
     var list = q.type === 'objective'
       ? q.options.map(function (o, i) { return { value: o.id, mark: String(i), label: o.label }; })
       : q.levels.map(function (l, i) { return { value: String(i), mark: String(i), label: 'Level ' + i + ': ' + l }; });
     list.push({ value: 'unknown', mark: '?', label: 'Unknown', cls: 'unknown' });
-    if (q.naHint) list.push({ value: 'na', mark: '–', label: 'Not applicable', note: 'Only when: ' + q.naHint, cls: 'unknown' });
+    if (q.naHint && (forCloud || !q.naPerCloudOnly)) list.push({ value: 'na', mark: '–', label: 'Not applicable', note: 'Only when: ' + q.naHint, cls: 'unknown' });
     return list;
   }
 
@@ -265,6 +268,7 @@
       h('h3', { id: 'title-' + qid }, c.title),
       h('p', { class: 'q-question' }, q.text),
       q.help ? h('p', { class: 'hint' }, q.help) : null,
+      q.naPerCloudOnly && state.setup.clouds.length > 1 ? h('p', { class: 'hint small' }, 'Not applicable can be given for one cloud under "Different answer for one cloud": ' + q.naHint + '.') : null,
       h('fieldset', null, h('legend', { class: 'visually-hidden' }, 'Answer for ' + q.control),
         h('div', { class: 'options' }, choices(q).map(function (o) {
           var id = 'ans-' + qid + '-' + o.value;
@@ -291,7 +295,7 @@
 
   function perCloud(q, a, refresh) {
     a.byCloud = a.byCloud || {};
-    var opts = choices(q);
+    var opts = choices(q, true);
     var open = Object.keys(a.byCloud).some(function (c) { return a.byCloud[c].value; });
     return h('details', { open: open }, h('summary', null, 'Different answer for one cloud'),
       h('div', { class: 'per-cloud' }, state.setup.clouds.map(function (cl) {
@@ -350,8 +354,17 @@
     if (res.status === 200 && res.body.ok) {
       state.result = res.body.data;
       state.step = 'result';
+      state.blocked = null;
       render('result-h');
       announce('Assessment scored.');
+      return;
+    }
+    // The server refuses the client view while asked questions are blank (calibration K2).
+    if (res.status === 409 && state.result) {
+      state.view = 'consultant';
+      state.blocked = res.body.details || [res.body.message];
+      render('result-h');
+      announce('Client view not available: ' + state.blocked.join(' '));
       return;
     }
     state.errors = res.body.details || [res.body.message || res.body.error || 'The assessment could not be scored. Check your connection and try again.'];
@@ -369,10 +382,20 @@
   function cloudList(cs) { return cs.map(function (c) { return CLOUDS[c] || c; }).join(', '); }
   function bar(s) { return h('div', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: 'width:' + Math.round(((s || 0) / 4) * 100) + '%' })); }
 
+  var PROFILE = { none: 'AI not in scope', pilots: 'AI pilots only', production: 'AI in production', unknown: 'AI use not known' };
+  function pillarName(id) { var p = schema.pillars.filter(function (x) { return x.id === id; })[0]; return p ? p.name : id; }
+
   function renderResult() {
     var r = state.result;
     var multi = r.clouds.length > 1;
     var client = r.view === 'client';
+    var o = r.overall;
+    var guards = [];
+    if (o.lowestPillar) guards.push('Lowest pillar: ' + pillarName(o.lowestPillar.pillar) + ' ' + scoreText(o.lowestPillar.score) + '.');
+    if (o.belowTarget.length) guards.push(o.belowTarget.length + ' of ' + o.ratedPillars.length + ' pillars below the target of 3: ' + o.belowTarget.map(pillarName).join(', ') + '.');
+    o.capped.forEach(function (c) { guards.push(pillarName(c.pillar) + ' held at ' + c.value.toFixed(1) + ' by ' + c.by.join(', ') + '.'); });
+    if (multi) guards.push('By cloud: ' + Object.keys(o.byCloud).map(function (c) { return CLOUDS[c] + ' ' + scoreText(o.byCloud[c]); }).join(' · ') + (r.cloudSharesAssumedEqual ? ' (clouds weighted equally; no spend shares given)' : ' (weighted by share of cloud spend)') + '.');
+    var ai = r.aiReadiness;
     append(app, [
       h('div', { class: 'header-row' },
         h('div', null,
@@ -380,14 +403,27 @@
           h('p', { class: 'muted small' }, MODES[r.mode].label + ' mode · ' + SCOPES[r.scope] + ' · ' + cloudList(r.clouds) + ' · assessed ' + r.assessedOn + ' · catalogue ' + r.catalogueVersion + ' (' + r.catalogueStatus + ') · engine ' + r.engineVersion)),
         h('div', { class: 'actions' },
           h('button', { type: 'button', class: 'btn', onclick: function () { state.step = pillarsAsked()[0].id; render('step-h'); } }, 'Back to questions'),
-          h('button', { type: 'button', class: 'btn', 'aria-pressed': client ? 'true' : 'false', onclick: function () { state.view = client ? 'consultant' : 'client'; score(); } }, client ? 'Show consultant view' : 'Show client view'))),
+          h('button', { type: 'button', class: 'btn', 'aria-pressed': client ? 'true' : 'false', disabled: !client && !r.readyForClient, 'aria-describedby': !client && !r.readyForClient ? 'client-blocked' : null, onclick: function () { state.view = client ? 'consultant' : 'client'; score(); } }, client ? 'Show consultant view' : 'Show client view'))),
+      !client && !r.readyForClient ? h('p', { class: 'notice', id: 'client-blocked' }, 'Client view is not available yet: ' + r.clientBlockers.join(' ')) : null,
+      state.blocked ? errorList('The server refused the client view', state.blocked) : null,
       client ? h('p', { class: 'notice' }, 'Client view: rationales and document references are removed by the server.') : null,
+      h('ul', { class: 'notices plain' }, r.notices.filter(function (n) { return n.id !== 'complete-before-issue'; }).map(function (n) { return h('li', { class: 'notice' + (n.id === 'insufficient-information' ? ' error' : '') }, n.text); })),
       h('section', { class: 'card', 'aria-labelledby': 'overall-h' },
-        h('h2', { id: 'overall-h' }, 'Overall posture'),
+        h('h2', { id: 'overall-h' }, 'Core posture'),
         h('div', { class: 'overall' },
-          h('span', { class: 'big' }, scoreText(r.overall.score)), bandChip(r.overall.confidence),
-          h('span', { class: 'small muted' }, 'Mean of ' + r.overall.ratedPillars.length + ' rated pillars, each weighted equally.' + (r.overall.notAssessed.length ? ' Not included: ' + r.overall.notAssessed.join(', ') + '.' : ''))),
-        r.overall.confidence && r.overall.confidence.lowBecause.length ? h('p', { class: 'small' }, 'Confidence is Low while these weight-3 controls are Unknown or not answered: ' + r.overall.confidence.lowBecause.join(', ') + '.') : null),
+          h('span', { class: 'big' }, o.sufficient ? scoreText(o.score) : 'Insufficient information to score'),
+          bandChip(o.confidence),
+          o.indicative ? h('span', { class: 'band indicative' }, 'Indicative') : null,
+          h('span', { class: 'small muted' }, 'Mean of ' + o.ratedPillars.length + ' rated pillars, each weighted equally; AI readiness is reported separately.' + (o.notAssessed.length ? ' Not included: ' + o.notAssessed.map(pillarName).join(', ') + '.' : '') + (o.indicative ? ' Executive questions cover ' + Math.round(o.coverageShare * 100) + '% of the control weight a workshop assesses.' : ''))),
+        !o.sufficient && o.score !== null ? h('p', { class: 'small' }, 'Consultant view only: the arithmetic gives ' + scoreText(o.score) + ' with ' + Math.round(o.missingShare * 100) + '% of the asked weight Unknown or not answered.') : null,
+        guards.length ? h('ul', { class: 'small guards' }, guards.map(function (g) { return h('li', null, g); })) : null,
+        o.confidence && o.confidence.lowBecause.length ? h('p', { class: 'small' }, 'Confidence is Low while these weight-3 controls are Unknown or not answered: ' + o.confidence.lowBecause.join(', ') + '.') : null),
+      h('section', { class: 'card', 'aria-labelledby': 'ai-h' },
+        h('h2', { id: 'ai-h' }, 'AI readiness'),
+        ai.assessed
+          ? h('div', { class: 'overall' }, h('span', { class: 'big' }, scoreText(ai.score)), bandChip(ai.confidence),
+              h('span', { class: 'small muted' }, PROFILE[ai.profile] + ': ' + ai.controlsScored.length + ' controls scored (' + ai.controlsScored.join(', ') + '). Not averaged into core posture.'))
+          : h('p', null, PROFILE[ai.profile] + ': AI readiness is not assessed.')),
       h('section', { class: 'card', 'aria-labelledby': 'pillars-h' },
         h('h2', { id: 'pillars-h' }, 'Pillars'),
         h('div', { class: 'table-wrap' }, h('table', null,
@@ -396,13 +432,20 @@
           h('tbody', null, r.pillars.map(function (p) {
             var notes = [];
             if (!p.assessed) notes.push('Not assessed');
-            if (p.cap) notes.push((p.cap.binds ? 'Held at ' : 'Cannot exceed ') + p.cap.value.toFixed(1) + ' while ' + p.cap.by.map(function (b) { return b.control; }).join(', ') + ' is at level 0 or Unknown');
+            if (p.assessed && !p.rated && p.notRatedReason) notes.push('Not rated: ' + p.notRatedReason);
+            if (p.cap) notes.push((p.cap.binds ? 'Held at ' : 'Cannot exceed ') + p.cap.value.toFixed(1) + ' because of ' + p.cap.by.map(function (b) { return b.control + (multi ? ' (' + cloudList(b.clouds) + ')' : ''); }).join(', '));
             if (p.weakestCloud) notes.push('Weakest cloud: ' + CLOUDS[p.weakestCloud]);
-            if (p.notRatedClouds.length && p.assessed) notes.push('Not rated for ' + cloudList(p.notRatedClouds));
+            if (p.notRatedClouds.length && p.rated) notes.push('Not rated for ' + cloudList(p.notRatedClouds));
+            if (p.rated && p.selfReported) notes.push('Self-reported: no critical control backed by evidence');
+            if (r.mode === 'executive' && p.assessed) notes.push('Executive questions cover ' + Math.round(p.coverageShare * 100) + '% of this pillar');
             return h('tr', null, h('th', { scope: 'row' }, p.name), h('td', { class: 'score-cell' }, p.assessed ? scoreText(p.score) : '—'), h('td', null, bar(p.score)), h('td', null, bandChip(p.confidence)),
               multi ? h('td', { class: 'small' }, Object.keys(p.byCloud).map(function (c) { return CLOUDS[c] + ' ' + scoreText(p.byCloud[c].score); }).join(' · ')) : null,
               h('td', { class: 'small' }, notes.join('; ')));
           }))))),
+      r.toComplete.length ? h('section', { class: 'card', 'aria-labelledby': 'complete-h' },
+        h('h2', { id: 'complete-h' }, 'Complete before issue (' + r.toComplete.length + ')'),
+        h('p', { class: 'small' }, 'These asked questions are not answered. Each scores level 0 until it is; they raise no finding and keep the client view closed.'),
+        h('ul', null, r.toComplete.map(function (t) { return h('li', null, controlName(t.control) + (multi ? ' (' + cloudList(t.clouds) + ')' : '')); }))) : null,
       h('section', { class: 'card', 'aria-labelledby': 'findings-h' },
         h('h2', { id: 'findings-h' }, 'What to improve (' + r.findings.length + ')'),
         r.findings.length ? h('div', { class: 'table-wrap' }, h('table', null,
@@ -413,7 +456,7 @@
               h('td', null, controlName(f.control), multi ? h('div', { class: 'small muted' }, cloudList(f.clouds)) : null,
                 f.alsoCovers.length ? h('div', { class: 'small' }, 'Also covers ' + f.alsoCovers.join(', ')) : null,
                 f.flags.length ? h('div', { class: 'small text-error' }, f.flags.map(function (x) { return x === 'recovery-capability-gap' ? 'Recovery capability gap' : x; }).join(', ')) : null),
-              h('td', { class: 'small' }, f.today, f.appliedRules.length ? h('div', { class: 'muted' }, f.appliedRules[0].reason) : null,
+              h('td', { class: 'small' }, f.today,
                 f.followUps.map(function (x) { return h('div', { class: 'muted' }, x.text + ' ' + x.answer); })),
               h('td', { class: 'small' }, f.nextStep));
           })))) : h('p', null, 'No control is below its target.')),
@@ -421,7 +464,10 @@
         h('h2', { id: 'well-h' }, 'What works well (' + r.worksWell.length + ')'),
         r.worksWell.length ? h('ul', null, r.worksWell.map(function (w) {
           return h('li', null, controlName(w.control) + ': level ' + w.level + ', ' + EVIDENCE[w.evidence].toLowerCase() + (multi ? ' (' + cloudList(w.clouds) + ')' : ''));
-        })) : h('p', null, 'No control is at or above its target yet.')),
+        })) : h('p', null, 'No control is at or above its target yet.'),
+        r.reportedNotEvidenced.length ? h('div', null, h('h3', null, 'Reported, not yet evidenced (' + r.reportedNotEvidenced.length + ')'),
+          h('p', { class: 'small' }, 'Critical controls at target on the client\u2019s word only. Ask for a document before counting them as working well.'),
+          h('ul', null, r.reportedNotEvidenced.map(function (w) { return h('li', null, controlName(w.control) + ': level ' + w.level + (multi ? ' (' + cloudList(w.clouds) + ')' : '')); }))) : null),
       r.advice.length ? h('section', { class: 'card', 'aria-labelledby': 'advice-h' },
         h('h2', { id: 'advice-h' }, 'Advice for scaling up AI'),
         h('ul', null, r.advice.map(function (a) { return h('li', null, h('strong', null, a.control + ' ' + a.title + '. '), a.statement); }))) : null,
@@ -429,14 +475,14 @@
         h('h2', { id: 'coverage-h' }, 'Coverage and method'),
         h('ul', null,
           h('li', null, r.coverage.asked + ' questions asked, ' + r.coverage.answered + ' answered.'),
-          r.coverage.notAnswered.length ? h('li', null, 'Not answered (scored as Unknown): ' + r.coverage.notAnswered.join(', ') + '.') : null,
+          r.coverage.notAnswered.length ? h('li', null, 'Not answered (scored as level 0; complete before issue): ' + r.coverage.notAnswered.join(', ') + '.') : null,
           r.coverage.unknown.length ? h('li', null, 'Unknown: ' + r.coverage.unknown.join(', ') + '.') : null,
           r.coverage.notInMode.length ? h('li', null, 'Not asked in ' + MODES[r.mode].label.toLowerCase() + ' mode: ' + r.coverage.notInMode.join(', ') + '.') : null,
           r.coverage.notInScope.length ? h('li', null, 'Not in ' + r.scope + ' scope: ' + r.coverage.notInScope.join(', ') + '.') : null,
           r.coverage.notApplicable.map(function (n) { return h('li', null, 'Not applicable: ' + controlName(n.control) + (n.rationale ? ' (' + n.rationale + ')' : '') + '.'); }),
           r.coverage.pillarsNotAssessed.map(function (p) { return h('li', null, p.pillar + ' not assessed: ' + p.reason + '.'); }),
           r.coverage.overlaysNotApplied.length ? h('li', null, 'Recorded but not yet applied (industry and market overlays arrive in a later phase): ' + r.coverage.overlaysNotApplied.map(function (o) { return o.kind === 'industry' ? INDUSTRY[o.value] : REGION[o.value]; }).join(', ') + '.') : null,
-          h('li', null, 'Scores are on a 0 to 4 maturity scale; Unknown and unanswered controls count as 0. Confidence reflects how the answers are known. Scoring constants are LTM heuristics (' + r.coverage.heuristics.join(', ') + ').')))
+          h('li', null, 'Scores are on a 0 to 4 maturity scale; Unknown and unanswered controls count as 0. A weak critical control holds its pillar down. Confidence reflects how the answers are known. Scoring constants are LTM heuristics (' + r.coverage.heuristics.join(', ') + ').')))
     ]);
   }
 

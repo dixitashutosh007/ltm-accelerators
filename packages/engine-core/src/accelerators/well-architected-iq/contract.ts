@@ -64,6 +64,7 @@ function checkCore(q: any, a: unknown, path: string, errors: string[], allowFoll
     if (a.evidence !== undefined || a.document !== undefined) errors.push(`${path}: ${v === 'na' ? 'Not applicable' : 'Unknown'} takes no evidence`);
     if (v === 'na') {
       if (!q.notApplicable) errors.push(`${path}.value: Not applicable is not allowed for ${q.id}`);
+      else if (q.notApplicable.perCloudOnly && allowByCloud) errors.push(`${path}.value: Not applicable is given per cloud for ${q.id} (byCloud), not for the whole answer`);
       else if (a.rationale === undefined) errors.push(`${path}.rationale: Not applicable needs a rationale`);
     }
     return;
@@ -111,6 +112,9 @@ export function parseWellArchitectedIqInput(body: unknown, opts: { bodyBytes?: n
       else for (const [cloud, ca] of Object.entries(a.byCloud)) {
         if (!setup.clouds.includes(cloud as any)) { errors.push(`${path}.byCloud.${cloud}: cloud not in scope`); continue; }
         checkCore(q, ca, `${path}.byCloud.${cloud}`, errors, false, false);
+      }
+      if (q.notApplicable?.perCloudOnly && setup.clouds.every((c: string) => (a.byCloud as any)[c]?.value === 'na')) {
+        errors.push(`${path}.byCloud: Not applicable cannot cover every cloud in scope for ${q.id}`);
       }
     }
     if (a.followUps !== undefined) {

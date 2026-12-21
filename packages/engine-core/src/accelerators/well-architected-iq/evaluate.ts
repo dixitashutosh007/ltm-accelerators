@@ -1,6 +1,6 @@
 /**
  * Well-Architected IQ engine (W2): scores a consultant-led assessment from the catalogue.
- * Design: docs/well-architected-iq/W2-DESIGN.md (owner decisions D1-D7 accepted 21 Dec 2026).
+ * Design: docs/well-architected-iq/W2-DESIGN.md (owner decisions D1-D7) and W2-CALIBRATION.md (K1-K12), both accepted 21 Dec 2026.
  *
  * - The catalogue drives everything: controls, weights, scopes, options and the AI applicability profile are data.
  * - The mode selects which questions are asked; it never changes how an answer scores.
@@ -11,7 +11,7 @@
 import rules from './engine-rules.json' with { type: 'json' };
 import { catalogue, CLOUDS, type WaiqControl, type WaiqQuestion } from './catalogue';
 
-export const ENGINE_VERSION = '0.1.0';
+export const ENGINE_VERSION = '0.2.0';
 export const RULES = rules;
 
 export type Mode = 'executive' | 'workshop';
@@ -55,6 +55,7 @@ export interface WaiqInput {
   assessedOn: string;
 }
 
+
 export type AnswerKind = 'level' | 'unknown' | 'blank' | 'na';
 export type Band = 'High' | 'Medium' | 'Low';
 export type Severity = 'Critical' | 'High' | 'Medium' | 'Low';
@@ -70,21 +71,31 @@ export interface CloudControl {
   rationale?: string;
   document?: string;
   appliedRules: AppliedRule[];
+  /** Why a document counts for less here (untested design, CLM-WAF-008). */
+  evidenceDiscount?: string;
   gap: number | null;
 }
 export interface Confidence { value: number; band: Band; lowBecause: string[] }
-/** cap.binds: the cap lowered the score (the weighted mean was above it). */
+/** cap.binds: the cap lowered the score (the weighted mean was above it). cap.by: the controls that set this cap value. */
 export interface PillarCloud { rated: boolean; score: number | null; confidence: Confidence | null; cap: { value: number; by: string[]; binds: boolean } | null }
 export interface PillarResult {
   id: string;
   name: string;
   assessed: boolean;
   rated: boolean;
+  /** Why an assessed pillar is not rated. */
+  notRatedReason: string | null;
   score: number | null;
   confidence: Confidence | null;
+  /** The combined cap: the lowest cap any rated cloud carries (K1). */
   cap: { value: number; by: Array<{ control: string; clouds: Cloud[] }>; binds: boolean } | null;
   weakestCloud: Cloud | null;
   notRatedClouds: Cloud[];
+  belowTarget: boolean;
+  /** No capping control (or, without one, no control) in the pillar has document or automated evidence (K6). */
+  selfReported: boolean;
+  /** Share of the pillar's control weight that this mode asks, against a workshop in the same scope (K6). */
+  coverageShare: number;
   byCloud: Partial<Record<Cloud, PillarCloud>>;
 }
 export interface ControlResult {
@@ -92,6 +103,7 @@ export interface ControlResult {
   pillar: string;
   title: string;
   weight: number;
+  capsPillar: boolean;
   target: number;
   question: string;
   byCloud: Partial<Record<Cloud, CloudControl>>;
@@ -103,11 +115,12 @@ export interface Finding {
   pillar: string;
   title: string;
   clouds: Cloud[];
-  answer: AnswerKind;
+  answer: Exclude<AnswerKind, 'blank' | 'na'>;
   level: number;
   target: number;
   gap: number;
   weight: number;
+  capsPillar: boolean;
   priority: number;
   severity: Severity;
   today: string;
@@ -118,6 +131,8 @@ export interface Finding {
   alsoCovers: string[];
 }
 export interface WorksWell { control: string; pillar: string; title: string; clouds: Cloud[]; level: number; evidence: Evidence }
+export interface ToComplete { control: string; pillar: string; title: string; question: string; clouds: Cloud[] }
+export interface Notice { id: 'not-a-compliance-verdict' | 'overlays-not-applied' | 'indicative' | 'insufficient-information' | 'complete-before-issue'; text: string }
 export interface WaiqResult {
   engineVersion: string;
   rulesVersion: string;
@@ -128,13 +143,39 @@ export interface WaiqResult {
   scope: Scope;
   clouds: Cloud[];
   cloudShares: Partial<Record<Cloud, number>>;
+  /** True when no shares were given and clouds count equally. */
+  cloudSharesAssumedEqual: boolean;
   aiUse: AiUse;
-  overall: { score: number | null; confidence: Confidence | null; ratedPillars: string[]; notAssessed: string[] };
+  /** Core posture: the mean of the rated pillars other than AI readiness (K7). */
+  overall: {
+    score: number | null;
+    confidence: Confidence | null;
+    ratedPillars: string[];
+    notAssessed: string[];
+    /** False when Unknown and blank answers exceed half the asked weight: the headline reads "Insufficient information to score". */
+    sufficient: boolean;
+    missingShare: number;
+    indicative: boolean;
+    coverageShare: number;
+    lowestPillar: { pillar: string; score: number } | null;
+    belowTarget: string[];
+    capped: Array<{ pillar: string; value: number; by: string[] }>;
+    byCloud: Partial<Record<Cloud, number | null>>;
+  };
+  /** Reported on its own, never averaged into the overall score (K7). */
+  aiReadiness: { profile: AiUse; assessed: boolean; rated: boolean; score: number | null; confidence: Confidence | null; controlsScored: string[] };
   pillars: PillarResult[];
   controls: ControlResult[];
   findings: Finding[];
+  /** Asked but not answered: no severity; to complete before a report is issued (K2). Scored as level 0. */
+  toComplete: ToComplete[];
   worksWell: WorksWell[];
+  /** Capping controls at or above target on the client's word only (K8). */
+  reportedNotEvidenced: WorksWell[];
   advice: Array<{ control: string; title: string; statement: string }>;
+  readyForClient: boolean;
+  clientBlockers: string[];
+  notices: Notice[];
   coverage: {
     asked: number;
     answered: number;
@@ -157,7 +198,12 @@ const CONTROL = new Map(catalogue.controls.map(c => [c.id, c]));
 const QUESTION_OF = new Map(catalogue.questions.map(q => [q.control, q]));
 export const QUESTION = new Map(catalogue.questions.map(q => [q.id, q]));
 const R: any = rules;
+const PILLAR_ORDER = new Map<string, number>(catalogue.pillars.map((p, i) => [p.id, i]));
+const CONTROL_ORDER = new Map(catalogue.pillars.flatMap(p => p.controls).map((id, i) => [id, i]));
+/** The target level of a control: 3, except where the rules name another (CLM-WAF-006). */
+export const targetOf = (id: string): number => R.targetLevel.byControl?.[id] ?? R.targetLevel.value;
 const TARGET: number = R.targetLevel.value;
+const HEADLINE_EXCLUDES: string[] = R.rollup.headlineExcludes;
 
 export const round1 = (n: number) => Math.round(n * 10 + 1e-9) / 10;
 const round2 = (n: number) => Math.round(n * 100 + 1e-9) / 100;
@@ -211,37 +257,78 @@ function resolve(q: WaiqQuestion, a: AnswerCore | undefined): CloudControl {
   };
 }
 
-const points = (cc: CloudControl): number => (cc.answer === 'level' ? R.confidence.points[cc.evidence!] : R.confidence.points.none);
+const points = (cc: CloudControl): number => {
+  if (cc.answer !== 'level') return R.confidence.points.none;
+  if (cc.evidenceDiscount && cc.evidence === 'document') return R.confidence.untestedDesign.documentPoints;
+  return R.confidence.points[cc.evidence!];
+};
 const bandOf = (value: number, lowBecause: string[]): Band =>
   lowBecause.length ? 'Low' : value >= R.confidence.bands.High ? 'High' : value >= R.confidence.bands.Medium ? 'Medium' : 'Low';
-const severityOf = (p: number): Severity =>
-  p >= R.severity.bands.Critical ? 'Critical' : p >= R.severity.bands.High ? 'High' : p >= R.severity.bands.Medium ? 'Medium' : 'Low';
+/** Executive mode never reports High confidence (K6). */
+const ceiling = (c: Confidence | null, mode: Mode): Confidence | null =>
+  c && mode === 'executive' && c.band === 'High' ? { ...c, band: R.confidence.executiveCeiling } : c;
+const BANDS: Severity[] = ['Low', 'Medium', 'High', 'Critical'];
+function severityOf(priority: number, capsPillar: boolean, flags: string[]): Severity {
+  const b = R.severity.bands;
+  let i = priority >= b.Critical ? 3 : priority >= b.High ? 2 : priority >= b.Medium ? 1 : 0;
+  const top = R.severity.criticalOnlyForCapping && !capsPillar ? 2 : 3;
+  i = Math.min(i, top);
+  if (flags.some(f => R.severity.raiseOneBandWithFlag.includes(f))) i = Math.min(i + 1, top);
+  return BANDS[i];
+}
 const missing = (cc: CloudControl) => cc.answer === 'unknown' || cc.answer === 'blank';
+const isCapping = (c: Pick<WaiqControl, 'capsPillar'>) => c.capsPillar === true;
 
-/** One pillar for one cloud. Exported for the tests: no current catalogue combination leaves a pillar unrated. */
-export function pillarCloud(controls: Array<Pick<WaiqControl, 'id' | 'weight'>>, res: Map<string, CloudControl>) {
-  let total = 0, scored = 0, sum = 0, pts = 0;
-  const capBy: string[] = [];
+/** The weakest-link cap for one cloud's pillar (CLM-WAF-007), or null. */
+function capFor(controls: Array<Pick<WaiqControl, 'id' | 'capsPillar'>>, res: Map<string, CloudControl>) {
+  const W = R.weakestLink;
+  const caps: Array<{ id: string; cap: number }> = [];
+  const atZero: string[] = [];
+  for (const c of controls) {
+    if (!isCapping(c)) continue;
+    const cc = res.get(c.id)!;
+    if (cc.answer === 'na') continue;
+    const lvl = missing(cc) ? 0 : cc.scoredLevel!;
+    const own = [
+      ...W.levels.filter((x: any) => lvl <= x.atOrBelow).map((x: any) => x.cap as number),
+      ...(W.strict.controls.includes(c.id) && lvl <= W.strict.atOrBelow ? [W.strict.cap as number] : [])
+    ];
+    if (own.length) caps.push({ id: c.id, cap: Math.min(...own) });
+    if (lvl <= W.stacked.atOrBelow) atZero.push(c.id);
+  }
+  if (atZero.length >= W.stacked.count) caps.push(...atZero.map(id => ({ id, cap: W.stacked.cap as number })));
+  if (!caps.length) return null;
+  const value = Math.min(...caps.map(x => x.cap));
+  return { value, by: [...new Set(caps.filter(x => x.cap === value).map(x => x.id))] };
+}
+
+/** One pillar for one cloud. Exported for the tests: no current catalogue combination leaves a pillar unrated by weight. */
+export function pillarCloud(controls: Array<Pick<WaiqControl, 'id' | 'weight' | 'capsPillar'>>, res: Map<string, CloudControl>) {
+  let total = 0, scored = 0, sum = 0, pts = 0, count = 0;
   const lowBecause: string[] = [];
   for (const c of controls) {
     const cc = res.get(c.id)!;
     total += c.weight;
     if (cc.answer === 'na') continue;
     scored += c.weight;
+    count += 1;
     sum += c.weight * cc.scoredLevel!;
     pts += c.weight * points(cc);
-    if (c.weight >= R.weakestLink.weight && (missing(cc) || cc.scoredLevel === 0)) capBy.push(c.id);
     if (c.weight >= R.confidence.lowWhenWeightUnknown && missing(cc)) lowBecause.push(c.id);
   }
-  const rated = scored > 0 && scored >= R.rollup.minScoredWeightShare * total;
-  if (!rated) return { rated, raw: null, confidence: null, cap: null };
+  const rated = scored > 0 && scored >= R.rollup.minScoredWeightShare * total && count >= R.rollup.minScoredControls;
+  if (!rated) {
+    const why = count < R.rollup.minScoredControls ? `fewer than ${R.rollup.minScoredControls} controls scored` : 'less than half its weight scored';
+    return { rated, raw: null, confidence: null, cap: null, why };
+  }
   const mean = sum / scored;
-  const raw = capBy.length ? Math.min(mean, R.weakestLink.cap) : mean;
+  const c = capFor(controls, res);
+  const raw = c ? Math.min(mean, c.value) : mean;
   const value = round2(pts / scored);
   return {
-    rated, raw,
+    rated, raw, why: null,
     confidence: { value, band: bandOf(value, lowBecause), lowBecause },
-    cap: capBy.length ? { value: R.weakestLink.cap as number, by: capBy, binds: mean > R.weakestLink.cap } : null
+    cap: c ? { value: c.value, by: c.by, binds: mean > c.value + 1e-9 } : null
   };
 }
 
@@ -265,10 +352,19 @@ function groupClouds<T>(clouds: Cloud[], keyOf: (c: Cloud) => string | null, mak
   return [...groups.values()].map(make);
 }
 
+const NOTICE = {
+  verdict: 'These scores describe cloud posture against LTM\'s control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.',
+  overlays: (values: string[]) => `Industry and regional overlays are recorded but not yet applied (${values.join(', ')}): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.`,
+  indicative: (asked: number, share: number) => `Executive mode: an indicative view from ${asked} questions covering ${Math.round(share * 100)}% of the control weight a workshop would assess. Confidence cannot exceed Medium.`,
+  insufficient: (share: number) => `Insufficient information to score: ${Math.round(share * 100)}% of the asked control weight is Unknown or not answered. The scores are shown for the consultant only.`,
+  complete: (n: number) => `${n} asked question${n === 1 ? ' is' : 's are'} not answered. Complete ${n === 1 ? 'it' : 'them'} before a report is issued; until then ${n === 1 ? 'it scores' : 'they score'} level 0.`
+};
+
 export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
   const { setup, answers } = input;
   const clouds = CLOUDS.filter(c => setup.clouds.includes(c));
   const plan = questionPlan(setup);
+  const full = setup.mode === 'executive' ? questionPlan({ ...setup, mode: 'workshop' }) : plan;
   const shares = sharesFor(clouds, setup.cloudShares);
 
   // Resolve every asked control for every cloud.
@@ -280,10 +376,15 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
       const a = answers[q.id];
       m.set(c.id, resolve(q, a ? (a.byCloud?.[cloud] ?? a) : undefined));
     }
-    // Rules between controls (W2-DESIGN section 3).
+    // Rules between controls (W2-DESIGN section 3, W2-CALIBRATION K9).
     for (const d of R.dependencies) {
-      const dep = m.get(d.when.control);
-      if (!dep || dep.answer === 'na' || dep.scoredLevel! > d.when.atOrBelow) continue;
+      if (d.whenSetup) {
+        if (!Object.entries(d.whenSetup).every(([k, v]) => (setup as any)[k] === v)) continue;
+      } else {
+        const dep = m.get(d.when.control);
+        const limit = d.when.atOrBelowByScope ? d.when.atOrBelowByScope[setup.scope] : d.when.atOrBelow;
+        if (!dep || dep.answer === 'na' || dep.scoredLevel! > limit) continue;
+      }
       for (const id of d.cap.controls) {
         const cc = m.get(id);
         if (cc && cc.answer === 'level' && cc.scoredLevel! > d.cap.level) {
@@ -292,57 +393,110 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
         }
       }
     }
+    // An untested design counts for less (K8).
+    const u = R.confidence.untestedDesign;
+    const test = m.get(u.when.control);
+    if (test && test.answer !== 'na' && test.scoredLevel! <= u.when.atOrBelow) {
+      for (const id of u.controls) { const cc = m.get(id); if (cc && cc.answer === 'level') cc.evidenceDiscount = u.reason; }
+    }
     for (const c of plan.asked) {
       const cc = m.get(c.id)!;
-      cc.gap = cc.answer === 'na' ? null : Math.max(0, TARGET - cc.scoredLevel!);
+      cc.gap = cc.answer === 'na' ? null : Math.max(0, targetOf(c.id) - cc.scoredLevel!);
     }
     res.set(cloud, m);
   }
 
   // Pillars.
-  const pillars: PillarResult[] = catalogue.pillars.map(p => {
+  type Internal = PillarResult & { _raw?: number; _rawByCloud?: Map<Cloud, number> };
+  const pillars: Internal[] = catalogue.pillars.map(p => {
     const controls = plan.asked.filter(c => c.pillar === p.id);
+    const weightOf = (cs: WaiqControl[]) => cs.reduce((t, c) => t + c.weight, 0);
+    const fullWeight = weightOf(full.asked.filter(c => c.pillar === p.id));
+    const coverageShare = fullWeight ? round2(weightOf(controls) / fullWeight) : 0;
+    const empty = { weakestCloud: null, belowTarget: false, selfReported: false, coverageShare, cap: null, score: null, confidence: null };
     if (!controls.length) {
-      return { id: p.id, name: p.name, assessed: false, rated: false, score: null, confidence: null, cap: null, weakestCloud: null, notRatedClouds: [], byCloud: {} };
+      return { id: p.id, name: p.name, assessed: false, rated: false, notRatedReason: null, ...empty, notRatedClouds: [], byCloud: {} };
     }
     const per = new Map(clouds.map(cl => [cl, pillarCloud(controls, res.get(cl)!)]));
     const rated = clouds.filter(cl => per.get(cl)!.rated);
     const byCloud = Object.fromEntries(clouds.map(cl => {
       const x = per.get(cl)!;
-      return [cl, { rated: x.rated, score: x.raw === null ? null : round1(x.raw), confidence: x.confidence, cap: x.cap }];
+      return [cl, { rated: x.rated, score: x.raw === null ? null : round1(x.raw), confidence: ceiling(x.confidence, setup.mode), cap: x.cap }];
     }));
     if (!rated.length) {
-      return { id: p.id, name: p.name, assessed: true, rated: false, score: null, confidence: null, cap: null, weakestCloud: null, notRatedClouds: clouds, byCloud };
+      return { id: p.id, name: p.name, assessed: true, rated: false, notRatedReason: per.get(clouds[0])!.why, ...empty, notRatedClouds: clouds, byCloud };
     }
     const s = sharesFor(rated, setup.cloudShares && Object.fromEntries(rated.map(cl => [cl, shares.get(cl)!])));
-    const raw = rated.reduce((t, cl) => t + s.get(cl)! * per.get(cl)!.raw!, 0);
-    const capControls = [...new Set(rated.flatMap(cl => per.get(cl)!.cap?.by ?? []))];
-    // Named only when one cloud is lower than another, so a tie names none.
+    const mean = rated.reduce((t, cl) => t + s.get(cl)! * per.get(cl)!.raw!, 0);
+    // K1: the combined pillar is held at the lowest cap any rated cloud carries.
+    const capped = rated.filter(cl => per.get(cl)!.cap);
+    const capValue = capped.length ? Math.min(...capped.map(cl => per.get(cl)!.cap!.value)) : null;
+    const raw = capValue === null ? mean : Math.min(mean, capValue);
+    const setting = capped.filter(cl => per.get(cl)!.cap!.value === capValue);
+    const capControls = [...new Set(setting.flatMap(cl => per.get(cl)!.cap!.by))];
+    // Named only when the displayed scores differ, so a tie names none (CAL-CML-07).
     const lowest = rated.reduce((w, cl) => (per.get(cl)!.raw! < per.get(w)!.raw! ? cl : w));
-    const weakest = rated.some(cl => per.get(cl)!.raw! > per.get(lowest)!.raw! + 1e-9) ? lowest : null;
+    const weakest = rated.some(cl => round1(per.get(cl)!.raw!) > round1(per.get(lowest)!.raw!)) ? lowest : null;
+    // Self-reported: no capping control (or, without one, no control) carries document or automated evidence.
+    const judged = controls.some(isCapping) ? controls.filter(isCapping) : controls;
+    const evidenced = judged.some(c => rated.some(cl => { const cc = res.get(cl)!.get(c.id)!; return cc.answer === 'level' && cc.evidence !== 'stated'; }));
     return {
-      id: p.id, name: p.name, assessed: true, rated: true,
+      id: p.id, name: p.name, assessed: true, rated: true, notRatedReason: null,
       score: round1(raw),
-      confidence: combineConfidence(rated.map(cl => ({ share: s.get(cl)!, c: per.get(cl)!.confidence! }))),
-      cap: capControls.length ? {
-        value: R.weakestLink.cap, by: capControls.map(id => ({ control: id, clouds: rated.filter(cl => per.get(cl)!.cap?.by.includes(id)) })),
-        binds: rated.some(cl => per.get(cl)!.cap?.binds)
-      } : null,
+      confidence: ceiling(combineConfidence(rated.map(cl => ({ share: s.get(cl)!, c: per.get(cl)!.confidence! }))), setup.mode),
+      cap: capValue === null ? null : {
+        value: capValue,
+        by: capControls.map(id => ({ control: id, clouds: setting.filter(cl => per.get(cl)!.cap!.by.includes(id)) })),
+        // Held: the cap lowered a cloud's score, or the combined mean is above it.
+        binds: setting.some(cl => per.get(cl)!.cap!.binds) || mean > capValue + 1e-9
+      },
       weakestCloud: weakest,
       notRatedClouds: clouds.filter(cl => !per.get(cl)!.rated),
+      belowTarget: round1(raw) < TARGET,
+      selfReported: !evidenced,
+      coverageShare,
       byCloud,
-      _raw: raw
-    } as PillarResult & { _raw: number };
+      _raw: raw,
+      _rawByCloud: new Map(rated.map(cl => [cl, per.get(cl)!.raw!]))
+    };
   });
 
-  const ratedPillars = pillars.filter(p => p.rated) as Array<PillarResult & { _raw: number }>;
-  const overall = {
-    score: ratedPillars.length ? round1(ratedPillars.reduce((t, p) => t + p._raw, 0) / ratedPillars.length) : null,
-    confidence: ratedPillars.length ? combineConfidence(ratedPillars.map(p => ({ share: 1 / ratedPillars.length, c: p.confidence! }))) : null,
-    ratedPillars: ratedPillars.map(p => p.id),
-    notAssessed: pillars.filter(p => !p.rated).map(p => p.id)
+  const core = pillars.filter(p => p.rated && !HEADLINE_EXCLUDES.includes(p.id));
+  const air = pillars.find(p => HEADLINE_EXCLUDES.includes(p.id))!;
+
+  // How much of the asked weight is Unknown or not answered, by cloud share.
+  let missingShare = 0;
+  for (const cl of clouds) {
+    let w = 0, miss = 0;
+    for (const c of plan.asked) { const cc = res.get(cl)!.get(c.id)!; if (cc.answer === 'na') continue; w += c.weight; if (missing(cc)) miss += c.weight; }
+    missingShare += shares.get(cl)! * (w ? miss / w : 0);
+  }
+  missingShare = round2(missingShare);
+  const coreWeight = (pl: ReturnType<typeof questionPlan>) => pl.asked.filter(c => !HEADLINE_EXCLUDES.includes(c.pillar)).reduce((t, c) => t + c.weight, 0);
+  const overallCoverage = coreWeight(full) ? round2(coreWeight(plan) / coreWeight(full)) : 0;
+  const lowestCore = core.length ? core.reduce((w, p) => (p._raw! < w._raw! ? p : w)) : null;
+  const overall: WaiqResult['overall'] = {
+    score: core.length ? round1(core.reduce((t, p) => t + p._raw!, 0) / core.length) : null,
+    confidence: core.length ? ceiling(combineConfidence(core.map(p => ({ share: 1 / core.length, c: p.confidence! }))), setup.mode) : null,
+    ratedPillars: core.map(p => p.id),
+    notAssessed: pillars.filter(p => !p.rated && !HEADLINE_EXCLUDES.includes(p.id)).map(p => p.id),
+    sufficient: missingShare <= R.rollup.insufficientWhenMissingShareAbove,
+    missingShare,
+    indicative: setup.mode === 'executive',
+    coverageShare: overallCoverage,
+    lowestPillar: lowestCore ? { pillar: lowestCore.id, score: lowestCore.score! } : null,
+    belowTarget: core.filter(p => p.belowTarget).map(p => p.id),
+    capped: core.filter(p => p.cap?.binds).map(p => ({ pillar: p.id, value: p.cap!.value, by: p.cap!.by.map(b => b.control) })),
+    byCloud: Object.fromEntries(clouds.map(cl => {
+      const xs = core.filter(p => p._rawByCloud!.has(cl)).map(p => p._rawByCloud!.get(cl)!);
+      return [cl, xs.length ? round1(xs.reduce((t, x) => t + x, 0) / xs.length) : null];
+    }))
   };
-  for (const p of ratedPillars) delete (p as any)._raw;
+  const aiReadiness: WaiqResult['aiReadiness'] = {
+    profile: setup.aiUse, assessed: air.assessed, rated: air.rated, score: air.score, confidence: air.confidence,
+    controlsScored: plan.asked.filter(c => c.pillar === air.id).map(c => c.id)
+  };
+  for (const p of pillars) { delete p._raw; delete p._rawByCloud; }
 
   // Controls, with follow-up answers.
   const controls: ControlResult[] = plan.asked.map(c => {
@@ -354,7 +508,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
       return { id: f.id, text: f.text, answer: o.label, ...(o.flag ? { flag: o.flag } : {}) };
     });
     return {
-      id: c.id, pillar: c.pillar, title: c.title, weight: c.weight, target: TARGET, question: q.id,
+      id: c.id, pillar: c.pillar, title: c.title, weight: c.weight, capsPillar: isCapping(c), target: targetOf(c.id), question: q.id,
       byCloud: Object.fromEntries(clouds.map(cl => [cl, res.get(cl)!.get(c.id)!])), followUps
     };
   });
@@ -372,39 +526,68 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
     }
   }
 
-  // Findings: one per control and group of clouds that share the same position.
-  const findings: Finding[] = [];
+  // Findings: one per control and group of clouds that share the same position. Blanks are listed to complete instead (K2).
+  let findings: Finding[] = [];
   for (const c of plan.asked) {
     const q = QUESTION_OF.get(c.id)!;
     const cr = controlResult.get(c.id)!;
     findings.push(...groupClouds(clouds, cl => {
       const cc = res.get(cl)!.get(c.id)!;
-      if (!cc.gap || folded.has(`${c.id}|${cl}`)) return null;
+      if (!cc.gap || cc.answer === 'blank' || folded.has(`${c.id}|${cl}`)) return null;
       return `${cc.answer}|${cc.level}|${cc.scoredLevel}`;
     }, cs => {
       const cc = res.get(cs[0])!.get(c.id)!;
       const priority = c.weight * cc.gap!;
       const flags = [...new Set(cr.followUps.flatMap(f => (f.flag ? [f.flag] : [])))];
       const alsoCovers = R.folds.filter((f: any) => f.into === c.id && cs.some(cl => folded.has(`into|${c.id}|${cl}`))).map((f: any) => f.control);
+      const rule = cc.appliedRules[0];
       return {
-        control: c.id, pillar: c.pillar, title: c.title, clouds: cs, answer: cc.answer, level: cc.scoredLevel!, target: TARGET,
-        gap: cc.gap!, weight: c.weight, priority, severity: severityOf(priority),
-        today: cc.answer === 'unknown' ? 'Unknown: the client could not say' : cc.answer === 'blank' ? 'Not answered' : anchor(c, cc.level!),
-        nextStep: cc.appliedRules.length ? R.dependencies.find((d: any) => d.id === cc.appliedRules[0].rule).nextStep
+        control: c.id, pillar: c.pillar, title: c.title, clouds: cs, answer: cc.answer as Finding['answer'], level: cc.scoredLevel!, target: targetOf(c.id),
+        gap: cc.gap!, weight: c.weight, capsPillar: isCapping(c), priority, severity: severityOf(priority, isCapping(c), flags),
+        today: cc.answer === 'unknown' ? 'Unknown: the client could not say'
+          : rule ? `Stated: ${anchor(c, cc.level!).replace(/\.$/, "")}. Counted at level ${cc.scoredLevel}: ${rule.reason}` : anchor(c, cc.level!),
+        nextStep: rule ? R.dependencies.find((d: any) => d.id === rule.rule).nextStep
           : missing(cc) ? `Establish the current position: ${q.text}` : anchor(c, cc.scoredLevel! + 1),
         appliedRules: cc.appliedRules, followUps: cr.followUps, flags, alsoCovers
       };
     }));
   }
-  findings.sort((a, b) => b.priority - a.priority || b.weight - a.weight || a.control.localeCompare(b.control) || a.clouds.join().localeCompare(b.clouds.join()));
+  // One cause, one finding: the AI readiness Unknowns when the client cannot say whether AI is in use (K9).
+  for (const uf of R.unknownFolds) {
+    if (!Object.entries(uf.whenSetup).every(([k, v]) => (setup as any)[k] === v)) continue;
+    const byClouds = new Map<string, Finding[]>();
+    for (const f of findings) if (f.pillar === uf.pillar && f.answer === 'unknown') byClouds.set(f.clouds.join(), [...(byClouds.get(f.clouds.join()) ?? []), f]);
+    for (const group of byClouds.values()) {
+      if (group.length < 2) continue;
+      const keep = group.find(f => f.control === uf.into) ?? group.reduce((a, b) => (b.priority > a.priority ? b : a));
+      keep.alsoCovers = [...keep.alsoCovers, ...group.filter(f => f !== keep).map(f => f.control)];
+      keep.today = `${keep.today}. ${uf.reason}`;
+      findings = findings.filter(f => f === keep || !group.includes(f));
+    }
+  }
+  const order = (f: Finding) => [f.answer === 'level' ? 0 : 1, PILLAR_ORDER.get(f.pillar)!, CONTROL_ORDER.get(f.control)!];
+  findings.sort((a, b) => {
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    if (b.weight !== a.weight) return b.weight - a.weight;
+    const [x, y] = [order(a), order(b)];
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i];
+    return CLOUDS.indexOf(a.clouds[0]) - CLOUDS.indexOf(b.clouds[0]);
+  });
 
-  const worksWell: WorksWell[] = plan.asked.flatMap(c => groupClouds(clouds, cl => {
+  const toComplete: ToComplete[] = plan.asked.flatMap(c => groupClouds(clouds, cl => (res.get(cl)!.get(c.id)!.answer === 'blank' ? 'blank' : null),
+    cs => ({ control: c.id, pillar: c.pillar, title: c.title, question: QUESTION_OF.get(c.id)!.id, clouds: cs })));
+
+  // Works well: at or above target; capping controls need document or automated evidence (K8).
+  const strong = plan.asked.flatMap(c => groupClouds(clouds, cl => {
     const cc = res.get(cl)!.get(c.id)!;
-    return cc.answer === 'level' && cc.scoredLevel! >= TARGET ? `${cc.scoredLevel}|${cc.evidence}` : null;
+    return cc.answer === 'level' && !cc.evidenceDiscount && cc.scoredLevel! >= targetOf(c.id) ? `${cc.scoredLevel}|${cc.evidence}` : null;
   }, cs => {
     const cc = res.get(cs[0])!.get(c.id)!;
     return { control: c.id, pillar: c.pillar, title: c.title, clouds: cs, level: cc.scoredLevel!, evidence: cc.evidence! };
   }));
+  const statedOnly = (w: WorksWell) => isCapping(CONTROL.get(w.control)!) && w.evidence === 'stated';
+  const worksWell = strong.filter(w => !statedOnly(w));
+  const reportedNotEvidenced = strong.filter(statedOnly);
 
   const notApplicable = plan.asked.flatMap(c => groupClouds(clouds, cl => {
     const cc = res.get(cl)!.get(c.id)!;
@@ -412,11 +595,21 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
   }, cs => ({ control: c.id, clouds: cs, rationale: res.get(cs[0])!.get(c.id)!.rationale ?? '' })));
   const anyCloud = (pred: (cc: CloudControl) => boolean) => plan.asked.filter(c => clouds.some(cl => pred(res.get(cl)!.get(c.id)!))).map(c => c.id);
 
+  const overlays = [
+    ...(setup.industry ? [{ kind: 'industry' as const, value: setup.industry }] : []),
+    ...(setup.regions ?? []).map(r => ({ kind: 'region' as const, value: r }))
+  ];
+  const notices: Notice[] = [{ id: 'not-a-compliance-verdict', text: NOTICE.verdict }];
+  if (overlays.length) notices.push({ id: 'overlays-not-applied', text: NOTICE.overlays(overlays.map(o => o.value)) });
+  if (setup.mode === 'executive') notices.push({ id: 'indicative', text: NOTICE.indicative(plan.asked.length, overallCoverage) });
+  if (!overall.sufficient) notices.push({ id: 'insufficient-information', text: NOTICE.insufficient(missingShare) });
+  if (toComplete.length) notices.push({ id: 'complete-before-issue', text: NOTICE.complete(new Set(toComplete.map(t => t.control)).size) });
+
   const aiPillar = catalogue.pillars.find(p => p.applicability)!;
   const heuristics = [...new Set([
     'CLM-WAF-002', 'CLM-WAF-003',
     ...R.targetLevel.claimIds, ...R.weakestLink.claimIds, ...R.confidence.claimIds, ...R.severity.claimIds, ...R.rollup.claimIds,
-    ...R.dependencies.flatMap((d: any) => d.claimIds)
+    ...R.dependencies.flatMap((d: any) => d.claimIds), ...R.folds.flatMap((f: any) => f.claimIds), ...R.unknownFolds.flatMap((f: any) => f.claimIds)
   ])] as string[];
 
   return {
@@ -429,13 +622,20 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
     scope: setup.scope,
     clouds,
     cloudShares: Object.fromEntries(clouds.map(cl => [cl, round2(shares.get(cl)!)])),
+    cloudSharesAssumedEqual: !setup.cloudShares,
     aiUse: setup.aiUse,
     overall,
+    aiReadiness,
     pillars,
     controls,
     findings,
+    toComplete,
     worksWell,
+    reportedNotEvidenced,
     advice: plan.adviceOnly.map(id => { const c = CONTROL.get(id)!; return { control: id, title: c.title, statement: c.statement }; }),
+    readyForClient: toComplete.length === 0,
+    clientBlockers: toComplete.length ? [NOTICE.complete(new Set(toComplete.map(t => t.control)).size)] : [],
+    notices,
     coverage: {
       asked: plan.asked.length,
       answered: plan.asked.filter(c => answers[QUESTION_OF.get(c.id)!.id] !== undefined).length,
@@ -452,10 +652,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
       })),
       pillarsNotRated: pillars.filter(p => p.assessed && p.notRatedClouds.length).map(p => ({ pillar: p.id, clouds: p.notRatedClouds })),
       adviceOnly: plan.adviceOnly,
-      overlaysNotApplied: [
-        ...(setup.industry ? [{ kind: 'industry' as const, value: setup.industry }] : []),
-        ...(setup.regions ?? []).map(r => ({ kind: 'region' as const, value: r }))
-      ],
+      overlaysNotApplied: overlays,
       heuristics
     }
   };

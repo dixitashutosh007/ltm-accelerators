@@ -10,7 +10,8 @@ const reply = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
 
 /**
  * POST /api/evaluate/well-architected-iq scores a Well-Architected IQ assessment (W2), dated today on the server.
- * ?view=client returns the client view (no rationales or document references). Assessments are not stored here:
+ * ?view=client returns the client view (no rationales or document references), and is refused (409) while asked
+ * questions are blank (calibration K2). Assessments are not stored here:
  * the page saves and loads them as files (W2 decision D7).
  */
 const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
@@ -31,7 +32,9 @@ const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResu
     const parsed = parseWellArchitectedIqInput({ ...body, assessedOn: new Date().toISOString().slice(0, 10) }, { bodyBytes: bytes });
     if (!parsed.ok) return reply(400, { ok: false, error: 'Invalid assessment payload.', details: parsed.errors.slice(0, 20) });
     const scored = evaluateWellArchitectedIq(parsed.value);
-    return reply(200, { ok: true, data: event.queryStringParameters?.view === 'client' ? clientView(scored) : scored });
+    if (event.queryStringParameters?.view !== 'client') return reply(200, { ok: true, data: scored });
+    if (!scored.readyForClient) return reply(409, { ok: false, error: 'complete_before_issue', message: 'Complete every asked question before producing the client view.', details: scored.clientBlockers });
+    return reply(200, { ok: true, data: clientView(scored) });
   } catch (error: any) {
     console.error('[EvaluateWellArchitectedIq] Error evaluating assessment:', error);
     // Details stay in the logs; internals are not returned to the browser.

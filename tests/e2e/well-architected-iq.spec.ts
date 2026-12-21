@@ -4,6 +4,8 @@
  *   - follow-ups appear when an answer calls for them and reach the finding;
  *   - per-cloud answers and the weakest cloud; client view hides rationales and document references;
  *   - contract errors from the server are shown; save to file and load again;
+ *   - calibration: core posture with AI readiness beside it; unanswered questions listed to complete and the client view
+ *     closed until they are answered; Not applicable on AI readiness for one cloud only;
  *   - WCAG 2.2 AA; usable at 360px.
  * The fake API runs the real Lambda handler.
  */
@@ -87,7 +89,11 @@ test('executive, estate: every question asked renders and can be answered; score
   expect(sent.status).toBe(200);
   expect(Object.keys(sent.body.answers).sort()).toEqual(questionPlan({ mode: 'executive', scope: 'estate', aiUse: 'production' }).questions.map(q => q.id).sort());
   expect(sent.body).not.toHaveProperty('client');
-  await expect(page.getByRole('heading', { name: 'Overall posture' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Core posture' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI readiness', exact: true })).toBeVisible();
+  await expect(page.getByText('Indicative', { exact: true })).toBeVisible();
+  await expect(page.getByText(/not a compliance verdict/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show client view' })).toBeEnabled();
   await expect(page.locator('#pillars-h + .table-wrap tbody tr')).toHaveCount(8);
   await expect(page.getByText('Not asked in executive mode')).toBeVisible();
   await axe(page, 'result');
@@ -106,11 +112,22 @@ test('workshop: the REL-04 follow-up appears after option o2 and raises the reco
   await score(page);
   expect(scored.at(-1)!.body.answers['REL-04-Q1'].followUps).toEqual({ 'REL-04-F1': 'f2' });
   await expect(page.getByText('Recovery capability gap')).toBeVisible();
+  // Everything else is unanswered: listed to complete, and the client view stays closed (calibration K2).
+  await expect(page.getByRole('heading', { name: /Complete before issue/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show client view' })).toBeDisabled();
+  await expect(page.locator('#client-blocked')).toContainText('not answered');
 });
 
 test('two clouds: a per-cloud answer, the weakest cloud named, and the client view without rationale or documents', async ({ page }) => {
   test.setTimeout(60_000);
   await setUp(page, { mode: 'executive', clouds: ['AWS', 'Microsoft Azure'] });
+  await answerAll(page);
+  // AI readiness: Not applicable only for one cloud (calibration K10).
+  await page.locator('nav.steps button', { hasText: 'AI readiness' }).click();
+  const air = page.locator('section.question').first();
+  await expect(air.locator('label.option', { hasText: 'Not applicable' })).toHaveCount(0);
+  await air.locator('summary', { hasText: 'Different answer for one cloud' }).click();
+  await expect(air.getByLabel('AWS').locator('option', { hasText: 'Not applicable' })).toHaveCount(1);
   await page.locator('nav.steps button', { hasText: 'Security' }).click();
   const card = page.locator('#card-SEC-02-Q1');
   await card.locator('label.option').nth(4).click();

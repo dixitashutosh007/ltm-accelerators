@@ -56,6 +56,8 @@ const Control = z.strictObject({
   whyItMatters: z.string().min(20),
   scope: z.enum(['workload', 'estate', 'both']),
   weight: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  /** The control can hold its pillar's score down when it is weak (weakest-link cap, CLM-WAF-007). Separate from weight (W2 calibration K3). */
+  capsPillar: z.literal(true).optional(),
   /** Scopes in which the control is in the executive set; empty means workshop only (CML-01). */
   executive: z.array(z.enum(SCOPES)),
   maturity: z.array(z.strictObject({ level: z.number().int().min(0).max(4), anchor: z.string().min(3) })).length(5),
@@ -78,7 +80,12 @@ const QuestionBase = {
   text: z.string().min(10),
   help: z.string().optional(),
   /** Allowed only where a control can genuinely not apply (CML-24, FCL-08); the rationale is required and shown in the coverage statement. */
-  notApplicable: z.strictObject({ allowed: z.literal(true), rationaleRequired: z.literal(true), when: z.string().min(10) }).optional(),
+  notApplicable: z.strictObject({
+    allowed: z.literal(true), rationaleRequired: z.literal(true),
+    /** Not applicable only for one cloud of several, never for the whole answer (W2 calibration K10, CAL-STL-11). */
+    perCloudOnly: z.literal(true).optional(),
+    when: z.string().min(10)
+  }).optional(),
   unknown: z.literal(true),
   prefill: z.boolean(),
   /**
@@ -201,6 +208,7 @@ export function checkCatalogue(cat: WaiqCatalogue): string[] {
     if (new Set(c.executive).size !== c.executive.length) problems.push(`${c.id}: executive scope listed twice`);
     const hasSignals = Object.keys(c.evidence.automated).length > 0;
     if (hasSignals !== (c.evidence.use !== undefined)) problems.push(`${c.id}: evidence.use is required with automated signals, and only then`);
+    if (c.weight === 3 && !c.capsPillar) problems.push(`${c.id}: every weight-3 control caps its pillar`);
   }
 
   const listed = new Set<string>();
@@ -293,6 +301,7 @@ export function summarise(cat: WaiqCatalogue) {
     executiveQuestions,
     objective: cat.questions.filter(q => q.type === 'objective').length,
     rating: cat.questions.filter(q => q.type === 'rating').length,
+    capsPillar: cat.controls.filter(c => c.capsPillar).map(c => c.id),
     withAutomatedSignals: cat.controls.filter(c => Object.keys(c.evidence.automated).length > 0).length,
     prefilled: cat.questions.filter(q => q.prefill).length,
     notApplicableAllowed: cat.questions.filter(q => q.notApplicable).length,

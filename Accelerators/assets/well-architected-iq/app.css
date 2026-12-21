@@ -37,6 +37,10 @@ tbody th[scope="row"] { text-transform: none; letter-spacing: 0; font-size: 14px
 .band.High { background: var(--green-bg); color: var(--green); }
 .band.Medium { background: var(--amber-bg); color: var(--amber); }
 .band.Low { background: var(--crit-bg); color: var(--crit); }
+.band.indicative { background: var(--blue-bg, #e8f0fb); color: var(--blue); }
+.notices { margin: 0 0 16px; padding: 0; list-style: none; }
+.notices li { margin: 0 0 8px; }
+.guards { margin: 8px 0 0; padding-left: 18px; }
 .sev { display: inline-block; font: 700 11px/1.6 var(--sans); border-radius: 999px; padding: 0 8px; color: #fff; }
 .sev.Critical { background: var(--crit); }
 .sev.High { background: var(--amber); }

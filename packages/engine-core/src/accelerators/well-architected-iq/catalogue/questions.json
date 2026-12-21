@@ -1,5 +1,5 @@
 {
-  "catalogueVersion": "0.4.0",
+  "catalogueVersion": "0.5.0",
   "status": "released",
   "statusAsOf": "2026-12-21",
   "note": "One question per control. The engine adds Unknown to every question and shows OPTION_RULE (catalogue.ts) with every objective question. notApplicable, where allowed, removes the control from the pillar score and lists it with its rationale in the coverage statement; it never raises a score above what the answered controls support.",
@@ -2058,12 +2058,17 @@
       "scope": "estate",
       "type": "objective",
       "text": "How are AI assistants or agents used in cloud operations governed?",
-      "help": "Include coding assistants and agents that engineers run with their own cloud credentials. \"Not used, not checked\" is answered as Unknown.",
+      "help": "Include coding assistants and agents that engineers run with their own cloud credentials. Unknown means the client cannot say. Not applicable is only for a decision that is enforced.",
       "options": [
         {
           "id": "o0",
           "label": "AI tools act on the estate with a person's or a broad role's permissions, without rules",
           "maturity": 0
+        },
+        {
+          "id": "o5",
+          "label": "Not used in operations as far as known; not blocked or checked",
+          "maturity": 1
         },
         {
           "id": "o1",
@@ -2169,6 +2174,12 @@
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -2209,6 +2220,12 @@
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -2250,6 +2267,12 @@
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": true
     },
@@ -2263,6 +2286,12 @@
       "type": "rating",
       "text": "How are models and prompts versioned, evaluated against test data and deployed?",
       "rationaleRequired": true,
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -2276,6 +2305,12 @@
       "type": "rating",
       "text": "How is GPU and accelerator capacity planned against AI plans?",
       "rationaleRequired": true,
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -2316,6 +2351,12 @@
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": true
     },
@@ -2357,6 +2398,12 @@
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -2396,6 +2443,12 @@
           "maturity": 4
         }
       ],
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": false
     },
@@ -2409,6 +2462,12 @@
       "type": "rating",
       "text": "How are AI systems monitored in production, and how are AI incidents handled?",
       "rationaleRequired": true,
+      "notApplicable": {
+        "allowed": true,
+        "rationaleRequired": true,
+        "perCloudOnly": true,
+        "when": "No AI workloads in this cloud, while AI is used on another cloud in scope"
+      },
       "unknown": true,
       "prefill": false
     }

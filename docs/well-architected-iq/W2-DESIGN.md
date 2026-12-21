@@ -48,6 +48,8 @@ Each answer is keyed by question ID. An answer applies to every cloud in scope u
 
 ## 3. Scoring
 
+> **Calibrated 21 Dec 2026.** The practice-lead calibration ([W2-CALIBRATION.md](W2-CALIBRATION.md), owner decisions K1–K12) changed several rules below. This section describes the rules as built (engine 0.2.0, rules 0.2.0, catalogue 0.5.0); each change names its decision.
+
 ### Control level
 
 The control's level is the maturity of the chosen option, or the rating, from 0 to 4.
@@ -56,7 +58,7 @@ The control's level is the maturity of the chosen option, or the rating, from 0 
 |---|---|---|---|
 | An option or rating | Its level, 0–4 | "Level 2" | By evidence grade (below) |
 | Unknown | 0 (decision D1) | "Unknown" | None |
-| Blank | 0 | "Not answered" | None |
+| Blank | 0 | "Not answered", listed to complete before issue; raises no finding and keeps the client view closed (K2) | None |
 | Not applicable | Left out of the pillar | "Not applicable", with the rationale | Not counted |
 | Not in scope or mode | Left out of the pillar | Listed in the coverage statement | Not counted |
 
@@ -66,7 +68,11 @@ Some answers only make sense together. The engine applies these after reading th
 
 | Rule | Why | Source |
 |---|---|---|
-| If REL-01 (recovery objectives) is at level 0 or 1, REL-04 (DR tested against objectives) and REL-11 (strategy meets objectives) cannot score above 2 | You cannot meet objectives that were never agreed | Resilience lead, RL-01 and RL-05 |
+| If REL-01 (recovery objectives) is at level 2 or below in an estate review, or 1 or below in a workload review, REL-04 (DR tested against objectives) and REL-11 (strategy meets objectives) cannot score above 2 | You cannot meet objectives that were never agreed; in an estate, level 3 needs objectives for every critical workload | Resilience lead, RL-01, RL-05, CAL-RES-03 (K9) |
+| If REL-12 (recovery independence) is at level 0, REL-11 cannot score above 2 | Recovery that relies on the failed region or identity provider contradicts a strategy in place | CAL-RES-08 (K9) |
+| If COST-01 (cost allocation) is at level 0 or 1, COST-02 (budgets) and COST-07 (unit costs) cannot score above 2 | Budgets for every owner and unit costs need allocation | CAL-FIN-04 (K9) |
+| If the client cannot say whether AI is in use (`aiUse: unknown`), AIR-07 (AI governance) cannot score above 1, and the AI readiness Unknowns are reported as one finding | Governance cannot cover AI no one has identified; one cause, one finding | CAL-STL-08 (K9) |
+| While REL-04 is at level 1 or below, a document for REL-11 or REL-12 earns 0.5 confidence points and neither is listed as working well | An untested design is intent, not capability | CAL-RES-04 (K8) |
 | AIR-08's allocation gap is reported under COST-01 when COST-01 is at level 0 or 1, not as a second finding. AIR-08's score is not changed | One gap, one finding | Strategy lead, STL-13 |
 | Under `aiUse: none`, AI readiness is not assessed. Under `pilots`, only AIR-01, AIR-02, AIR-03 and AIR-07 are scored, and the rest are listed as advice for scaling up | Applicability profile | Owner decision WR-1 |
 
@@ -76,15 +82,25 @@ Two review rules need cloud data, so they are defined now and built in W3. One c
 
 A pillar's score is the **weighted mean of its scored controls' levels**, on the same 0–4 scale, shown to one decimal place. Weights are the catalogue weights, 1 to 3.
 
-**Weakest-link cap (decision D2).** A weighted mean can hide one serious gap behind several good answers. If any weight-3 control in the pillar is at level 0 or Unknown, the pillar cannot score above 2.0. Nine controls have weight 3: SEC-02, SEC-03, SEC-07, SEC-09, SEC-12, REL-01, REL-03, REL-04 and REL-11. The report names the control that set the cap.
+**Weakest-link cap (decision D2, calibrated in K3 and K4).** A weighted mean can hide one serious gap behind several good answers. The catalogue marks the controls that can hold their pillar down (`capsPillar`), separately from weight: the nine weight-3 controls (SEC-02, SEC-03, SEC-07, SEC-09, SEC-12, REL-01, REL-03, REL-04, REL-11) plus OPS-04 (incident process), OPS-07 (landing zone), AIR-03 (AI inventory), AIR-07 (AI governance) and COST-01 (cost allocation). PERF and AUTO have no capping control. The cap is:
 
-**Too little to score.** A pillar is shown as "Not rated" when less than half of its in-scope weight could be scored, because Not applicable answers removed too much of it. In executive mode the measure is against the executive controls only.
+| Capping control | Pillar cannot exceed |
+|---|---|
+| At level 0, Unknown or not answered | 2.0 |
+| At level 1 | 2.5 |
+| REL-03, REL-04 or REL-11 at level 1 (untested restores, untested DR, strategy on paper) | 2.0 |
+| Two or more at level 0, Unknown or not answered | 1.5 |
+
+The report names the controls that set the cap, and says whether it lowered the score ("Held at") or not ("Cannot exceed").
+
+**Too little to score.** A pillar is shown as "Not rated" when less than half of its in-scope weight, or fewer than two controls, could be scored (K11). In executive mode the measure is against the executive controls only.
 
 ### Per cloud and overall
 
 - **Per cloud:** each cloud is scored with its own answers. An answer without a `byCloud` entry counts for every cloud.
-- **Overall per pillar:** the clouds combine by `cloudShares`, or equally if none are given (decision D4). The report also names the weakest cloud for each pillar, so a strong cloud never hides a weak one.
-- **Overall posture:** the mean of the rated pillars, each weighted equally (decision D3). A pillar that is not assessed or not rated is left out, and the coverage statement says so. This follows the precedent in [SCORING_AUDIT.md](../phase3/SCORING_AUDIT.md): unassessed pillars are excluded and the weights renormalised.
+- **Overall per pillar:** the clouds combine by `cloudShares` (share of cloud spend), or equally if none are given (decision D4); the report says which. The combined pillar is then held at the lowest cap any rated cloud carries, so a critical gap in a small cloud is not diluted (K1). The report names the weakest cloud for each pillar when the displayed scores differ (K11).
+- **Core posture (the headline):** the mean of the rated pillars other than AI readiness, each weighted equally (decisions D3 and K7). AI readiness is reported on its own with its profile, so the headline does not move with the AI setting. A pillar that is not assessed or not rated is left out, and the coverage statement says so, following [SCORING_AUDIT.md](../phase3/SCORING_AUDIT.md). Beside the headline the report shows the lowest pillar, the pillars below target, the pillars held by a cap and the controls holding them, and a core posture per cloud.
+- **Insufficient information:** when more than half of the asked control weight is Unknown or not answered, the headline reads "Insufficient information to score". The client view shows no number; the consultant view keeps it (K7).
 
 ### Confidence
 
@@ -97,7 +113,7 @@ Each scored answer earns evidence points by how it is known, weighted by the con
 | Stated by the client | 0.5 |
 | Unknown or blank | 0 |
 
-A pillar's confidence is its weighted mean of points: **High** at 0.75 or more, **Medium** from 0.5, **Low** below 0.5. Confidence is also Low whenever a weight-3 control is Unknown or blank. Without cloud data or documents, the best a pillar can reach is Medium. That is deliberate: an assessment built only on what the client says should not read as High confidence.
+A pillar's confidence is its weighted mean of points: **High** at 0.75 or more, **Medium** from 0.4, **Low** below 0.4 (K6). Confidence is also Low whenever a weight-3 control is Unknown or blank. Without cloud data or documents, the best a pillar can reach is Medium. That is deliberate: an assessment built only on what the client says should not read as High confidence. A pillar in which no capping control is backed by a document or cloud evidence is labelled "Self-reported". Executive mode never reports more than Medium, and is labelled "Indicative" with the share of control weight its questions cover.
 
 ### Worked example
 
@@ -111,11 +127,11 @@ Reliability, estate scope, workshop mode, one cloud. Eight controls apply.
 | REL-04 DR tested | 3 | Unknown | – | 0 | 0 |
 | REL-06 Quotas | 1 | o2 | stated | 2 | 0.5 |
 | REL-10 Concentration | 2 | 1 | stated | 2 | 1.0 |
-| REL-11 Strategy meets objectives | 3 | o3 | stated | 9 | 1.5 |
+| REL-11 Strategy meets objectives | 3 | o3, counted at 2 | stated | 6 | 1.5 |
 | REL-12 Recovery dependencies | 2 | 2 | stated | 4 | 1.0 |
-| **Total** | **19** | | | **32** | **8.9** |
+| **Total** | **19** | | | **29** | **8.9** |
 
-- **Score:** 32 ÷ 19 = **1.7**. REL-04 is Unknown, so the weakest-link cap of 2.0 applies, but it does not bind here. REL-01 is at level 2, so the REL-04 and REL-11 rule does not apply.
+- **Score:** 29 ÷ 19 = **1.5**. REL-01 is at level 2 in an estate review, so REL-11 counts at level 2, not 3 (K9; before the calibration the score was 1.7). REL-04 is Unknown and REL-03 is at level 1, so the weakest-link cap of 2.0 applies, but it does not bind here.
 - **Confidence:** 8.9 ÷ 19 = 0.47, so **Low**. It would be Low anyway, because a weight-3 control (REL-04) is Unknown.
 
 ## 4. Findings
@@ -123,9 +139,11 @@ Reliability, estate scope, workshop mode, one cloud. Eight controls apply.
 W2 produces the findings as data; W4 turns them into the report.
 
 - **Target level.** Every control has a default target of level 3 (decision D5). W5 overlays can raise it for a sector or market.
-- **A finding** is raised for each control below its target, including Unknown and blank.
-- **Priority** = weight × gap, where the gap is the target minus the level (an Unknown at target 3 has a gap of 3). Priorities of 6 or more are Critical, 4–5 High, 2–3 Medium and 1 Low. In the worked example, REL-04 (Unknown, 9) and REL-03 (6) are Critical, REL-10 (4) is High, REL-01 (3) and REL-12 (2) are Medium, and REL-06 (1) is Low.
-- **What works well** lists the controls at or above target that are backed by evidence (stated, document or cloud).
+- **Target level.** AUTO-07 (self-healing remediation) targets level 2 (K10, CAL-STL-12).
+- **A finding** is raised for each control below its target, including Unknown. Blank answers raise no finding: they are listed to complete before issue (K2).
+- **Priority** = weight × gap, where the gap is the target minus the level (an Unknown at target 3 has a gap of 3). Priorities of 6 or more are Critical for capping controls and High for the others, 4–5 High, 2–3 Medium and 1 Low (K5). A finding flagged with a recovery capability gap (REL-04-F1) is raised one band. Ties are broken by weight, then confirmed gaps before Unknowns, then catalogue order (K11). In the worked example, REL-04 (Unknown, 9) and REL-03 (6) are Critical, REL-10 (4) is High, REL-01 (3), REL-11 (3, counted at 2) and REL-12 (2) are Medium, and REL-06 (1) is Low.
+- **What works well** lists the controls at or above target. A capping control needs a document or cloud evidence; on the client's word alone it is listed as "reported, not yet evidenced" (K8).
+- **Notices.** Every result states that the scores are not a compliance verdict, a certification or legal advice, and points to Sovereign IQ. When an industry or market is recorded, a notice says the overlays are not yet applied (K11).
 - **What to improve** for each finding is the anchor text of the next level up. The catalogue already holds this, so every finding has a concrete next step in the client's own terms.
 - **Workshop follow-ups.** Some answers trigger an extra question that adds detail to a finding without changing its score: REL-04 (old test, or recent test that missed the objectives), COST-01 (container cost allocation; cost data normalised across clouds) and COST-03 (spot capacity). The catalogue gains a `followUps` field for these, with the trigger and options.
 
@@ -182,12 +200,27 @@ Following FinOps IQ v3, the engine also produces a **client view** with rational
 | WS1 | Single-cloud AWS estate, workshop, mixed answers | The normal case, with the worked example's reliability pillar inside it |
 | WS2 | AWS and Azure estate where Azure is weaker | Per-cloud scores, `cloudShares`, and the weakest cloud named |
 | WS3 | Workload review, no AI in scope | Workload control set; AI readiness not assessed and left out of the overall score |
-| WS4 | Executive mode, estate, GCC bank (base catalogue only) | 22 questions; coverage lists the workshop controls; overlay recorded as not applied |
+| WS4 | Executive mode, estate, GCC bank (base catalogue only) | 23 questions (22 before catalogue 0.5.0); coverage lists the workshop controls; overlay recorded as not applied |
 | WS5 | Every answer Unknown | The lowest scores and Low confidence everywhere; nothing flattered |
 | WS6 | Every answer at the top, with documents | Reaches 4.0 and High confidence only where evidence allows |
 | WS7 | Stateless batch workload using Not applicable | Controls left out with rationale; "Not rated" when too little is left |
 | WS8 | AI pilots only | Four AIR controls scored; the rest listed as advice |
 | WS9 | Recovery objectives at level 1, DR and strategy answered at level 4 | The REL-01 rule caps REL-04 and REL-11 at 2 |
+
+Added in the calibration (K12), from the practice leads' proposals:
+
+| # | Scenario | What it proves |
+|---|---|---|
+| WS10 | Realistic mid-maturity estate, one cloud | A believable middle: scores near 2, a handful of Critical findings |
+| WS11 | AWS 90 / Azure 10, identity at level 0 on Azure only | The cap carries to the combined pillar (K1): security 2.0, not 3.8 |
+| WS12 | MFA not enforced (SEC-02 at level 1), everything else strong | Level 1 caps at 2.5 (K4) |
+| WS13 | No incident process (OPS-04 at level 0) | A pillar without weight-3 controls can now be capped (K3) |
+| WS14 | Regulated executive review with two stacked security gaps | Stacked cap 1.5; indicative and overlay notices |
+| WS15 | Restores and DR tested only partly (level 1), the rest strong with documents | Untested recovery holds reliability at 2.0; the DR strategy is not listed as working well |
+| WS16 | Crawl FinOps estate split 90/10 | Cost rules and spend-share weighting |
+| WS17 | Executive GCC bank with the sustainability region fixed by regulation | Sustainability not rated on one question (K11) |
+| WS18 | AI in production with no AI inventory or governance | AI readiness is capped (K3) and reported apart from core posture |
+| WS19 | The client cannot say whether AI is in use | AIR-07 counted at 1; one AI readiness finding (K9) |
 
 ### Invariants tested beyond the goldens
 
@@ -245,17 +278,18 @@ These came up while building and follow the principles in section 1. They are op
 
 | Item | State |
 |---|---|
-| Engine, rules, contract, client view | Built: `packages/engine-core/src/accelerators/well-architected-iq/` (engine 0.1.0, rules 0.1.0). The worked example in section 3 reproduces exactly: reliability 1.7, confidence 0.47 Low, same priorities |
+| Engine, rules, contract, client view | Built: `packages/engine-core/src/accelerators/well-architected-iq/` (engine 0.2.0, rules 0.2.0 after the calibration). The worked example in section 3 reproduces exactly: reliability 1.5, confidence 0.47 Low, same priorities |
 | Follow-ups | REL-04-F1, COST-01-F1, COST-01-F2 and COST-03-F1 in `questions.json`, with schema and checks |
-| Claims | CLM-WAF-006 to 011 in the register, each UNSOURCED, kept off client text |
+| Claims | CLM-WAF-006 to 012 in the register, each UNSOURCED, kept off client text; revised in the calibration |
 | API | `evaluate-well-architected-iq` function and `POST /api/evaluate/well-architected-iq`, behind the JWT authoriser; `npm run check:backend` passes. The local dev server serves it |
 | Page | `Accelerators/well-architected-iq.html` with its question file (built by `npm run build:well-architected-iq-questions`, no scoring data). Save and load as a file (D7) |
-| Tests | Engine (goldens WS1–WS9, invariants, contract, page file), audit, handler and browser tests; full suite passes |
-| Golden outputs | New file `packages/engine-core/test/golden/well-architected-iq.json`; no earlier version, so there is no diff to explain. They wait for the practice leads' review. The security review (0.4.0) left them unchanged, and the owner signed off catalogue 0.4.0 on 21 Dec 2026 |
+| Tests | Engine (goldens WS1–WS19, invariants, contract, page file, one test per calibration decision), audit, handler and browser tests; full suite passes |
+| Golden outputs | `packages/engine-core/test/golden/well-architected-iq.json`. Regenerated in the calibration; the diff is explained in [W2-CALIBRATION.md](W2-CALIBRATION.md) section 6. They wait for the practice leads' review |
 | Engine audit | Adapter added. No dead questions; leaving answers blank lowers every score and the confidence. The shared audit report (`docs/phase3/AUTOMATED_AUDIT.md`) was not regenerated in this change, because the rerun also moved another engine's random-draw figures |
 
 What the build showed:
 
-- **"Not rated" cannot happen with catalogue 0.4.0.** No combination of the six Not applicable answers removes half of a pillar's weight. The rule is tested on a synthetic pillar and stays for future catalogue changes.
+- **"Not rated" by weight cannot happen with the current catalogue.** No combination of the whole-answer Not applicable answers removes half of a pillar's weight. Since the calibration a pillar also needs two scored controls, which an executive review can miss (WS17, sustainability).
 - **The weakest-link cap is reported with whether it bound.** In the worked example it applies but does not lower the score; the page says "Cannot exceed 2.0" there and "Held at 2.0" where it does lower it.
-- **Not yet done:** the home-page card and the permission entry in the user administration page, so only super administrators can open the page today; the W3 rules in section 3.
+- **Done since:** the home-page card and the permission entry in user administration; the calibration (K1–K12).
+- **Not yet done:** the W3 rules in section 3.

@@ -31,7 +31,7 @@ export function pageSchema() {
       ...(q.type === 'objective' ? { options: q.options.map(o => ({ id: o.id, label: o.label })) }
         // A rating is given against the control's level descriptions, 0 to 4 in order.
         : { levels: CONTROL.get(q.control)!.maturity.map(m => m.anchor) }),
-      ...(q.notApplicable ? { naHint: q.notApplicable.when } : {}),
+      ...(q.notApplicable ? { naHint: q.notApplicable.when, ...(q.notApplicable.perCloudOnly ? { naPerCloudOnly: true } : {}) } : {}),
       ...(q.followUps ? {
         followUps: q.followUps.map(f => ({
           id: f.id, text: f.text, askWhen: f.askWhen, options: f.options.map(o => ({ id: o.id, label: o.label }))

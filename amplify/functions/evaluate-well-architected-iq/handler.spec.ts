@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { handler } from './handler';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
+import { questionPlan } from '../../../packages/engine-core/src/accelerators/well-architected-iq';
 
 let granted = ['well-architected-iq'];
 setPermissionSource(async () => ({ take: granted }));
@@ -33,11 +34,19 @@ describe('evaluate-well-architected-iq', () => {
     expect(JSON.stringify(r.body.data)).toContain('DR test report');
   });
 
-  it('returns the client view without document references', async () => {
-    const r = await call(event(request, { view: 'client' }));
+  it('returns the client view without document references once every asked question is answered', async () => {
+    const all = Object.fromEntries(questionPlan(request.setup as any).questions.map(q => [q.id, { value: 'unknown' }]));
+    const r = await call(event({ ...request, answers: { ...all, ...request.answers } }, { view: 'client' }));
     expect(r.status).toBe(200);
     expect(r.body.data.view).toBe('client');
     expect(JSON.stringify(r.body.data)).not.toContain('DR test report');
+  });
+
+  it('refuses the client view while asked questions are blank (calibration K2)', async () => {
+    const r = await call(event(request, { view: 'client' }));
+    expect(r.status).toBe(409);
+    expect(r.body.error).toBe('complete_before_issue');
+    expect(r.body.details[0]).toMatch(/not answered/);
   });
 
   it('rejects invalid JSON and contract errors with details', async () => {
