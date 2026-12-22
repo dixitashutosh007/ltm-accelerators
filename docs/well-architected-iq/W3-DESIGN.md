@@ -1,6 +1,6 @@
 # Well-Architected IQ W3: offline collector, design
 
-**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); **W3c built** (section 13); **W3d built** (section 14). **Practice review** decisions D1–D8 accepted and built (section 15, [W3-PRACTICE-REVIEW.md](W3-PRACTICE-REVIEW.md)). Sandbox verification (E8) remains.
+**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); **W3c built** (section 13); **W3d built** (section 14). **Practice review** decisions D1–D8 accepted and built (section 15, [W3-PRACTICE-REVIEW.md](W3-PRACTICE-REVIEW.md)). Sandbox verification (E8) remains; the run sheet is [W3-SANDBOX-RUN-SHEET.md](W3-SANDBOX-RUN-SHEET.md).
 **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W3 and section 7. **Builds on:** catalogue 0.5.1 and engine 0.3.0 ([W2-DESIGN.md](W2-DESIGN.md)).
 
 W3 lets a client who will not issue credentials run a read-only script in their own cloud shell. The script writes a JSON bundle, and the consultant loads it into the assessment. The live connectors in W6 will produce the same bundle, so W3 also fixes the format both use.
@@ -362,7 +362,7 @@ Both inform only. AWS-REL-11 (`backup:GetBackupPlan`) and OCI-REL-11 need new pe
   - the inform-only rules.
 - WS25 to WS30 change their disagreement notes only: AWS OPS-01 and SEC-12 move from "at most 1" to "at most 2". No score or proposal changes.
 
-**Sandbox order (D8).**
+**Sandbox order (D8).** The setup, seeds, commands and expected readings are in [W3-SANDBOX-RUN-SHEET.md](W3-SANDBOX-RUN-SHEET.md).
 1. AZ-SEC-02 (Graph token).
 2. OCI-SEC-02 (identity domains).
 3. The gcloud bucket field names.
