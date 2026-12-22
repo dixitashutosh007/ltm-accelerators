@@ -76,8 +76,8 @@ describe('B-1: the version gate is read from the stored calculation', () => {
     // B-3 Part 1 moved the engine to 10.9.0 and methodology 8.0.0 to 10.10.0, neither changing any calculation; new
     // calculations still get the B-1 wording.
     // Methodology 9.0.0 (weighted scoring) moved it to 11.0.0, 9.1.0 (named scoring methods) to 11.1.0, and step 4 (bank archive) to 11.2.0; the B-1 money rule is unchanged.
-    expect(release.ENGINE_VERSION).toBe('11.2.0');
-    for (const name of Object.keys(BEFORE)) expect(calcOf(now(BEFORE[name])).versions.engineVersion).toBe('11.2.0');
+    expect(release.ENGINE_VERSION).toBe('11.2.1');
+    for (const name of Object.keys(BEFORE)) expect(calcOf(now(BEFORE[name])).versions.engineVersion).toBe('11.2.1');
     expect(at(release.ENGINE_VERSION)).toBe(true);
   });
 });

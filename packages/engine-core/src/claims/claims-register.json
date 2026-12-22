@@ -16516,7 +16516,7 @@
       "statement": "An immutable Azure Backup vault blocks operations that could lose recovery points, and once locked, immutability cannot be turned off.",
       "source": {
         "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept",
-        "title": "Azure Backup: Immutable vault concept",
+        "title": "Azure Backup: Immutable vault concept (vault lock)",
         "publisher": "Microsoft"
       },
       "verification": "V",

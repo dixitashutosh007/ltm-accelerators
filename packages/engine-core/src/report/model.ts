@@ -7,7 +7,7 @@
  * and the claim and assumption IDs behind it. Tests resolve each field against the engine result (area 13(a)).
  */
 
-export type Unit = 'currency' | 'share' | 'percent' | 'count' | 'index' | 'months' | 'fte_months' | 'fte' | 'tier' | 'level';
+export type Unit = 'currency' | 'share' | 'percent' | 'count' | 'index' | 'months' | 'fte_months' | 'fte' | 'tier' | 'level' | 'maturity';
 
 export interface Trace {
   /** Path into the engine result, e.g. value.totals.expected.netRunRate or capabilities[ALLOCATION].gap. */
@@ -156,6 +156,8 @@ export function format(value: number, unit: Unit, currency = 'USD'): string {
     case 'fte': return `${group(value, value % 1 === 0 ? 0 : 1)} FTE`;
     case 'tier': return `Tier ${value}`;
     case 'level': return `${value} ${value === 1 ? 'level' : 'levels'}`;
+    // A maturity score on the 0 to 4 scale, one decimal, never rounded up (Well-Architected IQ W4): "2.4 of 4".
+    case 'maturity': return `${group(down(value, 1), 1)} of 4`;
     default: return group(value, 0);
   }
 }

@@ -42,7 +42,9 @@ const references = require('./published-references.json');
 // 9.0.0 weighting unchanged, is the method of record; the result and the report name the method. Scores are unchanged.
 // 11.2.0: modular design step 4. A report regenerated from a stored calculation reads the bank of the exact methodology
 // version it was completed under, from the archive the bank build keeps (canon/config/archive). Calculations are unchanged.
-const ENGINE_VERSION = '11.2.0';
+// 11.2.1: the shared report model gains the 'maturity' unit for Well-Architected IQ (W4b). Cost IQ does not use it;
+// calculations and reports are unchanged.
+const ENGINE_VERSION = '11.2.1';
 
 /** Release statuses this build knows. Only APPROVED serves every authorised user in production. */
 const APPROVED = 'APPROVED';

@@ -9,12 +9,16 @@
  * a JSON file on the consultant's machine (W2 decision D7); nothing is kept in the browser.
  * Calibration (W2-CALIBRATION.md): the headline is core posture with AI readiness beside it; unanswered questions are
  * listed to complete, and the server refuses the client view until they are answered.
+ * W4: the Reports card downloads the report (consultant or client edition), the backlog CSV and the statement of work
+ * draft from POST /api/well-architected-iq/report, which scores the answers again and checks the report first.
  */
 (function () {
   'use strict';
 
   var API = window.LTM_API;
   var EVALUATE = '/api/evaluate/well-architected-iq';
+  var REPORT = '/api/well-architected-iq/report';
+  var LOGO_BYTES = 100000;
   var FILE_FORMAT = 'ltm-well-architected-iq-assessment';
   var CLOUDS = { aws: 'AWS', azure: 'Microsoft Azure', gcp: 'Google Cloud', oci: 'Oracle Cloud (OCI)' };
   var MODES = {
@@ -285,7 +289,8 @@
       return h('div', null, h('label', { for: 'share-' + c, class: 'small' }, CLOUDS[c] + ': share of cloud spend over the last 12 months, from invoices (%)'), h('input', { type: 'number', id: 'share-' + c, name: 'share-' + c, min: '0', max: '100', step: '1', inputmode: 'numeric' }));
     }));
     append(form, [
-      h('div', { class: 'field' }, h('label', { for: 'client' }, 'Client organisation'), h('p', { class: 'hint' }, 'Kept in the saved file only; never sent for scoring.'), h('input', { type: 'text', id: 'client', name: 'client', autocomplete: 'off', maxlength: '120' })),
+      h('div', { class: 'field' }, h('label', { for: 'client' }, 'Client organisation'), h('p', { class: 'hint' }, 'Kept in the saved file, and sent only to name the report; never used for scoring.'), h('input', { type: 'text', id: 'client', name: 'client', autocomplete: 'off', maxlength: '120' })),
+      h('div', { class: 'field' }, h('label', { for: 'logo' }, 'Client logo (optional)'), h('p', { class: 'hint' }, 'PNG or JPEG up to 100 KB, for the report cover.'), h('input', { type: 'file', id: 'logo', name: 'logo', accept: 'image/png,image/jpeg' })),
       h('fieldset', null, h('legend', null, 'Mode'), radios('mode', MODES, 'workshop'),
         h('p', { class: 'hint small' }, MODES.executive.label + ': ' + MODES.executive.text + ' ' + MODES.workshop.label + ': ' + MODES.workshop.text)),
       h('fieldset', null, h('legend', null, 'Scope'), radios('scope', SCOPES, 'estate')),
@@ -329,11 +334,15 @@
         if (Math.abs(total - 100) > 0.1) errors.push('Shares must add up to 100 (they add up to ' + total + ').');
       }
     }
+    var logoFile = fd.get('logo');
+    if (logoFile && logoFile.size && (logoFile.size > LOGO_BYTES || !/^image\/(png|jpeg)$/.test(logoFile.type))) errors.push('The logo must be a PNG or JPEG image up to 100 KB.');
     var box = document.getElementById('setup-errors');
     clear(box);
     if (errors.length) { box.appendChild(errorList('Check the set-up', errors)); box.querySelector('.errors').focus(); return; }
+    if (logoFile && logoFile.size) { var lr = new FileReader(); lr.onload = function () { if (state) state.logo = String(lr.result); }; lr.readAsDataURL(logoFile); }
     state = {
       client: String(fd.get('client') || '').trim(),
+      logo: null,
       setup: { mode: fd.get('mode'), scope: fd.get('scope'), clouds: clouds, aiUse: fd.get('aiUse'), cloudShares: shares, industry: fd.get('industry') || null, regions: fd.getAll('regions') },
       answers: {}, step: null, result: null, view: 'consultant', errors: null
     };
@@ -509,6 +518,62 @@
     if (box) box.focus();
   }
 
+  /* --------------------------------- reports -------------------------------- */
+  /**
+   * Report PDF, backlog CSV and statement of work draft (W4). Assessments are not stored, so the page sends the current
+   * answers with the client name and logo; the server scores them again, builds the file and runs the report checks.
+   */
+  async function download(kind, view, btn) {
+    var status = document.getElementById('report-status');
+    if (!state.client) { status.textContent = 'Add the client organisation on the set-up page first (start a new assessment or load the file).'; return; }
+    var q = new URLSearchParams({ format: kind, view: view });
+    btn.disabled = true;
+    busy++;
+    status.textContent = kind === 'csv' ? 'Preparing the backlog…' : kind === 'sow' ? 'Preparing the statement of work draft…' : 'Preparing the ' + view + ' report…';
+    try {
+      var body = request();
+      body.report = { client: state.client };
+      if (state.logo) body.report.clientLogo = state.logo;
+      var res = await API.fetch(REPORT + '?' + q.toString(), { method: 'POST', body: JSON.stringify(body) });
+      if (res.status !== 200) {
+        var err = await res.json().catch(function () { return {}; });
+        status.textContent = (err.message || 'The file could not be produced. Please try again.') + (err.details && err.details.length ? ' ' + err.details.join(' ') : '');
+        return;
+      }
+      var name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+      var url = URL.createObjectURL(await res.blob());
+      var a = h('a', { href: url, download: name ? name[1] : 'well-architected-iq.' + (kind === 'csv' ? 'csv' : 'pdf') });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      status.textContent = 'Downloaded ' + (name ? name[1] : 'the file') + '.';
+    } catch (e) {
+      status.textContent = 'The file could not be produced. Please try again.';
+    } finally {
+      busy--;
+      btn.disabled = false;
+    }
+  }
+
+  function reportsCard(r) {
+    var client = r.view === 'client';
+    var blocked = !r.readyForClient;
+    var btn = function (label, kind, view, id, off) {
+      var b = h('button', { type: 'button', class: 'btn', id: id, disabled: off, 'aria-describedby': off ? 'report-blocked' : null }, label);
+      b.onclick = function () { download(kind, view, b); };
+      return b;
+    };
+    return h('section', { class: 'card', 'aria-labelledby': 'reports-h' },
+      h('h2', { id: 'reports-h' }, 'Reports'),
+      h('p', { class: 'small muted' }, (r.mode === 'executive' ? 'Executive mode gives a short brief.' : 'Workshop mode gives the full report.') + ' The server scores the current answers again and checks the report before it is issued.'),
+      h('div', { class: 'actions' },
+        client ? null : btn('Download report (consultant)', 'pdf', 'consultant', 'dl-consultant', false),
+        btn('Download report (client)', 'pdf', 'client', 'dl-client', blocked),
+        btn('Download backlog (CSV)', 'csv', client ? 'client' : 'consultant', 'dl-csv', false),
+        client ? null : btn('Download SOW draft', 'sow', 'consultant', 'dl-sow', false)),
+      blocked ? h('p', { class: 'small', id: 'report-blocked' }, 'The client report needs every asked question answered and a reason for every override.') : null,
+      h('p', { class: 'small', id: 'report-status', role: 'status', 'aria-live': 'polite' }));
+  }
+
   /* --------------------------------- result --------------------------------- */
 
   function scoreText(s) { return s === null || s === undefined ? 'Not rated' : s.toFixed(1) + ' of 4'; }
@@ -597,6 +662,7 @@
       state.blocked ? errorList('The server refused the client view', state.blocked) : null,
       client ? h('p', { class: 'notice' }, 'Client view: rationales and document references are removed by the server.') : null,
       h('ul', { class: 'notices plain' }, r.notices.filter(function (n) { return n.id !== 'complete-before-issue'; }).map(function (n) { return h('li', { class: 'notice' + (n.id === 'insufficient-information' ? ' error' : '') }, n.text); })),
+      reportsCard(r),
       h('section', { class: 'card', 'aria-labelledby': 'overall-h' },
         h('h2', { id: 'overall-h' }, 'Core posture'),
         h('div', { class: 'overall' },
@@ -685,7 +751,7 @@
   /* ------------------------------ save and load ----------------------------- */
 
   function saveFile() {
-    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, setup: state.setup, answers: state.answers, bundles: state.bundles || {}, engagementKey: state.engagementKey || null };
+    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, logo: state.logo || null, setup: state.setup, answers: state.answers, bundles: state.bundles || {}, engagementKey: state.engagementKey || null };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -704,7 +770,7 @@
       try {
         var data = JSON.parse(String(reader.result));
         if (!data || data.format !== FILE_FORMAT || !data.setup || !data.answers) throw new Error('not an assessment file');
-        state = { client: data.client || '', setup: data.setup, answers: data.answers, bundles: data.bundles || {}, engagementKey: typeof data.engagementKey === 'string' && /^[0-9a-f]{24}$/.test(data.engagementKey) ? data.engagementKey : null, cloud: null, step: null, result: null, view: 'consultant', errors: null };
+        state = { client: data.client || '', logo: typeof data.logo === 'string' && /^data:image\/(png|jpeg);base64,/.test(data.logo) ? data.logo : null, setup: data.setup, answers: data.answers, bundles: data.bundles || {}, engagementKey: typeof data.engagementKey === 'string' && /^[0-9a-f]{24}$/.test(data.engagementKey) ? data.engagementKey : null, cloud: null, step: null, result: null, view: 'consultant', errors: null };
         state.step = pillarsAsked()[0].id;
         render('step-h');
         announce('Assessment loaded' + (data.catalogueVersion !== schema.catalogueVersion ? '; it was saved with catalogue ' + data.catalogueVersion + ', so check the answers' : '') + '.');

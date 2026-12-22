@@ -1,6 +1,6 @@
 # Well-Architected IQ W4: report, design
 
-**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b next.
+**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c (practice-lead review and CIO challenge test) next.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), section 8 (output) and phase W4. **Builds on:** engine 0.4.0 and catalogue 0.5.1 ([W2-DESIGN.md](W2-DESIGN.md)), collector rules 0.5.0 ([W3-DESIGN.md](W3-DESIGN.md)).
 
 W4 turns a scored assessment into what the client receives:
@@ -250,3 +250,44 @@ The AI review (Layer 2) is not in W4 (decision H11).
 - no banned or sales language.
 
 **Next: W4b.** The report and backlog builders, the `maturity` unit, the report endpoint, the page buttons, the report checks and the report golden files.
+
+## 13. W4b as built (22 Dec 2026)
+
+**What it does.** The report, the backlog and the statement of work draft are built on the server from a fresh scoring of the answers the page holds. They change no score: a test builds every file for all 24 reference scenarios and checks the result is byte-for-byte unchanged.
+
+| Part | Where | Notes |
+|---|---|---|
+| Plan | `well-architected-iq/plan.ts`, `result.delivery` | One plan item per finding. A control split by cloud gives one item per group of clouds, with the id `control@clouds`, so every finding sits in exactly one wave. A dependency waits for every finding of the prerequisite control. The engine golden files did not change: they do not include `delivery`. |
+| Report | `well-architected-iq/report.ts` | Workshop mode: sections 1–9, then appendices A (every number and where it comes from), B (assumption register) and C (not applicable; the consultant edition also lists questions to complete), then sources. The consultant edition adds D (cloud data, H9), E (SOW draft) and F (consultant checks). Executive mode is the brief layout: summary, posture, the first 8 priorities, a one-table roadmap, a one-table "How LTM can help", methodology, sources. The client edition is built from the client view, and control and decision IDs are replaced by names. The product name comes from one constant (`PRODUCT`, H12). |
+| `maturity` unit | `report/model.ts` | Prints "2.4 of 4": one decimal, never rounded up. Used for every pillar, core-posture, AI readiness and cap value. |
+| Backlog | `wellArchitectedIqBacklog` | One row per finding per cloud, in plan order. Each row carries the wave, severity, control, cloud, action, the cloud's playbook action, options and verification (else the KPI), owner, effort, start month, duration, dependencies, milestone, KPI, offering and quick win. The consultant file adds a cloud-data column. |
+| Report checks | `checkWellArchitectedIqReport`, `checkWellArchitectedIqSow` | Required sections per mode and edition. Required notices: "not a compliance verdict", "LTM planning estimates", "Indicative view" in executive mode, and "Jurisdictions not covered: Oman, Bahrain, Kuwait" in workshop mode. Every traced number resolves against the edition's result. The client edition carries no control, collector-rule or decision ID, no cloud-data disagreement and no indicative scope. The plan reconciles: each finding once and in one wave, and each start after its prerequisites are expected to finish. |
+| Endpoint | `POST /api/well-architected-iq/report?format=pdf\|csv\|sow&view=client\|consultant` (`amplify/functions/well-architected-iq-report`) | Takes the assessment body plus `report: {client, clientLogo?}`, with the logo as a PNG or JPEG up to about 100 KB. Returns 409 for the client edition until `readyForClient`, 422 when a report check fails, and 400 for a SOW draft in the client view. Wired into the backend, the access check, the synth check and the dev server. 1024 MB, 30 s, logs kept for one year. |
+| Page | `assets/well-architected-iq/app.js` | Set-up takes an optional client logo, which is saved in the file. The Reports card on the result offers "Download report (consultant)", "Download report (client)" (disabled until ready, with the reason), "Download backlog (CSV)" and "Download SOW draft". The client view shows only the client files. The client-name hint now says the name is sent to name the report. |
+
+**Changes to shared files.**
+- `banned-phrases.json`: the "immutable" rule now skips URL slugs, so the Azure immutable-vault page address can be cited.
+- The claim behind that page (CLM-WAF-053) is titled "Azure Backup: Immutable vault concept (vault lock)" so that its title names the mechanism.
+- `CLOUD_LABELS` is exported from `evaluate.ts`.
+- Cost IQ engine 11.2.1 (patch): `report/model.ts`, which gains the unit, is in the Cost IQ version lock; the lock was regenerated. Cost IQ calculations and reports are unchanged.
+
+**Tests.**
+- `well-architected-iq-report.test.ts` (59 tests): both editions of all 24 scenarios pass the checks; the maturity unit; no score changes; traced numbers match the shared formatter; no cloud data in the client edition; withholding when information is insufficient; the brief and full outlines; no money; wave and dependency rules; ranking and quick wins; route conditions; backlog rows; PDF rendering; and the report golden file (`test/golden/well-architected-iq-report.json`), which records the outline, waves, start months, decisions, routes and backlog size per scenario.
+- Endpoint spec: 8 tests.
+- Browser tests: 2 new, covering each download, the closed client report, the client-view files, a server refusal, and axe.
+
+**Sample output.**
+- WS4 (executive, two clouds): the client brief is 5 pages.
+- WS2 (workshop, two clouds, 88 findings split by cloud): the client report is 50 pages, most of it the per-finding tables and technical execution.
+- Recorded for W4c: whether a workshop report should move the per-finding detail to an appendix.
+
+**Differences from section 9.**
+- There are 24 reference scenarios, not 30.
+- The browser test checks that each file is a PDF (its header) and that it passed the report checks (the `X-Report-Checks` header). It does not parse the PDF with pdf.js.
+- The SOW draft is also available on its own (`format=sow`), as well as being appendix E.
+
+**Next: W4c.**
+- The practice-lead review of the report and the plan.
+- The CIO challenge test on a WS2 and a WS4 report.
+- Counsel's review of the notice text, which is still pending.
+- Then W4d: playbook entries for the remaining 45 controls.

@@ -7,7 +7,9 @@
  *   - calibration: core posture with AI readiness beside it; unanswered questions listed to complete and the client view
  *     closed until they are answered; Not applicable on AI readiness for one cloud only;
  *   - scenario review: with too little information the client view shows no score anywhere (V1);
- *   - WCAG 2.2 AA; usable at 360px.
+ *   - WCAG 2.2 AA; usable at 360px;
+ *   - W4b: the Reports card downloads the consultant and client reports, the backlog and the SOW draft, built on the
+ *     server from the current answers; the client report stays closed while questions are blank.
  * The fake API runs the real Lambda handler.
  */
 import { test, expect, makeIdToken, signedIn } from './fixtures';
@@ -15,6 +17,7 @@ import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 import { handler as scoreHandler } from '../../amplify/functions/evaluate-well-architected-iq/handler';
+import { handler as reportHandler } from '../../amplify/functions/well-architected-iq-report/handler';
 import { setPermissionSource } from '../../amplify/functions/_shared/access';
 import { questionPlan } from '../../packages/engine-core/src/accelerators/well-architected-iq';
 
@@ -357,4 +360,76 @@ test('W3c cloud data: collector files from all four clouds, each shown against i
   await expect(box).toContainText('Oracle Cloud (OCI): Cloud Guard enabled: no; audit logs kept 90 days');
   await axe(page, 'questions with four clouds of cloud data');
   expect(world.pageErrors).toEqual([]);
+});
+
+test('W4b reports: consultant and client report, backlog and SOW draft, built on the server from the current answers', async ({ page, world }) => {
+  test.setTimeout(150_000);
+  const reports: Array<{ query: Record<string, string>; body: any; status: number; checks?: string }> = [];
+  world.on('POST', '/api/well-architected-iq/report', async req => {
+    const r = await reportHandler({
+      rawPath: req.path, headers: {}, queryStringParameters: req.query,
+      requestContext: { requestId: 'e2e', http: { method: 'POST' }, authorizer: { jwt: { claims: req.claims } } },
+      body: JSON.stringify(req.body), isBase64Encoded: false
+    } as any) as any;
+    reports.push({ query: req.query, body: req.body, status: r.statusCode, checks: r.headers['X-Report-Checks'] });
+    if (r.statusCode !== 200) return { status: r.statusCode, body: JSON.parse(r.body) };
+    return { status: 200, body: null, raw: { body: Buffer.from(r.body, r.isBase64Encoded ? 'base64' : 'utf8'), headers: { 'content-type': r.headers['Content-Type'], 'content-disposition': r.headers['Content-Disposition'] } } };
+  });
+  await setUp(page, { mode: 'executive', clouds: ['AWS', 'Microsoft Azure'], client: 'Example Bank' });
+  // One pillar only, so questions stay blank: the client report is closed.
+  const cards = page.locator('section.question');
+  for (let k = 0; k < await cards.count(); k++) await cards.nth(k).locator('label.option').nth(2).click();
+  await score(page);
+  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download report (client)' })).toBeDisabled();
+  await expect(page.locator('#report-blocked')).toContainText('every asked question answered');
+
+  const pdf = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download report (consultant)' }).click();
+  const file = await pdf;
+  expect(file.suggestedFilename()).toMatch(/^well-architected-iq-report-example-bank-\d{4}-\d{2}-\d{2}\.pdf$/);
+  expect(readFileSync(await file.path()).subarray(0, 5).toString()).toBe('%PDF-');
+  await expect(page.locator('#report-status')).toContainText('Downloaded');
+  const sent = reports.at(-1)!;
+  expect(sent.status).toBe(200);
+  expect(sent.checks).toMatch(/^pass /);
+  expect(sent.query).toEqual({ format: 'pdf', view: 'consultant' });
+  expect(sent.body.report).toEqual({ client: 'Example Bank' });
+  expect(Object.keys(sent.body.answers).length).toBeGreaterThan(0);
+
+  const sow = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download SOW draft' }).click();
+  expect((await sow).suggestedFilename()).toMatch(/^well-architected-iq-sow-draft-example-bank-/);
+
+  // Answer everything: the client report opens, and the client view offers only the client files.
+  await page.getByRole('button', { name: 'Back to questions' }).click();
+  await answerAll(page);
+  await score(page);
+  await expect(page.getByRole('button', { name: 'Download report (client)' })).toBeEnabled();
+  const client = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download report (client)' }).click();
+  expect((await client).suggestedFilename()).toMatch(/-client\.pdf$/);
+  expect(reports.at(-1)!.query).toEqual({ format: 'pdf', view: 'client' });
+
+  await page.getByRole('button', { name: 'Show client view' }).click();
+  await expect(page.getByRole('button', { name: 'Show consultant view' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download report (consultant)' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download SOW draft' })).toHaveCount(0);
+  const csv = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download backlog (CSV)' }).click();
+  const csvFile = await csv;
+  expect(csvFile.suggestedFilename()).toMatch(/^well-architected-iq-backlog-example-bank-.*-client\.csv$/);
+  const text = readFileSync(await csvFile.path(), 'utf8');
+  expect(text.split('\r\n')[0]).toContain('Priority,Wave,Severity');
+  expect(text.split('\r\n')[0]).not.toContain('Cloud data');
+  await axe(page, 'result with reports');
+  expect(world.pageErrors).toEqual([]);
+});
+
+test('W4b reports: a server refusal is shown in the status line', async ({ page, world }) => {
+  world.on('POST', '/api/well-architected-iq/report', async () => ({ status: 422, body: { ok: false, error: 'report_checks_failed', message: 'The report did not pass its checks.' } }));
+  await setUp(page, { mode: 'executive', clouds: ['AWS'] });
+  await score(page);
+  await page.getByRole('button', { name: 'Download report (consultant)' }).click();
+  await expect(page.locator('#report-status')).toContainText('The report did not pass its checks.');
 });

@@ -55,7 +55,7 @@ if (advisory) {
   // 3 scoring routes; FinOps IQ v3 and Sovereign IQ v4 scoring, save/resume and report (and Sovereign IQ's narrative);
   // identity, user administration and reports archive routes.
   const required = ['POST /api/evaluate/cloud-iq', 'POST /api/evaluate/strategy-iq',
-    'POST /api/evaluate/sovereign-iq/v4', 'POST /api/evaluate/well-architected-iq', 'GET /api/sovereign-iq/assessment', 'POST /api/sovereign-iq/assessment',
+    'POST /api/evaluate/sovereign-iq/v4', 'POST /api/evaluate/well-architected-iq', 'POST /api/well-architected-iq/report', 'GET /api/sovereign-iq/assessment', 'POST /api/sovereign-iq/assessment',
     'GET /api/sovereign-iq/report', 'POST /api/sovereign-iq/narrative',
     'POST /api/evaluate/modernization-iq', 'POST /api/evaluate/finops-iq/v3', 'GET /api/finops-iq/assessment',
     'POST /api/finops-iq/assessment', 'GET /api/finops-iq/report', 'GET /api/me', 'GET /api/users', 'POST /api/users/create',
@@ -339,7 +339,7 @@ check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.Att
     .some(st => st.Effect === 'Allow' && /ssm:GetParameters/.test([].concat(st.Action).join(',')) && JSON.stringify(st.Resource).includes(String(param?.Properties.Name || '-').replace(/^\//, ''))));
   check(ssmGrant, 'the narrative worker cannot read the table-name parameter');
 }
-for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative', 'evaluate-well-architected-iq']) {
+for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative', 'evaluate-well-architected-iq', 'well-architected-iq-report']) {
   const groups = ofType('AWS::Logs::LogGroup').filter(g => JSON.stringify(g.Properties.LogGroupName ?? '').includes(fn) || g.id.toLowerCase().includes(fn.replace(/-/g, '')));
   check(groups.length > 0 && groups.every(g => g.Properties.RetentionInDays === 365), `${fn} log group must keep logs for one year (found ${groups.map(g => g.Properties.RetentionInDays).join(', ') || 'none'})`);
 }

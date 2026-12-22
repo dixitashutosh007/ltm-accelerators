@@ -13,6 +13,7 @@ import rules from './engine-rules.json' with { type: 'json' };
 import { catalogue, CLOUDS, type WaiqControl, type WaiqQuestion } from './catalogue';
 import { COLLECTOR_RULES, readCloudData, type Bundle, type BundleView, type CloudRange, type SignalView } from './collector';
 
+import { deliveryPlan, type DeliveryPlan } from './plan';
 export const ENGINE_VERSION = '0.4.0';
 export const RULES = rules;
 
@@ -247,6 +248,8 @@ export interface WaiqResult {
     heuristics: string[];
   };
   cloudData: CloudDataResult | null;
+  /** The delivery plan (W4): wave, start month, owner role, effort and offering per finding. Never changes a score. */
+  delivery: DeliveryPlan;
 }
 
 /* ----------------------------- catalogue views ----------------------------- */
@@ -828,6 +831,8 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     worksWell,
     reportedNotEvidenced,
     advice: plan.adviceOnly.map(id => { const c = CONTROL.get(id)!; return { control: id, title: c.title, statement: c.statement }; }),
+    // No regional overlay is applied before W5, so the Sovereign IQ route holds whenever its findings arise.
+    delivery: deliveryPlan(findings, pillars, false),
     readyForClient: toComplete.length === 0 && !unexplained,
     clientBlockers: [
       ...(toComplete.length ? [NOTICE.complete(new Set(toComplete.map(t => t.control)).size)] : []),
@@ -857,7 +862,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   };
 }
 
-const CLOUD_LABELS: Record<Cloud, string> = { aws: 'AWS', azure: 'Microsoft Azure', gcp: 'Google Cloud', oci: 'Oracle Cloud' };
+export const CLOUD_LABELS: Record<Cloud, string> = { aws: 'AWS', azure: 'Microsoft Azure', gcp: 'Google Cloud', oci: 'Oracle Cloud' };
 
 /** Proposals, disagreements and overrides for the consultant (W3a). */
 function cloudDataResult(

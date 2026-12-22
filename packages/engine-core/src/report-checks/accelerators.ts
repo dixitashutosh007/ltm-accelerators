@@ -9,6 +9,8 @@ import { resolveTraceField } from '../accelerators/finops-iq/v3/report';
 import type { SovereignIqV4Result } from '../accelerators/sovereign-iq/v4';
 import { cloudless, indicativeFor, resolveCostIqField, type CostIqReportInput } from '../accelerators/cost-iq/report';
 import { FINOPS_IQ_LEVER_IDS } from '../accelerators/finops-iq/v3/cost-iq-summary';
+import type { WaiqResult } from '../accelerators/well-architected-iq/evaluate';
+import { resolveWaiqTrace } from '../accelerators/well-architected-iq/report';
 import { runReportChecks, type CheckResult, type View } from './index';
 
 const CASES = ['conservative', 'expected', 'upper'] as const;
@@ -120,5 +122,47 @@ export function checkCostIqReport(doc: ReportDocument, input: CostIqReportInput,
     numbersAllowedIn: ['consultant', 'narrative'],
     clientForbidden: [/CORE-\d+/, /ADP-\d+/],
     ids: { pattern: /\b(?:CORE|ADP|CTX)-\d{2}\b|\b[FR]-\d{3}\b|\b(?:COST|VALUE)-\d{2}\b/, clientBannedIn: ['summary', 'profile', 'scores', 'findings', 'cloud', 'roadmap', 'help', 'execution', 'brief-answer', 'brief-plan', 'brief-basis'] }
+  }, today);
+}
+
+/**
+ * Well-Architected IQ (W4b): sections per mode and edition; traced numbers match the edition's result; the notices that
+ * keep it advice (not a compliance verdict, planning estimates); no control or collector-rule IDs in the client body;
+ * the plan reconciles with the findings (each finding once, in one wave, after its prerequisites).
+ */
+export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqResult, view: View, today: string): CheckResult {
+  const brief = result.mode === 'executive';
+  const body = brief ? ['summary', 'posture', 'priorities', 'roadmap', 'help', 'methodology'] : ['summary', 'posture', 'assessment', 'compliance', 'priorities', 'roadmap', 'execution', 'help', 'methodology'];
+  return runReportChecks(doc, view, {
+    requiredSections: [...body, ...(brief ? [] : ['calculation', 'assumptions']), 'sources', ...(view === 'consultant' ? ['sow', 'consultant'] : [])],
+    requiredNotices: ['not a compliance verdict', 'LTM planning estimates', ...(brief ? ['Indicative view'] : ['Jurisdictions not covered by this module: Oman, Bahrain, Kuwait'])],
+    resolve: field => resolveWaiqTrace(result, view, field),
+    clientForbidden: [/\b(?:AWS|AZ|GCP|OCI)-[A-Z]+-\d{2}\b/, /\bdisagreement/i, /indicative scope/i],
+    ids: { pattern: /\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b|\((?:[KVRDEH]\d{1,2}|W-D\d+)\)/, clientBannedIn: ['summary', 'posture', 'assessment', 'compliance', 'priorities', 'roadmap', 'execution', 'help', 'methodology'] },
+    reconcile: () => {
+      const out: string[] = [];
+      const items = result.delivery.items;
+      const ids = items.map(i => i.id);
+      if (new Set(ids).size !== ids.length) out.push('a finding appears more than once in the plan');
+      const fs = new Set(result.findings.map(f => `${f.control}@${f.clouds.join('+')}`));
+      if (ids.length !== fs.size || ids.some(id => !fs.has(id))) out.push('the plan and the findings do not list the same controls');
+      const inWaves = result.delivery.waves.flatMap(w => w.items);
+      if (inWaves.length !== ids.length || ids.some(id => !inWaves.includes(id))) out.push('each finding must sit in exactly one wave');
+      for (const i of items) for (const a of i.after) {
+        const p = items.find(x => x.id === a);
+        if (!p) out.push(`${i.id}: prerequisite ${a} is not in the plan`);
+        else if (i.startMonth < p.startMonth + p.durationMonths[1]) out.push(`${i.id}: starts before ${a} is expected to finish`);
+      }
+      return out;
+    }
+  }, today);
+}
+
+/** The statement of work draft on its own (consultant only): its notice, its sources and the language checks. */
+export function checkWellArchitectedIqSow(doc: ReportDocument, result: WaiqResult, today: string): CheckResult {
+  return runReportChecks(doc, 'consultant', {
+    requiredSections: ['sow', 'sources'],
+    requiredNotices: ['subject to contract'],
+    resolve: field => resolveWaiqTrace(result, 'consultant', field)
   }, today);
 }
