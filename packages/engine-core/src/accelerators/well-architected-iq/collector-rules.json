@@ -1,8 +1,8 @@
 {
-  "rulesVersion": "0.1.0",
+  "rulesVersion": "0.2.0",
   "statusAsOf": "2026-12-22",
   "formatVersion": 1,
-  "note": "Collector rules (W3-DESIGN.md, decisions E1-E9 accepted 22 Dec 2026). Each rule turns aggregates read by the collector into a range of levels the cloud data allows. A rule's min and max apply when its condition holds; several conditions narrow the range. No rule is verified against a real account yet (E8), so every signal is advisory: shown to the consultant, never evidence. Cloud data never changes a score: verified checks may only support automated evidence, which raises confidence.",
+  "note": "Collector rules for AWS (W3a) and Azure (W3b) (W3-DESIGN.md, decisions E1-E9 accepted 22 Dec 2026). Each rule turns aggregates read by the collector into a range of levels the cloud data allows. A rule's min and max apply when its condition holds; several conditions narrow the range. No rule is verified against a real account yet (E8), so every signal is advisory: shown to the consultant, never evidence. Cloud data never changes a score: verified checks may only support automated evidence, which raises confidence.",
   "maxAgeDays": 30,
   "maxBundleBytes": 65536,
   "maxFutureDays": 1,
@@ -18,6 +18,12 @@
       "list-",
       "get-",
       "batch-get-"
+    ],
+    "azure": [
+      "list",
+      "show",
+      "query",
+      "get"
     ]
   },
   "claimIds": [
@@ -36,6 +42,20 @@
         "action": "ec2:DescribeRegions",
         "regional": false,
         "purpose": "The Regions enabled for the account"
+      }
+    ],
+    "azure": [
+      {
+        "cli": "account show",
+        "action": "",
+        "regional": false,
+        "purpose": "The tenant id, hashed in the bundle; needs no permission"
+      },
+      {
+        "cli": "graph query#locations",
+        "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+        "regional": false,
+        "purpose": "How many Azure regions hold resources"
       }
     ]
   },
@@ -946,6 +966,718 @@
       "caveat": "Guardrails from other tools are not seen, and whether policies require them is not read in this version.",
       "docs": [
         "https://docs.aws.amazon.com/cli/latest/reference/bedrock/list-guardrails.html"
+      ]
+    },
+    {
+      "id": "AZ-OPS-01",
+      "cloud": "azure",
+      "control": "OPS-01",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#resource-count",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#owner-tags",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "resources": "Resources the signed-in identity can read",
+        "withOwnerTag": "Of those, resources with an owner tag",
+        "ownerTagShare": "withOwnerTag / resources"
+      },
+      "text": "{ownerTagShare%} of resources carry an owner tag ({withOwnerTag} of {resources}).",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "resources",
+                "gt": 0
+              },
+              {
+                "m": "withOwnerTag",
+                "eq": 0
+              }
+            ]
+          },
+          "max": 0
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.25
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.75
+          },
+          "max": 2
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.95
+          },
+          "max": 3
+        }
+      ],
+      "caveat": "Counts every resource the identity can read, production or not, so it can only bound the answer from above. Subscriptions without Reader access are not seen.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview",
+        "https://learn.microsoft.com/en-us/cli/azure/graph"
+      ]
+    },
+    {
+      "id": "AZ-OPS-07",
+      "cloud": "azure",
+      "control": "OPS-07",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#management-groups",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#subscription-placement",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "managementGroups": "Management groups below the tenant root group",
+        "subscriptions": "Subscriptions",
+        "subscriptionsAtRoot": "Subscriptions placed directly under the tenant root group"
+      },
+      "text": "{managementGroups} management groups below the tenant root; {subscriptionsAtRoot} of {subscriptions} subscriptions sit directly under the root.",
+      "levels": [
+        {
+          "when": {
+            "m": "managementGroups",
+            "eq": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "subscriptionsAtRoot",
+            "gt": 0
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Management groups are seen only with Reader on them; when none can be read, no bound is set.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview",
+        "https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources"
+      ]
+    },
+    {
+      "id": "AZ-SEC-02",
+      "cloud": "azure",
+      "control": "SEC-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "rest get#conditional-access",
+          "action": "Microsoft Graph: read conditional access policies (Global Reader or Security Reader role in Entra ID)",
+          "regional": false
+        },
+        {
+          "cli": "rest get#security-defaults",
+          "action": "Microsoft Graph: read the security defaults policy (Global Reader or Security Reader role in Entra ID)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "enabledPolicies": "Enabled conditional access policies",
+        "mfaForAllUsers": "An enabled policy requires MFA or an authentication strength for all users",
+        "phishingResistantForAllUsers": "An enabled policy requires phishing-resistant MFA for all users",
+        "securityDefaults": "Security defaults are on"
+      },
+      "text": "{enabledPolicies} enabled conditional access policies; MFA for all users: {mfaForAllUsers}; phishing-resistant MFA for all users: {phishingResistantForAllUsers}; security defaults: {securityDefaults}.",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "mfaForAllUsers",
+                "eq": false
+              },
+              {
+                "m": "securityDefaults",
+                "eq": false
+              }
+            ]
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Exclusions in a policy, and sign-in to other clouds, are not read. Reading conditional access needs an Entra ID reader role; without it the check is not permitted.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-policies",
+        "https://learn.microsoft.com/en-us/graph/api/identitysecuritydefaultsenforcementpolicy-get"
+      ]
+    },
+    {
+      "id": "AZ-SEC-05",
+      "cloud": "azure",
+      "control": "SEC-05",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#nsgs",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#nsg-open",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "nsgsInUse": "Network security groups attached to a subnet or network interface",
+        "openAdminPortsInUse": "Of those, groups allowing SSH (22) or RDP (3389) from the internet"
+      },
+      "text": "{openAdminPortsInUse} of {nsgsInUse} network security groups in use allow SSH or RDP from the internet.",
+      "levels": [
+        {
+          "when": {
+            "m": "openAdminPortsInUse",
+            "gt": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Single ports, the wildcard and port lists are checked; port ranges such as 20-25 are not. Azure Firewall and other controls in front are not read.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+        "https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources"
+      ]
+    },
+    {
+      "id": "AZ-SEC-07",
+      "cloud": "azure",
+      "control": "SEC-07",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#storage",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#disks",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "storageAccounts": "Storage accounts",
+        "storageWithoutHttpsOnly": "Storage accounts that accept HTTP",
+        "storageBelowTls12": "Storage accounts accepting TLS below 1.2",
+        "storageWithCustomerKey": "Storage accounts encrypted with a customer-managed key",
+        "disks": "Managed disks and snapshots",
+        "disksWithCustomerKey": "Disks and snapshots encrypted with a customer-managed key"
+      },
+      "text": "{storageWithoutHttpsOnly} of {storageAccounts} storage accounts accept HTTP and {storageBelowTls12} accept TLS below 1.2; customer-managed keys on {storageWithCustomerKey} storage accounts and {disksWithCustomerKey} of {disks} disks and snapshots.",
+      "levels": [
+        {
+          "when": {
+            "any": [
+              {
+                "m": "storageWithoutHttpsOnly",
+                "gt": 0
+              },
+              {
+                "m": "storageBelowTls12",
+                "gt": 0
+              }
+            ]
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Azure encrypts storage and disks at rest by default, so this reads transport settings and key source. Databases and AI resources are not read in this version.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer",
+        "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption"
+      ]
+    },
+    {
+      "id": "AZ-SEC-09",
+      "cloud": "azure",
+      "control": "SEC-09",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#subscriptions",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#defender-plans",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#sentinel",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "monitor diagnostic-settings subscription list",
+          "action": "Microsoft.Insights/DiagnosticSettings/Read",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "subscriptions": "Subscriptions",
+        "subscriptionsWithoutDefender": "Subscriptions with no Defender for Cloud plan on",
+        "subscriptionsWithoutLogExport": "Subscriptions whose activity log is not exported",
+        "sentinelWorkspaces": "Workspaces with Microsoft Sentinel"
+      },
+      "text": "{subscriptionsWithoutDefender} of {subscriptions} subscriptions have no Defender for Cloud plan on; the activity log is not exported from {subscriptionsWithoutLogExport}; {sentinelWorkspaces} Sentinel workspaces.",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "subscriptions",
+                "gt": 0
+              },
+              {
+                "m": "subscriptionsWithoutDefender",
+                "eqMetric": "subscriptions"
+              }
+            ]
+          },
+          "max": 0
+        },
+        {
+          "when": {
+            "m": "subscriptionsWithoutDefender",
+            "gt": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "subscriptionsWithoutLogExport",
+            "gt": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Entra ID sign-in logs and third-party detection tools are not read. Whether logs are protected from workload administrators is not read.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction",
+        "https://learn.microsoft.com/en-us/cli/azure/monitor/diagnostic-settings/subscription"
+      ]
+    },
+    {
+      "id": "AZ-SEC-12",
+      "cloud": "azure",
+      "control": "SEC-12",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#storage",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#disks",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "storageAccounts": "Storage accounts",
+        "storageAllowingPublicBlobAccess": "Storage accounts that allow public blob access",
+        "disks": "Managed disks and snapshots",
+        "disksOpenToInternet": "Disks and snapshots whose export is open to the internet"
+      },
+      "text": "{storageAllowingPublicBlobAccess} of {storageAccounts} storage accounts allow public blob access; {disksOpenToInternet} of {disks} disks and snapshots can be exported from the internet.",
+      "levels": [
+        {
+          "when": {
+            "m": "storageAllowingPublicBlobAccess",
+            "gt": 0
+          },
+          "max": 2
+        },
+        {
+          "when": {
+            "m": "disksOpenToInternet",
+            "gt": 0
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Whether a container is actually public is not read, so the check bounds the default block, not exposure. Older accounts with the setting unset are not counted.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent",
+        "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-private-links-for-import-export-portal"
+      ]
+    },
+    {
+      "id": "AZ-REL-02",
+      "cloud": "azure",
+      "control": "REL-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#compute-zones",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "vms": "Virtual machines",
+        "vmsWithoutZone": "Virtual machines not placed in a zone",
+        "scaleSets": "Virtual machine scale sets",
+        "scaleSetsSingleZone": "Scale sets in one zone or none"
+      },
+      "text": "Not zonal: {vmsWithoutZone} of {vms} virtual machines and {scaleSetsSingleZone} of {scaleSets} scale sets.",
+      "levels": [],
+      "caveat": "Which workloads are critical is not known to the collector, and databases and storage redundancy are not read, so these counts inform the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview",
+        "https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources"
+      ]
+    },
+    {
+      "id": "AZ-REL-03",
+      "cloud": "azure",
+      "control": "REL-03",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#backup-vaults",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#protected-items",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "vaults": "Recovery Services vaults",
+        "immutableLockedVaults": "Vaults with immutability locked",
+        "softDeleteOff": "Vaults with soft delete off",
+        "protectedItems": "Items protected by Azure Backup"
+      },
+      "text": "{vaults} Recovery Services vaults, {immutableLockedVaults} with immutability locked and {softDeleteOff} with soft delete off; {protectedItems} protected items.",
+      "levels": [],
+      "caveat": "Backup vaults (the newer type), copies in other tenants and restore tests are not read, so these counts inform the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept",
+        "https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources"
+      ]
+    },
+    {
+      "id": "AZ-AUTO-03",
+      "cloud": "azure",
+      "control": "AUTO-03",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#policy-assignments",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "policyAssignments": "Azure Policy assignments, other than the Defender for Cloud default"
+      },
+      "text": "{policyAssignments} Azure Policy assignments besides the Defender for Cloud default.",
+      "levels": [
+        {
+          "when": {
+            "m": "policyAssignments",
+            "eq": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Whether an assignment denies or only audits is not read in this version.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+      ]
+    },
+    {
+      "id": "AZ-COST-09",
+      "cloud": "azure",
+      "control": "COST-09",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#policy-assignments",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "policyAssignments": "Azure Policy assignments, other than the Defender for Cloud default",
+        "costPolicyAssignments": "Assignments of the built-in tag, allowed-location and allowed-size policies"
+      },
+      "text": "{costPolicyAssignments} assignments of the built-in tag, location and size policies, out of {policyAssignments} assignments.",
+      "levels": [
+        {
+          "when": {
+            "m": "policyAssignments",
+            "eq": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Custom policies for tags, locations or sizes are not recognised, so only the absence of any policy sets a bound.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies"
+      ]
+    },
+    {
+      "id": "AZ-AUTO-02",
+      "cloud": "azure",
+      "control": "AUTO-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#federated-credentials",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "federatedCredentials": "Federated identity credentials on user-assigned managed identities"
+      },
+      "text": "{federatedCredentials} federated credentials on managed identities.",
+      "levels": [],
+      "caveat": "Federated credentials on app registrations need Microsoft Graph and are not read in this version, so this informs the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation"
+      ]
+    },
+    {
+      "id": "AZ-SEC-01",
+      "cloud": "azure",
+      "control": "SEC-01",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#secure-score",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "subscriptionsWithSecureScore": "Subscriptions with a Defender for Cloud secure score",
+        "secureScore": "Average secure score, as a share"
+      },
+      "text": "Secure score on {subscriptionsWithSecureScore} subscriptions, averaging {secureScore%}.",
+      "levels": [],
+      "caveat": "Other posture tools may measure the baseline instead, so this informs the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/secure-score-security-controls"
+      ]
+    },
+    {
+      "id": "AZ-SEC-03",
+      "cloud": "azure",
+      "control": "SEC-03",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#owner-assignments",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "ownerAssignmentsAtBroadScope": "Owner role assignments at subscription or management group scope"
+      },
+      "text": "{ownerAssignmentsAtBroadScope} Owner role assignments at subscription or management group scope.",
+      "levels": [],
+      "caveat": "Privileged Identity Management eligibility is not read in this version.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-list-portal"
+      ]
+    },
+    {
+      "id": "AZ-SEC-04",
+      "cloud": "azure",
+      "control": "SEC-04",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#key-vaults",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#compute-identity",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "keyVaults": "Key vaults",
+        "keyVaultsWithPurgeProtection": "Key vaults with purge protection",
+        "compute": "Virtual machines, scale sets and App Service apps",
+        "computeWithManagedIdentity": "Of those, with a managed identity"
+      },
+      "text": "{computeWithManagedIdentity} of {compute} compute resources use a managed identity; {keyVaultsWithPurgeProtection} of {keyVaults} key vaults have purge protection.",
+      "levels": [],
+      "caveat": "Secrets outside Key Vault are not seen.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview"
+      ]
+    },
+    {
+      "id": "AZ-SEC-08",
+      "cloud": "azure",
+      "control": "SEC-08",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#subscriptions",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#defender-plans",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "subscriptions": "Subscriptions",
+        "subscriptionsWithDefenderForServers": "Subscriptions with Defender for Servers on"
+      },
+      "text": "Defender for Servers is on in {subscriptionsWithDefenderForServers} of {subscriptions} subscriptions.",
+      "levels": [],
+      "caveat": "Other scanners may be in use, and update compliance is not read in this version.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-servers-overview"
+      ]
+    },
+    {
+      "id": "AZ-AIR-03",
+      "cloud": "azure",
+      "control": "AIR-03",
+      "use": "prefill",
+      "aiUse": true,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#ai-resources",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#ai-deployments",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "aiResources": "Azure OpenAI and AI Services accounts, and Machine Learning workspaces",
+        "aiResourcesPublic": "Of those, reachable over a public network",
+        "deployments": "Model deployments",
+        "globalDeployments": "Deployments of a Global type",
+        "dataZoneDeployments": "Deployments of a Data Zone type"
+      },
+      "text": "{aiResources} AI resources, {aiResourcesPublic} on a public network; {globalDeployments} Global and {dataZoneDeployments} Data Zone deployments out of {deployments}.",
+      "levels": [],
+      "caveat": "Resources found show AI in use; none found does not mean none, since AI services outside Azure are not seen. Global deployments may process prompts in any Azure region.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/deployment-types"
+      ]
+    },
+    {
+      "id": "AZ-AIR-06",
+      "cloud": "azure",
+      "control": "AIR-06",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#content-filters",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "customContentFilters": "Custom content filter policies on AI accounts"
+      },
+      "text": "{customContentFilters} custom content filter policies.",
+      "levels": [],
+      "caveat": "Default content filters apply without a custom policy, and guardrails from other tools are not seen.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/content-filter"
       ]
     }
   ]

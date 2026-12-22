@@ -2,6 +2,8 @@
  * Well-Architected IQ W3a: the AWS collector, the bundle checks and what cloud data may do to a result.
  * Design: docs/well-architected-iq/W3-DESIGN.md (E1-E9, accepted 22 Dec 2026).
  *
+ * W3b adds the Azure collector, tested the same way against a stand-in Azure CLI (fake-az.py, azure-good.json,
+ * azure-poor.json) in its own describe block below.
  * The collector runs against a stand-in AWS CLI (fixtures/waiq-collector/fake-aws.py) that answers from recorded
  * responses: a well-run account (good.json), a poorly run one (poor.json) and one where every read is refused.
  * Reference scenarios WS25-WS30 use the bundles it writes; their outputs are in golden/well-architected-iq-cloud-data.json.
@@ -14,7 +16,7 @@ import { join } from 'node:path';
 import register from '../src/claims/claims-register.json' with { type: 'json' };
 import {
   catalogue, evaluateWellArchitectedIq, parseWellArchitectedIqInput, questionPlan, clientView,
-  COLLECTOR_RULES, awsReadPolicy, bundleDigest, checkBundle, rangeOf, RULE,
+  COLLECTOR_RULES, awsReadPolicy, azureReadAccess, bundleDigest, checkBundle, rangeOf, RULE,
   type Answer, type WaiqInput, type WaiqSetup, type WaiqResult, type Bundle
 } from '../src/accelerators/well-architected-iq';
 
@@ -26,13 +28,15 @@ const NOW = '2026-12-20T09:00:00Z';
 const Q = new Map(catalogue.questions.map(q => [q.id, q]));
 const ALL_AWS_RULES = COLLECTOR_RULES.rules.filter(r => r.cloud === 'aws').map(r => r.id);
 
-function runCollector(fixture: string, extra: string[] = []) {
+const SCRIPT_OF = { aws: SCRIPT, azure: join(ROOT, 'Accelerators', 'assets', 'well-architected-iq', 'collectors', 'collect-azure.py') };
+function runCollector(fixture: string, extra: string[] = [], cloud: 'aws' | 'azure' = 'aws') {
   const dir = mkdtempSync(join(tmpdir(), 'waiq-'));
-  copyFileSync(join(FX, 'fake-aws.py'), join(dir, 'aws'));
-  chmodSync(join(dir, 'aws'), 0o755);
+  const cli = cloud === 'aws' ? 'aws' : 'az';
+  copyFileSync(join(FX, `fake-${cli}.py`), join(dir, cli));
+  chmodSync(join(dir, cli), 0o755);
   const out = join(dir, 'bundle.json');
   const log = join(dir, 'calls.log');
-  execFileSync('python3', [SCRIPT, '--out', out, ...extra], {
+  execFileSync('python3', [SCRIPT_OF[cloud], '--out', out, ...extra], {
     env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, WAIQ_FIXTURE: fixture, WAIQ_CALLLOG: log, WAIQ_NOW: NOW },
     stdio: 'pipe'
   });
@@ -319,7 +323,8 @@ describe('collector rules data', () => {
       expect((c.evidence as any).automated?.[r.cloud]?.length, r.id).toBeGreaterThan(0);
       for (const k of r.text.match(/\{(\w+)%?\}/g) ?? []) expect(k.replace(/[{}%]/g, '') in r.metrics, `${r.id} ${k}`).toBe(true);
       expect(r.verified, `${r.id}: verified needs a sandbox run (E8)`).toBe(false);
-      expect(r.docs.every(u => u.startsWith('https://docs.aws.amazon.com/')), r.id).toBe(true);
+      const home = { aws: 'https://docs.aws.amazon.com/', azure: 'https://learn.microsoft.com/' }[r.cloud as 'aws' | 'azure'];
+      expect(r.docs.length && r.docs.every(u => u.startsWith(home)), r.id).toBe(true);
     }
   });
   it('ranges: a metric not read sets no bound, and several conditions narrow', () => {
@@ -331,5 +336,108 @@ describe('collector rules data', () => {
   });
   it('the heuristics behind the rules are in the claims register', () => {
     for (const id of COLLECTOR_RULES.claimIds) expect((register as any).claims.some((c: any) => c.id === id), id).toBe(true);
+  });
+});
+
+/* ----------------------------- Azure collector (W3b) ----------------------------- */
+
+describe('Azure collector (W3b)', () => {
+  const AZ = COLLECTOR_RULES.rules.filter(r => r.cloud === 'azure').map(r => r.id);
+  let azGood: ReturnType<typeof runCollector>;
+  let azPoor: ReturnType<typeof runCollector>;
+  let azDenied: ReturnType<typeof runCollector>;
+  beforeAll(() => {
+    azGood = runCollector(join(FX, 'azure-good.json'), [], 'azure');
+    azPoor = runCollector(join(FX, 'azure-poor.json'), [], 'azure');
+    const fx = JSON.parse(readFileSync(join(FX, 'azure-good.json'), 'utf8'));
+    const refuse: Record<string, unknown> = { 'account show': fx.responses['account show'], 'graph query#locations': fx.responses['graph query#locations'] };
+    for (const r of COLLECTOR_RULES.rules.filter(x => x.cloud === 'azure')) for (const c of r.calls) refuse[c.cli] = { err: 'AuthorizationFailed' };
+    const dir = mkdtempSync(join(tmpdir(), 'waiq-fx-'));
+    writeFileSync(join(dir, 'denied.json'), JSON.stringify({ responses: refuse }));
+    azDenied = runCollector(join(dir, 'denied.json'), [], 'azure');
+    rmSync(dir, { recursive: true, force: true });
+  }, 60_000);
+
+  it('declares exactly the calls in collector-rules.json, and every call reads', () => {
+    const declared = JSON.parse(execFileSync('python3', [SCRIPT_OF.azure, '--list-calls'], { encoding: 'utf8' }));
+    const fromRules: Record<string, string[]> = { setup: (COLLECTOR_RULES as any).setupCalls.azure.map((c: any) => c.cli) };
+    for (const r of COLLECTOR_RULES.rules.filter(x => x.cloud === 'azure')) fromRules[r.id] = r.calls.map(c => c.cli);
+    const sorted = (o: Record<string, string[]>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v].sort()]));
+    expect(sorted(declared)).toEqual(sorted(fromRules));
+    for (const cli of Object.values(fromRules).flat()) expect(COLLECTOR_RULES.readVerbs.azure, cli).toContain(cli.split('#')[0].split(' ').at(-1));
+  });
+
+  it('only ever runs read operations: Resource Graph queries, GET requests and list or show commands', () => {
+    for (const run of [azGood, azPoor, azDenied]) for (const c of run.calls) {
+      if (c.query !== undefined) {
+        // Every query ends in a summary or projects subscription ids; none can change anything (Resource Graph is read-only).
+        expect(c.query, c.cli).toMatch(/\| (summarize|project subscriptionId)/);
+      } else if (c.method !== undefined) {
+        expect(c.method).toBe('get');
+        expect(c.url).toMatch(/^https:\/\/graph\.microsoft\.com\/v1\.0\//);
+      } else expect(['list', 'show']).toContain(c.cli.split(' ').at(-1));
+    }
+  });
+
+  it('the published access file matches the rules (npm run build:well-architected-iq-questions)', () => {
+    const file = join(ROOT, 'Accelerators', 'assets', 'well-architected-iq', 'collectors', 'azure-read-access.json');
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(azureReadAccess());
+    expect(azureReadAccess().azureRoles.map(r => r.role)).toEqual(['Reader']);
+  });
+
+  it('writes bundles the server accepts, for a tenant scope', () => {
+    for (const run of [azGood, azPoor, azDenied]) {
+      expect(checkBundle(run.bundle, 'b', ['azure'], DATE)).toEqual([]);
+      expect(run.bundle.scope.kind).toBe('tenant');
+      expect(run.bundle.signals.map(s => s.rule).sort()).toEqual([...AZ].sort());
+    }
+  });
+
+  it('carries no identifier, name or policy name from the tenant (E5)', () => {
+    const secrets = ['72f988bf', 'contoso', 'Contoso', 'a1b2c3d4', 'alice', 'breakglass', '62e90394', 'export-to', '/subscriptions/'];
+    for (const run of [azGood, azPoor, azDenied]) for (const s of secrets) expect(run.text.includes(s), s).toBe(false);
+  });
+
+  it('reads the recorded tenants as expected, and retries a throttled call', () => {
+    const m = (run: typeof azGood, rule: string) => run.bundle.signals.find(s => s.rule === rule)!;
+    expect(m(azGood, 'AZ-OPS-01').metrics).toEqual({ resources: 200, withOwnerTag: 196, ownerTagShare: 0.98 });
+    expect(m(azGood, 'AZ-SEC-02').metrics).toEqual({ enabledPolicies: 1, mfaForAllUsers: true, phishingResistantForAllUsers: true, securityDefaults: false });
+    expect(m(azPoor, 'AZ-SEC-02').metrics).toMatchObject({ mfaForAllUsers: false, securityDefaults: false });
+    expect(m(azPoor, 'AZ-OPS-07').metrics).toMatchObject({ managementGroups: 0, subscriptionsAtRoot: 2 });
+    expect(m(azPoor, 'AZ-SEC-09').metrics).toMatchObject({ subscriptions: 2, subscriptionsWithoutDefender: 2, subscriptionsWithoutLogExport: 1 });
+    expect(azPoor.calls.filter(c => c.cli === 'rest get#security-defaults').length).toBe(2);
+  });
+
+  it('bounds the poorly run tenant where the data allows, and the well-run one nowhere', () => {
+    const ranges = (run: typeof azGood) => Object.fromEntries(run.bundle.signals.filter(s => s.metrics).map(s => [s.rule, rangeOf(RULE.get(s.rule)!, s.metrics!)]))
+    const poorR = ranges(azPoor);
+    expect(Object.entries(poorR).filter(([, r]) => r.max < 4).map(([k, r]) => `${k} ${r.max}`).sort()).toEqual([
+      'AZ-AUTO-03 1', 'AZ-COST-09 1', 'AZ-OPS-01 1', 'AZ-OPS-07 1', 'AZ-SEC-02 1', 'AZ-SEC-05 1', 'AZ-SEC-07 1', 'AZ-SEC-09 0', 'AZ-SEC-12 2'
+    ]);
+    expect(Object.values(ranges(azGood)).every(r => r.min === 0 && r.max === 4)).toBe(true);
+  });
+
+  it('the recorded Azure bundle the browser test loads is the current collector output', () => {
+    const file = join(FX, 'bundle-azure-poor.json');
+    if (process.env.UPDATE_GOLDEN) writeFileSync(file, azPoor.text);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(azPoor.bundle);
+  });
+
+  it('records refused reads as not permitted, and leaves out subscription counts it could not read', () => {
+    expect(azDenied.bundle.signals.every(s => s.status === 'not-permitted' && !s.metrics)).toBe(true);
+    expect(azDenied.bundle.permissions.base).toBe('denied');
+  });
+
+  it('the engine reads an AWS and an Azure bundle together, each against its own cloud', () => {
+    const setup: WaiqSetup = { mode: 'workshop', scope: 'estate', clouds: ['aws', 'azure'], aiUse: 'production' };
+    const input = { ...build(setup, 3), bundles: [poor.bundle, azPoor.bundle] };
+    const p = parseWellArchitectedIqInput(input);
+    expect(p.ok ? [] : p.errors).toEqual([]);
+    const r = evaluateWellArchitectedIq(input);
+    const d = (cloud: string) => r.cloudData!.disagreements.filter(x => x.cloud === cloud).map(x => `${x.control} ${x.max}`);
+    expect(d('azure')).toEqual(['OPS-01 1', 'OPS-07 1', 'SEC-02 1', 'SEC-05 1', 'SEC-07 1', 'SEC-09 0', 'SEC-12 2', 'COST-09 1', 'AUTO-03 1']);
+    expect(d('aws')).toContain('SEC-09 0');
+    const strip = { ...input, bundles: undefined, answers: Object.fromEntries(Object.entries(input.answers).map(([k, a]) => [k, { ...a, overrideReason: undefined }])) };
+    expect(r.overall.score).toBe(evaluateWellArchitectedIq(strip).overall.score);
   });
 });

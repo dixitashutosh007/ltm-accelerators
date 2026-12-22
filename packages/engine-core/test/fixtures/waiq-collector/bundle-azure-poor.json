@@ -1,0 +1,355 @@
+{
+  "format": "waiq-bundle",
+  "formatVersion": 1,
+  "collector": {
+    "name": "waiq-collect-azure",
+    "version": "0.1.0",
+    "rulesVersion": "0.2.0"
+  },
+  "collectedAt": "2026-12-20T09:00:00Z",
+  "collectedBy": "client",
+  "cloud": "azure",
+  "scope": {
+    "kind": "tenant",
+    "hash": "bb7e178b4473def1",
+    "regions": 3
+  },
+  "permissions": {
+    "base": "granted",
+    "billing": "not-requested"
+  },
+  "signals": [
+    {
+      "rule": "AZ-OPS-01",
+      "status": "collected",
+      "metrics": {
+        "resources": 200,
+        "withOwnerTag": 20,
+        "ownerTagShare": 0.1
+      }
+    },
+    {
+      "rule": "AZ-OPS-07",
+      "status": "collected",
+      "metrics": {
+        "subscriptions": 2,
+        "subscriptionsAtRoot": 2,
+        "managementGroups": 0
+      }
+    },
+    {
+      "rule": "AZ-SEC-01",
+      "status": "collected",
+      "metrics": {
+        "subscriptionsWithSecureScore": 2,
+        "secureScore": 0.82
+      }
+    },
+    {
+      "rule": "AZ-SEC-02",
+      "status": "collected",
+      "metrics": {
+        "enabledPolicies": 1,
+        "mfaForAllUsers": false,
+        "phishingResistantForAllUsers": false,
+        "securityDefaults": false
+      }
+    },
+    {
+      "rule": "AZ-SEC-03",
+      "status": "collected",
+      "metrics": {
+        "ownerAssignmentsAtBroadScope": 2
+      }
+    },
+    {
+      "rule": "AZ-SEC-04",
+      "status": "collected",
+      "metrics": {
+        "keyVaults": 3,
+        "keyVaultsWithPurgeProtection": 3,
+        "compute": 14,
+        "computeWithManagedIdentity": 12
+      }
+    },
+    {
+      "rule": "AZ-SEC-05",
+      "status": "collected",
+      "metrics": {
+        "nsgsInUse": 12,
+        "openAdminPortsInUse": 3
+      }
+    },
+    {
+      "rule": "AZ-SEC-07",
+      "status": "collected",
+      "metrics": {
+        "storageAccounts": 8,
+        "storageWithoutHttpsOnly": 1,
+        "storageBelowTls12": 2,
+        "storageWithCustomerKey": 0,
+        "disks": 20,
+        "disksWithCustomerKey": 5
+      }
+    },
+    {
+      "rule": "AZ-SEC-08",
+      "status": "collected",
+      "metrics": {
+        "subscriptions": 2,
+        "subscriptionsWithDefenderForServers": 0
+      }
+    },
+    {
+      "rule": "AZ-SEC-09",
+      "status": "collected",
+      "metrics": {
+        "sentinelWorkspaces": 1,
+        "subscriptions": 2,
+        "subscriptionsWithoutDefender": 2,
+        "subscriptionsWithoutLogExport": 1
+      }
+    },
+    {
+      "rule": "AZ-SEC-12",
+      "status": "collected",
+      "metrics": {
+        "storageAccounts": 8,
+        "storageAllowingPublicBlobAccess": 4,
+        "disks": 20,
+        "disksOpenToInternet": 0
+      }
+    },
+    {
+      "rule": "AZ-REL-02",
+      "status": "collected",
+      "metrics": {
+        "vms": 10,
+        "vmsWithoutZone": 0,
+        "scaleSets": 2,
+        "scaleSetsSingleZone": 0
+      }
+    },
+    {
+      "rule": "AZ-REL-03",
+      "status": "collected",
+      "metrics": {
+        "vaults": 2,
+        "immutableLockedVaults": 2,
+        "softDeleteOff": 0,
+        "protectedItems": 30
+      }
+    },
+    {
+      "rule": "AZ-COST-09",
+      "status": "collected",
+      "metrics": {
+        "policyAssignments": 0,
+        "costPolicyAssignments": 0
+      }
+    },
+    {
+      "rule": "AZ-AUTO-02",
+      "status": "collected",
+      "metrics": {
+        "federatedCredentials": 4
+      }
+    },
+    {
+      "rule": "AZ-AUTO-03",
+      "status": "collected",
+      "metrics": {
+        "policyAssignments": 0
+      }
+    },
+    {
+      "rule": "AZ-AIR-03",
+      "status": "collected",
+      "metrics": {
+        "aiResources": 2,
+        "aiResourcesPublic": 2,
+        "deployments": 2,
+        "globalDeployments": 0,
+        "dataZoneDeployments": 2
+      }
+    },
+    {
+      "rule": "AZ-AIR-06",
+      "status": "collected",
+      "metrics": {
+        "customContentFilters": 1
+      }
+    }
+  ],
+  "digest": "cc150ed821ed47ebcee04cb3208ce2dc04d98de585f5f314b4f3f8d75fb36bfa",
+  "log": [
+    {
+      "rule": "AZ-AIR-03",
+      "call": "graph query#ai-deployments",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-AIR-03",
+      "call": "graph query#ai-resources",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-AIR-06",
+      "call": "graph query#content-filters",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-AUTO-02",
+      "call": "graph query#federated-credentials",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-COST-09",
+      "call": "graph query#policy-assignments",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-OPS-01",
+      "call": "graph query#owner-tags",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-OPS-01",
+      "call": "graph query#resource-count",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-OPS-07",
+      "call": "graph query#management-groups",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-OPS-07",
+      "call": "graph query#subscription-placement",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-REL-02",
+      "call": "graph query#compute-zones",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-REL-03",
+      "call": "graph query#backup-vaults",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-REL-03",
+      "call": "graph query#protected-items",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-01",
+      "call": "graph query#secure-score",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-02",
+      "call": "rest get#conditional-access",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-02",
+      "call": "rest get#security-defaults",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-03",
+      "call": "graph query#owner-assignments",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-04",
+      "call": "graph query#compute-identity",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-04",
+      "call": "graph query#key-vaults",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-05",
+      "call": "graph query#nsg-open",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-05",
+      "call": "graph query#nsgs",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-07",
+      "call": "graph query#disks",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-07",
+      "call": "graph query#storage",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-08",
+      "call": "graph query#defender-plans",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-09",
+      "call": "graph query#sentinel",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-09",
+      "call": "graph query#subscriptions",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-SEC-09",
+      "call": "monitor diagnostic-settings subscription list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "setup",
+      "call": "account show",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "setup",
+      "call": "graph query#locations",
+      "outcome": "ok",
+      "count": 1
+    }
+  ]
+}

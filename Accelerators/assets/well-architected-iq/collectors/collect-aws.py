@@ -25,7 +25,7 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-aws", "version": "0.1.0", "rulesVersion": "0.1.0"}
+COLLECTOR = {"name": "waiq-collect-aws", "version": "0.1.1", "rulesVersion": "0.2.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("describe-", "list-", "get-", "batch-get-")
 DENIED = {"AccessDenied", "AccessDeniedException", "UnauthorizedOperation", "UnauthorizedException", "AuthorizationError",

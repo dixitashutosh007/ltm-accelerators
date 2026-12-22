@@ -132,7 +132,10 @@
 
   /* ------------------------- cloud data (W3a collectors) ------------------------- */
 
-  var COLLECTORS = { aws: { script: '/assets/well-architected-iq/collectors/collect-aws.py', policy: '/assets/well-architected-iq/collectors/aws-read-policy.json' } };
+  var COLLECTORS = {
+    aws: { script: '/assets/well-architected-iq/collectors/collect-aws.py', policy: '/assets/well-architected-iq/collectors/aws-read-policy.json', shell: 'AWS CloudShell' },
+    azure: { script: '/assets/well-architected-iq/collectors/collect-azure.py', policy: '/assets/well-architected-iq/collectors/azure-read-access.json', shell: 'Azure Cloud Shell' }
+  };
   /** The last consultant result's cloud data: proposals, signals and disagreements to show beside the questions. */
   function cloudInfo() { return state.cloud || null; }
   function proposalsFor(qid) { var cd = cloudInfo(); return cd ? cd.proposals.filter(function (p) { return p.question === qid; }) : []; }
@@ -177,7 +180,7 @@
       h('ul', { class: 'small plain' }, clouds.map(function (c) {
         if (!COLLECTORS[c]) return h('li', null, CLOUDS[c] + ': collector to follow in a later step.');
         return h('li', null, CLOUDS[c] + ': ', h('a', { href: COLLECTORS[c].script, download: '' }, 'collector script'), ' and ', h('a', { href: COLLECTORS[c].policy, download: '' }, 'read-only permissions'),
-          ' (run: python3 collect-' + c + '.py --out waiq-' + c + '.json)');
+          ' (in ' + COLLECTORS[c].shell + ': python3 collect-' + c + '.py --out waiq-' + c + '.json)');
       })),
       loaded.length ? h('ul', { class: 'plain bundles' }, loaded.map(function (c) {
         var b = state.bundles[c];

@@ -1,0 +1,130 @@
+{
+  "note": "Read-only access for the LTM Well-Architected IQ Azure collector. Nothing here allows a change.",
+  "azureRoles": [
+    {
+      "role": "Reader",
+      "roleDefinitionId": "acdd72a7-3385-48ef-bd42-f606fba81ae7",
+      "scope": "The tenant root management group, or each management group or subscription in scope"
+    }
+  ],
+  "entraIdRoles": [
+    {
+      "role": "Global Reader (or Security Reader)",
+      "for": "Reading conditional access and security defaults through Microsoft Graph (check AZ-SEC-02). Without it that check is recorded as not permitted."
+    }
+  ],
+  "operations": [
+    {
+      "call": "az account show",
+      "needs": "No permission"
+    },
+    {
+      "call": "az graph query (locations)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (resource-count)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (owner-tags)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (management-groups)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (subscription-placement)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az rest get (conditional-access)",
+      "needs": "Microsoft Graph: read conditional access policies (Global Reader or Security Reader role in Entra ID)"
+    },
+    {
+      "call": "az rest get (security-defaults)",
+      "needs": "Microsoft Graph: read the security defaults policy (Global Reader or Security Reader role in Entra ID)"
+    },
+    {
+      "call": "az graph query (nsgs)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (nsg-open)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (storage)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (disks)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (subscriptions)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (defender-plans)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (sentinel)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az monitor diagnostic-settings subscription list",
+      "needs": "Microsoft.Insights/DiagnosticSettings/Read"
+    },
+    {
+      "call": "az graph query (compute-zones)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (backup-vaults)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (protected-items)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (policy-assignments)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (federated-credentials)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (secure-score)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (owner-assignments)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (key-vaults)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (compute-identity)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (ai-resources)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (ai-deployments)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (content-filters)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    }
+  ]
+}

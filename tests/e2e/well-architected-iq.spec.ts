@@ -297,3 +297,29 @@ test('W3a cloud data: load a collector file, see it beside the questions, give a
   expect(JSON.stringify(client.data)).not.toContain('Cloud data');
   expect(world.pageErrors).toEqual([]);
 });
+
+test('W3b cloud data: AWS and Azure collector files together, each shown against its own cloud', async ({ page, world }) => {
+  test.setTimeout(120_000);
+  await setUp(page, { mode: 'executive', clouds: ['AWS', 'Microsoft Azure'] });
+  await expect(page.locator('.cloud-card')).toContainText('in Azure Cloud Shell: python3 collect-azure.py');
+  await expect(page.locator('.cloud-card a[href$="azure-read-access.json"]')).toHaveCount(1);
+  await page.locator('#load-bundle').setInputFiles('packages/engine-core/test/fixtures/waiq-collector/bundle-poor.json');
+  await page.locator('#load-bundle').setInputFiles('packages/engine-core/test/fixtures/waiq-collector/bundle-azure-poor.json');
+  await expect(page.locator('.cloud-card .bundles li')).toHaveCount(2);
+  await answerAll(page);
+  await score(page);
+  const sent = scored.at(-1)!;
+  expect(sent.status).toBe(200);
+  expect(sent.body.bundles.map((b: any) => b.cloud).sort()).toEqual(['aws', 'azure']);
+  const notes = page.locator('#cloud-result-h ~ ul.small li');
+  await expect(page.getByText(/^Microsoft Azure: collected 2026-12-20/)).toBeVisible();
+  await expect(page.locator('section', { has: page.locator('#cloud-result-h') })).toContainText('(Microsoft Azure): Cloud data allows at most level 0');
+  expect(await notes.count()).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Back to questions' }).click();
+  await page.locator('nav.steps button', { hasText: 'Security' }).click();
+  const box = page.locator('#card-SEC-09-Q1 .cloud-data');
+  await expect(box).toContainText('AWS: Multi-Region trail logging: no');
+  await expect(box).toContainText('Microsoft Azure: 2 of 2 subscriptions have no Defender for Cloud plan on');
+  await axe(page, 'questions with two clouds of cloud data');
+  expect(world.pageErrors).toEqual([]);
+});

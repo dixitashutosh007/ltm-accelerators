@@ -3,8 +3,8 @@
   "formatVersion": 1,
   "collector": {
     "name": "waiq-collect-aws",
-    "version": "0.1.0",
-    "rulesVersion": "0.1.0"
+    "version": "0.1.1",
+    "rulesVersion": "0.2.0"
   },
   "collectedAt": "2026-12-20T09:00:00Z",
   "collectedBy": "client",
@@ -188,7 +188,7 @@
       }
     }
   ],
-  "digest": "255ff99227c97b0485663e1ed82fc12710be4084c7a5dab235a3b7350370c89e",
+  "digest": "d732d8ba582ea1acf33ea84f5f9b5d663cb97b2ed46017e01c7179b3623e2858",
   "log": [
     {
       "rule": "AWS-AIR-03",

@@ -1,6 +1,6 @@
 # Well-Architected IQ W3: offline collector, design
 
-**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); W3b–W3d to follow.
+**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); W3c and W3d to follow.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W3 and section 7. **Builds on:** catalogue 0.5.1 and engine 0.3.0 ([W2-DESIGN.md](W2-DESIGN.md)).
 
 W3 lets a client who will not issue credentials run a read-only script in their own cloud shell. The script writes a JSON bundle, and the consultant loads it into the assessment. The live connectors in W6 will produce the same bundle, so W3 also fixes the format both use.
@@ -157,3 +157,29 @@ Every rule cites the AWS CLI reference page for each call, and every rule is `ve
 - the client view carries none of it.
 
 The W2 reference results (WS1–WS24) are unchanged.
+
+## 12. W3b as built: Azure (22 Dec 2026)
+
+**Files.** `collectors/collect-azure.py` and the generated `azure-read-access.json`; 18 Azure rules in `collector-rules.json` (rules 0.2.0, so the AWS script moves to 0.1.1 with no other change); tests in the "Azure collector (W3b)" block of `well-architected-iq-collector.test.ts` with recorded responses `azure-good.json` and `azure-poor.json` read by a stand-in Azure CLI (`fake-az.py`).
+
+**How it reads.** Almost every check is an Azure Resource Graph query that ends in `summarize`, so Azure counts and only totals reach the script. Exceptions:
+- the subscription list, held in memory only to read each subscription's activity log export setting through Azure Monitor;
+- two Microsoft Graph GET requests for conditional access and security defaults.
+
+The bundle scope is the tenant, hashed.
+
+**Access.** Reader on the tenant root management group, or on each management group or subscription in scope. Resource Graph shows only what the identity can read, so Reader is the narrowest grant that works. The sign-in check (AZ-SEC-02) also needs the Global Reader or Security Reader role in Entra ID; without it, that check alone is not permitted. The access file lists every call.
+
+**Checks (18), the same controls as AWS.**
+
+| Sets a bound | Informs only |
+|---|---|
+| OPS-01 owner tags, OPS-07 management groups, SEC-02 MFA for all users, SEC-05 open admin ports, SEC-07 HTTP and old TLS on storage, SEC-09 Defender and activity-log export, SEC-12 public blob access and open disk export (at most level 2: settings, not proven exposure), AUTO-03 and COST-09 no policy assignments | SEC-01 secure score, SEC-03 broad Owner assignments, SEC-04 managed identities and Key Vault, SEC-08 Defender for Servers, REL-02 zonal compute, REL-03 vault immutability and protected items, AUTO-02 federated credentials, AIR-03 AI resources and Global deployments, AIR-06 content filters |
+
+**Two Azure details.**
+- Management groups readable means at least the tenant root group is seen. A count of zero is therefore treated as "not readable", not as "no hierarchy". The same applies to the subscription list.
+- Owner-tag share counts every resource the identity can read, untagged ones included. It is still only an upper bound on the production share.
+
+**Tests.** The tests cover the same ground as AWS: every query ends in a summary, the requests are GETs to Microsoft Graph, and other commands are list or show. They also check that no tenant, subscription, user, policy or workspace name reaches the bundle, that a throttled call is retried, and that refused reads become "not permitted". The poorly run tenant is bounded on the nine expected controls and the well-run one on none. An AWS and an Azure bundle are read together, each against its own cloud, without changing the score. A browser test loads both files.
+
+**Not yet read on Azure (W3d).** Cost allocation (billing), infrastructure as code (activity log writes), databases and AI resources in SEC-07, Privileged Identity Management, app-registration federated credentials, and whether a policy denies or audits. All 18 rules are `verified: false` until a sandbox tenant runs them (E8).

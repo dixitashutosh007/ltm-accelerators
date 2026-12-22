@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""LTM Well-Architected IQ collector for Microsoft Azure (read-only).
+
+Run it in Azure Cloud Shell (Bash), or anywhere the Azure CLI is signed in to the tenant to review:
+
+    python3 collect-azure.py --out waiq-azure.json
+    python3 collect-azure.py --dry-run          # list every call and query it would make, and make none
+
+What it does
+  * Reads only. Almost every check is an Azure Resource Graph query that counts inside Azure, so only totals come
+    back to this script. Sign-in policy is read from Microsoft Graph, and each subscription's activity log export
+    setting from Azure Monitor. It never changes anything and never starts a job. The access it needs is in
+    azure-read-access.json beside this file: Reader on the subscriptions or management groups in scope, and an
+    Entra ID reader role for the sign-in checks.
+  * Writes counts, shares and yes/no facts only. No resource names, identifiers, tag values or data leave the
+    tenant. The tenant id is hashed.
+  * A read that is refused is recorded as "not permitted". That is never treated as a weak control.
+  * Resource Graph returns only what the signed-in identity can read: subscriptions without Reader are not seen.
+
+Python 3 standard library only; nothing to install. Design: LTM Well-Architected IQ W3-DESIGN.md.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+COLLECTOR = {"name": "waiq-collect-azure", "version": "0.1.0", "rulesVersion": "0.2.0"}
+FORMAT_VERSION = 1
+READ_VERBS = ("list", "show", "query", "get")
+DENIED = {"AuthorizationFailed", "Forbidden", "Authorization_RequestDenied", "AccessDenied", "InsufficientAccountPermissions",
+          "LinkedAuthorizationFailed", "AuthenticationFailed", "InvalidAuthenticationToken"}
+THROTTLED = {"TooManyRequests", "RateLimiting", "Throttled", "ServerBusy"}
+DEFAULT_OWNER_TAGS = "owner,team,ownerteam,costcentre,costcenter,cost-center,application-owner"
+OWNER_ROLE = "8e3af657-a8ff-443c-a75c-2fe8c4bcb635"
+PHISHING_RESISTANT = "00000000-0000-0000-0000-000000000004"
+# Built-in policies: Allowed locations, Require a tag on resources, Require a tag on resource groups,
+# Require a tag and its value on resources, Allowed virtual machine size SKUs.
+COST_POLICIES = ["e56962a6-4747-49cd-b67b-bf8b01975c4c", "871b6d14-10aa-478d-b590-94f262ecfa99", "96670d01-0a4d-4649-9c89-2d3abc0a5025",
+                 "1e30110a-5ceb-460c-a204-c1c3969c6d62", "cccc23c7-8427-4f53-ad12-b6a63eb452b3"]
+GRAPH = "https://graph.microsoft.com/v1.0/"
+REST = {
+    "conditional-access": GRAPH + "identity/conditionalAccess/policies",
+    "security-defaults": GRAPH + "policies/identitySecurityDefaultsEnforcementPolicy",
+}
+
+
+def kql(owner_tags):
+    """Resource Graph queries. Each counts inside Azure; only subscription ids leave Azure, and only to this script's memory."""
+    owners = ", ".join("'%s'" % t for t in owner_tags)
+    cost = " or ".join("def contains '%s'" % g for g in COST_POLICIES)
+    return {
+        "locations": "resources | where isnotempty(location) and location !~ 'global' | summarize locations = dcount(location)",
+        "subscriptions": "resourcecontainers | where type =~ 'microsoft.resources/subscriptions' | project subscriptionId",
+        "resource-count": "resources | summarize resources = count()",
+        "owner-tags": "resources | mv-apply k = bag_keys(tags) to typeof(string) on (summarize owner = countif(tolower(k) in (%s) "
+                      "and isnotempty(tostring(tags[k])))) | where owner > 0 | summarize withOwnerTag = count()" % owners,
+        "management-groups": "resourcecontainers | where type =~ 'microsoft.management/managementgroups' | summarize managementGroups = count()",
+        "subscription-placement": "resourcecontainers | where type =~ 'microsoft.resources/subscriptions' "
+                                  "| extend depth = array_length(properties.managementGroupAncestorsChain) "
+                                  "| summarize subscriptions = count(), subscriptionsAtRoot = countif(depth == 1)",
+        "nsgs": "resources | where type =~ 'microsoft.network/networksecuritygroups' "
+                "| summarize nsgsInUse = countif(array_length(properties.networkInterfaces) > 0 or array_length(properties.subnets) > 0)",
+        "nsg-open": "resources | where type =~ 'microsoft.network/networksecuritygroups' "
+                    "| where array_length(properties.networkInterfaces) > 0 or array_length(properties.subnets) > 0 "
+                    "| mv-expand r = properties.securityRules | extend d = r.properties "
+                    "| where tostring(d.direction) =~ 'Inbound' and tostring(d.access) =~ 'Allow' "
+                    "| where tostring(d.sourceAddressPrefix) in~ ('*', 'Internet', '0.0.0.0/0', 'Any') or d.sourceAddressPrefixes has '0.0.0.0/0' "
+                    "| where tostring(d.destinationPortRange) in ('*', '22', '3389') or d.destinationPortRanges has '22' or d.destinationPortRanges has '3389' "
+                    "| summarize openAdminPortsInUse = dcount(id)",
+        "storage": "resources | where type =~ 'microsoft.storage/storageaccounts' | summarize storageAccounts = count(), "
+                   "storageWithoutHttpsOnly = countif(tobool(properties.supportsHttpsTrafficOnly) == false), "
+                   "storageBelowTls12 = countif(tostring(properties.minimumTlsVersion) in ('TLS1_0', 'TLS1_1')), "
+                   "storageWithCustomerKey = countif(tostring(properties.encryption.keySource) =~ 'Microsoft.Keyvault'), "
+                   "storageAllowingPublicBlobAccess = countif(tobool(properties.allowBlobPublicAccess) == true)",
+        "disks": "resources | where type in~ ('microsoft.compute/disks', 'microsoft.compute/snapshots') | summarize disks = count(), "
+                 "disksWithCustomerKey = countif(tostring(properties.encryption.type) contains 'CustomerKey'), "
+                 "disksOpenToInternet = countif(tostring(properties.networkAccessPolicy) =~ 'AllowAll' and tostring(properties.publicNetworkAccess) !~ 'Disabled')",
+        "defender-plans": "securityresources | where type =~ 'microsoft.security/pricings' "
+                          "| summarize anyPlan = countif(tostring(properties.pricingTier) =~ 'Standard'), "
+                          "servers = countif(name =~ 'VirtualMachines' and tostring(properties.pricingTier) =~ 'Standard') by subscriptionId "
+                          "| summarize subscriptionsWithDefender = countif(anyPlan > 0), subscriptionsWithDefenderForServers = countif(servers > 0)",
+        "sentinel": "resources | where type =~ 'microsoft.operationsmanagement/solutions' and name startswith 'SecurityInsights' "
+                    "| summarize sentinelWorkspaces = count()",
+        "compute-zones": "resources | where type in~ ('microsoft.compute/virtualmachines', 'microsoft.compute/virtualmachinescalesets') "
+                         "| extend z = iff(isnull(zones), 0, array_length(zones)), vm = type =~ 'microsoft.compute/virtualmachines' "
+                         "| summarize vms = countif(vm), vmsWithoutZone = countif(vm and z == 0), scaleSets = countif(not(vm)), scaleSetsSingleZone = countif(not(vm) and z <= 1)",
+        "backup-vaults": "resources | where type =~ 'microsoft.recoveryservices/vaults' | summarize vaults = count(), "
+                         "immutableLockedVaults = countif(tostring(properties.securitySettings.immutabilitySettings.state) =~ 'Locked'), "
+                         "softDeleteOff = countif(tostring(properties.securitySettings.softDeleteSettings.softDeleteState) =~ 'Disabled')",
+        "protected-items": "recoveryservicesresources | where type =~ 'microsoft.recoveryservices/vaults/backupfabrics/protectioncontainers/protecteditems' "
+                           "| summarize protectedItems = count()",
+        "policy-assignments": "policyresources | where type =~ 'microsoft.authorization/policyassignments' "
+                              "| extend def = tolower(tostring(properties.policyDefinitionId)) "
+                              "| summarize policyAssignments = countif(name !~ 'SecurityCenterBuiltIn'), costPolicyAssignments = countif(%s)" % cost,
+        "federated-credentials": "resources | where type =~ 'microsoft.managedidentity/userassignedidentities/federatedidentitycredentials' "
+                                 "| summarize federatedCredentials = count()",
+        "secure-score": "securityresources | where type =~ 'microsoft.security/securescores' and name =~ 'ascScore' "
+                        "| summarize subscriptionsWithSecureScore = count(), secureScore = avg(todouble(properties.score.percentage))",
+        "owner-assignments": "authorizationresources | where type =~ 'microsoft.authorization/roleassignments' "
+                             "| where tolower(tostring(properties.roleDefinitionId)) endswith '%s' "
+                             "| summarize ownerAssignmentsAtBroadScope = countif(tolower(tostring(properties.scope)) !contains '/resourcegroups/')" % OWNER_ROLE,
+        "key-vaults": "resources | where type =~ 'microsoft.keyvault/vaults' | summarize keyVaults = count(), "
+                      "keyVaultsWithPurgeProtection = countif(tobool(properties.enablePurgeProtection) == true)",
+        "compute-identity": "resources | where type in~ ('microsoft.compute/virtualmachines', 'microsoft.compute/virtualmachinescalesets', 'microsoft.web/sites') "
+                            "| summarize compute = count(), computeWithManagedIdentity = countif(isnotempty(identity) and tostring(identity.type) !~ 'None')",
+        "ai-resources": "resources | where (type =~ 'microsoft.cognitiveservices/accounts' and kind in~ ('OpenAI', 'AIServices')) "
+                        "or type =~ 'microsoft.machinelearningservices/workspaces' "
+                        "| summarize aiResources = count(), aiResourcesPublic = countif(tostring(properties.publicNetworkAccess) !~ 'Disabled')",
+        "ai-deployments": "resources | where type =~ 'microsoft.cognitiveservices/accounts/deployments' | summarize deployments = count(), "
+                          "globalDeployments = countif(tostring(sku.name) startswith 'Global'), dataZoneDeployments = countif(tostring(sku.name) startswith 'DataZone')",
+        "content-filters": "resources | where type =~ 'microsoft.cognitiveservices/accounts/raipolicies' | summarize customContentFilters = count()",
+    }
+
+
+# Every call each rule may make. It must match collector-rules.json; the LTM test suite checks it.
+CALLS = {
+    "setup": ["account show", "graph query#locations"],
+    "AZ-OPS-01": ["graph query#resource-count", "graph query#owner-tags"],
+    "AZ-OPS-07": ["graph query#management-groups", "graph query#subscription-placement"],
+    "AZ-SEC-01": ["graph query#secure-score"],
+    "AZ-SEC-02": ["rest get#conditional-access", "rest get#security-defaults"],
+    "AZ-SEC-03": ["graph query#owner-assignments"],
+    "AZ-SEC-04": ["graph query#key-vaults", "graph query#compute-identity"],
+    "AZ-SEC-05": ["graph query#nsgs", "graph query#nsg-open"],
+    "AZ-SEC-07": ["graph query#storage", "graph query#disks"],
+    "AZ-SEC-08": ["graph query#subscriptions", "graph query#defender-plans"],
+    "AZ-SEC-09": ["graph query#subscriptions", "graph query#defender-plans", "graph query#sentinel", "monitor diagnostic-settings subscription list"],
+    "AZ-SEC-12": ["graph query#storage", "graph query#disks"],
+    "AZ-REL-02": ["graph query#compute-zones"],
+    "AZ-REL-03": ["graph query#backup-vaults", "graph query#protected-items"],
+    "AZ-COST-09": ["graph query#policy-assignments"],
+    "AZ-AUTO-02": ["graph query#federated-credentials"],
+    "AZ-AUTO-03": ["graph query#policy-assignments"],
+    "AZ-AIR-03": ["graph query#ai-resources", "graph query#ai-deployments"],
+    "AZ-AIR-06": ["graph query#content-filters"],
+}
+
+
+class Refused(Exception):
+    def __init__(self, cli, code):
+        super().__init__(cli)
+        self.cli, self.code = cli, code
+
+
+class Failed(Exception):
+    def __init__(self, cli, code):
+        super().__init__(cli)
+        self.cli, self.code = cli, code
+
+
+class OutOfTime(Exception):
+    pass
+
+
+class Az:
+    """Runs read-only Azure CLI calls, with retries on throttling, a time budget, a cache and an aggregate log."""
+
+    def __init__(self, budget_seconds, queries):
+        self.deadline = time.monotonic() + budget_seconds
+        self.queries = queries
+        self.cache = {}
+        self.log = {}
+        self.rule = "setup"
+
+    def command(self, cli, args):
+        name = cli.split("#")[1] if "#" in cli else None
+        if cli.startswith("graph query#"):
+            return ["az", "graph", "query", "-q", "// waiq:%s\n%s" % (name, self.queries[name]), "--first", "1000", "--output", "json"]
+        if cli.startswith("rest get#"):
+            return ["az", "rest", "--method", "get", "--url", REST[name], "--output", "json"]
+        return ["az"] + cli.split(" ") + list(args) + ["--output", "json"]
+
+    def call(self, cli, args=()):
+        verb = cli.split("#")[0].split(" ")[-1]
+        if verb not in READ_VERBS or cli not in CALLS[self.rule]:
+            raise RuntimeError("not an allowed read for %s: %s" % (self.rule, cli))
+        key = (cli, tuple(args))
+        if key in self.cache:
+            return self.cache[key]
+        outcome, delay = "ok", 0.5
+        try:
+            for attempt in range(5):
+                if time.monotonic() > self.deadline:
+                    outcome = "out-of-time"
+                    raise OutOfTime()
+                p = subprocess.run(self.command(cli, args), capture_output=True, text=True, timeout=300)
+                if p.returncode == 0:
+                    out = json.loads(p.stdout) if p.stdout.strip() else {}
+                    self.cache[key] = out
+                    return out
+                m = re.search(r"\(([A-Za-z_]+)\)", p.stderr) or re.search(r'"code"\s*:\s*"([A-Za-z_]+)"', p.stderr)
+                code = m.group(1) if m else "CliError"
+                if (code in THROTTLED or "429" in p.stderr) and attempt < 4:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                if code in DENIED or "Insufficient privileges" in p.stderr or "does not have authorization" in p.stderr:
+                    outcome = "refused"
+                    raise Refused(cli, code)
+                outcome = code
+                raise Failed(cli, code)
+        finally:
+            k = (self.rule, cli, outcome)
+            self.log[k] = self.log.get(k, 0) + 1
+
+
+class Rule:
+    def __init__(self, az, subscriptions):
+        self.az, self.subscriptions = az, subscriptions
+        self.refused, self.failed = set(), set()
+
+    def maybe(self, cli, args=()):
+        try:
+            return self.az.call(cli, args)
+        except Refused:
+            self.refused.add(cli)
+        except Failed as e:
+            self.failed.add("%s (%s)" % (cli, e.code))
+        return None
+
+    def row(self, name):
+        """The one summary row a Resource Graph query returns, or None if it was refused or failed."""
+        out = self.maybe("graph query#" + name)
+        if out is None:
+            return None
+        rows = out.get("data", []) if isinstance(out, dict) else out
+        return rows[0] if rows else {}
+
+    def pick(self, name, *metrics):
+        r = self.row(name)
+        return {m: (None if r is None else r.get(m, 0)) for m in metrics}
+
+
+def r_ops01(ctx):
+    total = ctx.pick("resource-count", "resources")["resources"]
+    owned = ctx.pick("owner-tags", "withOwnerTag")["withOwnerTag"]
+    m = {"resources": total, "withOwnerTag": owned}
+    if total and owned is not None:
+        m["ownerTagShare"] = owned / total
+    return m
+
+
+def r_ops07(ctx):
+    mg = ctx.pick("management-groups", "managementGroups")["managementGroups"]
+    m = ctx.pick("subscription-placement", "subscriptions", "subscriptionsAtRoot")
+    # The tenant root group is always there when management groups can be read; none seen means none readable.
+    m["managementGroups"] = None if not mg else mg - 1
+    return m
+
+
+def r_sec02(ctx):
+    m = {}
+    ca = ctx.maybe("rest get#conditional-access")
+    if ca is not None:
+        on = [p for p in ca.get("value", []) if p.get("state") == "enabled"]
+        def all_users(p):
+            return "All" in (((p.get("conditions") or {}).get("users") or {}).get("includeUsers") or [])
+        def grant(p):
+            return p.get("grantControls") or {}
+        m["enabledPolicies"] = len(on)
+        m["mfaForAllUsers"] = any(all_users(p) and ("mfa" in (grant(p).get("builtInControls") or []) or grant(p).get("authenticationStrength")) for p in on)
+        m["phishingResistantForAllUsers"] = any(all_users(p) and (grant(p).get("authenticationStrength") or {}).get("id") == PHISHING_RESISTANT for p in on)
+    sd = ctx.maybe("rest get#security-defaults")
+    if sd is not None:
+        m["securityDefaults"] = bool(sd.get("isEnabled"))
+    return m
+
+
+def r_sec05(ctx):
+    return {**ctx.pick("nsgs", "nsgsInUse"), **ctx.pick("nsg-open", "openAdminPortsInUse")}
+
+
+def r_sec07(ctx):
+    return {**ctx.pick("storage", "storageAccounts", "storageWithoutHttpsOnly", "storageBelowTls12", "storageWithCustomerKey"),
+            **ctx.pick("disks", "disks", "disksWithCustomerKey")}
+
+
+def r_sec12(ctx):
+    return {**ctx.pick("storage", "storageAccounts", "storageAllowingPublicBlobAccess"), **ctx.pick("disks", "disks", "disksOpenToInternet")}
+
+
+def r_sec08(ctx):
+    d = ctx.pick("defender-plans", "subscriptionsWithDefenderForServers")
+    return {"subscriptions": None if ctx.subscriptions is None else len(ctx.subscriptions), **d}
+
+
+def r_sec09(ctx):
+    m = ctx.pick("sentinel", "sentinelWorkspaces")
+    if ctx.subscriptions is None:
+        ctx.refused.add("graph query#subscriptions")
+        return m
+    n = len(ctx.subscriptions)
+    d = ctx.pick("defender-plans", "subscriptionsWithDefender")["subscriptionsWithDefender"]
+    m.update({"subscriptions": n, "subscriptionsWithoutDefender": None if d is None else max(0, n - d)})
+    without = 0
+    for s in ctx.subscriptions:
+        out = ctx.maybe("monitor diagnostic-settings subscription list", ["--subscription", s])
+        if out is None:   # a subscription not read: the count would be incomplete
+            without = None
+            break
+        settings = out.get("value", []) if isinstance(out, dict) else out
+        without += not settings
+    m["subscriptionsWithoutLogExport"] = without
+    return m
+
+
+def r_rel02(ctx):
+    return ctx.pick("compute-zones", "vms", "vmsWithoutZone", "scaleSets", "scaleSetsSingleZone")
+
+
+def r_rel03(ctx):
+    return {**ctx.pick("backup-vaults", "vaults", "immutableLockedVaults", "softDeleteOff"), **ctx.pick("protected-items", "protectedItems")}
+
+
+def r_auto03(ctx):
+    return ctx.pick("policy-assignments", "policyAssignments")
+
+
+def r_cost09(ctx):
+    return ctx.pick("policy-assignments", "policyAssignments", "costPolicyAssignments")
+
+
+def r_auto02(ctx):
+    return ctx.pick("federated-credentials", "federatedCredentials")
+
+
+def r_sec01(ctx):
+    m = ctx.pick("secure-score", "subscriptionsWithSecureScore", "secureScore")
+    if m["subscriptionsWithSecureScore"] == 0:
+        m["secureScore"] = None
+    elif m["secureScore"] is not None and m["secureScore"] > 1:   # some API versions give a percentage
+        m["secureScore"] = m["secureScore"] / 100
+    return m
+
+
+def r_sec03(ctx):
+    return ctx.pick("owner-assignments", "ownerAssignmentsAtBroadScope")
+
+
+def r_sec04(ctx):
+    return {**ctx.pick("key-vaults", "keyVaults", "keyVaultsWithPurgeProtection"), **ctx.pick("compute-identity", "compute", "computeWithManagedIdentity")}
+
+
+def r_air03(ctx):
+    return {**ctx.pick("ai-resources", "aiResources", "aiResourcesPublic"), **ctx.pick("ai-deployments", "deployments", "globalDeployments", "dataZoneDeployments")}
+
+
+def r_air06(ctx):
+    return ctx.pick("content-filters", "customContentFilters")
+
+
+RULES = [("AZ-OPS-01", r_ops01), ("AZ-OPS-07", r_ops07), ("AZ-SEC-01", r_sec01), ("AZ-SEC-02", r_sec02), ("AZ-SEC-03", r_sec03),
+         ("AZ-SEC-04", r_sec04), ("AZ-SEC-05", r_sec05), ("AZ-SEC-07", r_sec07), ("AZ-SEC-08", r_sec08), ("AZ-SEC-09", r_sec09),
+         ("AZ-SEC-12", r_sec12), ("AZ-REL-02", r_rel02), ("AZ-REL-03", r_rel03), ("AZ-COST-09", r_cost09), ("AZ-AUTO-02", r_auto02),
+         ("AZ-AUTO-03", r_auto03), ("AZ-AIR-03", r_air03), ("AZ-AIR-06", r_air06)]
+
+
+def now():
+    fixed = os.environ.get("WAIQ_NOW")
+    return datetime.datetime.strptime(fixed, "%Y-%m-%dT%H:%M:%SZ") if fixed else datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
+
+
+def clean(m):
+    """Aggregates only: yes/no values and numbers, rounded; whole numbers written as integers so the digest is stable."""
+    out = {}
+    for k, v in m.items():
+        if isinstance(v, bool):
+            out[k] = v
+        elif isinstance(v, (int, float)):
+            v = round(float(v), 4)
+            out[k] = int(v) if v == int(v) else v
+    return out
+
+
+def canonical(o):
+    return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def run_rule(az, ctx, rid, fn):
+    az.rule = rid
+    try:
+        m = clean(fn(ctx))
+    except Refused as e:
+        return {"rule": rid, "status": "not-permitted", "reason": ("Read refused: %s (%s)" % (e.cli, e.code))[:300]}
+    except OutOfTime:
+        return {"rule": rid, "status": "error", "reason": "The time budget ran out before this check finished"}
+    except Failed as e:
+        return {"rule": rid, "status": "error", "reason": ("%s failed (%s)" % (e.cli, e.code))[:300]}
+    if not m:
+        if ctx.refused:
+            return {"rule": rid, "status": "not-permitted", "reason": ("Read refused: " + ", ".join(sorted(ctx.refused)))[:300]}
+        return {"rule": rid, "status": "error", "reason": ("Nothing could be read: " + ", ".join(sorted(ctx.failed)))[:300]}
+    sig = {"rule": rid, "status": "partial" if (ctx.refused or ctx.failed) else "collected", "metrics": m}
+    notes = (["refused: " + ", ".join(sorted(ctx.refused))] if ctx.refused else []) + \
+            (["unavailable: " + ", ".join(sorted(ctx.failed))] if ctx.failed else [])
+    if notes:
+        sig["reason"] = ("Some reads were " + "; ".join(notes))[:300]
+    return sig
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Read-only Azure collector for LTM Well-Architected IQ.")
+    ap.add_argument("--out", default="waiq-azure.json", help="where to write the bundle (default waiq-azure.json)")
+    ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="tag keys that name an accountable owner, case-insensitive")
+    ap.add_argument("--time-budget", type=int, default=1200, help="seconds before the collector stops reading (default 1200)")
+    ap.add_argument("--dry-run", action="store_true", help="list every call and query it would make, then stop without calling Azure")
+    ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
+    a = ap.parse_args(argv)
+    # Tag keys go into a query, so only plain characters are kept.
+    tags = [t for t in (re.sub(r"[^a-z0-9_.-]", "", t.strip().lower()) for t in a.owner_tags.split(",")) if t]
+    queries = kql(tags)
+    if a.list_calls:
+        print(json.dumps(CALLS, indent=2))
+        return 0
+    if a.dry_run:
+        print("Read-only calls this collector makes:")
+        for rid in ["setup"] + [r for r, _ in RULES]:
+            for cli in CALLS[rid]:
+                name = cli.split("#")[1] if "#" in cli else None
+                detail = queries[name] if cli.startswith("graph query#") else REST[name] if cli.startswith("rest get#") else ""
+                print("  %-11s az %s%s" % (rid, cli.split("#")[0], ("\n      " + detail) if detail else ""))
+        return 0
+
+    az = Az(a.time_budget, queries)
+    try:
+        tenant = az.call("account show")["tenantId"]
+        out = az.call("graph query#locations")
+        rows = out.get("data", []) if isinstance(out, dict) else out
+        locations = int(rows[0].get("locations", 0)) if rows else 0
+    except (Refused, Failed) as e:
+        sys.stderr.write("Cannot start: %s was refused or failed (%s). Check that the Azure CLI is signed in.\n" % (e.cli, e.code))
+        return 2
+    az.rule = "AZ-SEC-09"
+    try:
+        subs = az.call("graph query#subscriptions")
+        subscriptions = [r["subscriptionId"] for r in (subs.get("data", []) if isinstance(subs, dict) else subs)]
+    except (Refused, Failed):
+        subscriptions = None   # not readable: subscription counts are left out rather than reported as zero
+    signals = []
+    for rid, fn in RULES:
+        signals.append(run_rule(az, Rule(az, subscriptions), rid, fn))
+        sys.stderr.write("  %-11s %s\n" % (rid, signals[-1]["status"]))
+    states = [s["status"] for s in signals]
+    base = "denied" if all(s == "not-permitted" for s in states) else \
+        "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+    bundle = {
+        "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
+        "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "azure",
+        "scope": {"kind": "tenant", "hash": hashlib.sha256(tenant.encode()).hexdigest()[:16], "regions": locations},
+        "permissions": {"base": base, "billing": "not-requested"},
+        "signals": signals,
+    }
+    bundle["digest"] = hashlib.sha256(canonical(bundle).encode("utf-8")).hexdigest()
+    bundle["log"] = [{"rule": r, "call": c, "outcome": o, "count": n} for (r, c, o), n in sorted(az.log.items())]
+    with open(a.out, "w") as f:
+        json.dump(bundle, f, indent=2)
+        f.write("\n")
+    sys.stderr.write("Wrote %s: %d checks, %d collected, %d partial, %d not permitted. Read it before sending it.\n" % (
+        a.out, len(signals), states.count("collected"), states.count("partial"), states.count("not-permitted")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

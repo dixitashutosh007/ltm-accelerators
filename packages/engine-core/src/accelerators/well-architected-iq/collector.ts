@@ -36,7 +36,7 @@ export const RULE = new Map(COLLECTOR_RULES.rules.map(r => [r.id, r]));
 
 export type SignalStatus = 'collected' | 'partial' | 'not-permitted' | 'not-enabled' | 'error';
 export const SIGNAL_STATUSES: readonly SignalStatus[] = ['collected', 'partial', 'not-permitted', 'not-enabled', 'error'];
-export const SCOPE_KINDS = ['account', 'organization', 'subscription', 'management-group', 'project', 'folder', 'tenancy', 'compartment'] as const;
+export const SCOPE_KINDS = ['account', 'organization', 'tenant', 'subscription', 'management-group', 'project', 'folder', 'tenancy', 'compartment'] as const;
 export const PERMISSION_STATES = ['granted', 'partial', 'denied', 'not-requested'] as const;
 
 export interface BundleSignal { rule: string; status: SignalStatus; metrics?: Record<string, number | boolean>; reason?: string }
@@ -217,5 +217,20 @@ export function awsReadPolicy() {
   return {
     Version: '2012-10-17',
     Statement: [{ Sid: 'LtmWellArchitectedIqReadOnly', Effect: 'Allow', Action: actions, Resource: '*' }]
+  };
+}
+
+/**
+ * The access the Azure collector needs (W3b). Azure has no per-call policy to hand over: Resource Graph shows only what
+ * the identity can read, so the built-in Reader role is the narrowest grant that lets the queries see resources.
+ */
+export function azureReadAccess() {
+  const rules = COLLECTOR_RULES.rules.filter(r => r.cloud === 'azure');
+  const setup = (collectorRules as any).setupCalls.azure as Array<{ cli: string; action: string }>;
+  return {
+    note: 'Read-only access for the LTM Well-Architected IQ Azure collector. Nothing here allows a change.',
+    azureRoles: [{ role: 'Reader', roleDefinitionId: 'acdd72a7-3385-48ef-bd42-f606fba81ae7', scope: 'The tenant root management group, or each management group or subscription in scope' }],
+    entraIdRoles: [{ role: 'Global Reader (or Security Reader)', for: 'Reading conditional access and security defaults through Microsoft Graph (check AZ-SEC-02). Without it that check is recorded as not permitted.' }],
+    operations: [...new Map([...setup, ...rules.flatMap(r => r.calls)].map(c => [c.cli, { call: `az ${c.cli.replace('#', ' (').replace(/ \(([\w-]+)$/, ' ($1)')}`, needs: c.action || 'No permission' }])).values()]
   };
 }

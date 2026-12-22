@@ -14,7 +14,10 @@ writeFileSync(out, JSON.stringify(pageSchema(), null, 2) + '\n');
 console.log(`Wrote ${out}`);
 
 // The AWS collector's read-only policy, offered for download beside the script (W3a).
-import { awsReadPolicy } from '../packages/engine-core/src/accelerators/well-architected-iq/collector';
+import { awsReadPolicy, azureReadAccess } from '../packages/engine-core/src/accelerators/well-architected-iq/collector';
 const policy = fileURLToPath(new URL('../Accelerators/assets/well-architected-iq/collectors/aws-read-policy.json', import.meta.url));
 writeFileSync(policy, JSON.stringify(awsReadPolicy(), null, 2) + '\n');
 console.log(`Wrote ${policy}`);
+const azure = fileURLToPath(new URL('../Accelerators/assets/well-architected-iq/collectors/azure-read-access.json', import.meta.url));
+writeFileSync(azure, JSON.stringify(azureReadAccess(), null, 2) + '\n');
+console.log(`Wrote ${azure}`);
