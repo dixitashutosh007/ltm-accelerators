@@ -7,14 +7,16 @@
  * score is withheld the same way (V2). Findings and notices stay.
  * Recheck: findings carry severity, not the scoring internals behind it (priority, gap, weight; R1). When information is
  * insufficient, each control's levels and gap are withheld too (R10); the W4 PDF follows the same rule.
+ * W3a: cloud data is for the consultant (E3, E4, E8), so the client view carries none of it: no cloudData section and
+ * no cloud-data notes on findings.
  */
 import type { WaiqResult, Finding } from './evaluate';
 
-export const CLIENT_REMOVED_FIELDS = ['rationale', 'document'] as const;
+export const CLIENT_REMOVED_FIELDS = ['rationale', 'document', 'cloudData', 'overrideReason'] as const;
 /** Scoring internals removed from every client finding (R1). */
 export const CLIENT_REMOVED_FINDING_FIELDS = ['priority', 'gap', 'weight'] as const;
 export type ClientFinding = Omit<Finding, typeof CLIENT_REMOVED_FINDING_FIELDS[number]>;
-export type WaiqClientResult = Omit<WaiqResult, 'findings'> & { findings: ClientFinding[]; view: 'client' };
+export type WaiqClientResult = Omit<WaiqResult, 'findings' | 'cloudData'> & { findings: ClientFinding[]; view: 'client' };
 
 function strip(v: any): any {
   if (Array.isArray(v)) return v.map(strip);

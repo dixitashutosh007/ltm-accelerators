@@ -24,7 +24,7 @@
   var SCOPES = { estate: 'Whole cloud estate', workload: 'One workload' };
   var INDUSTRY = { bfsi: 'Banking, financial services and insurance', healthcare: 'Healthcare', 'fmcg-rcg': 'FMCG, retail and consumer goods', 'media-entertainment': 'Media and entertainment', manufacturing: 'Manufacturing', 'public-sector': 'Public sector', other: 'Other' };
   var REGION = { us: 'United States', eu: 'European Union', uk: 'United Kingdom', sa: 'Saudi Arabia', ae: 'United Arab Emirates', qa: 'Qatar', 'mea-other': 'Other Middle East and Africa' };
-  var EVIDENCE = { stated: 'Stated by the client', document: 'Backed by a document' };
+  var EVIDENCE = { stated: 'Stated by the client', document: 'Backed by a document', automated: 'Checked in the cloud' };
 
   var schema = null;
   var Q = {};
@@ -108,6 +108,12 @@
         if (state.setup.clouds.indexOf(c) >= 0 && a.byCloud[c].value !== '' && a.byCloud[c].value !== undefined) byCloud[c] = core(q, a.byCloud[c]);
       });
       if (Object.keys(byCloud).length) x.byCloud = byCloud;
+      // One reason per question, sent with every answer it covers; the server uses it only where the cloud data fixes a level.
+      var reason = typeof a.overrideReason === 'string' && a.overrideReason.trim() ? a.overrideReason.trim() : null;
+      if (reason && proposalsFor(qid).length) {
+        x.overrideReason = reason;
+        Object.keys(byCloud).forEach(function (c) { byCloud[c].overrideReason = reason; });
+      }
       var offered = followUpsFor(q).map(function (f) { return f.id; });
       var fu = {};
       Object.keys(a.followUps || {}).forEach(function (id) { if (offered.indexOf(id) >= 0 && a.followUps[id]) fu[id] = a.followUps[id]; });
@@ -118,7 +124,113 @@
     if (state.setup.cloudShares) setup.cloudShares = state.setup.cloudShares;
     if (state.setup.industry) setup.industry = state.setup.industry;
     if (state.setup.regions && state.setup.regions.length) setup.regions = state.setup.regions.slice();
-    return { setup: setup, answers: out };
+    var body = { setup: setup, answers: out };
+    var bundles = Object.keys(state.bundles || {}).filter(function (c) { return state.setup.clouds.indexOf(c) >= 0; }).map(function (c) { return state.bundles[c]; });
+    if (bundles.length) body.bundles = bundles;
+    return body;
+  }
+
+  /* ------------------------- cloud data (W3a collectors) ------------------------- */
+
+  var COLLECTORS = { aws: { script: '/assets/well-architected-iq/collectors/collect-aws.py', policy: '/assets/well-architected-iq/collectors/aws-read-policy.json' } };
+  /** The last consultant result's cloud data: proposals, signals and disagreements to show beside the questions. */
+  function cloudInfo() { return state.cloud || null; }
+  function proposalsFor(qid) { var cd = cloudInfo(); return cd ? cd.proposals.filter(function (p) { return p.question === qid; }) : []; }
+  function signalsFor(control) { var cd = cloudInfo(); return cd ? cd.signals.filter(function (x) { return x.control === control && x.text; }) : []; }
+  function optionLabel(q, v) {
+    if (q.type === 'rating') return 'Level ' + v + ': ' + q.levels[v];
+    var o = q.options.filter(function (x) { return x.id === v; })[0];
+    return o ? o.label : String(v);
+  }
+  function differsFromProposal(qid) {
+    var a = state.answers[qid];
+    return proposalsFor(qid).some(function (p) {
+      var v = a && a.byCloud && a.byCloud[p.cloud] && a.byCloud[p.cloud].value ? a.byCloud[p.cloud].value : a && a.value;
+      return v !== undefined && v !== '' && String(v) !== String(p.value);
+    });
+  }
+  function cloudBox(qid, a, refresh) {
+    var q = Q[qid];
+    var sig = signalsFor(q.control);
+    if (!sig.length) return null;
+    var props = proposalsFor(qid);
+    var multi = state.setup.clouds.length > 1;
+    return h('div', { class: 'cloud-data', role: 'group', 'aria-label': 'Cloud data for ' + q.control },
+      h('p', { class: 'small' }, h('strong', null, 'Cloud data'), sig.some(function (x) { return !x.verified; }) ? ' (checks not yet verified: for your judgement, not evidence)' : ''),
+      h('ul', { class: 'small plain' }, sig.map(function (x) {
+        return h('li', null, (multi ? CLOUDS[x.cloud] + ': ' : '') + x.text + (x.stale ? ' Too old to use.' : x.max < 4 || x.min > 0 ? ' Allows level ' + (x.min === x.max ? x.min : x.min + ' to ' + x.max) + '.' : ''));
+      })),
+      props.map(function (p) {
+        return h('p', { class: 'small' }, 'Proposed' + (multi ? ' for ' + CLOUDS[p.cloud] : '') + ': ' + optionLabel(q, p.value) + ' ',
+          String(a.value) !== String(p.value) ? h('button', { type: 'button', class: 'btn small', onclick: function () { a.value = q.type === 'rating' ? String(p.value) : p.value; refresh('ans-' + qid + '-' + a.value); } }, 'Use this answer') : null);
+      }),
+      differsFromProposal(qid) ? h('div', null, h('label', { for: 'over-' + qid }, 'Reason for a different answer (required before the client view)'),
+        h('textarea', { id: 'over-' + qid, maxlength: '1000', oninput: function (e) { a.overrideReason = e.target.value; } }, a.overrideReason || '')) : null);
+  }
+  function cloudDataCard() {
+    var clouds = state.setup.clouds;
+    var loaded = Object.keys(state.bundles || {}).filter(function (c) { return clouds.indexOf(c) >= 0; });
+    var input = h('input', { type: 'file', id: 'load-bundle', accept: 'application/json,.json', class: 'visually-hidden', onchange: loadBundle });
+    return h('section', { class: 'card cloud-card', 'aria-labelledby': 'cloud-h' },
+      h('h2', { id: 'cloud-h' }, 'Cloud data (optional)'),
+      h('p', { class: 'small' }, 'The client runs a read-only script in their cloud shell and sends you the file it writes. It holds counts and yes/no facts only, with no names or identifiers. Cloud data never changes a score: it shows what the cloud allows beside each answer, and where it fixes a level, a different answer needs a reason.'),
+      h('ul', { class: 'small plain' }, clouds.map(function (c) {
+        if (!COLLECTORS[c]) return h('li', null, CLOUDS[c] + ': collector to follow in a later step.');
+        return h('li', null, CLOUDS[c] + ': ', h('a', { href: COLLECTORS[c].script, download: '' }, 'collector script'), ' and ', h('a', { href: COLLECTORS[c].policy, download: '' }, 'read-only permissions'),
+          ' (run: python3 collect-' + c + '.py --out waiq-' + c + '.json)');
+      })),
+      loaded.length ? h('ul', { class: 'plain bundles' }, loaded.map(function (c) {
+        var b = state.bundles[c];
+        var n = b.signals.length, got = b.signals.filter(function (x) { return x.status === 'collected' || x.status === 'partial'; }).length;
+        return h('li', null, CLOUDS[c] + ': collected ' + b.collectedAt.slice(0, 10) + ', ' + got + ' of ' + n + ' checks read, permissions ' + b.permissions.base + '. ',
+          h('button', { type: 'button', class: 'btn small', onclick: function () { delete state.bundles[c]; state.cloud = null; render('cloud-h'); } }, 'Remove'));
+      })) : null,
+      h('label', { class: 'btn small', for: 'load-bundle' }, 'Load collector file'), input,
+      h('div', { id: 'bundle-errors' }));
+  }
+  function loadBundle(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var box = document.getElementById('bundle-errors');
+      try {
+        if (String(reader.result).length > 2000000) throw new Error('too large');
+        var b = JSON.parse(String(reader.result));
+        if (!b || b.format !== 'waiq-bundle' || !Array.isArray(b.signals)) throw new Error('not a bundle');
+        if (state.setup.clouds.indexOf(b.cloud) < 0) throw new Error('cloud not in scope');
+        delete b.log;   // what was called: for the client's review, not needed to score
+        state.bundles = state.bundles || {};
+        state.bundles[b.cloud] = b;
+        state.cloud = null;
+        render('cloud-h');
+        announce('Cloud data for ' + CLOUDS[b.cloud] + ' loaded. Score the assessment to see it beside the questions.');
+      } catch (err) {
+        if (box) { clear(box); box.appendChild(errorList('That file could not be loaded', [err.message === 'cloud not in scope' ? 'The file is for a cloud not in this assessment.' : 'Choose the file the Well-Architected IQ collector wrote.'])); box.querySelector('.errors').focus(); }
+      }
+    };
+    reader.readAsText(file);
+  }
+  function cloudDataResult(r) {
+    var cd = r.cloudData;
+    if (!cd) return null;
+    var multi = r.clouds.length > 1;
+    return h('section', { class: 'card', 'aria-labelledby': 'cloud-result-h' },
+      h('h2', { id: 'cloud-result-h' }, 'Cloud data (consultant only)'),
+      h('ul', { class: 'small plain' }, cd.bundles.map(function (b) { return h('li', null, CLOUDS[b.cloud] + ': collected ' + b.collectedAt.slice(0, 10) + ' (' + b.ageDays + ' days before the assessment)' + (b.stale ? ', too old to use' : '') + '; permissions ' + b.permissions.base + '.'); })),
+      cd.notes.length ? h('ul', { class: 'notices plain' }, cd.notes.map(function (n) { return h('li', { class: 'notice' }, n); })) : null,
+      h('h3', null, 'Answers above what the cloud data allows (' + cd.disagreements.length + ')'),
+      cd.disagreements.length ? h('ul', { class: 'small' }, cd.disagreements.map(function (d) { return h('li', null, controlName(d.control) + (multi ? ' (' + CLOUDS[d.cloud] + ')' : '') + ': ' + d.text); }))
+        : h('p', { class: 'small' }, 'None. Scores keep the stated answers either way; resolve any listed here before issuing the report.'),
+      cd.overrides.length ? [h('h3', null, 'Answers different from a level the cloud data fixes (' + cd.overrides.length + ')'),
+        h('ul', { class: 'small' }, cd.overrides.map(function (o) { return h('li', null, controlName(o.control) + (multi ? ' (' + CLOUDS[o.cloud] + ')' : '') + ': proposed level ' + o.proposed + ', answered ' + o.answer + '. ' + (o.reason ? 'Reason: ' + o.reason : 'No reason given yet.')); }))] : null,
+      h('details', null, h('summary', null, 'Every check (' + cd.signals.length + ')'),
+        h('table', { class: 'data' }, h('thead', null, h('tr', null, ['Control', 'Check', 'Result', 'Allows'].map(function (t) { return h('th', { scope: 'col' }, t); }))),
+          h('tbody', null, cd.signals.map(function (x) {
+            var st = { collected: 'Read', partial: 'Read in part', 'not-permitted': 'Not permitted', 'not-enabled': 'Not enabled', error: 'Could not read' }[x.status];
+            return h('tr', null, h('td', null, controlName(x.control) + (multi ? ' (' + CLOUDS[x.cloud] + ')' : '')), h('td', null, x.rule + (x.verified ? '' : ' (not yet verified)')),
+              h('td', null, st + (x.text ? ': ' + x.text : '') + (x.reason ? ' ' + x.reason : '')), h('td', null, x.min === null ? '—' : x.min === x.max ? 'Level ' + x.min : 'Levels ' + x.min + ' to ' + x.max));
+          })))));
   }
   function core(q, a) {
     var v = a.value;
@@ -127,6 +239,7 @@
     if (text(a.rationale)) x.rationale = text(a.rationale);
     if (v !== 'unknown' && v !== 'na') {
       if (a.evidence === 'document') { x.evidence = 'document'; if (text(a.document)) x.document = text(a.document); }
+      else if (a.evidence === 'automated') x.evidence = 'automated';
     }
     return x;
   }
@@ -236,6 +349,7 @@
         h('p', { class: 'small muted' }, MODES[state.setup.mode].label + ' mode · ' + SCOPES[state.setup.scope] + ' · ' + state.setup.clouds.map(function (c) { return CLOUDS[c]; }).join(', '))),
       h('p', { class: 'option-rule' }, schema.optionRule + ' A question left unanswered scores level 0 and is listed to complete; the client view stays closed until every question is answered.'),
       state.errors ? errorList('The server could not score these answers', state.errors) : null,
+      idx === 0 ? cloudDataCard() : null,
       questionsOf(p.id).map(questionCard),
       h('div', { class: 'nav-row' },
         idx > 0 ? h('button', { type: 'button', class: 'btn', onclick: function () { state.step = pillars[idx - 1].id; render('step-h'); } }, 'Previous pillar') : h('span'),
@@ -281,12 +395,16 @@
         h('div', null, h('label', { for: 'why-' + qid }, needsRationale ? 'Rationale (required)' : 'Rationale (optional)'),
           h('textarea', { id: 'why-' + qid, maxlength: '1000', required: needsRationale, oninput: function (e) { a.rationale = e.target.value; } }, a.rationale || '')),
         value !== 'unknown' && value !== 'na' ? h('div', null, h('label', { for: 'ev-' + qid }, 'Evidence'),
-          h('select', { id: 'ev-' + qid, onchange: function (e) { a.evidence = e.target.value; refresh('ev-' + qid); } }, Object.keys(EVIDENCE).map(function (k) {
+          h('select', { id: 'ev-' + qid, onchange: function (e) { a.evidence = e.target.value; refresh('ev-' + qid); } }, Object.keys(EVIDENCE).filter(function (k) {
+            // Checked in the cloud only where a verified, current check covers this control; the server checks the level (E8).
+            return k !== 'automated' || a.evidence === 'automated' || signalsFor(q.control).some(function (x) { return x.verified && !x.stale; });
+          }).map(function (k) {
             return h('option', { value: k, selected: (a.evidence || 'stated') === k }, EVIDENCE[k]);
           }))) : null,
         a.evidence === 'document' && value !== 'unknown' && value !== 'na' ? h('div', null, h('label', { for: 'doc-' + qid }, 'Document reference (required)'),
           h('input', { type: 'text', id: 'doc-' + qid, maxlength: '300', value: a.document || '', oninput: function (e) { a.document = e.target.value; } })) : null
       ) : null,
+      cloudBox(qid, a, refresh),
       state.setup.clouds.length > 1 && answered(qid) ? perCloud(q, a, refresh) : null,
       followUpsFor(q).map(function (f) { return followUp(f, a); })
     ]);
@@ -353,6 +471,7 @@
     catch (e) { res = { status: 0, body: {} }; }
     if (res.status === 200 && res.body.ok) {
       state.result = res.body.data;
+      if (state.view !== 'client') state.cloud = res.body.data.cloudData || null;
       state.step = 'result';
       state.blocked = null;
       render('result-h');
@@ -426,7 +545,8 @@
             h('td', null, controlName(f.control), multi ? h('div', { class: 'small muted' }, cloudList(f.clouds)) : null,
               f.spendShare !== null && SPEND_PILLARS.indexOf(f.pillar) >= 0 ? h('div', { class: 'small' }, 'Affects ' + shareText(f.spendShare) + ' of cloud spend') : null,
               f.alsoCovers.length ? h('div', { class: 'small' }, 'Also covers ' + controlNames(f.alsoCovers)) : null,
-              f.flags.length ? h('div', { class: 'small text-error' }, f.flags.map(function (x) { return x === 'recovery-capability-gap' ? 'Recovery capability gap' : x; }).join(', ')) : null),
+              f.flags.length ? h('div', { class: 'small text-error' }, f.flags.map(function (x) { return x === 'recovery-capability-gap' ? 'Recovery capability gap' : x; }).join(', ')) : null,
+              f.cloudData ? h('div', { class: 'small cloud-note' }, f.cloudData) : null),
             h('td', { class: 'small' }, f.today,
               f.followUps.map(function (x) { return h('div', { class: 'muted' }, x.text + ' ' + x.answer); })),
             h('td', { class: 'small' }, f.nextStep));
@@ -521,11 +641,13 @@
       h('section', { class: 'card', 'aria-labelledby': 'well-h' },
         h('h2', { id: 'well-h' }, 'What works well (' + r.worksWell.length + ')'),
         r.worksWell.length ? h('ul', null, r.worksWell.map(function (w) {
-          return h('li', null, controlName(w.control) + ': level ' + w.level + ', ' + EVIDENCE[w.evidence].toLowerCase() + (multi ? ' (' + cloudList(w.clouds) + ')' : ''));
+          return h('li', null, controlName(w.control) + ': level ' + w.level + ', ' + EVIDENCE[w.evidence].toLowerCase() + (multi ? ' (' + cloudList(w.clouds) + ')' : ''),
+            w.cloudData ? h('div', { class: 'small cloud-note' }, w.cloudData) : null);
         })) : h('p', null, 'No control is at or above its target yet.'),
         r.reportedNotEvidenced.length ? h('div', null, h('h3', null, 'Reported, not yet evidenced (' + r.reportedNotEvidenced.length + ')'),
           h('p', { class: 'small' }, 'Critical controls at target on the client\u2019s word only, and recovery designs no passing disaster recovery test has proven. Ask for a document or a dated test record before counting them as working well.'),
-          h('ul', null, r.reportedNotEvidenced.map(function (w) { return h('li', null, controlName(w.control) + ': level ' + w.level + (multi ? ' (' + cloudList(w.clouds) + ')' : '') + (w.note ? '. ' + w.note : '')); }))) : null),
+          h('ul', null, r.reportedNotEvidenced.map(function (w) { return h('li', null, controlName(w.control) + ': level ' + w.level + (multi ? ' (' + cloudList(w.clouds) + ')' : '') + (w.note ? '. ' + w.note : ''), w.cloudData ? h('div', { class: 'small cloud-note' }, w.cloudData) : null); }))) : null),
+      cloudDataResult(r),
       r.advice.length ? h('section', { class: 'card', 'aria-labelledby': 'advice-h' },
         h('h2', { id: 'advice-h' }, 'Advice for scaling up AI'),
         h('ul', null, r.advice.map(function (a) { return h('li', null, h('strong', null, a.control + ' ' + a.title + '. '), a.statement); }))) : null,
@@ -547,7 +669,7 @@
   /* ------------------------------ save and load ----------------------------- */
 
   function saveFile() {
-    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, setup: state.setup, answers: state.answers };
+    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, setup: state.setup, answers: state.answers, bundles: state.bundles || {} };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -566,7 +688,7 @@
       try {
         var data = JSON.parse(String(reader.result));
         if (!data || data.format !== FILE_FORMAT || !data.setup || !data.answers) throw new Error('not an assessment file');
-        state = { client: data.client || '', setup: data.setup, answers: data.answers, step: null, result: null, view: 'consultant', errors: null };
+        state = { client: data.client || '', setup: data.setup, answers: data.answers, bundles: data.bundles || {}, cloud: null, step: null, result: null, view: 'consultant', errors: null };
         state.step = pillarsAsked()[0].id;
         render('step-h');
         announce('Assessment loaded' + (data.catalogueVersion !== schema.catalogueVersion ? '; it was saved with catalogue ' + data.catalogueVersion + ', so check the answers' : '') + '.');

@@ -11,8 +11,9 @@
  */
 import rules from './engine-rules.json' with { type: 'json' };
 import { catalogue, CLOUDS, type WaiqControl, type WaiqQuestion } from './catalogue';
+import { COLLECTOR_RULES, readCloudData, type Bundle, type BundleView, type CloudRange, type SignalView } from './collector';
 
-export const ENGINE_VERSION = '0.3.0';
+export const ENGINE_VERSION = '0.4.0';
 export const RULES = rules;
 
 export type Mode = 'executive' | 'workshop';
@@ -33,6 +34,8 @@ export interface AnswerCore {
   evidence?: Evidence;
   document?: string;
   rationale?: string;
+  /** Why the answer differs from the level the cloud data proposes (W3, E3). Required when it differs. */
+  overrideReason?: string;
 }
 export interface Answer extends AnswerCore {
   /** A different answer for one cloud; clouds without an entry take the main answer. */
@@ -54,6 +57,8 @@ export interface WaiqInput {
   answers: Record<string, Answer>;
   /** ISO date, set by the server. */
   assessedOn: string;
+  /** Collector bundles, at most one per cloud (W3). */
+  bundles?: Bundle[];
 }
 
 
@@ -148,8 +153,25 @@ export interface Finding {
   alsoCovers: string[];
   /** The share of cloud spend on the finding's clouds, when shares were given and more than one cloud is in scope (V7). */
   spendShare: number | null;
+  /** Consultant view: the cloud data allows a lower level than the one stated (W3, E4). */
+  cloudData?: string;
 }
-export interface WorksWell { control: string; pillar: string; title: string; clouds: Cloud[]; level: number; evidence: Evidence; note?: string }
+export interface WorksWell { control: string; pillar: string; title: string; clouds: Cloud[]; level: number; evidence: Evidence; note?: string; cloudData?: string }
+/** A level the cloud data fixes, offered to the consultant (E3). value: the option id or rating to use. */
+export interface Proposal { control: string; question: string; cloud: Cloud; level: number; value: string | number; verified: boolean }
+export interface Disagreement { control: string; cloud: Cloud; stated: number; max: number; rules: string[]; text: string; verified: boolean }
+export interface Override { control: string; cloud: Cloud; proposed: number; answer: number | 'unknown' | 'na' | 'blank'; reason: string }
+/** What the cloud data added. Consultant view only; the client view removes it (W4 reports it in the methodology). */
+export interface CloudDataResult {
+  bundles: BundleView[];
+  signals: SignalView[];
+  proposals: Proposal[];
+  disagreements: Disagreement[];
+  overrides: Override[];
+  /** Clouds where the cloud data shows AI resources that the set-up does not record. */
+  aiUseNotDeclared: Array<{ cloud: Cloud; text: string; verified: boolean }>;
+  notes: string[];
+}
 export interface ToComplete { control: string; pillar: string; title: string; question: string; clouds: Cloud[] }
 export interface Notice { id: 'not-a-compliance-verdict' | 'overlays-not-applied' | 'indicative' | 'insufficient-information' | 'ai-readiness-insufficient' | 'complete-before-issue'; text: string }
 export interface WaiqResult {
@@ -219,6 +241,7 @@ export interface WaiqResult {
     overlaysNotApplied: Array<{ kind: 'industry' | 'region'; value: string }>;
     heuristics: string[];
   };
+  cloudData: CloudDataResult | null;
 }
 
 /* ----------------------------- catalogue views ----------------------------- */
@@ -236,6 +259,14 @@ const HEADLINE_EXCLUDES: string[] = R.rollup.headlineExcludes;
 
 export const round1 = (n: number) => Math.round(n * 10 + 1e-9) / 10;
 const round2 = (n: number) => Math.round(n * 100 + 1e-9) / 100;
+
+/** The answer a cloud range proposes: only when the data fixes one level (min = max). */
+export function proposalOf(q: WaiqQuestion, range: CloudRange | null): { level: number; value: string | number } | null {
+  if (!range || range.min !== range.max) return null;
+  if (q.type === 'rating') return { level: range.min, value: range.min };
+  const o = q.options.find(x => x.maturity === range.min);
+  return o ? { level: range.min, value: o.id } : null;
+}
 
 /** Which controls the set-up asks, and why the others are not asked. Shared by the engine, contract and page asset. */
 export function questionPlan(setup: Pick<WaiqSetup, 'mode' | 'scope' | 'aiUse'>) {
@@ -409,8 +440,12 @@ const NOTICE = {
   complete: (n: number) => (n === 1 ? N.complete.one : fill(N.complete.many, { n }))
 };
 
-export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
+export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRules?: string[] } = {}): WaiqResult {
   const { setup, answers } = input;
+  const cd = input.bundles?.length
+    ? readCloudData(input.bundles, input.assessedOn, opts.verifiedRules ? id => opts.verifiedRules!.includes(id) : undefined)
+    : null;
+  const aiDeclared = setup.aiUse === 'pilots' || setup.aiUse === 'production';
   const clouds = CLOUDS.filter(c => setup.clouds.includes(c));
   const plan = questionPlan(setup);
   const full = setup.mode === 'executive' ? questionPlan({ ...setup, mode: 'workshop' }) : plan;
@@ -723,6 +758,22 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
   const worksWell = strong.filter(w => !notYetShown(w));
   const reportedNotEvidenced = strong.filter(notYetShown);
 
+  const cloudData = cd ? cloudDataResult(cd, plan.asked, clouds, res, answers, aiDeclared, setup.aiUse) : null;
+  if (cloudData) {
+    // Consultant notes where the cloud data allows less than the stated level (E4). Scores keep the stated level.
+    const noteFor = (control: string, cs: Cloud[]) => {
+      const ds = cloudData.disagreements.filter(d => d.control === control && cs.includes(d.cloud));
+      if (!ds.length) return undefined;
+      return ds.map(d => `${cs.length > 1 || clouds.length > 1 ? CLOUD_LABELS[d.cloud] + ': ' : ''}${d.text}`).join(' ');
+    };
+    for (const list of [findings, worksWell, reportedNotEvidenced] as Array<Array<Finding | WorksWell>>) {
+      for (const f of list) { const n = noteFor(f.control, f.clouds); if (n) f.cloudData = n; }
+    }
+  }
+
+  // An answer that departs from a level the cloud data fixes needs a reason before the client view (E3).
+  const unexplained = cloudData ? new Set(cloudData.overrides.filter(o => !o.reason).map(o => o.control)).size : 0;
+
   const notApplicable = plan.asked.flatMap(c => groupClouds(clouds, cl => {
     const cc = res.get(cl)!.get(c.id)!;
     return cc.answer === 'na' ? cc.rationale ?? '' : null;
@@ -747,7 +798,8 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
   const heuristics = [...new Set([
     'CLM-WAF-002', 'CLM-WAF-003',
     ...R.targetLevel.claimIds, ...R.weakestLink.claimIds, ...R.confidence.claimIds, ...R.severity.claimIds, ...R.rollup.claimIds,
-    ...R.dependencies.flatMap((d: any) => d.claimIds), ...R.folds.flatMap((f: any) => f.claimIds), ...R.unknownFolds.flatMap((f: any) => f.claimIds)
+    ...R.dependencies.flatMap((d: any) => d.claimIds), ...R.folds.flatMap((f: any) => f.claimIds), ...R.unknownFolds.flatMap((f: any) => f.claimIds),
+    ...(cd ? COLLECTOR_RULES.claimIds : [])
   ])] as string[];
 
   return {
@@ -771,8 +823,11 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
     worksWell,
     reportedNotEvidenced,
     advice: plan.adviceOnly.map(id => { const c = CONTROL.get(id)!; return { control: id, title: c.title, statement: c.statement }; }),
-    readyForClient: toComplete.length === 0,
-    clientBlockers: toComplete.length ? [NOTICE.complete(new Set(toComplete.map(t => t.control)).size)] : [],
+    readyForClient: toComplete.length === 0 && !unexplained,
+    clientBlockers: [
+      ...(toComplete.length ? [NOTICE.complete(new Set(toComplete.map(t => t.control)).size)] : []),
+      ...(unexplained ? [`Give a reason for ${unexplained} ${unexplained === 1 ? 'answer that departs' : 'answers that depart'} from a level the cloud data fixes (E3).`] : [])
+    ],
     notices,
     coverage: {
       asked: plan.asked.length,
@@ -792,6 +847,49 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
       adviceOnly: plan.adviceOnly,
       overlaysNotApplied: overlays,
       heuristics
-    }
+    },
+    cloudData
   };
+}
+
+const CLOUD_LABELS: Record<Cloud, string> = { aws: 'AWS', azure: 'Microsoft Azure', gcp: 'Google Cloud', oci: 'Oracle Cloud' };
+
+/** Proposals, disagreements and overrides for the consultant (W3a). */
+function cloudDataResult(
+  cd: ReturnType<typeof readCloudData>, asked: WaiqControl[], clouds: Cloud[], res: Map<Cloud, Map<string, CloudControl>>,
+  answers: Record<string, Answer>, aiDeclared: boolean, aiUse: AiUse
+): CloudDataResult {
+  const proposals: Proposal[] = [];
+  const disagreements: Disagreement[] = [];
+  const overrides: Override[] = [];
+  for (const c of asked) {
+    const q = QUESTION_OF.get(c.id)!;
+    for (const cloud of clouds) {
+      const range = cd.range(c.id, cloud);
+      if (!range) continue;
+      const cc = res.get(cloud)!.get(c.id)!;
+      const p = proposalOf(q, range);
+      if (p) {
+        proposals.push({ control: c.id, question: q.id, cloud, level: p.level, value: p.value, verified: range.verified });
+        const a = answers[q.id];
+        const core = a ? (a.byCloud?.[cloud] ?? a) : undefined;
+        if (core && cc.level !== p.level) {
+          overrides.push({ control: c.id, cloud, proposed: p.level, answer: cc.answer === 'level' ? cc.level! : cc.answer, reason: core.overrideReason ?? '' });
+        }
+      }
+      if (cc.answer === 'level' && cc.level! > range.max) {
+        disagreements.push({
+          control: c.id, cloud, stated: cc.level!, max: range.max, rules: range.rules, verified: range.verified,
+          text: `Cloud data allows at most level ${range.max} (stated ${cc.level}): ${range.texts.join(' ')}`
+        });
+      }
+    }
+  }
+  const aiUseNotDeclared = aiDeclared ? [] : clouds.filter(cl => cd.aiInUse.has(cl)).map(cl => ({ cloud: cl, ...cd.aiInUse.get(cl)! }));
+  const notes: string[] = [];
+  const stale = cd.bundles.filter(b => b.stale);
+  if (stale.length) notes.push(`Cloud data older than ${COLLECTOR_RULES.maxAgeDays} days is shown but not used: ${stale.map(b => `${CLOUD_LABELS[b.cloud]} (${b.ageDays} days)`).join(', ')}. Run the collector again.`);
+  if (cd.signals.some(s => !s.verified)) notes.push('The collector checks have not yet been verified against a test account, so the cloud data informs the consultant and does not count as evidence or change a score.');
+  for (const a of aiUseNotDeclared) notes.push(`${CLOUD_LABELS[a.cloud]}: cloud data shows AI resources in use, but AI use is recorded as ${aiUse}. Revisit the set-up: ${aiUse === 'none' ? 'the AI readiness questions are not asked while it stands.' : 'record it as pilots or production.'}`);
+  return { bundles: cd.bundles, signals: cd.signals, proposals, disagreements, overrides, aiUseNotDeclared, notes };
 }

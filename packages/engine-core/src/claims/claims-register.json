@@ -15658,6 +15658,22 @@
       "nextReview": "2027-06-21",
       "basisNote": "LTM heuristic from the W1 strategy review (STL-13) and the W2 calibration (CAL-FIN-03, CAL-STL-08): several findings from one cause read as several problems. Scenario review: one cause still produced up to three findings with the same next step (resilience and FinOps leads).",
       "notes": "Referenced from well-architected-iq/engine-rules.json (folds, unknownFolds). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
+    },
+    {
+      "id": "CLM-WAF-013",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ reads cloud data from read-only collector scripts the client runs. Each check turns counts and yes/no facts into the range of maturity levels the data allows (for example, no logging multi-Region CloudTrail trail allows at most level 0 for audit logging). Cloud data older than 30 days is shown but not used. A stated level above the highest level the data allows is noted for the consultant, and the score keeps the stated level. Cloud data never changes a score. A check supports automated evidence, which raises confidence, only after it has been verified against a real test account; no check is verified yet. AI resources found when the set-up records no AI use, or unknown use, are flagged to the consultant.",
+      "verification": "UNSOURCED",
+      "clientVisible": false,
+      "owner": "product owner (W3 design E1–E9, accepted 22 Dec 2026)",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic. The level ranges follow the catalogue's maturity anchors; the 30-day age limit is an LTM choice (W3-DESIGN.md, E4, E7). The provider API behaviour each check relies on is cited per rule in collector-rules.json and is unverified until the sandbox runs (E8).",
+      "notes": "Referenced from well-architected-iq/collector-rules.json (claimIds). Practice-lead review of every rule is planned in W3d."
     }
   ]
 }

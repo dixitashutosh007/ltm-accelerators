@@ -51,3 +51,6 @@ graphify-out/graph.html
 graphify-out/.graphify_*
 graphify-out/.cloud-cta-shown
 graphify-out/manifest.json
+
+# Python bytecode (Well-Architected IQ collectors)
+__pycache__/

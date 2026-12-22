@@ -257,3 +257,43 @@ test.describe('Well-Architected IQ on the home page', () => {
     expect(back.accelerators['well-architected-iq'].take).toBe(true);
   });
 });
+
+test('W3a cloud data: load a collector file, see it beside the questions, give a reason to depart from it, and keep it out of the client view', async ({ page, world }) => {
+  test.setTimeout(120_000);
+  await setUp(page, { mode: 'workshop', clouds: ['AWS'] });
+  await expect(page.getByRole('heading', { name: 'Cloud data (optional)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'collector script' })).toHaveAttribute('href', '/assets/well-architected-iq/collectors/collect-aws.py');
+  await page.locator('#load-bundle').setInputFiles('packages/engine-core/test/fixtures/waiq-collector/bundle-poor.json');
+  await expect(page.locator('.cloud-card .bundles')).toContainText('AWS: collected 2026-12-20, 18 of 18 checks read');
+  await answerAll(page);
+  await score(page);
+  const sent = scored.at(-1)!;
+  expect(sent.status).toBe(200);
+  expect(sent.body.bundles).toHaveLength(1);
+  expect(sent.body.bundles[0]).not.toHaveProperty('log');
+  // Consultant result: what the cloud allows, and the client view closed until the departure is explained.
+  await expect(page.getByRole('heading', { name: 'Cloud data (consultant only)' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Answers above what the cloud data allows/ })).toContainText('(9)');
+  await expect(page.getByRole('button', { name: 'Show client view' })).toBeDisabled();
+  await expect(page.locator('#client-blocked')).toContainText('Give a reason for 1 answer');
+  await axe(page, 'result with cloud data');
+  // Back on the questions: the check and its proposal sit beside SEC-09.
+  await page.getByRole('button', { name: 'Back to questions' }).click();
+  await page.locator('nav.steps button', { hasText: 'Security' }).click();
+  const card = page.locator('#card-SEC-09-Q1');
+  await expect(card.locator('.cloud-data')).toContainText('Multi-Region trail logging: no');
+  await expect(card.locator('.cloud-data')).toContainText('Allows level 0.');
+  await expect(card.getByRole('button', { name: 'Use this answer' })).toBeVisible();
+  await card.getByLabel(/Reason for a different answer/).fill('Organisation trail runs from the security account, outside this scan.');
+  await axe(page, 'questions with cloud data');
+  await score(page);
+  expect(scored.at(-1)!.body.answers['SEC-09-Q1'].overrideReason).toContain('security account');
+  await expect(page.getByText(/proposed level 0, answered 2\. Reason: Organisation trail/)).toBeVisible();
+  await page.getByRole('button', { name: 'Show client view' }).click();
+  await expect(page.getByRole('button', { name: 'Show consultant view' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Cloud data/ })).toHaveCount(0);
+  const client = scored.at(-1)!;
+  expect(client.query.view).toBe('client');
+  expect(JSON.stringify(client.data)).not.toContain('Cloud data');
+  expect(world.pageErrors).toEqual([]);
+});

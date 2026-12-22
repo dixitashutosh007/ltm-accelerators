@@ -1,6 +1,6 @@
 # Well-Architected IQ W3: offline collector, design
 
-**Date:** 22 Dec 2026. **Status:** proposed; awaiting the owner's decisions in section 9.
+**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); W3b–W3d to follow.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W3 and section 7. **Builds on:** catalogue 0.5.1 and engine 0.3.0 ([W2-DESIGN.md](W2-DESIGN.md)).
 
 W3 lets a client who will not issue credentials run a read-only script in their own cloud shell. The script writes a JSON bundle, and the consultant loads it into the assessment. The live connectors in W6 will produce the same bundle, so W3 also fixes the format both use.
@@ -27,22 +27,28 @@ W3 lets a client who will not issue credentials run a read-only script in their 
 
 ## 3. Bundle format (version 1)
 
+As built in W3a: one bundle per cloud, since each script covers one cloud.
+
 ```text
 bundle
 ├─ format: "waiq-bundle", formatVersion: 1
 ├─ collector { name, version, rulesVersion }
-├─ collectedAt (ISO time), collectedBy: "client" | "ltm-live" (W6)
-├─ digest: SHA-256 of the canonical signals section
-├─ clouds[] { cloud, scopeHash, scopeKind (account | organization | subscription | management-group | project | folder | tenancy | compartment),
-│             permissions { base: granted|partial|denied, billing: … } }
-├─ signals[] { rule, control, cloud, status: collected | not-collected | not-permitted | not-enabled | error,
-│              value (number | boolean | count object), level? (0-4, prefill rules only), reason? }
-└─ log[] { rule, call, outcome, durationMs }   // no output data, only what was called and how it ended
+├─ collectedAt (UTC time), collectedBy: "client"
+├─ cloud
+├─ scope { kind (account | organization | subscription | management-group | project | folder | tenancy | compartment),
+│          hash (first 16 hex characters of the SHA-256 of the account id), regions (count) }
+├─ permissions { base, billing: granted | partial | denied | not-requested }
+├─ signals[] { rule, status: collected | partial | not-permitted | not-enabled | error,
+│              metrics { name: number or yes/no, as the rule declares }, reason? }
+├─ digest: SHA-256 of the canonical JSON of everything above
+└─ log[] { rule, call, outcome, count }   // what was called and how it ended; outside the digest; the page drops it
 ```
+
+The server turns metrics into levels with `collector-rules.json`, so the level mapping stays with LTM, not with the script.
 
 - **Integrity.** The server recomputes the digest and rejects a bundle whose digest does not match. This catches accidental edits and corruption, not a determined forger: the client runs the script, so the bundle is labelled "client-collected" wherever it is used. A signed bundle needs the live connector (W6).
 - **Age.** A bundle older than 30 days at `assessedOn` is shown but not used as automated evidence.
-- **Size.** Capped at 1 MiB, in line with the W2 request cap.
+- **Size.** Capped at 64 KiB per bundle, without the log, which fits inside the 256 KB request cap.
 
 ## 4. Collector scripts
 
@@ -111,3 +117,43 @@ Recorded output proves the script logic, not the provider's behaviour. Before a 
 - Without a bundle, nothing changes: every W2 golden stays as it is.
 - With a bundle: new reference scenarios WS25 onward (AWS prefill accepted; one override; one disagreement; undeclared AI; a stale bundle; a denied billing grant).
 - Engine 0.4.0, rules 0.4.0. New heuristics go in the claims register: the 30-day age limit, the disagreement threshold, the undeclared-AI cap and each prefill rule's level mapping.
+
+## 11. W3a as built (22 Dec 2026)
+
+**Files.** `collector-rules.json` and `collector.ts` (engine-core, Well-Architected IQ); `Accelerators/assets/well-architected-iq/collectors/collect-aws.py` and the generated `aws-read-policy.json` (built by `npm run build:well-architected-iq-questions`); tests in `well-architected-iq-collector.test.ts` with recorded AWS responses in `test/fixtures/waiq-collector/`; reference scenarios WS25–WS30 in `golden/well-architected-iq-cloud-data.json`. Engine 0.4.0; collector rules 0.1.0; claim CLM-WAF-013.
+
+**AWS checks (18).** Each turns counts into the range of levels the data allows.
+
+| Sets a bound | Informs only (the data cannot bound the level honestly) |
+|---|---|
+| OPS-01 owner tags, OPS-07 organisation, SEC-02 sign-in, SEC-05 open admin ports, SEC-07 unencrypted storage, SEC-09 audit trail and GuardDuty, SEC-12 public storage, AUTO-03 guardrails, COST-09 cost policies | SEC-01 Security Hub, SEC-03 Access Analyzer, SEC-04 secrets rotation, SEC-08 Inspector, REL-02 single-zone resources, REL-03 backups, AUTO-02 pipeline identity, AIR-03 AI resources, AIR-06 guardrails |
+
+Every rule cites the AWS CLI reference page for each call, and every rule is `verified: false` (E8).
+
+**What the cloud data does.**
+- A **range** per control and cloud; several checks narrow it. A metric that was not read sets no bound.
+- A **proposal** only where the data fixes one level (in the poorly run test account, SEC-09 at level 0). The page offers "Use this answer".
+- A **disagreement** where the stated level is above the range: a consultant note on the finding or "works well" entry, and a list in the result (E4).
+- An **override reason** where the answer departs from a proposal. A missing reason blocks the client view, the same way unanswered questions do, rather than refusing the request; otherwise the consultant could not see the proposals before answering.
+- **Automated evidence** only where a verified, current check shows at least the stated level. No check is verified, so in practice none is accepted yet.
+- **Stale bundles** (over 30 days) are listed and not used.
+- The **client view** carries no cloud data.
+
+**Changes from the design, found while building.**
+1. **The undeclared-AI cap is dropped.** The W2 rule already caps AI governance (AIR-07) at level 1 when AI use is unknown, and the AI questions are not asked when it is none, so a cap at 2 could never apply. AI resources found when the set-up records none or unknown are flagged to the consultant instead. Cloud data therefore never changes a score.
+2. **A refused read drops the count.** If any Region refuses a read, the count behind it is left out, because a count missing a Region could set a false bound (for example, zero Config rules). Found by the all-refused test, which first produced zeros.
+3. **Bundle per cloud** and the field changes in section 3.
+
+**Deferred.** COST-01 (billing read, W3d); AUTO-01 (CloudTrail event history, W3d); OPS-03, REL-05, REL-06 and REL-09 AWS checks (W3d); Azure (W3b); Google Cloud and OCI (W3c); practice-lead review of every rule (W3d); sandbox verification (E8, needs the owner's sandbox accounts).
+
+**Tests.** The collector runs against a stand-in AWS CLI. The tests check that:
+- every call is a declared read and matches the published policy;
+- no identifier, name, tag value or Region name from the recorded responses reaches the bundle;
+- throttled calls are retried;
+- refused reads become "not permitted";
+- partial refusals drop counts;
+- a changed bundle fails its digest;
+- cloud data never changes a score, verified or not;
+- the client view carries none of it.
+
+The W2 reference results (WS1–WS24) are unchanged.

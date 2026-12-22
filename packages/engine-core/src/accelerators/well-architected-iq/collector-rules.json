@@ -1,0 +1,952 @@
+{
+  "rulesVersion": "0.1.0",
+  "statusAsOf": "2026-12-22",
+  "formatVersion": 1,
+  "note": "Collector rules (W3-DESIGN.md, decisions E1-E9 accepted 22 Dec 2026). Each rule turns aggregates read by the collector into a range of levels the cloud data allows. A rule's min and max apply when its condition holds; several conditions narrow the range. No rule is verified against a real account yet (E8), so every signal is advisory: shown to the consultant, never evidence. Cloud data never changes a score: verified checks may only support automated evidence, which raises confidence.",
+  "maxAgeDays": 30,
+  "maxBundleBytes": 65536,
+  "maxFutureDays": 1,
+  "disagreement": {
+    "note": "A disagreement is raised when the stated level is above the highest level the cloud data allows (E4). The score keeps the stated level."
+  },
+  "undeclaredAi": {
+    "note": "When cloud data shows AI resources and the set-up records AI use as none or unknown, the consultant is told to revisit the set-up. No score changes: the W2 rule already caps AI governance (AIR-07) at level 1 when AI use is unknown, and the AI questions are not asked when it is none, so a further cap deferred from W2 could never apply (found in the W3a build)."
+  },
+  "readVerbs": {
+    "aws": [
+      "describe-",
+      "list-",
+      "get-",
+      "batch-get-"
+    ]
+  },
+  "claimIds": [
+    "CLM-WAF-013"
+  ],
+  "setupCalls": {
+    "aws": [
+      {
+        "cli": "sts get-caller-identity",
+        "action": "",
+        "regional": false,
+        "purpose": "The account id, hashed in the bundle; needs no permission"
+      },
+      {
+        "cli": "ec2 describe-regions",
+        "action": "ec2:DescribeRegions",
+        "regional": false,
+        "purpose": "The Regions enabled for the account"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "AWS-OPS-01",
+      "cloud": "aws",
+      "control": "OPS-01",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "resourcegroupstaggingapi get-resources",
+          "action": "tag:GetResources",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "taggedResources": "Resources the tagging API returns",
+        "withOwnerTag": "Of those, resources with an owner tag",
+        "ownerTagShare": "withOwnerTag / taggedResources"
+      },
+      "text": "{ownerTagShare%} of the resources the tagging API returns carry an owner tag ({withOwnerTag} of {taggedResources}).",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "taggedResources",
+                "gt": 0
+              },
+              {
+                "m": "withOwnerTag",
+                "eq": 0
+              }
+            ]
+          },
+          "max": 0
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.25
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.75
+          },
+          "max": 2
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.95
+          },
+          "max": 3
+        }
+      ],
+      "caveat": "The tagging API returns only resources that carry, or once carried, a tag, so the true share is likely lower. The share can only bound the answer from above.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/resourcegroupstaggingapi/get-resources.html"
+      ]
+    },
+    {
+      "id": "AWS-OPS-07",
+      "cloud": "aws",
+      "control": "OPS-07",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "organizations describe-organization",
+          "action": "organizations:DescribeOrganization",
+          "regional": false
+        },
+        {
+          "cli": "organizations list-roots",
+          "action": "organizations:ListRoots",
+          "regional": false
+        },
+        {
+          "cli": "organizations list-organizational-units-for-parent",
+          "action": "organizations:ListOrganizationalUnitsForParent",
+          "regional": false
+        },
+        {
+          "cli": "organizations list-accounts",
+          "action": "organizations:ListAccounts",
+          "regional": false
+        },
+        {
+          "cli": "organizations list-accounts-for-parent",
+          "action": "organizations:ListAccountsForParent",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "inOrganization": "The account belongs to an AWS organisation",
+        "organizationalUnits": "Organisational units directly under the root",
+        "accounts": "Accounts in the organisation",
+        "accountsAtRoot": "Accounts placed directly under the root"
+      },
+      "text": "In an organisation: {inOrganization}; {organizationalUnits} organisational units under the root; {accountsAtRoot} of {accounts} accounts sit directly under the root.",
+      "levels": [
+        {
+          "when": {
+            "m": "inOrganization",
+            "eq": false
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "organizationalUnits",
+            "eq": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "accountsAtRoot",
+            "gt": 1
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Listing units and accounts needs the management account or a delegated administrator; from a member account only membership is read. The management account itself normally sits under the root.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/organizations/list-organizational-units-for-parent.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/organizations/list-accounts-for-parent.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-02",
+      "cloud": "aws",
+      "control": "SEC-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam get-account-summary",
+          "action": "iam:GetAccountSummary",
+          "regional": false
+        },
+        {
+          "cli": "iam list-users",
+          "action": "iam:ListUsers",
+          "regional": false
+        },
+        {
+          "cli": "iam get-login-profile",
+          "action": "iam:GetLoginProfile",
+          "regional": false
+        },
+        {
+          "cli": "iam list-mfa-devices",
+          "action": "iam:ListMFADevices",
+          "regional": false
+        },
+        {
+          "cli": "iam list-access-keys",
+          "action": "iam:ListAccessKeys",
+          "regional": false
+        },
+        {
+          "cli": "iam list-saml-providers",
+          "action": "iam:ListSAMLProviders",
+          "regional": false
+        },
+        {
+          "cli": "sso-admin list-instances",
+          "action": "sso:ListInstances",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "rootMfa": "MFA is on for the root user",
+        "consoleUsers": "IAM users with a console password",
+        "consoleUsersWithoutMfa": "Of those, users without an MFA device",
+        "usersWithActiveKeys": "IAM users with an active access key",
+        "identityCenter": "An IAM Identity Center instance exists",
+        "samlProviders": "IAM SAML identity providers"
+      },
+      "text": "Root MFA: {rootMfa}. {consoleUsers} IAM users with a console password, {consoleUsersWithoutMfa} of them without MFA; {usersWithActiveKeys} IAM users with an active access key. IAM Identity Center: {identityCenter}; SAML providers: {samlProviders}.",
+      "levels": [
+        {
+          "when": {
+            "m": "rootMfa",
+            "eq": false
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "consoleUsersWithoutMfa",
+            "gt": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "usersWithActiveKeys",
+            "gt": 0
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Users with access keys may be machine users; the level-3 anchor rules out long-lived user keys either way. MFA device type is not read, so phishing resistance is not checked.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/iam/get-account-summary.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/iam/get-login-profile.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/iam/list-access-keys.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-05",
+      "cloud": "aws",
+      "control": "SEC-05",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "ec2 describe-security-groups",
+          "action": "ec2:DescribeSecurityGroups",
+          "regional": true
+        },
+        {
+          "cli": "ec2 describe-network-interfaces",
+          "action": "ec2:DescribeNetworkInterfaces",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "securityGroupsInUse": "Security groups attached to a network interface",
+        "openAdminPortsInUse": "Of those, groups allowing SSH (22) or RDP (3389) from anywhere"
+      },
+      "text": "{openAdminPortsInUse} of {securityGroupsInUse} security groups in use allow SSH or RDP from anywhere (0.0.0.0/0 or ::/0).",
+      "levels": [
+        {
+          "when": {
+            "m": "openAdminPortsInUse",
+            "gt": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "A group in use is one attached to a network interface. Network ACLs and firewalls in front of the group are not read.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-security-groups.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-network-interfaces.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-07",
+      "cloud": "aws",
+      "control": "SEC-07",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "ec2 get-ebs-encryption-by-default",
+          "action": "ec2:GetEbsEncryptionByDefault",
+          "regional": true
+        },
+        {
+          "cli": "ec2 describe-volumes",
+          "action": "ec2:DescribeVolumes",
+          "regional": true
+        },
+        {
+          "cli": "rds describe-db-instances",
+          "action": "rds:DescribeDBInstances",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "regions": "Regions read",
+        "regionsWithoutDefaultEncryption": "Regions where EBS encryption by default is off",
+        "volumes": "EBS volumes",
+        "unencryptedVolumes": "Unencrypted EBS volumes",
+        "dbInstances": "RDS DB instances",
+        "unencryptedDbInstances": "RDS DB instances without storage encryption"
+      },
+      "text": "{unencryptedVolumes} of {volumes} EBS volumes and {unencryptedDbInstances} of {dbInstances} RDS instances are unencrypted; EBS encryption by default is off in {regionsWithoutDefaultEncryption} of {regions} Regions.",
+      "levels": [
+        {
+          "when": {
+            "any": [
+              {
+                "m": "unencryptedVolumes",
+                "gt": 0
+              },
+              {
+                "m": "unencryptedDbInstances",
+                "gt": 0
+              }
+            ]
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Encryption in transit and key ownership are not read in this version; S3 and other stores are not counted.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-volumes.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-instances.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-09",
+      "cloud": "aws",
+      "control": "SEC-09",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "cloudtrail describe-trails",
+          "action": "cloudtrail:DescribeTrails",
+          "regional": false
+        },
+        {
+          "cli": "cloudtrail get-trail-status",
+          "action": "cloudtrail:GetTrailStatus",
+          "regional": false
+        },
+        {
+          "cli": "guardduty list-detectors",
+          "action": "guardduty:ListDetectors",
+          "regional": true
+        },
+        {
+          "cli": "guardduty get-detector",
+          "action": "guardduty:GetDetector",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "multiRegionTrailLogging": "A multi-Region trail is logging",
+        "organizationTrail": "An organisation trail applies",
+        "logFileValidation": "Log file validation is on for a logging multi-Region trail",
+        "regions": "Regions read",
+        "regionsWithoutGuardDuty": "Regions without an enabled GuardDuty detector"
+      },
+      "text": "Multi-Region trail logging: {multiRegionTrailLogging}; organisation trail: {organizationTrail}; log file validation: {logFileValidation}. GuardDuty is not enabled in {regionsWithoutGuardDuty} of {regions} Regions.",
+      "levels": [
+        {
+          "when": {
+            "m": "multiRegionTrailLogging",
+            "eq": false
+          },
+          "max": 0
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "m": "regions",
+                "gt": 0
+              },
+              {
+                "m": "regionsWithoutGuardDuty",
+                "eqMetric": "regions"
+              }
+            ]
+          },
+          "max": 0
+        },
+        {
+          "when": {
+            "m": "regionsWithoutGuardDuty",
+            "gt": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "m": "multiRegionTrailLogging",
+                "eq": true
+              },
+              {
+                "m": "regionsWithoutGuardDuty",
+                "eq": 0
+              }
+            ]
+          },
+          "min": 1
+        }
+      ],
+      "caveat": "Covers this account only. Whether logs are protected from workload administrators, and how detections are handled, are not read.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/cloudtrail/describe-trails.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/guardduty/get-detector.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-12",
+      "cloud": "aws",
+      "control": "SEC-12",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "s3control get-public-access-block",
+          "action": "s3:GetAccountPublicAccessBlock",
+          "regional": false
+        },
+        {
+          "cli": "s3api list-buckets",
+          "action": "s3:ListAllMyBuckets",
+          "regional": false
+        },
+        {
+          "cli": "s3api get-bucket-policy-status",
+          "action": "s3:GetBucketPolicyStatus",
+          "regional": false
+        },
+        {
+          "cli": "ec2 get-snapshot-block-public-access-state",
+          "action": "ec2:GetSnapshotBlockPublicAccessState",
+          "regional": true
+        },
+        {
+          "cli": "ec2 describe-snapshots",
+          "action": "ec2:DescribeSnapshots",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "accountBlockPublicAccess": "All four S3 Block Public Access settings are on for the account",
+        "buckets": "S3 buckets",
+        "publicBuckets": "Buckets whose policy makes them public",
+        "regions": "Regions read",
+        "regionsSnapshotSharingUnblocked": "Regions where EBS snapshot public sharing is not blocked",
+        "publicSnapshots": "EBS snapshots owned by the account that anyone can restore"
+      },
+      "text": "S3 Block Public Access on for the account: {accountBlockPublicAccess}; {publicBuckets} of {buckets} buckets public by policy; {publicSnapshots} public EBS snapshots; snapshot public sharing not blocked in {regionsSnapshotSharingUnblocked} of {regions} Regions.",
+      "levels": [
+        {
+          "when": {
+            "any": [
+              {
+                "m": "publicBuckets",
+                "gt": 0
+              },
+              {
+                "m": "publicSnapshots",
+                "gt": 0
+              }
+            ]
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "accountBlockPublicAccess",
+            "eq": false
+          },
+          "max": 2
+        },
+        {
+          "when": {
+            "m": "regionsSnapshotSharingUnblocked",
+            "gt": 0
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Bucket ACLs and RDS snapshots are not read in this version. Whether a public resource was approved is for the consultant to establish.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/s3control/get-public-access-block.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-policy-status.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/ec2/get-snapshot-block-public-access-state.html"
+      ]
+    },
+    {
+      "id": "AWS-REL-02",
+      "cloud": "aws",
+      "control": "REL-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "rds describe-db-instances",
+          "action": "rds:DescribeDBInstances",
+          "regional": true
+        },
+        {
+          "cli": "autoscaling describe-auto-scaling-groups",
+          "action": "autoscaling:DescribeAutoScalingGroups",
+          "regional": true
+        },
+        {
+          "cli": "elbv2 describe-load-balancers",
+          "action": "elasticloadbalancing:DescribeLoadBalancers",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "dbInstances": "RDS DB instances",
+        "singleAzDbInstances": "RDS DB instances without Multi-AZ",
+        "autoScalingGroups": "Auto Scaling groups",
+        "singleAzGroups": "Auto Scaling groups in one Availability Zone",
+        "loadBalancers": "Load balancers",
+        "singleAzLoadBalancers": "Load balancers in one Availability Zone"
+      },
+      "text": "Single-zone: {singleAzDbInstances} of {dbInstances} RDS instances, {singleAzGroups} of {autoScalingGroups} Auto Scaling groups, {singleAzLoadBalancers} of {loadBalancers} load balancers.",
+      "levels": [],
+      "caveat": "Which workloads are critical is not known to the collector, so these counts inform the answer and do not bound it.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-instances.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/autoscaling/describe-auto-scaling-groups.html"
+      ]
+    },
+    {
+      "id": "AWS-REL-03",
+      "cloud": "aws",
+      "control": "REL-03",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "backup list-backup-plans",
+          "action": "backup:ListBackupPlans",
+          "regional": true
+        },
+        {
+          "cli": "backup list-backup-vaults",
+          "action": "backup:ListBackupVaults",
+          "regional": true
+        },
+        {
+          "cli": "backup list-restore-jobs",
+          "action": "backup:ListRestoreJobs",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "backupPlans": "AWS Backup plans",
+        "vaults": "Backup vaults",
+        "lockedVaults": "Backup vaults with Vault Lock",
+        "restoreJobsLast12Months": "AWS Backup restore jobs in the last 12 months"
+      },
+      "text": "{backupPlans} AWS Backup plans; {lockedVaults} of {vaults} vaults locked; {restoreJobsLast12Months} restore jobs in the last 12 months.",
+      "levels": [],
+      "caveat": "Native service backups, copies held in another account and restore tests run outside AWS Backup are not seen, so these counts inform the answer and do not bound it.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/backup/list-backup-vaults.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/backup/list-restore-jobs.html"
+      ]
+    },
+    {
+      "id": "AWS-AUTO-03",
+      "cloud": "aws",
+      "control": "AUTO-03",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "organizations list-policies",
+          "action": "organizations:ListPolicies",
+          "regional": false
+        },
+        {
+          "cli": "config describe-config-rules",
+          "action": "config:DescribeConfigRules",
+          "regional": true
+        },
+        {
+          "cli": "config describe-conformance-packs",
+          "action": "config:DescribeConformancePacks",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "serviceControlPolicies": "Service control policies other than the AWS-managed FullAWSAccess",
+        "configRules": "AWS Config rules",
+        "conformancePacks": "AWS Config conformance packs"
+      },
+      "text": "{serviceControlPolicies} service control policies, {configRules} AWS Config rules and {conformancePacks} conformance packs.",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "serviceControlPolicies",
+                "eq": 0
+              },
+              {
+                "m": "configRules",
+                "eq": 0
+              },
+              {
+                "m": "conformancePacks",
+                "eq": 0
+              }
+            ]
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Service control policies are read only from the management account or a delegated administrator; without them no bound is set. Third-party policy tools are not seen.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/organizations/list-policies.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/configservice/describe-config-rules.html"
+      ]
+    },
+    {
+      "id": "AWS-COST-09",
+      "cloud": "aws",
+      "control": "COST-09",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "organizations list-policies",
+          "action": "organizations:ListPolicies",
+          "regional": false
+        },
+        {
+          "cli": "config describe-config-rules",
+          "action": "config:DescribeConfigRules",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "serviceControlPolicies": "Service control policies other than the AWS-managed FullAWSAccess",
+        "tagPolicies": "Tag policies",
+        "configRules": "AWS Config rules"
+      },
+      "text": "{tagPolicies} tag policies, {serviceControlPolicies} service control policies and {configRules} AWS Config rules.",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "serviceControlPolicies",
+                "eq": 0
+              },
+              {
+                "m": "tagPolicies",
+                "eq": 0
+              },
+              {
+                "m": "configRules",
+                "eq": 0
+              }
+            ]
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Policies are read only from the management account or a delegated administrator; without them no bound is set. Whether a policy concerns cost is not checked.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/organizations/list-policies.html"
+      ]
+    },
+    {
+      "id": "AWS-AUTO-02",
+      "cloud": "aws",
+      "control": "AUTO-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam list-open-id-connect-providers",
+          "action": "iam:ListOpenIDConnectProviders",
+          "regional": false
+        },
+        {
+          "cli": "iam list-users",
+          "action": "iam:ListUsers",
+          "regional": false
+        },
+        {
+          "cli": "iam list-access-keys",
+          "action": "iam:ListAccessKeys",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "oidcProviders": "IAM OpenID Connect identity providers",
+        "usersWithActiveKeys": "IAM users with an active access key"
+      },
+      "text": "{oidcProviders} OpenID Connect providers for federated pipelines; {usersWithActiveKeys} IAM users with an active access key.",
+      "levels": [],
+      "caveat": "Pipelines that run inside AWS use roles without OIDC, and which users serve pipelines is not known, so these counts inform the answer only.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/iam/list-open-id-connect-providers.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-01",
+      "cloud": "aws",
+      "control": "SEC-01",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "securityhub get-enabled-standards",
+          "action": "securityhub:GetEnabledStandards",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "regions": "Regions read",
+        "regionsWithSecurityHub": "Regions where Security Hub is on",
+        "enabledStandards": "Standards enabled, summed over Regions"
+      },
+      "text": "Security Hub is on in {regionsWithSecurityHub} of {regions} Regions, with {enabledStandards} standards enabled in all.",
+      "levels": [],
+      "caveat": "Other posture tools may measure the baseline instead, so this informs the answer only.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/securityhub/get-enabled-standards.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-03",
+      "cloud": "aws",
+      "control": "SEC-03",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "accessanalyzer list-analyzers",
+          "action": "access-analyzer:ListAnalyzers",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "accessAnalyzers": "IAM Access Analyzer analyzers, summed over Regions",
+        "unusedAccessAnalyzers": "Of those, unused-access analyzers"
+      },
+      "text": "{accessAnalyzers} Access Analyzer analyzers, {unusedAccessAnalyzers} of them for unused access.",
+      "levels": [],
+      "caveat": "Findings are not read in this version.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/accessanalyzer/list-analyzers.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-04",
+      "cloud": "aws",
+      "control": "SEC-04",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "secretsmanager list-secrets",
+          "action": "secretsmanager:ListSecrets",
+          "regional": true
+        },
+        {
+          "cli": "iam list-users",
+          "action": "iam:ListUsers",
+          "regional": false
+        },
+        {
+          "cli": "iam list-access-keys",
+          "action": "iam:ListAccessKeys",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "secrets": "Secrets Manager secrets",
+        "secretsWithRotation": "Secrets with rotation on",
+        "usersWithActiveKeys": "IAM users with an active access key"
+      },
+      "text": "{secretsWithRotation} of {secrets} Secrets Manager secrets rotate; {usersWithActiveKeys} IAM users hold an active access key.",
+      "levels": [],
+      "caveat": "Secrets held in other vaults are not seen.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/list-secrets.html"
+      ]
+    },
+    {
+      "id": "AWS-SEC-08",
+      "cloud": "aws",
+      "control": "SEC-08",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "inspector2 batch-get-account-status",
+          "action": "inspector2:BatchGetAccountStatus",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "regions": "Regions read",
+        "regionsWithInspector": "Regions where Amazon Inspector is enabled for the account"
+      },
+      "text": "Amazon Inspector is enabled in {regionsWithInspector} of {regions} Regions.",
+      "levels": [],
+      "caveat": "Other scanners may be in use, and patch compliance is not read in this version.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/inspector2/batch-get-account-status.html"
+      ]
+    },
+    {
+      "id": "AWS-AIR-03",
+      "cloud": "aws",
+      "control": "AIR-03",
+      "use": "prefill",
+      "aiUse": true,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "bedrock list-custom-models",
+          "action": "bedrock:ListCustomModels",
+          "regional": true
+        },
+        {
+          "cli": "bedrock list-provisioned-model-throughputs",
+          "action": "bedrock:ListProvisionedModelThroughputs",
+          "regional": true
+        },
+        {
+          "cli": "bedrock-agent list-agents",
+          "action": "bedrock:ListAgents",
+          "regional": true
+        },
+        {
+          "cli": "bedrock-agent list-knowledge-bases",
+          "action": "bedrock:ListKnowledgeBases",
+          "regional": true
+        },
+        {
+          "cli": "sagemaker list-endpoints",
+          "action": "sagemaker:ListEndpoints",
+          "regional": true
+        },
+        {
+          "cli": "ec2 describe-vpc-endpoints",
+          "action": "ec2:DescribeVpcEndpoints",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "aiResources": "Bedrock custom models, provisioned throughput, agents and knowledge bases, and SageMaker endpoints",
+        "bedrockPrivateEndpoints": "VPC endpoints for Amazon Bedrock"
+      },
+      "text": "{aiResources} AI resources (Bedrock models, agents and knowledge bases; SageMaker endpoints); {bedrockPrivateEndpoints} private endpoints for Bedrock.",
+      "levels": [],
+      "caveat": "On-demand model calls leave no resource to list, so none found does not mean no AI in use. Resources found do show AI in use.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/bedrock/list-custom-models.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/bedrock-agent/list-agents.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/sagemaker/list-endpoints.html"
+      ]
+    },
+    {
+      "id": "AWS-AIR-06",
+      "cloud": "aws",
+      "control": "AIR-06",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "bedrock list-guardrails",
+          "action": "bedrock:ListGuardrails",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "guardrails": "Amazon Bedrock guardrails"
+      },
+      "text": "{guardrails} Amazon Bedrock guardrails defined.",
+      "levels": [],
+      "caveat": "Guardrails from other tools are not seen, and whether policies require them is not read in this version.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/bedrock/list-guardrails.html"
+      ]
+    }
+  ]
+}

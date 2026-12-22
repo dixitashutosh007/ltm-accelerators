@@ -1,0 +1,335 @@
+/**
+ * Well-Architected IQ W3a: the AWS collector, the bundle checks and what cloud data may do to a result.
+ * Design: docs/well-architected-iq/W3-DESIGN.md (E1-E9, accepted 22 Dec 2026).
+ *
+ * The collector runs against a stand-in AWS CLI (fixtures/waiq-collector/fake-aws.py) that answers from recorded
+ * responses: a well-run account (good.json), a poorly run one (poor.json) and one where every read is refused.
+ * Reference scenarios WS25-WS30 use the bundles it writes; their outputs are in golden/well-architected-iq-cloud-data.json.
+ */
+import { describe, it, expect, beforeAll } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, copyFileSync, chmodSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import register from '../src/claims/claims-register.json' with { type: 'json' };
+import {
+  catalogue, evaluateWellArchitectedIq, parseWellArchitectedIqInput, questionPlan, clientView,
+  COLLECTOR_RULES, awsReadPolicy, bundleDigest, checkBundle, rangeOf, RULE,
+  type Answer, type WaiqInput, type WaiqSetup, type WaiqResult, type Bundle
+} from '../src/accelerators/well-architected-iq';
+
+const ROOT = join(__dirname, '..', '..', '..');
+const SCRIPT = join(ROOT, 'Accelerators', 'assets', 'well-architected-iq', 'collectors', 'collect-aws.py');
+const FX = join(__dirname, 'fixtures', 'waiq-collector');
+const DATE = '2026-12-21';
+const NOW = '2026-12-20T09:00:00Z';
+const Q = new Map(catalogue.questions.map(q => [q.id, q]));
+const ALL_AWS_RULES = COLLECTOR_RULES.rules.filter(r => r.cloud === 'aws').map(r => r.id);
+
+function runCollector(fixture: string, extra: string[] = []) {
+  const dir = mkdtempSync(join(tmpdir(), 'waiq-'));
+  copyFileSync(join(FX, 'fake-aws.py'), join(dir, 'aws'));
+  chmodSync(join(dir, 'aws'), 0o755);
+  const out = join(dir, 'bundle.json');
+  const log = join(dir, 'calls.log');
+  execFileSync('python3', [SCRIPT, '--out', out, ...extra], {
+    env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, WAIQ_FIXTURE: fixture, WAIQ_CALLLOG: log, WAIQ_NOW: NOW },
+    stdio: 'pipe'
+  });
+  const text = readFileSync(out, 'utf8');
+  const calls = readFileSync(log, 'utf8').trim().split('\n').map(l => JSON.parse(l));
+  rmSync(dir, { recursive: true, force: true });
+  return { bundle: JSON.parse(text) as Bundle, text, calls };
+}
+
+let good: ReturnType<typeof runCollector>;
+let poor: ReturnType<typeof runCollector>;
+let denied: ReturnType<typeof runCollector>;
+beforeAll(() => {
+  good = runCollector(join(FX, 'good.json'));
+  poor = runCollector(join(FX, 'poor.json'));
+  const fx = JSON.parse(readFileSync(join(FX, 'good.json'), 'utf8'));
+  const refuse: Record<string, unknown> = { 'sts get-caller-identity': fx.responses['sts get-caller-identity'], 'ec2 describe-regions': fx.responses['ec2 describe-regions'] };
+  for (const r of COLLECTOR_RULES.rules) for (const c of r.calls) refuse[c.cli] = { err: 'AccessDenied' };
+  const dir = mkdtempSync(join(tmpdir(), 'waiq-fx-'));
+  writeFileSync(join(dir, 'denied.json'), JSON.stringify({ responses: refuse }));
+  denied = runCollector(join(dir, 'denied.json'));
+  rmSync(dir, { recursive: true, force: true });
+}, 60_000);
+
+/* --------------------------------- collector -------------------------------- */
+
+describe('AWS collector (W3a)', () => {
+  it('declares exactly the calls in collector-rules.json, and every call reads', () => {
+    const declared = JSON.parse(execFileSync('python3', [SCRIPT, '--list-calls'], { encoding: 'utf8' }));
+    const fromRules: Record<string, string[]> = { setup: (COLLECTOR_RULES as any).setupCalls.aws.map((c: any) => c.cli) };
+    for (const r of COLLECTOR_RULES.rules.filter(x => x.cloud === 'aws')) fromRules[r.id] = r.calls.map(c => c.cli);
+    expect(Object.fromEntries(Object.entries(declared).map(([k, v]) => [k, [...(v as string[])].sort()])))
+      .toEqual(Object.fromEntries(Object.entries(fromRules).map(([k, v]) => [k, [...v].sort()])));
+    const verbs = COLLECTOR_RULES.readVerbs.aws;
+    for (const cli of Object.values(fromRules).flat()) expect(verbs.some(v => cli.split(' ')[1].startsWith(v)), cli).toBe(true);
+  });
+
+  it('only ever calls read operations, as the fake CLI logged them', () => {
+    const allowed = new Set([...(COLLECTOR_RULES as any).setupCalls.aws.map((c: any) => c.cli), ...COLLECTOR_RULES.rules.flatMap(r => r.calls.map(c => c.cli))]);
+    for (const run of [good, poor, denied]) for (const c of run.calls) expect(allowed.has(c.cli), c.cli).toBe(true);
+  });
+
+  it('the published read-only policy matches the rules (npm run build:well-architected-iq-questions)', () => {
+    const file = join(ROOT, 'Accelerators', 'assets', 'well-architected-iq', 'collectors', 'aws-read-policy.json');
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(awsReadPolicy());
+    for (const a of awsReadPolicy().Statement[0].Action) expect(a, a).toMatch(/^[a-z0-9-]+:(Describe|List|Get|BatchGet)[A-Za-z]+$/);
+  });
+
+  it('writes bundles the server accepts, with a digest that matches', () => {
+    for (const run of [good, poor, denied]) {
+      expect(checkBundle(run.bundle, 'b', ['aws'], DATE)).toEqual([]);
+      expect(bundleDigest(run.bundle)).toBe(run.bundle.digest);
+      expect(run.bundle.signals.map(s => s.rule).sort()).toEqual([...ALL_AWS_RULES].sort());
+    }
+  });
+
+  it('carries no identifier, name or tag value from the account (E5)', () => {
+    const secrets = ['123456789012', '210987654321', 'alice', 'break.glass', 'ci-deployer', 'acme', 'payroll', 'sg-0', 'vol-0', 'snap-0', 'arn:aws',
+      'o-abc123', 'r-ab12', 'ssoins', 'helpdesk', 'churn-model', 'AKIA', 'web-team', 'finance-ops', 'us-east-1', 'eu-west-2'];
+    for (const run of [good, poor, denied]) for (const s of secrets) expect(run.text.includes(s), s).toBe(false);
+  });
+
+  it('reads the recorded accounts as expected, and retries a throttled call', () => {
+    const m = (run: typeof good, rule: string) => run.bundle.signals.find(s => s.rule === rule)!;
+    expect(m(good, 'AWS-OPS-01').metrics).toEqual({ taggedResources: 4, withOwnerTag: 4, ownerTagShare: 1 });
+    expect(m(poor, 'AWS-OPS-01').metrics).toMatchObject({ ownerTagShare: 0.1 });
+    expect(m(poor, 'AWS-SEC-02').metrics).toEqual({ rootMfa: false, consoleUsers: 1, consoleUsersWithoutMfa: 1, usersWithActiveKeys: 1, samlProviders: 0, identityCenter: false });
+    expect(m(poor, 'AWS-SEC-09').metrics).toMatchObject({ multiRegionTrailLogging: false, regionsWithoutGuardDuty: 2 });
+    expect(m(poor, 'AWS-OPS-07').metrics).toEqual({ inOrganization: false });
+    // poor.json throttles the first EBS default-encryption read; the collector retries and still collects.
+    expect(m(poor, 'AWS-SEC-07').status).toBe('collected');
+    expect(poor.calls.filter(c => c.cli === 'ec2 get-ebs-encryption-by-default').length).toBe(3);
+  });
+
+  it('records refused reads as not permitted, never as weak controls (principle 4)', () => {
+    expect(denied.bundle.signals.every(s => s.status === 'not-permitted' && !s.metrics)).toBe(true);
+    expect(denied.bundle.permissions).toEqual({ base: 'denied', billing: 'not-requested' });
+  });
+
+  it('drops a count when a Region refused the read, so a partial count cannot set a false bound', () => {
+    const fx = JSON.parse(readFileSync(join(FX, 'poor.json'), 'utf8'));
+    fx.responses['config describe-config-rules@eu-west-2'] = { err: 'AccessDenied' };
+    const dir = mkdtempSync(join(tmpdir(), 'waiq-fx-'));
+    writeFileSync(join(dir, 'partial.json'), JSON.stringify(fx));
+    const run = runCollector(join(dir, 'partial.json'));
+    rmSync(dir, { recursive: true, force: true });
+    const s = run.bundle.signals.find(x => x.rule === 'AWS-AUTO-03')!;
+    expect(s.status).toBe('partial');
+    expect(s.metrics).toEqual({ serviceControlPolicies: 0, conformancePacks: 0 });
+    expect(s.reason).toContain('config describe-config-rules');
+    expect(rangeOf(RULE.get('AWS-AUTO-03')!, s.metrics!)).toEqual({ min: 0, max: 4 });
+  });
+
+  it('the recorded bundle the browser test loads is the current collector output for poor.json', () => {
+    const file = join(FX, 'bundle-poor.json');
+    if (process.env.UPDATE_GOLDEN) writeFileSync(file, poor.text);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(poor.bundle);
+  });
+
+  it('makes no call in a dry run', () => {
+    // No aws executable on the path: any call would fail.
+    const python = execFileSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim();
+    const out = execFileSync(python, [SCRIPT, '--dry-run'], { encoding: 'utf8', env: { ...process.env, PATH: '/nonexistent' } });
+    expect(out).toContain('aws iam list-users');
+  });
+});
+
+/* ------------------------------- bundle checks ------------------------------ */
+
+describe('bundle checks (W3a)', () => {
+  const setup: WaiqSetup = { mode: 'workshop', scope: 'estate', clouds: ['aws'], aiUse: 'production' };
+  const req = (bundles: unknown[], answers: Record<string, Answer> = {}) => ({ setup, answers, assessedOn: DATE, bundles });
+  const errorsOf = (body: unknown, verifiedRules?: string[]) => { const p = parseWellArchitectedIqInput(body, { verifiedRules }); return p.ok ? [] : p.errors; };
+
+  it('rejects a bundle changed after collection', () => {
+    const b = structuredClone(good.bundle);
+    (b.signals[0].metrics as any).withOwnerTag = 3;
+    expect(errorsOf(req([b])).join(' ')).toContain('does not match the content');
+  });
+  it('rejects text smuggled into a metric, unknown metrics and unknown rules', () => {
+    const b = structuredClone(good.bundle);
+    (b.signals[0].metrics as any).withOwnerTag = 'acme-payroll';
+    (b.signals[1].metrics as any).accountName = 1;
+    b.signals.push({ rule: 'AWS-NOPE', status: 'collected', metrics: {} });
+    b.digest = bundleDigest(b);
+    const e = errorsOf(req([b])).join(' ');
+    expect(e).toContain('expected a number from 0 or a yes/no value');
+    expect(e).toContain('not a metric of AWS-OPS-07');
+    expect(e).toContain('unknown rule');
+  });
+  it('rejects a bundle for a cloud not in scope, two bundles for one cloud, and an older collector', () => {
+    expect(errorsOf({ ...req([good.bundle]), setup: { ...setup, clouds: ['azure'] } }).join(' ')).toContain('not a cloud in scope');
+    expect(errorsOf(req([good.bundle, poor.bundle])).join(' ')).toContain('one bundle per cloud');
+    const old = structuredClone(good.bundle); old.collector.rulesVersion = '0.0.9'; old.digest = bundleDigest(old);
+    expect(errorsOf(req([old])).join(' ')).toContain('download the current script');
+  });
+  it('accepts the log in the file but leaves it out of the digest', () => {
+    const b = structuredClone(good.bundle); (b as any).log = [];
+    expect(errorsOf(req([b]))).toEqual([]);
+  });
+  it('accepts automated evidence only from a verified signal showing at least the stated level (E8)', () => {
+    const sec09 = { 'SEC-09-Q1': { value: 'o1', evidence: 'automated' } } as Record<string, Answer>;
+    expect(errorsOf(req([], sec09)).join(' ')).toContain('needs current cloud data');
+    expect(errorsOf(req([good.bundle], sec09)).join(' ')).toContain('not yet verified');
+    expect(errorsOf(req([good.bundle], sec09), ALL_AWS_RULES)).toEqual([]);
+    expect(errorsOf(req([good.bundle], { 'SEC-09-Q1': { value: 'o2', evidence: 'automated' } }), ALL_AWS_RULES).join(' ')).toContain('shows at least level 1');
+  });
+  it('asks for a reason when an answer departs from a level the cloud data fixes, before the client view (E3)', () => {
+    // poor.json: no logging multi-Region trail, so the data fixes SEC-09 at level 0.
+    const ans = (a: Answer) => ({ ...build(AWS, 3, { 'SEC-09-Q1': a }), bundles: [poor.bundle] });
+    const noReason = evaluateWellArchitectedIq(ans({ value: 'o2' }));
+    expect(noReason.readyForClient).toBe(false);
+    expect(noReason.clientBlockers.join(' ')).toContain('Give a reason for 1 answer');
+    const withReason = evaluateWellArchitectedIq(ans({ value: 'o2', overrideReason: 'Trail in the log archive account, outside this scan.' }));
+    expect(withReason.readyForClient).toBe(true);
+    expect(withReason.cloudData!.overrides).toEqual([{ control: 'SEC-09', cloud: 'aws', proposed: 0, answer: 2, reason: 'Trail in the log archive account, outside this scan.' }]);
+    expect(evaluateWellArchitectedIq(ans({ value: 'o0' })).cloudData!.overrides).toEqual([]);
+    expect(errorsOf(req([poor.bundle], { 'SEC-09-Q1': { value: 'o2' } }))).toEqual([]);
+  });
+});
+
+/* ---------------------------- reference scenarios --------------------------- */
+
+const at = (qid: string, level: number): Answer => {
+  const q = Q.get(qid)!;
+  if (q.type === 'rating') return { value: level, rationale: `Consultant rating for ${qid}` };
+  return { value: ([...q.options].reverse().find(o => o.maturity <= level) ?? q.options[0]).id };
+};
+function build(setup: WaiqSetup, level: number, extra: Record<string, Answer> = {}): WaiqInput {
+  const answers: Record<string, Answer> = {};
+  for (const q of questionPlan(setup).questions) answers[q.id] = at(q.id, level);
+  return { setup, answers: { ...answers, ...extra }, assessedOn: DATE };
+}
+const AWS: WaiqSetup = { mode: 'workshop', scope: 'estate', clouds: ['aws'], aiUse: 'production' };
+const REASON = 'Organisation trail and GuardDuty run from the security account, outside this scan.';
+
+type Case = { input: () => WaiqInput; verified?: string[] };
+const CASES: Record<string, Case> = {
+  'WS25 AWS at level 3, poor account, checks not yet verified': { input: () => ({ ...build(AWS, 3, { 'SEC-09-Q1': { ...at('SEC-09-Q1', 3), overrideReason: REASON } }), bundles: [poor.bundle] }) },
+  'WS26 the same with every check verified: notes, no score change': { input: () => ({ ...build(AWS, 3, { 'SEC-09-Q1': { ...at('SEC-09-Q1', 3), overrideReason: REASON } }), bundles: [poor.bundle] }), verified: ALL_AWS_RULES },
+  'WS27 well-run account, verified, automated evidence where the data shows it': {
+    input: () => ({ ...build(AWS, 3, { 'SEC-09-Q1': { value: 'o1', evidence: 'automated' } }), bundles: [good.bundle] }), verified: ALL_AWS_RULES
+  },
+  'WS28 AI use unknown, cloud data shows AI, verified: flagged, no score change': {
+    input: () => ({ ...build({ ...AWS, aiUse: 'unknown' }, 3, { 'SEC-09-Q1': { ...at('SEC-09-Q1', 3), overrideReason: REASON } }), bundles: [poor.bundle] }), verified: ALL_AWS_RULES
+  },
+  'WS29 stale bundle: shown, not used': { input: () => ({ ...build(AWS, 3), assessedOn: '2027-02-15', bundles: [poor.bundle] }) },
+  'WS30 every read refused': { input: () => ({ ...build(AWS, 3), bundles: [denied.bundle] }) }
+};
+
+function view(r: WaiqResult) {
+  return {
+    overall: r.overall.score, pillars: Object.fromEntries(r.pillars.map(p => [p.id, p.score])),
+    confidence: Object.fromEntries(r.pillars.map(p => [p.id, p.confidence && `${p.confidence.value} ${p.confidence.band}`])),
+    findings: r.findings.map(f => `${f.severity} ${f.control} ${f.answer}${f.answer === 'level' ? ' ' + f.level : ''}${f.appliedRules.length ? ' capped by ' + f.appliedRules.map(a => a.rule).join(',') : ''}${f.cloudData ? ' [cloud data]' : ''}`),
+    worksWell: r.worksWell.map(w => `${w.control} ${w.level} ${w.evidence}${w.cloudData ? ' [cloud data]' : ''}`),
+    reportedNotEvidenced: r.reportedNotEvidenced.map(w => `${w.control} ${w.level}${w.cloudData ? ' [cloud data]' : ''}`),
+    cloudData: r.cloudData && {
+      bundles: r.cloudData.bundles.map(b => `${b.cloud} ${b.ageDays} days${b.stale ? ' stale' : ''} ${b.permissions.base}`),
+      signals: r.cloudData.signals.map(s => `${s.rule} ${s.status}${s.min !== null ? ` ${s.min}-${s.max}` : ''}${s.verified ? ' verified' : ''}`),
+      proposals: r.cloudData.proposals.map(p => `${p.control} ${p.cloud} level ${p.level} (${p.value})`),
+      disagreements: r.cloudData.disagreements.map(d => `${d.control} ${d.cloud} stated ${d.stated}, at most ${d.max}`),
+      overrides: r.cloudData.overrides.map(o => `${o.control} ${o.cloud} proposed ${o.proposed}, answered ${o.answer}: ${o.reason}`),
+      aiUseNotDeclared: r.cloudData.aiUseNotDeclared.map(a => `${a.cloud}${a.verified ? ' verified' : ''}`),
+      notes: r.cloudData.notes
+    },
+    heuristics: r.coverage.heuristics
+  };
+}
+
+describe('Well-Architected IQ with cloud data: reference scenarios WS25-WS30 (golden outputs)', () => {
+  const file = join(__dirname, 'golden', 'well-architected-iq-cloud-data.json');
+  let actual: Record<string, unknown>;
+  beforeAll(() => {
+    actual = Object.fromEntries(Object.entries(CASES).map(([n, c]) => [n, view(evaluateWellArchitectedIq(c.input(), { verifiedRules: c.verified }))]));
+    if (process.env.UPDATE_GOLDEN) writeFileSync(file, JSON.stringify(actual, null, 2) + '\n');
+  });
+
+  it('every scenario passes the contract', () => {
+    for (const [n, c] of Object.entries(CASES)) {
+      const p = parseWellArchitectedIqInput(c.input(), { verifiedRules: c.verified });
+      expect(p.ok ? [] : p.errors, n).toEqual([]);
+    }
+  });
+  it('match the approved golden file', () => {
+    expect(existsSync(file), 'run UPDATE_GOLDEN=1 npx vitest run well-architected-iq-collector').toBe(true);
+    expect(actual).toEqual(JSON.parse(readFileSync(file, 'utf8')));
+  });
+});
+
+/* -------------------------------- invariants -------------------------------- */
+
+describe('what cloud data may and may not do (E3, E4, E8)', () => {
+  const strip = (i: WaiqInput): WaiqInput => {
+    const { bundles: _b, ...rest } = i;
+    return { ...rest, answers: Object.fromEntries(Object.entries(rest.answers).map(([k, a]) => [k, { ...a, overrideReason: undefined, evidence: a.evidence === 'automated' ? undefined : a.evidence }])) };
+  };
+  const scores = (r: WaiqResult) => [r.overall.score, ...r.pillars.map(p => p.score), r.aiReadiness.score];
+
+  it('never changes a score, verified or not', () => {
+    for (const [n, c] of Object.entries(CASES)) {
+      const i = c.input();
+      expect(scores(evaluateWellArchitectedIq(i, { verifiedRules: c.verified })), n).toEqual(scores(evaluateWellArchitectedIq(strip(i))));
+    }
+  });
+  it('raises confidence, never a level, when automated evidence is accepted (WS27)', () => {
+    const c = CASES['WS27 well-run account, verified, automated evidence where the data shows it'];
+    const i = c.input();
+    const withData = evaluateWellArchitectedIq(i, { verifiedRules: c.verified });
+    const without = evaluateWellArchitectedIq(strip(i));
+    expect(scores(withData)).toEqual(scores(without));
+    const sec = (r: WaiqResult) => r.pillars.find(p => p.id === 'SEC')!.confidence!.value;
+    expect(sec(withData)).toBeGreaterThan(sec(without));
+  });
+  it('flags AI found when the set-up records no AI use, and changes no score (WS28)', () => {
+    const c = CASES['WS28 AI use unknown, cloud data shows AI, verified: flagged, no score change'];
+    const r = evaluateWellArchitectedIq(c.input(), { verifiedRules: c.verified });
+    expect(r.cloudData!.aiUseNotDeclared.map(a => a.cloud)).toEqual(['aws']);
+    expect(r.cloudData!.notes.join(' ')).toContain('record it as pilots or production');
+    expect(evaluateWellArchitectedIq({ ...c.input(), setup: { ...AWS } }, { verifiedRules: c.verified }).cloudData!.aiUseNotDeclared).toEqual([]);
+  });
+  it('a level the cloud data allows never raises a disagreement', () => {
+    const r = evaluateWellArchitectedIq({ ...build(AWS, 0), bundles: [poor.bundle] });
+    expect(r.cloudData!.disagreements).toEqual([]);
+  });
+  it('without a bundle, a result carries no cloud data', () => {
+    expect(evaluateWellArchitectedIq(build(AWS, 2)).cloudData).toBeNull();
+  });
+  it('the client view carries no cloud data (E3, E8)', () => {
+    const c = CASES['WS26 the same with every check verified: notes, no score change'];
+    const v = clientView(evaluateWellArchitectedIq(c.input(), { verifiedRules: c.verified }));
+    expect('cloudData' in v).toBe(false);
+    const text = JSON.stringify(v);
+    expect(text).not.toContain('Cloud data');
+    expect(text).not.toContain('overrideReason');
+  });
+});
+
+describe('collector rules data', () => {
+  it('every rule names a catalogue control with an automated signal for its cloud, and its metrics are used', () => {
+    for (const r of COLLECTOR_RULES.rules) {
+      const c = catalogue.controls.find(x => x.id === r.control)!;
+      expect(c, r.id).toBeDefined();
+      expect((c.evidence as any).automated?.[r.cloud]?.length, r.id).toBeGreaterThan(0);
+      for (const k of r.text.match(/\{(\w+)%?\}/g) ?? []) expect(k.replace(/[{}%]/g, '') in r.metrics, `${r.id} ${k}`).toBe(true);
+      expect(r.verified, `${r.id}: verified needs a sandbox run (E8)`).toBe(false);
+      expect(r.docs.every(u => u.startsWith('https://docs.aws.amazon.com/')), r.id).toBe(true);
+    }
+  });
+  it('ranges: a metric not read sets no bound, and several conditions narrow', () => {
+    const r = RULE.get('AWS-SEC-09')!;
+    expect(rangeOf(r, {})).toEqual({ min: 0, max: 4 });
+    expect(rangeOf(r, { multiRegionTrailLogging: true, regions: 2, regionsWithoutGuardDuty: 0 })).toEqual({ min: 1, max: 4 });
+    expect(rangeOf(r, { multiRegionTrailLogging: true, regions: 2, regionsWithoutGuardDuty: 1 })).toEqual({ min: 0, max: 1 });
+    expect(rangeOf(r, { multiRegionTrailLogging: true, regions: 2, regionsWithoutGuardDuty: 2 })).toEqual({ min: 0, max: 0 });
+  });
+  it('the heuristics behind the rules are in the claims register', () => {
+    for (const id of COLLECTOR_RULES.claimIds) expect((register as any).claims.some((c: any) => c.id === id), id).toBe(true);
+  });
+});

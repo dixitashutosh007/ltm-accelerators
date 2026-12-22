@@ -56,3 +56,10 @@ tbody th[scope="row"] { text-transform: none; letter-spacing: 0; font-size: 14px
   .steps { position: static; }
   .per-cloud-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Cloud data from the collectors (W3a) */
+.cloud-data { border-left: 3px solid var(--vt-accent, #2b6cb0); background: rgba(43, 108, 176, 0.06); padding: 0.5rem 0.75rem; margin: 0.75rem 0; border-radius: 4px; }
+.cloud-data ul { margin: 0.25rem 0; }
+.cloud-data textarea { width: 100%; min-height: 3.5rem; }
+.cloud-note { color: #8a4b00; margin-top: 0.25rem; }
+.cloud-card .bundles li { margin: 0.25rem 0; }

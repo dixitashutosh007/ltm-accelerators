@@ -1,0 +1,464 @@
+{
+  "format": "waiq-bundle",
+  "formatVersion": 1,
+  "collector": {
+    "name": "waiq-collect-aws",
+    "version": "0.1.0",
+    "rulesVersion": "0.1.0"
+  },
+  "collectedAt": "2026-12-20T09:00:00Z",
+  "collectedBy": "client",
+  "cloud": "aws",
+  "scope": {
+    "kind": "account",
+    "hash": "2a33349e7e606a8a",
+    "regions": 2
+  },
+  "permissions": {
+    "base": "granted",
+    "billing": "not-requested"
+  },
+  "signals": [
+    {
+      "rule": "AWS-OPS-01",
+      "status": "collected",
+      "metrics": {
+        "taggedResources": 10,
+        "withOwnerTag": 1,
+        "ownerTagShare": 0.1
+      }
+    },
+    {
+      "rule": "AWS-OPS-07",
+      "status": "collected",
+      "metrics": {
+        "inOrganization": false
+      }
+    },
+    {
+      "rule": "AWS-SEC-01",
+      "status": "collected",
+      "metrics": {
+        "regions": 2,
+        "regionsWithSecurityHub": 2,
+        "enabledStandards": 2
+      }
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "status": "collected",
+      "metrics": {
+        "rootMfa": false,
+        "usersWithActiveKeys": 1,
+        "consoleUsers": 1,
+        "consoleUsersWithoutMfa": 1,
+        "samlProviders": 0,
+        "identityCenter": false
+      }
+    },
+    {
+      "rule": "AWS-SEC-03",
+      "status": "collected",
+      "metrics": {
+        "accessAnalyzers": 4,
+        "unusedAccessAnalyzers": 2
+      }
+    },
+    {
+      "rule": "AWS-SEC-04",
+      "status": "collected",
+      "metrics": {
+        "secrets": 2,
+        "secretsWithRotation": 2,
+        "usersWithActiveKeys": 1
+      }
+    },
+    {
+      "rule": "AWS-SEC-05",
+      "status": "collected",
+      "metrics": {
+        "securityGroupsInUse": 2,
+        "openAdminPortsInUse": 2
+      }
+    },
+    {
+      "rule": "AWS-SEC-07",
+      "status": "collected",
+      "metrics": {
+        "regions": 2,
+        "regionsWithoutDefaultEncryption": 2,
+        "volumes": 2,
+        "unencryptedVolumes": 1,
+        "dbInstances": 2,
+        "unencryptedDbInstances": 0
+      }
+    },
+    {
+      "rule": "AWS-SEC-08",
+      "status": "collected",
+      "metrics": {
+        "regions": 2,
+        "regionsWithInspector": 2
+      }
+    },
+    {
+      "rule": "AWS-SEC-09",
+      "status": "collected",
+      "metrics": {
+        "multiRegionTrailLogging": false,
+        "organizationTrail": false,
+        "logFileValidation": false,
+        "regions": 2,
+        "regionsWithoutGuardDuty": 2
+      }
+    },
+    {
+      "rule": "AWS-SEC-12",
+      "status": "collected",
+      "metrics": {
+        "accountBlockPublicAccess": false,
+        "buckets": 1,
+        "publicBuckets": 1,
+        "regions": 2,
+        "regionsSnapshotSharingUnblocked": 2,
+        "publicSnapshots": 1
+      }
+    },
+    {
+      "rule": "AWS-REL-02",
+      "status": "collected",
+      "metrics": {
+        "dbInstances": 2,
+        "singleAzDbInstances": 0,
+        "autoScalingGroups": 2,
+        "singleAzGroups": 0,
+        "loadBalancers": 2,
+        "singleAzLoadBalancers": 0
+      }
+    },
+    {
+      "rule": "AWS-REL-03",
+      "status": "collected",
+      "metrics": {
+        "backupPlans": 2,
+        "vaults": 2,
+        "lockedVaults": 2,
+        "restoreJobsLast12Months": 2
+      }
+    },
+    {
+      "rule": "AWS-COST-09",
+      "status": "collected",
+      "metrics": {
+        "serviceControlPolicies": 0,
+        "tagPolicies": 0,
+        "configRules": 0
+      }
+    },
+    {
+      "rule": "AWS-AUTO-02",
+      "status": "collected",
+      "metrics": {
+        "oidcProviders": 1,
+        "usersWithActiveKeys": 1
+      }
+    },
+    {
+      "rule": "AWS-AUTO-03",
+      "status": "collected",
+      "metrics": {
+        "serviceControlPolicies": 0,
+        "configRules": 0,
+        "conformancePacks": 0
+      }
+    },
+    {
+      "rule": "AWS-AIR-03",
+      "status": "collected",
+      "metrics": {
+        "aiResources": 2,
+        "bedrockPrivateEndpoints": 1
+      }
+    },
+    {
+      "rule": "AWS-AIR-06",
+      "status": "collected",
+      "metrics": {
+        "guardrails": 0
+      }
+    }
+  ],
+  "digest": "255ff99227c97b0485663e1ed82fc12710be4084c7a5dab235a3b7350370c89e",
+  "log": [
+    {
+      "rule": "AWS-AIR-03",
+      "call": "bedrock list-custom-models",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-AIR-03",
+      "call": "bedrock list-provisioned-model-throughputs",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-AIR-03",
+      "call": "bedrock-agent list-agents",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-AIR-03",
+      "call": "bedrock-agent list-knowledge-bases",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-AIR-03",
+      "call": "ec2 describe-vpc-endpoints",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-AIR-03",
+      "call": "sagemaker list-endpoints",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-AIR-06",
+      "call": "bedrock list-guardrails",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-AUTO-02",
+      "call": "iam list-open-id-connect-providers",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-AUTO-03",
+      "call": "config describe-conformance-packs",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-AUTO-03",
+      "call": "organizations list-policies",
+      "outcome": "AWSOrganizationsNotInUseException",
+      "count": 1
+    },
+    {
+      "rule": "AWS-COST-09",
+      "call": "config describe-config-rules",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-COST-09",
+      "call": "organizations list-policies",
+      "outcome": "AWSOrganizationsNotInUseException",
+      "count": 2
+    },
+    {
+      "rule": "AWS-OPS-01",
+      "call": "resourcegroupstaggingapi get-resources",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-OPS-07",
+      "call": "organizations describe-organization",
+      "outcome": "AWSOrganizationsNotInUseException",
+      "count": 1
+    },
+    {
+      "rule": "AWS-REL-02",
+      "call": "autoscaling describe-auto-scaling-groups",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-REL-02",
+      "call": "elbv2 describe-load-balancers",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-REL-03",
+      "call": "backup list-backup-plans",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-REL-03",
+      "call": "backup list-backup-vaults",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-REL-03",
+      "call": "backup list-restore-jobs",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-01",
+      "call": "securityhub get-enabled-standards",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "call": "iam get-account-summary",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "call": "iam get-login-profile",
+      "outcome": "NoSuchEntity",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "call": "iam get-login-profile",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "call": "iam list-access-keys",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "call": "iam list-mfa-devices",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "call": "iam list-saml-providers",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "call": "iam list-users",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-02",
+      "call": "sso-admin list-instances",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-03",
+      "call": "accessanalyzer list-analyzers",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-04",
+      "call": "secretsmanager list-secrets",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-05",
+      "call": "ec2 describe-network-interfaces",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-05",
+      "call": "ec2 describe-security-groups",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-07",
+      "call": "ec2 describe-volumes",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-07",
+      "call": "ec2 get-ebs-encryption-by-default",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-07",
+      "call": "rds describe-db-instances",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-08",
+      "call": "inspector2 batch-get-account-status",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-09",
+      "call": "cloudtrail describe-trails",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-09",
+      "call": "guardduty list-detectors",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-12",
+      "call": "ec2 describe-snapshots",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-12",
+      "call": "ec2 get-snapshot-block-public-access-state",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "AWS-SEC-12",
+      "call": "s3api get-bucket-policy-status",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-12",
+      "call": "s3api list-buckets",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-12",
+      "call": "s3control get-public-access-block",
+      "outcome": "NoSuchPublicAccessBlockConfiguration",
+      "count": 1
+    },
+    {
+      "rule": "setup",
+      "call": "ec2 describe-regions",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "setup",
+      "call": "sts get-caller-identity",
+      "outcome": "ok",
+      "count": 1
+    }
+  ]
+}
