@@ -4,7 +4,7 @@
 **Reviewers:** five AI practice-lead agents: cloud and modernization, resilience, FinOps and cost, strategy, and sovereignty and compliance. They advise; the product owner decides. Their reports are in `reviews/w2-scenarios/`.
 **Purpose:** the gate before scores may be shown to clients. Each lead re-ran WS1–WS19, checked how their calibration findings were built, and said whether they would sign each result in front of a client.
 
-**Status:** awaiting the owner's decisions in section 4. Nothing has been changed yet.
+**Status:** all defaults accepted by the owner on 22 Dec 2026 and built (sections 6 and 7). The release gate (V21) is still open: the leads who did not sign WS5, WS16 and WS19 must recheck them, and counsel must approve the notice text.
 
 ## 1. Verdict
 
@@ -92,6 +92,51 @@ The FinOps lead accepts the recommended V7 as "the minimum before client release
 |---|---|---|
 | V21 | When to lift the "not for clients" banner | **After V1–V7 are built and WS5, WS16 and WS19 are re-checked by the leads who did not sign them, and after counsel approves the pinned notice text (V8).** The strategy lead would lift it after V1–V3; the sovereignty lead wants V5, V8 and counsel first. I recommend the stricter of the two |
 
-## 5. Engine and catalogue versions if accepted
+## 5. Versions
 
-Engine 0.3.0, rules 0.3.0 and catalogue 0.5.1 (V5). Goldens are regenerated with each change explained, as AGENT.md requires. The new scenarios bring the set to WS1–WS24.
+Engine 0.3.0, rules 0.3.0 and catalogue 0.5.1 (V5). The new scenarios bring the set to WS1–WS24.
+
+## 6. How the decisions were built
+
+| # | Where |
+|---|---|
+| V1 | `client-view.ts`: when core posture is insufficient, the headline, confidence, lowest pillars, below-target list, caps, per-cloud scores and every core pillar's score, confidence and cap are withheld. The page shows "Withheld: insufficient information". Engine test on WS5, browser test with every answer Unknown |
+| V2 | `evaluate.ts`: `missingShare` over core-posture controls only; `aiReadiness.sufficient` and `missingShare` over AI weight; a new `ai-readiness-insufficient` notice. The client view withholds the AI readiness score when either test fails. Test: the four AI settings give the same core score, sufficiency and missing share |
+| V3 | `engine-rules.json`: plain reasons; the AI-use fold has its own next step. Test: no result (outside the claim ids in `coverage.heuristics`) contains a review or decision code |
+| V4 | `engine-rules.json`: `reasonUnknown` and `nextStepUnknown` for the three control-triggered rules; `AppliedRule` carries `trigger`, `confirmed` and `nextStep`. `cap.by` carries `notConfirmed`, and the page adds "(Unknown or not answered)". `unknownNextStep` for REL-04 |
+| V5 | Catalogue 0.5.1: `capsPillar` on SEC-04 and SEC-05; owner sign-off 0.5.1. WS20 |
+| V6 | `weakestLink.acrossClouds`: `lowest` by default, `share` for COST; `cap.combined` says which. WS21 |
+| V7 | `Finding.spendShare` when spend shares are given for more than one cloud; the page shows "Affects N% of cloud spend" on COST and SUS findings. Step-down deferred to W4 |
+| V8 | Notice text in `engine-rules.json` (`notices`); `engine-rules.json` added to the language check, with `non-compliant`, `compliant` and `meets the requirements of` banned in Well-Architected IQ text only (other accelerators may say "non-compliant" of a resource); the golden view records notice text; overlays named in full. `counselReview: "pending"` marks the text for counsel |
+| V9 | Sort key: severity band, priority, weight, confirmed before Unknown, pillar, control, cloud. Test over every scenario |
+| V10 | `overall.lowestPillars { pillars, score, allTied }` on displayed scores (replaces `lowestPillar`) |
+| V11 | `confidence.lowWhenCappingUnknown` replaces `lowWhenWeightUnknown: 3` |
+| V12 | `untestedDesign.when.orFlag: recovery-capability-gap`; discounted designs go to `reportedNotEvidenced` with a `note` ("Designed, not yet proven by a test: …"); no new cap (resilience lead SD3) |
+| V13 | A control held down only by a control-triggered rule, whose stated level meets its target, folds into the trigger's finding when the trigger raises one (a blank trigger raises none, so the capped finding stays). `rules.foldIntoTrigger` |
+| V14 | Page: AI card with "Indicative", coverage, held-at cap and insufficient state; confidence reasons; cap notes with cloud, share and Unknown; ties; "Gaps confirmed" and "What the organisation could not confirm"; control names in "Also covers"; plain "not rated" reasons (engine); the spend-share input label; "No gap among the N questions asked" in executive mode |
+| V15 | W2-DESIGN sections 3, 4, 7, 8 and 11; claims CLM-WAF-002, 006 to 012 revised; the Sovereign IQ pointer recorded as deferred in W2-CALIBRATION section 4 |
+| V16 | `targetLevel.byControl.AUTO-08: 2` |
+| V17 | WS20 to WS24 added; WS14 markets moved to EU and UK |
+| V18, V19 | Deferred to W4 |
+| V20 | Passed to counsel with the pinned notice text |
+
+## 7. Golden diff (AGENT.md rule 3)
+
+The golden view now also records `lowestPillars`, the notice text, each finding's share of spend (multi-cloud scenarios with shares), and whether a reported item is an unproven design. Scores changed only where SEC-04 or SEC-05 now cap Security (V5). Every other change is in findings, lists or labels.
+
+| Scenario | Change | Cause |
+|---|---|---|
+| WS1 | SEC 2.0→1.5 (stacked: SEC-05 at 0 and SEC-09 Unknown); core 1.7→1.6; OPS confidence Medium→Low (OPS-07 Unknown); findings 43→41: SEC-05 High→Critical, REL-11 folds into REL-01, AUTO-08 at level 2 no longer a finding; Criticals 5→6; SEC-04 moves from works well to reported, not yet evidenced; missing share 0.16→0.15 | V5, V11, V13, V16, V2 |
+| WS2 | Criticals 9→10 (SEC-04 at 0 on Azure); SEC-05 on AWS reported, not yet evidenced; order of findings | V5, V9 |
+| WS3, WS7, WS8, WS9, WS13, WS18, WS19 | Stated SEC-04 and SEC-05 move to reported, not yet evidenced | V5 |
+| WS4, WS8, WS14 | One AUTO-08 finding (level 2) removed | V16 |
+| WS5 | Criticals 13→15 (SEC-04 and SEC-05 Unknown); AUTO-08 High 6→High 4; AI readiness insufficient | V5, V16, V2 |
+| WS9 | REL findings 3→1: REL-04 and REL-11 listed under REL-01 | V13 |
+| WS10 | Findings 36→34: COST-07 folds into COST-01, AUTO-08 removed; REL-12 listed as designed, not yet proven; SEC-04 reported, not yet evidenced | V13, V16, V12, V5 |
+| WS14 | Overlay notice names the EU and UK; missing share 0.06→0.07 | V17, V2 |
+| WS15 | REL-11 and REL-12 listed as designed, not yet proven | V12 |
+| WS16 | Lowest pillars COST and SUS tied at 1.0 | V10 |
+| WS19 | Missing share 0.13→0; AI readiness insufficient; the AI finding's next step | V2, V3 |
+| WS20–WS24 | New | V5, V6, V17 |
+
+Headline scores in WS2 to WS19 are unchanged. The leads' measured effects (WS1 SEC 1.5 and core 1.6; WS20 SEC 2.0 and core 3.7; WS21 COST 3.8; WS22 REL 3.1; WS23 REL 3.3; WS24 COST 1.0, SUS 0.4, core 1.6) all reproduce.

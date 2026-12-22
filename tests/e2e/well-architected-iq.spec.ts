@@ -6,6 +6,7 @@
  *   - contract errors from the server are shown; save to file and load again;
  *   - calibration: core posture with AI readiness beside it; unanswered questions listed to complete and the client view
  *     closed until they are answered; Not applicable on AI readiness for one cloud only;
+ *   - scenario review: with too little information the client view shows no score anywhere (V1);
  *   - WCAG 2.2 AA; usable at 360px.
  * The fake API runs the real Lambda handler.
  */
@@ -91,8 +92,10 @@ test('executive, estate: every question asked renders and can be answered; score
   expect(sent.body).not.toHaveProperty('client');
   await expect(page.getByRole('heading', { name: 'Core posture' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'AI readiness', exact: true })).toBeVisible();
-  await expect(page.getByText('Indicative', { exact: true })).toBeVisible();
+  // Core posture and AI readiness both carry the indicative label in executive mode (scenario review V14).
+  await expect(page.getByText('Indicative', { exact: true })).toHaveCount(2);
   await expect(page.getByText(/not a compliance verdict/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Gaps confirmed/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show client view' })).toBeEnabled();
   await expect(page.locator('#pillars-h + .table-wrap tbody tr')).toHaveCount(8);
   await expect(page.getByText('Not asked in executive mode')).toBeVisible();
@@ -145,6 +148,30 @@ test('two clouds: a per-cloud answer, the weakest cloud named, and the client vi
   expect(scored.at(-1)!.query).toEqual({ view: 'client' });
   expect(JSON.stringify(scored.at(-1)!.data)).not.toContain('IAM standard v2');
   await expect(page.locator('body')).not.toContainText('IAM standard v2');
+});
+
+test('too little information: the client view shows no score anywhere, and Unknowns are listed as could not confirm', async ({ page }) => {
+  test.setTimeout(90_000);
+  await setUp(page, { mode: 'executive', clouds: ['AWS'] });
+  const steps = page.locator('nav.steps li button');
+  const n = await steps.count();
+  for (let i = 0; i < n - 1; i++) {
+    await steps.nth(i).click();
+    const cards = page.locator('section.question');
+    for (let k = 0; k < await cards.count(); k++) await cards.nth(k).locator('label.option', { hasText: 'Unknown' }).click();
+  }
+  await score(page);
+  await expect(page.locator('#overall-h + .overall .big')).toHaveText('Insufficient information to score');
+  await expect(page.getByRole('heading', { name: /^What the organisation could not confirm/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Gaps confirmed/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show client view' }).click();
+  await expect(page.getByText('Client view: rationales and document references are removed by the server.')).toBeVisible();
+  const data = scored.at(-1)!.data;
+  expect(data.overall.score).toBeNull();
+  expect(data.pillars.every((p: any) => p.score === null)).toBe(true);
+  await expect(page.locator('#pillars-h + .table-wrap tbody td.score-cell', { hasText: 'Withheld: insufficient information' })).toHaveCount(8);
+  await expect(page.locator('body')).not.toContainText(/\d\.\d of 4/);
+  await axe(page, 'client view, insufficient');
 });
 
 test('server contract errors are shown, and a missing rationale can be fixed', async ({ page }) => {

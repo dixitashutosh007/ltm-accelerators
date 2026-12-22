@@ -15494,10 +15494,10 @@
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "cloud-modernization-lead (agent); approver: product owner",
-      "lastReviewed": "2026-12-21",
-      "nextReview": "2027-06-20",
-      "basisNote": "LTM judgement on which controls most often decide the outcome of a cloud incident. What would settle it: practice-lead review in W1 and the W2 scoring audit (npm run audit:engines). Basis adopted after the W1 practice-lead review (CML-33): base weight starts from the highest AWS 'level of risk exposed' among the linked best practices (High = 2, Medium or Low = 1); weight 3 is reserved for controls whose failure directly exposes data or stops recovery; deviations are written down per control. Pillar scores are weight-normalised, so adding controls to a pillar does not inflate it (STL-23).",
-      "notes": "Referenced from controls.json (W1). Weights raised to 2 in review 0.2.0: OPS-02 (new operating-model control), OPS-06, PERF-01, AUTO-02, AUTO-08. REL-11 added at weight 3, REL-12 at weight 2. Departures from the AWS risk level: SEC-12 (SEC03-BP03 Low) and SEC-09 are weight 3 because public exposure leaks data directly and missing audit logs prevent breach investigation and notice. Catalogue 0.5.0 raises COST-02 (budgets and anomaly alerts) to weight 2, following the AWS risk level of COST01-BP01 (High), per the weight rule (CAL-FIN-01). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026)."
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM judgement on which controls most often decide the outcome of a cloud incident. What would settle it: practice-lead review in W1 and the W2 scoring audit (npm run audit:engines). Basis adopted after the W1 practice-lead review (CML-33): base weight starts from the highest AWS 'level of risk exposed' among the linked best practices (High = 2, Medium or Low = 1); weight 3 is reserved for controls whose failure directly exposes data or stops recovery; deviations are written down per control. Pillar scores are weight-normalised, so adding controls to a pillar does not inflate it (STL-23). Scenario review: SEC-04 (secrets in code) and SEC-05 (management ports open to the internet) stay at weight 2 but now cap Security (AWS SEC02-BP03 and SEC05-BP02 rate the risk High).",
+      "notes": "Referenced from controls.json (W1). Weights raised to 2 in review 0.2.0: OPS-02 (new operating-model control), OPS-06, PERF-01, AUTO-02, AUTO-08. REL-11 added at weight 3, REL-12 at weight 2. Departures from the AWS risk level: SEC-12 (SEC03-BP03 Low) and SEC-09 are weight 3 because public exposure leaks data directly and missing audit logs prevent breach investigation and notice. Catalogue 0.5.0 raises COST-02 (budgets and anomaly alerts) to weight 2, following the AWS risk level of COST01-BP01 (High), per the weight rule (CAL-FIN-01). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
     },
     {
       "id": "CLM-WAF-003",
@@ -15554,14 +15554,14 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ sets a target of maturity level 3 for every control, except AUTO-07 (self-healing remediation), whose target is level 2; a control below its target raises a finding.",
+      "statement": "Well-Architected IQ sets a target of maturity level 3 for every control, except AUTO-07 (self-healing remediation) and AUTO-08 (AI in operations), whose target is level 2; a control below its target raises a finding.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
-      "lastReviewed": "2026-12-21",
-      "nextReview": "2027-06-20",
-      "basisNote": "LTM heuristic (W2 decision D5). Level 3 is the first level at which each control's anchor describes a practice that is defined, applied across the scope and checked. Per-control targets are deferred to the W5 sector and market overlays. What would settle it: overlay evidence per sector, and calibration against the first client assessments.",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (targetLevel). AUTO-07 target 2 adopted in the W2 calibration (CAL-STL-12): level 3 is not a baseline expectation for every estate. Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026)."
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic (W2 decision D5). Level 3 is the first level at which each control's anchor describes a practice that is defined, applied across the scope and checked. Per-control targets are deferred to the W5 sector and market overlays. What would settle it: overlay evidence per sector, and calibration against the first client assessments. Scenario review: enforced read-only AI use in operations (AUTO-08 level 2) is not a gap.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (targetLevel). AUTO-07 target 2 adopted in the W2 calibration (CAL-STL-12): level 3 is not a baseline expectation for every estate. Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
     },
     {
       "id": "CLM-WAF-007",
@@ -15570,14 +15570,14 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ caps a pillar score when a control marked as capping its pillar is weak: at 2.0 of 4 while such a control is at level 0, Unknown or not answered; at 2.5 while it is at level 1; at 2.0 while REL-03, REL-04 or REL-11 is at level 1; and at 1.5 while two or more such controls are at level 0, Unknown or not answered. The capping controls are the nine weight-3 controls plus OPS-04, OPS-07, AIR-03, AIR-07 and COST-01. In a multi-cloud estate the combined pillar score is held at the lowest cap any cloud carries.",
+      "statement": "Well-Architected IQ caps a pillar score when a control marked as capping its pillar is weak: at 2.0 of 4 while such a control is at level 0, Unknown or not answered; at 2.5 while it is at level 1; at 2.0 while REL-03, REL-04 or REL-11 is at level 1; and at 1.5 while two or more such controls are at level 0, Unknown or not answered within one cloud. The 16 capping controls are the nine weight-3 controls plus SEC-04, SEC-05, OPS-04, OPS-07, AIR-03, AIR-07 and COST-01. In a multi-cloud estate a risk pillar (security, reliability, operations, AI readiness) is held at the lowest cap any cloud carries; for cost, each cloud is capped on its own and the capped cloud scores are weighted by share of spend.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
-      "lastReviewed": "2026-12-21",
-      "nextReview": "2027-06-20",
-      "basisNote": "LTM heuristic (W2 decision D2), so that one serious gap is not averaged away by good answers elsewhere. Resilience IQ applies a similar penalty for critical gaps. The cap value is a judgement. What would settle it: practice-lead calibration of the nine W2 reference scenarios. The W2 calibration found that weight alone left four pillars uncappable, that level 1 on a critical control never capped, and that combining clouds by share lost the cap (CAL-CML-01, CAL-CML-04, CAL-RES-01, CAL-SCL-01, CAL-SCL-07, CAL-STL-02, CAL-FIN-05). The cap values are judgements.",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (weakestLink). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026)."
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic (W2 decision D2), so that one serious gap is not averaged away by good answers elsewhere. Resilience IQ applies a similar penalty for critical gaps. The cap value is a judgement. What would settle it: practice-lead calibration of the nine W2 reference scenarios. The W2 calibration found that weight alone left four pillars uncappable, that level 1 on a critical control never capped, and that combining clouds by share lost the cap (CAL-CML-01, CAL-CML-04, CAL-RES-01, CAL-SCL-01, CAL-SCL-07, CAL-STL-02, CAL-FIN-05). The cap values are judgements. Scenario review: a gap on a cloud carrying 10% of spend held a whole estate's cost score at 2.0, while COST-01 itself measures allocation as a share of spend; the risk pillars keep the lowest cap. The cap values remain judgements.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (weakestLink). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
     },
     {
       "id": "CLM-WAF-008",
@@ -15586,14 +15586,14 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ rates confidence from evidence points (checked in the cloud 1.0, document 0.8, stated by the client 0.5, Unknown or not answered 0), weighted by control weight: High at 0.75 or more, Medium from 0.4, Low below 0.4, and Low whenever a weight-3 control is Unknown or not answered. Executive mode never reports more than Medium. While disaster recovery is untested (REL-04 at level 1 or below), a document for REL-11 or REL-12 counts 0.5.",
+      "statement": "Well-Architected IQ rates confidence from evidence points (checked in the cloud 1.0, document 0.8, stated by the client 0.5, Unknown or not answered 0), weighted by control weight: High at 0.75 or more, Medium from 0.4, Low below 0.4, and Low whenever a control that caps its pillar is Unknown or not answered. Executive mode never reports more than Medium. While disaster recovery is untested (REL-04 at level 1 or below), or the last test missed its recovery time or recovery point objective, a document for REL-11 or REL-12 counts 0.5 and the design is listed as reported, not yet evidenced.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
-      "lastReviewed": "2026-12-21",
-      "nextReview": "2027-06-20",
-      "basisNote": "LTM heuristic (W2 design section 3). The points order evidence by how independently it can be checked; the values and band boundaries are judgements, chosen so that an assessment built only on what the client says cannot reach High. Calibration: an assessment built only on what the client states sat exactly on the old Medium boundary of 0.5, so one Unknown turned it Low (CAL-CML-05, CAL-STL-06); executive mode could show High from under half the control weight (CAL-STL-03, CAL-SCL-04); an untested design is intent, not capability (CAL-RES-04).",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (confidence). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026)."
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic (W2 design section 3). The points order evidence by how independently it can be checked; the values and band boundaries are judgements, chosen so that an assessment built only on what the client says cannot reach High. Calibration: an assessment built only on what the client states sat exactly on the old Medium boundary of 0.5, so one Unknown turned it Low (CAL-CML-05, CAL-STL-06); executive mode could show High from under half the control weight (CAL-STL-03, CAL-SCL-04); an untested design is intent, not capability (CAL-RES-04). Scenario review: a pillar held down by an Unknown capping control could read Medium; a failed DR test left the recovery strategy working well (AWS REL13-BP03 sets the desired outcome of a DR test as recovery within its RTO and RPO).",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (confidence). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
     },
     {
       "id": "CLM-WAF-009",
@@ -15602,14 +15602,14 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ ranks findings by priority = control weight × gap to target (an Unknown control at target 3 has a gap of 3), with severity Critical at 6 or more for controls that cap their pillar (High for other controls), High at 4–5, Medium at 2–3 and Low at 1. A finding flagged with a recovery capability gap is raised one band. Questions left unanswered raise no finding: they are listed to complete before a report is issued.",
+      "statement": "Well-Architected IQ ranks findings by severity band, then by priority = control weight × gap to target (an Unknown control at target 3 has a gap of 3). Severity is Critical at 6 or more for controls that cap their pillar (High for other controls), High at 4 or 5, Medium at 2 or 3 and Low at 1. A finding flagged with a recovery capability gap is raised one band. Questions left unanswered raise no finding: they are listed to complete before a report is issued.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
-      "lastReviewed": "2026-12-21",
-      "nextReview": "2027-06-20",
-      "basisNote": "LTM heuristic (W2 design section 4). Weight follows the provider risk level (CLM-WAF-002); the multiplication and band boundaries are judgements. Calibration: Critical had become the common case (37 of 63 findings when every answer is Unknown) and blanks appeared as client risks (CAL-CML-02, CAL-CML-03, CAL-RES-07).",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (severity). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026)."
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic (W2 design section 4). Weight follows the provider risk level (CLM-WAF-002); the multiplication and band boundaries are judgements. Calibration: Critical had become the common case (37 of 63 findings when every answer is Unknown) and blanks appeared as client risks (CAL-CML-02, CAL-CML-03, CAL-RES-07). Scenario review: sorting by priority alone listed High findings above Critical ones of the same priority.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (severity). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
     },
     {
       "id": "CLM-WAF-010",
@@ -15618,14 +15618,14 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ rolls up scores as follows: the overall (core posture) score is the equal mean of the rated pillars other than AI readiness, which is reported on its own; clouds combine by the consultant's stated shares of cloud spend, or equally when none are given; a pillar is not rated unless at least half of its in-scope control weight and at least two controls could be scored; the headline reads \"Insufficient information to score\" when more than half of the asked control weight is Unknown or not answered.",
+      "statement": "Well-Architected IQ rolls up scores as follows: the overall (core posture) score is the equal mean of the rated pillars other than AI readiness, which is reported on its own; clouds combine by the consultant's stated shares of cloud spend, or equally when none are given; a pillar is not rated unless at least half of its in-scope control weight and at least two controls could be scored; the headline reads \"Insufficient information to score\", and the client report gives no scores, when more than half of the asked core-posture control weight is Unknown or not answered. AI readiness has the same test over its own weight.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
-      "lastReviewed": "2026-12-21",
-      "nextReview": "2027-06-20",
-      "basisNote": "LTM heuristic (W2 decisions D3 and D4). Equal pillar weighting keeps the 12 security controls from dominating; excluding unassessed pillars follows docs/phase3/SCORING_AUDIT.md. The half-weight threshold is a judgement. The weakest cloud is always named so that a strong cloud does not hide a weak one. Calibration: the overall score moved with the AI setting rather than the estate (CAL-STL-01); a pillar could be rated on one question (CAL-STL-10); an all-Unknown assessment read as 0.0 (CAL-STL-08).",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (rollup). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026)."
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic (W2 decisions D3 and D4). Equal pillar weighting keeps the 12 security controls from dominating; excluding unassessed pillars follows docs/phase3/SCORING_AUDIT.md. The half-weight threshold is a judgement. The weakest cloud is always named so that a strong cloud does not hide a weak one. Calibration: the overall score moved with the AI setting rather than the estate (CAL-STL-01); a pillar could be rated on one question (CAL-STL-10); an all-Unknown assessment read as 0.0 (CAL-STL-08). Scenario review: AI readiness answers could switch the core posture to insufficient, and AI readiness itself had no sufficiency test.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (rollup). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
     },
     {
       "id": "CLM-WAF-011",
@@ -15638,10 +15638,10 @@
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
-      "lastReviewed": "2026-12-21",
-      "nextReview": "2027-06-20",
-      "basisNote": "LTM heuristic from the W1 resilience review (RL-01, RL-05): objectives that were never agreed cannot be tested against or met. The cap level is a judgement. Calibration additions: CAL-RES-03, CAL-RES-08, CAL-FIN-04, CAL-STL-08. The cap levels are judgements.",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (dependencies). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026)."
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic from the W1 resilience review (RL-01, RL-05): objectives that were never agreed cannot be tested against or met. The cap level is a judgement. Calibration additions: CAL-RES-03, CAL-RES-08, CAL-FIN-04, CAL-STL-08. The cap levels are judgements. Scenario review: when the triggering control is Unknown or not answered, the finding says the position was not confirmed rather than stating a gap the client did not report.",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (dependencies). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
     },
     {
       "id": "CLM-WAF-012",
@@ -15650,14 +15650,14 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ reports one finding for one cause: an AI cost-allocation gap (AIR-08) is folded into the cost-allocation finding (COST-01) while COST-01 is at level 1 or below, and, when the client cannot say whether AI is in use, the AI readiness Unknowns are folded into one finding. Scores are not changed.",
+      "statement": "Well-Architected IQ reports one finding for one cause: an AI cost-allocation gap (AIR-08) is folded into the cost-allocation finding (COST-01) while COST-01 is at level 1 or below; a control held down only by a rule between controls is folded into the finding of the control that triggered the rule; and, when the client cannot say whether AI is in use, the AI readiness questions answered Unknown are folded into one finding (unanswered questions raise no finding). Scores are not changed.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
-      "lastReviewed": "2026-12-21",
-      "nextReview": "2027-06-20",
-      "basisNote": "LTM heuristic from the W1 strategy review (STL-13) and the W2 calibration (CAL-FIN-03, CAL-STL-08): several findings from one cause read as several problems.",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (folds, unknownFolds)."
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic from the W1 strategy review (STL-13) and the W2 calibration (CAL-FIN-03, CAL-STL-08): several findings from one cause read as several problems. Scenario review: one cause still produced up to three findings with the same next step (resilience and FinOps leads).",
+      "notes": "Referenced from well-architected-iq/engine-rules.json (folds, unknownFolds). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
     }
   ]
 }

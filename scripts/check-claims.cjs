@@ -34,6 +34,11 @@ const SHARED_CATALOGUES = [
 const RESILIENCE_REGISTRY = ['obligations.json', 'question-basis.json', 'assumptions.json'].map(f => `packages/engine-core/src/accelerators/resilience-iq/registry/${f}`);
 // Well-Architected IQ W1 control catalogue (docs/well-architected-iq/PROPOSAL.md).
 const WAIQ_CATALOGUE = ['pillars.json', 'controls.json', 'questions.json', 'mappings.json'].map(f => `packages/engine-core/src/accelerators/well-architected-iq/catalogue/${f}`);
+// Well-Architected IQ scoring rules: their reasons, next steps and notice text reach the result (scenario review V8).
+const WAIQ_RULES = 'packages/engine-core/src/accelerators/well-architected-iq/engine-rules.json';
+// Extra phrases banned in Well-Architected IQ text only: its scores are not a compliance verdict (V8). Other accelerators
+// may say "non-compliant" of a resource, so these are not in the shared list.
+const WAIQ_BANNED = [/\bnon-?compliant\b/i, /\bmeets the requirements of\b/i, /\bcompliant\b/i];
 const REFERENCING_FILES = [
   'packages/engine-core/src/accelerators/sovereign-iq/registry/regimes.json',
   ...FINOPS_REGISTRY,
@@ -50,7 +55,8 @@ const LANGUAGE_CHECKED = [
   ...FINOPS_V3,
   ...SHARED_CATALOGUES,
   ...RESILIENCE_REGISTRY,
-  ...WAIQ_CATALOGUE
+  ...WAIQ_CATALOGUE,
+  WAIQ_RULES
 ];
 // One list, shared with the report checks at report time (packages/engine-core/src/report-checks, R5).
 const BANNED = require('../packages/engine-core/src/report-checks/banned-phrases.json').phrases.map(p => new RegExp(p.pattern, p.flags));
@@ -101,10 +107,15 @@ function checkClaims({ today = new Date().toISOString().slice(0, 10), register: 
     if (text === null) continue;
     for (const re of BANNED) { const m = text.match(re); if (m) fail('language', `${f}: banned phrase "${m[0]}"`); }
   }
+  for (const f of [...WAIQ_CATALOGUE, WAIQ_RULES]) {
+    const text = fileText(f);
+    if (text === null) continue;
+    for (const re of WAIQ_BANNED) { const m = text.match(re); if (m) fail('language', `${f}: banned phrase "${m[0]}"`); }
+  }
   return failures;
 }
 
-module.exports = { checkClaims, BANNED, REFERENCING_FILES, LANGUAGE_CHECKED };
+module.exports = { checkClaims, BANNED, WAIQ_BANNED, REFERENCING_FILES, LANGUAGE_CHECKED };
 if (require.main === module) {
   const f = checkClaims();
   if (f.length) { console.error('Claims checks failed:\n' + f.map(x => '  - ' + x).join('\n')); process.exit(1); }

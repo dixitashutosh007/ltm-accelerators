@@ -10,11 +10,12 @@
     },
     "aiUse": "production",
     "overall": {
-      "score": 1.7,
+      "score": 1.6,
       "confidence": {
         "value": 0.5,
         "band": "Low",
         "lowBecause": [
+          "OPS-07",
           "REL-04",
           "SEC-09"
         ]
@@ -30,12 +31,15 @@
       ],
       "notAssessed": [],
       "sufficient": true,
-      "missingShare": 0.16,
+      "missingShare": 0.15,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "PERF",
-        "score": 1.4
+      "lowestPillars": {
+        "pillars": [
+          "PERF"
+        ],
+        "score": 1.4,
+        "allTied": false
       },
       "belowTarget": [
         "OPS",
@@ -49,14 +53,28 @@
       "capped": [
         {
           "pillar": "SEC",
-          "value": 2,
+          "value": 1.5,
           "by": [
-            "SEC-09"
-          ]
+            {
+              "control": "SEC-05",
+              "clouds": [
+                "aws"
+              ],
+              "notConfirmed": false
+            },
+            {
+              "control": "SEC-09",
+              "clouds": [
+                "aws"
+              ],
+              "notConfirmed": true
+            }
+          ],
+          "combined": "lowest"
         }
       ],
       "byCloud": {
-        "aws": 1.7
+        "aws": 1.6
       }
     },
     "aiReadiness": {
@@ -79,7 +97,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0.21,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -87,7 +110,7 @@
         "assessed": true,
         "rated": true,
         "score": 1.8,
-        "confidence": "0.45 Medium",
+        "confidence": "0.45 Low",
         "cap": "2 not binding by OPS-07",
         "weakestCloud": null,
         "belowTarget": true,
@@ -101,15 +124,15 @@
         "id": "SEC",
         "assessed": true,
         "rated": true,
-        "score": 2,
+        "score": 1.5,
         "confidence": "0.49 Low",
-        "cap": "2 held by SEC-09",
+        "cap": "1.5 held by SEC-05,SEC-09",
         "weakestCloud": null,
         "belowTarget": true,
-        "selfReported": true,
+        "selfReported": false,
         "coverageShare": 1,
         "byCloud": {
-          "aws": 2
+          "aws": 1.5
         }
       },
       {
@@ -208,16 +231,15 @@
       "Critical 9 REL-04 [aws] unknown",
       "Critical 6 SEC-03 [aws] level 1",
       "Critical 6 REL-03 [aws] level 1",
-      "High 6 SEC-05 [aws] level 0",
-      "High 6 PERF-01 [aws] level 0",
+      "Critical 6 SEC-05 [aws] level 0",
       "Critical 6 OPS-07 [aws] unknown",
+      "High 6 PERF-01 [aws] level 0",
       "High 6 AIR-06 [aws] unknown",
       "High 4 OPS-03 [aws] level 1",
       "High 4 SEC-11 [aws] level 1",
       "High 4 REL-10 [aws] level 1",
       "High 4 COST-03 [aws] level 1",
-      "Medium 3 REL-01 [aws] level 2",
-      "Medium 3 REL-11 [aws] level 2 capped",
+      "Medium 3 REL-01 [aws] level 2 +REL-11",
       "Medium 3 OPS-05 [aws] level 0",
       "Medium 3 COST-05 [aws] level 0",
       "Medium 3 SUS-04 [aws] level 0",
@@ -231,7 +253,6 @@
       "Medium 2 COST-01 [aws] level 2",
       "Medium 2 AUTO-02 [aws] level 2",
       "Medium 2 AUTO-03 [aws] level 2",
-      "Medium 2 AUTO-08 [aws] level 2",
       "Medium 2 AIR-01 [aws] level 2",
       "Medium 2 AIR-02 [aws] level 2",
       "Medium 2 AIR-07 [aws] level 2",
@@ -257,7 +278,6 @@
     "worksWell": [
       "OPS-02 [aws] 3 stated",
       "OPS-08 [aws] 3 stated",
-      "SEC-04 [aws] 4 stated",
       "SEC-10 [aws] 3 stated",
       "REL-02 [aws] 3 stated",
       "PERF-07 [aws] 3 stated",
@@ -265,12 +285,14 @@
       "SUS-01 [aws] 3 stated",
       "SUS-03 [aws] 4 stated",
       "AUTO-06 [aws] 4 stated",
+      "AUTO-08 [aws] 2 stated",
       "AUTO-09 [aws] 3 stated",
       "AIR-08 [aws] 3 stated"
     ],
     "reportedNotEvidenced": [
       "OPS-04 [aws] 4",
       "SEC-02 [aws] 3",
+      "SEC-04 [aws] 4",
       "SEC-07 [aws] 3",
       "SEC-12 [aws] 4",
       "AIR-03 [aws] 3"
@@ -278,8 +300,8 @@
     "advice": [],
     "readyForClient": false,
     "notices": [
-      "not-a-compliance-verdict",
-      "complete-before-issue"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "complete-before-issue: 4 asked questions are not answered. Complete them before a report is issued; until then they score level 0."
     ],
     "coverage": {
       "asked": 64,
@@ -361,9 +383,12 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "SEC",
-        "score": 1.5
+      "lowestPillars": {
+        "pillars": [
+          "SEC"
+        ],
+        "score": 1.5,
+        "allTied": false
       },
       "belowTarget": [
         "OPS",
@@ -379,19 +404,64 @@
           "pillar": "SEC",
           "value": 1.5,
           "by": [
-            "SEC-02",
-            "SEC-07",
-            "SEC-09",
-            "SEC-12"
-          ]
+            {
+              "control": "SEC-02",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            },
+            {
+              "control": "SEC-04",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            },
+            {
+              "control": "SEC-07",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            },
+            {
+              "control": "SEC-09",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            },
+            {
+              "control": "SEC-12",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "lowest"
         },
         {
           "pillar": "REL",
           "value": 2,
           "by": [
-            "REL-04",
-            "REL-11"
-          ]
+            {
+              "control": "REL-04",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            },
+            {
+              "control": "REL-11",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "lowest"
         }
       ],
       "byCloud": {
@@ -419,7 +489,25 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": {
+        "value": 2,
+        "by": [
+          {
+            "control": "AIR-07",
+            "clouds": [
+              "azure"
+            ],
+            "notConfirmed": false
+          }
+        ],
+        "binds": true,
+        "combined": "lowest"
+      }
     },
     "pillars": [
       {
@@ -444,7 +532,7 @@
         "rated": true,
         "score": 1.5,
         "confidence": "0.5 Medium",
-        "cap": "1.5 held by SEC-02,SEC-07,SEC-09,SEC-12",
+        "cap": "1.5 held by SEC-02,SEC-04,SEC-07,SEC-09,SEC-12",
         "weakestCloud": "azure",
         "belowTarget": true,
         "selfReported": true,
@@ -552,94 +640,94 @@
       }
     ],
     "findings": [
-      "Critical 9 SEC-02 [azure] level 0",
-      "Critical 9 SEC-07 [azure] level 0",
-      "Critical 9 SEC-09 [azure] level 0",
-      "Critical 9 SEC-12 [azure] level 0",
-      "Critical 9 REL-11 [azure] level 0",
-      "Critical 6 SEC-03 [azure] level 1",
-      "Critical 6 REL-01 [azure] level 1",
-      "Critical 6 REL-04 [azure] level 1",
-      "High 6 OPS-02 [azure] level 0",
-      "High 6 SEC-04 [azure] level 0",
-      "High 6 REL-02 [azure] level 0",
-      "High 6 COST-03 [azure] level 0",
-      "High 6 AUTO-01 [azure] level 0",
-      "High 6 AIR-02 [azure] level 0",
-      "Critical 6 AIR-07 [azure] level 0",
-      "High 4 OPS-01 [azure] level 1",
-      "High 4 OPS-04 [azure] level 1",
-      "High 4 OPS-07 [azure] level 1",
-      "High 4 SEC-01 [azure] level 1",
-      "High 4 SEC-06 [azure] level 1",
-      "High 4 SEC-08 [azure] level 1",
-      "High 4 SEC-11 [azure] level 1",
-      "High 4 REL-10 [azure] level 1",
-      "High 4 PERF-01 [azure] level 1",
-      "High 4 COST-02 [azure] level 1",
-      "High 4 COST-04 [azure] level 1",
-      "High 4 AUTO-03 [azure] level 1",
-      "High 4 AUTO-08 [azure] level 1",
-      "High 4 AIR-01 [azure] level 1",
-      "High 4 AIR-06 [azure] level 1",
-      "Medium 3 SEC-02 [aws] level 2",
-      "Medium 3 SEC-07 [aws] level 2",
-      "Medium 3 SEC-09 [aws] level 2",
-      "Medium 3 SEC-12 [aws] level 2",
-      "Medium 3 REL-03 [azure] level 2",
-      "Medium 3 REL-11 [aws] level 2",
-      "Medium 3 OPS-05 [azure] level 0",
-      "Medium 3 OPS-08 [azure] level 0",
-      "Medium 3 REL-06 [azure] level 0",
-      "Medium 3 PERF-03 [azure] level 0",
-      "Medium 3 PERF-08 [azure] level 0",
-      "Medium 3 COST-05 [azure] level 0",
-      "Medium 3 COST-08 [azure] level 0",
-      "Medium 3 SUS-01 [azure] level 0",
-      "Medium 3 SUS-04 [azure] level 0",
-      "Medium 3 AUTO-04 [azure] level 0",
-      "Medium 3 AUTO-06 [azure] level 0",
-      "Medium 3 AUTO-09 [azure] level 0",
-      "Medium 3 AIR-05 [azure] level 0",
-      "Medium 2 OPS-02 [aws] level 2",
-      "Medium 2 OPS-03 [azure] level 2",
-      "Medium 2 SEC-04 [aws] level 2",
-      "Medium 2 SEC-05 [azure] level 2",
-      "Medium 2 SEC-10 [azure] level 2",
-      "Medium 2 REL-02 [aws] level 2",
-      "Medium 2 REL-12 [azure] level 2",
-      "Medium 2 COST-01 [azure] level 2",
-      "Medium 2 COST-03 [aws] level 2",
-      "Medium 2 AUTO-01 [aws] level 2",
-      "Medium 2 AUTO-02 [azure] level 2",
-      "Medium 2 AIR-02 [aws] level 2",
-      "Medium 2 AIR-03 [azure] level 2",
-      "Medium 2 AIR-07 [aws] level 2",
-      "Medium 2 PERF-07 [azure] level 1",
-      "Medium 2 COST-07 [azure] level 1",
-      "Medium 2 COST-09 [azure] level 1",
-      "Medium 2 SUS-03 [azure] level 1",
-      "Medium 2 SUS-05 [azure] level 1",
-      "Medium 2 AUTO-05 [azure] level 1",
-      "Medium 2 AIR-04 [azure] level 1",
-      "Medium 2 AIR-09 [azure] level 1",
-      "Low 1 OPS-05 [aws] level 2",
-      "Low 1 OPS-08 [aws] level 2",
-      "Low 1 OPS-09 [azure] level 2",
-      "Low 1 REL-06 [aws] level 2",
-      "Low 1 PERF-03 [aws] level 2",
-      "Low 1 PERF-08 [aws] level 2",
-      "Low 1 COST-05 [aws] level 2",
-      "Low 1 COST-06 [azure] level 2",
-      "Low 1 COST-08 [aws] level 2",
-      "Low 1 SUS-01 [aws] level 2",
-      "Low 1 SUS-02 [azure] level 2",
-      "Low 1 SUS-04 [aws] level 2",
-      "Low 1 AUTO-04 [aws] level 2",
-      "Low 1 AUTO-06 [aws] level 2",
-      "Low 1 AUTO-09 [aws] level 2",
-      "Low 1 AIR-05 [aws] level 2",
-      "Low 1 AIR-08 [azure] level 2"
+      "Critical 9 SEC-02 [azure] level 0 (40% of spend)",
+      "Critical 9 SEC-07 [azure] level 0 (40% of spend)",
+      "Critical 9 SEC-09 [azure] level 0 (40% of spend)",
+      "Critical 9 SEC-12 [azure] level 0 (40% of spend)",
+      "Critical 9 REL-11 [azure] level 0 (40% of spend)",
+      "Critical 6 SEC-03 [azure] level 1 (40% of spend)",
+      "Critical 6 REL-01 [azure] level 1 (40% of spend)",
+      "Critical 6 REL-04 [azure] level 1 (40% of spend)",
+      "Critical 6 SEC-04 [azure] level 0 (40% of spend)",
+      "Critical 6 AIR-07 [azure] level 0 (40% of spend)",
+      "High 6 OPS-02 [azure] level 0 (40% of spend)",
+      "High 6 REL-02 [azure] level 0 (40% of spend)",
+      "High 6 COST-03 [azure] level 0 (40% of spend)",
+      "High 6 AUTO-01 [azure] level 0 (40% of spend)",
+      "High 6 AIR-02 [azure] level 0 (40% of spend)",
+      "High 4 OPS-01 [azure] level 1 (40% of spend)",
+      "High 4 OPS-04 [azure] level 1 (40% of spend)",
+      "High 4 OPS-07 [azure] level 1 (40% of spend)",
+      "High 4 SEC-01 [azure] level 1 (40% of spend)",
+      "High 4 SEC-06 [azure] level 1 (40% of spend)",
+      "High 4 SEC-08 [azure] level 1 (40% of spend)",
+      "High 4 SEC-11 [azure] level 1 (40% of spend)",
+      "High 4 REL-10 [azure] level 1 (40% of spend)",
+      "High 4 PERF-01 [azure] level 1 (40% of spend)",
+      "High 4 COST-02 [azure] level 1 (40% of spend)",
+      "High 4 COST-04 [azure] level 1 (40% of spend)",
+      "High 4 AUTO-03 [azure] level 1 (40% of spend)",
+      "High 4 AIR-01 [azure] level 1 (40% of spend)",
+      "High 4 AIR-06 [azure] level 1 (40% of spend)",
+      "Medium 3 SEC-02 [aws] level 2 (60% of spend)",
+      "Medium 3 SEC-07 [aws] level 2 (60% of spend)",
+      "Medium 3 SEC-09 [aws] level 2 (60% of spend)",
+      "Medium 3 SEC-12 [aws] level 2 (60% of spend)",
+      "Medium 3 REL-03 [azure] level 2 (40% of spend)",
+      "Medium 3 REL-11 [aws] level 2 (60% of spend)",
+      "Medium 3 OPS-05 [azure] level 0 (40% of spend)",
+      "Medium 3 OPS-08 [azure] level 0 (40% of spend)",
+      "Medium 3 REL-06 [azure] level 0 (40% of spend)",
+      "Medium 3 PERF-03 [azure] level 0 (40% of spend)",
+      "Medium 3 PERF-08 [azure] level 0 (40% of spend)",
+      "Medium 3 COST-05 [azure] level 0 (40% of spend)",
+      "Medium 3 COST-08 [azure] level 0 (40% of spend)",
+      "Medium 3 SUS-01 [azure] level 0 (40% of spend)",
+      "Medium 3 SUS-04 [azure] level 0 (40% of spend)",
+      "Medium 3 AUTO-04 [azure] level 0 (40% of spend)",
+      "Medium 3 AUTO-06 [azure] level 0 (40% of spend)",
+      "Medium 3 AUTO-09 [azure] level 0 (40% of spend)",
+      "Medium 3 AIR-05 [azure] level 0 (40% of spend)",
+      "Medium 2 OPS-02 [aws] level 2 (60% of spend)",
+      "Medium 2 OPS-03 [azure] level 2 (40% of spend)",
+      "Medium 2 SEC-04 [aws] level 2 (60% of spend)",
+      "Medium 2 SEC-05 [azure] level 2 (40% of spend)",
+      "Medium 2 SEC-10 [azure] level 2 (40% of spend)",
+      "Medium 2 REL-02 [aws] level 2 (60% of spend)",
+      "Medium 2 REL-12 [azure] level 2 (40% of spend)",
+      "Medium 2 COST-01 [azure] level 2 (40% of spend)",
+      "Medium 2 COST-03 [aws] level 2 (60% of spend)",
+      "Medium 2 AUTO-01 [aws] level 2 (60% of spend)",
+      "Medium 2 AUTO-02 [azure] level 2 (40% of spend)",
+      "Medium 2 AUTO-08 [azure] level 1 (40% of spend)",
+      "Medium 2 AIR-02 [aws] level 2 (60% of spend)",
+      "Medium 2 AIR-03 [azure] level 2 (40% of spend)",
+      "Medium 2 AIR-07 [aws] level 2 (60% of spend)",
+      "Medium 2 PERF-07 [azure] level 1 (40% of spend)",
+      "Medium 2 COST-07 [azure] level 1 (40% of spend)",
+      "Medium 2 COST-09 [azure] level 1 (40% of spend)",
+      "Medium 2 SUS-03 [azure] level 1 (40% of spend)",
+      "Medium 2 SUS-05 [azure] level 1 (40% of spend)",
+      "Medium 2 AUTO-05 [azure] level 1 (40% of spend)",
+      "Medium 2 AIR-04 [azure] level 1 (40% of spend)",
+      "Medium 2 AIR-09 [azure] level 1 (40% of spend)",
+      "Low 1 OPS-05 [aws] level 2 (60% of spend)",
+      "Low 1 OPS-08 [aws] level 2 (60% of spend)",
+      "Low 1 OPS-09 [azure] level 2 (40% of spend)",
+      "Low 1 REL-06 [aws] level 2 (60% of spend)",
+      "Low 1 PERF-03 [aws] level 2 (60% of spend)",
+      "Low 1 PERF-08 [aws] level 2 (60% of spend)",
+      "Low 1 COST-05 [aws] level 2 (60% of spend)",
+      "Low 1 COST-06 [azure] level 2 (40% of spend)",
+      "Low 1 COST-08 [aws] level 2 (60% of spend)",
+      "Low 1 SUS-01 [aws] level 2 (60% of spend)",
+      "Low 1 SUS-02 [azure] level 2 (40% of spend)",
+      "Low 1 SUS-04 [aws] level 2 (60% of spend)",
+      "Low 1 AUTO-04 [aws] level 2 (60% of spend)",
+      "Low 1 AUTO-06 [aws] level 2 (60% of spend)",
+      "Low 1 AUTO-09 [aws] level 2 (60% of spend)",
+      "Low 1 AIR-05 [aws] level 2 (60% of spend)",
+      "Low 1 AIR-08 [azure] level 2 (40% of spend)"
     ],
     "toComplete": [],
     "worksWell": [
@@ -647,7 +735,6 @@
       "OPS-03 [aws] 4 stated",
       "OPS-09 [aws] 4 stated",
       "SEC-01 [aws] 3 stated",
-      "SEC-05 [aws] 4 stated",
       "SEC-06 [aws] 3 stated",
       "SEC-08 [aws] 3 stated",
       "SEC-10 [aws] 4 stated",
@@ -680,6 +767,7 @@
       "OPS-04 [aws] 3",
       "OPS-07 [aws] 3",
       "SEC-03 [aws] 3",
+      "SEC-05 [aws] 4",
       "REL-01 [aws] 3",
       "REL-03 [aws] 4",
       "REL-04 [aws] 3",
@@ -689,7 +777,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -742,6 +830,7 @@
         "value": 0.49,
         "band": "Low",
         "lowBecause": [
+          "COST-01",
           "SEC-03"
         ]
       },
@@ -759,9 +848,12 @@
       "missingShare": 0.17,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "AUTO",
-        "score": 1
+      "lowestPillars": {
+        "pillars": [
+          "AUTO"
+        ],
+        "score": 1,
+        "allTied": false
       },
       "belowTarget": [
         "OPS",
@@ -777,8 +869,15 @@
           "pillar": "SEC",
           "value": 2,
           "by": [
-            "SEC-03"
-          ]
+            {
+              "control": "SEC-03",
+              "clouds": [
+                "gcp"
+              ],
+              "notConfirmed": true
+            }
+          ],
+          "combined": "lowest"
         }
       ],
       "byCloud": {
@@ -791,7 +890,12 @@
       "rated": false,
       "score": null,
       "confidence": null,
-      "controlsScored": []
+      "controlsScored": [],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 0,
+      "cap": null
     },
     "pillars": [
       {
@@ -818,7 +922,7 @@
         "cap": "2 held by SEC-03",
         "weakestCloud": null,
         "belowTarget": true,
-        "selfReported": true,
+        "selfReported": false,
         "coverageShare": 1,
         "byCloud": {
           "gcp": 2
@@ -955,7 +1059,6 @@
     "worksWell": [
       "OPS-03 [gcp] 3 stated",
       "OPS-05 [gcp] 4 stated",
-      "SEC-05 [gcp] 3 stated",
       "REL-05 [gcp] 4 stated",
       "REL-09 [gcp] 3 stated",
       "PERF-01 [gcp] 3 stated",
@@ -966,6 +1069,7 @@
     ],
     "reportedNotEvidenced": [
       "SEC-02 [gcp] 3",
+      "SEC-05 [gcp] 3",
       "SEC-07 [gcp] 4",
       "SEC-12 [gcp] 3",
       "REL-03 [gcp] 3"
@@ -973,8 +1077,8 @@
     "advice": [],
     "readyForClient": false,
     "notices": [
-      "not-a-compliance-verdict",
-      "complete-before-issue"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "complete-before-issue: 4 asked questions are not answered. Complete them before a report is issued; until then they score level 0."
     ],
     "coverage": {
       "asked": 49,
@@ -1066,9 +1170,18 @@
       "missingShare": 0,
       "indicative": true,
       "coverageShare": 0.45,
-      "lowestPillar": {
-        "pillar": "OPS",
-        "score": 2
+      "lowestPillars": {
+        "pillars": [
+          "OPS",
+          "SEC",
+          "REL",
+          "PERF",
+          "COST",
+          "SUS",
+          "AUTO"
+        ],
+        "score": 2,
+        "allTied": true
       },
       "belowTarget": [
         "OPS",
@@ -1099,7 +1212,26 @@
         "AIR-02",
         "AIR-03",
         "AIR-07"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": true,
+      "coverageShare": 0.75,
+      "cap": {
+        "value": 2.5,
+        "by": [
+          {
+            "control": "AIR-07",
+            "clouds": [
+              "aws",
+              "azure"
+            ],
+            "notConfirmed": false
+          }
+        ],
+        "binds": false,
+        "combined": "lowest"
+      }
     },
     "pillars": [
       {
@@ -1244,7 +1376,6 @@
       "Medium 2 OPS-01 [aws,azure] level 2",
       "Medium 2 SEC-01 [aws,azure] level 2",
       "Medium 2 PERF-01 [aws,azure] level 2",
-      "Medium 2 AUTO-08 [aws,azure] level 2",
       "Medium 2 AIR-02 [aws,azure] level 2",
       "Low 1 PERF-03 [aws,azure] level 2",
       "Low 1 SUS-01 [aws,azure] level 2",
@@ -1255,6 +1386,7 @@
       "OPS-02 [aws,azure] 3 stated",
       "REL-03 [aws,azure] 3 document",
       "AUTO-01 [aws,azure] 3 stated",
+      "AUTO-08 [aws,azure] 2 stated",
       "AIR-03 [aws,azure] 3 document"
     ],
     "reportedNotEvidenced": [
@@ -1264,9 +1396,9 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict",
-      "overlays-not-applied",
-      "indicative"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia; United Arab Emirates): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
+      "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
       "asked": 23,
@@ -1374,12 +1506,17 @@
         "value": 0,
         "band": "Low",
         "lowBecause": [
+          "COST-01",
+          "OPS-04",
+          "OPS-07",
           "REL-01",
           "REL-03",
           "REL-04",
           "REL-11",
           "SEC-02",
           "SEC-03",
+          "SEC-04",
+          "SEC-05",
           "SEC-07",
           "SEC-09",
           "SEC-12"
@@ -1399,9 +1536,18 @@
       "missingShare": 1,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "OPS",
-        "score": 0
+      "lowestPillars": {
+        "pillars": [
+          "OPS",
+          "SEC",
+          "REL",
+          "PERF",
+          "COST",
+          "SUS",
+          "AUTO"
+        ],
+        "score": 0,
+        "allTied": true
       },
       "belowTarget": [
         "OPS",
@@ -1425,7 +1571,10 @@
       "confidence": {
         "value": 0,
         "band": "Low",
-        "lowBecause": []
+        "lowBecause": [
+          "AIR-03",
+          "AIR-07"
+        ]
       },
       "controlsScored": [
         "AIR-01",
@@ -1437,7 +1586,32 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": false,
+      "missingShare": 1,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": {
+        "value": 1.5,
+        "by": [
+          {
+            "control": "AIR-03",
+            "clouds": [
+              "aws"
+            ],
+            "notConfirmed": true
+          },
+          {
+            "control": "AIR-07",
+            "clouds": [
+              "aws"
+            ],
+            "notConfirmed": true
+          }
+        ],
+        "binds": false,
+        "combined": "lowest"
+      }
     },
     "pillars": [
       {
@@ -1461,7 +1635,7 @@
         "rated": true,
         "score": 0,
         "confidence": "0 Low",
-        "cap": "1.5 not binding by SEC-02,SEC-03,SEC-07,SEC-09,SEC-12",
+        "cap": "1.5 not binding by SEC-02,SEC-03,SEC-04,SEC-05,SEC-07,SEC-09,SEC-12",
         "weakestCloud": null,
         "belowTarget": true,
         "selfReported": true,
@@ -1571,14 +1745,16 @@
       "Critical 9 REL-03 [aws] unknown",
       "Critical 9 REL-04 [aws] unknown",
       "Critical 9 REL-11 [aws] unknown",
+      "Critical 6 OPS-04 [aws] unknown",
+      "Critical 6 OPS-07 [aws] unknown",
+      "Critical 6 SEC-04 [aws] unknown",
+      "Critical 6 SEC-05 [aws] unknown",
+      "Critical 6 COST-01 [aws] unknown +AIR-08",
+      "Critical 6 AIR-07 [aws] unknown +AIR-01,AIR-02,AIR-03,AIR-04,AIR-05,AIR-06,AIR-09",
       "High 6 OPS-01 [aws] unknown",
       "High 6 OPS-02 [aws] unknown",
       "High 6 OPS-03 [aws] unknown",
-      "Critical 6 OPS-04 [aws] unknown",
-      "Critical 6 OPS-07 [aws] unknown",
       "High 6 SEC-01 [aws] unknown",
-      "High 6 SEC-04 [aws] unknown",
-      "High 6 SEC-05 [aws] unknown",
       "High 6 SEC-06 [aws] unknown",
       "High 6 SEC-08 [aws] unknown",
       "High 6 SEC-10 [aws] unknown",
@@ -1587,15 +1763,13 @@
       "High 6 REL-10 [aws] unknown",
       "High 6 REL-12 [aws] unknown",
       "High 6 PERF-01 [aws] unknown",
-      "Critical 6 COST-01 [aws] unknown +AIR-08",
       "High 6 COST-02 [aws] unknown",
       "High 6 COST-03 [aws] unknown",
       "High 6 COST-04 [aws] unknown",
       "High 6 AUTO-01 [aws] unknown",
       "High 6 AUTO-02 [aws] unknown",
       "High 6 AUTO-03 [aws] unknown",
-      "High 6 AUTO-08 [aws] unknown",
-      "Critical 6 AIR-07 [aws] unknown +AIR-01,AIR-02,AIR-03,AIR-04,AIR-05,AIR-06,AIR-09",
+      "High 4 AUTO-08 [aws] unknown",
       "Medium 3 OPS-05 [aws] unknown",
       "Medium 3 OPS-08 [aws] unknown",
       "Medium 3 OPS-09 [aws] unknown",
@@ -1625,8 +1799,9 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict",
-      "insufficient-information"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "insufficient-information: Insufficient information to score: 100% of the asked core-posture control weight is Unknown or not answered. The client report gives no scores until more is known.",
+      "ai-readiness-insufficient: Insufficient information to score AI readiness: 100% of its asked control weight is Unknown or not answered. The client cannot say whether AI is in use."
     ],
     "coverage": {
       "asked": 64,
@@ -1759,9 +1934,18 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "OPS",
-        "score": 4
+      "lowestPillars": {
+        "pillars": [
+          "OPS",
+          "SEC",
+          "REL",
+          "PERF",
+          "COST",
+          "SUS",
+          "AUTO"
+        ],
+        "score": 4,
+        "allTied": true
       },
       "belowTarget": [],
       "capped": [],
@@ -1789,7 +1973,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -1985,7 +2174,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -2053,9 +2242,18 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "OPS",
-        "score": 3
+      "lowestPillars": {
+        "pillars": [
+          "OPS",
+          "SEC",
+          "REL",
+          "PERF",
+          "COST",
+          "SUS",
+          "AUTO"
+        ],
+        "score": 3,
+        "allTied": true
       },
       "belowTarget": [],
       "capped": [],
@@ -2069,7 +2267,12 @@
       "rated": false,
       "score": null,
       "confidence": null,
-      "controlsScored": []
+      "controlsScored": [],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 0,
+      "cap": null
     },
     "pillars": [
       {
@@ -2199,8 +2402,6 @@
       "OPS-05 [aws] 3 stated",
       "OPS-06 [aws] 3 stated",
       "OPS-08 [aws] 3 stated",
-      "SEC-04 [aws] 3 stated",
-      "SEC-05 [aws] 3 stated",
       "SEC-06 [aws] 3 stated",
       "SEC-08 [aws] 3 stated",
       "SEC-11 [aws] 3 stated",
@@ -2235,6 +2436,8 @@
       "OPS-04 [aws] 3",
       "SEC-02 [aws] 3",
       "SEC-03 [aws] 3",
+      "SEC-04 [aws] 3",
+      "SEC-05 [aws] 3",
       "SEC-07 [aws] 3",
       "SEC-12 [aws] 3",
       "REL-01 [aws] 3",
@@ -2246,7 +2449,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 49,
@@ -2348,9 +2551,12 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "SUS",
-        "score": 2.4
+      "lowestPillars": {
+        "pillars": [
+          "SUS"
+        ],
+        "score": 2.4,
+        "allTied": false
       },
       "belowTarget": [
         "OPS",
@@ -2381,7 +2587,12 @@
         "AIR-02",
         "AIR-03",
         "AIR-07"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -2522,7 +2733,6 @@
       "Medium 2 COST-02 [aws] level 2",
       "Medium 2 COST-04 [aws] level 2",
       "Medium 2 AUTO-02 [aws] level 2",
-      "Medium 2 AUTO-08 [aws] level 2",
       "Medium 2 AIR-01 [aws] level 2",
       "Medium 2 AIR-03 [aws] level 2",
       "Low 1 OPS-09 [aws] level 2",
@@ -2543,7 +2753,6 @@
       "OPS-05 [aws] 3 stated",
       "OPS-08 [aws] 3 stated",
       "SEC-01 [aws] 3 stated",
-      "SEC-05 [aws] 3 stated",
       "SEC-11 [aws] 3 stated",
       "REL-06 [aws] 3 stated",
       "PERF-01 [aws] 3 stated",
@@ -2558,11 +2767,13 @@
       "AUTO-03 [aws] 3 stated",
       "AUTO-05 [aws] 3 stated",
       "AUTO-07 [aws] 3 stated",
+      "AUTO-08 [aws] 2 stated",
       "AUTO-09 [aws] 3 stated",
       "AIR-02 [aws] 3 stated"
     ],
     "reportedNotEvidenced": [
       "SEC-03 [aws] 3",
+      "SEC-05 [aws] 3",
       "SEC-07 [aws] 3",
       "SEC-09 [aws] 3",
       "REL-01 [aws] 3",
@@ -2580,7 +2791,7 @@
     ],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 59,
@@ -2654,9 +2865,12 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "REL",
-        "score": 2.4
+      "lowestPillars": {
+        "pillars": [
+          "REL"
+        ],
+        "score": 2.4,
+        "allTied": false
       },
       "belowTarget": [
         "REL"
@@ -2686,7 +2900,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -2811,9 +3030,7 @@
       }
     ],
     "findings": [
-      "Critical 6 REL-01 [aws] level 1",
-      "Medium 3 REL-04 [aws] level 2 capped",
-      "Medium 3 REL-11 [aws] level 2 capped"
+      "Critical 6 REL-01 [aws] level 1 +REL-04,REL-11"
     ],
     "toComplete": [],
     "worksWell": [
@@ -2824,8 +3041,6 @@
       "OPS-08 [aws] 3 stated",
       "OPS-09 [aws] 3 stated",
       "SEC-01 [aws] 3 stated",
-      "SEC-04 [aws] 3 stated",
-      "SEC-05 [aws] 3 stated",
       "SEC-06 [aws] 3 stated",
       "SEC-08 [aws] 3 stated",
       "SEC-10 [aws] 3 stated",
@@ -2873,6 +3088,8 @@
       "OPS-07 [aws] 3",
       "SEC-02 [aws] 3",
       "SEC-03 [aws] 3",
+      "SEC-04 [aws] 3",
+      "SEC-05 [aws] 3",
       "SEC-07 [aws] 3",
       "SEC-09 [aws] 3",
       "SEC-12 [aws] 3",
@@ -2884,7 +3101,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -2952,9 +3169,12 @@
       "missingShare": 0.05,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "SUS",
-        "score": 1.8
+      "lowestPillars": {
+        "pillars": [
+          "SUS"
+        ],
+        "score": 1.8,
+        "allTied": false
       },
       "belowTarget": [
         "OPS",
@@ -2970,8 +3190,15 @@
           "pillar": "REL",
           "value": 2,
           "by": [
-            "REL-04"
-          ]
+            {
+              "control": "REL-04",
+              "clouds": [
+                "aws"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "lowest"
         }
       ],
       "byCloud": {
@@ -2998,7 +3225,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0.07,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -3128,7 +3360,7 @@
       "High 6 SEC-01 [aws] unknown",
       "High 6 REL-10 [aws] unknown",
       "High 4 OPS-07 [aws] level 1",
-      "High 4 COST-01 [aws] level 1 +AIR-08",
+      "High 4 COST-01 [aws] level 1 +COST-07,AIR-08",
       "Medium 3 SEC-03 [aws] level 2",
       "Medium 3 SEC-12 [aws] level 2",
       "Medium 3 REL-11 [aws] level 2",
@@ -3145,7 +3377,6 @@
       "Medium 2 COST-04 [aws] level 2",
       "Medium 2 AUTO-01 [aws] level 2",
       "Medium 2 AUTO-03 [aws] level 2",
-      "Medium 2 AUTO-08 [aws] level 2",
       "Medium 2 AIR-01 [aws] level 2",
       "Medium 2 AIR-03 [aws] level 2",
       "Medium 2 AIR-06 [aws] level 2",
@@ -3155,7 +3386,6 @@
       "Low 1 REL-06 [aws] level 2",
       "Low 1 PERF-07 [aws] level 2",
       "Low 1 COST-06 [aws] level 2",
-      "Low 1 COST-07 [aws] level 2 capped",
       "Low 1 COST-08 [aws] level 2",
       "Low 1 SUS-04 [aws] level 2",
       "Low 1 AUTO-06 [aws] level 2"
@@ -3167,7 +3397,6 @@
       "OPS-05 [aws] 3 stated",
       "OPS-09 [aws] 3 stated",
       "SEC-02 [aws] 3 document",
-      "SEC-04 [aws] 3 stated",
       "SEC-06 [aws] 3 stated",
       "SEC-11 [aws] 3 document",
       "PERF-03 [aws] 3 stated",
@@ -3180,21 +3409,24 @@
       "AUTO-02 [aws] 3 stated",
       "AUTO-04 [aws] 3 stated",
       "AUTO-07 [aws] 3 stated",
+      "AUTO-08 [aws] 2 stated",
       "AUTO-09 [aws] 3 document",
       "AIR-02 [aws] 3 stated",
       "AIR-04 [aws] 3 stated",
       "AIR-09 [aws] 3 document"
     ],
     "reportedNotEvidenced": [
+      "SEC-04 [aws] 3",
       "SEC-09 [aws] 3",
       "REL-01 [aws] 3",
       "REL-03 [aws] 3",
+      "REL-12 [aws] 3 designed, not yet proven",
       "AIR-07 [aws] 3"
     ],
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -3269,9 +3501,12 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "SEC",
-        "score": 2
+      "lowestPillars": {
+        "pillars": [
+          "SEC"
+        ],
+        "score": 2,
+        "allTied": false
       },
       "belowTarget": [
         "SEC"
@@ -3281,8 +3516,15 @@
           "pillar": "SEC",
           "value": 2,
           "by": [
-            "SEC-02"
-          ]
+            {
+              "control": "SEC-02",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "lowest"
         }
       ],
       "byCloud": {
@@ -3310,7 +3552,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -3443,7 +3690,7 @@
       }
     ],
     "findings": [
-      "Critical 9 SEC-02 [azure] level 0"
+      "Critical 9 SEC-02 [azure] level 0 (10% of spend)"
     ],
     "toComplete": [],
     "worksWell": [
@@ -3516,7 +3763,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -3584,9 +3831,12 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "SEC",
-        "score": 2.5
+      "lowestPillars": {
+        "pillars": [
+          "SEC"
+        ],
+        "score": 2.5,
+        "allTied": false
       },
       "belowTarget": [
         "SEC"
@@ -3596,8 +3846,15 @@
           "pillar": "SEC",
           "value": 2.5,
           "by": [
-            "SEC-02"
-          ]
+            {
+              "control": "SEC-02",
+              "clouds": [
+                "aws"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "lowest"
         }
       ],
       "byCloud": {
@@ -3624,7 +3881,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -3821,7 +4083,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -3889,9 +4151,12 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "OPS",
-        "score": 2
+      "lowestPillars": {
+        "pillars": [
+          "OPS"
+        ],
+        "score": 2,
+        "allTied": false
       },
       "belowTarget": [
         "OPS"
@@ -3901,8 +4166,15 @@
           "pillar": "OPS",
           "value": 2,
           "by": [
-            "OPS-04"
-          ]
+            {
+              "control": "OPS-04",
+              "clouds": [
+                "aws"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "lowest"
         }
       ],
       "byCloud": {
@@ -3929,7 +4201,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -4065,8 +4342,6 @@
       "OPS-08 [aws] 3 stated",
       "OPS-09 [aws] 3 stated",
       "SEC-01 [aws] 3 stated",
-      "SEC-04 [aws] 3 stated",
-      "SEC-05 [aws] 3 stated",
       "SEC-06 [aws] 3 stated",
       "SEC-08 [aws] 3 stated",
       "SEC-10 [aws] 3 stated",
@@ -4113,6 +4388,8 @@
       "OPS-07 [aws] 3",
       "SEC-02 [aws] 3",
       "SEC-03 [aws] 3",
+      "SEC-04 [aws] 3",
+      "SEC-05 [aws] 3",
       "SEC-07 [aws] 3",
       "SEC-09 [aws] 3",
       "SEC-12 [aws] 3",
@@ -4127,7 +4404,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -4194,12 +4471,15 @@
       ],
       "notAssessed": [],
       "sufficient": true,
-      "missingShare": 0.06,
+      "missingShare": 0.07,
       "indicative": true,
       "coverageShare": 0.45,
-      "lowestPillar": {
-        "pillar": "SEC",
-        "score": 1.4
+      "lowestPillars": {
+        "pillars": [
+          "SEC"
+        ],
+        "score": 1.4,
+        "allTied": false
       },
       "belowTarget": [
         "OPS",
@@ -4229,7 +4509,12 @@
         "AIR-02",
         "AIR-03",
         "AIR-07"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": true,
+      "coverageShare": 0.75,
+      "cap": null
     },
     "pillars": [
       {
@@ -4363,7 +4648,6 @@
       "Medium 2 PERF-01 [aws] level 2",
       "Medium 2 COST-01 [aws] level 2",
       "Medium 2 AUTO-01 [aws] level 2",
-      "Medium 2 AUTO-08 [aws] level 2",
       "Medium 2 AIR-03 [aws] level 2",
       "Low 1 SUS-01 [aws] level 2"
     ],
@@ -4378,6 +4662,7 @@
       "COST-03 [aws] 3 document",
       "SUS-05 [aws] 3 document",
       "AUTO-03 [aws] 3 document",
+      "AUTO-08 [aws] 2 stated",
       "AIR-02 [aws] 3 document",
       "AIR-07 [aws] 3 document"
     ],
@@ -4385,9 +4670,9 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict",
-      "overlays-not-applied",
-      "indicative"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; European Union; United Kingdom): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
+      "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
       "asked": 23,
@@ -4461,15 +4746,11 @@
         },
         {
           "kind": "region",
-          "value": "sa"
+          "value": "eu"
         },
         {
           "kind": "region",
-          "value": "ae"
-        },
-        {
-          "kind": "region",
-          "value": "qa"
+          "value": "uk"
         }
       ],
       "heuristics": [
@@ -4516,9 +4797,12 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "REL",
-        "score": 2
+      "lowestPillars": {
+        "pillars": [
+          "REL"
+        ],
+        "score": 2,
+        "allTied": false
       },
       "belowTarget": [
         "REL"
@@ -4528,9 +4812,22 @@
           "pillar": "REL",
           "value": 2,
           "by": [
-            "REL-03",
-            "REL-04"
-          ]
+            {
+              "control": "REL-03",
+              "clouds": [
+                "aws"
+              ],
+              "notConfirmed": false
+            },
+            {
+              "control": "REL-04",
+              "clouds": [
+                "aws"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "lowest"
         }
       ],
       "byCloud": {
@@ -4557,7 +4854,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -4748,11 +5050,14 @@
       "AIR-08 [aws] 4 document",
       "AIR-09 [aws] 4 document"
     ],
-    "reportedNotEvidenced": [],
+    "reportedNotEvidenced": [
+      "REL-11 [aws] 4 designed, not yet proven",
+      "REL-12 [aws] 4 designed, not yet proven"
+    ],
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -4822,9 +5127,13 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "COST",
-        "score": 1
+      "lowestPillars": {
+        "pillars": [
+          "COST",
+          "SUS"
+        ],
+        "score": 1,
+        "allTied": false
       },
       "belowTarget": [
         "OPS",
@@ -4861,7 +5170,12 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
     },
     "pillars": [
       {
@@ -4994,79 +5308,79 @@
       }
     ],
     "findings": [
-      "High 6 COST-03 [azure] level 0",
-      "High 4 COST-01 [aws,azure] level 1 +AIR-08",
-      "High 4 COST-02 [aws,azure] level 1",
-      "High 4 COST-03 [aws] level 1",
-      "High 4 COST-04 [aws,azure] level 1",
-      "Medium 3 SEC-02 [aws,azure] level 2",
-      "Medium 3 SEC-03 [aws,azure] level 2",
-      "Medium 3 SEC-07 [aws,azure] level 2",
-      "Medium 3 SEC-09 [aws,azure] level 2",
-      "Medium 3 SEC-12 [aws,azure] level 2",
-      "Medium 3 REL-01 [aws,azure] level 2",
-      "Medium 3 REL-03 [aws,azure] level 2",
-      "Medium 3 REL-04 [aws,azure] level 2",
-      "Medium 3 REL-11 [aws,azure] level 2",
-      "Medium 2 OPS-01 [aws,azure] level 2",
-      "Medium 2 OPS-02 [aws,azure] level 2",
-      "Medium 2 OPS-03 [aws,azure] level 2",
-      "Medium 2 OPS-04 [aws,azure] level 2",
-      "Medium 2 OPS-07 [aws,azure] level 2",
-      "Medium 2 SEC-01 [aws,azure] level 2",
-      "Medium 2 SEC-04 [aws,azure] level 2",
-      "Medium 2 SEC-05 [aws,azure] level 2",
-      "Medium 2 SEC-06 [aws,azure] level 2",
-      "Medium 2 SEC-08 [aws,azure] level 2",
-      "Medium 2 SEC-10 [aws,azure] level 2",
-      "Medium 2 SEC-11 [aws,azure] level 2",
-      "Medium 2 REL-02 [aws,azure] level 2",
-      "Medium 2 REL-10 [aws,azure] level 2",
-      "Medium 2 REL-12 [aws,azure] level 2",
-      "Medium 2 PERF-01 [aws,azure] level 2",
-      "Medium 2 AUTO-01 [aws,azure] level 2",
-      "Medium 2 AUTO-02 [aws,azure] level 2",
-      "Medium 2 AUTO-03 [aws,azure] level 2",
-      "Medium 2 AUTO-08 [aws,azure] level 2",
-      "Medium 2 AIR-01 [aws,azure] level 2",
-      "Medium 2 AIR-02 [aws,azure] level 2",
-      "Medium 2 AIR-03 [aws,azure] level 2",
-      "Medium 2 AIR-06 [aws,azure] level 2",
-      "Medium 2 AIR-07 [aws,azure] level 2",
-      "Medium 2 COST-05 [aws,azure] level 1",
-      "Medium 2 COST-06 [aws,azure] level 1",
-      "Medium 2 COST-07 [aws,azure] level 1",
-      "Medium 2 COST-08 [aws,azure] level 1",
-      "Medium 2 COST-09 [aws,azure] level 1",
-      "Medium 2 SUS-01 [aws,azure] level 1",
-      "Medium 2 SUS-02 [aws,azure] level 1",
-      "Medium 2 SUS-03 [aws,azure] level 1",
-      "Medium 2 SUS-04 [aws,azure] level 1",
-      "Medium 2 SUS-05 [aws,azure] level 1",
-      "Low 1 OPS-05 [aws,azure] level 2",
-      "Low 1 OPS-08 [aws,azure] level 2",
-      "Low 1 OPS-09 [aws,azure] level 2",
-      "Low 1 REL-06 [aws,azure] level 2",
-      "Low 1 PERF-03 [aws,azure] level 2",
-      "Low 1 PERF-07 [aws,azure] level 2",
-      "Low 1 PERF-08 [aws,azure] level 2",
-      "Low 1 AUTO-04 [aws,azure] level 2",
-      "Low 1 AUTO-05 [aws,azure] level 2",
-      "Low 1 AUTO-06 [aws,azure] level 2",
-      "Low 1 AUTO-09 [aws,azure] level 2",
-      "Low 1 AIR-04 [aws,azure] level 2",
-      "Low 1 AIR-05 [aws,azure] level 2",
-      "Low 1 AIR-09 [aws,azure] level 2"
+      "High 6 COST-03 [azure] level 0 (10% of spend)",
+      "High 4 COST-01 [aws,azure] level 1 +AIR-08 (100% of spend)",
+      "High 4 COST-02 [aws,azure] level 1 (100% of spend)",
+      "High 4 COST-03 [aws] level 1 (90% of spend)",
+      "High 4 COST-04 [aws,azure] level 1 (100% of spend)",
+      "Medium 3 SEC-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 SEC-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 SEC-07 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 SEC-09 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 SEC-12 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 REL-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 REL-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 REL-04 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 REL-11 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-04 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-07 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-04 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-05 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-06 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-08 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-10 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-11 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 REL-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 REL-10 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 REL-12 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 PERF-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AUTO-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AUTO-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AUTO-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-06 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-07 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 COST-05 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 COST-06 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 COST-07 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 COST-08 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 COST-09 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 SUS-01 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 SUS-02 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 SUS-03 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 SUS-04 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 SUS-05 [aws,azure] level 1 (100% of spend)",
+      "Low 1 OPS-05 [aws,azure] level 2 (100% of spend)",
+      "Low 1 OPS-08 [aws,azure] level 2 (100% of spend)",
+      "Low 1 OPS-09 [aws,azure] level 2 (100% of spend)",
+      "Low 1 REL-06 [aws,azure] level 2 (100% of spend)",
+      "Low 1 PERF-03 [aws,azure] level 2 (100% of spend)",
+      "Low 1 PERF-07 [aws,azure] level 2 (100% of spend)",
+      "Low 1 PERF-08 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AUTO-04 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AUTO-05 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AUTO-06 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AUTO-09 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AIR-04 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AIR-05 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AIR-09 [aws,azure] level 2 (100% of spend)"
     ],
     "toComplete": [],
     "worksWell": [
-      "AUTO-07 [aws,azure] 2 stated"
+      "AUTO-07 [aws,azure] 2 stated",
+      "AUTO-08 [aws,azure] 2 stated"
     ],
     "reportedNotEvidenced": [],
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -5135,9 +5449,17 @@
       "missingShare": 0,
       "indicative": true,
       "coverageShare": 0.45,
-      "lowestPillar": {
-        "pillar": "OPS",
-        "score": 3
+      "lowestPillars": {
+        "pillars": [
+          "OPS",
+          "SEC",
+          "REL",
+          "PERF",
+          "COST",
+          "AUTO"
+        ],
+        "score": 3,
+        "allTied": true
       },
       "belowTarget": [],
       "capped": [],
@@ -5159,7 +5481,12 @@
         "AIR-02",
         "AIR-03",
         "AIR-07"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": true,
+      "coverageShare": 0.75,
+      "cap": null
     },
     "pillars": [
       {
@@ -5314,9 +5641,9 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict",
-      "overlays-not-applied",
-      "indicative"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
+      "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
       "asked": 23,
@@ -5450,9 +5777,18 @@
       "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "OPS",
-        "score": 3
+      "lowestPillars": {
+        "pillars": [
+          "OPS",
+          "SEC",
+          "REL",
+          "PERF",
+          "COST",
+          "SUS",
+          "AUTO"
+        ],
+        "score": 3,
+        "allTied": true
       },
       "belowTarget": [],
       "capped": [],
@@ -5480,7 +5816,32 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": {
+        "value": 1.5,
+        "by": [
+          {
+            "control": "AIR-03",
+            "clouds": [
+              "aws"
+            ],
+            "notConfirmed": false
+          },
+          {
+            "control": "AIR-07",
+            "clouds": [
+              "aws"
+            ],
+            "notConfirmed": false
+          }
+        ],
+        "binds": true,
+        "combined": "lowest"
+      }
     },
     "pillars": [
       {
@@ -5617,8 +5978,6 @@
       "OPS-08 [aws] 3 stated",
       "OPS-09 [aws] 3 stated",
       "SEC-01 [aws] 3 stated",
-      "SEC-04 [aws] 3 stated",
-      "SEC-05 [aws] 3 stated",
       "SEC-06 [aws] 3 stated",
       "SEC-08 [aws] 3 stated",
       "SEC-10 [aws] 3 stated",
@@ -5666,6 +6025,8 @@
       "OPS-07 [aws] 3",
       "SEC-02 [aws] 3",
       "SEC-03 [aws] 3",
+      "SEC-04 [aws] 3",
+      "SEC-05 [aws] 3",
       "SEC-07 [aws] 3",
       "SEC-09 [aws] 3",
       "SEC-12 [aws] 3",
@@ -5678,7 +6039,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -5743,12 +6104,21 @@
       ],
       "notAssessed": [],
       "sufficient": true,
-      "missingShare": 0.13,
+      "missingShare": 0,
       "indicative": false,
       "coverageShare": 1,
-      "lowestPillar": {
-        "pillar": "OPS",
-        "score": 3
+      "lowestPillars": {
+        "pillars": [
+          "OPS",
+          "SEC",
+          "REL",
+          "PERF",
+          "COST",
+          "SUS",
+          "AUTO"
+        ],
+        "score": 3,
+        "allTied": true
       },
       "belowTarget": [],
       "capped": [],
@@ -5764,7 +6134,10 @@
       "confidence": {
         "value": 0,
         "band": "Low",
-        "lowBecause": []
+        "lowBecause": [
+          "AIR-03",
+          "AIR-07"
+        ]
       },
       "controlsScored": [
         "AIR-01",
@@ -5776,7 +6149,32 @@
         "AIR-07",
         "AIR-08",
         "AIR-09"
-      ]
+      ],
+      "sufficient": false,
+      "missingShare": 1,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": {
+        "value": 1.5,
+        "by": [
+          {
+            "control": "AIR-03",
+            "clouds": [
+              "aws"
+            ],
+            "notConfirmed": true
+          },
+          {
+            "control": "AIR-07",
+            "clouds": [
+              "aws"
+            ],
+            "notConfirmed": true
+          }
+        ],
+        "binds": false,
+        "combined": "lowest"
+      }
     },
     "pillars": [
       {
@@ -5912,8 +6310,6 @@
       "OPS-08 [aws] 3 stated",
       "OPS-09 [aws] 3 stated",
       "SEC-01 [aws] 3 stated",
-      "SEC-04 [aws] 3 stated",
-      "SEC-05 [aws] 3 stated",
       "SEC-06 [aws] 3 stated",
       "SEC-08 [aws] 3 stated",
       "SEC-10 [aws] 3 stated",
@@ -5954,6 +6350,8 @@
       "OPS-07 [aws] 3",
       "SEC-02 [aws] 3",
       "SEC-03 [aws] 3",
+      "SEC-04 [aws] 3",
+      "SEC-05 [aws] 3",
       "SEC-07 [aws] 3",
       "SEC-09 [aws] 3",
       "SEC-12 [aws] 3",
@@ -5966,7 +6364,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict"
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "ai-readiness-insufficient: Insufficient information to score AI readiness: 100% of its asked control weight is Unknown or not answered. The client cannot say whether AI is in use."
     ],
     "coverage": {
       "asked": 64,
@@ -5995,6 +6394,1581 @@
         "AIR-08",
         "AIR-09"
       ],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011",
+        "CLM-WAF-012"
+      ]
+    }
+  },
+  "WS20 secrets in code, everything else strong": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 3.7,
+      "confidence": {
+        "value": 0.8,
+        "band": "High",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO"
+      ],
+      "notAssessed": [],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "lowestPillars": {
+        "pillars": [
+          "SEC"
+        ],
+        "score": 2,
+        "allTied": false
+      },
+      "belowTarget": [
+        "SEC"
+      ],
+      "capped": [
+        {
+          "pillar": "SEC",
+          "value": 2,
+          "by": [
+            {
+              "control": "SEC-04",
+              "clouds": [
+                "aws"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "lowest"
+        }
+      ],
+      "byCloud": {
+        "aws": 3.7
+      }
+    },
+    "aiReadiness": {
+      "profile": "production",
+      "assessed": true,
+      "rated": true,
+      "score": 4,
+      "confidence": {
+        "value": 0.8,
+        "band": "High",
+        "lowBecause": []
+      },
+      "controlsScored": [
+        "AIR-01",
+        "AIR-02",
+        "AIR-03",
+        "AIR-04",
+        "AIR-05",
+        "AIR-06",
+        "AIR-07",
+        "AIR-08",
+        "AIR-09"
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.8 High",
+        "cap": "2 held by SEC-04",
+        "weakestCloud": null,
+        "belowTarget": true,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 2
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      }
+    ],
+    "findings": [
+      "Critical 6 SEC-04 [aws] level 0"
+    ],
+    "toComplete": [],
+    "worksWell": [
+      "OPS-01 [aws] 4 document",
+      "OPS-02 [aws] 4 document",
+      "OPS-03 [aws] 4 document",
+      "OPS-04 [aws] 4 document",
+      "OPS-05 [aws] 4 document",
+      "OPS-07 [aws] 4 document",
+      "OPS-08 [aws] 4 document",
+      "OPS-09 [aws] 4 document",
+      "SEC-01 [aws] 4 document",
+      "SEC-02 [aws] 4 document",
+      "SEC-03 [aws] 4 document",
+      "SEC-05 [aws] 4 document",
+      "SEC-06 [aws] 4 document",
+      "SEC-07 [aws] 4 document",
+      "SEC-08 [aws] 4 document",
+      "SEC-09 [aws] 4 document",
+      "SEC-10 [aws] 4 document",
+      "SEC-11 [aws] 4 document",
+      "SEC-12 [aws] 4 document",
+      "REL-01 [aws] 4 document",
+      "REL-02 [aws] 4 document",
+      "REL-03 [aws] 4 document",
+      "REL-04 [aws] 4 document",
+      "REL-06 [aws] 4 document",
+      "REL-10 [aws] 4 document",
+      "REL-11 [aws] 4 document",
+      "REL-12 [aws] 4 document",
+      "PERF-01 [aws] 4 document",
+      "PERF-03 [aws] 4 document",
+      "PERF-07 [aws] 4 document",
+      "PERF-08 [aws] 4 document",
+      "COST-01 [aws] 4 document",
+      "COST-02 [aws] 4 document",
+      "COST-03 [aws] 4 document",
+      "COST-04 [aws] 4 document",
+      "COST-05 [aws] 4 document",
+      "COST-06 [aws] 4 document",
+      "COST-07 [aws] 4 document",
+      "COST-08 [aws] 4 document",
+      "COST-09 [aws] 4 document",
+      "SUS-01 [aws] 4 document",
+      "SUS-02 [aws] 4 document",
+      "SUS-03 [aws] 4 document",
+      "SUS-04 [aws] 4 document",
+      "SUS-05 [aws] 4 document",
+      "AUTO-01 [aws] 4 document",
+      "AUTO-02 [aws] 4 document",
+      "AUTO-03 [aws] 4 document",
+      "AUTO-04 [aws] 4 document",
+      "AUTO-05 [aws] 4 document",
+      "AUTO-06 [aws] 4 document",
+      "AUTO-07 [aws] 4 document",
+      "AUTO-08 [aws] 4 document",
+      "AUTO-09 [aws] 4 document",
+      "AIR-01 [aws] 4 document",
+      "AIR-02 [aws] 4 document",
+      "AIR-03 [aws] 4 document",
+      "AIR-04 [aws] 4 document",
+      "AIR-05 [aws] 4 document",
+      "AIR-06 [aws] 4 document",
+      "AIR-07 [aws] 4 document",
+      "AIR-08 [aws] 4 document",
+      "AIR-09 [aws] 4 document"
+    ],
+    "reportedNotEvidenced": [],
+    "advice": [],
+    "readyForClient": true,
+    "notices": [
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+    ],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011",
+        "CLM-WAF-012"
+      ]
+    }
+  },
+  "WS21 cost allocation not measured on the minority cloud (AWS 90, Azure 10)": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws",
+      "azure"
+    ],
+    "cloudShares": {
+      "aws": 0.9,
+      "azure": 0.1
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 4,
+      "confidence": {
+        "value": 0.8,
+        "band": "High",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO"
+      ],
+      "notAssessed": [],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "lowestPillars": {
+        "pillars": [
+          "COST"
+        ],
+        "score": 3.8,
+        "allTied": false
+      },
+      "belowTarget": [],
+      "capped": [
+        {
+          "pillar": "COST",
+          "value": 2,
+          "by": [
+            {
+              "control": "COST-01",
+              "clouds": [
+                "azure"
+              ],
+              "notConfirmed": false
+            }
+          ],
+          "combined": "share"
+        }
+      ],
+      "byCloud": {
+        "aws": 4,
+        "azure": 3.7
+      }
+    },
+    "aiReadiness": {
+      "profile": "production",
+      "assessed": true,
+      "rated": true,
+      "score": 4,
+      "confidence": {
+        "value": 0.8,
+        "band": "High",
+        "lowBecause": []
+      },
+      "controlsScored": [
+        "AIR-01",
+        "AIR-02",
+        "AIR-03",
+        "AIR-04",
+        "AIR-05",
+        "AIR-06",
+        "AIR-07",
+        "AIR-08",
+        "AIR-09"
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4,
+          "azure": 4
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4,
+          "azure": 4
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4,
+          "azure": 4
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4,
+          "azure": 4
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 3.8,
+        "confidence": "0.8 High",
+        "cap": "2 held by COST-01",
+        "weakestCloud": "azure",
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4,
+          "azure": 2
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4,
+          "azure": 4
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4,
+          "azure": 4
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4,
+          "azure": 4
+        }
+      }
+    ],
+    "findings": [
+      "Critical 6 COST-01 [azure] level 0 +COST-02,COST-07 (10% of spend)"
+    ],
+    "toComplete": [],
+    "worksWell": [
+      "OPS-01 [aws,azure] 4 document",
+      "OPS-02 [aws,azure] 4 document",
+      "OPS-03 [aws,azure] 4 document",
+      "OPS-04 [aws,azure] 4 document",
+      "OPS-05 [aws,azure] 4 document",
+      "OPS-07 [aws,azure] 4 document",
+      "OPS-08 [aws,azure] 4 document",
+      "OPS-09 [aws,azure] 4 document",
+      "SEC-01 [aws,azure] 4 document",
+      "SEC-02 [aws,azure] 4 document",
+      "SEC-03 [aws,azure] 4 document",
+      "SEC-04 [aws,azure] 4 document",
+      "SEC-05 [aws,azure] 4 document",
+      "SEC-06 [aws,azure] 4 document",
+      "SEC-07 [aws,azure] 4 document",
+      "SEC-08 [aws,azure] 4 document",
+      "SEC-09 [aws,azure] 4 document",
+      "SEC-10 [aws,azure] 4 document",
+      "SEC-11 [aws,azure] 4 document",
+      "SEC-12 [aws,azure] 4 document",
+      "REL-01 [aws,azure] 4 document",
+      "REL-02 [aws,azure] 4 document",
+      "REL-03 [aws,azure] 4 document",
+      "REL-04 [aws,azure] 4 document",
+      "REL-06 [aws,azure] 4 document",
+      "REL-10 [aws,azure] 4 document",
+      "REL-11 [aws,azure] 4 document",
+      "REL-12 [aws,azure] 4 document",
+      "PERF-01 [aws,azure] 4 document",
+      "PERF-03 [aws,azure] 4 document",
+      "PERF-07 [aws,azure] 4 document",
+      "PERF-08 [aws,azure] 4 document",
+      "COST-01 [aws] 4 document",
+      "COST-02 [aws] 4 document",
+      "COST-03 [aws,azure] 4 document",
+      "COST-04 [aws,azure] 4 document",
+      "COST-05 [aws,azure] 4 document",
+      "COST-06 [aws,azure] 4 document",
+      "COST-07 [aws] 4 document",
+      "COST-08 [aws,azure] 4 document",
+      "COST-09 [aws,azure] 4 document",
+      "SUS-01 [aws,azure] 4 document",
+      "SUS-02 [aws,azure] 4 document",
+      "SUS-03 [aws,azure] 4 document",
+      "SUS-04 [aws,azure] 4 document",
+      "SUS-05 [aws,azure] 4 document",
+      "AUTO-01 [aws,azure] 4 document",
+      "AUTO-02 [aws,azure] 4 document",
+      "AUTO-03 [aws,azure] 4 document",
+      "AUTO-04 [aws,azure] 4 document",
+      "AUTO-05 [aws,azure] 4 document",
+      "AUTO-06 [aws,azure] 4 document",
+      "AUTO-07 [aws,azure] 4 document",
+      "AUTO-08 [aws,azure] 4 document",
+      "AUTO-09 [aws,azure] 4 document",
+      "AIR-01 [aws,azure] 4 document",
+      "AIR-02 [aws,azure] 4 document",
+      "AIR-03 [aws,azure] 4 document",
+      "AIR-04 [aws,azure] 4 document",
+      "AIR-05 [aws,azure] 4 document",
+      "AIR-06 [aws,azure] 4 document",
+      "AIR-07 [aws,azure] 4 document",
+      "AIR-08 [aws,azure] 4 document",
+      "AIR-09 [aws,azure] 4 document"
+    ],
+    "reportedNotEvidenced": [],
+    "advice": [],
+    "readyForClient": true,
+    "notices": [
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+    ],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011",
+        "CLM-WAF-012"
+      ]
+    }
+  },
+  "WS22 estate recovery objectives partly agreed, DR and strategy at the top": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 3.9,
+      "confidence": {
+        "value": 0.5,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO"
+      ],
+      "notAssessed": [],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "lowestPillars": {
+        "pillars": [
+          "REL"
+        ],
+        "score": 3.1,
+        "allTied": false
+      },
+      "belowTarget": [],
+      "capped": [],
+      "byCloud": {
+        "aws": 3.9
+      }
+    },
+    "aiReadiness": {
+      "profile": "production",
+      "assessed": true,
+      "rated": true,
+      "score": 4,
+      "confidence": {
+        "value": 0.5,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "controlsScored": [
+        "AIR-01",
+        "AIR-02",
+        "AIR-03",
+        "AIR-04",
+        "AIR-05",
+        "AIR-06",
+        "AIR-07",
+        "AIR-08",
+        "AIR-09"
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 3.1,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 3.1
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      }
+    ],
+    "findings": [
+      "Medium 3 REL-01 [aws] level 2 +REL-04,REL-11"
+    ],
+    "toComplete": [],
+    "worksWell": [
+      "OPS-01 [aws] 4 stated",
+      "OPS-02 [aws] 4 stated",
+      "OPS-03 [aws] 4 stated",
+      "OPS-05 [aws] 4 stated",
+      "OPS-08 [aws] 4 stated",
+      "OPS-09 [aws] 4 stated",
+      "SEC-01 [aws] 4 stated",
+      "SEC-06 [aws] 4 stated",
+      "SEC-08 [aws] 4 stated",
+      "SEC-10 [aws] 4 stated",
+      "SEC-11 [aws] 4 stated",
+      "REL-02 [aws] 4 stated",
+      "REL-06 [aws] 4 stated",
+      "REL-10 [aws] 4 stated",
+      "REL-12 [aws] 4 stated",
+      "PERF-01 [aws] 4 stated",
+      "PERF-03 [aws] 4 stated",
+      "PERF-07 [aws] 4 stated",
+      "PERF-08 [aws] 4 stated",
+      "COST-02 [aws] 4 stated",
+      "COST-03 [aws] 4 stated",
+      "COST-04 [aws] 4 stated",
+      "COST-05 [aws] 4 stated",
+      "COST-06 [aws] 4 stated",
+      "COST-07 [aws] 4 stated",
+      "COST-08 [aws] 4 stated",
+      "COST-09 [aws] 4 stated",
+      "SUS-01 [aws] 4 stated",
+      "SUS-02 [aws] 4 stated",
+      "SUS-03 [aws] 4 stated",
+      "SUS-04 [aws] 4 stated",
+      "SUS-05 [aws] 4 stated",
+      "AUTO-01 [aws] 4 stated",
+      "AUTO-02 [aws] 4 stated",
+      "AUTO-03 [aws] 4 stated",
+      "AUTO-04 [aws] 4 stated",
+      "AUTO-05 [aws] 4 stated",
+      "AUTO-06 [aws] 4 stated",
+      "AUTO-07 [aws] 4 stated",
+      "AUTO-08 [aws] 4 stated",
+      "AUTO-09 [aws] 4 stated",
+      "AIR-01 [aws] 4 stated",
+      "AIR-02 [aws] 4 stated",
+      "AIR-04 [aws] 4 stated",
+      "AIR-05 [aws] 4 stated",
+      "AIR-06 [aws] 4 stated",
+      "AIR-08 [aws] 4 stated",
+      "AIR-09 [aws] 4 stated"
+    ],
+    "reportedNotEvidenced": [
+      "OPS-04 [aws] 4",
+      "OPS-07 [aws] 4",
+      "SEC-02 [aws] 4",
+      "SEC-03 [aws] 4",
+      "SEC-04 [aws] 4",
+      "SEC-05 [aws] 4",
+      "SEC-07 [aws] 4",
+      "SEC-09 [aws] 4",
+      "SEC-12 [aws] 4",
+      "REL-03 [aws] 4",
+      "COST-01 [aws] 4",
+      "AIR-03 [aws] 4",
+      "AIR-07 [aws] 4"
+    ],
+    "advice": [],
+    "readyForClient": true,
+    "notices": [
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+    ],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011",
+        "CLM-WAF-012"
+      ]
+    }
+  },
+  "WS23 recovery relies on the failed region, the rest strong with documents": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws"
+    ],
+    "cloudShares": {
+      "aws": 1
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 3.9,
+      "confidence": {
+        "value": 0.8,
+        "band": "High",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO"
+      ],
+      "notAssessed": [],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "lowestPillars": {
+        "pillars": [
+          "REL"
+        ],
+        "score": 3.3,
+        "allTied": false
+      },
+      "belowTarget": [],
+      "capped": [],
+      "byCloud": {
+        "aws": 3.9
+      }
+    },
+    "aiReadiness": {
+      "profile": "production",
+      "assessed": true,
+      "rated": true,
+      "score": 4,
+      "confidence": {
+        "value": 0.8,
+        "band": "High",
+        "lowBecause": []
+      },
+      "controlsScored": [
+        "AIR-01",
+        "AIR-02",
+        "AIR-03",
+        "AIR-04",
+        "AIR-05",
+        "AIR-06",
+        "AIR-07",
+        "AIR-08",
+        "AIR-09"
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 3.3,
+        "confidence": "0.77 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 3.3
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 4,
+        "confidence": "0.8 High",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": false,
+        "selfReported": false,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 4
+        }
+      }
+    ],
+    "findings": [
+      "High 6 REL-12 [aws] level 0 +REL-11"
+    ],
+    "toComplete": [],
+    "worksWell": [
+      "OPS-01 [aws] 4 document",
+      "OPS-02 [aws] 4 document",
+      "OPS-03 [aws] 4 document",
+      "OPS-04 [aws] 4 document",
+      "OPS-05 [aws] 4 document",
+      "OPS-07 [aws] 4 document",
+      "OPS-08 [aws] 4 document",
+      "OPS-09 [aws] 4 document",
+      "SEC-01 [aws] 4 document",
+      "SEC-02 [aws] 4 document",
+      "SEC-03 [aws] 4 document",
+      "SEC-04 [aws] 4 document",
+      "SEC-05 [aws] 4 document",
+      "SEC-06 [aws] 4 document",
+      "SEC-07 [aws] 4 document",
+      "SEC-08 [aws] 4 document",
+      "SEC-09 [aws] 4 document",
+      "SEC-10 [aws] 4 document",
+      "SEC-11 [aws] 4 document",
+      "SEC-12 [aws] 4 document",
+      "REL-01 [aws] 4 document",
+      "REL-02 [aws] 4 document",
+      "REL-03 [aws] 4 document",
+      "REL-04 [aws] 4 document",
+      "REL-06 [aws] 4 document",
+      "REL-10 [aws] 4 document",
+      "PERF-01 [aws] 4 document",
+      "PERF-03 [aws] 4 document",
+      "PERF-07 [aws] 4 document",
+      "PERF-08 [aws] 4 document",
+      "COST-01 [aws] 4 document",
+      "COST-02 [aws] 4 document",
+      "COST-03 [aws] 4 document",
+      "COST-04 [aws] 4 document",
+      "COST-05 [aws] 4 document",
+      "COST-06 [aws] 4 document",
+      "COST-07 [aws] 4 document",
+      "COST-08 [aws] 4 document",
+      "COST-09 [aws] 4 document",
+      "SUS-01 [aws] 4 document",
+      "SUS-02 [aws] 4 document",
+      "SUS-03 [aws] 4 document",
+      "SUS-04 [aws] 4 document",
+      "SUS-05 [aws] 4 document",
+      "AUTO-01 [aws] 4 document",
+      "AUTO-02 [aws] 4 document",
+      "AUTO-03 [aws] 4 document",
+      "AUTO-04 [aws] 4 document",
+      "AUTO-05 [aws] 4 document",
+      "AUTO-06 [aws] 4 document",
+      "AUTO-07 [aws] 4 document",
+      "AUTO-08 [aws] 4 document",
+      "AUTO-09 [aws] 4 document",
+      "AIR-01 [aws] 4 document",
+      "AIR-02 [aws] 4 document",
+      "AIR-03 [aws] 4 document",
+      "AIR-04 [aws] 4 document",
+      "AIR-05 [aws] 4 document",
+      "AIR-06 [aws] 4 document",
+      "AIR-07 [aws] 4 document",
+      "AIR-08 [aws] 4 document",
+      "AIR-09 [aws] 4 document"
+    ],
+    "reportedNotEvidenced": [],
+    "advice": [],
+    "readyForClient": true,
+    "notices": [
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+    ],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
+      "notAnswered": [],
+      "pillarsNotAssessed": [],
+      "pillarsNotRated": [],
+      "adviceOnly": [],
+      "overlaysNotApplied": [],
+      "heuristics": [
+        "CLM-WAF-002",
+        "CLM-WAF-003",
+        "CLM-WAF-006",
+        "CLM-WAF-007",
+        "CLM-WAF-008",
+        "CLM-WAF-009",
+        "CLM-WAF-010",
+        "CLM-WAF-011",
+        "CLM-WAF-012"
+      ]
+    }
+  },
+  "WS24 crawl FinOps mix, no cost allocation (AWS 90, Azure 10)": {
+    "mode": "workshop",
+    "scope": "estate",
+    "clouds": [
+      "aws",
+      "azure"
+    ],
+    "cloudShares": {
+      "aws": 0.9,
+      "azure": 0.1
+    },
+    "aiUse": "production",
+    "overall": {
+      "score": 1.6,
+      "confidence": {
+        "value": 0.5,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "ratedPillars": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO"
+      ],
+      "notAssessed": [],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "lowestPillars": {
+        "pillars": [
+          "SUS"
+        ],
+        "score": 0.4,
+        "allTied": false
+      },
+      "belowTarget": [
+        "OPS",
+        "SEC",
+        "REL",
+        "PERF",
+        "COST",
+        "SUS",
+        "AUTO"
+      ],
+      "capped": [],
+      "byCloud": {
+        "aws": 1.6,
+        "azure": 1.6
+      }
+    },
+    "aiReadiness": {
+      "profile": "production",
+      "assessed": true,
+      "rated": true,
+      "score": 1.9,
+      "confidence": {
+        "value": 0.5,
+        "band": "Medium",
+        "lowBecause": []
+      },
+      "controlsScored": [
+        "AIR-01",
+        "AIR-02",
+        "AIR-03",
+        "AIR-04",
+        "AIR-05",
+        "AIR-06",
+        "AIR-07",
+        "AIR-08",
+        "AIR-09"
+      ],
+      "sufficient": true,
+      "missingShare": 0,
+      "indicative": false,
+      "coverageShare": 1,
+      "cap": null
+    },
+    "pillars": [
+      {
+        "id": "OPS",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": true,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 2,
+          "azure": 2
+        }
+      },
+      {
+        "id": "SEC",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": true,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 2,
+          "azure": 2
+        }
+      },
+      {
+        "id": "REL",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": true,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 2,
+          "azure": 2
+        }
+      },
+      {
+        "id": "PERF",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": true,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 2,
+          "azure": 2
+        }
+      },
+      {
+        "id": "COST",
+        "assessed": true,
+        "rated": true,
+        "score": 1,
+        "confidence": "0.5 Medium",
+        "cap": "2 not binding by COST-01",
+        "weakestCloud": "azure",
+        "belowTarget": true,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 1,
+          "azure": 0.7
+        }
+      },
+      {
+        "id": "SUS",
+        "assessed": true,
+        "rated": true,
+        "score": 0.4,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": true,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 0.4,
+          "azure": 0.4
+        }
+      },
+      {
+        "id": "AUTO",
+        "assessed": true,
+        "rated": true,
+        "score": 2,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": true,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 2,
+          "azure": 2
+        }
+      },
+      {
+        "id": "AIR",
+        "assessed": true,
+        "rated": true,
+        "score": 1.9,
+        "confidence": "0.5 Medium",
+        "cap": null,
+        "weakestCloud": null,
+        "belowTarget": true,
+        "selfReported": true,
+        "coverageShare": 1,
+        "byCloud": {
+          "aws": 1.9,
+          "azure": 1.9
+        }
+      }
+    ],
+    "findings": [
+      "Critical 6 COST-01 [aws,azure] level 0 +COST-07,AIR-08 (100% of spend)",
+      "High 6 COST-03 [azure] level 0 (10% of spend)",
+      "High 4 COST-02 [aws,azure] level 1 (100% of spend)",
+      "High 4 COST-04 [aws,azure] level 1 (100% of spend)",
+      "Medium 3 SEC-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 SEC-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 SEC-07 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 SEC-09 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 SEC-12 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 REL-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 REL-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 REL-04 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 REL-11 [aws,azure] level 2 (100% of spend)",
+      "Medium 3 COST-05 [aws,azure] level 0 (100% of spend)",
+      "Medium 3 SUS-01 [aws,azure] level 0 (100% of spend)",
+      "Medium 3 SUS-04 [aws,azure] level 0 (100% of spend)",
+      "Medium 3 SUS-05 [aws,azure] level 0 (100% of spend)",
+      "Medium 2 OPS-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-04 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 OPS-07 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-04 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-05 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-06 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-08 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-10 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 SEC-11 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 REL-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 REL-10 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 REL-12 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 PERF-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 COST-03 [aws] level 2 (90% of spend)",
+      "Medium 2 AUTO-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AUTO-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AUTO-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-01 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-02 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-03 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-06 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 AIR-07 [aws,azure] level 2 (100% of spend)",
+      "Medium 2 COST-06 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 COST-08 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 COST-09 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 SUS-02 [aws,azure] level 1 (100% of spend)",
+      "Medium 2 SUS-03 [aws,azure] level 1 (100% of spend)",
+      "Low 1 OPS-05 [aws,azure] level 2 (100% of spend)",
+      "Low 1 OPS-08 [aws,azure] level 2 (100% of spend)",
+      "Low 1 OPS-09 [aws,azure] level 2 (100% of spend)",
+      "Low 1 REL-06 [aws,azure] level 2 (100% of spend)",
+      "Low 1 PERF-03 [aws,azure] level 2 (100% of spend)",
+      "Low 1 PERF-07 [aws,azure] level 2 (100% of spend)",
+      "Low 1 PERF-08 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AUTO-04 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AUTO-05 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AUTO-06 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AUTO-09 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AIR-04 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AIR-05 [aws,azure] level 2 (100% of spend)",
+      "Low 1 AIR-09 [aws,azure] level 2 (100% of spend)"
+    ],
+    "toComplete": [],
+    "worksWell": [
+      "AUTO-07 [aws,azure] 2 stated",
+      "AUTO-08 [aws,azure] 2 stated"
+    ],
+    "reportedNotEvidenced": [],
+    "advice": [],
+    "readyForClient": true,
+    "notices": [
+      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+    ],
+    "coverage": {
+      "asked": 64,
+      "answered": 64,
+      "notInScope": [
+        "OPS-06",
+        "REL-05",
+        "REL-07",
+        "REL-08",
+        "REL-09",
+        "PERF-02",
+        "PERF-04",
+        "PERF-05",
+        "PERF-06"
+      ],
+      "notInMode": [],
+      "notApplicable": [],
+      "unknown": [],
       "notAnswered": [],
       "pillarsNotAssessed": [],
       "pillarsNotRated": [],

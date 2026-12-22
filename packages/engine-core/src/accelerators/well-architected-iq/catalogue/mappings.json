@@ -1,13 +1,13 @@
 {
-  "catalogueVersion": "0.5.0",
+  "catalogueVersion": "0.5.1",
   "status": "released",
-  "statusAsOf": "2026-12-21",
+  "statusAsOf": "2026-12-22",
   "note": "Where each control relates to the provider frameworks (inspiration only, never the source of wording) and which LTM questions it was adapted from. verified: true means the item exists under that ID and title in the provider's published framework as read on the date in 'frameworks'; whether the item fits the control is a judgement for the practice-lead review. Google Cloud links name principle pages; Oracle links name topics on the framework's overview page. fit: 'partial' marks a link that covers only part of the control. bestPractice names the single best practice that carries the fit, where one does. lens marks an AWS lens page rather than the core framework (owner decision D2, recommended default). Resilience IQ adaptations keep its meaning and terms; maturity levels are not comparable across modules (Resilience IQ 1 to 5, Well-Architected IQ 0 to 4).",
   "signOff": {
-    "version": "0.5.0",
+    "version": "0.5.1",
     "by": "product owner",
-    "on": "2026-12-21",
-    "note": "Accepted with the W2 calibration defaults K1-K12 (docs/well-architected-iq/W2-CALIBRATION.md); K3 and K10 are the catalogue changes in 0.5.0."
+    "on": "2026-12-22",
+    "note": "Accepted with the W2 scenario review defaults V1-V21 (docs/well-architected-iq/W2-SCENARIO-REVIEW.md); V5 (SEC-04 and SEC-05 cap Security) is the catalogue change in 0.5.1. 0.5.0 was accepted with the W2 calibration defaults K1-K12 (docs/well-architected-iq/W2-CALIBRATION.md)."
   },
   "frameworks": {
     "aws": {

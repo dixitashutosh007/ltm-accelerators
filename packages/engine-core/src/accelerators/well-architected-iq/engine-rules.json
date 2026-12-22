@@ -1,84 +1,203 @@
 {
-  "rulesVersion": "0.2.0",
-  "statusAsOf": "2026-12-21",
-  "rule": "Well-Architected IQ scoring constants. 0.1.0: W2 design (docs/well-architected-iq/W2-DESIGN.md, owner decisions D1-D7). 0.2.0: W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Every constant is an LTM heuristic and cites its claim in the claims register. Controls, weights, scopes, options and which controls cap a pillar (capsPillar) come from the catalogue, not from here.",
+  "rulesVersion": "0.3.0",
+  "statusAsOf": "2026-12-22",
+  "rule": "Well-Architected IQ scoring constants. 0.1.0: W2 design (docs/well-architected-iq/W2-DESIGN.md, owner decisions D1-D7). 0.2.0: W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). 0.3.0: W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026). Every constant is an LTM heuristic and cites its claim in the claims register. Controls, weights, scopes, options and which controls cap a pillar (capsPillar) come from the catalogue, not from here.",
   "targetLevel": {
     "value": 3,
-    "byControl": { "AUTO-07": 2 },
-    "note": "AUTO-07 (self-healing remediation) targets level 2: level 3 is not a baseline expectation for every estate (CAL-STL-12).",
-    "claimIds": ["CLM-WAF-006"]
+    "byControl": {
+      "AUTO-07": 2,
+      "AUTO-08": 2
+    },
+    "note": "AUTO-07 (self-healing remediation) targets level 2: level 3 is not a baseline expectation for every estate. AUTO-08 (AI in operations) targets level 2: enforced read-only use is not a gap (scenario review V16).",
+    "claimIds": [
+      "CLM-WAF-006"
+    ]
   },
   "weakestLink": {
     "levels": [
-      { "atOrBelow": 0, "cap": 2, "note": "A capping control at level 0, Unknown or not answered." },
-      { "atOrBelow": 1, "cap": 2.5, "note": "A capping control at level 1." }
+      {
+        "atOrBelow": 0,
+        "cap": 2,
+        "note": "A capping control at level 0, Unknown or not answered."
+      },
+      {
+        "atOrBelow": 1,
+        "cap": 2.5,
+        "note": "A capping control at level 1."
+      }
     ],
-    "strict": { "controls": ["REL-03", "REL-04", "REL-11"], "atOrBelow": 1, "cap": 2, "note": "Untested restores, untested DR or a recovery strategy on paper only hold reliability at 2.0 (CAL-RES-01)." },
-    "stacked": { "count": 2, "atOrBelow": 0, "cap": 1.5, "note": "Two or more capping controls at level 0, Unknown or not answered (CAL-SCL-07)." },
-    "acrossClouds": "The combined pillar score is held at the lowest cap any rated cloud carries (K1).",
-    "claimIds": ["CLM-WAF-007"]
+    "strict": {
+      "controls": [
+        "REL-03",
+        "REL-04",
+        "REL-11"
+      ],
+      "atOrBelow": 1,
+      "cap": 2,
+      "note": "Untested restores, untested DR or a recovery strategy on paper only hold reliability at 2.0."
+    },
+    "stacked": {
+      "count": 2,
+      "atOrBelow": 0,
+      "cap": 1.5,
+      "note": "Two or more capping controls at level 0, Unknown or not answered, within one cloud."
+    },
+    "acrossClouds": {
+      "default": "lowest",
+      "byPillar": {
+        "COST": "share"
+      },
+      "note": "lowest: the combined pillar is held at the lowest cap any rated cloud carries (K1), for the risk pillars. share: each cloud is capped on its own and the combined score weights the capped cloud scores by spend share (V6), because COST-01 measures allocation as a share of spend."
+    },
+    "claimIds": [
+      "CLM-WAF-007"
+    ]
   },
   "confidence": {
-    "points": { "automated": 1, "document": 0.8, "stated": 0.5, "none": 0 },
-    "bands": { "High": 0.75, "Medium": 0.4 },
-    "lowWhenWeightUnknown": 3,
+    "points": {
+      "automated": 1,
+      "document": 0.8,
+      "stated": 0.5,
+      "none": 0
+    },
+    "bands": {
+      "High": 0.75,
+      "Medium": 0.4
+    },
     "executiveCeiling": "Medium",
     "untestedDesign": {
-      "when": { "control": "REL-04", "atOrBelow": 1 },
-      "controls": ["REL-11", "REL-12"],
+      "when": {
+        "control": "REL-04",
+        "atOrBelow": 1,
+        "orFlag": "recovery-capability-gap"
+      },
+      "controls": [
+        "REL-11",
+        "REL-12"
+      ],
       "documentPoints": 0.5,
-      "reason": "Disaster recovery has not been tested end to end (REL-04 at level 1 or below), so a design document shows intent, not capability (CAL-RES-04)."
+      "label": "Designed, not yet proven by a test",
+      "reason": "Disaster recovery has not been tested end to end, so a design document shows intent, not proven capability.",
+      "reasonFlag": "The last disaster recovery test missed its recovery time or recovery point objective, so a design document shows intent, not proven capability."
     },
-    "claimIds": ["CLM-WAF-008"]
+    "claimIds": [
+      "CLM-WAF-008"
+    ],
+    "lowWhenCappingUnknown": true,
+    "lowNote": "Confidence is Low when a control that caps the pillar is Unknown or not answered (V11)."
   },
   "severity": {
     "unknownGapFromLevel": 0,
-    "bands": { "Critical": 6, "High": 4, "Medium": 2, "Low": 1 },
+    "bands": {
+      "Critical": 6,
+      "High": 4,
+      "Medium": 2,
+      "Low": 1
+    },
     "criticalOnlyForCapping": true,
-    "raiseOneBandWithFlag": ["recovery-capability-gap"],
-    "claimIds": ["CLM-WAF-009"]
+    "raiseOneBandWithFlag": [
+      "recovery-capability-gap"
+    ],
+    "claimIds": [
+      "CLM-WAF-009"
+    ],
+    "sort": "Findings sort by severity band, then priority, then weight, confirmed gaps before Unknowns, then catalogue order (V9)."
   },
   "rollup": {
     "minScoredWeightShare": 0.5,
     "minScoredControls": 2,
     "pillarWeighting": "equal",
     "cloudWeighting": "shares of cloud spend, else equal",
-    "headlineExcludes": ["AIR"],
+    "headlineExcludes": [
+      "AIR"
+    ],
     "insufficientWhenMissingShareAbove": 0.5,
-    "claimIds": ["CLM-WAF-010"]
+    "claimIds": [
+      "CLM-WAF-010"
+    ]
   },
   "dependencies": [
     {
       "id": "REL-01-objectives",
-      "when": { "control": "REL-01", "atOrBelowByScope": { "estate": 2, "workload": 1 } },
-      "cap": { "controls": ["REL-04", "REL-11"], "level": 2 },
+      "when": {
+        "control": "REL-01",
+        "atOrBelowByScope": {
+          "estate": 2,
+          "workload": 1
+        }
+      },
+      "cap": {
+        "controls": [
+          "REL-04",
+          "REL-11"
+        ],
+        "level": 2
+      },
       "reason": "Recovery objectives are not agreed for every critical workload in scope, so disaster recovery cannot be shown to meet them.",
+      "reasonUnknown": "Recovery objectives were not confirmed for the critical workloads in scope (REL-01), so disaster recovery cannot be shown to meet them.",
       "nextStep": "Agree recovery time and recovery point objectives with the business for each critical workload (REL-01); until then this control cannot count above level 2.",
-      "claimIds": ["CLM-WAF-011"]
+      "nextStepUnknown": "Establish whether recovery time and recovery point objectives are agreed with the business for each critical workload (REL-01); until then this control cannot count above level 2.",
+      "claimIds": [
+        "CLM-WAF-011"
+      ]
     },
     {
       "id": "REL-12-recovery-independence",
-      "when": { "control": "REL-12", "atOrBelow": 0 },
-      "cap": { "controls": ["REL-11"], "level": 2 },
+      "when": {
+        "control": "REL-12",
+        "atOrBelow": 0
+      },
+      "cap": {
+        "controls": [
+          "REL-11"
+        ],
+        "level": 2
+      },
       "reason": "Recovery relies on the failed region, identity provider or pipeline (REL-12), so the recovery strategy cannot be counted as in place.",
+      "reasonUnknown": "It was not confirmed that recovery can run without the failed region, identity provider or pipeline (REL-12), so the recovery strategy cannot be counted as in place.",
       "nextStep": "Remove recovery's dependence on the failed region, identity provider and pipeline (REL-12); until then the DR strategy cannot count above level 2.",
-      "claimIds": ["CLM-WAF-011"]
+      "nextStepUnknown": "Establish whether recovery depends on the failed region, identity provider or pipeline (REL-12); until then the DR strategy cannot count above level 2.",
+      "claimIds": [
+        "CLM-WAF-011"
+      ]
     },
     {
       "id": "COST-01-allocation",
-      "when": { "control": "COST-01", "atOrBelow": 1 },
-      "cap": { "controls": ["COST-02", "COST-07"], "level": 2 },
+      "when": {
+        "control": "COST-01",
+        "atOrBelow": 1
+      },
+      "cap": {
+        "controls": [
+          "COST-02",
+          "COST-07"
+        ],
+        "level": 2
+      },
       "reason": "Costs are not allocated to owners (COST-01), so budgets for every owner and unit costs for every product cannot be in place.",
+      "reasonUnknown": "Cost allocation to owners was not confirmed (COST-01), so budgets for every owner and unit costs for every product cannot be shown to be in place.",
       "nextStep": "Allocate cloud costs to owners with enforced tags or accounts (COST-01); until then this control cannot count above level 2.",
-      "claimIds": ["CLM-WAF-011"]
+      "nextStepUnknown": "Establish how much cloud cost is allocated to owners (COST-01); until then this control cannot count above level 2.",
+      "claimIds": [
+        "CLM-WAF-011"
+      ]
     },
     {
       "id": "AI-use-unknown",
-      "whenSetup": { "aiUse": "unknown" },
-      "cap": { "controls": ["AIR-07"], "level": 1 },
+      "whenSetup": {
+        "aiUse": "unknown"
+      },
+      "cap": {
+        "controls": [
+          "AIR-07"
+        ],
+        "level": 1
+      },
       "reason": "The client cannot say whether AI is in use, so AI governance cannot be shown to cover it.",
       "nextStep": "Establish which AI services and tools are in use and who owns them; until then AI governance cannot count above level 1.",
-      "claimIds": ["CLM-WAF-011"]
+      "claimIds": [
+        "CLM-WAF-011"
+      ]
     }
   ],
   "folds": [
@@ -86,19 +205,54 @@
       "id": "AIR-08-into-COST-01",
       "control": "AIR-08",
       "into": "COST-01",
-      "when": { "control": "COST-01", "atOrBelow": 1 },
-      "reason": "AI cost allocation cannot be fixed separately from cost allocation as a whole (strategy lead, STL-13): one gap, one finding. AIR-08's score is not changed.",
-      "claimIds": ["CLM-WAF-012"]
+      "when": {
+        "control": "COST-01",
+        "atOrBelow": 1
+      },
+      "reason": "AI cost allocation cannot be fixed separately from cost allocation as a whole: one gap, one finding. AIR-08's score is not changed.",
+      "claimIds": [
+        "CLM-WAF-012"
+      ]
     }
   ],
   "unknownFolds": [
     {
       "id": "AI-use-unknown-findings",
-      "whenSetup": { "aiUse": "unknown" },
+      "whenSetup": {
+        "aiUse": "unknown"
+      },
       "pillar": "AIR",
       "into": "AIR-07",
-      "reason": "The AI readiness Unknowns share one cause: the client cannot say whether AI is in use (CAL-STL-08). One finding covers them; scores are not changed.",
-      "claimIds": ["CLM-WAF-012"]
+      "reason": "The client cannot say whether AI is in use, so the AI readiness questions could not be answered. This finding covers them.",
+      "nextStep": "Establish which AI services and tools are in use and who owns them, then answer the AI readiness questions.",
+      "claimIds": [
+        "CLM-WAF-012"
+      ]
     }
-  ]
+  ],
+  "foldIntoTrigger": {
+    "note": "A finding for a control held down only by a rule between controls is folded into the finding of the control that triggered the rule: one cause, one finding (V13). Scores are not changed.",
+    "claimIds": [
+      "CLM-WAF-012"
+    ]
+  },
+  "unknownNextStep": {
+    "REL-04": "Treat disaster recovery as untested until a dated test record is produced (REL-04).",
+    "note": "A next step for an Unknown answer where \"establish the current position\" would understate the risk (V4)."
+  },
+  "notices": {
+    "note": "Client-facing notice text (V8). Language-checked by scripts/check-claims.cjs and recorded in the golden file, so any change after counsel's review shows in the diff. {placeholders} are filled by the engine.",
+    "counselReview": "pending",
+    "verdict": "These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+    "overlays": "Industry and regional overlays are recorded but not yet applied ({overlays}): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
+    "indicative": "Executive mode: an indicative view from {coreQuestions} core-posture questions covering {coverage}% of the control weight a workshop would assess{aiQuestions}. Confidence cannot exceed Medium.",
+    "indicativeAi": "; AI readiness: {n} question{s}",
+    "insufficient": "Insufficient information to score: {share}% of the asked core-posture control weight is Unknown or not answered. The client report gives no scores until more is known.",
+    "aiInsufficient": "Insufficient information to score AI readiness: {share}% of its asked control weight is Unknown or not answered.",
+    "aiInsufficientUnknownUse": " The client cannot say whether AI is in use.",
+    "complete": {
+      "one": "1 asked question is not answered. Complete it before a report is issued; until then it scores level 0.",
+      "many": "{n} asked questions are not answered. Complete them before a report is issued; until then they score level 0."
+    }
+  }
 }

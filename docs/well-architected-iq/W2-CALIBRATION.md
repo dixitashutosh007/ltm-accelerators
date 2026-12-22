@@ -73,11 +73,12 @@ The leads proposed 12 between them. Merged, with duplicates removed:
 ## 4. Deferred, not for W2
 
 - Merge multi-cloud findings per control and group into themes; route the AI pilots advice to AI Readiness IQ (STL-14, W4).
-- Show the share of spend each COST/SUS finding affects and step severity down below 25% (FIN-07; needs a new heuristic claim).
+- Show the share of spend each COST/SUS finding affects and step severity down below 25% (FIN-07; needs a new heuristic claim). *Scenario review V7: the share is now shown; the step-down stays in W4.*
 - Cloud weights by workload criticality for SEC and REL (FIN OD-3, W4).
 - Split document evidence into policy and operating record (SCL-11, W3).
 - Overlays change data only (targets, weights, added controls, clause mappings), never the global constants (SCL O5): adopted as a W5 design principle.
 - Contradiction warnings between answers (CML-11); REL-03 caps REL-04 at 3 and REL-02 in the REL-01 rule (RES-09/10, owner's discretion).
+- A contextual Sovereign IQ pointer when a market is recorded and SEC-03, SEC-06 or SEC-07 is below target (SCL-06, W5). Recorded as deferred in the scenario review (V15).
 
 ## 5. How the decisions were built
 

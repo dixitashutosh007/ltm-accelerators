@@ -71,7 +71,7 @@ describe('Well-Architected IQ catalogue: structure', () => {
   });
 
   it('marks the controls that cap their pillar separately from weight (calibration K3, CLM-WAF-007)', () => {
-    expect(summarise(catalogue).capsPillar.sort()).toEqual(['AIR-03', 'AIR-07', 'COST-01', 'OPS-04', 'OPS-07', 'REL-01', 'REL-03', 'REL-04', 'REL-11', 'SEC-02', 'SEC-03', 'SEC-07', 'SEC-09', 'SEC-12']);
+    expect(summarise(catalogue).capsPillar.sort()).toEqual(['AIR-03', 'AIR-07', 'COST-01', 'OPS-04', 'OPS-07', 'REL-01', 'REL-03', 'REL-04', 'REL-11', 'SEC-02', 'SEC-03', 'SEC-04', 'SEC-05', 'SEC-07', 'SEC-09', 'SEC-12']);
     for (const c of catalogue.controls) if (c.weight === 3) expect(c.capsPillar, c.id).toBe(true);
     const bad = raw();
     delete bad.controls.controls.find((c: any) => c.id === 'SEC-02').capsPillar;
@@ -269,9 +269,9 @@ describe('Well-Architected IQ catalogue: release gate', () => {
 });
 
 describe('Well-Architected IQ catalogue: sign-off', () => {
-  it('0.5.0 is released with the owner sign-off recorded, and nothing blocks release', () => {
-    expect(catalogue.version).toBe('0.5.0');
-    expect(catalogue.signOff).toMatchObject({ version: '0.5.0', by: 'product owner', on: '2026-12-21' });
+  it('0.5.1 is released with the owner sign-off recorded, and nothing blocks release', () => {
+    expect(catalogue.version).toBe('0.5.1');
+    expect(catalogue.signOff).toMatchObject({ version: '0.5.1', by: 'product owner', on: '2026-12-22' });
     expect(releaseBlockers(catalogue)).toEqual([]);
     expect(catalogue.status).toBe('released');
   });
