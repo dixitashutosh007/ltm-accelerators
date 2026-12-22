@@ -15673,7 +15673,7 @@
       "lastReviewed": "2026-12-22",
       "nextReview": "2027-06-21",
       "basisNote": "LTM heuristic. The level ranges follow the catalogue's maturity anchors; the 30-day age limit is an LTM choice (W3-DESIGN.md, E4, E7). The provider API behaviour each check relies on is cited per rule in collector-rules.json and is unverified until the sandbox runs (E8).",
-      "notes": "Referenced from well-architected-iq/collector-rules.json (claimIds). Practice-lead review of every rule is planned in W3d. W3b (22 Dec 2026) adds 18 Azure checks under the same rules (collector rules 0.2.0). W3c (22 Dec 2026) adds 14 Google Cloud and 12 OCI checks under the same rules (collector rules 0.3.0)."
+      "notes": "Referenced from well-architected-iq/collector-rules.json (claimIds). Practice-lead review of every rule is planned in W3d. W3b (22 Dec 2026) adds 18 Azure checks under the same rules (collector rules 0.2.0). W3c (22 Dec 2026) adds 14 Google Cloud and 12 OCI checks under the same rules (collector rules 0.3.0). W3d (22 Dec 2026) adds the optional billing grant (E9) and 19 checks that inform only (collector rules 0.4.0, 81 checks in all), and tightens three bounds after a rule review."
     }
   ]
 }

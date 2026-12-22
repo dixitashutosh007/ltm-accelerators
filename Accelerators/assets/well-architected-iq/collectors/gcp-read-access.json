@@ -7,6 +7,7 @@
     "roles/compute.viewer",
     "roles/iam.securityReviewer",
     "roles/iam.workloadIdentityPoolViewer",
+    "roles/logging.viewer",
     "roles/orgpolicy.policyViewer",
     "roles/secretmanager.viewer",
     "roles/viewer"
@@ -84,6 +85,29 @@
     {
       "call": "gcloud iam workload-identity-pools list",
       "needs": "roles/iam.workloadIdentityPoolViewer"
+    },
+    {
+      "call": "gcloud logging sinks list",
+      "needs": "roles/logging.viewer"
     }
-  ]
+  ],
+  "billing": {
+    "optional": true,
+    "grant": "roles/billing.viewer on each billing account the projects are billed to",
+    "for": "The billing checks (COST-02). Leave this out, or run the collector with --skip-billing, to skip them.",
+    "operations": [
+      {
+        "call": "projects list",
+        "needs": "roles/browser"
+      },
+      {
+        "call": "billing projects describe",
+        "needs": "roles/billing.viewer (on the billing account)"
+      },
+      {
+        "call": "billing budgets list",
+        "needs": "roles/billing.viewer (on the billing account)"
+      }
+    ]
+  }
 }

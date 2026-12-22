@@ -264,7 +264,7 @@ test('W3a cloud data: load a collector file, see it beside the questions, give a
   await expect(page.getByRole('heading', { name: 'Cloud data (optional)' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'collector script' })).toHaveAttribute('href', '/assets/well-architected-iq/collectors/collect-aws.py');
   await page.locator('#load-bundle').setInputFiles('packages/engine-core/test/fixtures/waiq-collector/bundle-poor.json');
-  await expect(page.locator('.cloud-card .bundles')).toContainText('AWS: collected 2026-12-20, 18 of 18 checks read');
+  await expect(page.locator('.cloud-card .bundles')).toContainText('AWS: collected 2026-12-20, 25 of 25 checks read');
   await answerAll(page);
   await score(page);
   const sent = scored.at(-1)!;
@@ -334,6 +334,9 @@ test('W3c cloud data: collector files from all four clouds, each shown against i
     await page.locator('#load-bundle').setInputFiles('packages/engine-core/test/fixtures/waiq-collector/' + f);
   }
   await expect(page.locator('.cloud-card .bundles li')).toHaveCount(4);
+  await expect(page.locator('.cloud-card a[href$="aws-billing-policy.json"]')).toHaveText('billing permissions');
+  await expect(page.locator('.cloud-card')).toContainText('add --skip-billing to leave out the billing checks');
+  await expect(page.locator('.cloud-card .bundles li').first()).toContainText('billing granted');
   await answerAll(page);
   await score(page);
   const sent = scored.at(-1)!;

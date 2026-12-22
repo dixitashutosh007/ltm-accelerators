@@ -29,7 +29,7 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-azure", "version": "0.1.1", "rulesVersion": "0.3.0"}
+COLLECTOR = {"name": "waiq-collect-azure", "version": "0.2.0", "rulesVersion": "0.4.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "show", "query", "get")
 DENIED = {"AuthorizationFailed", "Forbidden", "Authorization_RequestDenied", "AccessDenied", "InsufficientAccountPermissions",
@@ -43,9 +43,13 @@ PHISHING_RESISTANT = "00000000-0000-0000-0000-000000000004"
 COST_POLICIES = ["e56962a6-4747-49cd-b67b-bf8b01975c4c", "871b6d14-10aa-478d-b590-94f262ecfa99", "96670d01-0a4d-4649-9c89-2d3abc0a5025",
                  "1e30110a-5ceb-460c-a204-c1c3969c6d62", "cccc23c7-8427-4f53-ad12-b6a63eb452b3"]
 GRAPH = "https://graph.microsoft.com/v1.0/"
+ARM = "https://management.azure.com/"
 REST = {
     "conditional-access": GRAPH + "identity/conditionalAccess/policies",
     "security-defaults": GRAPH + "policies/identitySecurityDefaultsEnforcementPolicy",
+    # Billing grant (E9): Cost Management Reader. Read per subscription.
+    "budgets": ARM + "subscriptions/{sub}/providers/Microsoft.Consumption/budgets?api-version=2023-05-01",
+    "anomaly-alerts": ARM + "subscriptions/{sub}/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01",
 }
 
 
@@ -114,6 +118,17 @@ def kql(owner_tags):
         "ai-deployments": "resources | where type =~ 'microsoft.cognitiveservices/accounts/deployments' | summarize deployments = count(), "
                           "globalDeployments = countif(tostring(sku.name) startswith 'Global'), dataZoneDeployments = countif(tostring(sku.name) startswith 'DataZone')",
         "content-filters": "resources | where type =~ 'microsoft.cognitiveservices/accounts/raipolicies' | summarize customContentFilters = count()",
+        "monitoring": "resources | where type in~ ('microsoft.operationalinsights/workspaces', 'microsoft.insights/components', 'microsoft.insights/metricalerts', "
+                      "'microsoft.insights/scheduledqueryrules', 'microsoft.insights/activitylogalerts') "
+                      "| summarize workspaces = countif(type =~ 'microsoft.operationalinsights/workspaces'), appInsights = countif(type =~ 'microsoft.insights/components'), "
+                      "alertRules = countif(type in~ ('microsoft.insights/metricalerts', 'microsoft.insights/scheduledqueryrules', 'microsoft.insights/activitylogalerts'))",
+        "autoscale": "resources | where type in~ ('microsoft.insights/autoscalesettings', 'microsoft.compute/virtualmachinescalesets') "
+                     "| summarize autoscaleSettings = countif(type =~ 'microsoft.insights/autoscalesettings'), "
+                     "enabledAutoscaleSettings = countif(type =~ 'microsoft.insights/autoscalesettings' and tobool(properties.enabled) == true), "
+                     "scaleSets = countif(type =~ 'microsoft.compute/virtualmachinescalesets')",
+        "changes": "resourcechanges | extend a = properties.changeAttributes | where todatetime(a.timestamp) > ago(14d) "
+                   "| summarize changes = count(), portalChanges = countif(tostring(a.clientType) =~ 'Azure Portal'), userChanges = countif(tostring(a.changedByType) =~ 'User')",
+        "chaos": "resources | where type =~ 'microsoft.chaos/experiments' | summarize chaosExperiments = count()",
     }
 
 
@@ -138,7 +153,13 @@ CALLS = {
     "AZ-AUTO-03": ["graph query#policy-assignments"],
     "AZ-AIR-03": ["graph query#ai-resources", "graph query#ai-deployments"],
     "AZ-AIR-06": ["graph query#content-filters"],
+    "AZ-OPS-03": ["graph query#monitoring"],
+    "AZ-REL-05": ["graph query#autoscale"],
+    "AZ-AUTO-01": ["graph query#changes"],
+    "AZ-REL-09": ["graph query#chaos"],
+    "AZ-COST-02": ["rest get#budgets", "rest get#anomaly-alerts"],
 }
+BILLING = ["AZ-COST-02"]
 
 
 class Refused(Exception):
@@ -172,7 +193,8 @@ class Az:
         if cli.startswith("graph query#"):
             return ["az", "graph", "query", "-q", "// waiq:%s\n%s" % (name, self.queries[name]), "--first", "1000", "--output", "json"]
         if cli.startswith("rest get#"):
-            return ["az", "rest", "--method", "get", "--url", REST[name], "--output", "json"]
+            url = REST[name].format(sub=args[0]) if args else REST[name]
+            return ["az", "rest", "--method", "get", "--url", url, "--output", "json"]
         return ["az"] + cli.split(" ") + list(args) + ["--output", "json"]
 
     def call(self, cli, args=()):
@@ -354,10 +376,45 @@ def r_air06(ctx):
     return ctx.pick("content-filters", "customContentFilters")
 
 
+def r_ops03(ctx):
+    return ctx.pick("monitoring", "workspaces", "alertRules", "appInsights")
+
+
+def r_rel05(ctx):
+    return ctx.pick("autoscale", "autoscaleSettings", "enabledAutoscaleSettings", "scaleSets")
+
+
+def r_auto01(ctx):
+    return ctx.pick("changes", "changes", "portalChanges", "userChanges")
+
+
+def r_rel09(ctx):
+    return ctx.pick("chaos", "chaosExperiments")
+
+
+def r_cost02(ctx):
+    if ctx.subscriptions is None:
+        ctx.refused.add("graph query#subscriptions")
+        return {}
+    m = {"subscriptions": len(ctx.subscriptions), "subscriptionsWithBudget": 0, "subscriptionsWithAnomalyAlert": 0}
+    for key, metric, keep in (("budgets", "subscriptionsWithBudget", lambda x: True),
+                              ("anomaly-alerts", "subscriptionsWithAnomalyAlert", lambda x: x.get("kind") == "InsightAlert")):
+        for sub in ctx.subscriptions:
+            out = ctx.maybe("rest get#" + key, [sub])
+            if out is None:   # one subscription not read: the count would be incomplete
+                m[metric] = None
+                break
+            m[metric] += any(keep(x) for x in out.get("value", []))
+    if m["subscriptionsWithBudget"] is None and m["subscriptionsWithAnomalyAlert"] is None:
+        return {}   # nothing billing-related could be read: the grant was refused, not a gap
+    return m
+
+
 RULES = [("AZ-OPS-01", r_ops01), ("AZ-OPS-07", r_ops07), ("AZ-SEC-01", r_sec01), ("AZ-SEC-02", r_sec02), ("AZ-SEC-03", r_sec03),
          ("AZ-SEC-04", r_sec04), ("AZ-SEC-05", r_sec05), ("AZ-SEC-07", r_sec07), ("AZ-SEC-08", r_sec08), ("AZ-SEC-09", r_sec09),
          ("AZ-SEC-12", r_sec12), ("AZ-REL-02", r_rel02), ("AZ-REL-03", r_rel03), ("AZ-COST-09", r_cost09), ("AZ-AUTO-02", r_auto02),
-         ("AZ-AUTO-03", r_auto03), ("AZ-AIR-03", r_air03), ("AZ-AIR-06", r_air06)]
+         ("AZ-AUTO-03", r_auto03), ("AZ-AIR-03", r_air03), ("AZ-AIR-06", r_air06),
+         ("AZ-OPS-03", r_ops03), ("AZ-REL-05", r_rel05), ("AZ-AUTO-01", r_auto01), ("AZ-REL-09", r_rel09), ("AZ-COST-02", r_cost02)]
 
 
 def now():
@@ -403,11 +460,21 @@ def run_rule(az, ctx, rid, fn):
     return sig
 
 
+def grant(states):
+    """How much of a grant worked: not requested (no checks run), denied, partial or granted."""
+    if not states:
+        return "not-requested"
+    if all(s == "not-permitted" for s in states):
+        return "denied"
+    return "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Read-only Azure collector for LTM Well-Architected IQ.")
     ap.add_argument("--out", default="waiq-azure.json", help="where to write the bundle (default waiq-azure.json)")
     ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="tag keys that name an accountable owner, case-insensitive")
     ap.add_argument("--time-budget", type=int, default=1200, help="seconds before the collector stops reading (default 1200)")
+    ap.add_argument("--skip-billing", action="store_true", help="skip the billing checks, the optional second grant (E9)")
     ap.add_argument("--dry-run", action="store_true", help="list every call and query it would make, then stop without calling Azure")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -435,7 +502,7 @@ def main(argv=None):
     except (Refused, Failed) as e:
         sys.stderr.write("Cannot start: %s was refused or failed (%s). Check that the Azure CLI is signed in.\n" % (e.cli, e.code))
         return 2
-    az.rule = "AZ-SEC-09"
+    az.rule = "AZ-SEC-09"   # the subscription list is read once, under a rule that declares it
     try:
         subs = az.call("graph query#subscriptions")
         subscriptions = [r["subscriptionId"] for r in (subs.get("data", []) if isinstance(subs, dict) else subs)]
@@ -443,16 +510,18 @@ def main(argv=None):
         subscriptions = None   # not readable: subscription counts are left out rather than reported as zero
     signals = []
     for rid, fn in RULES:
+        if a.skip_billing and rid in BILLING:
+            continue
         signals.append(run_rule(az, Rule(az, subscriptions), rid, fn))
         sys.stderr.write("  %-11s %s\n" % (rid, signals[-1]["status"]))
     states = [s["status"] for s in signals]
-    base = "denied" if all(s == "not-permitted" for s in states) else \
-        "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+    base = grant([s["status"] for s in signals if s["rule"] not in BILLING])
+    billing = grant([s["status"] for s in signals if s["rule"] in BILLING])
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
         "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "azure",
         "scope": {"kind": "tenant", "hash": hashlib.sha256(tenant.encode()).hexdigest()[:16], "regions": locations},
-        "permissions": {"base": base, "billing": "not-requested"},
+        "permissions": {"base": base, "billing": billing},
         "signals": signals,
     }
     bundle["digest"] = hashlib.sha256(canonical(bundle).encode("utf-8")).hexdigest()

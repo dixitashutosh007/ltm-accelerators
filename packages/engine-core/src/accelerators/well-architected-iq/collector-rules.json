@@ -1,8 +1,8 @@
 {
-  "rulesVersion": "0.3.0",
+  "rulesVersion": "0.4.0",
   "statusAsOf": "2026-12-22",
   "formatVersion": 1,
-  "note": "Collector rules for AWS (W3a), Azure (W3b), Google Cloud and OCI (W3c) (W3-DESIGN.md, decisions E1-E9 accepted 22 Dec 2026). Each rule turns aggregates read by the collector into a range of levels the cloud data allows. A rule's min and max apply when its condition holds; several conditions narrow the range. No rule is verified against a real account yet (E8), so every signal is advisory: shown to the consultant, never evidence. Cloud data never changes a score: verified checks may only support automated evidence, which raises confidence.",
+  "note": "Collector rules for AWS (W3a), Azure (W3b), Google Cloud and OCI (W3c), and the billing grant and remaining checks (W3d) (W3-DESIGN.md, decisions E1-E9 accepted 22 Dec 2026). Each rule turns aggregates read by the collector into a range of levels the cloud data allows. A rule's min and max apply when its condition holds; several conditions narrow the range. No rule is verified against a real account yet (E8), so every signal is advisory: shown to the consultant, never evidence. Cloud data never changes a score: verified checks may only support automated evidence, which raises confidence.",
   "maxAgeDays": 30,
   "maxBundleBytes": 65536,
   "maxFutureDays": 1,
@@ -17,7 +17,8 @@
       "describe-",
       "list-",
       "get-",
-      "batch-get-"
+      "batch-get-",
+      "lookup-"
     ],
     "azure": [
       "list",
@@ -1736,7 +1737,7 @@
         }
       ],
       "metrics": {
-        "resources": "Resources Cloud Asset Inventory returns",
+        "resources": "Resources of types that take labels (compute, storage, databases, clusters, AI and similar)",
         "withOwnerLabel": "Of those, resources with an owner label",
         "ownerLabelShare": "withOwnerLabel / resources"
       },
@@ -1779,7 +1780,7 @@
           "max": 3
         }
       ],
-      "caveat": "Counts every resource in scope, production or not, and some resource types cannot carry labels, so this bounds the answer from above only.",
+      "caveat": "Counts every labelled resource in scope, production or not, so this bounds the answer from above only. Resource types that cannot carry labels are left out.",
       "docs": [
         "https://cloud.google.com/asset-inventory/docs/searching-resources"
       ]
@@ -1947,7 +1948,7 @@
           "max": 1
         }
       ],
-      "caveat": "Rules are read per VPC network; whether a rule's target tags match a running instance, and hierarchical firewall policies, are not read.",
+      "caveat": "Includes the default network's rules, which allow SSH and RDP from anywhere unless removed. Whether a rule's target tags match a running instance, and hierarchical firewall policies, are not read.",
       "docs": [
         "https://cloud.google.com/firewall/docs/firewalls"
       ]
@@ -2316,7 +2317,7 @@
         }
       ],
       "metrics": {
-        "resources": "Resources the Search service returns",
+        "resources": "Resources the Search service returns, besides identity objects such as users, groups and policies",
         "withOwnerTag": "Of those, resources with an owner tag",
         "ownerTagShare": "withOwnerTag / resources",
         "resourcesInRootCompartment": "Resources in the root compartment"
@@ -2432,11 +2433,11 @@
         }
       ],
       "metrics": {
-        "users": "IAM users",
-        "usersWithoutMfa": "Users without MFA activated",
+        "users": "IAM users who sign in to the console with a local password",
+        "usersWithoutMfa": "Of those, users without MFA activated",
         "usersWithApiKeys": "Users with an API signing key"
       },
-      "text": "{usersWithoutMfa} of {users} users have no MFA; {usersWithApiKeys} users hold an API signing key.",
+      "text": "{usersWithoutMfa} of {users} console users have no MFA; {usersWithApiKeys} users hold an API signing key.",
       "levels": [
         {
           "when": {
@@ -2453,7 +2454,7 @@
           "max": 2
         }
       ],
-      "caveat": "Users federated from another identity provider, and identity domain sign-on policies, are not read in this version. Users with API keys may be service users.",
+      "caveat": "Service users without a console password, and users federated from another identity provider (MFA is set there), are left out of the MFA count. Identity domain sign-on policies are not read in this version. Users with API keys may be service users.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/usingmfa.htm"
       ]
@@ -2523,7 +2524,7 @@
           "max": 1
         }
       ],
-      "caveat": "Network security groups and whether a list is attached to a subnet in use are not read in this version.",
+      "caveat": "Includes each VCN's default security list, which allows SSH from anywhere unless changed. Network security groups and whether a list is attached to a subnet in use are not read in this version.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securitylists.htm"
       ]
@@ -2822,6 +2823,626 @@
       "caveat": "On-demand Generative AI calls leave no resource to list, so none found does not mean none.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/generative-ai/ai-cluster.htm"
+      ]
+    },
+    {
+      "id": "AWS-COST-01",
+      "cloud": "aws",
+      "control": "COST-01",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "billing",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "ce list-cost-allocation-tags",
+          "action": "ce:ListCostAllocationTags",
+          "regional": false
+        },
+        {
+          "cli": "ce get-cost-and-usage",
+          "action": "ce:GetCostAndUsage",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "ownerTagActive": "An owner tag is activated as a cost allocation tag",
+        "allocatedShare": "Share of last full month's amortised cost carrying a value for that tag"
+      },
+      "text": "Owner tag active for cost allocation: {ownerTagActive}; {allocatedShare%} of last month's amortised cost carries an owner tag value.",
+      "levels": [],
+      "caveat": "Spend allocated by account rather than by tag is not seen, so the share can understate allocation. Read in the account the collector runs in; run it in the management account to see the whole organisation. No amounts are written, only the share.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/ce/get-cost-and-usage.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/ce/list-cost-allocation-tags.html"
+      ]
+    },
+    {
+      "id": "AWS-COST-02",
+      "cloud": "aws",
+      "control": "COST-02",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "billing",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "budgets describe-budgets",
+          "action": "budgets:ViewBudget",
+          "regional": false
+        },
+        {
+          "cli": "budgets describe-notifications-for-budget",
+          "action": "budgets:ViewBudget",
+          "regional": false
+        },
+        {
+          "cli": "ce get-anomaly-monitors",
+          "action": "ce:GetAnomalyMonitors",
+          "regional": false
+        },
+        {
+          "cli": "ce get-anomaly-subscriptions",
+          "action": "ce:GetAnomalySubscriptions",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "budgets": "Budgets in the account",
+        "budgetsWithForecast": "Budgets with an alert on forecast spend",
+        "anomalyMonitors": "Cost Anomaly Detection monitors",
+        "anomalySubscriptions": "Anomaly alert subscriptions"
+      },
+      "text": "{budgets} budgets ({budgetsWithForecast} alerting on forecast spend); {anomalyMonitors} anomaly monitors with {anomalySubscriptions} alert subscriptions.",
+      "levels": [],
+      "caveat": "Budgets and monitors set in the management account for member accounts are seen only when the collector runs there. Third-party cost tools are not seen, so this informs the answer only.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/budgets/describe-budgets.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/ce/get-anomaly-monitors.html"
+      ]
+    },
+    {
+      "id": "AWS-SUS-05",
+      "cloud": "aws",
+      "control": "SUS-05",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "billing",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "bcm-data-exports list-exports",
+          "action": "bcm-data-exports:ListExports",
+          "regional": false
+        },
+        {
+          "cli": "bcm-data-exports get-export",
+          "action": "bcm-data-exports:GetExport",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "exports": "Data Exports defined",
+        "carbonExports": "Data Exports of the carbon emissions table"
+      },
+      "text": "{carbonExports} of {exports} Data Exports include the carbon emissions table.",
+      "levels": [],
+      "caveat": "Emissions read from the console's carbon tool, or measured in another tool, are not seen, so this informs the answer only.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/bcm-data-exports/list-exports.html"
+      ]
+    },
+    {
+      "id": "AWS-OPS-03",
+      "cloud": "aws",
+      "control": "OPS-03",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "logs describe-log-groups",
+          "action": "logs:DescribeLogGroups",
+          "regional": true
+        },
+        {
+          "cli": "cloudwatch describe-alarms",
+          "action": "cloudwatch:DescribeAlarms",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "logGroups": "CloudWatch log groups",
+        "logGroupsWithRetention": "Log groups with a retention period set",
+        "metricAlarms": "CloudWatch metric alarms",
+        "compositeAlarms": "CloudWatch composite alarms"
+      },
+      "text": "{logGroups} log groups, {logGroupsWithRetention} with retention set; {metricAlarms} metric alarms and {compositeAlarms} composite alarms.",
+      "levels": [],
+      "caveat": "Telemetry sent to a third-party tool is not seen, and whether logs from several accounts are correlated is not read, so this informs the answer only.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/logs/describe-log-groups.html",
+        "https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/describe-alarms.html"
+      ]
+    },
+    {
+      "id": "AWS-REL-05",
+      "cloud": "aws",
+      "control": "REL-05",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "autoscaling describe-auto-scaling-groups",
+          "action": "autoscaling:DescribeAutoScalingGroups",
+          "regional": true
+        },
+        {
+          "cli": "autoscaling describe-policies",
+          "action": "autoscaling:DescribePolicies",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "autoScalingGroups": "Auto Scaling groups",
+        "groupsWithScalingPolicy": "Groups with a scaling policy",
+        "groupsWithPredictivePolicy": "Groups with a predictive scaling policy"
+      },
+      "text": "{groupsWithScalingPolicy} of {autoScalingGroups} Auto Scaling groups have a scaling policy, {groupsWithPredictivePolicy} predictive.",
+      "levels": [],
+      "caveat": "Containers, serverless and Application Auto Scaling targets are not read in this version, and fixed capacity with proven headroom is a valid answer, so this informs the answer only.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/autoscaling/describe-policies.html"
+      ]
+    },
+    {
+      "id": "AWS-AUTO-01",
+      "cloud": "aws",
+      "control": "AUTO-01",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "cloudtrail lookup-events",
+          "action": "cloudtrail:LookupEvents",
+          "regional": true
+        },
+        {
+          "cli": "cloudformation list-stacks",
+          "action": "cloudformation:ListStacks",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "writeEventsSampled": "Write events by people or roles in the last 7 days (up to 200 per Region)",
+        "consoleWriteShare": "Share of those made with console sign-in credentials",
+        "stacks": "Active CloudFormation stacks"
+      },
+      "text": "{consoleWriteShare%} of {writeEventsSampled} sampled write events in the last 7 days came from the console; {stacks} active CloudFormation stacks.",
+      "levels": [],
+      "caveat": "The sample covers every environment, not only production, and up to 200 events per Region. Terraform and other tools leave no stack. This informs the answer only.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/cloudtrail/lookup-events.html",
+        "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html"
+      ]
+    },
+    {
+      "id": "AWS-REL-09",
+      "cloud": "aws",
+      "control": "REL-09",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "fis list-experiments",
+          "action": "fis:ListExperiments",
+          "regional": true
+        }
+      ],
+      "metrics": {
+        "experimentsLast12Months": "AWS Fault Injection Service experiments run in the last 12 months"
+      },
+      "text": "{experimentsLast12Months} fault injection experiments in the last 12 months.",
+      "levels": [],
+      "caveat": "Experiments run with other tools are not seen, so this informs the answer only.",
+      "docs": [
+        "https://docs.aws.amazon.com/cli/latest/reference/fis/list-experiments.html"
+      ]
+    },
+    {
+      "id": "AZ-COST-02",
+      "cloud": "azure",
+      "control": "COST-02",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "billing",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "rest get#budgets",
+          "action": "Microsoft.Consumption/budgets/read (Cost Management Reader)",
+          "regional": false
+        },
+        {
+          "cli": "rest get#anomaly-alerts",
+          "action": "Microsoft.CostManagement/scheduledActions/read (Cost Management Reader)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "subscriptions": "Subscriptions read",
+        "subscriptionsWithBudget": "Subscriptions with a budget at subscription scope",
+        "subscriptionsWithAnomalyAlert": "Subscriptions with a cost anomaly alert"
+      },
+      "text": "{subscriptionsWithBudget} of {subscriptions} subscriptions have a budget and {subscriptionsWithAnomalyAlert} an anomaly alert.",
+      "levels": [],
+      "caveat": "Budgets at billing account or management group scope, and third-party cost tools, are not read, so this informs the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/rest/api/consumption/budgets/list",
+        "https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/analyze-unexpected-charges"
+      ]
+    },
+    {
+      "id": "AZ-OPS-03",
+      "cloud": "azure",
+      "control": "OPS-03",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#monitoring",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "workspaces": "Log Analytics workspaces",
+        "alertRules": "Metric, log search and activity log alert rules",
+        "appInsights": "Application Insights resources"
+      },
+      "text": "{workspaces} Log Analytics workspaces, {alertRules} alert rules and {appInsights} Application Insights resources.",
+      "levels": [],
+      "caveat": "Diagnostic settings per resource, and telemetry sent to a third-party tool, are not read, so this informs the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-workspace-overview"
+      ]
+    },
+    {
+      "id": "AZ-REL-05",
+      "cloud": "azure",
+      "control": "REL-05",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#autoscale",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "autoscaleSettings": "Autoscale settings",
+        "enabledAutoscaleSettings": "Enabled autoscale settings",
+        "scaleSets": "Virtual machine scale sets"
+      },
+      "text": "{enabledAutoscaleSettings} of {autoscaleSettings} autoscale settings are enabled; {scaleSets} scale sets.",
+      "levels": [],
+      "caveat": "Containers and serverless scale without an autoscale setting, and fixed capacity with proven headroom is a valid answer, so this informs the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-overview"
+      ]
+    },
+    {
+      "id": "AZ-AUTO-01",
+      "cloud": "azure",
+      "control": "AUTO-01",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#changes",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "changes": "Resource changes recorded in the last 14 days",
+        "portalChanges": "Of those, made through the Azure portal",
+        "userChanges": "Of those, made by a user rather than an application or managed identity"
+      },
+      "text": "{portalChanges} of {changes} resource changes in the last 14 days came through the portal; {userChanges} were made by users.",
+      "levels": [],
+      "caveat": "Covers every environment, not only production. The client-type values come from the Resource Graph change records and are confirmed on a sandbox before use (E8). This informs the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/governance/resource-graph/how-to/get-resource-changes"
+      ]
+    },
+    {
+      "id": "AZ-REL-09",
+      "cloud": "azure",
+      "control": "REL-09",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#chaos",
+          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "chaosExperiments": "Azure Chaos Studio experiments defined"
+      },
+      "text": "{chaosExperiments} Chaos Studio experiments defined.",
+      "levels": [],
+      "caveat": "Run history is not read in this version, and other tools are not seen, so this informs the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview"
+      ]
+    },
+    {
+      "id": "GCP-COST-02",
+      "cloud": "gcp",
+      "control": "COST-02",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "billing",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "billing projects describe",
+          "action": "roles/billing.viewer (on the billing account)",
+          "regional": false
+        },
+        {
+          "cli": "billing budgets list",
+          "action": "roles/billing.viewer (on the billing account)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "billingAccounts": "Billing accounts the projects use",
+        "billingAccountsWithBudget": "Of those, with at least one budget",
+        "budgets": "Budgets on those billing accounts"
+      },
+      "text": "{billingAccountsWithBudget} of {billingAccounts} billing accounts have a budget ({budgets} budgets in all).",
+      "levels": [],
+      "caveat": "Cost anomaly alerts and third-party cost tools are not read, so this informs the answer only.",
+      "docs": [
+        "https://cloud.google.com/billing/docs/how-to/budgets",
+        "https://cloud.google.com/sdk/gcloud/reference/billing/budgets/list"
+      ]
+    },
+    {
+      "id": "GCP-OPS-03",
+      "cloud": "gcp",
+      "control": "OPS-03",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "asset search-all-resources",
+          "action": "roles/cloudasset.viewer",
+          "regional": false
+        },
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "logging sinks list",
+          "action": "roles/logging.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "alertPolicies": "Cloud Monitoring alerting policies",
+        "logSinks": "Log sinks besides the default ones"
+      },
+      "text": "{alertPolicies} alerting policies and {logSinks} log sinks besides the defaults.",
+      "levels": [],
+      "caveat": "Telemetry sent to a third-party tool is not seen, and sinks at folder or organisation level are not read, so this informs the answer only.",
+      "docs": [
+        "https://cloud.google.com/logging/docs/export/configure_export_v2"
+      ]
+    },
+    {
+      "id": "GCP-REL-05",
+      "cloud": "gcp",
+      "control": "REL-05",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "asset search-all-resources",
+          "action": "roles/cloudasset.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "managedGroups": "Managed instance groups",
+        "autoscalers": "Autoscalers"
+      },
+      "text": "{autoscalers} autoscalers for {managedGroups} managed instance groups.",
+      "levels": [],
+      "caveat": "GKE, Cloud Run and other managed services scale without an autoscaler resource, so this informs the answer only.",
+      "docs": [
+        "https://cloud.google.com/compute/docs/autoscaler"
+      ]
+    },
+    {
+      "id": "OCI-COST-02",
+      "cloud": "oci",
+      "control": "COST-02",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "billing",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "budgets budget list",
+          "action": "read usage-budgets",
+          "regional": false
+        },
+        {
+          "cli": "budgets alert-rule list",
+          "action": "read usage-budgets",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "budgets": "Budgets",
+        "budgetsWithAlertRule": "Budgets with an alert rule"
+      },
+      "text": "{budgetsWithAlertRule} of {budgets} budgets have an alert rule.",
+      "levels": [],
+      "caveat": "Cost anomaly detection and third-party cost tools are not read, so this informs the answer only.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/budgetsoverview.htm"
+      ]
+    },
+    {
+      "id": "OCI-OPS-03",
+      "cloud": "oci",
+      "control": "OPS-03",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam region-subscription list",
+          "action": "inspect tenancies",
+          "regional": false
+        },
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "logging log-group list",
+          "action": "inspect log-groups",
+          "regional": false
+        },
+        {
+          "cli": "monitoring alarm list",
+          "action": "inspect alarms",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "logGroups": "Log groups",
+        "alarms": "Monitoring alarms",
+        "enabledAlarms": "Enabled alarms"
+      },
+      "text": "{logGroups} log groups; {enabledAlarms} of {alarms} alarms enabled.",
+      "levels": [],
+      "caveat": "Telemetry sent to a third-party tool is not seen, so this informs the answer only.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Logging/Concepts/loggingoverview.htm",
+        "https://docs.oracle.com/en-us/iaas/Content/Monitoring/Concepts/monitoringoverview.htm"
+      ]
+    },
+    {
+      "id": "OCI-REL-05",
+      "cloud": "oci",
+      "control": "REL-05",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam region-subscription list",
+          "action": "inspect tenancies",
+          "regional": false
+        },
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "compute-management instance-pool list",
+          "action": "inspect instance-pools",
+          "regional": false
+        },
+        {
+          "cli": "autoscaling configuration list",
+          "action": "inspect auto-scaling-configurations",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "instancePools": "Instance pools",
+        "autoscalingConfigurations": "Autoscaling configurations"
+      },
+      "text": "{autoscalingConfigurations} autoscaling configurations for {instancePools} instance pools.",
+      "levels": [],
+      "caveat": "Kubernetes and serverless scaling are not read, so this informs the answer only.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/autoscalinginstancepools.htm"
+      ]
+    },
+    {
+      "id": "OCI-AUTO-01",
+      "cloud": "oci",
+      "control": "AUTO-01",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam region-subscription list",
+          "action": "inspect tenancies",
+          "regional": false
+        },
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "resource-manager stack list",
+          "action": "inspect orm-stacks",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "stacks": "Resource Manager stacks"
+      },
+      "text": "{stacks} Resource Manager stacks.",
+      "levels": [],
+      "caveat": "Terraform run outside Resource Manager leaves no stack, and console writes are not identified in this version, so this informs the answer only.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/ResourceManager/Concepts/resourcemanager.htm"
       ]
     }
   ]

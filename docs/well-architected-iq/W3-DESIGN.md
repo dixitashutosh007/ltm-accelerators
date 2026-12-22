@@ -1,6 +1,6 @@
 # Well-Architected IQ W3: offline collector, design
 
-**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); **W3c built** (section 13); W3d to follow.
+**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); **W3c built** (section 13); **W3d built** (section 14). Sandbox verification (E8) and practice-lead sign-off remain.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W3 and section 7. **Builds on:** catalogue 0.5.1 and engine 0.3.0 ([W2-DESIGN.md](W2-DESIGN.md)).
 
 W3 lets a client who will not issue credentials run a read-only script in their own cloud shell. The script writes a JSON bundle, and the consultant loads it into the assessment. The live connectors in W6 will produce the same bundle, so W3 also fixes the format both use.
@@ -224,3 +224,67 @@ The "Four clouds together" test reads one bundle per cloud without changing the 
 - OCI: network security groups, Cloud Guard problems, identity-domain sign-on policies, database backups, Generative AI guardrails, and policies below the root compartment.
 
 All 26 rules are `verified: false` until a sandbox runs them (E8).
+
+## 14. W3d as built: billing grant, remaining checks and rule review (22 Dec 2026)
+
+**Files.** Collector rules 0.4.0 hold 81 checks (AWS 25, Azure 23, Google Cloud 17, OCI 16). All four scripts move to 0.2.0. New generated file: `aws-billing-policy.json`. The Azure, Google Cloud and OCI access files gain an optional `billing` section. Tests are in the "Billing grant (W3d, E9)" and "Remaining checks (W3d)" blocks of `well-architected-iq-collector.test.ts`.
+
+**Billing grant (E9).** Six checks need the second grant: AWS COST-01, COST-02 and SUS-05, and COST-02 on Azure, Google Cloud and OCI.
+- **The grant is separate.** On AWS it is its own policy file. On the other clouds it is its own section of the access file: Cost Management Reader on Azure, Billing Account Viewer on Google Cloud, and `read usage-budgets` on OCI.
+- **`--skip-billing` skips it cleanly.** The collector makes no billing call, writes no billing signal and records `billing: not-requested`.
+- **A refused grant is recorded as `billing: denied`.** Each billing check then reads "not permitted", and the base checks are untouched.
+- **No amounts leave the cloud.** AWS COST-01 writes the share of last month's amortised cost that carries an owner tag value, never an amount. The tests check that no amount, currency, tag value or budget name reaches the bundle.
+
+**Remaining checks.** OPS-03 (telemetry and alerting), REL-05 (autoscaling), AUTO-01 (infrastructure as code) and REL-09 (fault injection) now have checks wherever a reliable read exists:
+
+| Control | AWS | Azure | Google Cloud | OCI |
+|---|---|---|---|---|
+| OPS-03 | Log groups and retention; alarms | Workspaces, alert rules, Application Insights | Alerting policies; log sinks | Log groups; alarms |
+| REL-05 | Groups with scaling and predictive policies | Autoscale settings | Autoscalers per managed group | Autoscaling configurations per pool |
+| AUTO-01 | Console share of sampled CloudTrail writes; stacks | Portal and user share of Resource Graph changes (14 days) | Not read: no sourced way to tell console writes | Resource Manager stacks |
+| REL-09 | Fault Injection Service experiments (12 months) | Chaos Studio experiments | Not read: no native service | Not read: no native service |
+| COST-01 | Owner tag activation and allocated share (billing) | Not read: needs a POST query | Not read: needs a BigQuery export | Not read: needs a POST query |
+| COST-02 | Budgets, forecast alerts, anomaly monitors (billing) | Budgets and anomaly alerts per subscription (billing) | Budgets per billing account (billing) | Budgets and alert rules (billing) |
+| SUS-05 | Data Exports of the carbon table (billing) | Not read | Not read | Not read |
+
+AWS `lookup-events` joins the read verbs. It reads CloudTrail event history and changes nothing.
+
+**Why none of the W3d checks sets a bound.** Each W3d check leaves a valid answer unseen, so all 19 inform only:
+- telemetry can go to a third-party tool;
+- fixed capacity with proven headroom is a valid REL-05 answer;
+- the console-write sample covers every environment, not only production;
+- fault injection can use other tools;
+- budgets and anomaly monitors can sit in a management account or billing scope the collector does not read.
+
+The consultant sees the counts beside the question, as for every check, and E4 is revisited after calibration on sandbox data.
+
+**Rule review.** I reviewed every rule that sets a bound (31 across the four clouds) and fixed three that could cap a score wrongly:
+
+| Rule | Problem found | Fix |
+|---|---|---|
+| OCI-SEC-02 | Service users (no console password) and federated users (MFA at their identity provider) were counted as "without MFA" | Counts console users with a local password only; fixtures now include both kinds |
+| GCP-OPS-01 | Resource types that cannot carry labels pulled the owner-label share down | Counts only workload types that take labels |
+| OCI-OPS-01 | Users, groups and policies were counted as unowned resources | Identity objects left out of the share |
+
+Two bounds stay as they are, with clearer caveats:
+- **GCP-SEC-05 and OCI-SEC-05** count the default network's or VCN's own rules. Those rules allow SSH from anywhere unless changed, which is itself an exposure that CIS benchmarks flag.
+- **The other bounds** match those accepted in calibration for AWS (W3a).
+
+This review is my own, not a practice-lead sign-off. The practice leads still review the rules before the checks are verified (E8).
+
+**Tests.**
+- For each cloud: `--skip-billing` makes no billing call and writes no billing signal; a refused billing grant leaves the base checks granted; the billing checks set no bound; the base and billing AWS policies do not overlap.
+- AWS cost data produces shares only, never amounts.
+- The W3d checks inform only, and the recorded estates read as expected.
+- The browser test shows the billing permissions link and the billing status.
+- Reference scenario WS25 gains the seven new AWS signals, each at the full 0–4 range: no score, proposal or disagreement changes. WS1 to WS24 are unchanged.
+
+**What remains.**
+- **Sandbox verification (E8):** one sandbox per cloud from the owner.
+- **Practice-lead sign-off:** of all 81 rules.
+- **Reads that need a query API, not a list:**
+  - COST-01 outside AWS;
+  - deeper checks, such as Security Command Center, Cloud Guard problems, Privileged Identity Management, network security groups and Model Armor;
+  - the catalogue's other automated signals: OPS-09, SEC-06, SEC-11, REL-06, REL-08, REL-11, PERF-03 to PERF-08, COST-03 to COST-06, SUS-02, SUS-04, AUTO-04, AUTO-05, AUTO-07, AUTO-08, and AIR-02, AIR-04, AIR-05, AIR-07, AIR-08 and AIR-09.
+
+  These are a later increment, to be prioritised once sandbox data shows which checks earn their place.

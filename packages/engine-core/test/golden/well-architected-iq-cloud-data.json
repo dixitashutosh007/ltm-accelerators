@@ -112,7 +112,14 @@
         "AWS-AUTO-02 collected 0-4",
         "AWS-AUTO-03 collected 0-1",
         "AWS-AIR-03 collected 0-4",
-        "AWS-AIR-06 collected 0-4"
+        "AWS-AIR-06 collected 0-4",
+        "AWS-OPS-03 collected 0-4",
+        "AWS-REL-05 collected 0-4",
+        "AWS-AUTO-01 collected 0-4",
+        "AWS-REL-09 collected 0-4",
+        "AWS-COST-01 collected 0-4",
+        "AWS-COST-02 collected 0-4",
+        "AWS-SUS-05 collected 0-4"
       ],
       "proposals": [
         "SEC-09 aws level 0 (o0)"
@@ -262,7 +269,14 @@
         "AWS-AUTO-02 collected 0-4 verified",
         "AWS-AUTO-03 collected 0-1 verified",
         "AWS-AIR-03 collected 0-4 verified",
-        "AWS-AIR-06 collected 0-4 verified"
+        "AWS-AIR-06 collected 0-4 verified",
+        "AWS-OPS-03 collected 0-4 verified",
+        "AWS-REL-05 collected 0-4 verified",
+        "AWS-AUTO-01 collected 0-4 verified",
+        "AWS-REL-09 collected 0-4 verified",
+        "AWS-COST-01 collected 0-4 verified",
+        "AWS-COST-02 collected 0-4 verified",
+        "AWS-SUS-05 collected 0-4 verified"
       ],
       "proposals": [
         "SEC-09 aws level 0 (o0)"
@@ -411,7 +425,14 @@
         "AWS-AUTO-02 collected 0-4 verified",
         "AWS-AUTO-03 collected 0-4 verified",
         "AWS-AIR-03 collected 0-4 verified",
-        "AWS-AIR-06 collected 0-4 verified"
+        "AWS-AIR-06 collected 0-4 verified",
+        "AWS-OPS-03 collected 0-4 verified",
+        "AWS-REL-05 collected 0-4 verified",
+        "AWS-AUTO-01 collected 0-4 verified",
+        "AWS-REL-09 collected 0-4 verified",
+        "AWS-COST-01 collected 0-4 verified",
+        "AWS-COST-02 collected 0-4 verified",
+        "AWS-SUS-05 collected 0-4 verified"
       ],
       "proposals": [],
       "disagreements": [],
@@ -546,7 +567,14 @@
         "AWS-AUTO-02 collected 0-4 verified",
         "AWS-AUTO-03 collected 0-1 verified",
         "AWS-AIR-03 collected 0-4 verified",
-        "AWS-AIR-06 collected 0-4 verified"
+        "AWS-AIR-06 collected 0-4 verified",
+        "AWS-OPS-03 collected 0-4 verified",
+        "AWS-REL-05 collected 0-4 verified",
+        "AWS-AUTO-01 collected 0-4 verified",
+        "AWS-REL-09 collected 0-4 verified",
+        "AWS-COST-01 collected 0-4 verified",
+        "AWS-COST-02 collected 0-4 verified",
+        "AWS-SUS-05 collected 0-4 verified"
       ],
       "proposals": [
         "SEC-09 aws level 0 (o0)"
@@ -698,7 +726,14 @@
         "AWS-AUTO-02 collected 0-4",
         "AWS-AUTO-03 collected 0-1",
         "AWS-AIR-03 collected 0-4",
-        "AWS-AIR-06 collected 0-4"
+        "AWS-AIR-06 collected 0-4",
+        "AWS-OPS-03 collected 0-4",
+        "AWS-REL-05 collected 0-4",
+        "AWS-AUTO-01 collected 0-4",
+        "AWS-REL-09 collected 0-4",
+        "AWS-COST-01 collected 0-4",
+        "AWS-COST-02 collected 0-4",
+        "AWS-SUS-05 collected 0-4"
       ],
       "proposals": [],
       "disagreements": [],
@@ -835,7 +870,14 @@
         "AWS-AUTO-02 not-permitted",
         "AWS-AUTO-03 not-permitted",
         "AWS-AIR-03 not-permitted",
-        "AWS-AIR-06 not-permitted"
+        "AWS-AIR-06 not-permitted",
+        "AWS-OPS-03 not-permitted",
+        "AWS-REL-05 not-permitted",
+        "AWS-AUTO-01 not-permitted",
+        "AWS-REL-09 not-permitted",
+        "AWS-COST-01 not-permitted",
+        "AWS-COST-02 not-permitted",
+        "AWS-SUS-05 not-permitted"
       ],
       "proposals": [],
       "disagreements": [],

@@ -3,8 +3,8 @@
   "formatVersion": 1,
   "collector": {
     "name": "waiq-collect-gcp",
-    "version": "0.1.0",
-    "rulesVersion": "0.3.0"
+    "version": "0.2.0",
+    "rulesVersion": "0.4.0"
   },
   "collectedAt": "2026-12-20T09:00:00Z",
   "collectedBy": "client",
@@ -16,7 +16,7 @@
   },
   "permissions": {
     "base": "granted",
-    "billing": "not-requested"
+    "billing": "granted"
   },
   "signals": [
     {
@@ -142,13 +142,50 @@
       "metrics": {
         "aiResources": 0
       }
+    },
+    {
+      "rule": "GCP-OPS-03",
+      "status": "collected",
+      "metrics": {
+        "alertPolicies": 0,
+        "logSinks": 0
+      }
+    },
+    {
+      "rule": "GCP-REL-05",
+      "status": "collected",
+      "metrics": {
+        "managedGroups": 1,
+        "autoscalers": 0
+      }
+    },
+    {
+      "rule": "GCP-COST-02",
+      "status": "collected",
+      "metrics": {
+        "billingAccounts": 1,
+        "billingAccountsWithBudget": 0,
+        "budgets": 0
+      }
     }
   ],
-  "digest": "18834a85374156958627c9c6b08717616ed7c2846b949a6aa930b5b071c84849",
+  "digest": "47569c5f61ffd3b60a9d505228c884e366b741b6fb97ecb160ac225ec75d9a7f",
   "log": [
     {
       "rule": "GCP-AUTO-02",
       "call": "iam workload-identity-pools list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-COST-02",
+      "call": "billing budgets list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "GCP-COST-02",
+      "call": "billing projects describe",
       "outcome": "ok",
       "count": 2
     },
@@ -163,6 +200,12 @@
       "call": "asset search-all-resources",
       "outcome": "ok",
       "count": 1
+    },
+    {
+      "rule": "GCP-OPS-03",
+      "call": "logging sinks list",
+      "outcome": "ok",
+      "count": 2
     },
     {
       "rule": "GCP-OPS-07",

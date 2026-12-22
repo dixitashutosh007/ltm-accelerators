@@ -24,7 +24,8 @@ if words[:2] == ["graph", "query"]:
     log = {"cli": keys[0], "query": q}
 elif words[:1] == ["rest"]:
     url = rest[rest.index("--url") + 1]
-    name = "conditional-access" if "conditionalAccess/policies" in url else "security-defaults" if "SecurityDefaults" in url else "unknown"
+    name = "conditional-access" if "conditionalAccess/policies" in url else "security-defaults" if "SecurityDefaults" in url else \
+        "budgets" if "Consumption/budgets" in url else "anomaly-alerts" if "scheduledActions" in url else "unknown"
     keys = ["rest get#" + name]
     log = {"cli": keys[0], "method": rest[rest.index("--method") + 1], "url": url}
 else:

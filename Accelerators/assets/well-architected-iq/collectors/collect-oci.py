@@ -26,7 +26,7 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-oci", "version": "0.1.0", "rulesVersion": "0.3.0"}
+COLLECTOR = {"name": "waiq-collect-oci", "version": "0.2.0", "rulesVersion": "0.4.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "get", "structured-search")
 DENIED = {"NotAuthorizedOrNotFound", "NotAuthenticated", "NotAuthorized", "Forbidden"}
@@ -52,7 +52,13 @@ CALLS = {
     "OCI-REL-02": ["iam region-subscription list", "iam compartment list", "compute instance list"],
     "OCI-COST-09": ["iam tag-default list", "limits quota list"],
     "OCI-AIR-03": ["iam region-subscription list", "iam compartment list", "generative-ai dedicated-ai-cluster list", "data-science model-deployment list"],
+    "OCI-OPS-03": ["iam region-subscription list", "iam compartment list", "logging log-group list", "monitoring alarm list"],
+    "OCI-REL-05": ["iam region-subscription list", "iam compartment list", "compute-management instance-pool list", "autoscaling configuration list"],
+    "OCI-AUTO-01": ["iam region-subscription list", "iam compartment list", "resource-manager stack list"],
+    # Billing grant (E9): read usage-budgets.
+    "OCI-COST-02": ["budgets budget list", "budgets alert-rule list"],
 }
+BILLING = ["OCI-COST-02"]
 
 
 class Refused(Exception):
@@ -193,6 +199,7 @@ def r_ops01(ctx):
     s = ctx.search()
     if s is None:
         return {}
+    s = [x for x in s if str(x.get("resource-type", "")).lower() not in ROOT_TYPES]   # identity objects are not owned workloads
     owned = n_of(s, lambda x: bool(tag_keys(x) & ctx.owner_tags))
     m = {"resources": len(s), "withOwnerTag": owned}
     if s:
@@ -216,7 +223,10 @@ def r_sec02(ctx):
     if users is None:
         return {}
     live = [u for u in users if u.get("lifecycle-state", "ACTIVE") == "ACTIVE"]
-    m = {"users": len(live), "usersWithoutMfa": n_of(live, lambda u: not u.get("is-mfa-activated"))}
+    # Only users who sign in to the console with a local password need local MFA: service users (no console password)
+    # and federated users (MFA at their identity provider) are left out of the count.
+    console = [u for u in live if (u.get("capabilities") or {}).get("can-use-console-password", True) and not u.get("identity-provider-id")]
+    m = {"users": len(console), "usersWithoutMfa": n_of(console, lambda u: not u.get("is-mfa-activated"))}
     with_keys = 0
     for u in live:
         k = ctx.maybe("iam user api-key list", ["--user-id", u.get("id", "")])
@@ -300,9 +310,41 @@ def r_air03(ctx):
     return {"aiResources": len(c) + len(d)}
 
 
+def r_ops03(ctx):
+    lg = ctx.each_compartment("logging log-group list")
+    al = ctx.each_compartment("monitoring alarm list")
+    return {"logGroups": None if lg is None else len(lg), "alarms": None if al is None else len(al),
+            "enabledAlarms": n_of(al, lambda x: x.get("is-enabled"))}
+
+
+def r_rel05(ctx):
+    pools = ctx.each_compartment("compute-management instance-pool list")
+    conf = ctx.each_compartment("autoscaling configuration list")
+    return {"instancePools": n_of(pools, lambda x: x.get("lifecycle-state") != "TERMINATED"), "autoscalingConfigurations": None if conf is None else len(conf)}
+
+
+def r_auto01(ctx):
+    st = ctx.each_compartment("resource-manager stack list")
+    return {} if st is None else {"stacks": n_of(st, lambda x: x.get("lifecycle-state") != "DELETED")}
+
+
+def r_cost02(ctx):
+    b = ctx.maybe("budgets budget list", ["--compartment-id", ctx.tenancy, "--target-type", "ALL", "--all"])
+    if b is None:
+        return {}
+    m = {"budgets": len(b), "budgetsWithAlertRule": 0}
+    for x in b:
+        rules = ctx.maybe("budgets alert-rule list", ["--budget-id", x.get("id", ""), "--all"])
+        if rules is None:
+            return {"budgets": len(b)}
+        m["budgetsWithAlertRule"] += bool(rules)
+    return m
+
+
 RULES = [("OCI-OPS-01", r_ops01), ("OCI-OPS-07", r_ops07), ("OCI-SEC-01", r_sec01), ("OCI-SEC-02", r_sec02), ("OCI-SEC-03", r_sec03),
          ("OCI-SEC-05", r_sec05), ("OCI-SEC-07", r_sec07), ("OCI-SEC-09", r_sec09), ("OCI-SEC-12", r_sec12), ("OCI-REL-02", r_rel02),
-         ("OCI-COST-09", r_cost09), ("OCI-AIR-03", r_air03)]
+         ("OCI-COST-09", r_cost09), ("OCI-AIR-03", r_air03),
+         ("OCI-OPS-03", r_ops03), ("OCI-REL-05", r_rel05), ("OCI-AUTO-01", r_auto01), ("OCI-COST-02", r_cost02)]
 
 
 def now():
@@ -356,12 +398,22 @@ def tenancy_ocid(arg):
     return cfg.get(profile, "tenancy", fallback=None)
 
 
+def grant(states):
+    """How much of a grant worked: not requested (no checks run), denied, partial or granted."""
+    if not states:
+        return "not-requested"
+    if all(s == "not-permitted" for s in states):
+        return "denied"
+    return "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Read-only OCI collector for LTM Well-Architected IQ.")
     ap.add_argument("--out", default="waiq-oci.json", help="where to write the bundle (default waiq-oci.json)")
     ap.add_argument("--tenancy", help="tenancy OCID (default: OCI_TENANCY, as set in Cloud Shell, or the CLI config)")
     ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="tag keys that name an accountable owner, case-insensitive")
     ap.add_argument("--time-budget", type=int, default=1800, help="seconds before the collector stops reading (default 1800)")
+    ap.add_argument("--skip-billing", action="store_true", help="skip the billing checks, the optional second grant (E9)")
     ap.add_argument("--dry-run", action="store_true", help="list every call it would make, then stop without calling OCI")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -389,16 +441,18 @@ def main(argv=None):
     owner_tags = {t.strip().lower() for t in a.owner_tags.split(",") if t.strip()}
     signals = []
     for rid, fn in RULES:
+        if a.skip_billing and rid in BILLING:
+            continue
         signals.append(run_rule(oci, Rule(oci, tenancy, regions, compartments, owner_tags), rid, fn))
         sys.stderr.write("  %-12s %s\n" % (rid, signals[-1]["status"]))
     states = [s["status"] for s in signals]
-    base = "denied" if all(s == "not-permitted" for s in states) else \
-        "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+    base = grant([s["status"] for s in signals if s["rule"] not in BILLING])
+    billing = grant([s["status"] for s in signals if s["rule"] in BILLING])
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
         "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "oci",
         "scope": {"kind": "tenancy", "hash": hashlib.sha256(tenancy.encode()).hexdigest()[:16], "regions": min(len(regions), 100)},
-        "permissions": {"base": base, "billing": "not-requested"},
+        "permissions": {"base": base, "billing": billing},
         "signals": signals,
     }
     bundle["digest"] = hashlib.sha256(canonical(bundle).encode("utf-8")).hexdigest()

@@ -133,7 +133,7 @@
   /* ------------------------- cloud data (W3a collectors) ------------------------- */
 
   var COLLECTORS = {
-    aws: { script: '/assets/well-architected-iq/collectors/collect-aws.py', policy: '/assets/well-architected-iq/collectors/aws-read-policy.json', shell: 'AWS CloudShell' },
+    aws: { script: '/assets/well-architected-iq/collectors/collect-aws.py', policy: '/assets/well-architected-iq/collectors/aws-read-policy.json', shell: 'AWS CloudShell', billing: '/assets/well-architected-iq/collectors/aws-billing-policy.json' },
     azure: { script: '/assets/well-architected-iq/collectors/collect-azure.py', policy: '/assets/well-architected-iq/collectors/azure-read-access.json', shell: 'Azure Cloud Shell' },
     gcp: { script: '/assets/well-architected-iq/collectors/collect-gcp.py', policy: '/assets/well-architected-iq/collectors/gcp-read-access.json', shell: 'Cloud Shell' },
     oci: { script: '/assets/well-architected-iq/collectors/collect-oci.py', policy: '/assets/well-architected-iq/collectors/oci-read-policy.json', shell: 'OCI Cloud Shell' }
@@ -182,12 +182,13 @@
       h('ul', { class: 'small plain' }, clouds.map(function (c) {
         if (!COLLECTORS[c]) return h('li', null, CLOUDS[c] + ': collector to follow in a later step.');
         return h('li', null, CLOUDS[c] + ': ', h('a', { href: COLLECTORS[c].script, download: '' }, 'collector script'), ' and ', h('a', { href: COLLECTORS[c].policy, download: '' }, 'read-only permissions'),
-          ' (in ' + COLLECTORS[c].shell + ': python3 collect-' + c + '.py --out waiq-' + c + '.json)');
+          COLLECTORS[c].billing ? [', with the optional ', h('a', { href: COLLECTORS[c].billing, download: '' }, 'billing permissions')] : null,
+          ' (in ' + COLLECTORS[c].shell + ': python3 collect-' + c + '.py --out waiq-' + c + '.json; add --skip-billing to leave out the billing checks)');
       })),
       loaded.length ? h('ul', { class: 'plain bundles' }, loaded.map(function (c) {
         var b = state.bundles[c];
         var n = b.signals.length, got = b.signals.filter(function (x) { return x.status === 'collected' || x.status === 'partial'; }).length;
-        return h('li', null, CLOUDS[c] + ': collected ' + b.collectedAt.slice(0, 10) + ', ' + got + ' of ' + n + ' checks read, permissions ' + b.permissions.base + '. ',
+        return h('li', null, CLOUDS[c] + ': collected ' + b.collectedAt.slice(0, 10) + ', ' + got + ' of ' + n + ' checks read, permissions ' + b.permissions.base + ', billing ' + b.permissions.billing.replace('-', ' ') + '. ',
           h('button', { type: 'button', class: 'btn small', onclick: function () { delete state.bundles[c]; state.cloud = null; render('cloud-h'); } }, 'Remove'));
       })) : null,
       h('label', { class: 'btn small', for: 'load-bundle' }, 'Load collector file'), input,

@@ -338,6 +338,67 @@
    "out": {
     "value": []
    }
+  },
+  "graph query#monitoring": {
+   "out": {
+    "count": 1,
+    "data": [
+     {
+      "workspaces": 0,
+      "alertRules": 0,
+      "appInsights": 0
+     }
+    ]
+   }
+  },
+  "graph query#autoscale": {
+   "out": {
+    "count": 1,
+    "data": [
+     {
+      "autoscaleSettings": 1,
+      "enabledAutoscaleSettings": 0,
+      "scaleSets": 2
+     }
+    ]
+   }
+  },
+  "graph query#changes": {
+   "out": {
+    "count": 1,
+    "data": [
+     {
+      "changes": 120,
+      "portalChanges": 90,
+      "userChanges": 95
+     }
+    ]
+   }
+  },
+  "graph query#chaos": {
+   "out": {
+    "count": 1,
+    "data": [
+     {
+      "chaosExperiments": 0
+     }
+    ]
+   }
+  },
+  "rest get#budgets": {
+   "out": {
+    "value": []
+   }
+  },
+  "rest get#anomaly-alerts": {
+   "out": {
+    "value": [
+     {
+      "name": "contoso-report",
+      "kind": "Email"
+     }
+    ]
+   }
   }
  }
 }

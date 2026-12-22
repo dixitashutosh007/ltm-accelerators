@@ -25,9 +25,9 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-aws", "version": "0.1.2", "rulesVersion": "0.3.0"}
+COLLECTOR = {"name": "waiq-collect-aws", "version": "0.2.0", "rulesVersion": "0.4.0"}
 FORMAT_VERSION = 1
-READ_VERBS = ("describe-", "list-", "get-", "batch-get-")
+READ_VERBS = ("describe-", "list-", "get-", "batch-get-", "lookup-")
 DENIED = {"AccessDenied", "AccessDeniedException", "UnauthorizedOperation", "UnauthorizedException", "AuthorizationError",
           "AuthFailure", "UnrecognizedClientException", "InvalidClientTokenId", "OptInRequired", "SubscriptionRequiredException"}
 THROTTLED = {"Throttling", "ThrottlingException", "TooManyRequestsException", "RequestLimitExceeded", "SlowDown"}
@@ -58,6 +58,14 @@ CALLS = {
     "AWS-AIR-03": ["bedrock list-custom-models", "bedrock list-provisioned-model-throughputs", "bedrock-agent list-agents",
                    "bedrock-agent list-knowledge-bases", "sagemaker list-endpoints", "ec2 describe-vpc-endpoints"],
     "AWS-AIR-06": ["bedrock list-guardrails"],
+    "AWS-OPS-03": ["logs describe-log-groups", "cloudwatch describe-alarms"],
+    "AWS-REL-05": ["autoscaling describe-auto-scaling-groups", "autoscaling describe-policies"],
+    "AWS-AUTO-01": ["cloudtrail lookup-events", "cloudformation list-stacks"],
+    "AWS-REL-09": ["fis list-experiments"],
+    # Billing grant (E9): skipped with --skip-billing; permissions in aws-billing-policy.json.
+    "AWS-COST-01": ["ce list-cost-allocation-tags", "ce get-cost-and-usage"],
+    "AWS-COST-02": ["budgets describe-budgets", "budgets describe-notifications-for-budget", "ce get-anomaly-monitors", "ce get-anomaly-subscriptions"],
+    "AWS-SUS-05": ["bcm-data-exports list-exports", "bcm-data-exports get-export"],
 }
 
 
@@ -428,10 +436,133 @@ def r_air06(ctx):
     return {"guardrails": ctx.total("bedrock list-guardrails", n_of("guardrails"))}
 
 
+def r_ops03(ctx):
+    groups = ctx.each_region("logs describe-log-groups")
+    alarms = ctx.each_region("cloudwatch describe-alarms")
+    g = None if groups is None else [x for _, o in groups for x in o.get("logGroups", [])]
+    return {"logGroups": None if g is None else len(g), "logGroupsWithRetention": None if g is None else sum(1 for x in g if x.get("retentionInDays")),
+            "metricAlarms": None if alarms is None else sum(len(o.get("MetricAlarms", [])) for _, o in alarms),
+            "compositeAlarms": None if alarms is None else sum(len(o.get("CompositeAlarms", [])) for _, o in alarms)}
+
+
+def r_rel05(ctx):
+    groups = ctx.each_region("autoscaling describe-auto-scaling-groups")
+    policies = ctx.each_region("autoscaling describe-policies")
+    if groups is None:
+        return {}
+    names = {(r, g.get("AutoScalingGroupName")) for r, o in groups for g in o.get("AutoScalingGroups", [])}
+    m = {"autoScalingGroups": len(names)}
+    if policies is not None:
+        pol = [(r, p) for r, o in policies for p in o.get("ScalingPolicies", [])]
+        m["groupsWithScalingPolicy"] = len(names & {(r, p.get("AutoScalingGroupName")) for r, p in pol})
+        m["groupsWithPredictivePolicy"] = len(names & {(r, p.get("AutoScalingGroupName")) for r, p in pol if p.get("PolicyType") == "PredictiveScaling"})
+    return m
+
+
+def r_auto01(ctx):
+    since = (now() - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    outs = ctx.each_region("cloudtrail lookup-events", ["--lookup-attributes", "AttributeKey=ReadOnly,AttributeValue=false",
+                                                        "--start-time", since, "--max-items", "200"])
+    m = {"stacks": ctx.total("cloudformation list-stacks", n_of("StackSummaries", lambda st: st.get("StackStatus") != "DELETE_COMPLETE"))}
+    if outs is not None:
+        writes = console = 0
+        for _, o in outs:
+            for e in o.get("Events", []):
+                try:
+                    rec = json.loads(e.get("CloudTrailEvent") or "{}")
+                except ValueError:
+                    continue
+                who = rec.get("userIdentity") or {}
+                if who.get("type") == "AWSService" or who.get("invokedBy") or rec.get("eventType") == "AwsServiceEvent":
+                    continue   # writes AWS makes on the client's behalf are not a choice between console and code
+                writes += 1
+                console += str(rec.get("sessionCredentialFromConsole")).lower() == "true"
+        m["writeEventsSampled"] = writes
+        if writes:
+            m["consoleWriteShare"] = console / writes
+    return m
+
+
+def r_rel09(ctx):
+    since = (now() - datetime.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%S")
+    return {"experimentsLast12Months": ctx.total("fis list-experiments", n_of("experiments", lambda e: str(e.get("creationTime", ""))[:19] >= since))}
+
+
+def last_full_month():
+    first = now().replace(day=1, hour=0, minute=0, second=0)
+    prev = (first - datetime.timedelta(days=1)).replace(day=1)
+    return prev.strftime("%Y-%m-%d"), first.strftime("%Y-%m-%d")
+
+
+def r_cost01(ctx):
+    tags = ctx.maybe("ce list-cost-allocation-tags", args=["--status", "Active"])
+    if tags is None:
+        return {}
+    wanted = [t.strip().lower() for t in ctx.owner_tags.split(",") if t.strip()]
+    active = [t.get("TagKey", "") for t in tags.get("CostAllocationTags", [])]
+    key = next((k for w in wanted for k in active if k.lower() == w), None)
+    m = {"ownerTagActive": key is not None}
+    if key:
+        start, end = last_full_month()
+        out = ctx.maybe("ce get-cost-and-usage", args=["--time-period", "Start=%s,End=%s" % (start, end), "--granularity", "MONTHLY",
+                                                       "--metrics", "AmortizedCost", "--group-by", "Type=TAG,Key=" + key])
+        if out is not None:
+            total = tagged = 0.0
+            for period in out.get("ResultsByTime", []):
+                for grp in period.get("Groups", []):
+                    amount = float(((grp.get("Metrics") or {}).get("AmortizedCost") or {}).get("Amount", 0))
+                    total += amount
+                    tagged += amount if (grp.get("Keys") or ["$"])[0].partition("$")[2] else 0
+            if total > 0:
+                m["allocatedShare"] = tagged / total   # a share only: no amount leaves the account
+    return m
+
+
+def r_cost02(ctx):
+    b = ctx.maybe("budgets describe-budgets", args=["--account-id", ctx.account], absent=("NotFoundException",))
+    m = {}
+    if b is not None:
+        budgets = b.get("Budgets", [])
+        m["budgets"] = len(budgets)
+        forecast = 0
+        for x in budgets:
+            n = ctx.maybe("budgets describe-notifications-for-budget", args=["--account-id", ctx.account, "--budget-name", x.get("BudgetName", "")],
+                          absent=("NotFoundException",))
+            if n is None:
+                forecast = None
+                break
+            forecast += any(y.get("NotificationType") == "FORECASTED" for y in n.get("Notifications", []))
+        m["budgetsWithForecast"] = forecast
+    mon = ctx.maybe("ce get-anomaly-monitors")
+    sub = ctx.maybe("ce get-anomaly-subscriptions")
+    m["anomalyMonitors"] = None if mon is None else len(mon.get("AnomalyMonitors", []))
+    m["anomalySubscriptions"] = None if sub is None else len(sub.get("AnomalySubscriptions", []))
+    return m
+
+
+def r_sus05(ctx):
+    ex = ctx.maybe("bcm-data-exports list-exports")
+    if ex is None:
+        return {}
+    exports = ex.get("Exports", [])
+    carbon = 0
+    for e in exports:
+        d = ctx.maybe("bcm-data-exports get-export", args=["--export-arn", e.get("ExportArn", "")])
+        if d is None:
+            return {"exports": len(exports)}
+        carbon += "CARBON_EMISSIONS" in str(((d.get("Export") or {}).get("DataQuery") or {}).get("QueryStatement", "")).upper()
+    return {"exports": len(exports), "carbonExports": carbon}
+
+
+BILLING = ["AWS-COST-01", "AWS-COST-02", "AWS-SUS-05"]
+
+
 RULES = [("AWS-OPS-01", r_ops01), ("AWS-OPS-07", r_ops07), ("AWS-SEC-01", r_sec01), ("AWS-SEC-02", r_sec02), ("AWS-SEC-03", r_sec03),
          ("AWS-SEC-04", r_sec04), ("AWS-SEC-05", r_sec05), ("AWS-SEC-07", r_sec07), ("AWS-SEC-08", r_sec08), ("AWS-SEC-09", r_sec09),
          ("AWS-SEC-12", r_sec12), ("AWS-REL-02", r_rel02), ("AWS-REL-03", r_rel03), ("AWS-COST-09", r_cost09), ("AWS-AUTO-02", r_auto02),
-         ("AWS-AUTO-03", r_auto03), ("AWS-AIR-03", r_air03), ("AWS-AIR-06", r_air06)]
+         ("AWS-AUTO-03", r_auto03), ("AWS-AIR-03", r_air03), ("AWS-AIR-06", r_air06),
+         ("AWS-OPS-03", r_ops03), ("AWS-REL-05", r_rel05), ("AWS-AUTO-01", r_auto01), ("AWS-REL-09", r_rel09),
+         ("AWS-COST-01", r_cost01), ("AWS-COST-02", r_cost02), ("AWS-SUS-05", r_sus05)]
 
 
 def now():
@@ -477,12 +608,22 @@ def run_rule(aws, ctx, rid, fn):
     return sig
 
 
+def grant(states):
+    """How much of a grant worked: not requested (no checks run), denied, partial or granted."""
+    if not states:
+        return "not-requested"
+    if all(s == "not-permitted" for s in states):
+        return "denied"
+    return "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Read-only AWS collector for LTM Well-Architected IQ.")
     ap.add_argument("--out", default="waiq-aws.json", help="where to write the bundle (default waiq-aws.json)")
     ap.add_argument("--regions", help="comma-separated Regions to read (default: every Region enabled for the account)")
     ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="tag keys that name an accountable owner, case-insensitive")
     ap.add_argument("--time-budget", type=int, default=1200, help="seconds before the collector stops reading (default 1200)")
+    ap.add_argument("--skip-billing", action="store_true", help="skip the billing checks, the optional second grant (E9)")
     ap.add_argument("--dry-run", action="store_true", help="list every call it would make, then stop without calling AWS")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -506,16 +647,18 @@ def main(argv=None):
         return 2
     signals = []
     for rid, fn in RULES:
+        if a.skip_billing and rid in BILLING:
+            continue
         signals.append(run_rule(aws, Rule(aws, regions, account, a.owner_tags), rid, fn))
         sys.stderr.write("  %-12s %s\n" % (rid, signals[-1]["status"]))
     states = [s["status"] for s in signals]
-    base = "denied" if all(s == "not-permitted" for s in states) else \
-        "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+    base = grant([s["status"] for s in signals if s["rule"] not in BILLING])
+    billing = grant([s["status"] for s in signals if s["rule"] in BILLING])
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
         "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "aws",
         "scope": {"kind": "account", "hash": hashlib.sha256(account.encode()).hexdigest()[:16], "regions": len(regions)},
-        "permissions": {"base": base, "billing": "not-requested"},
+        "permissions": {"base": base, "billing": billing},
         "signals": signals,
     }
     bundle["digest"] = hashlib.sha256(canonical(bundle).encode("utf-8")).hexdigest()

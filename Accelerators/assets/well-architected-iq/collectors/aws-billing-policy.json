@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LtmWellArchitectedIqBillingReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "bcm-data-exports:GetExport",
+        "bcm-data-exports:ListExports",
+        "budgets:ViewBudget",
+        "ce:GetAnomalyMonitors",
+        "ce:GetAnomalySubscriptions",
+        "ce:GetCostAndUsage",
+        "ce:ListCostAllocationTags"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

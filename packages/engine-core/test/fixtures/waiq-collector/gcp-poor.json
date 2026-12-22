@@ -118,6 +118,10 @@
     {
      "assetType": "compute.googleapis.com/Instance",
      "labels": {}
+    },
+    {
+     "assetType": "compute.googleapis.com/InstanceGroupManager",
+     "labels": {}
     }
    ]
   },
@@ -299,6 +303,26 @@
    "out": {
     "bindings": []
    }
+  },
+  "logging sinks list": {
+   "out": [
+    {
+     "name": "_Default"
+    },
+    {
+     "name": "_Required"
+    }
+   ]
+  },
+  "billing projects describe": {
+   "out": {
+    "billingAccountName": "billingAccounts/0X0X0X-CONTOSO-0X0X0X",
+    "billingEnabled": true,
+    "projectId": "contoso-prod"
+   }
+  },
+  "billing budgets list": {
+   "out": []
   }
  }
 }

@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import register from '../src/claims/claims-register.json' with { type: 'json' };
 import {
   catalogue, evaluateWellArchitectedIq, parseWellArchitectedIqInput, questionPlan, clientView,
-  COLLECTOR_RULES, awsReadPolicy, azureReadAccess, gcpReadAccess, ociReadPolicy, bundleDigest, checkBundle, rangeOf, RULE,
+  COLLECTOR_RULES, awsReadPolicy, awsBillingPolicy, azureReadAccess, gcpReadAccess, ociReadPolicy, bundleDigest, checkBundle, rangeOf, RULE,
   type Answer, type WaiqInput, type WaiqSetup, type WaiqResult, type Bundle
 } from '../src/accelerators/well-architected-iq';
 
@@ -85,7 +85,7 @@ describe('AWS collector (W3a)', () => {
   it('the published read-only policy matches the rules (npm run build:well-architected-iq-questions)', () => {
     const file = join(ROOT, 'Accelerators', 'assets', 'well-architected-iq', 'collectors', 'aws-read-policy.json');
     expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(awsReadPolicy());
-    for (const a of awsReadPolicy().Statement[0].Action) expect(a, a).toMatch(/^[a-z0-9-]+:(Describe|List|Get|BatchGet)[A-Za-z]+$/);
+    for (const a of awsReadPolicy().Statement[0].Action) expect(a, a).toMatch(/^[a-z0-9-]+:(Describe|List|Get|BatchGet|Lookup)[A-Za-z]+$/);
   });
 
   it('writes bundles the server accepts, with a digest that matches', () => {
@@ -116,7 +116,7 @@ describe('AWS collector (W3a)', () => {
 
   it('records refused reads as not permitted, never as weak controls (principle 4)', () => {
     expect(denied.bundle.signals.every(s => s.status === 'not-permitted' && !s.metrics)).toBe(true);
-    expect(denied.bundle.permissions).toEqual({ base: 'denied', billing: 'not-requested' });
+    expect(denied.bundle.permissions).toEqual({ base: 'denied', billing: 'denied' });
   });
 
   it('drops a count when a Region refused the read, so a partial count cannot set a false bound', () => {
@@ -377,7 +377,7 @@ describe('Azure collector (W3b)', () => {
         expect(c.query, c.cli).toMatch(/\| (summarize|project subscriptionId)/);
       } else if (c.method !== undefined) {
         expect(c.method).toBe('get');
-        expect(c.url).toMatch(/^https:\/\/graph\.microsoft\.com\/v1\.0\//);
+        expect(c.url).toMatch(/^https:\/\/(graph\.microsoft\.com\/v1\.0\/|management\.azure\.com\/subscriptions\/[^/]+\/providers\/Microsoft\.(Consumption\/budgets|CostManagement\/scheduledActions)\?)/);
       } else expect(['list', 'show']).toContain(c.cli.split(' ').at(-1));
     }
   });
@@ -566,5 +566,84 @@ describe('Four clouds together (W3c)', () => {
     expect(d('oci')).toEqual(['COST-09 1', 'OPS-01 1', 'OPS-07 2', 'SEC-02 1', 'SEC-05 1', 'SEC-09 0', 'SEC-12 1']);
     expect(r.cloudData!.bundles.map(b => b.cloud).sort()).toEqual(['aws', 'azure', 'gcp', 'oci']);
     expect(r.overall.score).toBe(evaluateWellArchitectedIq({ ...input, bundles: undefined }).overall.score);
+  });
+});
+
+/* ------------------------- Billing grant and remaining checks (W3d) ------------------------- */
+
+describe('Billing grant (W3d, E9)', () => {
+  const BILLING = COLLECTOR_RULES.rules.filter(r => (r as any).permission === 'billing');
+  const fxOf = { aws: 'good.json', azure: 'azure-good.json', gcp: 'gcp-good.json', oci: 'oci-good.json' } as const;
+  const extraOf = (cloud: CollectorCloud) => (cloud === 'oci' ? ['--tenancy', 'ocid1.tenancy.oc1..aaaacontoso'] : []);
+  const refusalOf = { aws: 'AccessDenied', azure: 'AuthorizationFailed', gcp: 'ERROR: (gcloud) PERMISSION_DENIED: denied', oci: 'ServiceError: {"code": "NotAuthorizedOrNotFound", "status": 404}' };
+
+  it('every cloud has billing checks, all advisory and none setting a bound', () => {
+    expect([...new Set(BILLING.map(r => r.cloud))].sort()).toEqual(['aws', 'azure', 'gcp', 'oci']);
+    for (const r of BILLING) expect(r.levels, r.id).toEqual([]);
+  });
+
+  it('the base permissions leave billing out, and the AWS billing policy holds only the billing reads', () => {
+    const base = awsReadPolicy().Statement[0].Action;
+    const billing = awsBillingPolicy().Statement[0].Action;
+    expect(billing.filter(a => base.includes(a))).toEqual([]);
+    expect(billing.every(a => /^(ce|budgets|bcm-data-exports):(Get|List|View)[A-Za-z]+$/.test(a))).toBe(true);
+    expect(JSON.parse(readFileSync(join(COLLECTORS_DIR, 'aws-billing-policy.json'), 'utf8'))).toEqual(awsBillingPolicy());
+    for (const a of [azureReadAccess(), gcpReadAccess(), ociReadPolicy()]) expect(a.billing.optional).toBe(true);
+  });
+
+  describe.each(['aws', 'azure', 'gcp', 'oci'] as const)('%s', cloud => {
+    const ids = BILLING.filter(r => r.cloud === cloud).map(r => r.id).sort();
+    it('--skip-billing makes no billing call and records billing as not requested', () => {
+      const run = runCollector(join(FX, fxOf[cloud]), [...extraOf(cloud), '--skip-billing'], cloud);
+      expect(run.bundle.permissions).toMatchObject({ base: 'granted', billing: 'not-requested' });
+      expect(run.bundle.signals.filter(s => ids.includes(s.rule))).toEqual([]);
+      const billingCalls = new Set(BILLING.filter(r => r.cloud === cloud).flatMap(r => r.calls.map(c => c.cli)));
+      const baseCalls = new Set([...(COLLECTOR_RULES as any).setupCalls[cloud].map((c: any) => c.cli), ...COLLECTOR_RULES.rules.filter(r => r.cloud === cloud && (r as any).permission === 'base').flatMap(r => r.calls.map(c => c.cli))]);
+      expect(run.calls.filter(c => billingCalls.has(c.cli) && !baseCalls.has(c.cli))).toEqual([]);
+      expect(checkBundle(run.bundle, 'b', [cloud], DATE)).toEqual([]);
+    });
+    it('a refused billing grant is recorded as denied and leaves the base checks alone', () => {
+      const fx = JSON.parse(readFileSync(join(FX, fxOf[cloud]), 'utf8'));
+      const baseCalls = new Set(COLLECTOR_RULES.rules.filter(r => r.cloud === cloud && (r as any).permission === 'base').flatMap(r => r.calls.map(c => c.cli)));
+      for (const r of BILLING.filter(x => x.cloud === cloud)) for (const c of r.calls) if (!baseCalls.has(c.cli)) {
+        for (const key of Object.keys(fx.responses)) if (key.startsWith(c.cli + '|') || key.startsWith(c.cli + '@')) delete fx.responses[key];
+        fx.responses[c.cli] = { err: refusalOf[cloud] };
+      }
+      const dir = mkdtempSync(join(tmpdir(), 'waiq-fx-'));
+      writeFileSync(join(dir, 'f.json'), JSON.stringify(fx));
+      const run = runCollector(join(dir, 'f.json'), [...extraOf(cloud)], cloud);
+      rmSync(dir, { recursive: true, force: true });
+      expect(run.bundle.permissions).toEqual({ base: 'granted', billing: 'denied' });
+      expect(run.bundle.signals.filter(s => ids.includes(s.rule)).map(s => s.status)).toEqual(ids.map(() => 'not-permitted'));
+    });
+  });
+
+  it('writes shares, never amounts, from the AWS cost data', () => {
+    const run = runCollector(join(FX, 'good.json'));
+    expect(run.bundle.signals.find(s => s.rule === 'AWS-COST-01')!.metrics).toEqual({ ownerTagActive: true, allocatedShare: 0.9 });
+    for (const t of ['9000', '1000', '12000', 'USD', 'Owner$', 'contoso-monthly', 'contoso-carbon']) expect(run.text.includes(t), t).toBe(false);
+  });
+});
+
+describe('Remaining checks (W3d)', () => {
+  const W3D = COLLECTOR_RULES.rules.filter(r => ['OPS-03', 'REL-05', 'AUTO-01', 'REL-09', 'COST-01', 'COST-02', 'SUS-05'].includes(r.control));
+
+  it('covers the controls deferred from W3a to W3c, and every W3d check informs only', () => {
+    expect(W3D.map(r => r.id).sort()).toEqual([
+      'AWS-AUTO-01', 'AWS-COST-01', 'AWS-COST-02', 'AWS-OPS-03', 'AWS-REL-05', 'AWS-REL-09', 'AWS-SUS-05',
+      'AZ-AUTO-01', 'AZ-COST-02', 'AZ-OPS-03', 'AZ-REL-05', 'AZ-REL-09',
+      'GCP-COST-02', 'GCP-OPS-03', 'GCP-REL-05',
+      'OCI-AUTO-01', 'OCI-COST-02', 'OCI-OPS-03', 'OCI-REL-05'
+    ]);
+    for (const r of W3D) expect([r.id, r.use, r.levels]).toEqual([r.id, 'corroborate', []]);
+  });
+
+  it('reads the recorded estates as expected', () => {
+    const run = runCollector(join(FX, 'poor.json'));
+    const m = (id: string) => run.bundle.signals.find(s => s.rule === id)!.metrics;
+    expect(m('AWS-AUTO-01')).toEqual({ stacks: 0, writeEventsSampled: 10, consoleWriteShare: 0.8 });
+    expect(m('AWS-COST-02')).toEqual({ budgets: 0, budgetsWithForecast: 0, anomalyMonitors: 0, anomalySubscriptions: 0 });
+    expect(m('AWS-COST-01')).toEqual({ ownerTagActive: false });
+    expect(run.text.includes('alice')).toBe(false);
   });
 });

@@ -25,13 +25,21 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-gcp", "version": "0.1.0", "rulesVersion": "0.3.0"}
+COLLECTOR = {"name": "waiq-collect-gcp", "version": "0.2.0", "rulesVersion": "0.4.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "describe", "search-all-resources", "search-all-iam-policies", "get-iam-policy")
 DENIED = ("PERMISSION_DENIED", "does not have permission", "403", "UNAUTHENTICATED", "SERVICE_DISABLED")
 NOT_ENABLED = ("has not been used in project", "is disabled", "SERVICE_DISABLED")
 THROTTLED = ("RESOURCE_EXHAUSTED", "429", "Quota exceeded", "rateLimitExceeded")
 DEFAULT_OWNER_TAGS = "owner,team,ownerteam,costcentre,costcenter,cost-center,application-owner"
+# Workload resource types that take labels. Types that cannot carry labels are left out of the owner-label share,
+# so they cannot pull it down. https://cloud.google.com/resource-manager/docs/labels-overview
+LABELLED_TYPES = {"compute.googleapis.com/Instance", "compute.googleapis.com/Disk", "compute.googleapis.com/Image", "compute.googleapis.com/Snapshot",
+                  "compute.googleapis.com/ForwardingRule", "storage.googleapis.com/Bucket", "sqladmin.googleapis.com/Instance",
+                  "container.googleapis.com/Cluster", "bigquery.googleapis.com/Dataset", "bigquery.googleapis.com/Table", "run.googleapis.com/Service",
+                  "cloudfunctions.googleapis.com/CloudFunction", "pubsub.googleapis.com/Topic", "pubsub.googleapis.com/Subscription",
+                  "spanner.googleapis.com/Instance", "redis.googleapis.com/Instance", "dataproc.googleapis.com/Cluster", "secretmanager.googleapis.com/Secret",
+                  "aiplatform.googleapis.com/Endpoint", "aiplatform.googleapis.com/Model"}
 AI_TYPES = {"aiplatform.googleapis.com/Endpoint", "aiplatform.googleapis.com/Model", "aiplatform.googleapis.com/IndexEndpoint",
             "aiplatform.googleapis.com/NotebookRuntime", "notebooks.googleapis.com/Instance"}
 
@@ -52,7 +60,12 @@ CALLS = {
     "GCP-AUTO-03": ["resource-manager org-policies list"],
     "GCP-AUTO-02": ["projects list", "iam workload-identity-pools list", "iam service-accounts list", "iam service-accounts keys list"],
     "GCP-AIR-03": ["asset search-all-resources"],
+    "GCP-OPS-03": ["asset search-all-resources", "projects list", "logging sinks list"],
+    "GCP-REL-05": ["asset search-all-resources"],
+    # Billing grant (E9): Billing Account Viewer on the billing accounts the projects use.
+    "GCP-COST-02": ["projects list", "billing projects describe", "billing budgets list"],
 }
+BILLING = ["GCP-COST-02"]
 
 
 class Refused(Exception):
@@ -191,6 +204,7 @@ def r_ops01(ctx):
     a = ctx.assets()
     if a is None:
         return {}
+    a = [x for x in a if x.get("assetType") in LABELLED_TYPES]
     owned = n_of(a, lambda x: any(k.lower() in ctx.owner_tags and v for k, v in (x.get("labels") or {}).items()))
     m = {"resources": len(a), "withOwnerLabel": owned}
     if a:
@@ -334,9 +348,44 @@ def r_air03(ctx):
     return {} if a is None else {"aiResources": n_of(a, lambda x: x.get("assetType") in AI_TYPES)}
 
 
+def r_ops03(ctx):
+    a = ctx.assets()
+    sinks = ctx.each_project("logging sinks list")
+    return {"alertPolicies": n_of(a, lambda x: x.get("assetType") == "monitoring.googleapis.com/AlertPolicy"),
+            "logSinks": n_of(sinks, lambda x: x.get("name") not in ("_Default", "_Required"))}
+
+
+def r_rel05(ctx):
+    a = ctx.assets()
+    return {} if a is None else {"managedGroups": n_of(a, lambda x: x.get("assetType") == "compute.googleapis.com/InstanceGroupManager"),
+                                 "autoscalers": n_of(a, lambda x: x.get("assetType") == "compute.googleapis.com/Autoscaler")}
+
+
+def r_cost02(ctx):
+    if ctx.projects is None:
+        ctx.refused.add("projects list")
+        return {}
+    accounts = set()
+    for p in ctx.projects:
+        b = ctx.maybe("billing projects describe", [p])
+        if b is None:
+            return {}
+        if b.get("billingEnabled") and b.get("billingAccountName"):
+            accounts.add(b["billingAccountName"].split("/")[-1])
+    m = {"billingAccounts": len(accounts), "billingAccountsWithBudget": 0, "budgets": 0}
+    for acct in sorted(accounts):
+        budgets = ctx.maybe("billing budgets list", ["--billing-account=" + acct])
+        if budgets is None:
+            return {"billingAccounts": len(accounts)}
+        m["budgets"] += len(budgets)
+        m["billingAccountsWithBudget"] += bool(budgets)
+    return m
+
+
 RULES = [("GCP-OPS-01", r_ops01), ("GCP-OPS-07", r_ops07), ("GCP-SEC-03", r_sec03), ("GCP-SEC-04", r_sec04), ("GCP-SEC-05", r_sec05),
          ("GCP-SEC-07", r_sec07), ("GCP-SEC-09", r_sec09), ("GCP-SEC-12", r_sec12), ("GCP-REL-02", r_rel02), ("GCP-REL-03", r_rel03),
-         ("GCP-COST-09", r_cost09), ("GCP-AUTO-03", r_auto03), ("GCP-AUTO-02", r_auto02), ("GCP-AIR-03", r_air03)]
+         ("GCP-COST-09", r_cost09), ("GCP-AUTO-03", r_auto03), ("GCP-AUTO-02", r_auto02), ("GCP-AIR-03", r_air03),
+         ("GCP-OPS-03", r_ops03), ("GCP-REL-05", r_rel05), ("GCP-COST-02", r_cost02)]
 
 
 def now():
@@ -381,12 +430,22 @@ def run_rule(g, ctx, rid, fn):
     return sig
 
 
+def grant(states):
+    """How much of a grant worked: not requested (no checks run), denied, partial or granted."""
+    if not states:
+        return "not-requested"
+    if all(s == "not-permitted" for s in states):
+        return "denied"
+    return "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Read-only Google Cloud collector for LTM Well-Architected IQ.")
     ap.add_argument("--out", default="waiq-gcp.json", help="where to write the bundle (default waiq-gcp.json)")
     ap.add_argument("--organization", help="organisation id, when the identity can see more than one")
     ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="label keys that name an accountable owner, case-insensitive")
     ap.add_argument("--time-budget", type=int, default=1800, help="seconds before the collector stops reading (default 1800)")
+    ap.add_argument("--skip-billing", action="store_true", help="skip the billing checks, the optional second grant (E9)")
     ap.add_argument("--dry-run", action="store_true", help="list every call it would make, then stop without calling Google Cloud")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -422,17 +481,19 @@ def main(argv=None):
     owner_tags = {t.strip().lower() for t in a.owner_tags.split(",") if t.strip()}
     signals = []
     for rid, fn in RULES:
+        if a.skip_billing and rid in BILLING:
+            continue
         signals.append(run_rule(g, Rule(g, org, projects, owner_tags), rid, fn))
         sys.stderr.write("  %-12s %s\n" % (rid, signals[-1]["status"]))
     states = [s["status"] for s in signals]
-    base = "denied" if all(s == "not-permitted" for s in states) else \
-        "partial" if any(s in ("not-permitted", "partial") for s in states) else "granted"
+    base = grant([s["status"] for s in signals if s["rule"] not in BILLING])
+    billing = grant([s["status"] for s in signals if s["rule"] in BILLING])
     scope_id = "organizations/" + org if org else ",".join(sorted(projects))
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
         "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "gcp",
         "scope": {"kind": "organization" if org else "project", "hash": hashlib.sha256(scope_id.encode()).hexdigest()[:16], "regions": 0},
-        "permissions": {"base": base, "billing": "not-requested"},
+        "permissions": {"base": base, "billing": billing},
         "signals": signals,
     }
     bundle["digest"] = hashlib.sha256(canonical(bundle).encode("utf-8")).hexdigest()

@@ -213,10 +213,33 @@ export function readCloudData(bundles: Bundle[], assessedOn: string, verified: (
 /** The read-only IAM policy the AWS collector needs, generated from the rules so the two cannot drift (E1). */
 export function awsReadPolicy() {
   const setup = (collectorRules as any).setupCalls.aws as Array<{ action: string }>;
-  const actions = [...new Set([...setup, ...COLLECTOR_RULES.rules.filter(r => r.cloud === 'aws').flatMap(r => r.calls)].map(c => c.action).filter(Boolean))].sort();
+  const actions = [...new Set([...setup, ...rulesOf('aws', 'base').flatMap(r => r.calls)].map(c => c.action).filter(Boolean))].sort();
   return {
     Version: '2012-10-17',
     Statement: [{ Sid: 'LtmWellArchitectedIqReadOnly', Effect: 'Allow', Action: actions, Resource: '*' }]
+  };
+}
+
+/** The optional second grant for the AWS billing checks (E9), kept apart so the client can leave it out. */
+export function awsBillingPolicy() {
+  const actions = [...new Set(rulesOf('aws', 'billing').flatMap(r => r.calls).map(c => c.action))].sort();
+  return {
+    Version: '2012-10-17',
+    Statement: [{ Sid: 'LtmWellArchitectedIqBillingReadOnly', Effect: 'Allow', Action: actions, Resource: '*' }]
+  };
+}
+
+function rulesOf(cloud: string, permission: 'base' | 'billing') {
+  return COLLECTOR_RULES.rules.filter(r => r.cloud === cloud && (r as any).permission === permission);
+}
+
+function billingSection(cloud: string, grant: string) {
+  const calls = rulesOf(cloud, 'billing').flatMap(r => r.calls);
+  return {
+    optional: true,
+    grant,
+    for: `The billing checks (${rulesOf(cloud, 'billing').map(r => r.control).join(', ')}). Leave this out, or run the collector with --skip-billing, to skip them.`,
+    operations: [...new Map(calls.map(c => [c.cli, { call: c.cli, needs: c.action }])).values()]
   };
 }
 
@@ -225,19 +248,20 @@ export function awsReadPolicy() {
  * the identity can read, so the built-in Reader role is the narrowest grant that lets the queries see resources.
  */
 export function azureReadAccess() {
-  const rules = COLLECTOR_RULES.rules.filter(r => r.cloud === 'azure');
+  const rules = rulesOf('azure', 'base');
   const setup = (collectorRules as any).setupCalls.azure as Array<{ cli: string; action: string }>;
   return {
     note: 'Read-only access for the LTM Well-Architected IQ Azure collector. Nothing here allows a change.',
     azureRoles: [{ role: 'Reader', roleDefinitionId: 'acdd72a7-3385-48ef-bd42-f606fba81ae7', scope: 'The tenant root management group, or each management group or subscription in scope' }],
     entraIdRoles: [{ role: 'Global Reader (or Security Reader)', for: 'Reading conditional access and security defaults through Microsoft Graph (check AZ-SEC-02). Without it that check is recorded as not permitted.' }],
-    operations: [...new Map([...setup, ...rules.flatMap(r => r.calls)].map(c => [c.cli, { call: `az ${c.cli.replace('#', ' (').replace(/ \(([\w-]+)$/, ' ($1)')}`, needs: c.action || 'No permission' }])).values()]
+    operations: [...new Map([...setup, ...rules.flatMap(r => r.calls)].map(c => [c.cli, { call: `az ${c.cli.replace('#', ' (').replace(/ \(([\w-]+)$/, ' ($1)')}`, needs: c.action || 'No permission' }])).values()],
+    billing: billingSection('azure', 'Cost Management Reader on each subscription in scope')
   };
 }
 
 function callsOf(cloud: string) {
   const setup = (collectorRules as any).setupCalls[cloud] as Array<{ cli: string; action: string }>;
-  return [...setup, ...COLLECTOR_RULES.rules.filter(r => r.cloud === cloud).flatMap(r => r.calls)];
+  return [...setup, ...rulesOf(cloud, 'base').flatMap(r => r.calls)];
 }
 
 /** The predefined roles the Google Cloud collector needs (W3c), granted at the organisation, or on each project without one. */
@@ -247,7 +271,8 @@ export function gcpReadAccess() {
     note: 'Read-only access for the LTM Well-Architected IQ Google Cloud collector. Every role is a viewer or reviewer role; nothing here allows a change.',
     roles: [...new Set(calls.map(c => c.action))].sort(),
     scope: 'The organisation (or each project in scope, when the projects are not in an organisation)',
-    operations: [...new Map(calls.map(c => [c.cli, { call: `gcloud ${c.cli}`, needs: c.action }])).values()]
+    operations: [...new Map(calls.map(c => [c.cli, { call: `gcloud ${c.cli}`, needs: c.action }])).values()],
+    billing: billingSection('gcp', 'roles/billing.viewer on each billing account the projects are billed to')
   };
 }
 
@@ -257,6 +282,7 @@ export function ociReadPolicy() {
   return {
     note: 'Read-only policy for the LTM Well-Architected IQ OCI collector: inspect and read verbs only. Replace <reviewer-group> with the group the reviewer signs in with.',
     statements: [...new Set(calls.map(c => c.action))].sort().map(a => `Allow group <reviewer-group> to ${a} in tenancy`),
-    operations: [...new Map(calls.map(c => [c.cli, { call: `oci ${c.cli}`, needs: c.action }])).values()]
+    operations: [...new Map(calls.map(c => [c.cli, { call: `oci ${c.cli}`, needs: c.action }])).values()],
+    billing: billingSection('oci', 'Allow group <reviewer-group> to read usage-budgets in tenancy')
   };
 }

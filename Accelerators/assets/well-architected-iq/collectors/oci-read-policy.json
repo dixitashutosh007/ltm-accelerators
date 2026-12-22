@@ -1,12 +1,17 @@
 {
   "note": "Read-only policy for the LTM Well-Architected IQ OCI collector: inspect and read verbs only. Replace <reviewer-group> with the group the reviewer signs in with.",
   "statements": [
+    "Allow group <reviewer-group> to inspect alarms in tenancy",
     "Allow group <reviewer-group> to inspect all-resources in tenancy",
+    "Allow group <reviewer-group> to inspect auto-scaling-configurations in tenancy",
     "Allow group <reviewer-group> to inspect buckets in tenancy",
     "Allow group <reviewer-group> to inspect compartments in tenancy",
     "Allow group <reviewer-group> to inspect data-science-family in tenancy",
     "Allow group <reviewer-group> to inspect generative-ai-family in tenancy",
+    "Allow group <reviewer-group> to inspect instance-pools in tenancy",
     "Allow group <reviewer-group> to inspect instances in tenancy",
+    "Allow group <reviewer-group> to inspect log-groups in tenancy",
+    "Allow group <reviewer-group> to inspect orm-stacks in tenancy",
     "Allow group <reviewer-group> to inspect policies in tenancy",
     "Allow group <reviewer-group> to inspect quotas in tenancy",
     "Allow group <reviewer-group> to inspect tag-namespaces in tenancy",
@@ -94,6 +99,41 @@
     {
       "call": "oci data-science model-deployment list",
       "needs": "inspect data-science-family"
+    },
+    {
+      "call": "oci logging log-group list",
+      "needs": "inspect log-groups"
+    },
+    {
+      "call": "oci monitoring alarm list",
+      "needs": "inspect alarms"
+    },
+    {
+      "call": "oci compute-management instance-pool list",
+      "needs": "inspect instance-pools"
+    },
+    {
+      "call": "oci autoscaling configuration list",
+      "needs": "inspect auto-scaling-configurations"
+    },
+    {
+      "call": "oci resource-manager stack list",
+      "needs": "inspect orm-stacks"
     }
-  ]
+  ],
+  "billing": {
+    "optional": true,
+    "grant": "Allow group <reviewer-group> to read usage-budgets in tenancy",
+    "for": "The billing checks (COST-02). Leave this out, or run the collector with --skip-billing, to skip them.",
+    "operations": [
+      {
+        "call": "budgets budget list",
+        "needs": "read usage-budgets"
+      },
+      {
+        "call": "budgets alert-rule list",
+        "needs": "read usage-budgets"
+      }
+    ]
+  }
 }

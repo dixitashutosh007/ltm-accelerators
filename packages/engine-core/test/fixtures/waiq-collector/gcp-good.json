@@ -179,6 +179,40 @@
      "labels": {
       "team": "contoso-ml"
      }
+    },
+    {
+     "assetType": "monitoring.googleapis.com/AlertPolicy",
+     "labels": {
+      "owner": "sre"
+     }
+    },
+    {
+     "assetType": "monitoring.googleapis.com/AlertPolicy",
+     "labels": {
+      "owner": "sre"
+     }
+    },
+    {
+     "assetType": "monitoring.googleapis.com/AlertPolicy",
+     "labels": {
+      "owner": "sre"
+     }
+    },
+    {
+     "assetType": "compute.googleapis.com/InstanceGroupManager",
+     "labels": {
+      "owner": "web"
+     }
+    },
+    {
+     "assetType": "compute.googleapis.com/Autoscaler",
+     "labels": {
+      "owner": "web"
+     }
+    },
+    {
+     "assetType": "iam.googleapis.com/ServiceAccount",
+     "labels": {}
     }
    ]
   },
@@ -349,6 +383,39 @@
    "out": [
     {
      "name": "projects/1/locations/global/workloadIdentityPools/contoso-github"
+    }
+   ]
+  },
+  "logging sinks list": {
+   "out": [
+    {
+     "name": "_Default"
+    },
+    {
+     "name": "_Required"
+    },
+    {
+     "name": "contoso-to-siem",
+     "destination": "pubsub.googleapis.com/projects/contoso-sec/topics/siem"
+    }
+   ]
+  },
+  "billing projects describe": {
+   "out": {
+    "billingAccountName": "billingAccounts/0X0X0X-CONTOSO-0X0X0X",
+    "billingEnabled": true,
+    "projectId": "contoso-prod"
+   }
+  },
+  "billing budgets list": {
+   "out": [
+    {
+     "displayName": "contoso-monthly",
+     "amount": {
+      "specifiedAmount": {
+       "units": "10000"
+      }
+     }
     }
    ]
   }

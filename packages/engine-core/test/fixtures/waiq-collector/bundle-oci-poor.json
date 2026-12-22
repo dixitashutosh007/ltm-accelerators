@@ -3,8 +3,8 @@
   "formatVersion": 1,
   "collector": {
     "name": "waiq-collect-oci",
-    "version": "0.1.0",
-    "rulesVersion": "0.3.0"
+    "version": "0.2.0",
+    "rulesVersion": "0.4.0"
   },
   "collectedAt": "2026-12-20T09:00:00Z",
   "collectedBy": "client",
@@ -16,16 +16,16 @@
   },
   "permissions": {
     "base": "granted",
-    "billing": "not-requested"
+    "billing": "granted"
   },
   "signals": [
     {
       "rule": "OCI-OPS-01",
       "status": "collected",
       "metrics": {
-        "resources": 22,
+        "resources": 20,
         "withOwnerTag": 2,
-        "ownerTagShare": 0.0909
+        "ownerTagShare": 0.1
       }
     },
     {
@@ -117,9 +117,41 @@
       "metrics": {
         "aiResources": 4
       }
+    },
+    {
+      "rule": "OCI-OPS-03",
+      "status": "collected",
+      "metrics": {
+        "logGroups": 0,
+        "alarms": 4,
+        "enabledAlarms": 0
+      }
+    },
+    {
+      "rule": "OCI-REL-05",
+      "status": "collected",
+      "metrics": {
+        "instancePools": 4,
+        "autoscalingConfigurations": 0
+      }
+    },
+    {
+      "rule": "OCI-AUTO-01",
+      "status": "collected",
+      "metrics": {
+        "stacks": 0
+      }
+    },
+    {
+      "rule": "OCI-COST-02",
+      "status": "collected",
+      "metrics": {
+        "budgets": 1,
+        "budgetsWithAlertRule": 0
+      }
     }
   ],
-  "digest": "d7b452dffbae5cc302747f19be0c8ad006991853a9cd1ce0f694c2122f35d2b9",
+  "digest": "5fb7d7139f94b273499f63f1c6cb26c19958dd2cba6384e4679a26800d4e0758",
   "log": [
     {
       "rule": "OCI-AIR-03",
@@ -132,6 +164,24 @@
       "call": "generative-ai dedicated-ai-cluster list",
       "outcome": "ok",
       "count": 4
+    },
+    {
+      "rule": "OCI-AUTO-01",
+      "call": "resource-manager stack list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-COST-02",
+      "call": "budgets alert-rule list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "OCI-COST-02",
+      "call": "budgets budget list",
+      "outcome": "ok",
+      "count": 1
     },
     {
       "rule": "OCI-COST-09",
@@ -152,8 +202,32 @@
       "count": 2
     },
     {
+      "rule": "OCI-OPS-03",
+      "call": "logging log-group list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-OPS-03",
+      "call": "monitoring alarm list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
       "rule": "OCI-REL-02",
       "call": "compute instance list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-REL-05",
+      "call": "autoscaling configuration list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-REL-05",
+      "call": "compute-management instance-pool list",
       "outcome": "ok",
       "count": 4
     },
@@ -167,7 +241,7 @@
       "rule": "OCI-SEC-02",
       "call": "iam user api-key list",
       "outcome": "ok",
-      "count": 2
+      "count": 4
     },
     {
       "rule": "OCI-SEC-02",

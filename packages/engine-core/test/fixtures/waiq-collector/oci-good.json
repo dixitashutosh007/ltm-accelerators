@@ -102,13 +102,41 @@
       "id": "ocid1.user.oc1..alice",
       "name": "alice@contoso.example",
       "is-mfa-activated": true,
-      "lifecycle-state": "ACTIVE"
+      "lifecycle-state": "ACTIVE",
+      "capabilities": {
+       "can-use-console-password": true,
+       "can-use-api-keys": true
+      }
      },
      {
       "id": "ocid1.user.oc1..bob",
       "name": "bob@contoso.example",
       "is-mfa-activated": true,
-      "lifecycle-state": "ACTIVE"
+      "lifecycle-state": "ACTIVE",
+      "capabilities": {
+       "can-use-console-password": true,
+       "can-use-api-keys": true
+      }
+     },
+     {
+      "id": "ocid1.user.oc1..svcbackup",
+      "name": "svc-contoso-backup",
+      "is-mfa-activated": false,
+      "lifecycle-state": "ACTIVE",
+      "capabilities": {
+       "can-use-console-password": false,
+       "can-use-api-keys": true
+      }
+     },
+     {
+      "id": "ocid1.user.oc1..fedcarol",
+      "name": "carol@contoso.example",
+      "is-mfa-activated": false,
+      "lifecycle-state": "ACTIVE",
+      "identity-provider-id": "ocid1.saml2idp.oc1..contoso",
+      "capabilities": {
+       "can-use-console-password": true
+      }
      }
     ]
    }
@@ -258,6 +286,73 @@
   "data-science model-deployment list": {
    "out": {
     "data": []
+   }
+  },
+  "logging log-group list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-logs"
+     }
+    ]
+   }
+  },
+  "monitoring alarm list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-cpu",
+      "is-enabled": true
+     }
+    ]
+   }
+  },
+  "compute-management instance-pool list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-pool",
+      "lifecycle-state": "RUNNING"
+     }
+    ]
+   }
+  },
+  "autoscaling configuration list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-autoscale"
+     }
+    ]
+   }
+  },
+  "resource-manager stack list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-network",
+      "lifecycle-state": "ACTIVE"
+     }
+    ]
+   }
+  },
+  "budgets budget list": {
+   "out": {
+    "data": [
+     {
+      "id": "ocid1.budget.oc1..contoso",
+      "display-name": "contoso-budget"
+     }
+    ]
+   }
+  },
+  "budgets alert-rule list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-80pct"
+     }
+    ]
    }
   }
  }

@@ -549,6 +549,186 @@
      }
     ]
    }
+  },
+  "logs describe-log-groups": {
+   "out": {
+    "logGroups": [
+     {
+      "logGroupName": "/contoso/app",
+      "retentionInDays": 365
+     },
+     {
+      "logGroupName": "/contoso/api"
+     }
+    ]
+   }
+  },
+  "cloudwatch describe-alarms": {
+   "out": {
+    "MetricAlarms": [],
+    "CompositeAlarms": []
+   }
+  },
+  "autoscaling describe-policies@us-east-1": {
+   "out": {
+    "ScalingPolicies": []
+   }
+  },
+  "cloudtrail lookup-events@us-east-1": {
+   "out": {
+    "Events": [
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": null, \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "EventName": "RunInstances",
+      "Username": "alice.admin",
+      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": null, \"eventType\": \"AwsApiCall\"}"
+     },
+     {
+      "CloudTrailEvent": "{\"userIdentity\": {\"type\": \"AWSService\", \"invokedBy\": \"autoscaling.amazonaws.com\"}, \"eventType\": \"AwsServiceEvent\"}"
+     }
+    ]
+   }
+  },
+  "cloudformation list-stacks": {
+   "out": {
+    "StackSummaries": []
+   }
+  },
+  "fis list-experiments@us-east-1": {
+   "out": {
+    "experiments": [
+     {
+      "id": "EXPcontoso1",
+      "creationTime": "2025-06-01T10:00:00+00:00"
+     }
+    ]
+   }
+  },
+  "ce list-cost-allocation-tags|--status Active": {
+   "out": {
+    "CostAllocationTags": []
+   }
+  },
+  "ce get-cost-and-usage": {
+   "out": {
+    "ResultsByTime": [
+     {
+      "TimePeriod": {
+       "Start": "2026-11-01",
+       "End": "2026-12-01"
+      },
+      "Groups": [
+       {
+        "Keys": [
+         "Owner$alice"
+        ],
+        "Metrics": {
+         "AmortizedCost": {
+          "Amount": "9000.00",
+          "Unit": "USD"
+         }
+        }
+       },
+       {
+        "Keys": [
+         "Owner$"
+        ],
+        "Metrics": {
+         "AmortizedCost": {
+          "Amount": "1000.00",
+          "Unit": "USD"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "budgets describe-budgets": {
+   "out": {
+    "Budgets": []
+   }
+  },
+  "budgets describe-notifications-for-budget": {
+   "out": {
+    "Notifications": [
+     {
+      "NotificationType": "FORECASTED",
+      "Threshold": 100
+     }
+    ]
+   }
+  },
+  "ce get-anomaly-monitors": {
+   "throttle": 1,
+   "out": {
+    "AnomalyMonitors": []
+   }
+  },
+  "ce get-anomaly-subscriptions": {
+   "out": {
+    "AnomalySubscriptions": []
+   }
+  },
+  "bcm-data-exports list-exports": {
+   "out": {
+    "Exports": []
+   }
+  },
+  "bcm-data-exports get-export": {
+   "out": {
+    "Export": {
+     "Name": "contoso-carbon",
+     "DataQuery": {
+      "QueryStatement": "SELECT last_refresh_timestamp, location, total_mbm_emissions_value FROM CARBON_EMISSIONS"
+     }
+    }
+   }
   }
  }
 }

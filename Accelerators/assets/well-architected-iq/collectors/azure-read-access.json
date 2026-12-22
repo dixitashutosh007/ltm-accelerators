@@ -125,6 +125,37 @@
     {
       "call": "az graph query (content-filters)",
       "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (monitoring)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (autoscale)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (changes)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+    },
+    {
+      "call": "az graph query (chaos)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
     }
-  ]
+  ],
+  "billing": {
+    "optional": true,
+    "grant": "Cost Management Reader on each subscription in scope",
+    "for": "The billing checks (COST-02). Leave this out, or run the collector with --skip-billing, to skip them.",
+    "operations": [
+      {
+        "call": "rest get#budgets",
+        "needs": "Microsoft.Consumption/budgets/read (Cost Management Reader)"
+      },
+      {
+        "call": "rest get#anomaly-alerts",
+        "needs": "Microsoft.CostManagement/scheduledActions/read (Cost Management Reader)"
+      }
+    ]
+  }
 }
