@@ -1,0 +1,219 @@
+# Well-Architected IQ W4: report, design
+
+**Date:** 22 Dec 2026. **Status:** draft for the owner's decisions (section 10). Nothing is built yet.
+**Plan:** [PROPOSAL.md](PROPOSAL.md), section 8 (output) and phase W4. **Builds on:** engine 0.4.0 and catalogue 0.5.1 ([W2-DESIGN.md](W2-DESIGN.md)), collector rules 0.5.0 ([W3-DESIGN.md](W3-DESIGN.md)).
+
+W4 turns a scored assessment into what the client receives:
+- a PDF report, with a client and a consultant edition;
+- a backlog as CSV, one row per action per cloud;
+- a roadmap;
+- "How LTM can help";
+- a coverage statement.
+
+It also meets the CIO-readiness output areas: area 6 (CIO alignment), 7 (output), 11 (technical execution), 12 (commercial pull-through) and 13 (report defensibility).
+
+## 1. What exists, and what W4 adds
+
+**Already in the engine result (W2):**
+- overall posture, with maturity and confidence;
+- pillar scores per cloud and the roll-up;
+- AI readiness, reported on its own;
+- findings, with severity, today's level, the target and a next step;
+- what works well;
+- what is reported but not evidenced;
+- the coverage record (not asked, not answered, not applicable, Unknown, overlays not applied);
+- the notices;
+- the client view rules.
+
+The page shows all of this on screen.
+
+**Already on the platform (FinOps IQ and Sovereign IQ use it):**
+
+| Piece | Where | Reused as is |
+|---|---|---|
+| Report model: sections, blocks, traced numbers | `packages/engine-core/src/report/model.ts` | Yes |
+| PDF rendering (pdfmake, on-brand) and the brief layout | `report/pdf.ts` | Yes |
+| Backlog CSV | `report/csv.ts` | Yes |
+| Automated report checks, which block issue on failure (REPORT-VALIDATION Layer 1) | `report-checks/` | Yes, with a Well-Architected IQ registration |
+| Offerings: "How LTM can help" and the consultant-only SOW draft | `offerings/catalogue.ts` | Yes, with a new catalogue file |
+| Platform playbook: technical execution per control and platform, with a verification step | `playbook/catalogue.ts` | Yes, with a new catalogue file |
+
+**What W4 adds:**
+1. **Delivery library:** for each of the 73 controls, the owner role, effort, duration, dependencies, milestone, KPI, key risk, the decision it asks of the CIO, and the offering it maps to. This is the roadmap content, and it does not exist yet.
+2. **Playbook entries:** what to do on each cloud and how to verify it.
+3. **Offerings catalogue** for this module.
+4. **Report builder** (`report.ts`) and backlog builder, which turn the result into a report document.
+5. **Report endpoint** and the page's download buttons.
+6. **Report checks** for this module, and report golden files for the reference scenarios.
+
+## 2. Principles
+
+1. **Built on the server from the engine result.** The PDF and CSV are renderings of one document, so screen, PDF and backlog cannot drift apart. Every number is a traced segment that names its engine field.
+2. **No new scoring.** The report sorts, groups and sequences what the engine already decided. It never changes a level, a severity or a score.
+3. **No money and no benchmarks.** No sourced basis exists for cost or value figures in a posture review (W-D8). Effort is shown as a size and a duration range, labelled as LTM planning estimates (decision H3).
+4. **Two editions, as on screen:**
+   - **Client:** withholds levels when information is insufficient (R10) and carries no cloud data (E3, E8).
+   - **Consultant:** adds the cloud data, overrides, the SOW draft and checks.
+5. **Advice, not a verdict.** The compliance view maps to provider frameworks and, from W5, to regulatory clauses. It always says it is not a compliance verdict, and names the jurisdictions not assessed.
+6. **Every finding ends in an action:** with an owner role, a time frame and a verification step (area 6), and an entry in "How LTM can help" (area 12).
+
+## 3. Report structure
+
+| # | Section | Content | From | Edition |
+|---|---|---|---|---|
+| 1 | Executive summary | Situation, posture headline with confidence, top risks, the top five decisions, and what the assessment covered | `overall`, `findings` (top by severity), delivery library `decision` | Both |
+| 2 | Posture by pillar | Heat map of pillar × cloud (level and confidence), with caps and pillars not rated. AI readiness on its own row, never averaged in | `pillars`, `overall.byCloud`, `aiReadiness` | Both |
+| 3 | What works well, what does not, what to improve | Per pillar: what works well, findings, reported but not evidenced | `worksWell`, `findings`, `reportedNotEvidenced` | Both |
+| 4 | Compliance view | Each finding's control mapped to the AWS, Azure, Google Cloud and OCI framework items. From W5, overlay clauses. Coverage statement: industries and regions not applied, and the GCC countries not covered (Oman, Bahrain, Kuwait) | Catalogue `mappings`, `coverage.overlaysNotApplied` | Both |
+| 5 | Priority list | Findings ranked by severity, then effort (quick wins first), each with owner role and wave | `findings`, delivery library | Both |
+| 6 | Roadmap | Three waves (decision H4); per action: owner role, start month and duration, effort, what it waits for, milestone and KPI; key risks per wave | Delivery library over `findings` | Both |
+| 7 | Technical execution | Per finding and per cloud in scope: action, approach, options, verification step | Playbook | Both |
+| 8 | How LTM can help | Offerings typed advisory, implementation or transformation, with purpose, outline and the findings each serves. Routes to FinOps IQ, Resilience IQ and Sovereign IQ where their triggers hold | Offerings catalogue | Both (no scope or price in the client edition) |
+| 9 | Methodology and sources | Evidence grading, maturity anchors, roll-up, caps, confidence, Unknown handling, mode and its lower confidence, notices; sources from the claims register | `RULES`, `coverage.heuristics`, claims | Both |
+| A | How we calculated this | Each traced number, its field and formula | Report trace | Both |
+| B | Assumption register | Effort and duration estimates, roll-up weights, target level | Claims register | Both |
+| C | Questions to complete, and not applicable | `toComplete`, `coverage.notApplicable` | Result | Both |
+| D | Cloud data | Bundles, signals, disagreements, overrides and their reasons | `cloudData` | Consultant only |
+| E | Statement of work draft | Offerings with indicative scope, and the findings behind each | Offerings | Consultant only |
+| F | Consultant checks | Client blockers, low-confidence pillars, answers to confirm | `clientBlockers`, confidence | Consultant only |
+
+**Executive mode** uses the brief layout, about four pages: sections 1, 2, 5, a short roadmap and section 8, with methodology as fine print. It says plainly that it is indicative and that a workshop raises confidence (W-D19). Workshop mode produces the full report (decision H2).
+
+## 4. Delivery library
+
+One file, `catalogue/delivery.json`, with one record per control:
+
+| Field | Example (OPS-07) | Use |
+|---|---|---|
+| `ownerRole` | Head of cloud platform | Roadmap, backlog, priority list |
+| `effort` | `L` (S, M, L, as Sovereign IQ) | Priority (quick wins), roadmap |
+| `durationMonths` | `[3, 6]` | Roadmap start and end |
+| `dependsOn` | `["OPS-01"]` | Sequencing; a dependent starts once its prerequisite reaches its milestone |
+| `milestone` | Every account in a governed organisational unit, with baseline guardrails applied | Roadmap |
+| `kpi` | Share of accounts outside the landing zone, falling to 0 | Roadmap, backlog |
+| `risk` | Migrating accounts can break existing pipelines | Roadmap, per wave |
+| `decision` | Fund a governed landing zone as the platform for every new workload | Executive summary, top five decisions |
+| `offering` | `OFF.CLOUD.LANDING_ZONE` | How LTM can help, SOW draft |
+| `unknownAction` | Establish how accounts are organised and governed today | Used when the answer was Unknown: the first action is to find out |
+
+Effort and duration are LTM planning estimates. They go into the claims register and the assumption register, and discovery and a statement of work replace them. I draft all 73 records; the five practice leads review them in W4c.
+
+## 5. Roadmap and priority rules
+
+**Waves (decision H4).**
+
+| Wave | Months | Contents |
+|---|---|---|
+| Now | 1–3 | Critical findings; High findings on a control that caps its pillar; and every Unknown on a capping control, as a "find out" action |
+| Next | 4–9 | Other High findings, and Medium findings |
+| Later | 10–18 | Low findings, and actions waiting on a prerequisite from Next |
+
+- A dependent moves to the wave after its prerequisite's milestone, never earlier.
+- A wave with no actions is not shown.
+- Start months come from wave start plus dependency end, so every date is derived. The "How we calculated this" appendix shows how.
+
+**Priority list (decision H5).** Severity band first (the engine's order). Within a band, smaller effort first. "Quick win" marks High or Critical findings with effort S. No new score is computed.
+
+**Multi-cloud.** A finding on several clouds gives one roadmap action, with the clouds named. The backlog gives one row per cloud, because the technical work differs per cloud.
+
+## 6. Offerings and routes
+
+A new catalogue `offerings/well-architected-iq.json`, in the shared format. Proposed entries, for the practice leads to confirm in W4c:
+
+| ID | Name | Type |
+|---|---|---|
+| OFF.CLOUD.WAR_DEEP_DIVE | Workload well-architected deep dive | Advisory |
+| OFF.CLOUD.LANDING_ZONE | Landing zone and guardrails | Implementation |
+| OFF.SEC.POSTURE | Cloud security posture remediation | Implementation |
+| OFF.OPS.OBSERVABILITY | Observability and incident readiness | Implementation |
+| OFF.AUTO.PLATFORM | Infrastructure as code and delivery pipelines | Implementation |
+| OFF.AI.PLATFORM | AI platform readiness and guardrails | Advisory, then transformation |
+| OFF.CLOUD.MANAGED | Managed cloud operations | Transformation (run) |
+| REF.FINOPS_IQ | FinOps IQ | Route, when the cost pillar is below level 2 (PROPOSAL section 3) |
+| REF.RESILIENCE_IQ | Resilience IQ | Route, when a capping reliability control (backup, recovery, DR testing) is below target |
+| REF.SOVEREIGN_IQ | Sovereign IQ | Route, when data residency or regulated-industry findings arise and no overlay was applied |
+
+Indicative scope appears only in the consultant's SOW draft (shared rule D7).
+
+## 7. Technical execution (playbook)
+
+A new file, `playbook/well-architected-iq.json`, in the shared format. Each entry is one control × one cloud × one level, with:
+- the action;
+- the vendor-neutral approach;
+- the native and third-party options;
+- a measurable verification step;
+- the owner role and effort;
+- its claims and review date.
+
+The report shows only entries for the client's findings and the clouds in scope. The rule that every selected platform gets an entry, or an explicit "no platform action", applies to every control with a technical remedy.
+
+**Volume.** The platform level for 73 controls on 4 clouds is up to about 290 entries. I propose writing them in two steps (decision H7):
+1. **W4a:** the 28 executive-set controls (about 110 entries). This covers every executive report and the highest-weight workshop findings.
+2. **W4d:** the other 45 controls.
+
+Until W4d, a workshop finding without an entry shows "technical options to be confirmed in discovery", and the report checks allow that only for those controls.
+
+Where the W3 collector reads a control, the verification step reuses the check, for example "AWS-SEC-12 reads no public buckets". The client can then re-run the collector to prove the fix.
+
+## 8. Delivery
+
+**Endpoint (decision H1).** Assessments are not stored (W2 decision D7), so the report endpoint takes the assessment the page holds:
+- `POST /api/well-architected-iq/report?format=pdf|csv&view=client|consultant`
+- It sits behind the same Cognito authorizer and accelerator access check as scoring.
+- It re-scores on the server, builds the document, runs the report checks, and returns the PDF or CSV.
+- The client edition is refused (409) while asked questions are blank or a departure from cloud data has no reason, as the client view is today.
+- A failed report check returns 422 with the failures; nothing is issued.
+
+**Page.** The result screen gets four buttons: "Download report (consultant)", "Download report (client)", "Download backlog (CSV)" and, in the consultant edition only, "Download SOW draft". Client name and logo come from the set-up.
+
+**Report checks (Layer 1).** Register `checkWellArchitectedIqReport`:
+- required sections per edition and mode;
+- every number traced to the engine result;
+- notices present ("not a compliance verdict", "indicative" in executive mode);
+- no cloud data, question IDs or file paths in the client edition;
+- claims not past review;
+- roadmap waves that reconcile with the findings: every finding is in exactly one wave, and dependencies are respected.
+
+The AI review (Layer 2) is not in W4 (decision H11).
+
+**Shared model change.** Pillar scores are 0–4 with one decimal, and the model's `level` unit prints "2 levels". W4 adds a `maturity` unit that prints "2.4 of 4" and is traced the same way. FinOps IQ and Sovereign IQ do not use it, so they are unaffected.
+
+## 9. Build steps and tests
+
+| Step | Content | Done when |
+|---|---|---|
+| W4a | Delivery library (73 records), offerings catalogue, playbook entries for the 28 executive controls, claims entries | Validators pass (every control has a record; every offering and playbook entry cites live claims) |
+| W4b | Report and backlog builders, `maturity` unit, endpoint, page buttons, report checks, report golden files for WS1–WS30 | Trace and reconciliation tests pass; golden files approved; browser test downloads each edition and checks it with pdf.js; axe passes |
+| W4c | Practice-lead review of the delivery library, offerings and playbook, and the CIO challenge test (area 13g: the ten hardest questions, each answered from the report's own pages) | Findings filed; owner decisions; fixes built |
+| W4d | Playbook entries for the other 45 controls | Every finding in every reference scenario has technical execution |
+
+**Tests.**
+- The report never changes a score: the golden engine outputs are unchanged.
+- Every traced number resolves to its engine field.
+- Every finding appears once in the priority list, once in the roadmap and in at least one offering.
+- The client edition holds no cloud data, internal IDs or withheld levels.
+- The executive brief fits its page budget.
+- The backlog has one row per finding per cloud, and its waves match the roadmap.
+
+## 10. Decisions for the owner
+
+| # | Decision | Options | Recommended default |
+|---|---|---|---|
+| H1 | How the report is produced | (a) A POST endpoint that re-scores the assessment the page sends; (b) store assessments on the server first | **(a)**: keeps W2 decision D7 (assessments live in the consultant's files) and adds no client data at rest |
+| H2 | Layout by mode | (a) Executive mode as a four-page brief, workshop mode as the full report; (b) the full report for both | **(a)**: the executive mode is a first CIO conversation (W-D19); a long report on 28 answers overstates it |
+| H3 | Money in the report | (a) None: effort as size and duration ranges, labelled as estimates; (b) cost-to-fix ranges from FTE-months and a day rate, as Sovereign IQ | **(a)**: no sourced basis for cost or value in a posture review (W-D8); add (b) later if the owner sets a rate card |
+| H4 | Roadmap waves | (a) Now 1–3, Next 4–9 and Later 10–18 months, by severity and capping, with dependencies (section 5); (b) one ranked list without waves | **(a)**: area 13(e) asks for a delivery-grade roadmap |
+| H5 | Priority list | (a) Severity, then effort, with quick wins marked; (b) a new risk × effort score | **(a)**: no new score to calibrate; severity is already reviewed (K, V, R) |
+| H6 | Delivery library | (a) I draft all 73 records now and the practice leads review them in W4c; (b) the practice leads write them | **(a)**: the same as W1, faster, and still reviewed before client use |
+| H7 | Playbook volume | (a) The 28 executive controls in W4a, the other 45 in W4d; (b) all 73 before any report | **(a)**: reports for executive mode are complete sooner; workshop findings without an entry say so |
+| H8 | Offerings and routes | (a) The seven offerings and three routes in section 6, confirmed by the practice leads; (b) reuse only the existing FinOps and Sovereign offerings | **(a)**: the existing offerings do not cover landing zones, security posture, observability or automation |
+| H9 | Cloud data in the report | (a) Consultant edition only (appendix D) until checks are verified; verified checks then show as "checked automatically" in both editions; (b) never in a report | **(a)**: follows E3 and E8 |
+| H10 | Compliance view before W5 | (a) Provider framework mapping and a coverage statement, with "not a compliance verdict"; (b) leave the section out until W5 | **(a)**: the section is in the report structure the owner accepted (W-D6), and the coverage statement is useful on its own |
+| H11 | AI narrative and AI review | (a) Neither in W4; both later, behind the AI toggle (area 10) and REPORT-VALIDATION Layer 2; (b) add an AI-written narrative now | **(a)**: keeps W4 deterministic and avoids the Bedrock work until the report is reviewed |
+| H12 | Product name in the PDF | (a) "Well-Architected IQ" from one constant, so a rename is one change; (b) wait for the final name before building | **(a)**: the name is a working name; one constant makes the rename trivial |
+
+## 11. Effect on W2 and W3
+
+- **No scoring change:** engine golden outputs stay as they are.
+- **One addition to the result:** a `delivery` block, with the wave, start month and offering for each finding. It is computed from the delivery library, so the screen can show the roadmap too. The block is new, so the golden files for the result gain it and the diff is explained.
+- **Cloud data:** unchanged until checks are verified (E8).
