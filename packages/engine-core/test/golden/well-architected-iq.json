@@ -300,7 +300,7 @@
     "advice": [],
     "readyForClient": false,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
       "complete-before-issue: 4 asked questions are not answered. Complete them before a report is issued; until then they score level 0."
     ],
     "coverage": {
@@ -777,7 +777,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -1077,7 +1077,7 @@
     "advice": [],
     "readyForClient": false,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
       "complete-before-issue: 4 asked questions are not answered. Complete them before a report is issued; until then they score level 0."
     ],
     "coverage": {
@@ -1396,7 +1396,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
       "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia; United Arab Emirates): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
@@ -1799,7 +1799,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
       "insufficient-information: Insufficient information to score: 100% of the asked core-posture control weight is Unknown or not answered. The client report gives no scores until more is known.",
       "ai-readiness-insufficient: Insufficient information to score AI readiness: 100% of its asked control weight is Unknown or not answered. The client cannot say whether AI is in use."
     ],
@@ -2174,7 +2174,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -2449,7 +2449,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 49,
@@ -2791,7 +2791,7 @@
     ],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 59,
@@ -3101,7 +3101,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -3426,7 +3426,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -3763,7 +3763,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -4083,7 +4083,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -4404,7 +4404,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -4670,7 +4670,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
       "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; European Union; United Kingdom): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
@@ -5057,7 +5057,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -5248,7 +5248,7 @@
         "rated": true,
         "score": 1,
         "confidence": "0.5 Medium",
-        "cap": "2.5 not binding by COST-01",
+        "cap": "2.5 not binding by COST-01 (per cloud: aws 2.5, azure 2.5)",
         "weakestCloud": "azure",
         "belowTarget": true,
         "selfReported": true,
@@ -5380,7 +5380,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -5641,7 +5641,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
       "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
@@ -6039,7 +6039,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -6364,7 +6364,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
       "ai-readiness-insufficient: Insufficient information to score AI readiness: 100% of its asked control weight is Unknown or not answered. The client cannot say whether AI is in use."
     ],
     "coverage": {
@@ -6695,7 +6695,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -6786,7 +6786,18 @@
               "notConfirmed": false
             }
           ],
-          "combined": "share"
+          "combined": "share",
+          "clouds": [
+            {
+              "cloud": "azure",
+              "value": 2,
+              "by": [
+                "COST-01"
+              ],
+              "notConfirmed": [],
+              "binds": true
+            }
+          ]
         }
       ],
       "byCloud": {
@@ -6892,7 +6903,7 @@
         "rated": true,
         "score": 3.8,
         "confidence": "0.8 High",
-        "cap": "2 held by COST-01",
+        "cap": "2 not binding by COST-01 (per cloud: azure 2 held)",
         "weakestCloud": "azure",
         "belowTarget": false,
         "selfReported": false,
@@ -7025,7 +7036,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -7327,7 +7338,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -7629,7 +7640,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,
@@ -7819,7 +7830,7 @@
         "rated": true,
         "score": 1,
         "confidence": "0.5 Medium",
-        "cap": "2 not binding by COST-01",
+        "cap": "2 not binding by COST-01 (per cloud: aws 2, azure 2)",
         "weakestCloud": "azure",
         "belowTarget": true,
         "selfReported": true,
@@ -7950,7 +7961,7 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
     ],
     "coverage": {
       "asked": 64,

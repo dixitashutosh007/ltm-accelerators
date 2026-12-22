@@ -5,11 +5,16 @@
  * Scenario review: when Unknown answers leave too little to score, the client view carries no score anywhere: no
  * headline, pillar, per-cloud, lowest-pillar or cap figures (V1). AI readiness has its own test, and when it fails its
  * score is withheld the same way (V2). Findings and notices stay.
+ * Recheck: findings carry severity, not the scoring internals behind it (priority, gap, weight; R1). When information is
+ * insufficient, each control's levels and gap are withheld too (R10); the W4 PDF follows the same rule.
  */
-import type { WaiqResult } from './evaluate';
+import type { WaiqResult, Finding } from './evaluate';
 
 export const CLIENT_REMOVED_FIELDS = ['rationale', 'document'] as const;
-export type WaiqClientResult = WaiqResult & { view: 'client' };
+/** Scoring internals removed from every client finding (R1). */
+export const CLIENT_REMOVED_FINDING_FIELDS = ['priority', 'gap', 'weight'] as const;
+export type ClientFinding = Omit<Finding, typeof CLIENT_REMOVED_FINDING_FIELDS[number]>;
+export type WaiqClientResult = Omit<WaiqResult, 'findings'> & { findings: ClientFinding[]; view: 'client' };
 
 function strip(v: any): any {
   if (Array.isArray(v)) return v.map(strip);
@@ -28,12 +33,20 @@ const withheld = (p: any) => ({
 export function clientView(result: WaiqResult): WaiqClientResult {
   const out = strip(result);
   const aiId = 'AIR';
+  out.findings = out.findings.map((f: any) => Object.fromEntries(Object.entries(f).filter(([k]) => !(CLIENT_REMOVED_FINDING_FIELDS as readonly string[]).includes(k))));
   if (!result.overall.sufficient) {
     out.overall = {
       ...out.overall, score: null, confidence: null, lowestPillars: null, belowTarget: [], capped: [],
       byCloud: Object.fromEntries(Object.keys(out.overall.byCloud).map(c => [c, null]))
     };
     out.pillars = out.pillars.map((p: any) => (p.id === aiId ? p : withheld(p)));
+    out.controls = out.controls.map((c: any) => ({
+      ...c,
+      byCloud: Object.fromEntries(Object.entries(c.byCloud).map(([cl, x]: [string, any]) => [cl, {
+        ...x, level: null, scoredLevel: null, gap: null,
+        appliedRules: x.appliedRules.map((r: any) => ({ ...r, from: null, to: null }))
+      }]))
+    }));
   }
   if (!result.overall.sufficient || !result.aiReadiness.sufficient) {
     out.aiReadiness = { ...out.aiReadiness, score: null, confidence: null, cap: null };

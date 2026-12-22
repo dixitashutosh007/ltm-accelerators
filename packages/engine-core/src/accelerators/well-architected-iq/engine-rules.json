@@ -224,6 +224,7 @@
       "pillar": "AIR",
       "into": "AIR-07",
       "reason": "The client cannot say whether AI is in use, so the AI readiness questions could not be answered. This finding covers them.",
+      "reasonSome": "The client cannot say whether AI is in use, so some AI readiness questions could not be answered. This finding covers them.",
       "nextStep": "Establish which AI services and tools are in use and who owns them, then answer the AI readiness questions.",
       "claimIds": [
         "CLM-WAF-012"
@@ -241,9 +242,9 @@
     "note": "A next step for an Unknown answer where \"establish the current position\" would understate the risk (V4)."
   },
   "notices": {
-    "note": "Client-facing notice text (V8). Language-checked by scripts/check-claims.cjs and recorded in the golden file, so any change after counsel's review shows in the diff. {placeholders} are filled by the engine.",
+    "note": "Client-facing notice text (V8). Language-checked by scripts/check-claims.cjs and recorded in the golden file, so any change after counsel's review shows in the diff. {placeholders} are filled by the engine. The verdict notice says \"this assessment\", not \"these scores\", because it also appears when every score is withheld (R3).",
     "counselReview": "pending",
-    "verdict": "These scores describe cloud posture against LTM's control catalogue. They are not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+    "verdict": "This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
     "overlays": "Industry and regional overlays are recorded but not yet applied ({overlays}): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
     "indicative": "Executive mode: an indicative view from {coreQuestions} core-posture questions covering {coverage}% of the control weight a workshop would assess{aiQuestions}. Confidence cannot exceed Medium.",
     "indicativeAi": "; AI readiness: {n} question{s}",

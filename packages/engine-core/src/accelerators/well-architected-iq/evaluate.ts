@@ -82,6 +82,14 @@ export interface CloudControl {
 export interface Confidence { value: number; band: Band; lowBecause: string[] }
 /** cap.binds: the cap lowered the score (the weighted mean was above it). cap.by: the controls that set this cap value. */
 export interface CapBy { control: string; clouds: Cloud[]; notConfirmed: boolean }
+/** One cloud's own cap, reported in share mode, where each cloud is capped apart (R2). binds: it lowered that cloud's score. */
+export interface CloudCap { cloud: Cloud; value: number; by: string[]; notConfirmed: string[]; binds: boolean }
+/**
+ * lowest: value is the cap the combined pillar is held at, and binds says it lowered the pillar.
+ * share: the pillar is not held at one value; value is the lowest cloud cap, binds is false, and clouds lists every
+ * capped cloud with its own cap and whether it lowered that cloud's score (R2).
+ */
+export interface PillarCap { value: number; by: CapBy[]; binds: boolean; combined: 'lowest' | 'share'; clouds?: CloudCap[] }
 export interface PillarCloud { rated: boolean; score: number | null; confidence: Confidence | null; cap: { value: number; by: string[]; binds: boolean } | null }
 export interface PillarResult {
   id: string;
@@ -97,7 +105,7 @@ export interface PillarResult {
    * combined 'share': each cloud is capped on its own and the capped cloud scores are weighted by spend share (V6).
    * by[].notConfirmed: the control is Unknown or not answered on at least one of those clouds (V4).
    */
-  cap: { value: number; by: CapBy[]; binds: boolean; combined: 'lowest' | 'share' } | null;
+  cap: PillarCap | null;
   weakestCloud: Cloud | null;
   notRatedClouds: Cloud[];
   belowTarget: boolean;
@@ -172,7 +180,8 @@ export interface WaiqResult {
     /** The lowest core pillars on displayed scores; every tied pillar is listed, and allTied says every rated pillar is level (V10). */
     lowestPillars: { pillars: string[]; score: number; allTied: boolean } | null;
     belowTarget: string[];
-    capped: Array<{ pillar: string; value: number; by: CapBy[]; combined: 'lowest' | 'share' }>;
+    /** Pillars held by a cap: in lowest mode the pillar itself; in share mode, when a cloud's own cap lowered it (clouds lists them). */
+    capped: Array<{ pillar: string; value: number; by: CapBy[]; combined: 'lowest' | 'share'; clouds?: CloudCap[] }>;
     byCloud: Partial<Record<Cloud, number | null>>;
   };
   /** Reported on its own, never averaged into the overall score (K7). */
@@ -488,7 +497,8 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
     const s = sharesFor(rated, setup.cloudShares && Object.fromEntries(rated.map(cl => [cl, shares.get(cl)!])));
     const mean = rated.reduce((t, cl) => t + s.get(cl)! * per.get(cl)!.raw!, 0);
     // K1: a risk pillar is held at the lowest cap any rated cloud carries. V6: COST weights the capped cloud scores by share.
-    const combined: 'lowest' | 'share' = R.weakestLink.acrossClouds.byPillar?.[p.id] ?? R.weakestLink.acrossClouds.default;
+    // Share weighting only has meaning across two or more rated clouds; one cloud is held at its own cap.
+    const combined: 'lowest' | 'share' = rated.length > 1 ? (R.weakestLink.acrossClouds.byPillar?.[p.id] ?? R.weakestLink.acrossClouds.default) : 'lowest';
     const capped = rated.filter(cl => per.get(cl)!.cap);
     const capValue = capped.length ? Math.min(...capped.map(cl => per.get(cl)!.cap!.value)) : null;
     const raw = capValue === null || combined === 'share' ? mean : Math.min(mean, capValue);
@@ -508,12 +518,21 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
       id: p.id, name: p.name, assessed: true, rated: true, notRatedReason: null,
       score: round1(raw),
       confidence: ceiling(combineConfidence(rated.map(cl => ({ share: s.get(cl)!, c: per.get(cl)!.confidence! }))), setup.mode),
-      cap: capValue === null ? null : {
+      cap: capValue === null ? null : combined === 'lowest' ? {
         value: capValue,
         by: capControls.map(capBy),
-        // Held: the cap lowered a cloud's score, or (lowest) the combined mean is above it.
-        binds: setting.some(cl => per.get(cl)!.cap!.binds) || (combined === 'lowest' && mean > capValue + 1e-9),
+        // Held: the cap lowered a cloud's score, or the combined mean is above it.
+        binds: setting.some(cl => per.get(cl)!.cap!.binds) || mean > capValue + 1e-9,
         combined
+      } : {
+        value: capValue,
+        by: capControls.map(capBy),
+        binds: false,
+        combined,
+        clouds: capped.map(cl => {
+          const c = per.get(cl)!.cap!;
+          return { cloud: cl, value: c.value, by: c.by, notConfirmed: c.by.filter(id => missing(res.get(cl)!.get(id)!)), binds: c.binds };
+        })
       },
       weakestCloud: weakest,
       notRatedClouds: clouds.filter(cl => !per.get(cl)!.rated),
@@ -542,11 +561,14 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
       }
       total += shares.get(cl)! * (w ? miss / w : 0);
     }
-    return round2(total);
+    return total;
   };
-  const missingShare = missingShareOf(c => !HEADLINE_EXCLUDES.includes(c.pillar));
-  const aiMissingShare = missingShareOf(c => c.pillar === air.id);
-  const insufficient = (share: number) => share > R.rollup.insufficientWhenMissingShareAbove;
+  // Tested unrounded, shown rounded: 0.503 is more than half (R9).
+  const coreMissing = missingShareOf(c => !HEADLINE_EXCLUDES.includes(c.pillar));
+  const aiMissing = missingShareOf(c => c.pillar === air.id);
+  const missingShare = round2(coreMissing);
+  const aiMissingShare = round2(aiMissing);
+  const insufficient = (share: number) => share > R.rollup.insufficientWhenMissingShareAbove + 1e-12;
   const coreWeight = (pl: ReturnType<typeof questionPlan>) => pl.asked.filter(c => !HEADLINE_EXCLUDES.includes(c.pillar)).reduce((t, c) => t + c.weight, 0);
   const overallCoverage = coreWeight(full) ? round2(coreWeight(plan) / coreWeight(full)) : 0;
   // Compared on displayed scores, so a tie names every tied pillar (V10).
@@ -557,13 +579,16 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
     confidence: core.length ? ceiling(combineConfidence(core.map(p => ({ share: 1 / core.length, c: p.confidence! }))), setup.mode) : null,
     ratedPillars: core.map(p => p.id),
     notAssessed: pillars.filter(p => !p.rated && !HEADLINE_EXCLUDES.includes(p.id)).map(p => p.id),
-    sufficient: !insufficient(missingShare),
+    sufficient: !insufficient(coreMissing),
     missingShare,
     indicative: setup.mode === 'executive',
     coverageShare: overallCoverage,
     lowestPillars: lowestScore === null ? null : { pillars: lowestCore, score: lowestScore, allTied: lowestCore.length === core.length },
     belowTarget: core.filter(p => p.belowTarget).map(p => p.id),
-    capped: core.filter(p => p.cap?.binds).map(p => ({ pillar: p.id, value: p.cap!.value, by: p.cap!.by, combined: p.cap!.combined })),
+    capped: core.filter(p => p.cap && (p.cap.binds || p.cap.clouds?.some(c => c.binds))).map(p => ({
+      pillar: p.id, value: p.cap!.value, by: p.cap!.by, combined: p.cap!.combined,
+      ...(p.cap!.clouds ? { clouds: p.cap!.clouds.filter(c => c.binds) } : {})
+    })),
     byCloud: Object.fromEntries(clouds.map(cl => {
       const xs = core.filter(p => p._rawByCloud!.has(cl)).map(p => p._rawByCloud!.get(cl)!);
       return [cl, xs.length ? round1(xs.reduce((t, x) => t + x, 0) / xs.length) : null];
@@ -572,7 +597,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
   const aiReadiness: WaiqResult['aiReadiness'] = {
     profile: setup.aiUse, assessed: air.assessed, rated: air.rated, score: air.score, confidence: air.confidence,
     controlsScored: plan.asked.filter(c => c.pillar === air.id).map(c => c.id),
-    sufficient: !air.assessed || !insufficient(aiMissingShare),
+    sufficient: !air.assessed || !insufficient(aiMissing),
     missingShare: air.assessed ? aiMissingShare : 0,
     indicative: air.assessed && setup.mode === 'executive',
     coverageShare: air.coverageShare,
@@ -610,7 +635,8 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
     for (const f of R.folds) {
       const into = m.get(f.when.control);
       const from = m.get(f.control);
-      if (!into || !from || into.answer === 'na' || into.scoredLevel! > f.when.atOrBelow || !from.gap) continue;
+      // Only into a finding that exists: a blank COST-01 raises none, so AIR-08 keeps its own (R5).
+      if (!into || !from || into.answer === 'na' || into.scoredLevel! > f.when.atOrBelow || !from.gap || !raisesFinding(into)) continue;
       fold(f.control, f.into, cl);
     }
     for (const c of plan.asked) {
@@ -654,13 +680,18 @@ export function evaluateWellArchitectedIq(input: WaiqInput): WaiqResult {
   // One cause, one finding: the AI readiness Unknowns when the client cannot say whether AI is in use (K9).
   for (const uf of R.unknownFolds) {
     if (!Object.entries(uf.whenSetup).every(([k, v]) => (setup as any)[k] === v)) continue;
+    // The Unknowns, and the AIR-07 finding whatever its answer: one cause, one finding (R8).
     const byClouds = new Map<string, Finding[]>();
-    for (const f of findings) if (f.pillar === uf.pillar && f.answer === 'unknown') byClouds.set(f.clouds.join(), [...(byClouds.get(f.clouds.join()) ?? []), f]);
+    for (const f of findings) {
+      if (f.pillar !== uf.pillar || (f.answer !== 'unknown' && f.control !== uf.into)) continue;
+      byClouds.set(f.clouds.join(), [...(byClouds.get(f.clouds.join()) ?? []), f]);
+    }
     for (const group of byClouds.values()) {
       if (group.length < 2) continue;
       const keep = group.find(f => f.control === uf.into) ?? group.reduce((a, b) => (b.priority > a.priority ? b : a));
       keep.alsoCovers = [...new Set([...keep.alsoCovers, ...group.filter(f => f !== keep).map(f => f.control)])].sort(byCatalogue);
-      keep.today = `${keep.today}. ${uf.reason}`;
+      const someAnswered = plan.asked.some(c => c.pillar === uf.pillar && keep.clouds.some(cl => res.get(cl)!.get(c.id)!.answer === 'level'));
+      keep.today = `${keep.today.replace(/\.$/, '')}. ${someAnswered ? uf.reasonSome : uf.reason}`;
       keep.nextStep = uf.nextStep;
       findings = findings.filter(f => f === keep || !group.includes(f));
     }

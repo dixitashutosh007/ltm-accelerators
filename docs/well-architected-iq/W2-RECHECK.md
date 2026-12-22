@@ -3,7 +3,7 @@
 **Date:** 22 Dec 2026. **Reviewed:** engine 0.3.0, rules 0.3.0, catalogue 0.5.1 (commit 5e1a15b), after the scenario review ([W2-SCENARIO-REVIEW.md](W2-SCENARIO-REVIEW.md), V1–V21).
 **Reviewers:** the three AI practice-lead agents who did not sign a scenario in the review: strategy (WS5, WS19), cloud and modernization (WS5, WS19), and FinOps and cost (WS16). They advise; the product owner decides. Their reports are in `reviews/w2-recheck/`.
 
-**Status:** awaiting the owner's decisions in section 3. Nothing has been changed.
+**Status:** all defaults accepted by the owner on 22 Dec 2026 and built (sections 4 and 5). What remains of the release gate is counsel's approval of the notice text (R14).
 
 ## 1. Verdict
 
@@ -69,3 +69,28 @@ Recommended defaults are in bold.
 | # | Decision | Recommendation |
 |---|---|---|
 | R14 | When to lift the "not for clients" banner | **Build R1–R12, then send the pinned notice text (with R3) to counsel. Lift the banner when counsel approves.** No further lead review is needed unless counsel changes the meaning of a notice |
+
+## 4. How the decisions were built
+
+| # | Where |
+|---|---|
+| R1 | `client-view.ts`: `CLIENT_REMOVED_FINDING_FIELDS` (priority, gap, weight) and a `ClientFinding` type. The page shows the priority number only when the result carries it |
+| R2 | `PillarCap.clouds` in share mode: each capped cloud with its own value, controls and whether it lowered that cloud; the pillar's `binds` is false. Share mode applies only with two or more rated clouds, so a single-cloud cost cap still reads "Held at". `overall.capped` lists a share-mode pillar when a cloud's cap lowered it. The page writes one line per cloud |
+| R3 | `notices.verdict` in `engine-rules.json` now opens "This assessment describes…" |
+| R4, R6 | Page: an ordering line and a "Top priorities" list of the first five findings above the two lists |
+| R5 | The AIR-08 fold now requires a COST-01 finding |
+| R7 | AI card: "N AI readiness controls asked" when its score is withheld |
+| R8 | `unknownFolds` takes in the AIR-07 finding whatever its answer, with `reasonSome` when some AI questions were answered |
+| R9 | Sufficiency compares the unrounded share; the result shows it rounded. Test: two clouds at 49/51 giving a share just over 0.5 |
+| R10 | `client-view.ts`: with insufficient information, each control's level, scored level, gap and rule levels are withheld |
+| R11 | Page: "under 1% of cloud spend" |
+| R12 | CLM-WAF-009 corrected; CLM-WAF-007 notes the per-cloud cost caps |
+| R13 | Recorded in W2-DESIGN section 11 for W4 |
+
+## 5. Golden diff (AGENT.md rule 3)
+
+No score, finding or list changed. The diff is:
+
+- the verdict notice text in all 24 scenarios (R3);
+- the cost cap string in WS16, WS21 and WS24, which now lists each cloud's cap; WS21's pillar cap reads "not binding" at pillar level, with Azure's 2.0 marked held for that cloud (R2);
+- `overall.capped` in WS21 gains the cloud it was lowered on (R2).

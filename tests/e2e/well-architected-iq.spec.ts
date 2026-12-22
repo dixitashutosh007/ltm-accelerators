@@ -96,6 +96,9 @@ test('executive, estate: every question asked renders and can be answered; score
   await expect(page.getByText('Indicative', { exact: true })).toHaveCount(2);
   await expect(page.getByText(/not a compliance verdict/)).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Gaps confirmed/ })).toBeVisible();
+  // Recheck R4 and R6: the order is explained, and the first five findings are listed whether confirmed or not.
+  await expect(page.locator('#findings-order')).toContainText('Ordered by severity');
+  await expect(page.locator('ol.top-priorities li')).toHaveCount(5);
   await expect(page.getByRole('button', { name: 'Show client view' })).toBeEnabled();
   await expect(page.locator('#pillars-h + .table-wrap tbody tr')).toHaveCount(8);
   await expect(page.getByText('Not asked in executive mode')).toBeVisible();
@@ -171,6 +174,10 @@ test('too little information: the client view shows no score anywhere, and Unkno
   expect(data.pillars.every((p: any) => p.score === null)).toBe(true);
   await expect(page.locator('#pillars-h + .table-wrap tbody td.score-cell', { hasText: 'Withheld: insufficient information' })).toHaveCount(8);
   await expect(page.locator('body')).not.toContainText(/\d\.\d of 4/);
+  // Recheck R1: no priority numbers in the client view; R7: the AI card says asked, not scored.
+  expect(data.findings.every((f: any) => !('priority' in f))).toBe(true);
+  await expect(page.locator('#findings-h ~ div td .sev + .small')).toHaveCount(0);
+  await expect(page.locator('#ai-h ~ div')).toContainText('AI readiness controls asked');
   await axe(page, 'client view, insufficient');
 });
 

@@ -387,6 +387,21 @@
       return b.control + (b.notConfirmed ? ' (Unknown or not answered)' : '') + where;
     }).join(', ');
   }
+  function shareText(x) { var p = x * 100; return p > 0 && p < 1 ? 'under 1%' : Math.round(p) + '%'; }
+  function levelOf(r, id, cloud) {
+    var c = r.controls.filter(function (x) { return x.id === id; })[0];
+    var cc = c && c.byCloud[cloud];
+    if (!cc || cc.answer === 'unknown') return 'is Unknown';
+    if (cc.answer === 'blank') return 'is not answered';
+    return cc.scoredLevel === null ? 'is weak' : 'is at level ' + cc.scoredLevel;
+  }
+  /** Share mode (cost across clouds): one line per capped cloud, with its own cap (recheck R2). */
+  function cloudCaps(clouds, r) {
+    return clouds.map(function (c) {
+      return CLOUDS[c.cloud] + (r.cloudSharesAssumedEqual ? '' : ' (' + shareText(r.cloudShares[c.cloud] || 0) + ' of spend)') + ': cannot exceed ' + c.value.toFixed(1) + ' there while ' +
+        c.by.map(function (id) { return id + ' ' + levelOf(r, id, c.cloud); }).join(' and ');
+    });
+  }
   function lowText(c) {
     return c && c.lowBecause.length ? 'Low because ' + c.lowBecause.join(', ') + ' ' + (c.lowBecause.length === 1 ? 'is' : 'are') + ' Unknown or not answered, and ' + (c.lowBecause.length === 1 ? 'it caps' : 'they cap') + ' the pillar.' : null;
   }
@@ -407,9 +422,9 @@
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Priority'), h('th', { scope: 'col' }, 'Control'), h('th', { scope: 'col' }, 'Today'), h('th', { scope: 'col' }, 'Next step'))),
         h('tbody', null, list.map(function (f) {
           return h('tr', null,
-            h('td', null, h('span', { class: 'sev ' + f.severity }, f.severity), ' ', h('span', { class: 'small muted' }, String(f.priority))),
+            h('td', null, h('span', { class: 'sev ' + f.severity }, f.severity), f.priority !== undefined ? [' ', h('span', { class: 'small muted', title: 'Priority: control weight × gap to target (consultant view only)' }, String(f.priority))] : null),
             h('td', null, controlName(f.control), multi ? h('div', { class: 'small muted' }, cloudList(f.clouds)) : null,
-              f.spendShare !== null && SPEND_PILLARS.indexOf(f.pillar) >= 0 ? h('div', { class: 'small' }, 'Affects ' + Math.round(f.spendShare * 100) + '% of cloud spend') : null,
+              f.spendShare !== null && SPEND_PILLARS.indexOf(f.pillar) >= 0 ? h('div', { class: 'small' }, 'Affects ' + shareText(f.spendShare) + ' of cloud spend') : null,
               f.alsoCovers.length ? h('div', { class: 'small' }, 'Also covers ' + controlNames(f.alsoCovers)) : null,
               f.flags.length ? h('div', { class: 'small text-error' }, f.flags.map(function (x) { return x === 'recovery-capability-gap' ? 'Recovery capability gap' : x; }).join(', ')) : null),
             h('td', { class: 'small' }, f.today,
@@ -429,7 +444,7 @@
     if (o.belowTarget.length) guards.push(o.belowTarget.length + ' of ' + o.ratedPillars.length + ' pillars below the target of 3: ' + o.belowTarget.map(pillarName).join(', ') + '.');
     o.capped.forEach(function (c) {
       guards.push(c.combined === 'share'
-        ? pillarName(c.pillar) + ': ' + capWho(c.by, r) + ' cannot exceed ' + c.value.toFixed(1) + '; the pillar weights each cloud by its share of spend.'
+        ? pillarName(c.pillar) + ' is lowered by a cap on ' + (c.clouds.length === 1 ? 'one cloud' : c.clouds.length + ' clouds') + ', weighted by share of spend. ' + cloudCaps(c.clouds, r).join('. ') + '.'
         : pillarName(c.pillar) + ' held at ' + c.value.toFixed(1) + ' by ' + capWho(c.by, r) + '.');
     });
     if (multi && o.score !== null) guards.push('By cloud: ' + Object.keys(o.byCloud).map(function (c) { return CLOUDS[c] + ' ' + scoreText(o.byCloud[c]); }).join(' · ') + (r.cloudSharesAssumedEqual ? ' (clouds weighted equally; no spend shares given)' : ' (weighted by share of cloud spend)') + '.');
@@ -463,7 +478,7 @@
               h('div', { class: 'overall' }, h('span', { class: 'big' }, ai.sufficient && ai.score !== null ? scoreText(ai.score) : 'Insufficient information to score'),
                 ai.sufficient ? bandChip(ai.confidence) : null,
                 ai.indicative ? h('span', { class: 'band indicative' }, 'Indicative') : null,
-                h('span', { class: 'small muted' }, PROFILE[ai.profile] + ': ' + ai.controlsScored.length + ' controls scored (' + ai.controlsScored.join(', ') + '). Not averaged into core posture.' + (ai.indicative ? ' Executive questions cover ' + Math.round(ai.coverageShare * 100) + '% of the AI readiness control weight a workshop assesses.' : ''))),
+                h('span', { class: 'small muted' }, PROFILE[ai.profile] + ': ' + ai.controlsScored.length + (ai.sufficient && ai.score !== null ? ' controls scored (' : ' AI readiness controls asked (') + ai.controlsScored.join(', ') + '). Not averaged into core posture.' + (ai.indicative ? ' Executive questions cover ' + Math.round(ai.coverageShare * 100) + '% of the AI readiness control weight a workshop assesses.' : ''))),
               ai.sufficient && ai.cap && ai.cap.binds ? h('p', { class: 'small' }, 'Held at ' + ai.cap.value.toFixed(1) + ' by ' + capWho(ai.cap.by, r) + '.') : null,
               !ai.sufficient && ai.score !== null && !client ? h('p', { class: 'small' }, 'Consultant view only: the arithmetic gives ' + scoreText(ai.score) + ' with ' + Math.round(ai.missingShare * 100) + '% of the asked AI readiness weight Unknown or not answered.') : null)
           : h('p', null, PROFILE[ai.profile] + ': AI readiness is not assessed.')),
@@ -476,9 +491,8 @@
             var notes = [];
             if (!p.assessed) notes.push('Not assessed');
             if (p.assessed && !p.rated && p.notRatedReason) notes.push('Not rated: ' + p.notRatedReason);
-            if (p.cap) notes.push(p.cap.combined === 'share'
-              ? capWho(p.cap.by, r) + ': cannot exceed ' + p.cap.value.toFixed(1) + ' on that cloud; clouds weighted by share of spend'
-              : (p.cap.binds ? 'Held at ' : 'Cannot exceed ') + p.cap.value.toFixed(1) + ' because of ' + capWho(p.cap.by, r));
+            if (p.cap && p.cap.combined === 'share') { cloudCaps(p.cap.clouds, r).forEach(function (t) { notes.push(t); }); notes.push('Clouds weighted by share of spend'); }
+            else if (p.cap) notes.push((p.cap.binds ? 'Held at ' : 'Cannot exceed ') + p.cap.value.toFixed(1) + ' because of ' + capWho(p.cap.by, r));
             if (lowText(p.confidence)) notes.push(lowText(p.confidence));
             if (p.weakestCloud) notes.push('Weakest cloud: ' + CLOUDS[p.weakestCloud]);
             if (p.notRatedClouds.length && p.rated) notes.push('Not rated for ' + cloudList(p.notRatedClouds));
@@ -496,6 +510,11 @@
       h('section', { class: 'card', 'aria-labelledby': 'findings-h' },
         h('h2', { id: 'findings-h' }, 'What to improve (' + r.findings.length + ')'),
         r.findings.length ? [
+          h('p', { class: 'small', id: 'findings-order' }, 'Ordered by severity, then by priority (control weight \u00d7 gap to target). Share of spend does not yet change the order.'),
+          h('div', null, h('h3', { id: 'top-h' }, 'Top priorities'),
+            h('ol', { 'aria-labelledby': 'top-h', class: 'top-priorities' }, r.findings.slice(0, 5).map(function (f) {
+              return h('li', null, h('span', { class: 'sev ' + f.severity }, f.severity), ' ', controlName(f.control) + (multi ? ' (' + cloudList(f.clouds) + ')' : '') + (f.answer === 'level' ? '' : ': could not be confirmed'));
+            }))),
           findingTable('Gaps confirmed', 'gaps-h', r.findings.filter(function (f) { return f.answer === 'level'; }), r),
           findingTable('What the organisation could not confirm', 'unconfirmed-h', r.findings.filter(function (f) { return f.answer !== 'level'; }), r)
         ] : h('p', null, r.mode === 'executive' ? 'No gap among the ' + r.coverage.asked + ' questions asked.' : 'No control is below its target.')),

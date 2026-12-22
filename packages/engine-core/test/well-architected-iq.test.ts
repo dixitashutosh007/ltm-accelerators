@@ -125,7 +125,7 @@ function goldenView(r: WaiqResult) {
     pillars: r.pillars.map(p => ({
       id: p.id, assessed: p.assessed, rated: p.rated, score: p.score,
       confidence: p.confidence && `${p.confidence.value} ${p.confidence.band}`,
-      cap: p.cap && `${p.cap.value} ${p.cap.binds ? 'held' : 'not binding'} by ${p.cap.by.map(b => b.control).join(',')}`, weakestCloud: p.weakestCloud,
+      cap: p.cap && `${p.cap.value} ${p.cap.binds ? 'held' : 'not binding'} by ${p.cap.by.map(b => b.control).join(',')}${p.cap.clouds ? ` (per cloud: ${p.cap.clouds.map(c => `${c.cloud} ${c.value}${c.binds ? ' held' : ''}`).join(', ')})` : ''}`, weakestCloud: p.weakestCloud,
       belowTarget: p.belowTarget, selfReported: p.selfReported, coverageShare: p.coverageShare,
       byCloud: Object.fromEntries(Object.entries(p.byCloud).map(([c, x]) => [c, x!.score]))
     })),
@@ -722,7 +722,10 @@ describe('Well-Architected IQ scenario review decisions', () => {
   it('V6: COST weights capped cloud scores by spend share; the risk pillars keep the lowest cap', () => {
     const r = evaluateWellArchitectedIq(SCENARIOS['WS21 cost allocation not measured on the minority cloud (AWS 90, Azure 10)']);
     const cost = pillar(r, 'COST');
-    expect(cost).toMatchObject({ score: 3.8, cap: { value: 2, combined: 'share', by: [{ control: 'COST-01', clouds: ['azure'] }] } });
+    expect(cost).toMatchObject({ score: 3.8, cap: { value: 2, binds: false, combined: 'share', by: [{ control: 'COST-01', clouds: ['azure'] }] } });
+    // R2: each capped cloud is reported with its own cap; the pillar is not held at 2.0.
+    expect(cost.cap!.clouds).toEqual([{ cloud: 'azure', value: 2, by: ['COST-01'], notConfirmed: [], binds: true }]);
+    expect(r.overall.capped).toEqual([expect.objectContaining({ pillar: 'COST', combined: 'share', clouds: [expect.objectContaining({ cloud: 'azure', value: 2 })] })]);
     expect(cost.byCloud).toMatchObject({ aws: { score: 4 }, azure: { score: 2 } });
     expect(pillar(evaluateWellArchitectedIq(SCENARIOS['WS11 critical gap in the minority cloud (AWS 90, Azure 10)']), 'SEC')).toMatchObject({ score: 2, cap: { combined: 'lowest' } });
   });
@@ -785,5 +788,84 @@ describe('Well-Architected IQ scenario review decisions', () => {
     const r = evaluateWellArchitectedIq(i);
     expect(r.controls.find(c => c.id === 'AUTO-08')!.target).toBe(2);
     expect(r.findings.some(f => f.control === 'AUTO-08')).toBe(false);
+  });
+});
+
+/* --------------------------- recheck (R1-R14) --------------------------- */
+
+describe('Well-Architected IQ recheck decisions', () => {
+  const strong = () => build(ESTATE, qid => at(qid, 4, 'document'));
+
+  it('R1: client findings carry severity, not priority, gap or weight; the consultant view keeps them', () => {
+    const r = evaluateWellArchitectedIq(SCENARIOS['WS5 every answer Unknown']);
+    expect(r.findings[0]).toHaveProperty('priority');
+    for (const f of clientView(r).findings) {
+      expect(f).toHaveProperty('severity');
+      for (const k of ['priority', 'gap', 'weight']) expect(f, k).not.toHaveProperty(k);
+    }
+  });
+
+  it('R2: with two clouds capped differently, cost names each cloud\'s cap', () => {
+    const i = build({ ...ESTATE, clouds: ['aws', 'azure'], cloudShares: { aws: 0.9, azure: 0.1 } }, qid => at(qid, 4, 'document'));
+    i.answers['COST-01-Q1'] = { ...at('COST-01-Q1', 1, 'document'), byCloud: { azure: at('COST-01-Q1', 0) } };
+    const cost = evaluateWellArchitectedIq(i).pillars.find(p => p.id === 'COST')!;
+    expect(cost.score).toBe(2.5);
+    expect(cost.cap!.clouds!.map(c => `${c.cloud} ${c.value}`)).toEqual(['aws 2.5', 'azure 2']);
+  });
+
+  it('R3: the verdict notice speaks of the assessment, since it also shows when every score is withheld', () => {
+    for (const [name, input] of Object.entries(SCENARIOS)) {
+      expect(evaluateWellArchitectedIq(input).notices[0].text, name).toMatch(/^This assessment describes cloud posture/);
+    }
+  });
+
+  it('R5: AIR-08 keeps its own finding when COST-01 is not answered', () => {
+    const i = build(ESTATE, qid => at(qid, 3));
+    delete i.answers['COST-01-Q1'];
+    i.answers['AIR-08-Q1'] = at('AIR-08-Q1', 1);
+    const r = evaluateWellArchitectedIq(i);
+    expect(r.findings.some(f => f.control === 'AIR-08')).toBe(true);
+    expect(r.toComplete.map(t => t.control)).toEqual(['COST-01']);
+  });
+
+  it('R8: with AI use unknown, an answered AIR-07 takes the Unknowns into one finding, worded for some answered', () => {
+    const i = build({ ...ESTATE, aiUse: 'unknown' }, qid => (qid === 'AIR-07-Q1' ? at(qid, 3) : qid.startsWith('AIR-') ? { value: 'unknown' } : at(qid, 3)));
+    const air = evaluateWellArchitectedIq(i).findings.filter(f => f.pillar === 'AIR');
+    expect(air.map(f => f.control)).toEqual(['AIR-07']);
+    expect(air[0].alsoCovers).toHaveLength(8);
+    expect(air[0].today).toMatch(/some AI readiness questions could not be answered/);
+    const ws19 = evaluateWellArchitectedIq(SCENARIOS['WS19 the client cannot say whether AI is in use']).findings[0];
+    expect(ws19.today).toMatch(/so the AI readiness questions could not be answered/);
+  });
+
+  it('R9: sufficiency is tested on the unrounded share', () => {
+    // Two clouds at 49/51: half the core weight less one point Unknown on both, plus one weight-1 control Unknown on
+    // Azure only. The share is just over 0.5 but rounds to 0.50.
+    const setup: WaiqSetup = { ...ESTATE, clouds: ['aws', 'azure'], cloudShares: { aws: 0.49, azure: 0.51 } };
+    const core = questionPlan(setup).asked.filter(c => c.pillar !== 'AIR');
+    const total = core.reduce((t, c) => t + c.weight, 0);
+    const target = Math.floor(total / 2);
+    const both = new Set<string>(); let w = 0;
+    for (const c of core) if (w + c.weight <= target) { both.add(c.id); w += c.weight; }
+    expect(w).toBe(target);
+    const extra = core.find(c => c.weight === 1 && !both.has(c.id))!.id;
+    const i = build(setup, qid => {
+      const id = qid.replace(/-Q1$/, '');
+      if (both.has(id)) return { value: 'unknown' };
+      if (id === extra) return { ...at(qid, 3), byCloud: { azure: { value: 'unknown' } } };
+      return at(qid, 3);
+    });
+    const share = 0.49 * w / total + 0.51 * (w + 1) / total;
+    expect(share).toBeGreaterThan(0.5);
+    const r = evaluateWellArchitectedIq(i);
+    expect(r.overall.missingShare).toBe(0.5);
+    expect(r.overall.sufficient).toBe(false);
+  });
+
+  it('R10: with too little to score, the client view also withholds each control\'s levels', () => {
+    const c = clientView(evaluateWellArchitectedIq(SCENARIOS['WS5 every answer Unknown']));
+    for (const x of c.controls) expect(x.byCloud.aws, x.id).toMatchObject({ level: null, scoredLevel: null, gap: null });
+    const ok = clientView(evaluateWellArchitectedIq(SCENARIOS['WS6 every answer at the top, with documents']));
+    expect(ok.controls[0].byCloud.aws!.scoredLevel).toBe(4);
   });
 });

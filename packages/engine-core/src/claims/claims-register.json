@@ -15570,14 +15570,14 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ caps a pillar score when a control marked as capping its pillar is weak: at 2.0 of 4 while such a control is at level 0, Unknown or not answered; at 2.5 while it is at level 1; at 2.0 while REL-03, REL-04 or REL-11 is at level 1; and at 1.5 while two or more such controls are at level 0, Unknown or not answered within one cloud. The 16 capping controls are the nine weight-3 controls plus SEC-04, SEC-05, OPS-04, OPS-07, AIR-03, AIR-07 and COST-01. In a multi-cloud estate a risk pillar (security, reliability, operations, AI readiness) is held at the lowest cap any cloud carries; for cost, each cloud is capped on its own and the capped cloud scores are weighted by share of spend.",
+      "statement": "Well-Architected IQ caps a pillar score when a control marked as capping its pillar is weak: at 2.0 of 4 while such a control is at level 0, Unknown or not answered; at 2.5 while it is at level 1; at 2.0 while REL-03, REL-04 or REL-11 is at level 1; and at 1.5 while two or more such controls are at level 0, Unknown or not answered within one cloud. The 16 capping controls are the nine weight-3 controls plus SEC-04, SEC-05, OPS-04, OPS-07, AIR-03, AIR-07 and COST-01. In a multi-cloud estate a risk pillar (security, reliability, operations, AI readiness) is held at the lowest cap any cloud carries; for cost across two or more clouds, each cloud is capped on its own, the capped cloud scores are weighted by share of spend, and the report names each cloud's cap.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
       "lastReviewed": "2026-12-22",
       "nextReview": "2027-06-21",
       "basisNote": "LTM heuristic (W2 decision D2), so that one serious gap is not averaged away by good answers elsewhere. Resilience IQ applies a similar penalty for critical gaps. The cap value is a judgement. What would settle it: practice-lead calibration of the nine W2 reference scenarios. The W2 calibration found that weight alone left four pillars uncappable, that level 1 on a critical control never capped, and that combining clouds by share lost the cap (CAL-CML-01, CAL-CML-04, CAL-RES-01, CAL-SCL-01, CAL-SCL-07, CAL-STL-02, CAL-FIN-05). The cap values are judgements. Scenario review: a gap on a cloud carrying 10% of spend held a whole estate's cost score at 2.0, while COST-01 itself measures allocation as a share of spend; the risk pillars keep the lowest cap. The cap values remain judgements.",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (weakestLink). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
+      "notes": "Referenced from well-architected-iq/engine-rules.json (weakestLink). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026). Per-cloud cost caps reported in the W2 recheck (R2)."
     },
     {
       "id": "CLM-WAF-008",
@@ -15602,14 +15602,14 @@
       ],
       "kind": "heuristic",
       "jurisdiction": "global",
-      "statement": "Well-Architected IQ ranks findings by severity band, then by priority = control weight × gap to target (an Unknown control at target 3 has a gap of 3). Severity is Critical at 6 or more for controls that cap their pillar (High for other controls), High at 4 or 5, Medium at 2 or 3 and Low at 1. A finding flagged with a recovery capability gap is raised one band. Questions left unanswered raise no finding: they are listed to complete before a report is issued.",
+      "statement": "Well-Architected IQ ranks findings by severity band, then by priority = control weight × gap to target (an Unknown control at target 3 has a gap of 3). Severity is Critical at 6 or more for controls that cap their pillar (High for other controls), High at 4 (weight 1 to 3 times a gap of 0 to 3 cannot give 5), Medium at 2 or 3 and Low at 1. A finding flagged with a recovery capability gap is raised one band. Questions left unanswered raise no finding: they are listed to complete before a report is issued.",
       "verification": "UNSOURCED",
       "clientVisible": false,
       "owner": "product owner (W2 design D1–D7, accepted 21 Dec 2026)",
       "lastReviewed": "2026-12-22",
       "nextReview": "2027-06-21",
       "basisNote": "LTM heuristic (W2 design section 4). Weight follows the provider risk level (CLM-WAF-002); the multiplication and band boundaries are judgements. Calibration: Critical had become the common case (37 of 63 findings when every answer is Unknown) and blanks appeared as client risks (CAL-CML-02, CAL-CML-03, CAL-RES-07). Scenario review: sorting by priority alone listed High findings above Critical ones of the same priority.",
-      "notes": "Referenced from well-architected-iq/engine-rules.json (severity). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026)."
+      "notes": "Referenced from well-architected-iq/engine-rules.json (severity). Revised in the W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). Revised in the W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026). Wording corrected in the W2 recheck (docs/well-architected-iq/W2-RECHECK.md, R12)."
     },
     {
       "id": "CLM-WAF-010",
