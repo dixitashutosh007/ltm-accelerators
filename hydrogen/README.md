@@ -26,12 +26,13 @@ tool and which company, and then runs on its own:
 
 Do this as an admin on the LTM Vantage home page (production).
 
-1. Create a user such as `hydrogen-test@<your domain>`. Use a mailbox you control, because Cognito sends the
-   temporary password there.
-2. Give it **Take Assessment** on all seven tools: Cost IQ, Sovereign IQ, FinOps IQ, Strategy IQ, Cloud IQ,
+1. Create a user such as `hydrogen-test@ltm.com`. The address must be one the platform admits: `ltm.com`
+   always is. Any other domain, or the single address, must first be allowed in **Access Control**. Otherwise
+   the sign-up check refuses it.
+2. Set a password of at least 8 characters with an upper-case letter, a lower-case letter, a number and a
+   symbol. The portal sets it as the permanent password, so no first-login change is needed.
+3. Give it **Take Assessment** on all seven tools: Cost IQ, Sovereign IQ, FinOps IQ, Strategy IQ, Cloud IQ,
    Resilience IQ and Modernize IQ. Do not give it Edit Engine or admin rights.
-3. Sign in once by hand and set the permanent password, because the agent cannot handle the first-login
-   password change.
 4. Make sure the account has **no MFA**. If your user pool forces MFA, the agent stops at the sign-in page.
    Then either exempt this account or sign in by hand before each run (see step 4).
 
