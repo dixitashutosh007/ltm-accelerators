@@ -13,10 +13,10 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.3.0",
-    "releaseId": "COSTIQ-2.5.0-PREVIEW",
-    "releaseStatus": "approved",
-    "lastUpdated": "2026-12-21",
+    "masterVersion": "9.4.0",
+    "releaseId": "COSTIQ-2.6.0-PREVIEW",
+    "releaseStatus": "draft",
+    "lastUpdated": "2026-12-22",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
     "methodologyOwner": "Infrastructure Technology Advisory",
@@ -1628,7 +1628,7 @@
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.3.0 (20 Dec 2026): Fulcrum added to the scoring-method registry as a comparison method (Gravitas with the spend weighting of the cost headline unbounded; needs a valid spend split); Gravitas stays the method of record. Scores, findings and question wording are unchanged.",
+    "lastChange": "9.4.0 (22 Dec 2026): four Meridians (Regulated, Public Sector, Outsourced, Cloud-native) added as enterprise profiles that weight dimensions in the headlines, per the owner-approved proposal of 22 Dec 2026; Gravitas stays the method of record and no Meridian applies unless chosen. Scores, findings and question wording are unchanged.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",

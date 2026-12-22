@@ -1,15 +1,15 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.5.0-PREVIEW",
-  "status": "APPROVED",
+  "releaseId": "COSTIQ-2.6.0-PREVIEW",
+  "status": "DRAFT_PENDING_PRACTICE_LEAD",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "9.3.0",
+    "masterVersion": "9.4.0",
     "findingCalibrationVersion": "7.4.0",
     "opportunityGateVersion": "7.1.0"
   },
@@ -32,9 +32,7 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "approvedBy": "Product owner",
-    "approvedOn": "2026-12-21",
-    "decision": "APPROVED",
-    "note": "Sales Preview: approved by the product owner on 21 Dec 2026 for consultant-led use only. Methodology 9.3.0 adds Fulcrum, a comparison scoring method (Gravitas with the spend weighting of the cost headline unbounded; it needs a valid spend split); Gravitas stays the method of record, so scores are unchanged from 9.2.0, and Fulcrum is not offered on the page or the API. No practice-lead validation of methodology 9.3.0, its question weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
+    "decision": "PENDING",
+    "note": "Draft: methodology 9.4.0 adds four Meridians (Regulated, Public Sector, Outsourced, Cloud-native), enterprise profiles that weight dimensions in the headlines, per the owner-approved proposal of 22 Dec 2026. No Meridian applies unless chosen, and none can be chosen on the page or the API, so scores are unchanged from 9.3.0. Until the manifest records the product owner's release decision, production serves this release only to pilot users (COST_IQ_DRAFT_RELEASE_USERS). The previous release, COSTIQ-2.5.0-PREVIEW (methodology 9.3.0), was approved by the product owner on 21 Dec 2026."
   }
 }
