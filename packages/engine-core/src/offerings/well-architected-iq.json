@@ -1,0 +1,328 @@
+{
+  "catalogueVersion": "1.0.0",
+  "statusAsOf": "2026-12-22",
+  "rule": "How LTM can help for Well-Architected IQ (W4, decision H8). Generic practice names only; no partner claims. The client sees type, purpose and execution outline; indicative scope appears only in the consultant's statement of work draft (shared rule D7). Outline items with scopes show only when a finding the offering serves names one of those controls. Routes point to another LTM accelerator when its condition holds: FinOps IQ when the cost pillar is below level 2; Resilience IQ when a capping reliability control (REL-01, REL-03, REL-04, REL-11) is below target; Sovereign IQ when a data-location or AI-data finding arises (SEC-06, AIR-03) and no regional overlay was applied. The text reads as advice, never as a sales pitch.",
+  "claimIds": [
+    "CLM-WAF-015"
+  ],
+  "offerings": [
+    {
+      "id": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "name": "Workload architecture and resilience review",
+      "practice": "Cloud Architecture",
+      "type": "Advisory",
+      "purpose": "Review the design of your critical workloads against the findings, and agree the changes that close the reliability, performance and sustainability gaps.",
+      "outline": [
+        "Architecture walk-through of each critical workload with its owners",
+        {
+          "text": "Recovery objectives agreed with the business, and a recovery design that meets them",
+          "scopes": [
+            "REL-01",
+            "REL-11",
+            "REL-12"
+          ]
+        },
+        {
+          "text": "A disaster recovery test plan, run with your teams and measured against the objectives",
+          "scopes": [
+            "REL-03",
+            "REL-04"
+          ]
+        },
+        {
+          "text": "Zone resilience, scaling and dependency mapping for each critical tier",
+          "scopes": [
+            "REL-02",
+            "REL-05",
+            "REL-07",
+            "REL-09"
+          ]
+        },
+        {
+          "text": "Service and pattern choices, data store design and network paths for each critical workload",
+          "scopes": [
+            "PERF-02",
+            "PERF-04",
+            "PERF-05"
+          ]
+        },
+        "A prioritised change list for each workload, with owners and effort"
+      ],
+      "indicativeScope": "3–6 weeks for up to five critical workloads"
+    },
+    {
+      "id": "OFF.CLOUD.LANDING_ZONE",
+      "name": "Landing zone and guardrails",
+      "practice": "Cloud Transformation",
+      "type": "Implementation",
+      "purpose": "Put every account, subscription, project and compartment into a governed structure, with shared services and guardrails that apply by default.",
+      "outline": [
+        "Target hierarchy by environment and sensitivity, agreed with your platform and security teams",
+        "Shared identity, logging and networking services built centrally",
+        {
+          "text": "Guardrails held as versioned policy as code and applied at the top of each cloud",
+          "scopes": [
+            "AUTO-03"
+          ]
+        },
+        {
+          "text": "Owner tagging standard enforced at creation",
+          "scopes": [
+            "OPS-01"
+          ]
+        },
+        "Migration of existing accounts in waves, without breaking running workloads"
+      ],
+      "indicativeScope": "8–16 weeks, depending on the number of clouds and accounts"
+    },
+    {
+      "id": "OFF.SEC.POSTURE",
+      "name": "Cloud security posture remediation",
+      "practice": "Cybersecurity",
+      "type": "Implementation",
+      "purpose": "Close the security findings in order of severity, and leave a baseline that is measured continuously.",
+      "outline": [
+        {
+          "text": "Central sign-in with phishing-resistant MFA, and removal of long-lived keys",
+          "scopes": [
+            "SEC-02",
+            "SEC-03",
+            "SEC-04"
+          ]
+        },
+        {
+          "text": "Public storage blocked by default, and internet exposure reduced",
+          "scopes": [
+            "SEC-12",
+            "SEC-05"
+          ]
+        },
+        {
+          "text": "Audit logs centralised and protected, with threat detection routed to a monitored team",
+          "scopes": [
+            "SEC-09",
+            "SEC-10"
+          ]
+        },
+        {
+          "text": "Customer-managed keys and encryption by default for sensitive data",
+          "scopes": [
+            "SEC-07",
+            "SEC-06"
+          ]
+        },
+        "A security baseline measured in every account and reported to leadership"
+      ],
+      "indicativeScope": "6–12 weeks"
+    },
+    {
+      "id": "OFF.OPS.OBSERVABILITY",
+      "name": "Observability and incident readiness",
+      "practice": "Cloud Operations",
+      "type": "Implementation",
+      "purpose": "Give your teams one view of logs, metrics and traces for critical workloads, and an incident process they learn from.",
+      "outline": [
+        "OpenTelemetry instrumentation for critical workloads, feeding one platform",
+        {
+          "text": "Service-level objectives for critical journeys, with alerts on symptoms",
+          "scopes": [
+            "REL-08",
+            "PERF-01",
+            "PERF-07"
+          ]
+        },
+        {
+          "text": "Incident process with blameless reviews and tracked actions",
+          "scopes": [
+            "OPS-04",
+            "OPS-08"
+          ]
+        },
+        {
+          "text": "Event correlation to reduce alert noise",
+          "scopes": [
+            "AUTO-07"
+          ]
+        }
+      ],
+      "indicativeScope": "6–10 weeks"
+    },
+    {
+      "id": "OFF.AUTO.PLATFORM",
+      "name": "Infrastructure as code and delivery pipelines",
+      "practice": "Platform Engineering",
+      "type": "Implementation",
+      "purpose": "Make code and pipelines the way infrastructure and applications change, with federated credentials and security checks built in.",
+      "outline": [
+        "Infrastructure-as-code modules and import of existing resources",
+        "Pipelines with recorded approvals and short-lived federated credentials",
+        {
+          "text": "Security scanning and release gates in every pipeline",
+          "scopes": [
+            "SEC-11"
+          ]
+        },
+        {
+          "text": "Drift detection and correction through code",
+          "scopes": [
+            "AUTO-04"
+          ]
+        },
+        {
+          "text": "Self-service paths for approved patterns",
+          "scopes": [
+            "AUTO-06",
+            "AUTO-09"
+          ]
+        }
+      ],
+      "indicativeScope": "8–16 weeks"
+    },
+    {
+      "id": "OFF.AI.PLATFORM",
+      "name": "AI platform readiness and guardrails",
+      "practice": "Data and AI",
+      "type": "Advisory, then transformation",
+      "purpose": "Set the rules for where AI runs, what data it can reach and how it is governed, then build the platform controls that enforce them.",
+      "outline": [
+        {
+          "text": "AI risk framework, use-case approval and an inventory reconciled with the cloud",
+          "scopes": [
+            "AIR-07",
+            "AUTO-08"
+          ]
+        },
+        {
+          "text": "Data access for AI that follows its classification, including retrieval indexes",
+          "scopes": [
+            "AIR-01",
+            "AIR-02"
+          ]
+        },
+        {
+          "text": "Approved model locations, private paths and a review of what providers store",
+          "scopes": [
+            "AIR-03"
+          ]
+        },
+        {
+          "text": "Guardrails and misuse testing for production AI applications",
+          "scopes": [
+            "AIR-06",
+            "AIR-09"
+          ]
+        },
+        {
+          "text": "A governed path from model build to deployment",
+          "scopes": [
+            "AIR-04",
+            "AIR-05"
+          ]
+        }
+      ],
+      "indicativeScope": "6–12 weeks advisory, then a platform build scoped from it"
+    },
+    {
+      "id": "OFF.CLOUD.MANAGED",
+      "name": "Managed cloud operations",
+      "practice": "Cloud Operations",
+      "type": "Transformation (run)",
+      "purpose": "Run cloud operations as a service with clear responsibilities, automation of routine work and support matched to workload criticality.",
+      "outline": [
+        {
+          "text": "A responsibility matrix across your teams, LTM and the providers",
+          "scopes": [
+            "OPS-02",
+            "OPS-09"
+          ]
+        },
+        {
+          "text": "Automation of routine operations and known failures",
+          "scopes": [
+            "AUTO-05"
+          ]
+        },
+        {
+          "text": "Operational readiness reviews before go-live",
+          "scopes": [
+            "OPS-06"
+          ]
+        },
+        "Monthly service reviews against agreed measures"
+      ],
+      "indicativeScope": "Ongoing service after an 8–12 week transition"
+    },
+    {
+      "id": "OFF.FIN.OPTIMISE",
+      "name": "Cloud cost optimisation sprint",
+      "practice": "FinOps",
+      "type": "Implementation",
+      "purpose": "Allocate spend to owners and remove the waste the findings show, then hand over routines your teams keep running.",
+      "outline": [
+        {
+          "text": "Cost allocation to owners through tags, accounts and shared-cost rules",
+          "scopes": [
+            "COST-01",
+            "AIR-08"
+          ]
+        },
+        {
+          "text": "Budgets and anomaly alerts routed to owners",
+          "scopes": [
+            "COST-02"
+          ]
+        },
+        {
+          "text": "Rightsizing, idle resource removal and schedules for non-production",
+          "scopes": [
+            "PERF-03",
+            "COST-04",
+            "COST-05",
+            "SUS-02"
+          ]
+        },
+        {
+          "text": "Commitment coverage and utilisation targets",
+          "scopes": [
+            "COST-03"
+          ]
+        },
+        {
+          "text": "Storage tiering and expiry by policy",
+          "scopes": [
+            "COST-06",
+            "SUS-03"
+          ]
+        }
+      ],
+      "indicativeScope": "6–8 weeks"
+    },
+    {
+      "id": "REF.FINOPS_IQ",
+      "name": "FinOps IQ",
+      "practice": "FinOps",
+      "type": "Route",
+      "purpose": "The cost pillar is below level 2: FinOps IQ assesses the full FinOps practice and its value case.",
+      "outline": [],
+      "indicativeScope": null
+    },
+    {
+      "id": "REF.RESILIENCE_IQ",
+      "name": "Resilience IQ",
+      "practice": "Resilience Engineering",
+      "type": "Route",
+      "purpose": "Recovery objectives, backups or disaster recovery testing are below target: Resilience IQ assesses business continuity and recovery in depth.",
+      "outline": [],
+      "indicativeScope": null
+    },
+    {
+      "id": "REF.SOVEREIGN_IQ",
+      "name": "Sovereign IQ",
+      "practice": "Sovereignty and Compliance",
+      "type": "Route",
+      "purpose": "Data location or AI data handling needs a view of the laws that apply: Sovereign IQ assesses sovereignty and compliance exposure.",
+      "outline": [],
+      "indicativeScope": null
+    }
+  ]
+}

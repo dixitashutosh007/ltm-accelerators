@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "claims": [
     {
       "id": "CLM-SOV-001",
@@ -5755,7 +5755,8 @@
     {
       "id": "CLM-FIN-060",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -5877,7 +5878,8 @@
     {
       "id": "CLM-FIN-065",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -6067,7 +6069,8 @@
     {
       "id": "CLM-FIN-082",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -6092,7 +6095,8 @@
     {
       "id": "CLM-FIN-083",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -6217,7 +6221,8 @@
     {
       "id": "CLM-FIN-088",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -6320,7 +6325,8 @@
     {
       "id": "CLM-FIN-092",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -6342,7 +6348,8 @@
     {
       "id": "CLM-FIN-093",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8165,7 +8172,8 @@
     {
       "id": "CLM-FIN-181",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8190,7 +8198,8 @@
     {
       "id": "CLM-FIN-182",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8215,7 +8224,8 @@
     {
       "id": "CLM-FIN-183",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8264,7 +8274,8 @@
     {
       "id": "CLM-FIN-185",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8446,7 +8457,8 @@
     {
       "id": "CLM-FIN-193",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8468,7 +8480,8 @@
     {
       "id": "CLM-FIN-194",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8490,7 +8503,8 @@
     {
       "id": "CLM-FIN-195",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8512,7 +8526,8 @@
     {
       "id": "CLM-FIN-196",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8534,7 +8549,8 @@
     {
       "id": "CLM-FIN-197",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8669,7 +8685,8 @@
     {
       "id": "CLM-FIN-203",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8691,7 +8708,8 @@
     {
       "id": "CLM-FIN-204",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8716,7 +8734,8 @@
     {
       "id": "CLM-FIN-205",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8829,7 +8848,8 @@
     {
       "id": "CLM-FIN-210",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8855,7 +8875,8 @@
     {
       "id": "CLM-FIN-211",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -8877,7 +8898,8 @@
     {
       "id": "CLM-FIN-212",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -9595,7 +9617,8 @@
     {
       "id": "CLM-FIN-242",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -9620,7 +9643,8 @@
     {
       "id": "CLM-FIN-243",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -9667,7 +9691,8 @@
     {
       "id": "CLM-FIN-245",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -9714,7 +9739,8 @@
     {
       "id": "CLM-FIN-247",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -9786,7 +9812,8 @@
     {
       "id": "CLM-FIN-250",
       "accelerators": [
-        "finops-iq"
+        "finops-iq",
+        "well-architected-iq"
       ],
       "kind": "provider",
       "jurisdiction": "global",
@@ -15674,6 +15701,1649 @@
       "nextReview": "2027-06-21",
       "basisNote": "LTM heuristic. The level ranges follow the catalogue's maturity anchors; the 30-day age limit is an LTM choice (W3-DESIGN.md, E4, E7). The provider API behaviour each check relies on is cited per rule in collector-rules.json and is unverified until the sandbox runs (E8). The owner-tag cap (below half of resources tagged allows at most level 2) reads the catalogue's 'most' as more than half; it is an LTM heuristic (practice review P1).",
       "notes": "Referenced from well-architected-iq/collector-rules.json (claimIds). Practice-lead review of every rule is planned in W3d. W3b (22 Dec 2026) adds 18 Azure checks under the same rules (collector rules 0.2.0). W3c (22 Dec 2026) adds 14 Google Cloud and 12 OCI checks under the same rules (collector rules 0.3.0). W3d (22 Dec 2026) adds the optional billing grant (E9) and 19 checks that inform only (collector rules 0.4.0, 81 checks in all), and tightens three bounds after a rule review. The W3 practice review (W3-PRACTICE-REVIEW.md, owner decisions D1-D8 accepted 22 Dec 2026) removed or moved caps that could wrongly limit a well-run client, made billing opt-in, keyed the scope hash per engagement and added two REL-11 checks (collector rules 0.5.0, 83 checks)."
+    },
+    {
+      "id": "CLM-WAF-014",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ's roadmap uses LTM planning estimates, not measured durations: effort S takes 1 to 2 months, M 2 to 4 months and L 4 to 9 months. Actions fall into three waves: Now (months 1 to 3) for Critical findings, High findings on a control that caps its pillar, and Unknown answers on a capping control (to find out); Next (months 4 to 9) for other High and for Medium findings; Later (months 10 to 18) for Low findings. A dependent action starts once its prerequisite is expected to reach its milestone. Owner roles, milestones, KPIs and dependencies per control are LTM practice judgement. Discovery and a statement of work replace them.",
+      "source": {
+        "url": "https://github.com/dixitashutosh007/ltm-accelerators/blob/main/docs/well-architected-iq/W4-DESIGN.md",
+        "title": "Well-Architected IQ W4 report design",
+        "article": "Sections 4 and 5; decisions H3 to H6",
+        "publisher": "LTM"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": false,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "LTM heuristic, accepted by the product owner on 22 Dec 2026 (H3 to H6). Drafted by LTM; the practice leads review the records in W4c. What would change them: delivery data from completed engagements."
+    },
+    {
+      "id": "CLM-WAF-015",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "How LTM can help for Well-Architected IQ: generic offerings typed advisory, implementation, transformation (managed run service) or advisory then transformation, each with a purpose and an execution outline, plus routes to FinOps IQ, Resilience IQ and Sovereign IQ when their conditions hold. Indicative scope appears only in the consultant's statement of work draft and is an LTM heuristic to agree per engagement.",
+      "source": {
+        "url": "https://github.com/dixitashutosh007/ltm-accelerators/blob/main/docs/well-architected-iq/W4-DESIGN.md",
+        "title": "Well-Architected IQ W4 report design",
+        "article": "Section 6; decision H8",
+        "publisher": "LTM"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": false,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "Practice judgement, accepted by the product owner on 22 Dec 2026 (H8); the practice leads confirm the catalogue in W4c."
+    },
+    {
+      "id": "CLM-WAF-016",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "heuristic",
+      "jurisdiction": "global",
+      "statement": "Well-Architected IQ technical execution: the vendor-neutral approach for each control, and the actions for process controls (responsibilities, recovery objectives, performance targets, region choice, AI agents in operations, AI risk governance), are LTM practice judgement. Provider options cite their own claims. Options are indicative and are confirmed per engagement for the client's regions and terms.",
+      "source": {
+        "url": "https://github.com/dixitashutosh007/ltm-accelerators/blob/main/docs/well-architected-iq/W4-DESIGN.md",
+        "title": "Well-Architected IQ W4 report design",
+        "article": "Section 7; decision H7",
+        "publisher": "LTM"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": false,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21",
+      "basisNote": "Practice judgement, accepted by the product owner on 22 Dec 2026 (H7); the practice leads review the entries in W4c."
+    },
+    {
+      "id": "CLM-WAF-020",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google publishes the carbon-free energy percentage and grid carbon intensity of each Google Cloud region.",
+      "source": {
+        "url": "https://cloud.google.com/sustainability/region-carbon",
+        "title": "Google Cloud: Carbon free energy for Google Cloud regions",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-021",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Organizations tag policies standardise tags on resources across the accounts of an organisation.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html",
+        "title": "AWS Organizations User Guide: Tag policies",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-022",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud Asset Inventory keeps a history of Google Cloud asset metadata that can be searched and exported.",
+      "source": {
+        "url": "https://docs.cloud.google.com/asset-inventory/docs/asset-inventory-overview",
+        "title": "Cloud Asset Inventory overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-023",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI tag defaults apply a defined tag automatically to every resource created in a compartment, and can require users to supply the tag value.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Tagging/Tasks/managingtagdefaults.htm",
+        "title": "OCI documentation: Managing tag defaults",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-024",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "CloudWatch cross-account observability lets a monitoring account view the metrics, logs and traces of linked source accounts.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html",
+        "title": "Amazon CloudWatch User Guide: CloudWatch cross-account observability",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-025",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Application Insights collects application telemetry through the Azure Monitor OpenTelemetry distro.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable",
+        "title": "Azure Monitor: Enable Azure Monitor OpenTelemetry",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-026",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "A Cloud Monitoring metrics scope lets one scoping project view the metrics of several Google Cloud projects.",
+      "source": {
+        "url": "https://docs.cloud.google.com/monitoring/settings",
+        "title": "Cloud Monitoring: Metrics scopes overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-027",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Application Performance Monitoring provides tracing and monitoring of applications.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/application-performance-monitoring/home.htm",
+        "title": "OCI documentation: Application Performance Monitoring",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-028",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Control Tower sets up and governs a multi-account AWS environment (a landing zone) following prescriptive best practices.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html",
+        "title": "AWS Control Tower User Guide: What is AWS Control Tower?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-029",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An Azure landing zone is an environment that follows design principles across eight design areas, with platform and application landing zones organised in management groups.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/",
+        "title": "Cloud Adoption Framework: What is an Azure landing zone?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-030",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google publishes an enterprise foundations blueprint, with Terraform code, for the organisation structure, identity, networking, logging and controls of a Google Cloud foundation.",
+      "source": {
+        "url": "https://docs.cloud.google.com/architecture/blueprints/security-foundations",
+        "title": "Google Cloud: Enterprise foundations blueprint",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-031",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Oracle publishes the OCI Core Landing Zone as Terraform code that deploys a compartment structure, identity, networking and security services aligned with the CIS OCI benchmark.",
+      "source": {
+        "url": "https://github.com/oci-landing-zones/terraform-oci-core-landingzone",
+        "title": "OCI Landing Zones: terraform-oci-core-landingzone (GitHub)",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-032",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The AWS Foundational Security Best Practices standard in Security Hub is a set of controls that detect when AWS accounts and resources deviate from security best practices.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/fsbp-standard.html",
+        "title": "AWS Security Hub: AWS Foundational Security Best Practices standard",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-033",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Defender for Cloud assesses resources against the Microsoft cloud security benchmark by default and against other compliance standards that can be added.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-regulatory-compliance-standards",
+        "title": "Microsoft Defender for Cloud: Regulatory compliance standards",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-034",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Security Health Analytics, a built-in service of Security Command Center, scans cloud resources for common misconfigurations.",
+      "source": {
+        "url": "https://docs.cloud.google.com/security-command-center/docs/concepts-security-health-analytics",
+        "title": "Security Command Center: Security Health Analytics overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-035",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Cloud Guard monitors tenancies for security weaknesses in configuration and activity, using detectors and responders.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/cloud-guard/home.htm",
+        "title": "OCI documentation: Cloud Guard",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-036",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS IAM Identity Center connects a workforce identity source and gives users single sign-on access to AWS accounts and applications.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html",
+        "title": "AWS IAM Identity Center User Guide: What is IAM Identity Center?",
+        "publisher": "AWS",
+        "secondaryUrls": [
+          "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+        ]
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-037",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "A Microsoft Entra Conditional Access authentication strength specifies which combinations of authentication methods can be used, including a built-in phishing-resistant MFA strength.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths",
+        "title": "Microsoft Entra: Conditional Access authentication strength",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-038",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Workforce Identity Federation lets users from an external identity provider sign in to Google Cloud without synchronising them to Cloud Identity.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/workforce-identity-federation",
+        "title": "Google Cloud IAM: Workforce Identity Federation",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-039",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI IAM identity domains support multifactor authentication for sign-in, configured through sign-on policies.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Identity/mfa/understand-multi-factor-authentication.htm",
+        "title": "OCI IAM: Multifactor authentication",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-040",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS KMS supports automatic rotation of the key material of customer managed keys.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+        "title": "AWS KMS Developer Guide: Rotate AWS KMS keys",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-041",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Key Vault key rotation policies rotate cryptographic keys automatically at a set interval.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/key-vault/keys/how-to-configure-key-rotation",
+        "title": "Azure Key Vault: Configure cryptographic key auto-rotation",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-042",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Customer-managed encryption keys are keys in Cloud KMS that the customer controls and uses to protect data at rest in Google Cloud services.",
+      "source": {
+        "url": "https://docs.cloud.google.com/kms/docs/cmek",
+        "title": "Cloud KMS: Customer-managed encryption keys (CMEK)",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-043",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Vault manages encryption keys and secrets, including master encryption keys that protect data in other OCI services.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/KeyManagement/home.htm",
+        "title": "OCI documentation: Vault",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-044",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An organisation trail in AWS CloudTrail logs events for the management account and every member account of an organisation.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html",
+        "title": "AWS CloudTrail User Guide: Creating a trail for an organization",
+        "publisher": "AWS",
+        "secondaryUrls": [
+          "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html"
+        ]
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-045",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Sentinel is a cloud-native security information and event management (SIEM) solution.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/sentinel/overview",
+        "title": "Microsoft Sentinel: What is Microsoft Sentinel?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-046",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An aggregated sink at organisation or folder level routes log entries from all the projects and folders below it.",
+      "source": {
+        "url": "https://docs.cloud.google.com/logging/docs/export/aggregated_sinks",
+        "title": "Cloud Logging: Aggregated sinks overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-047",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The OCI Audit service records calls to supported OCI public API endpoints as log events.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Audit/home.htm",
+        "title": "OCI documentation: Audit",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-048",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon S3 Block Public Access settings at account and bucket level override other permissions to block public access to S3 resources.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+        "title": "Amazon S3 User Guide: Blocking public access to your Amazon S3 storage",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-049",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Anonymous read access to blob data can be disallowed for a storage account, and Azure Policy can audit or enforce this.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent",
+        "title": "Azure Storage: Remediate anonymous read access to blob data",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-050",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Public access prevention protects Cloud Storage buckets and objects from being exposed to the public, and can be enforced by organisation policy.",
+      "source": {
+        "url": "https://docs.cloud.google.com/storage/docs/public-access-prevention",
+        "title": "Cloud Storage: Public access prevention",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-051",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Security Zones policies deny actions that weaken security, including making Object Storage buckets public.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/security-zone/using/security-zone-policies.htm",
+        "title": "OCI documentation: Security zone policies",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-052",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Backup Vault Lock in compliance mode prevents anyone, including the root user, from deleting backups or changing retention once the grace time ends.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html",
+        "title": "AWS Backup Developer Guide: AWS Backup Vault Lock",
+        "publisher": "AWS",
+        "secondaryUrls": [
+          "https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing.html"
+        ]
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-053",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An immutable Azure Backup vault blocks operations that could lose recovery points, and once locked, immutability cannot be turned off.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept",
+        "title": "Azure Backup: Immutable vault concept",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-054",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "A Backup and DR Service backup vault stores backups in an isolated, immutable form with an enforced minimum retention period.",
+      "source": {
+        "url": "https://docs.cloud.google.com/backup-disaster-recovery/docs/concepts/backup-vault",
+        "title": "Backup and DR Service: Backup vault overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-055",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Object Storage retention rules keep objects from being changed or deleted for a set period, and a locked rule cannot be removed or shortened.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/usingretentionrules.htm",
+        "title": "OCI Object Storage: Using retention rules",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-056",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Elastic Disaster Recovery replicates servers to AWS and supports non-disruptive recovery drills as well as recovery and failback.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html",
+        "title": "AWS Elastic Disaster Recovery User Guide: What is Elastic Disaster Recovery?",
+        "publisher": "AWS",
+        "secondaryUrls": [
+          "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html"
+        ]
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-057",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Site Recovery runs test failovers as disaster recovery drills without data loss or downtime to production.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-test-failover-to-azure",
+        "title": "Azure Site Recovery: Run a test failover (disaster recovery drill)",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-058",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google's disaster recovery planning guide covers recovery time and recovery point objectives and advises testing the recovery plan regularly.",
+      "source": {
+        "url": "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide",
+        "title": "Google Cloud: Disaster recovery planning guide",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-059",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Full Stack Disaster Recovery orchestrates and manages disaster recovery for all layers of an application stack, including infrastructure, middleware, database and application.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/disaster-recovery/index.html",
+        "title": "OCI documentation: Full Stack Disaster Recovery",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-060",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Compute Engine provides machine type recommendations to resize VMs based on their observed CPU and memory use.",
+      "source": {
+        "url": "https://docs.cloud.google.com/compute/docs/instances/apply-machine-type-recommendations-for-instances",
+        "title": "Compute Engine: Apply machine type recommendations for VMs",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-061",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon EC2 general purpose instance families include families that run on AWS Graviton (Arm-based) processors.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/ec2/latest/instancetypes/gp.html",
+        "title": "Amazon EC2 Instance Types: Specifications for general purpose instances",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-062",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Dpsv6-series virtual machines run on the Azure Cobalt 100 Arm-based processor.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dpsv6-series",
+        "title": "Azure virtual machines: Dpsv6 sizes series",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-063",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The Compute Engine C4A machine series runs on Google Axion Arm-based processors.",
+      "source": {
+        "url": "https://docs.cloud.google.com/compute/docs/general-purpose-machines",
+        "title": "Compute Engine: General-purpose machine family",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-064",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI offers Arm-based compute shapes with Ampere processors.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Compute/References/arm.htm",
+        "title": "OCI Compute: Arm-based compute",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-065",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The AWS Sustainability service shows the carbon emissions of AWS usage over time, by scope, AWS Region and service.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/sustainability/latest/userguide/what-is-sustainability.html",
+        "title": "AWS Sustainability User Guide: What is AWS Sustainability?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-066",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure carbon optimization shows the estimated carbon emissions of Azure resources.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/carbon-optimization/overview",
+        "title": "Carbon optimization in Azure: overview",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-067",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google Cloud Carbon Footprint reports the estimated carbon emissions of Google Cloud usage, with an export to BigQuery.",
+      "source": {
+        "url": "https://docs.cloud.google.com/carbon-footprint/docs/view-carbon-data",
+        "title": "Google Cloud Carbon Footprint: View Carbon Footprint data",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-068",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI provides reports of the estimated carbon emissions of OCI usage.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/emissions-management.htm",
+        "title": "OCI documentation: Carbon emissions",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-069",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS CloudFormation models, provisions and manages AWS resources as code in templates.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+        "title": "AWS CloudFormation User Guide: What is CloudFormation?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-070",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Bicep is a domain-specific language that uses declarative syntax to deploy Azure resources.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+        "title": "Azure Resource Manager: What is Bicep?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-071",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Infrastructure Manager automates the deployment and management of Google Cloud resources with Terraform.",
+      "source": {
+        "url": "https://docs.cloud.google.com/infrastructure-manager/docs/overview",
+        "title": "Infrastructure Manager overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-072",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Resource Manager automates the provisioning of OCI resources with Terraform.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/ResourceManager/Concepts/resourcemanager.htm",
+        "title": "OCI documentation: Overview of Resource Manager",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-073",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An IAM OIDC identity provider lets identities from an OpenID Connect provider assume IAM roles without long-term AWS credentials.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html",
+        "title": "AWS IAM User Guide: Create an OpenID Connect (OIDC) identity provider",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-074",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Workload identity federation lets software outside Azure, such as GitHub Actions, access Microsoft Entra protected resources without managing secrets.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation",
+        "title": "Microsoft Entra Workload ID: Workload identity federation",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-075",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Workload Identity Federation lets deployment pipelines authenticate to Google Cloud without service account keys.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines",
+        "title": "Google Cloud IAM: Workload Identity Federation with deployment pipelines",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-076",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI DevOps provides build and deployment pipelines for applications on OCI.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/devops/using/home.htm",
+        "title": "OCI documentation: DevOps",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-077",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Organization Policy custom constraints let administrators define their own conditions on resource fields for supported services.",
+      "source": {
+        "url": "https://docs.cloud.google.com/organization-policy/create-custom-constraints",
+        "title": "Organization Policy: Create custom constraints",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-078",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Security Zones enforce security policies on compartments and deny actions that violate them.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/security-zone/home.htm",
+        "title": "OCI documentation: Security Zones",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-079",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon Macie uses machine learning and pattern matching to discover sensitive data in Amazon S3.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+        "title": "Amazon Macie User Guide: What is Amazon Macie?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-080",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure AI Search supports document-level access control so that search results are trimmed to what the user is permitted to see.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview",
+        "title": "Azure AI Search (Foundry IQ): Document-level access control",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-081",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "BigQuery column-level access control restricts access to sensitive columns with policy tags.",
+      "source": {
+        "url": "https://docs.cloud.google.com/bigquery/docs/column-level-security-intro",
+        "title": "BigQuery: Introduction to column-level access control",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-082",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Oracle Data Safe protects sensitive and regulated data in Oracle Cloud databases, with features including data discovery and data masking.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/data-safe/index.html",
+        "title": "OCI documentation: Data Safe",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-083",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon Bedrock can be reached through interface VPC endpoints powered by AWS PrivateLink, without traffic crossing the internet.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html",
+        "title": "Amazon Bedrock User Guide: Use interface VPC endpoints (AWS PrivateLink)",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-084",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft documents how prompts and completions are processed and stored for Azure OpenAI, including abuse monitoring.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy",
+        "title": "Microsoft Foundry: Data, privacy and security for Foundry Models sold by Azure",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-085",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "VPC Service Controls define service perimeters that reduce the risk of data exfiltration from Google Cloud services.",
+      "source": {
+        "url": "https://docs.cloud.google.com/vpc-service-controls/docs/overview",
+        "title": "VPC Service Controls overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-086",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Generative AI is a managed service that provides large language models, with dedicated AI clusters for fine-tuning and hosting.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/generative-ai/overview.htm",
+        "title": "OCI documentation: Generative AI overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-087",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon Bedrock Guardrails filter harmful content, denied topics, sensitive information and prompt attacks in generative AI applications.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+        "title": "Amazon Bedrock User Guide: Detect and filter harmful content by using Amazon Bedrock Guardrails",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-088",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure AI Content Safety detects harmful content in applications, and Prompt Shields detect prompt injection attacks.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview",
+        "title": "Azure AI Content Safety: What is Azure AI Content Safety?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-089",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Model Armor screens large language model prompts and responses for security and safety risks, including prompt injection.",
+      "source": {
+        "url": "https://docs.cloud.google.com/model-armor/overview",
+        "title": "Model Armor overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-090",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Generative AI provides guardrails for content moderation, prompt injection and personally identifiable information.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/generative-ai/guardrails.htm",
+        "title": "OCI Generative AI: Guardrails",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-22",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22",
+      "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
     }
   ]
 }

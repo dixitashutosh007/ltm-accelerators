@@ -4,3 +4,4 @@ export * from './contract';
 export * from './client-view';
 export * from './page-schema';
 export * from './collector';
+export * from './delivery';

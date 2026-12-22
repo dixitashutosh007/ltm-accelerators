@@ -1,6 +1,6 @@
 # Well-Architected IQ W4: report, design
 
-**Date:** 22 Dec 2026. **Status:** draft for the owner's decisions (section 10). Nothing is built yet.
+**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b next.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), section 8 (output) and phase W4. **Builds on:** engine 0.4.0 and catalogue 0.5.1 ([W2-DESIGN.md](W2-DESIGN.md)), collector rules 0.5.0 ([W3-DESIGN.md](W3-DESIGN.md)).
 
 W4 turns a scored assessment into what the client receives:
@@ -197,6 +197,8 @@ The AI review (Layer 2) is not in W4 (decision H11).
 
 ## 10. Decisions for the owner
 
+**Owner, 22 Dec 2026:** all twelve accepted with the recommended default (a).
+
 | # | Decision | Options | Recommended default |
 |---|---|---|---|
 | H1 | How the report is produced | (a) A POST endpoint that re-scores the assessment the page sends; (b) store assessments on the server first | **(a)**: keeps W2 decision D7 (assessments live in the consultant's files) and adds no client data at rest |
@@ -217,3 +219,34 @@ The AI review (Layer 2) is not in W4 (decision H11).
 - **No scoring change:** engine golden outputs stay as they are.
 - **One addition to the result:** a `delivery` block, with the wave, start month and offering for each finding. It is computed from the delivery library, so the screen can show the roadmap too. The block is new, so the golden files for the result gain it and the diff is explained.
 - **Cloud data:** unchanged until checks are verified (E8).
+
+## 12. W4a as built (22 Dec 2026)
+
+| Item | Where | What it holds |
+|---|---|---|
+| Delivery library | `accelerators/well-architected-iq/catalogue/delivery.json` | 73 records, one per control: owner role, effort, dependencies, milestone, KPI, key risk, CIO decision, offering, first action when the answer was Unknown. Version 1.0.0, status draft until W4c |
+| Offerings | `offerings/well-architected-iq.json` | Eight offerings and three routes (below) |
+| Playbook | `playbook/well-architected-iq.json` | 94 platform-level entries: 22 technical controls × 4 clouds, and 6 process controls with one `any` entry each (OPS-02, REL-01, PERF-01, SUS-01, AUTO-08, AIR-07) |
+| Loader and checks | `accelerators/well-architected-iq/delivery.ts` | `WAIQ_DELIVERY`, `WAIQ_OFFERINGS`, `WAIQ_PLAYBOOK`, `validateDelivery()` |
+| Claims | `claims/claims-register.json` | CLM-WAF-014 (delivery estimates), CLM-WAF-015 (offerings), CLM-WAF-016 (playbook approaches), and CLM-WAF-020 to 090: 71 provider claims. 27 existing FinOps IQ provider claims are reused for cost and guardrail options |
+| Tests | `test/well-architected-iq-w4a.test.ts` | 16 tests (below) |
+
+**Changes from the design, and why:**
+1. **Duration comes from effort.** Records carry effort only. The library holds one scale: S 1–2 months, M 2–4, L 4–9. This means one estimate to review instead of 73.
+2. **An eighth offering, `OFF.FIN.OPTIMISE`** (cloud cost optimisation sprint). Without it, cost findings that do not trigger the FinOps IQ route had no offering.
+3. **Routes are not mapped from records.** Each delivery record maps to an `OFF.*` offering. The three routes apply when their conditions hold, as stated in the catalogue rule. The validator refuses a route in a record.
+4. **No dependency on the landing zone for security findings.** SEC-05, SEC-09 and AUTO-03 do not wait for OPS-07, because centralised audit logging and guardrails should not slip to after a landing zone that takes 4–9 months.
+
+**Sources.** Every provider page was fetched on 22 Dec 2026. Each claim's key terms were checked against the page text, and six moved pages were replaced with their current URLs. The OCI landing zone source is the Oracle-owned GitHub repository, checked through its README. Provider claims are volatile and due for review by 22 Mar 2027.
+
+**Tests:**
+- the shared offering and playbook checks;
+- `validateDelivery`, including a test that it catches a cycle, a route in a record, a missing record and a wave gap;
+- every executive control covered on all four clouds;
+- technical controls have one entry per cloud, and process controls one `any` entry;
+- every cloud option is sourced in a verified provider claim;
+- a verification step names the collector only where a collector rule reads that control on that cloud (this caught eight steps in the draft);
+- outline scopes name only controls that map to that offering;
+- no banned or sales language.
+
+**Next: W4b.** The report and backlog builders, the `maturity` unit, the report endpoint, the page buttons, the report checks and the report golden files.

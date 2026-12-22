@@ -1,0 +1,999 @@
+{
+  "catalogueVersion": "1.0.0",
+  "status": "draft",
+  "statusAsOf": "2026-12-22",
+  "note": "Delivery library (W4a, decision H6): for each control, the owner role, effort, dependencies, milestone, KPI, key risk, the decision it asks of the CIO, the offering it maps to, and the first action when the answer was Unknown. Effort, duration and waves are LTM planning estimates (CLM-WAF-014); the practice leads review the records in W4c.",
+  "claimIds": [
+    "CLM-WAF-014"
+  ],
+  "effortScale": {
+    "S": {
+      "durationMonths": [
+        1,
+        2
+      ]
+    },
+    "M": {
+      "durationMonths": [
+        2,
+        4
+      ]
+    },
+    "L": {
+      "durationMonths": [
+        4,
+        9
+      ]
+    }
+  },
+  "waves": [
+    {
+      "id": "now",
+      "name": "Now",
+      "months": [
+        1,
+        3
+      ],
+      "takes": "Critical findings; High findings on a control that caps its pillar; Unknown answers on a capping control, as a find-out action"
+    },
+    {
+      "id": "next",
+      "name": "Next",
+      "months": [
+        4,
+        9
+      ],
+      "takes": "Other High findings, and Medium findings"
+    },
+    {
+      "id": "later",
+      "name": "Later",
+      "months": [
+        10,
+        18
+      ],
+      "takes": "Low findings, and actions whose prerequisite ends after month 9"
+    }
+  ],
+  "records": [
+    {
+      "control": "OPS-01",
+      "ownerRole": "Head of cloud platform",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "An owner tag standard is published and applied to production resources, with untagged resources reported weekly",
+      "kpi": "Share of production resources with a named owner tag",
+      "risk": "Tags are applied once and then decay without enforcement",
+      "decision": "Make a named owner mandatory for every production workload and account",
+      "offering": "OFF.CLOUD.LANDING_ZONE",
+      "unknownAction": "Find out who owns each production account and workload today"
+    },
+    {
+      "control": "OPS-02",
+      "ownerRole": "Head of IT operations",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "A responsibility matrix covers each cloud service in use, across internal teams, suppliers and providers, and is reflected in supplier contracts and on-call rotas",
+      "kpi": "Share of production services with a named responsible team for each operational task",
+      "risk": "Supplier contracts lag behind the matrix and leave gaps during incidents",
+      "decision": "Agree who is responsible for running each part of the cloud, including suppliers",
+      "offering": "OFF.CLOUD.MANAGED",
+      "unknownAction": "Collect the current supplier contracts and on-call rotas to see who runs what"
+    },
+    {
+      "control": "OPS-03",
+      "ownerRole": "Head of site reliability engineering",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Logs, metrics and traces from every critical workload reach one platform, and one request can be followed across services",
+      "kpi": "Share of critical workloads with correlated logs, metrics and traces",
+      "risk": "Data volumes, and the cost of storing them, grow faster than planned",
+      "decision": "Fund one observability platform for every critical workload",
+      "offering": "OFF.OPS.OBSERVABILITY",
+      "unknownAction": "List where each critical workload sends its logs, metrics and traces today"
+    },
+    {
+      "control": "OPS-04",
+      "ownerRole": "Head of IT operations",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Every significant incident has a review within ten working days, with actions tracked to closure",
+      "kpi": "Share of significant incidents reviewed, and share of review actions closed on time",
+      "risk": "Reviews turn into blame and teams stop reporting incidents",
+      "decision": "Require a blameless review for every significant incident",
+      "offering": "OFF.OPS.OBSERVABILITY",
+      "unknownAction": "Collect the last quarter's significant incidents and what followed each"
+    },
+    {
+      "control": "OPS-05",
+      "ownerRole": "Head of engineering",
+      "effort": "M",
+      "dependsOn": [
+        "AUTO-02"
+      ],
+      "milestone": "Production changes for critical workloads ship in small steps with automated health checks and automatic rollback",
+      "kpi": "Change failure rate and time to restore service after a failed change",
+      "risk": "Teams without pipelines cannot adopt progressive delivery",
+      "decision": "Make small, reversible releases the standard for critical workloads",
+      "offering": "OFF.AUTO.PLATFORM",
+      "unknownAction": "Find out how changes reach production for each critical workload"
+    },
+    {
+      "control": "OPS-06",
+      "ownerRole": "Head of IT operations",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "A readiness checklist with sign-off is required before any workload goes live",
+      "kpi": "Share of go-lives in the period that passed the readiness review",
+      "risk": "The review becomes a box-ticking step late in the project",
+      "decision": "Make an operational readiness review a condition of go-live",
+      "offering": "OFF.CLOUD.MANAGED",
+      "unknownAction": "Find out what checks a workload passes before it goes live"
+    },
+    {
+      "control": "OPS-07",
+      "ownerRole": "Head of cloud platform",
+      "effort": "L",
+      "dependsOn": [],
+      "milestone": "Every account, subscription, project and compartment sits in a governed hierarchy, with shared identity, logging and networking held centrally",
+      "kpi": "Share of accounts, subscriptions, projects and compartments outside the governed hierarchy",
+      "risk": "Moving existing accounts can break pipelines and network routes",
+      "decision": "Fund a governed landing zone as the platform for every workload",
+      "offering": "OFF.CLOUD.LANDING_ZONE",
+      "unknownAction": "Map how accounts, subscriptions, projects and compartments are organised and governed today"
+    },
+    {
+      "control": "OPS-08",
+      "ownerRole": "Head of IT operations",
+      "effort": "S",
+      "dependsOn": [
+        "OPS-03"
+      ],
+      "milestone": "Operational measures are reviewed monthly with engineering and the business, and improvements are planned from them",
+      "kpi": "Share of improvement actions from operational reviews completed in the quarter",
+      "risk": "Measures are reported but nobody acts on them",
+      "decision": "Hold a monthly operations review with engineering and the business",
+      "offering": "OFF.OPS.OBSERVABILITY",
+      "unknownAction": "Find out which operational measures are tracked and who sees them"
+    },
+    {
+      "control": "OPS-09",
+      "ownerRole": "Head of IT operations",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Provider support plans match workload criticality, and provider health events reach the on-call team",
+      "kpi": "Share of critical workloads covered by a support plan that matches their tier",
+      "risk": "Support costs rise without a link to workload criticality",
+      "decision": "Match provider support plans to the criticality of the workloads",
+      "offering": "OFF.CLOUD.MANAGED",
+      "unknownAction": "Collect the provider support plans in place and how health events are routed"
+    },
+    {
+      "control": "SEC-01",
+      "ownerRole": "Chief information security officer",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "A written security baseline is measured continuously in every account and cloud, and reported to leadership monthly",
+      "kpi": "Share of accounts measured against the baseline, and the baseline pass rate",
+      "risk": "Findings pile up faster than teams can fix them",
+      "decision": "Adopt one security baseline for every cloud and report it to leadership",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "Find out which security standard each cloud is measured against today"
+    },
+    {
+      "control": "SEC-02",
+      "ownerRole": "Chief information security officer",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Everyone signs in through the central identity provider with phishing-resistant multi-factor authentication, and no user holds long-lived access keys",
+      "kpi": "Share of cloud users signing in through the central identity provider with phishing-resistant MFA",
+      "risk": "Break-glass and service accounts are missed and remain a gap",
+      "decision": "Require central sign-in with phishing-resistant MFA for everyone in the cloud",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "List how people sign in to each cloud and which accounts are outside the central identity provider"
+    },
+    {
+      "control": "SEC-03",
+      "ownerRole": "Chief information security officer",
+      "effort": "L",
+      "dependsOn": [
+        "SEC-02"
+      ],
+      "milestone": "Access is reviewed each quarter, unused permissions are removed, and privileged access is granted just in time",
+      "kpi": "Share of privileged roles granted just in time, and share of unused permissions removed",
+      "risk": "Removing permissions breaks automation that relied on them",
+      "decision": "Move privileged cloud access to just-in-time grants with regular reviews",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "Find out who holds standing privileged access in each cloud"
+    },
+    {
+      "control": "SEC-04",
+      "ownerRole": "Head of engineering",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Workloads use managed identities by default, and remaining secrets sit in a vault with rotation",
+      "kpi": "Number of secrets found in code or configuration, and share of secrets rotated on schedule",
+      "risk": "Legacy applications cannot use managed identities without change",
+      "decision": "Ban secrets in code and move workloads to managed identities",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "Find out where workloads keep their credentials today"
+    },
+    {
+      "control": "SEC-05",
+      "ownerRole": "Head of cloud platform",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Networks are segmented, management ports are closed to the internet, and internet entry points have web-application and DDoS protection",
+      "kpi": "Number of management ports open to the internet, and share of entry points behind web-application protection",
+      "risk": "Closing exposed ports interrupts suppliers who rely on them",
+      "decision": "Close internet exposure that is not needed, and protect every entry point",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "List the internet entry points and open management ports in each cloud"
+    },
+    {
+      "control": "SEC-06",
+      "ownerRole": "Head of data",
+      "effort": "L",
+      "dependsOn": [],
+      "milestone": "Data is classified, the classification is recorded on resources, and permitted locations are enforced by policy",
+      "kpi": "Share of data stores with a recorded classification",
+      "risk": "Classification stalls when business owners are not involved",
+      "decision": "Adopt a data classification scheme that sets controls and permitted locations",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "Find out whether a data classification scheme exists and where it is applied"
+    },
+    {
+      "control": "SEC-07",
+      "ownerRole": "Chief information security officer",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Data is encrypted at rest and in transit, sensitive data uses customer-managed keys with rotation, and key use is logged",
+      "kpi": "Share of storage encrypted, and share of sensitive data stores on customer-managed keys with rotation",
+      "risk": "Key mismanagement makes data unreadable",
+      "decision": "Require customer-managed keys for sensitive data, including AI resources",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "Find out how encryption keys are managed for sensitive data"
+    },
+    {
+      "control": "SEC-08",
+      "ownerRole": "Head of IT operations",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Hosts and containers use hardened images, are scanned continuously, and patch windows are met",
+      "kpi": "Share of critical vulnerabilities fixed within the agreed window",
+      "risk": "Patching causes outages where workloads are not tested against updates",
+      "decision": "Set patch windows by severity and hold teams to them",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "Find out how compute is patched and scanned today"
+    },
+    {
+      "control": "SEC-09",
+      "ownerRole": "Chief information security officer",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Audit logs from every account reach a protected central store, and threat detections are triaged by a monitored team",
+      "kpi": "Share of accounts sending audit logs to the protected store, and time to triage a detection",
+      "risk": "Alert volume overwhelms the team and real detections are missed",
+      "decision": "Centralise and protect audit logs, and staff a monitored detection team",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "Find out where audit logs go and who watches for threats"
+    },
+    {
+      "control": "SEC-10",
+      "ownerRole": "Chief information security officer",
+      "effort": "S",
+      "dependsOn": [
+        "SEC-09"
+      ],
+      "milestone": "Security incident playbooks, including regulator notice deadlines, are exercised at least once a year",
+      "kpi": "Playbooks exercised in the last 12 months, and actions from the exercise closed",
+      "risk": "Notification deadlines are missed because legal and communications are not in the exercise",
+      "decision": "Exercise the security incident playbooks yearly, with legal and communications",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "Collect the security incident playbooks and the date of the last exercise"
+    },
+    {
+      "control": "SEC-11",
+      "ownerRole": "Head of engineering",
+      "effort": "M",
+      "dependsOn": [
+        "AUTO-02"
+      ],
+      "milestone": "Code, dependency, image and infrastructure-code scanning run in every pipeline, with release gates on critical findings",
+      "kpi": "Share of pipelines with all four scans and a release gate",
+      "risk": "Gates block releases and teams bypass them",
+      "decision": "Build security scanning and release gates into every delivery pipeline",
+      "offering": "OFF.AUTO.PLATFORM",
+      "unknownAction": "Find out which scans run in the delivery pipelines today"
+    },
+    {
+      "control": "SEC-12",
+      "ownerRole": "Chief information security officer",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Public access to storage and snapshots is blocked by default in every account, with exceptions approved and recorded",
+      "kpi": "Number of public buckets and snapshots, and share of accounts with public access blocked by default",
+      "risk": "A blocked bucket breaks a website or partner feed that relied on it",
+      "decision": "Block public access to storage by default everywhere",
+      "offering": "OFF.SEC.POSTURE",
+      "unknownAction": "List the storage and snapshots that can be reached from the internet"
+    },
+    {
+      "control": "REL-01",
+      "ownerRole": "Business continuity manager",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Critical workloads are tiered, and recovery time and recovery point objectives are agreed with the business for each",
+      "kpi": "Share of critical workloads with agreed recovery objectives",
+      "risk": "Objectives are set by IT alone and do not reflect business impact",
+      "decision": "Agree recovery objectives for every critical workload with the business",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out which workloads are critical and what recovery the business expects"
+    },
+    {
+      "control": "REL-02",
+      "ownerRole": "Head of site reliability engineering",
+      "effort": "M",
+      "dependsOn": [
+        "REL-01"
+      ],
+      "milestone": "Every tier of each critical workload runs across zones, and zone failover has been tested",
+      "kpi": "Share of critical workload tiers running across zones",
+      "risk": "Single-zone databases are missed because the application tier looks resilient",
+      "decision": "Require critical workloads to survive the loss of a zone",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out which critical tiers run in one zone only"
+    },
+    {
+      "control": "REL-03",
+      "ownerRole": "Head of IT operations",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Backups are automated, restore-tested in the last 12 months, and an isolated retention-locked copy exists",
+      "kpi": "Share of critical data with a tested restore and an isolated locked copy",
+      "risk": "An untested restore fails when it is needed",
+      "decision": "Fund isolated, retention-locked backups with yearly restore tests",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out how backups are taken, where copies are kept and when a restore was last tested"
+    },
+    {
+      "control": "REL-04",
+      "ownerRole": "Business continuity manager",
+      "effort": "M",
+      "dependsOn": [
+        "REL-01",
+        "REL-11"
+      ],
+      "milestone": "An end-to-end disaster recovery test in the last 12 months met the recovery time and point objectives",
+      "kpi": "Share of critical workloads whose last test met their objectives",
+      "risk": "The test is scoped down until it no longer proves recovery",
+      "decision": "Run an end-to-end disaster recovery test against the objectives every year",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out when disaster recovery was last tested and what it showed"
+    },
+    {
+      "control": "REL-05",
+      "ownerRole": "Head of site reliability engineering",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Critical tiers scale automatically and have been load-tested to peak demand",
+      "kpi": "Share of critical tiers with automatic scaling tested to peak",
+      "risk": "Scaling limits or quotas stop scaling at peak",
+      "decision": "Require automatic scaling, tested to peak, for critical workloads",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out how each critical workload copes with peak demand"
+    },
+    {
+      "control": "REL-06",
+      "ownerRole": "Head of cloud platform",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Quotas are monitored with alerts before limits, and recovery-region quotas are sized for failover",
+      "kpi": "Number of quota-related incidents, and share of recovery regions with failover quotas",
+      "risk": "Recovery regions lack capacity when failover is needed",
+      "decision": "Monitor quotas and size the recovery region for failover",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out how service quotas are tracked in each cloud"
+    },
+    {
+      "control": "REL-07",
+      "ownerRole": "Enterprise architect",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Dependencies of each critical workload are mapped, failure modes analysed and resilience patterns applied",
+      "kpi": "Share of critical workloads with a current dependency map and failure-mode analysis",
+      "risk": "Hidden dependencies on shared services are missed",
+      "decision": "Map dependencies and design for failure in every critical workload",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out whether dependencies are documented for each critical workload"
+    },
+    {
+      "control": "REL-08",
+      "ownerRole": "Head of site reliability engineering",
+      "effort": "S",
+      "dependsOn": [
+        "OPS-03"
+      ],
+      "milestone": "User-facing service-level objectives are measured, and alerts fire on symptoms users feel",
+      "kpi": "Share of critical workloads with measured service-level objectives",
+      "risk": "Objectives are set without users' view and alerts stay noisy",
+      "decision": "Measure critical workloads against user-facing service-level objectives",
+      "offering": "OFF.OPS.OBSERVABILITY",
+      "unknownAction": "Find out how workload health is measured and alerted today"
+    },
+    {
+      "control": "REL-09",
+      "ownerRole": "Head of site reliability engineering",
+      "effort": "M",
+      "dependsOn": [
+        "REL-08"
+      ],
+      "milestone": "Fault-injection experiments run regularly, including in production, and their findings are fixed",
+      "kpi": "Experiments run in the quarter, and findings closed",
+      "risk": "An experiment without safeguards causes an outage",
+      "decision": "Introduce regular fault-injection testing with safeguards",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out whether resilience has ever been tested by injecting faults"
+    },
+    {
+      "control": "REL-10",
+      "ownerRole": "Enterprise architect",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Concentration on one provider or region is assessed, and exit plans exist for critical services",
+      "kpi": "Share of critical services with an assessed concentration risk and an exit plan",
+      "risk": "Exit plans are written but never tested",
+      "decision": "Assess provider and region concentration, and plan exit for critical services",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out which critical services depend on one provider or region"
+    },
+    {
+      "control": "REL-11",
+      "ownerRole": "Enterprise architect",
+      "effort": "L",
+      "dependsOn": [
+        "REL-01"
+      ],
+      "milestone": "The recovery strategy of each critical workload meets its objectives, with data, keys and capacity in the recovery location and a failback plan",
+      "kpi": "Share of critical workloads whose recovery strategy meets their objectives",
+      "risk": "Keys or identity are missing in the recovery location and recovery stalls",
+      "decision": "Fund recovery strategies that match the agreed objectives",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out what recovery strategy each critical workload uses"
+    },
+    {
+      "control": "REL-12",
+      "ownerRole": "Head of site reliability engineering",
+      "effort": "M",
+      "dependsOn": [
+        "REL-11"
+      ],
+      "milestone": "Recovery runbooks use only pre-provisioned capacity and data-plane actions, and an independent identity recovery path has been tested",
+      "kpi": "Share of runbooks free of control-plane dependencies, and date of the last identity recovery test",
+      "risk": "Recovery depends on a console or identity service that has failed too",
+      "decision": "Make recovery independent of the services that may have failed",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out what each recovery runbook relies on"
+    },
+    {
+      "control": "PERF-01",
+      "ownerRole": "Head of engineering",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Performance targets are set for every critical user journey and measured in production",
+      "kpi": "Share of critical journeys with a measured performance target",
+      "risk": "Targets are set too loosely to drive action",
+      "decision": "Set performance targets for every critical user journey",
+      "offering": "OFF.OPS.OBSERVABILITY",
+      "unknownAction": "Find out which user journeys are critical and how they perform today"
+    },
+    {
+      "control": "PERF-02",
+      "ownerRole": "Enterprise architect",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Service and pattern choices are documented for critical workloads, with managed services preferred where they meet requirements",
+      "kpi": "Share of critical workloads with a documented and reviewed architecture decision",
+      "risk": "Decisions stay undocumented and are hard to revisit",
+      "decision": "Require documented architecture decisions for critical workloads",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out how service and pattern choices are made and recorded"
+    },
+    {
+      "control": "PERF-03",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Rightsizing recommendations are acted on within a defined period, and new compute uses current generations by default",
+      "kpi": "Share of rightsizing recommendations acted on within the period, and share of compute on current generations",
+      "risk": "Teams resist rightsizing for fear of performance loss",
+      "decision": "Act on rightsizing recommendations within a set period",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out whether rightsizing recommendations are reviewed and by whom"
+    },
+    {
+      "control": "PERF-04",
+      "ownerRole": "Head of engineering",
+      "effort": "M",
+      "dependsOn": [
+        "PERF-01"
+      ],
+      "milestone": "Data stores use caching, replicas and partitioning where needed, and query performance is monitored",
+      "kpi": "Share of critical data stores with query performance monitored",
+      "risk": "Tuning one store moves the bottleneck elsewhere",
+      "decision": "Tune critical data stores to their access patterns",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out how critical data stores perform and are monitored"
+    },
+    {
+      "control": "PERF-05",
+      "ownerRole": "Head of cloud platform",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Placement, content delivery and private connectivity are designed for where users are",
+      "kpi": "Latency for users in each main location against target",
+      "risk": "Content delivery changes break caching or security rules",
+      "decision": "Design network paths and content delivery around where users are",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out where users are and how traffic reaches them"
+    },
+    {
+      "control": "PERF-06",
+      "ownerRole": "Head of engineering",
+      "effort": "M",
+      "dependsOn": [
+        "PERF-01",
+        "AUTO-02"
+      ],
+      "milestone": "Performance tests run in pipelines with pass or fail against the targets",
+      "kpi": "Share of critical workloads with automated performance tests in the pipeline",
+      "risk": "Test environments do not reflect production and results mislead",
+      "decision": "Test performance in the pipeline before every release of critical workloads",
+      "offering": "OFF.AUTO.PLATFORM",
+      "unknownAction": "Find out whether performance is tested before release"
+    },
+    {
+      "control": "PERF-07",
+      "ownerRole": "Head of engineering",
+      "effort": "S",
+      "dependsOn": [
+        "PERF-01"
+      ],
+      "milestone": "Performance regressions are detected automatically and optimisation work is planned from the data",
+      "kpi": "Regressions found before users reported them, as a share of all regressions",
+      "risk": "Optimisation work loses out to features",
+      "decision": "Plan optimisation work from performance data",
+      "offering": "OFF.OPS.OBSERVABILITY",
+      "unknownAction": "Find out how performance regressions are found today"
+    },
+    {
+      "control": "PERF-08",
+      "ownerRole": "Head of cloud platform",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Capacity is forecast ahead of known demand and reserved where needed, including scarce types",
+      "kpi": "Capacity shortfalls during known demand peaks",
+      "risk": "Reserved capacity goes unused when forecasts are wrong",
+      "decision": "Forecast and reserve capacity ahead of known demand",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out how capacity is planned for known peaks"
+    },
+    {
+      "control": "COST-01",
+      "ownerRole": "FinOps lead",
+      "effort": "M",
+      "dependsOn": [
+        "OPS-01"
+      ],
+      "milestone": "Between 85% and 90% of cloud spend is allocated to accountable owners",
+      "kpi": "Share of cloud spend allocated to an owner",
+      "risk": "Shared costs remain unallocated and disputed",
+      "decision": "Make every team accountable for the cloud spend it causes",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out how cloud spend is allocated to owners today"
+    },
+    {
+      "control": "COST-02",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [
+        "COST-01"
+      ],
+      "milestone": "Every owner has a budget with alerts, and anomaly detection on all accounts reaches the owner",
+      "kpi": "Share of owners with a budget and alerts, and anomalies acknowledged within a day",
+      "risk": "Alerts go to a shared mailbox and nobody acts",
+      "decision": "Give every cost owner a budget with alerts and anomaly detection",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out which budgets and cost alerts exist and who receives them"
+    },
+    {
+      "control": "COST-03",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Commitment discounts are managed centrally against written coverage and utilisation targets, reviewed at least monthly",
+      "kpi": "Commitment coverage and utilisation against their targets",
+      "risk": "Commitments are bought for workloads that are about to change",
+      "decision": "Set coverage and utilisation targets for commitment discounts",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out which commitment discounts are held and how they are managed"
+    },
+    {
+      "control": "COST-04",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Idle and orphaned resources are removed at least monthly by routine, with owners accountable",
+      "kpi": "Number of idle and orphaned resources, and their monthly cost",
+      "risk": "Resources are removed that someone still needed",
+      "decision": "Remove idle and orphaned resources every month as a routine",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out how idle and orphaned resources are found and removed"
+    },
+    {
+      "control": "COST-05",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [
+        "OPS-01"
+      ],
+      "milestone": "Non-production environments run on a default schedule, with exceptions approved",
+      "kpi": "Share of non-production compute on a schedule",
+      "risk": "Schedules block teams working outside office hours",
+      "decision": "Run non-production environments only when they are needed",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out whether non-production environments are switched off when not in use"
+    },
+    {
+      "control": "COST-06",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Every store, including snapshots and backups, has tiering and expiry by policy, and the largest transfer flows are reviewed",
+      "kpi": "Share of storage under lifecycle policies, and data transfer cost trend",
+      "risk": "Expiry policies delete data that had to be kept",
+      "decision": "Tier and expire storage by policy everywhere",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out how storage is tiered and expired today"
+    },
+    {
+      "control": "COST-07",
+      "ownerRole": "FinOps lead",
+      "effort": "M",
+      "dependsOn": [
+        "COST-01"
+      ],
+      "milestone": "Unit costs are defined for every key product and trended at least monthly",
+      "kpi": "Share of key products with a unit cost trended monthly",
+      "risk": "Unit costs are defined but nobody uses them in decisions",
+      "decision": "Link cloud spend to business value through unit costs",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out whether any unit costs exist for key products"
+    },
+    {
+      "control": "COST-08",
+      "ownerRole": "Enterprise architect",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "A cost estimate is required and reviewed for every new workload and major change",
+      "kpi": "Share of new workloads and major changes with a reviewed cost estimate",
+      "risk": "Estimates are made once and never compared with actual spend",
+      "decision": "Make cost a criterion in every architecture decision",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out whether cost is considered when architecture decisions are made"
+    },
+    {
+      "control": "COST-09",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [
+        "AUTO-03"
+      ],
+      "milestone": "Preventive policies for mandatory tags and allowed regions apply to every production account",
+      "kpi": "Share of production accounts under preventive cost policies",
+      "risk": "Preventive policies block urgent work without an exception path",
+      "decision": "Enforce mandatory tags and allowed regions by policy",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out which cost policies are enforced automatically"
+    },
+    {
+      "control": "SUS-01",
+      "ownerRole": "Sustainability lead",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Region choices for new workloads record carbon alongside latency and compliance, and existing workloads have been reviewed",
+      "kpi": "Share of new workloads with a recorded region decision that includes carbon",
+      "risk": "Carbon data for a region is missing or out of date",
+      "decision": "Weigh carbon in region choices alongside latency and compliance",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out how regions are chosen for new workloads"
+    },
+    {
+      "control": "SUS-02",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [
+        "OPS-03"
+      ],
+      "milestone": "Utilisation targets are set and tracked for every production workload",
+      "kpi": "Average utilisation of production compute against target",
+      "risk": "Utilisation targets push workloads too close to capacity",
+      "decision": "Set utilisation targets for production compute",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out how compute utilisation is measured today"
+    },
+    {
+      "control": "SUS-03",
+      "ownerRole": "Head of data",
+      "effort": "M",
+      "dependsOn": [
+        "SEC-06"
+      ],
+      "milestone": "Data minimisation and retention are enforced everywhere with lifecycle policies",
+      "kpi": "Share of data stores with retention enforced by lifecycle policy",
+      "risk": "Retention rules conflict with legal holds",
+      "decision": "Keep data only as long as it is needed, enforced by policy",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out how long data is kept and who decides"
+    },
+    {
+      "control": "SUS-04",
+      "ownerRole": "Enterprise architect",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "The share of efficient hardware and managed services is known, with a target for new workloads",
+      "kpi": "Share of compute on efficient families and managed services",
+      "risk": "Moving workloads to new hardware needs testing teams have not planned",
+      "decision": "Prefer efficient hardware and managed services for new workloads",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out which compute families and services workloads use"
+    },
+    {
+      "control": "SUS-05",
+      "ownerRole": "Sustainability lead",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Cloud emissions are measured regularly for every cloud in scope and reported to leadership",
+      "kpi": "Clouds in scope with emissions reported to leadership",
+      "risk": "Provider figures use different methods and cannot be added up without care",
+      "decision": "Measure and report cloud emissions for every cloud",
+      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "unknownAction": "Find out whether cloud emissions are measured and reported"
+    },
+    {
+      "control": "AUTO-01",
+      "ownerRole": "Head of cloud platform",
+      "effort": "L",
+      "dependsOn": [],
+      "milestone": "At least 90% of infrastructure is defined in code, and console changes in production are detected",
+      "kpi": "Share of infrastructure defined in code, and console changes detected in production",
+      "risk": "Importing existing resources into code takes longer than planned",
+      "decision": "Make infrastructure as code the only way to change production",
+      "offering": "OFF.AUTO.PLATFORM",
+      "unknownAction": "Find out how much infrastructure is defined in code"
+    },
+    {
+      "control": "AUTO-02",
+      "ownerRole": "Head of engineering",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Applications and infrastructure ship through pipelines with recorded approvals, using short-lived federated credentials",
+      "kpi": "Share of production changes through pipelines, and long-lived keys used by pipelines",
+      "risk": "Pipelines become a new attack path if their credentials are not controlled",
+      "decision": "Ship every production change through an approved pipeline",
+      "offering": "OFF.AUTO.PLATFORM",
+      "unknownAction": "Find out how applications and infrastructure reach production"
+    },
+    {
+      "control": "AUTO-03",
+      "ownerRole": "Head of cloud platform",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Preventive and detective policies apply across all accounts and are versioned in code",
+      "kpi": "Share of accounts under the versioned policy set",
+      "risk": "A policy error blocks every account at once",
+      "decision": "Enforce guardrails as versioned policy as code across every account",
+      "offering": "OFF.CLOUD.LANDING_ZONE",
+      "unknownAction": "Find out which guardrails are enforced and how they are changed"
+    },
+    {
+      "control": "AUTO-04",
+      "ownerRole": "Head of cloud platform",
+      "effort": "S",
+      "dependsOn": [
+        "AUTO-01"
+      ],
+      "milestone": "Drift is detected on every pipeline run or continuously and corrected through code",
+      "kpi": "Drifted resources found, and time to correct them",
+      "risk": "Corrections overwrite emergency fixes made outside code",
+      "decision": "Detect and correct configuration drift through code",
+      "offering": "OFF.AUTO.PLATFORM",
+      "unknownAction": "Find out whether configuration drift is detected"
+    },
+    {
+      "control": "AUTO-05",
+      "ownerRole": "Head of site reliability engineering",
+      "effort": "M",
+      "dependsOn": [
+        "OPS-03"
+      ],
+      "milestone": "Routine operations are automated, and known failures are remediated automatically from alerts",
+      "kpi": "Share of known failure types remediated automatically",
+      "risk": "Automation repeats a wrong action at scale",
+      "decision": "Automate routine operations and the response to known failures",
+      "offering": "OFF.CLOUD.MANAGED",
+      "unknownAction": "Find out which operational tasks are still done by hand"
+    },
+    {
+      "control": "AUTO-06",
+      "ownerRole": "Head of cloud platform",
+      "effort": "L",
+      "dependsOn": [
+        "AUTO-01",
+        "OPS-07"
+      ],
+      "milestone": "Teams provision approved patterns through self-service paths with guardrails for most needs",
+      "kpi": "Share of new environments provisioned through self-service paths",
+      "risk": "Paved paths do not fit team needs and teams go around them",
+      "decision": "Offer self-service paths for approved patterns",
+      "offering": "OFF.AUTO.PLATFORM",
+      "unknownAction": "Find out how teams get new environments today"
+    },
+    {
+      "control": "AUTO-07",
+      "ownerRole": "Head of site reliability engineering",
+      "effort": "M",
+      "dependsOn": [
+        "OPS-03"
+      ],
+      "milestone": "Machine learning correlates events and reduces noise across monitoring tools",
+      "kpi": "Alert volume reaching on-call, and share correlated into incidents",
+      "risk": "Correlation hides an important alert",
+      "decision": "Use machine learning to correlate operational events",
+      "offering": "OFF.OPS.OBSERVABILITY",
+      "unknownAction": "Find out how operational events are correlated today"
+    },
+    {
+      "control": "AUTO-08",
+      "ownerRole": "Chief information security officer",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Each AI assistant or agent in operations has its own scoped identity, every action is logged, and production changes need human approval",
+      "kpi": "Share of agents with a scoped identity, logged actions and human approval for production changes",
+      "risk": "Agents gain broad permissions to make them useful",
+      "decision": "Set rules for AI assistants and agents in operations before they scale",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "List the AI assistants and agents used in operations and what they can change"
+    },
+    {
+      "control": "AUTO-09",
+      "ownerRole": "Head of cloud platform",
+      "effort": "M",
+      "dependsOn": [
+        "AUTO-01"
+      ],
+      "milestone": "A production-ready environment can be provisioned in under one working day",
+      "kpi": "Time to provision a production-ready environment",
+      "risk": "Speed comes at the expense of guardrails",
+      "decision": "Make production-ready environments available within a day",
+      "offering": "OFF.AUTO.PLATFORM",
+      "unknownAction": "Find out how long it takes to provision a production-ready environment"
+    },
+    {
+      "control": "AIR-01",
+      "ownerRole": "Head of data",
+      "effort": "L",
+      "dependsOn": [
+        "SEC-06"
+      ],
+      "milestone": "Data sets used by AI are catalogued, owned and have quality measures and lineage",
+      "kpi": "Share of AI data sets catalogued with quality measures and lineage",
+      "risk": "Cataloguing is treated as a one-off and goes stale",
+      "decision": "Govern and catalogue the data AI uses",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "Find out which data sets AI uses and who owns them"
+    },
+    {
+      "control": "AIR-02",
+      "ownerRole": "Head of data",
+      "effort": "M",
+      "dependsOn": [
+        "SEC-06"
+      ],
+      "milestone": "Access to data for AI follows its classification, including retrieval indexes and vector stores, and access is logged",
+      "kpi": "Share of AI data sources, indexes and vector stores that honour source permissions",
+      "risk": "A retrieval index exposes documents to users who could not open the source",
+      "decision": "Make AI follow the same data access rules as people",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "Find out how AI applications get access to data"
+    },
+    {
+      "control": "AIR-03",
+      "ownerRole": "Chief information security officer",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Where models run, and what the service stores, is controlled, with private network paths for sensitive use",
+      "kpi": "Share of AI services with approved locations, private paths and a review of stored data",
+      "risk": "A provider change moves processing or stored data without notice",
+      "decision": "Decide where models may run and what the provider may store",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "List the AI services in use, where they run and what data they keep"
+    },
+    {
+      "control": "AIR-04",
+      "ownerRole": "Head of AI",
+      "effort": "L",
+      "dependsOn": [
+        "AIR-01"
+      ],
+      "milestone": "Models are built, evaluated against versioned data sets and deployed through a governed platform",
+      "kpi": "Share of models in production deployed through the governed platform",
+      "risk": "Teams keep using notebooks outside the platform",
+      "decision": "Build and deploy models through one governed platform",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "Find out how models are built, evaluated and deployed"
+    },
+    {
+      "control": "AIR-05",
+      "ownerRole": "Head of AI",
+      "effort": "S",
+      "dependsOn": [],
+      "milestone": "Accelerator capacity and throughput are planned against the AI roadmap, and reserved where needed",
+      "kpi": "AI launches delayed by capacity or quota limits",
+      "risk": "Reserved capacity sits idle when plans change",
+      "decision": "Plan accelerator capacity against the AI roadmap",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "Find out how AI capacity and quotas are planned"
+    },
+    {
+      "control": "AIR-06",
+      "ownerRole": "Head of AI",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Guardrails are configured for every production AI application, blocked events are logged, and applications are tested against misuse before release",
+      "kpi": "Share of production AI applications with guardrails and a misuse test",
+      "risk": "Guardrails are set so loosely that they do not block misuse",
+      "decision": "Require guardrails and misuse testing for every production AI application",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "Find out which AI applications have guardrails and how they were tested"
+    },
+    {
+      "control": "AIR-07",
+      "ownerRole": "CIO",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "AI risk is governed through a recognised framework, applied to every use case, with an inventory that matches the AI services in the cloud",
+      "kpi": "Share of AI use cases assessed under the framework, and inventory gaps found",
+      "risk": "The inventory misses AI used through suppliers or SaaS",
+      "decision": "Adopt a recognised AI risk framework and keep an inventory of AI use",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "Find out how AI use cases are approved and recorded"
+    },
+    {
+      "control": "AIR-08",
+      "ownerRole": "FinOps lead",
+      "effort": "S",
+      "dependsOn": [
+        "COST-01"
+      ],
+      "milestone": "AI costs are allocated per use case, with cost per request known",
+      "kpi": "Share of AI spend allocated to a use case",
+      "risk": "Shared AI platforms make per-use-case allocation hard",
+      "decision": "Make AI costs visible per use case",
+      "offering": "OFF.FIN.OPTIMISE",
+      "unknownAction": "Find out how AI spend is tracked today"
+    },
+    {
+      "control": "AIR-09",
+      "ownerRole": "Head of AI",
+      "effort": "M",
+      "dependsOn": [],
+      "milestone": "Quality and drift are monitored with alerts, and an AI incident playbook includes a switch-off or rollback path",
+      "kpi": "Share of production AI applications monitored for quality and drift",
+      "risk": "Nobody owns the decision to switch an AI application off",
+      "decision": "Monitor AI quality in production and plan how to switch it off",
+      "offering": "OFF.AI.PLATFORM",
+      "unknownAction": "Find out how AI applications are monitored in production"
+    }
+  ]
+}

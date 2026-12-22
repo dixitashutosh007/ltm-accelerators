@@ -28,12 +28,14 @@ const SHARED_CATALOGUES = [
   'packages/engine-core/src/playbook/finops-iq.json', 'packages/engine-core/src/offerings/finops-iq.json',
   // Sovereign IQ S7 and S8 (placement ladder, SEAL view, platform playbook, offerings).
   'packages/engine-core/src/playbook/sovereign-iq.json', 'packages/engine-core/src/offerings/sovereign-iq.json',
-  'packages/engine-core/src/accelerators/sovereign-iq/v4/placement-ladder.json', 'packages/engine-core/src/accelerators/sovereign-iq/v4/seal.json'
+  'packages/engine-core/src/accelerators/sovereign-iq/v4/placement-ladder.json', 'packages/engine-core/src/accelerators/sovereign-iq/v4/seal.json',
+  // Well-Architected IQ W4a (platform playbook and offerings).
+  'packages/engine-core/src/playbook/well-architected-iq.json', 'packages/engine-core/src/offerings/well-architected-iq.json'
 ];
 // Resilience IQ RQ2 content: obligations, question basis and assumption register (the v2 engine reads them from RQ3).
 const RESILIENCE_REGISTRY = ['obligations.json', 'question-basis.json', 'assumptions.json'].map(f => `packages/engine-core/src/accelerators/resilience-iq/registry/${f}`);
-// Well-Architected IQ W1 control catalogue (docs/well-architected-iq/PROPOSAL.md).
-const WAIQ_CATALOGUE = ['pillars.json', 'controls.json', 'questions.json', 'mappings.json'].map(f => `packages/engine-core/src/accelerators/well-architected-iq/catalogue/${f}`);
+// Well-Architected IQ W1 control catalogue (docs/well-architected-iq/PROPOSAL.md) and the W4a delivery library.
+const WAIQ_CATALOGUE = ['pillars.json', 'controls.json', 'questions.json', 'mappings.json', 'delivery.json'].map(f => `packages/engine-core/src/accelerators/well-architected-iq/catalogue/${f}`);
 // Well-Architected IQ scoring rules: their reasons, next steps and notice text reach the result (scenario review V8).
 const WAIQ_RULES = 'packages/engine-core/src/accelerators/well-architected-iq/engine-rules.json';
 // Extra phrases banned in Well-Architected IQ text only: its scores are not a compliance verdict (V8). Other accelerators

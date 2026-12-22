@@ -1,0 +1,2757 @@
+{
+  "catalogueVersion": "1.0.0",
+  "accelerator": "well-architected-iq",
+  "statusAsOf": "2026-12-22",
+  "rule": "Well-Architected IQ platform playbook (W4a, decision H7). Platform-level entries for AWS, Azure, Google Cloud and OCI for the 28 executive-set controls; the other 45 controls follow in W4d, and until then their findings say that technical options are confirmed in discovery. Technical controls have an entry on every cloud; process controls use one 'any' entry. Each provider option is sourced in the claims register with a 90-day review. Where the W3 collector reads a control, the verification step reuses its check, so the client can re-run the collector to show the fix. Options are indicative and are confirmed per engagement for the client's regions and terms.",
+  "technicalControls": [
+    "WAF.OPS-01",
+    "WAF.OPS-03",
+    "WAF.OPS-07",
+    "WAF.SEC-01",
+    "WAF.SEC-02",
+    "WAF.SEC-07",
+    "WAF.SEC-09",
+    "WAF.SEC-12",
+    "WAF.REL-03",
+    "WAF.REL-04",
+    "WAF.PERF-03",
+    "WAF.COST-01",
+    "WAF.COST-03",
+    "WAF.COST-04",
+    "WAF.SUS-04",
+    "WAF.SUS-05",
+    "WAF.AUTO-01",
+    "WAF.AUTO-02",
+    "WAF.AUTO-03",
+    "WAF.AIR-02",
+    "WAF.AIR-03",
+    "WAF.AIR-06"
+  ],
+  "entries": [
+    {
+      "id": "PB.WAF.OPS-01.aws.platform",
+      "control": "WAF.OPS-01",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Enforce the owner tag standard with AWS Organizations tag policies and report untagged resources",
+      "approach": "Publish one owner tag standard, apply it through infrastructure-as-code modules, enforce it at creation where the cloud allows, and report coverage weekly",
+      "options": [
+        {
+          "name": "AWS Organizations tag policies",
+          "kind": "native"
+        },
+        {
+          "name": "AWS Config required-tags rule",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector's owner-tag share for AWS reaches the target, and new untagged resources are reported within a day",
+      "effort": "S",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-021",
+        "CLM-FIN-088",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-01.azure.platform",
+      "control": "WAF.OPS-01",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Require and inherit the owner tag with Azure Policy tag definitions",
+      "approach": "Publish one owner tag standard, apply it through infrastructure-as-code modules, enforce it at creation where the cloud allows, and report coverage weekly",
+      "options": [
+        {
+          "name": "Azure Policy built-in tag definitions (require a tag, inherit a tag from the resource group)",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector's owner-tag share for Azure reaches the target, and the tag policies are assigned at the top management group",
+      "effort": "S",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-093",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-01.gcp.platform",
+      "control": "WAF.OPS-01",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Apply an owner label through infrastructure-as-code modules and report unlabelled resources from Cloud Asset Inventory",
+      "approach": "Publish one owner tag standard, apply it through infrastructure-as-code modules, enforce it at creation where the cloud allows, and report coverage weekly",
+      "options": [
+        {
+          "name": "Labels on resources",
+          "kind": "native"
+        },
+        {
+          "name": "Cloud Asset Inventory search for resources without the owner label",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector's owner-label share for Google Cloud reaches the target",
+      "effort": "S",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-022",
+        "CLM-FIN-203",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-01.oci.platform",
+      "control": "WAF.OPS-01",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Make the owner tag a required defined tag with tag defaults on every compartment",
+      "approach": "Publish one owner tag standard, apply it through infrastructure-as-code modules, enforce it at creation where the cloud allows, and report coverage weekly",
+      "options": [
+        {
+          "name": "OCI defined tags with tag defaults (value required)",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector's owner-tag share for OCI reaches the target; every compartment has the tag default",
+      "effort": "S",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-023",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-02.any.platform",
+      "control": "WAF.OPS-02",
+      "platform": "any",
+      "level": "platform",
+      "action": "Write a responsibility matrix for each cloud service in use, across internal teams, suppliers and providers",
+      "approach": "Start from each provider's shared-responsibility model, map every operational task per service to a named team, and carry the result into supplier contracts and on-call rotas",
+      "options": [
+        {
+          "name": "Responsibility (RACI) matrix per cloud service",
+          "kind": "practice"
+        },
+        {
+          "name": "Supplier contract and on-call rota review against the matrix",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every production service has a named responsible team for each operational task, and each supplier contract matches the matrix",
+      "effort": "M",
+      "ownerRole": "Head of IT operations",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21"
+    },
+    {
+      "id": "PB.WAF.OPS-03.aws.platform",
+      "control": "WAF.OPS-03",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Centralise logs, metrics and traces with CloudWatch cross-account observability and trace requests with OpenTelemetry",
+      "approach": "Instrument critical workloads with OpenTelemetry, send logs, metrics and traces to one platform per estate, and correlate them by request",
+      "options": [
+        {
+          "name": "Amazon CloudWatch cross-account observability",
+          "kind": "native"
+        },
+        {
+          "name": "AWS Distro for OpenTelemetry",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "A test request on each critical workload can be followed from trace to logs and metrics in the monitoring account",
+      "effort": "M",
+      "ownerRole": "Head of site reliability engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-024",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-03.azure.platform",
+      "control": "WAF.OPS-03",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Send logs and metrics to a central Log Analytics workspace and instrument applications with Application Insights through OpenTelemetry",
+      "approach": "Instrument critical workloads with OpenTelemetry, send logs, metrics and traces to one platform per estate, and correlate them by request",
+      "options": [
+        {
+          "name": "Azure Monitor with a central Log Analytics workspace",
+          "kind": "native"
+        },
+        {
+          "name": "Application Insights with the Azure Monitor OpenTelemetry distro",
+          "kind": "native"
+        }
+      ],
+      "verification": "A test request on each critical workload can be followed from trace to logs and metrics in the central workspace",
+      "effort": "M",
+      "ownerRole": "Head of site reliability engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-025",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-03.gcp.platform",
+      "control": "WAF.OPS-03",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Use a metrics scope over the workload projects, route logs centrally, and trace requests with Cloud Trace",
+      "approach": "Instrument critical workloads with OpenTelemetry, send logs, metrics and traces to one platform per estate, and correlate them by request",
+      "options": [
+        {
+          "name": "Cloud Monitoring metrics scopes",
+          "kind": "native"
+        },
+        {
+          "name": "Cloud Logging and Cloud Trace",
+          "kind": "native"
+        },
+        {
+          "name": "OpenTelemetry",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "A test request on each critical workload can be followed from trace to logs and metrics in the scoping project",
+      "effort": "M",
+      "ownerRole": "Head of site reliability engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-026",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-03.oci.platform",
+      "control": "WAF.OPS-03",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Collect logs with OCI Logging, metrics with OCI Monitoring, and traces with Application Performance Monitoring",
+      "approach": "Instrument critical workloads with OpenTelemetry, send logs, metrics and traces to one platform per estate, and correlate them by request",
+      "options": [
+        {
+          "name": "OCI Logging and Monitoring",
+          "kind": "native"
+        },
+        {
+          "name": "OCI Application Performance Monitoring",
+          "kind": "native"
+        }
+      ],
+      "verification": "A test request on each critical workload can be followed from trace to logs and metrics",
+      "effort": "M",
+      "ownerRole": "Head of site reliability engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-027",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-07.aws.platform",
+      "control": "WAF.OPS-07",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Govern every account through AWS Control Tower organisational units",
+      "approach": "Organise accounts in a governed hierarchy by environment and sensitivity, with shared identity, logging and networking held centrally and baseline guardrails applied to every account",
+      "options": [
+        {
+          "name": "AWS Control Tower",
+          "kind": "native"
+        },
+        {
+          "name": "Landing Zone Accelerator on AWS",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads no AWS accounts at the organisation root, outside an organisational unit",
+      "effort": "L",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-028",
+        "CLM-FIN-243",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-07.azure.platform",
+      "control": "WAF.OPS-07",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Build an Azure landing zone with a management group hierarchy and platform subscriptions for identity, management and connectivity",
+      "approach": "Organise accounts in a governed hierarchy by environment and sensitivity, with shared identity, logging and networking held centrally and baseline guardrails applied to every account",
+      "options": [
+        {
+          "name": "Azure landing zones (Cloud Adoption Framework)",
+          "kind": "native"
+        },
+        {
+          "name": "Azure Verified Modules for platform landing zones",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "The collector reads no subscriptions directly under the tenant root group",
+      "effort": "L",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-029",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-07.gcp.platform",
+      "control": "WAF.OPS-07",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Organise projects in folders under the organisation and build shared services from the enterprise foundations blueprint",
+      "approach": "Organise accounts in a governed hierarchy by environment and sensitivity, with shared identity, logging and networking held centrally and baseline guardrails applied to every account",
+      "options": [
+        {
+          "name": "Google Cloud resource hierarchy (organisation, folders, projects)",
+          "kind": "native"
+        },
+        {
+          "name": "Enterprise foundations blueprint (Terraform)",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "The collector reads no active projects directly under the organisation",
+      "effort": "L",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-030",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.OPS-07.oci.platform",
+      "control": "WAF.OPS-07",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Organise resources in a compartment hierarchy built from the OCI Core Landing Zone",
+      "approach": "Organise accounts in a governed hierarchy by environment and sensitivity, with shared identity, logging and networking held centrally and baseline guardrails applied to every account",
+      "options": [
+        {
+          "name": "OCI compartments",
+          "kind": "native"
+        },
+        {
+          "name": "OCI Core Landing Zone (Terraform)",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "The collector reads no workload resources in the root compartment",
+      "effort": "L",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-031",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-01.aws.platform",
+      "control": "WAF.SEC-01",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Measure every account against the AWS Foundational Security Best Practices standard in AWS Security Hub CSPM with a delegated administrator",
+      "approach": "Adopt one written baseline mapped to a recognised benchmark, measure it continuously in every account with the provider's posture service, and report the result to leadership monthly",
+      "options": [
+        {
+          "name": "AWS Security Hub CSPM: AWS Foundational Security Best Practices standard",
+          "kind": "native"
+        },
+        {
+          "name": "CIS AWS Foundations Benchmark standard in Security Hub CSPM",
+          "kind": "native"
+        }
+      ],
+      "verification": "Every account reports to the delegated administrator, and the baseline pass rate is reported monthly",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-032",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-01.azure.platform",
+      "control": "WAF.SEC-01",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Measure every subscription against the Microsoft cloud security benchmark in Microsoft Defender for Cloud",
+      "approach": "Adopt one written baseline mapped to a recognised benchmark, measure it continuously in every account with the provider's posture service, and report the result to leadership monthly",
+      "options": [
+        {
+          "name": "Microsoft Defender for Cloud: Microsoft cloud security benchmark and secure score",
+          "kind": "native"
+        }
+      ],
+      "verification": "Every subscription appears in Defender for Cloud, and secure score is reported monthly",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-033",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-01.gcp.platform",
+      "control": "WAF.SEC-01",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Measure every project with Security Command Center posture findings at organisation level",
+      "approach": "Adopt one written baseline mapped to a recognised benchmark, measure it continuously in every account with the provider's posture service, and report the result to leadership monthly",
+      "options": [
+        {
+          "name": "Security Command Center: Security Health Analytics",
+          "kind": "native"
+        }
+      ],
+      "verification": "Security Command Center is active at organisation level, and the failed-check count is reported monthly",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-034",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-01.oci.platform",
+      "control": "WAF.SEC-01",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Enable Cloud Guard on the root compartment with the configuration detector recipe",
+      "approach": "Adopt one written baseline mapped to a recognised benchmark, measure it continuously in every account with the provider's posture service, and report the result to leadership monthly",
+      "options": [
+        {
+          "name": "OCI Cloud Guard",
+          "kind": "native"
+        },
+        {
+          "name": "CIS OCI Foundations Benchmark checks in the OCI Core Landing Zone",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "Cloud Guard is enabled with a target on the root compartment, and open problems are reported monthly",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-035",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-02.aws.platform",
+      "control": "WAF.SEC-02",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Sign people in through IAM Identity Center federated to the corporate identity provider, and manage root access centrally",
+      "approach": "Federate every cloud to the corporate identity provider, require phishing-resistant multi-factor authentication, remove long-lived user keys, and lock down break-glass accounts",
+      "options": [
+        {
+          "name": "AWS IAM Identity Center",
+          "kind": "native"
+        },
+        {
+          "name": "Centralised root access management in AWS Organizations",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads root MFA on, no root credentials, no IAM console users and no users with active access keys",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-036",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-02.azure.platform",
+      "control": "WAF.SEC-02",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Require phishing-resistant MFA for every user with a Conditional Access authentication strength",
+      "approach": "Federate every cloud to the corporate identity provider, require phishing-resistant multi-factor authentication, remove long-lived user keys, and lock down break-glass accounts",
+      "options": [
+        {
+          "name": "Microsoft Entra Conditional Access authentication strengths",
+          "kind": "native"
+        },
+        {
+          "name": "Microsoft Entra Privileged Identity Management",
+          "kind": "native"
+        }
+      ],
+      "verification": "Sign-in logs show every cloud sign-in meeting the phishing-resistant authentication strength",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-037",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-02.gcp.platform",
+      "control": "WAF.SEC-02",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Federate the corporate identity provider and restrict IAM grants to the organisation's domains",
+      "approach": "Federate every cloud to the corporate identity provider, require phishing-resistant multi-factor authentication, remove long-lived user keys, and lock down break-glass accounts",
+      "options": [
+        {
+          "name": "Workforce Identity Federation or Cloud Identity single sign-on",
+          "kind": "native"
+        },
+        {
+          "name": "Domain restricted sharing organisation policy",
+          "kind": "native"
+        }
+      ],
+      "verification": "IAM grants in the organisation name only identities from the allowed domains or the workforce pool",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-038",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-02.oci.platform",
+      "control": "WAF.SEC-02",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Federate the identity domain to the corporate identity provider and enforce MFA through a sign-on policy",
+      "approach": "Federate every cloud to the corporate identity provider, require phishing-resistant multi-factor authentication, remove long-lived user keys, and lock down break-glass accounts",
+      "options": [
+        {
+          "name": "OCI IAM identity domains: federation and sign-on policies with MFA",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads no users without MFA",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-039",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-07.aws.platform",
+      "control": "WAF.SEC-07",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Use AWS KMS customer managed keys with automatic rotation for sensitive data and turn on EBS encryption by default in every Region",
+      "approach": "Turn on encryption by default everywhere, use customer-managed keys with rotation for sensitive data including AI resources, log key use, and enforce encrypted transport",
+      "options": [
+        {
+          "name": "AWS KMS customer managed keys with automatic rotation",
+          "kind": "native"
+        },
+        {
+          "name": "Amazon EBS encryption by default",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads no Regions without EBS encryption by default and no unencrypted volumes or database instances; rotation is on for every customer managed key",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-040",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-07.azure.platform",
+      "control": "WAF.SEC-07",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Use customer-managed keys in Azure Key Vault with a rotation policy, and require secure transfer on storage",
+      "approach": "Turn on encryption by default everywhere, use customer-managed keys with rotation for sensitive data including AI resources, log key use, and enforce encrypted transport",
+      "options": [
+        {
+          "name": "Azure Key Vault or Managed HSM with key rotation policies",
+          "kind": "native"
+        },
+        {
+          "name": "Azure Policy: secure transfer to storage accounts",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads no storage accounts without HTTPS only or below TLS 1.2; every customer-managed key has a rotation policy",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-041",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-07.gcp.platform",
+      "control": "WAF.SEC-07",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Use Cloud KMS customer-managed encryption keys with rotation for sensitive data, and require them by organisation policy",
+      "approach": "Turn on encryption by default everywhere, use customer-managed keys with rotation for sensitive data including AI resources, log key use, and enforce encrypted transport",
+      "options": [
+        {
+          "name": "Cloud KMS customer-managed encryption keys (CMEK)",
+          "kind": "native"
+        },
+        {
+          "name": "CMEK organisation policy constraints",
+          "kind": "native"
+        }
+      ],
+      "verification": "Every sensitive data store uses a CMEK key with a rotation period, and the organisation policy requires CMEK for the services in scope",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-042",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-07.oci.platform",
+      "control": "WAF.SEC-07",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Use OCI Vault master encryption keys with automatic rotation for sensitive data, including boot and block volumes",
+      "approach": "Turn on encryption by default everywhere, use customer-managed keys with rotation for sensitive data including AI resources, log key use, and enforce encrypted transport",
+      "options": [
+        {
+          "name": "OCI Vault master encryption keys",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads sensitive buckets and volumes on Vault keys; rotation is on for every Vault key",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-043",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-09.aws.platform",
+      "control": "WAF.SEC-09",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Create an organisation CloudTrail trail to a protected log archive account, and enable Amazon GuardDuty for every account through a delegated administrator",
+      "approach": "Send audit logs from every account to a central store that workload administrators cannot change, turn on threat detection organisation-wide, and route detections to a monitored team",
+      "options": [
+        {
+          "name": "AWS CloudTrail organisation trail",
+          "kind": "native"
+        },
+        {
+          "name": "Amazon GuardDuty with a delegated administrator",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads an organisation multi-Region trail with log file validation and no Regions without GuardDuty; a sample finding reaches the on-call team",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-044",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-09.azure.platform",
+      "control": "WAF.SEC-09",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Send activity logs from every subscription to a central workspace by policy, and run Microsoft Sentinel over it",
+      "approach": "Send audit logs from every account to a central store that workload administrators cannot change, turn on threat detection organisation-wide, and route detections to a monitored team",
+      "options": [
+        {
+          "name": "Diagnostic settings for the activity log, deployed by Azure Policy",
+          "kind": "native"
+        },
+        {
+          "name": "Microsoft Sentinel",
+          "kind": "native"
+        }
+      ],
+      "verification": "Every subscription sends its activity log to the central workspace, and a test incident reaches the monitored team",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-045",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-09.gcp.platform",
+      "control": "WAF.SEC-09",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Create an organisation-level aggregated log sink to a locked bucket, and turn on Event Threat Detection",
+      "approach": "Send audit logs from every account to a central store that workload administrators cannot change, turn on threat detection organisation-wide, and route detections to a monitored team",
+      "options": [
+        {
+          "name": "Aggregated sinks at organisation level",
+          "kind": "native"
+        },
+        {
+          "name": "Security Command Center Event Threat Detection",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads data access logs on in every project; the organisation sink covers every project, and a test detection reaches the monitored team",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-046",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-09.oci.platform",
+      "control": "WAF.SEC-09",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Copy audit events from every compartment to a locked Object Storage bucket with Connector Hub, and enable Cloud Guard threat detection",
+      "approach": "Send audit logs from every account to a central store that workload administrators cannot change, turn on threat detection organisation-wide, and route detections to a monitored team",
+      "options": [
+        {
+          "name": "OCI Audit with Connector Hub to Object Storage",
+          "kind": "native"
+        },
+        {
+          "name": "Object Storage retention rules",
+          "kind": "native"
+        },
+        {
+          "name": "OCI Cloud Guard",
+          "kind": "native"
+        }
+      ],
+      "verification": "Audit events from every compartment reach the locked bucket, and Cloud Guard problems reach the monitored team",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-047",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-12.aws.platform",
+      "control": "WAF.SEC-12",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Turn on S3 Block Public Access and EBS snapshot block public access in every account, and stop accounts turning them off",
+      "approach": "Block public access to storage and snapshots by default at the top of each cloud, allow exceptions only by approval, and report any public resource daily",
+      "options": [
+        {
+          "name": "Amazon S3 Block Public Access (account level)",
+          "kind": "native"
+        },
+        {
+          "name": "Amazon EBS block public access for snapshots",
+          "kind": "native"
+        },
+        {
+          "name": "Service control policy denying changes to the setting",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads account-level block public access on, no public buckets, no public snapshots and no Regions with snapshot public sharing unblocked",
+      "effort": "S",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-048",
+        "CLM-FIN-242",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-12.azure.platform",
+      "control": "WAF.SEC-12",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Disallow anonymous blob access on every storage account by Azure Policy",
+      "approach": "Block public access to storage and snapshots by default at the top of each cloud, allow exceptions only by approval, and report any public resource daily",
+      "options": [
+        {
+          "name": "allowBlobPublicAccess set to false",
+          "kind": "native"
+        },
+        {
+          "name": "Azure Policy: storage account public access should be disallowed",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads no storage accounts allowing anonymous access",
+      "effort": "S",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-049",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-12.gcp.platform",
+      "control": "WAF.SEC-12",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Enforce public access prevention and uniform bucket-level access by organisation policy",
+      "approach": "Block public access to storage and snapshots by default at the top of each cloud, allow exceptions only by approval, and report any public resource daily",
+      "options": [
+        {
+          "name": "storage.publicAccessPrevention organisation policy constraint",
+          "kind": "native"
+        },
+        {
+          "name": "Uniform bucket-level access",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads no public buckets and no projects without the public access prevention policy",
+      "effort": "S",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-050",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SEC-12.oci.platform",
+      "control": "WAF.SEC-12",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Deny public buckets with Security Zones and alert on any public bucket with Cloud Guard",
+      "approach": "Block public access to storage and snapshots by default at the top of each cloud, allow exceptions only by approval, and report any public resource daily",
+      "options": [
+        {
+          "name": "OCI Security Zones policy that denies public buckets",
+          "kind": "native"
+        },
+        {
+          "name": "Cloud Guard detector for public buckets",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads no public buckets; the compartments holding data are in a security zone",
+      "effort": "S",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-051",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.REL-01.any.platform",
+      "control": "WAF.REL-01",
+      "platform": "any",
+      "level": "platform",
+      "action": "Run a business impact analysis, tier the workloads, and agree recovery time and recovery point objectives for each critical workload",
+      "approach": "Tier workloads by business impact, set recovery time and point objectives per tier with the business owner, and record them where the recovery design and tests can use them",
+      "options": [
+        {
+          "name": "Business impact analysis with business owners",
+          "kind": "practice"
+        },
+        {
+          "name": "Workload tiering with recovery objectives per tier",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every critical workload has recovery objectives signed off by its business owner",
+      "effort": "S",
+      "ownerRole": "Business continuity manager",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21"
+    },
+    {
+      "id": "PB.WAF.REL-03.aws.platform",
+      "control": "WAF.REL-03",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Manage backups with AWS Backup policies, lock a copy in a vault with AWS Backup Vault Lock in compliance mode, and schedule restore testing",
+      "approach": "Automate backups by policy, keep an isolated retention-locked copy that production administrators cannot delete, and test restores against the recovery point objective every year",
+      "options": [
+        {
+          "name": "AWS Backup with backup policies in AWS Organizations",
+          "kind": "native"
+        },
+        {
+          "name": "AWS Backup Vault Lock (compliance mode) or a logically air-gapped vault",
+          "kind": "native"
+        },
+        {
+          "name": "AWS Backup restore testing",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads a compliance-locked vault and a completed restore test in the last 12 months",
+      "effort": "M",
+      "ownerRole": "Head of IT operations",
+      "confirmRegionalAvailability": true,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-052",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.REL-03.azure.platform",
+      "control": "WAF.REL-03",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Protect backups in a locked immutable Recovery Services vault and require multi-user authorisation for destructive operations",
+      "approach": "Automate backups by policy, keep an isolated retention-locked copy that production administrators cannot delete, and test restores against the recovery point objective every year",
+      "options": [
+        {
+          "name": "Azure Backup immutable vault (locked)",
+          "kind": "native"
+        },
+        {
+          "name": "Multi-user authorisation with Resource Guard",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads a locked immutable vault and no vault with soft delete off; the last restore test met the recovery point objective",
+      "effort": "M",
+      "ownerRole": "Head of IT operations",
+      "confirmRegionalAvailability": true,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-053",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.REL-03.gcp.platform",
+      "control": "WAF.REL-03",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Protect backups in backup vaults with enforced retention using Backup and DR Service",
+      "approach": "Automate backups by policy, keep an isolated retention-locked copy that production administrators cannot delete, and test restores against the recovery point objective every year",
+      "options": [
+        {
+          "name": "Backup and DR Service backup vaults with enforced minimum retention",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads no Cloud SQL instances without backups or point-in-time recovery; backups sit in a vault with enforced retention, and the last restore test met the recovery point objective",
+      "effort": "M",
+      "ownerRole": "Head of IT operations",
+      "confirmRegionalAvailability": true,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-054",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.REL-03.oci.platform",
+      "control": "WAF.REL-03",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Copy block volume backups across regions and keep an Object Storage copy under a locked retention rule",
+      "approach": "Automate backups by policy, keep an isolated retention-locked copy that production administrators cannot delete, and test restores against the recovery point objective every year",
+      "options": [
+        {
+          "name": "Block volume backup policies with cross-region copy",
+          "kind": "native"
+        },
+        {
+          "name": "Object Storage retention rules (locked)",
+          "kind": "native"
+        }
+      ],
+      "verification": "Locked retention rules are on the backup bucket, and the last restore test met the recovery point objective",
+      "effort": "M",
+      "ownerRole": "Head of IT operations",
+      "confirmRegionalAvailability": true,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-055",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.REL-04.aws.platform",
+      "control": "WAF.REL-04",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Run recovery drills with AWS Elastic Disaster Recovery or the workload's own failover, and track readiness in AWS Resilience Hub",
+      "approach": "Plan a yearly end-to-end disaster recovery test for each critical workload, run it against the agreed objectives, record the achieved recovery time and point, and fix what failed",
+      "options": [
+        {
+          "name": "AWS Elastic Disaster Recovery recovery drills",
+          "kind": "native"
+        },
+        {
+          "name": "AWS Resilience Hub assessments",
+          "kind": "native"
+        }
+      ],
+      "verification": "A test report from the last 12 months shows achieved recovery time and point within the objectives for each critical workload",
+      "effort": "M",
+      "ownerRole": "Business continuity manager",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-056",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.REL-04.azure.platform",
+      "control": "WAF.REL-04",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Run test failovers with Azure Site Recovery recovery plans",
+      "approach": "Plan a yearly end-to-end disaster recovery test for each critical workload, run it against the agreed objectives, record the achieved recovery time and point, and fix what failed",
+      "options": [
+        {
+          "name": "Azure Site Recovery test failover",
+          "kind": "native"
+        }
+      ],
+      "verification": "A test report from the last 12 months shows achieved recovery time and point within the objectives for each critical workload",
+      "effort": "M",
+      "ownerRole": "Business continuity manager",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-057",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.REL-04.gcp.platform",
+      "control": "WAF.REL-04",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Run a failover test from the disaster recovery plan, using the planning guide's scenarios for each critical workload",
+      "approach": "Plan a yearly end-to-end disaster recovery test for each critical workload, run it against the agreed objectives, record the achieved recovery time and point, and fix what failed",
+      "options": [
+        {
+          "name": "Google Cloud disaster recovery planning guide",
+          "kind": "native"
+        },
+        {
+          "name": "Backup and DR Service recovery tests",
+          "kind": "native"
+        }
+      ],
+      "verification": "A test report from the last 12 months shows achieved recovery time and point within the objectives for each critical workload",
+      "effort": "M",
+      "ownerRole": "Business continuity manager",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-058",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.REL-04.oci.platform",
+      "control": "WAF.REL-04",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Run disaster recovery drills with OCI Full Stack Disaster Recovery plans",
+      "approach": "Plan a yearly end-to-end disaster recovery test for each critical workload, run it against the agreed objectives, record the achieved recovery time and point, and fix what failed",
+      "options": [
+        {
+          "name": "OCI Full Stack Disaster Recovery",
+          "kind": "native"
+        }
+      ],
+      "verification": "A drill report from the last 12 months shows achieved recovery time and point within the objectives for each critical workload",
+      "effort": "M",
+      "ownerRole": "Business continuity manager",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-059",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.PERF-01.any.platform",
+      "control": "WAF.PERF-01",
+      "platform": "any",
+      "level": "platform",
+      "action": "Set a performance target for each critical user journey and measure it in production",
+      "approach": "Name the critical user journeys, set latency and error targets from users' view, and measure them with real-user or synthetic monitoring",
+      "options": [
+        {
+          "name": "Service-level objectives for each critical user journey",
+          "kind": "practice"
+        },
+        {
+          "name": "OpenTelemetry instrumentation feeding the observability platform",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "Each critical user journey shows its measured performance against its target in production",
+      "effort": "S",
+      "ownerRole": "Head of engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21"
+    },
+    {
+      "id": "PB.WAF.PERF-03.aws.platform",
+      "control": "WAF.PERF-03",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Act on AWS Compute Optimizer recommendations within the agreed period",
+      "approach": "Review the provider's rightsizing recommendations on a set cycle, act on them within an agreed period, and make current-generation instance families the default in templates",
+      "options": [
+        {
+          "name": "AWS Compute Optimizer",
+          "kind": "native"
+        }
+      ],
+      "verification": "No rightsizing recommendation is older than the agreed period",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-083",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.PERF-03.azure.platform",
+      "control": "WAF.PERF-03",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Act on Azure Advisor right-size recommendations within the agreed period",
+      "approach": "Review the provider's rightsizing recommendations on a set cycle, act on them within an agreed period, and make current-generation instance families the default in templates",
+      "options": [
+        {
+          "name": "Azure Advisor cost recommendations",
+          "kind": "native"
+        }
+      ],
+      "verification": "No right-size recommendation is older than the agreed period",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-092",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.PERF-03.gcp.platform",
+      "control": "WAF.PERF-03",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Act on machine type recommendations within the agreed period",
+      "approach": "Review the provider's rightsizing recommendations on a set cycle, act on them within an agreed period, and make current-generation instance families the default in templates",
+      "options": [
+        {
+          "name": "Compute Engine machine type recommendations (Recommender)",
+          "kind": "native"
+        }
+      ],
+      "verification": "No machine type recommendation is older than the agreed period",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-060",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.PERF-03.oci.platform",
+      "control": "WAF.PERF-03",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Act on Cloud Advisor rightsizing recommendations within the agreed period",
+      "approach": "Review the provider's rightsizing recommendations on a set cycle, act on them within an agreed period, and make current-generation instance families the default in templates",
+      "options": [
+        {
+          "name": "OCI Cloud Advisor",
+          "kind": "native"
+        }
+      ],
+      "verification": "No rightsizing recommendation is older than the agreed period",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-212",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-01.aws.platform",
+      "control": "WAF.COST-01",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Activate the owner tag as a cost allocation tag and map shared costs with AWS Cost Categories",
+      "approach": "Allocate spend by account structure first, then by owner tags, then by rules for shared costs, until at least 85% of spend has an accountable owner",
+      "options": [
+        {
+          "name": "AWS cost allocation tags",
+          "kind": "native"
+        },
+        {
+          "name": "AWS Cost Categories",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector's allocated share of AWS cost reaches 85%",
+      "effort": "M",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-182",
+        "CLM-FIN-181",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-01.azure.platform",
+      "control": "WAF.COST-01",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Turn on tag inheritance and split shared costs with cost allocation rules",
+      "approach": "Allocate spend by account structure first, then by owner tags, then by rules for shared costs, until at least 85% of spend has an accountable owner",
+      "options": [
+        {
+          "name": "Microsoft Cost Management tag inheritance",
+          "kind": "native"
+        },
+        {
+          "name": "Cost allocation rules",
+          "kind": "native"
+        }
+      ],
+      "verification": "The share of Azure cost without an owner falls below 15%",
+      "effort": "M",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-194",
+        "CLM-FIN-193",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-01.gcp.platform",
+      "control": "WAF.COST-01",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Report cost by the owner label in the billing export",
+      "approach": "Allocate spend by account structure first, then by owner tags, then by rules for shared costs, until at least 85% of spend has an accountable owner",
+      "options": [
+        {
+          "name": "Labels forwarded to Cloud Billing",
+          "kind": "native"
+        }
+      ],
+      "verification": "The share of Google Cloud cost without an owner label falls below 15%",
+      "effort": "M",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-203",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-01.oci.platform",
+      "control": "WAF.COST-01",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Track cost by the owner defined tag in cost reports",
+      "approach": "Allocate spend by account structure first, then by owner tags, then by rules for shared costs, until at least 85% of spend has an accountable owner",
+      "options": [
+        {
+          "name": "OCI defined tags in cost reports",
+          "kind": "native"
+        }
+      ],
+      "verification": "The share of OCI cost without an owner tag falls below 15%",
+      "effort": "M",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-210",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-03.aws.platform",
+      "control": "WAF.COST-03",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Buy Savings Plans from the purchase recommendations and track coverage and utilisation monthly",
+      "approach": "Manage commitments centrally against written coverage and utilisation targets, buy from the provider's recommendations for steady usage, and review monthly",
+      "options": [
+        {
+          "name": "Savings Plans and Reserved Instances",
+          "kind": "native"
+        },
+        {
+          "name": "Savings Plans recommendations, coverage and utilisation reports",
+          "kind": "native"
+        }
+      ],
+      "verification": "Monthly coverage and utilisation are at or above their written targets",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-183",
+        "CLM-FIN-060",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-03.azure.platform",
+      "control": "WAF.COST-03",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Buy reservations or a savings plan from the recommendations and set utilisation alerts",
+      "approach": "Manage commitments centrally against written coverage and utilisation targets, buy from the provider's recommendations for steady usage, and review monthly",
+      "options": [
+        {
+          "name": "Azure reservations and savings plan for compute",
+          "kind": "native"
+        },
+        {
+          "name": "Reservation utilisation alerts",
+          "kind": "native"
+        }
+      ],
+      "verification": "Monthly coverage and utilisation are at or above their written targets",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-195",
+        "CLM-FIN-196",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-03.gcp.platform",
+      "control": "WAF.COST-03",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Buy committed use discounts from the recommendations and review coverage monthly",
+      "approach": "Manage commitments centrally against written coverage and utilisation targets, buy from the provider's recommendations for steady usage, and review monthly",
+      "options": [
+        {
+          "name": "Committed use discounts",
+          "kind": "native"
+        }
+      ],
+      "verification": "Monthly coverage and utilisation are at or above their written targets",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-204",
+        "CLM-FIN-065",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-03.oci.platform",
+      "control": "WAF.COST-03",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Size the Universal Credits commitment from usage and review the draw-down monthly",
+      "approach": "Manage commitments centrally against written coverage and utilisation targets, buy from the provider's recommendations for steady usage, and review monthly",
+      "options": [
+        {
+          "name": "Universal Credits annual commitment",
+          "kind": "native"
+        }
+      ],
+      "verification": "Monthly draw-down is in line with the commitment",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-211",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-04.aws.platform",
+      "control": "WAF.COST-04",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Remove idle resources from Cost Optimization Hub and Compute Optimizer each month, and expire snapshots with Data Lifecycle Manager",
+      "approach": "Find idle and orphaned resources from the provider's recommendations every month, confirm with the owner, and remove or archive them",
+      "options": [
+        {
+          "name": "AWS Cost Optimization Hub",
+          "kind": "native"
+        },
+        {
+          "name": "Amazon Data Lifecycle Manager",
+          "kind": "native"
+        }
+      ],
+      "verification": "Unattached volumes and unused addresses in the recommendations fall month on month",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-082",
+        "CLM-FIN-185",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-04.azure.platform",
+      "control": "WAF.COST-04",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Remove unattached disks and idle resources each month",
+      "approach": "Find idle and orphaned resources from the provider's recommendations every month, confirm with the owner, and remove or archive them",
+      "options": [
+        {
+          "name": "Azure Advisor",
+          "kind": "native"
+        },
+        {
+          "name": "Azure Cost Optimization workbook",
+          "kind": "native"
+        }
+      ],
+      "verification": "Unattached disks and unused addresses in the recommendations fall month on month",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-197",
+        "CLM-FIN-092",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-04.gcp.platform",
+      "control": "WAF.COST-04",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Remove idle resources from the Recommender idle resource recommendations each month",
+      "approach": "Find idle and orphaned resources from the provider's recommendations every month, confirm with the owner, and remove or archive them",
+      "options": [
+        {
+          "name": "Recommender idle resource recommendations",
+          "kind": "native"
+        }
+      ],
+      "verification": "Unattached disks and unused addresses in the recommendations fall month on month",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-205",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.COST-04.oci.platform",
+      "control": "WAF.COST-04",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Remove unattached volumes and idle resources from Cloud Advisor each month",
+      "approach": "Find idle and orphaned resources from the provider's recommendations every month, confirm with the owner, and remove or archive them",
+      "options": [
+        {
+          "name": "OCI Cloud Advisor",
+          "kind": "native"
+        }
+      ],
+      "verification": "Unattached volumes in the recommendations fall month on month",
+      "effort": "S",
+      "ownerRole": "FinOps lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-212",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SUS-01.any.platform",
+      "control": "WAF.SUS-01",
+      "platform": "any",
+      "level": "platform",
+      "action": "Record carbon alongside latency, compliance and cost in every region decision for new workloads, and review existing workloads",
+      "approach": "Add carbon to the region decision record, using the provider's published region data where it exists, and review the largest existing workloads",
+      "options": [
+        {
+          "name": "Region decision record that weighs carbon, latency, compliance and cost",
+          "kind": "practice"
+        },
+        {
+          "name": "Provider region carbon data where published, for example Google Cloud region carbon-free energy figures",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every new workload has a region decision that records carbon, and the largest existing workloads have been reviewed",
+      "effort": "S",
+      "ownerRole": "Sustainability lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-016",
+        "CLM-WAF-020"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21"
+    },
+    {
+      "id": "PB.WAF.SUS-04.aws.platform",
+      "control": "WAF.SUS-04",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Use AWS Graviton instance families for new workloads where the software supports Arm",
+      "approach": "Know the share of compute on efficient hardware and managed services, set a target for new workloads, and test Arm-based families where the software supports them",
+      "options": [
+        {
+          "name": "AWS Graviton-based instance families",
+          "kind": "native"
+        }
+      ],
+      "verification": "The share of compute on Graviton or managed services is reported and meets the target for new workloads",
+      "effort": "M",
+      "ownerRole": "Enterprise architect",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-061",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SUS-04.azure.platform",
+      "control": "WAF.SUS-04",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Use Arm-based Cobalt 100 virtual machine series for new workloads where the software supports Arm",
+      "approach": "Know the share of compute on efficient hardware and managed services, set a target for new workloads, and test Arm-based families where the software supports them",
+      "options": [
+        {
+          "name": "Azure Cobalt 100-based virtual machines",
+          "kind": "native"
+        }
+      ],
+      "verification": "The share of compute on Arm-based series or managed services is reported and meets the target for new workloads",
+      "effort": "M",
+      "ownerRole": "Enterprise architect",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-062",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SUS-04.gcp.platform",
+      "control": "WAF.SUS-04",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Use Arm-based C4A (Axion) machine series for new workloads where the software supports Arm",
+      "approach": "Know the share of compute on efficient hardware and managed services, set a target for new workloads, and test Arm-based families where the software supports them",
+      "options": [
+        {
+          "name": "C4A machine series (Google Axion processor)",
+          "kind": "native"
+        }
+      ],
+      "verification": "The share of compute on Arm-based series or managed services is reported and meets the target for new workloads",
+      "effort": "M",
+      "ownerRole": "Enterprise architect",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-063",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SUS-04.oci.platform",
+      "control": "WAF.SUS-04",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Use Ampere Arm-based shapes for new workloads where the software supports Arm",
+      "approach": "Know the share of compute on efficient hardware and managed services, set a target for new workloads, and test Arm-based families where the software supports them",
+      "options": [
+        {
+          "name": "OCI Ampere Arm-based compute shapes",
+          "kind": "native"
+        }
+      ],
+      "verification": "The share of compute on Arm-based shapes or managed services is reported and meets the target for new workloads",
+      "effort": "M",
+      "ownerRole": "Enterprise architect",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-064",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SUS-05.aws.platform",
+      "control": "WAF.SUS-05",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Report emissions from the AWS Sustainability service",
+      "approach": "Take emissions figures from each provider's carbon tool every month, note their methods, and report them to leadership",
+      "options": [
+        {
+          "name": "AWS Sustainability: carbon emissions",
+          "kind": "native"
+        }
+      ],
+      "verification": "AWS emissions are reported to leadership each quarter, with the method noted",
+      "effort": "S",
+      "ownerRole": "Sustainability lead",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-065",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SUS-05.azure.platform",
+      "control": "WAF.SUS-05",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Report emissions from Azure carbon optimisation or the Microsoft Emissions Impact Dashboard",
+      "approach": "Take emissions figures from each provider's carbon tool every month, note their methods, and report them to leadership",
+      "options": [
+        {
+          "name": "Azure carbon optimization",
+          "kind": "native"
+        }
+      ],
+      "verification": "Azure emissions are reported to leadership each quarter, with the method noted",
+      "effort": "S",
+      "ownerRole": "Sustainability lead",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-066",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SUS-05.gcp.platform",
+      "control": "WAF.SUS-05",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Report emissions from Google Cloud Carbon Footprint, exported to BigQuery",
+      "approach": "Take emissions figures from each provider's carbon tool every month, note their methods, and report them to leadership",
+      "options": [
+        {
+          "name": "Google Cloud Carbon Footprint",
+          "kind": "native"
+        }
+      ],
+      "verification": "Google Cloud emissions are reported to leadership each quarter, with the method noted",
+      "effort": "S",
+      "ownerRole": "Sustainability lead",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-067",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.SUS-05.oci.platform",
+      "control": "WAF.SUS-05",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Report emissions from the OCI emissions reports",
+      "approach": "Take emissions figures from each provider's carbon tool every month, note their methods, and report them to leadership",
+      "options": [
+        {
+          "name": "OCI carbon emissions reports",
+          "kind": "native"
+        }
+      ],
+      "verification": "OCI emissions are reported to leadership each quarter, with the method noted",
+      "effort": "S",
+      "ownerRole": "Sustainability lead",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-068",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-01.aws.platform",
+      "control": "WAF.AUTO-01",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Define infrastructure in AWS CloudFormation, the AWS CDK or Terraform, and detect console changes from CloudTrail",
+      "approach": "Define all infrastructure in code, held in version control and applied by pipelines, import what was built by hand, and alert on console changes in production",
+      "options": [
+        {
+          "name": "AWS CloudFormation and the AWS CDK",
+          "kind": "native"
+        },
+        {
+          "name": "Terraform or OpenTofu",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "The collector's share of console write events in production falls below 10%",
+      "effort": "L",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-069",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-01.azure.platform",
+      "control": "WAF.AUTO-01",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Define infrastructure in Bicep or Terraform, and detect portal changes from the activity log",
+      "approach": "Define all infrastructure in code, held in version control and applied by pipelines, import what was built by hand, and alert on console changes in production",
+      "options": [
+        {
+          "name": "Bicep",
+          "kind": "native"
+        },
+        {
+          "name": "Terraform or OpenTofu",
+          "kind": "open_source"
+        },
+        {
+          "name": "Azure Verified Modules",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "The collector's share of portal changes falls below 10%",
+      "effort": "L",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-070",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-01.gcp.platform",
+      "control": "WAF.AUTO-01",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Define infrastructure in Terraform, run through Infrastructure Manager or a pipeline",
+      "approach": "Define all infrastructure in code, held in version control and applied by pipelines, import what was built by hand, and alert on console changes in production",
+      "options": [
+        {
+          "name": "Infrastructure Manager",
+          "kind": "native"
+        },
+        {
+          "name": "Terraform or OpenTofu",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "At least 90% of resources are deployed from code, and console changes in production are reported from the audit logs",
+      "effort": "L",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-071",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-01.oci.platform",
+      "control": "WAF.AUTO-01",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Define infrastructure in Terraform, run through OCI Resource Manager or a pipeline",
+      "approach": "Define all infrastructure in code, held in version control and applied by pipelines, import what was built by hand, and alert on console changes in production",
+      "options": [
+        {
+          "name": "OCI Resource Manager",
+          "kind": "native"
+        },
+        {
+          "name": "Terraform or OpenTofu",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "The collector reads Resource Manager stacks for the workloads in scope; at least 90% of resources are deployed from code",
+      "effort": "L",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-072",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-02.aws.platform",
+      "control": "WAF.AUTO-02",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Let pipelines assume IAM roles through an OpenID Connect identity provider, and remove stored access keys",
+      "approach": "Ship applications and infrastructure through pipelines with recorded approvals, and give pipelines short-lived federated credentials instead of stored keys",
+      "options": [
+        {
+          "name": "IAM OpenID Connect identity providers",
+          "kind": "native"
+        }
+      ],
+      "verification": "No pipeline uses a long-lived access key, and every production change has a pipeline approval",
+      "effort": "M",
+      "ownerRole": "Head of engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-073",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-02.azure.platform",
+      "control": "WAF.AUTO-02",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Use workload identity federation for pipelines, and remove stored client secrets",
+      "approach": "Ship applications and infrastructure through pipelines with recorded approvals, and give pipelines short-lived federated credentials instead of stored keys",
+      "options": [
+        {
+          "name": "Microsoft Entra workload identity federation",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads federated credentials for pipelines, and no pipeline uses a client secret",
+      "effort": "M",
+      "ownerRole": "Head of engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-074",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-02.gcp.platform",
+      "control": "WAF.AUTO-02",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Use Workload Identity Federation for deployment pipelines, and remove service account keys",
+      "approach": "Ship applications and infrastructure through pipelines with recorded approvals, and give pipelines short-lived federated credentials instead of stored keys",
+      "options": [
+        {
+          "name": "Workload Identity Federation with deployment pipelines",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads workload identity pools in use and no user-managed service account keys",
+      "effort": "M",
+      "ownerRole": "Head of engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-075",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-02.oci.platform",
+      "control": "WAF.AUTO-02",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Run deployments in OCI DevOps pipelines that use resource principals, and remove stored user API keys",
+      "approach": "Ship applications and infrastructure through pipelines with recorded approvals, and give pipelines short-lived federated credentials instead of stored keys",
+      "options": [
+        {
+          "name": "OCI DevOps build and deployment pipelines",
+          "kind": "native"
+        }
+      ],
+      "verification": "No pipeline uses a user API key, and every production change has a pipeline approval",
+      "effort": "M",
+      "ownerRole": "Head of engineering",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-076",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-03.aws.platform",
+      "control": "WAF.AUTO-03",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Keep service control policies and AWS Control Tower controls in version control and deploy them through a pipeline",
+      "approach": "Keep preventive and detective guardrails as versioned code, test them in a pipeline, and apply them at the top of each cloud's hierarchy",
+      "options": [
+        {
+          "name": "Service control policies",
+          "kind": "native"
+        },
+        {
+          "name": "AWS Control Tower preventive, detective and proactive controls",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads service control policies and Config conformance packs in place; every policy change comes from the pipeline",
+      "effort": "M",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-242",
+        "CLM-FIN-243",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-03.azure.platform",
+      "control": "WAF.AUTO-03",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Keep Azure Policy definitions and assignments as code, assigned at the top management group",
+      "approach": "Keep preventive and detective guardrails as versioned code, test them in a pipeline, and apply them at the top of each cloud's hierarchy",
+      "options": [
+        {
+          "name": "Azure Policy",
+          "kind": "native"
+        },
+        {
+          "name": "Enterprise Policy as Code",
+          "kind": "open_source"
+        }
+      ],
+      "verification": "The collector reads policy assignments at the tenant root management group; every change comes from the pipeline",
+      "effort": "M",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-245",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-03.gcp.platform",
+      "control": "WAF.AUTO-03",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Keep organisation policies and custom constraints as code, set at organisation level",
+      "approach": "Keep preventive and detective guardrails as versioned code, test them in a pipeline, and apply them at the top of each cloud's hierarchy",
+      "options": [
+        {
+          "name": "Organization Policy and custom constraints",
+          "kind": "native"
+        }
+      ],
+      "verification": "The collector reads organisation policies in place; every change comes from the pipeline",
+      "effort": "M",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-077",
+        "CLM-FIN-247",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-03.oci.platform",
+      "control": "WAF.AUTO-03",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Keep security zones, quotas and IAM policies as Terraform, applied from the root compartment",
+      "approach": "Keep preventive and detective guardrails as versioned code, test them in a pipeline, and apply them at the top of each cloud's hierarchy",
+      "options": [
+        {
+          "name": "OCI Security Zones",
+          "kind": "native"
+        },
+        {
+          "name": "OCI compartment quotas",
+          "kind": "native"
+        }
+      ],
+      "verification": "Security zones cover the compartments holding data, and every change comes from the pipeline",
+      "effort": "M",
+      "ownerRole": "Head of cloud platform",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-WAF-078",
+        "CLM-FIN-250",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AUTO-08.any.platform",
+      "control": "WAF.AUTO-08",
+      "platform": "any",
+      "level": "platform",
+      "action": "Give each AI assistant or agent in operations its own scoped identity, log every action, and require human approval for production changes",
+      "approach": "Treat each agent as a workload: its own identity with least privilege, every action in the audit log, and an approval step before any production change",
+      "options": [
+        {
+          "name": "One scoped workload identity per agent, never a shared or human account",
+          "kind": "practice"
+        },
+        {
+          "name": "Agent actions in the central audit log",
+          "kind": "practice"
+        },
+        {
+          "name": "Human approval in the change pipeline for production changes",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every agent in operations has its own identity, its actions appear in the audit log, and no production change ran without approval",
+      "effort": "S",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21"
+    },
+    {
+      "id": "PB.WAF.AIR-02.aws.platform",
+      "control": "WAF.AIR-02",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Find sensitive data with Amazon Macie and govern data-lake access for AI with AWS Lake Formation permissions",
+      "approach": "Classify the data AI can reach, make retrieval indexes and vector stores honour the source permissions, and log access",
+      "options": [
+        {
+          "name": "Amazon Macie",
+          "kind": "native"
+        },
+        {
+          "name": "AWS Lake Formation permissions",
+          "kind": "native"
+        }
+      ],
+      "verification": "Every data source used by AI has a classification, and a test user cannot retrieve a document they cannot open at source",
+      "effort": "M",
+      "ownerRole": "Head of data",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-079",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-02.azure.platform",
+      "control": "WAF.AIR-02",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Apply document-level security in Azure AI Search so results follow the source permissions",
+      "approach": "Classify the data AI can reach, make retrieval indexes and vector stores honour the source permissions, and log access",
+      "options": [
+        {
+          "name": "Azure AI Search document-level access control",
+          "kind": "native"
+        },
+        {
+          "name": "Microsoft Purview sensitivity labels",
+          "kind": "native"
+        }
+      ],
+      "verification": "A test user cannot retrieve, through the AI application, a document they cannot open at source",
+      "effort": "M",
+      "ownerRole": "Head of data",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-080",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-02.gcp.platform",
+      "control": "WAF.AIR-02",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Profile sensitive data with Sensitive Data Protection and restrict columns with BigQuery policy tags",
+      "approach": "Classify the data AI can reach, make retrieval indexes and vector stores honour the source permissions, and log access",
+      "options": [
+        {
+          "name": "Sensitive Data Protection data profiles",
+          "kind": "native"
+        },
+        {
+          "name": "BigQuery column-level access control with policy tags",
+          "kind": "native"
+        }
+      ],
+      "verification": "Every data source used by AI has a profile, and restricted columns are unreadable without the policy tag role",
+      "effort": "M",
+      "ownerRole": "Head of data",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-081",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-02.oci.platform",
+      "control": "WAF.AIR-02",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Discover sensitive database data with OCI Data Safe and restrict AI access to it by IAM policy",
+      "approach": "Classify the data AI can reach, make retrieval indexes and vector stores honour the source permissions, and log access",
+      "options": [
+        {
+          "name": "Oracle Data Safe data discovery",
+          "kind": "native"
+        }
+      ],
+      "verification": "Every database used by AI has had its sensitive data discovered, and AI identities reach only permitted data",
+      "effort": "M",
+      "ownerRole": "Head of data",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-082",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-03.aws.platform",
+      "control": "WAF.AIR-03",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Reach Amazon Bedrock through VPC interface endpoints and limit allowed models and Regions by policy",
+      "approach": "Decide which model services and regions are allowed, reach them over private paths for sensitive use, and review what each service stores (logs, prompts, abuse monitoring)",
+      "options": [
+        {
+          "name": "Amazon Bedrock VPC interface endpoints (AWS PrivateLink)",
+          "kind": "native"
+        },
+        {
+          "name": "Service control policies on Bedrock models and Regions",
+          "kind": "native"
+        }
+      ],
+      "verification": "Sensitive AI traffic uses the private endpoint, and the allowed models and Regions are enforced",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-083",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-03.azure.platform",
+      "control": "WAF.AIR-03",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Reach Azure OpenAI in Foundry through private endpoints, choose the deployment type for the data location, and review abuse-monitoring storage",
+      "approach": "Decide which model services and regions are allowed, reach them over private paths for sensitive use, and review what each service stores (logs, prompts, abuse monitoring)",
+      "options": [
+        {
+          "name": "Private endpoints for Foundry resources",
+          "kind": "native"
+        },
+        {
+          "name": "Deployment type chosen for data location",
+          "kind": "native"
+        }
+      ],
+      "verification": "Sensitive AI traffic uses private endpoints, and each deployment's data location and stored data have been reviewed",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-084",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-03.gcp.platform",
+      "control": "WAF.AIR-03",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Put the AI platform inside a VPC Service Controls perimeter and review its data governance settings",
+      "approach": "Decide which model services and regions are allowed, reach them over private paths for sensitive use, and review what each service stores (logs, prompts, abuse monitoring)",
+      "options": [
+        {
+          "name": "VPC Service Controls",
+          "kind": "native"
+        },
+        {
+          "name": "Generative AI data governance settings",
+          "kind": "native"
+        }
+      ],
+      "verification": "AI APIs are inside the perimeter, and the data retention settings have been reviewed",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-085",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-03.oci.platform",
+      "control": "WAF.AIR-03",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Reach OCI Generative AI through private endpoints, and use dedicated AI clusters for sensitive hosting",
+      "approach": "Decide which model services and regions are allowed, reach them over private paths for sensitive use, and review what each service stores (logs, prompts, abuse monitoring)",
+      "options": [
+        {
+          "name": "OCI Generative AI private endpoints",
+          "kind": "native"
+        },
+        {
+          "name": "Dedicated AI clusters",
+          "kind": "native"
+        }
+      ],
+      "verification": "Sensitive AI traffic uses the private endpoint, and the regions used are the allowed ones",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-086",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-06.aws.platform",
+      "control": "WAF.AIR-06",
+      "platform": "aws",
+      "level": "platform",
+      "action": "Apply Amazon Bedrock Guardrails to every production AI application",
+      "approach": "Configure guardrails for every production AI application, log blocked events, and test the application against misuse and prompt injection before release",
+      "options": [
+        {
+          "name": "Amazon Bedrock Guardrails",
+          "kind": "native"
+        },
+        {
+          "name": "Adversarial testing before release",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every production AI application has a guardrail, blocked events are logged, and a misuse test was run before release",
+      "effort": "M",
+      "ownerRole": "Head of AI",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-087",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-06.azure.platform",
+      "control": "WAF.AIR-06",
+      "platform": "azure",
+      "level": "platform",
+      "action": "Apply content filters and Prompt Shields to every production AI application",
+      "approach": "Configure guardrails for every production AI application, log blocked events, and test the application against misuse and prompt injection before release",
+      "options": [
+        {
+          "name": "Azure AI Content Safety, including Prompt Shields",
+          "kind": "native"
+        },
+        {
+          "name": "Adversarial testing before release",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every production AI application has content filters and Prompt Shields, blocked events are logged, and a misuse test was run before release",
+      "effort": "M",
+      "ownerRole": "Head of AI",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-088",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-06.gcp.platform",
+      "control": "WAF.AIR-06",
+      "platform": "gcp",
+      "level": "platform",
+      "action": "Screen prompts and responses with Model Armor for every production AI application",
+      "approach": "Configure guardrails for every production AI application, log blocked events, and test the application against misuse and prompt injection before release",
+      "options": [
+        {
+          "name": "Model Armor",
+          "kind": "native"
+        },
+        {
+          "name": "Adversarial testing before release",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every production AI application calls Model Armor, blocked events are logged, and a misuse test was run before release",
+      "effort": "M",
+      "ownerRole": "Head of AI",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-089",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-06.oci.platform",
+      "control": "WAF.AIR-06",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Apply OCI Generative AI guardrails to every production AI application",
+      "approach": "Configure guardrails for every production AI application, log blocked events, and test the application against misuse and prompt injection before release",
+      "options": [
+        {
+          "name": "OCI Generative AI guardrails",
+          "kind": "native"
+        },
+        {
+          "name": "Adversarial testing before release",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every production AI application has guardrails, blocked events are logged, and a misuse test was run before release",
+      "effort": "M",
+      "ownerRole": "Head of AI",
+      "confirmRegionalAvailability": true,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-090",
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-03-22"
+    },
+    {
+      "id": "PB.WAF.AIR-07.any.platform",
+      "control": "WAF.AIR-07",
+      "platform": "any",
+      "level": "platform",
+      "action": "Adopt a recognised AI risk framework, apply it to every AI use case, and keep an inventory that matches the AI services found in the cloud",
+      "approach": "Choose a recognised framework, set an approval step for each use case, and reconcile the inventory with the AI services the collector finds",
+      "options": [
+        {
+          "name": "NIST AI Risk Management Framework",
+          "kind": "practice"
+        },
+        {
+          "name": "ISO/IEC 42001 AI management system",
+          "kind": "practice"
+        },
+        {
+          "name": "AI use-case inventory reconciled with the cloud data",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every AI use case has an approval under the framework, and the inventory matches the AI services found in the cloud data",
+      "effort": "M",
+      "ownerRole": "CIO",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-WAF-016"
+      ],
+      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
+      "lastReviewed": "2026-12-22",
+      "nextReview": "2027-06-21"
+    }
+  ]
+}
