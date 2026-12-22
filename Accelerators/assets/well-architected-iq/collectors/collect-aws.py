@@ -18,20 +18,24 @@ Python 3 standard library only; nothing to install. Design: LTM Well-Architected
 import argparse
 import datetime
 import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-aws", "version": "0.2.0", "rulesVersion": "0.4.0"}
+COLLECTOR = {"name": "waiq-collect-aws", "version": "0.3.0", "rulesVersion": "0.5.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("describe-", "list-", "get-", "batch-get-", "lookup-")
 DENIED = {"AccessDenied", "AccessDeniedException", "UnauthorizedOperation", "UnauthorizedException", "AuthorizationError",
           "AuthFailure", "UnrecognizedClientException", "InvalidClientTokenId", "OptInRequired", "SubscriptionRequiredException"}
 THROTTLED = {"Throttling", "ThrottlingException", "TooManyRequestsException", "RequestLimitExceeded", "SlowDown"}
-DEFAULT_OWNER_TAGS = "owner,team,ownerteam,costcentre,costcenter,cost-center,application-owner"
+# Ownership tags: the Cloud Adoption Framework's businessunit and opsteam, and common owner keys. Cost-centre keys are
+# accounting tags, not owners, and are left out (practice review P1).
+DEFAULT_OWNER_TAGS = "owner,team,ownerteam,application-owner,businessunit,opsteam"
 
 # Every call each rule may make. It must match collector-rules.json; the LTM test suite checks it.
 CALLS = {
@@ -43,7 +47,7 @@ CALLS = {
                    "iam list-saml-providers", "sso-admin list-instances"],
     "AWS-SEC-05": ["ec2 describe-security-groups", "ec2 describe-network-interfaces"],
     "AWS-SEC-07": ["ec2 get-ebs-encryption-by-default", "ec2 describe-volumes", "rds describe-db-instances"],
-    "AWS-SEC-09": ["cloudtrail describe-trails", "cloudtrail get-trail-status", "guardduty list-detectors", "guardduty get-detector"],
+    "AWS-SEC-09": ["cloudtrail describe-trails", "cloudtrail get-trail-status", "cloudtrail list-event-data-stores", "guardduty list-detectors", "guardduty get-detector"],
     "AWS-SEC-12": ["s3control get-public-access-block", "s3api list-buckets", "s3api get-bucket-policy-status",
                    "ec2 get-snapshot-block-public-access-state", "ec2 describe-snapshots"],
     "AWS-REL-02": ["rds describe-db-instances", "autoscaling describe-auto-scaling-groups", "elbv2 describe-load-balancers"],
@@ -62,8 +66,8 @@ CALLS = {
     "AWS-REL-05": ["autoscaling describe-auto-scaling-groups", "autoscaling describe-policies"],
     "AWS-AUTO-01": ["cloudtrail lookup-events", "cloudformation list-stacks"],
     "AWS-REL-09": ["fis list-experiments"],
-    # Billing grant (E9): skipped with --skip-billing; permissions in aws-billing-policy.json.
-    "AWS-COST-01": ["ce list-cost-allocation-tags", "ce get-cost-and-usage"],
+    # Billing grant (E9): run only with --billing; permissions in aws-billing-policy.json.
+    "AWS-COST-01": ["ce list-cost-allocation-tags", "ce get-cost-and-usage", "bcm-data-exports list-exports", "bcm-data-exports get-export"],
     "AWS-COST-02": ["budgets describe-budgets", "budgets describe-notifications-for-budget", "ce get-anomaly-monitors", "ce get-anomaly-subscriptions"],
     "AWS-SUS-05": ["bcm-data-exports list-exports", "bcm-data-exports get-export"],
 }
@@ -231,7 +235,9 @@ def r_ops07(ctx):
 
 def r_sec02(ctx):
     summary = ctx.call("iam get-account-summary").get("SummaryMap", {})
-    m = {"rootMfa": summary.get("AccountMFAEnabled", 0) == 1}
+    # Root credentials removed (AWS's recommended pattern for member accounts) means root MFA is moot (practice review P7).
+    m = {"rootMfa": summary.get("AccountMFAEnabled", 0) == 1,
+         "rootCredentialsPresent": summary.get("AccountPasswordPresent", 0) == 1 or summary.get("AccountAccessKeysPresent", 0) == 1}
     users, with_keys = users_with_active_keys(ctx)
     m["usersWithActiveKeys"] = with_keys
     if users is not None:
@@ -301,6 +307,11 @@ def r_sec09(ctx):
         unread = unread or st is None
         if st and st.get("IsLogging"):
             logging.append(t)
+    # A CloudTrail Lake event data store that is enabled and multi-Region also records management events (P25).
+    stores = ctx.maybe("cloudtrail list-event-data-stores")
+    lake = bool(stores) and any(d.get("Status") == "ENABLED" and d.get("MultiRegionEnabled") for d in stores.get("EventDataStores", []))
+    if lake:
+        logging.append({"IsOrganizationTrail": any(d.get("OrganizationEnabled") for d in stores.get("EventDataStores", []))})
     m = {}
     if logging or not unread:   # one logging trail settles it; otherwise every status must have been read
         m = {"multiRegionTrailLogging": bool(logging), "organizationTrail": any(t.get("IsOrganizationTrail") for t in logging),
@@ -326,8 +337,12 @@ def r_sec12(ctx):
     if pab is not None:
         c = pab.get("PublicAccessBlockConfiguration", {})
         m["accountBlockPublicAccess"] = all(c.get(k) for k in ("BlockPublicAcls", "IgnorePublicAcls", "BlockPublicPolicy", "RestrictPublicBuckets"))
+    restricted = bool(pab) and (pab.get("PublicAccessBlockConfiguration") or {}).get("RestrictPublicBuckets")
     buckets = ctx.maybe("s3api list-buckets")
-    if buckets is not None:
+    if buckets is not None and restricted:
+        # The account restricts public bucket policies, so a public policy grants nothing (P11).
+        m["buckets"], m["publicBuckets"] = len(buckets.get("Buckets", [])), 0
+    elif buckets is not None:
         names = [b["Name"] for b in buckets.get("Buckets", [])]
         public = 0
         for n in names:
@@ -346,7 +361,9 @@ def r_sec12(ctx):
 
 
 def r_rel02(ctx):
-    not_aurora = lambda d: not str(d.get("Engine", "")).startswith("aurora")
+    # Relational engines only: Aurora (cluster storage), Neptune and DocumentDB are left out, and so are read replicas (P25).
+    not_aurora = lambda d: str(d.get("Engine", "")).startswith(("mysql", "postgres", "mariadb", "oracle", "sqlserver", "db2")) \
+        and not d.get("ReadReplicaSourceDBInstanceIdentifier")
     return {
         "dbInstances": ctx.total("rds describe-db-instances", n_of("DBInstances", not_aurora)),
         "singleAzDbInstances": ctx.total("rds describe-db-instances", n_of("DBInstances", lambda d: not_aurora(d) and not d.get("MultiAZ"))),
@@ -357,13 +374,21 @@ def r_rel02(ctx):
     }
 
 
+def compliance_locked(v):
+    if v.get("VaultType") == "LOGICALLY_AIR_GAPPED_BACKUP_VAULT":
+        return True
+    lock = str(v.get("LockDate") or "")
+    return bool(v.get("Locked")) and bool(lock) and lock[:19] <= now().strftime("%Y-%m-%dT%H:%M:%S")
+
+
 def r_rel03(ctx):
     since = (now() - datetime.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {
         "backupPlans": ctx.total("backup list-backup-plans", n_of("BackupPlansList")),
         "vaults": ctx.total("backup list-backup-vaults", n_of("BackupVaultList")),
-        "lockedVaults": ctx.total("backup list-backup-vaults", n_of("BackupVaultList", lambda v: v.get("Locked"))),
-        "restoreJobsLast12Months": ctx.total("backup list-restore-jobs", n_of("RestoreJobs"), ["--by-created-after", since]),
+        # Compliance mode only: a governance-mode lock can be removed. Locked with a lock date passed, or logically air-gapped (P25).
+        "lockedVaults": ctx.total("backup list-backup-vaults", n_of("BackupVaultList", lambda v: compliance_locked(v))),
+        "restoreJobsLast12Months": ctx.total("backup list-restore-jobs", n_of("RestoreJobs", lambda j: j.get("Status") == "COMPLETED"), ["--by-created-after", since]),
     }
 
 
@@ -384,7 +409,8 @@ def r_cost09(ctx):
 
 
 def r_auto02(ctx):
-    oidc = ctx.call("iam list-open-id-connect-providers").get("OpenIDConnectProviderList", [])
+    # EKS cluster providers serve pods, not pipelines (P25).
+    oidc = [p for p in ctx.call("iam list-open-id-connect-providers").get("OpenIDConnectProviderList", []) if "oidc.eks." not in p.get("Arn", "")]
     return {"oidcProviders": len(oidc), "usersWithActiveKeys": users_with_active_keys(ctx)[1]}
 
 
@@ -438,7 +464,7 @@ def r_air06(ctx):
 
 def r_ops03(ctx):
     groups = ctx.each_region("logs describe-log-groups")
-    alarms = ctx.each_region("cloudwatch describe-alarms")
+    alarms = ctx.each_region("cloudwatch describe-alarms", ["--alarm-types", "MetricAlarm", "CompositeAlarm"])
     g = None if groups is None else [x for _, o in groups for x in o.get("logGroups", [])]
     return {"logGroups": None if g is None else len(g), "logGroupsWithRetention": None if g is None else sum(1 for x in g if x.get("retentionInDays")),
             "metricAlarms": None if alarms is None else sum(len(o.get("MetricAlarms", [])) for _, o in alarms),
@@ -484,8 +510,8 @@ def r_auto01(ctx):
 
 
 def r_rel09(ctx):
-    since = (now() - datetime.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%S")
-    return {"experimentsLast12Months": ctx.total("fis list-experiments", n_of("experiments", lambda e: str(e.get("creationTime", ""))[:19] >= since))}
+    # FIS keeps finished experiments for 120 days, so that is the window read; only completed experiments count (P25).
+    return {"completedExperiments": ctx.total("fis list-experiments", n_of("experiments", lambda e: (e.get("state") or {}).get("status") == "completed"))}
 
 
 def last_full_month():
@@ -494,60 +520,82 @@ def last_full_month():
     return prev.strftime("%Y-%m-%d"), first.strftime("%Y-%m-%d")
 
 
+BILLING_REGION = "us-east-1"   # Cost Explorer, Budgets and Data Exports have their endpoint there (P23)
+NOT_CHARGES = {"Not": {"Dimensions": {"Key": "RECORD_TYPE", "Values": ["Credit", "Refund", "Tax"]}}}
+
+
+def amortised(ctx, flt):
+    start, end = last_full_month()
+    out = ctx.maybe("ce get-cost-and-usage", BILLING_REGION, ["--time-period", "Start=%s,End=%s" % (start, end), "--granularity", "MONTHLY",
+                                                              "--metrics", "AmortizedCost", "--filter", json.dumps(flt, sort_keys=True)])
+    if out is None:
+        return None
+    return sum(float(((p.get("Total") or {}).get("AmortizedCost") or {}).get("Amount", 0)) for p in out.get("ResultsByTime", []))
+
+
 def r_cost01(ctx):
-    tags = ctx.maybe("ce list-cost-allocation-tags", args=["--status", "Active"])
-    if tags is None:
-        return {}
-    wanted = [t.strip().lower() for t in ctx.owner_tags.split(",") if t.strip()]
-    active = [t.get("TagKey", "") for t in tags.get("CostAllocationTags", [])]
-    key = next((k for w in wanted for k in active if k.lower() == w), None)
-    m = {"ownerTagActive": key is not None}
-    if key:
-        start, end = last_full_month()
-        out = ctx.maybe("ce get-cost-and-usage", args=["--time-period", "Start=%s,End=%s" % (start, end), "--granularity", "MONTHLY",
-                                                       "--metrics", "AmortizedCost", "--group-by", "Type=TAG,Key=" + key])
-        if out is not None:
-            total = tagged = 0.0
-            for period in out.get("ResultsByTime", []):
-                for grp in period.get("Groups", []):
-                    amount = float(((grp.get("Metrics") or {}).get("AmortizedCost") or {}).get("Amount", 0))
-                    total += amount
-                    tagged += amount if (grp.get("Keys") or ["$"])[0].partition("$")[2] else 0
-            if total > 0:
-                m["allocatedShare"] = tagged / total   # a share only: no amount leaves the account
+    """Allocated share by owner tag: 1 - untagged / total, from two ungrouped totals per candidate key, so no tag value and
+    no amount reaches the bundle, and credits, refunds and tax are left out (P21)."""
+    tags = ctx.maybe("ce list-cost-allocation-tags", BILLING_REGION, ["--status", "Active"])
+    m = {}
+    if tags is not None:
+        wanted = [t.strip().lower() for t in ctx.owner_tags.split(",") if t.strip()]
+        keys = [t.get("TagKey", "") for t in tags.get("CostAllocationTags", []) if t.get("TagKey", "").lower() in wanted]
+        m["ownerTagActive"] = bool(keys)
+        m["ownerTagsActive"] = len(keys)
+        total = amortised(ctx, NOT_CHARGES) if keys else None
+        if total and total > 0:
+            shares = []
+            for k in keys[:7]:
+                untagged = amortised(ctx, {"And": [NOT_CHARGES, {"Tags": {"Key": k, "MatchOptions": ["ABSENT"]}}]})
+                if untagged is not None:
+                    shares.append(min(1.0, max(0.0, 1 - untagged / total)))
+            if shares:
+                m["allocatedShare"] = max(shares)
+    ex = ctx.maybe("bcm-data-exports list-exports", BILLING_REGION)
+    if ex is not None:
+        cost = 0
+        for e in ex.get("Exports", []):
+            d = ctx.maybe("bcm-data-exports get-export", BILLING_REGION, ["--export-arn", e.get("ExportArn", "")])
+            if d is None:
+                cost = None
+                break
+            q = str(((d.get("Export") or {}).get("DataQuery") or {}).get("QueryStatement", "")).upper()
+            cost += "COST_AND_USAGE_REPORT" in q or "FOCUS_" in q
+        m["costExports"] = cost   # principle 4: whether cost data is exported is itself evidence (P25, FinOps M6)
     return m
 
 
 def r_cost02(ctx):
-    b = ctx.maybe("budgets describe-budgets", args=["--account-id", ctx.account], absent=("NotFoundException",))
+    b = ctx.maybe("budgets describe-budgets", BILLING_REGION, ["--account-id", ctx.account], absent=("NotFoundException",))
     m = {}
     if b is not None:
         budgets = b.get("Budgets", [])
         m["budgets"] = len(budgets)
         forecast = 0
         for x in budgets:
-            n = ctx.maybe("budgets describe-notifications-for-budget", args=["--account-id", ctx.account, "--budget-name", x.get("BudgetName", "")],
+            n = ctx.maybe("budgets describe-notifications-for-budget", BILLING_REGION, ["--account-id", ctx.account, "--budget-name", x.get("BudgetName", "")],
                           absent=("NotFoundException",))
             if n is None:
                 forecast = None
                 break
             forecast += any(y.get("NotificationType") == "FORECASTED" for y in n.get("Notifications", []))
         m["budgetsWithForecast"] = forecast
-    mon = ctx.maybe("ce get-anomaly-monitors")
-    sub = ctx.maybe("ce get-anomaly-subscriptions")
+    mon = ctx.maybe("ce get-anomaly-monitors", BILLING_REGION)
+    sub = ctx.maybe("ce get-anomaly-subscriptions", BILLING_REGION)
     m["anomalyMonitors"] = None if mon is None else len(mon.get("AnomalyMonitors", []))
     m["anomalySubscriptions"] = None if sub is None else len(sub.get("AnomalySubscriptions", []))
     return m
 
 
 def r_sus05(ctx):
-    ex = ctx.maybe("bcm-data-exports list-exports")
+    ex = ctx.maybe("bcm-data-exports list-exports", BILLING_REGION)
     if ex is None:
         return {}
     exports = ex.get("Exports", [])
     carbon = 0
     for e in exports:
-        d = ctx.maybe("bcm-data-exports get-export", args=["--export-arn", e.get("ExportArn", "")])
+        d = ctx.maybe("bcm-data-exports get-export", BILLING_REGION, ["--export-arn", e.get("ExportArn", "")])
         if d is None:
             return {"exports": len(exports)}
         carbon += "CARBON_EMISSIONS" in str(((d.get("Export") or {}).get("DataQuery") or {}).get("QueryStatement", "")).upper()
@@ -594,6 +642,8 @@ def run_rule(aws, ctx, rid, fn):
         return {"rule": rid, "status": "not-permitted", "reason": ("Read refused: %s (%s)" % (e.cli, e.code))[:300]}
     except OutOfTime:
         return {"rule": rid, "status": "error", "reason": "The time budget ran out before this check finished"}
+    except (KeyError, TypeError, AttributeError, ValueError, IndexError) as e:   # an unexpected reply shape
+        return {"rule": rid, "status": "error", "reason": ("Unexpected reply (%s)" % type(e).__name__)[:300]}
     except Failed as e:
         return {"rule": rid, "status": "error", "reason": ("%s failed (%s)" % (e.cli, e.code))[:300]}
     if not m:
@@ -606,6 +656,14 @@ def run_rule(aws, ctx, rid, fn):
     if notes:
         sig["reason"] = ("Some reads were " + "; ".join(notes))[:300]
     return sig
+
+
+def scope_hash(scope_id, key):
+    """A keyed hash of the scope id (practice review D5). With the consultant's engagement key the same scope gives the
+    same hash in every file of the engagement; without one, a random key is used and discarded, so the hash links to
+    nothing. Either way the id cannot be recovered by hashing candidate ids."""
+    k = key.encode("utf-8") if key else secrets.token_bytes(32)
+    return hmac.new(k, scope_id.encode("utf-8"), hashlib.sha256).hexdigest()[:16]
 
 
 def grant(states):
@@ -623,7 +681,8 @@ def main(argv=None):
     ap.add_argument("--regions", help="comma-separated Regions to read (default: every Region enabled for the account)")
     ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="tag keys that name an accountable owner, case-insensitive")
     ap.add_argument("--time-budget", type=int, default=1200, help="seconds before the collector stops reading (default 1200)")
-    ap.add_argument("--skip-billing", action="store_true", help="skip the billing checks, the optional second grant (E9)")
+    ap.add_argument("--billing", action="store_true", help="also run the billing checks; needs the optional billing grant (E9)")
+    ap.add_argument("--engagement-key", help="the key the LTM consultant gave you; it links this file to the review without revealing the scope id")
     ap.add_argument("--dry-run", action="store_true", help="list every call it would make, then stop without calling AWS")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -647,7 +706,7 @@ def main(argv=None):
         return 2
     signals = []
     for rid, fn in RULES:
-        if a.skip_billing and rid in BILLING:
+        if not a.billing and rid in BILLING:
             continue
         signals.append(run_rule(aws, Rule(aws, regions, account, a.owner_tags), rid, fn))
         sys.stderr.write("  %-12s %s\n" % (rid, signals[-1]["status"]))
@@ -657,7 +716,7 @@ def main(argv=None):
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
         "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "aws",
-        "scope": {"kind": "account", "hash": hashlib.sha256(account.encode()).hexdigest()[:16], "regions": len(regions)},
+        "scope": {"kind": "account", "hash": scope_hash(account, a.engagement_key), "regions": len(regions)},
         "permissions": {"base": base, "billing": billing},
         "signals": signals,
     }

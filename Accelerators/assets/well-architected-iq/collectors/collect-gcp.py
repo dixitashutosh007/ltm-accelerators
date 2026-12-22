@@ -18,20 +18,24 @@ Python 3 standard library only; nothing to install. Design: LTM Well-Architected
 import argparse
 import datetime
 import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-gcp", "version": "0.2.0", "rulesVersion": "0.4.0"}
+COLLECTOR = {"name": "waiq-collect-gcp", "version": "0.3.0", "rulesVersion": "0.5.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "describe", "search-all-resources", "search-all-iam-policies", "get-iam-policy")
 DENIED = ("PERMISSION_DENIED", "does not have permission", "403", "UNAUTHENTICATED", "SERVICE_DISABLED")
 NOT_ENABLED = ("has not been used in project", "is disabled", "SERVICE_DISABLED")
 THROTTLED = ("RESOURCE_EXHAUSTED", "429", "Quota exceeded", "rateLimitExceeded")
-DEFAULT_OWNER_TAGS = "owner,team,ownerteam,costcentre,costcenter,cost-center,application-owner"
+# Ownership tags: the Cloud Adoption Framework's businessunit and opsteam, and common owner keys. Cost-centre keys are
+# accounting tags, not owners, and are left out (practice review P1).
+DEFAULT_OWNER_TAGS = "owner,team,ownerteam,application-owner,businessunit,opsteam"
 # Workload resource types that take labels. Types that cannot carry labels are left out of the owner-label share,
 # so they cannot pull it down. https://cloud.google.com/resource-manager/docs/labels-overview
 LABELLED_TYPES = {"compute.googleapis.com/Instance", "compute.googleapis.com/Disk", "compute.googleapis.com/Image", "compute.googleapis.com/Snapshot",
@@ -50,18 +54,19 @@ CALLS = {
     "GCP-OPS-07": ["organizations list", "resource-manager folders list", "projects list"],
     "GCP-SEC-03": ["asset search-all-iam-policies"],
     "GCP-SEC-04": ["projects list", "secrets list", "iam service-accounts list", "iam service-accounts keys list"],
-    "GCP-SEC-05": ["projects list", "compute firewall-rules list"],
+    "GCP-SEC-05": ["projects list", "compute firewall-rules list", "compute instances list"],
     "GCP-SEC-07": ["projects list", "storage buckets list", "compute disks list", "compute ssl-policies list"],
     "GCP-SEC-09": ["projects list", "projects get-iam-policy"],
     "GCP-SEC-12": ["projects list", "storage buckets list", "asset search-all-iam-policies", "resource-manager org-policies describe"],
+    "GCP-REL-11": ["projects list", "sql instances list", "asset search-all-resources"],
     "GCP-REL-02": ["projects list", "compute instance-groups managed list", "sql instances list"],
     "GCP-REL-03": ["projects list", "sql instances list"],
-    "GCP-COST-09": ["resource-manager org-policies list"],
-    "GCP-AUTO-03": ["resource-manager org-policies list"],
+    "GCP-COST-09": ["resource-manager folders list", "projects list", "resource-manager org-policies list"],
+    "GCP-AUTO-03": ["resource-manager folders list", "projects list", "resource-manager org-policies list"],
     "GCP-AUTO-02": ["projects list", "iam workload-identity-pools list", "iam service-accounts list", "iam service-accounts keys list"],
     "GCP-AIR-03": ["asset search-all-resources"],
     "GCP-OPS-03": ["asset search-all-resources", "projects list", "logging sinks list"],
-    "GCP-REL-05": ["asset search-all-resources"],
+    "GCP-REL-05": ["projects list", "compute instance-groups managed list"],
     # Billing grant (E9): Billing Account Viewer on the billing accounts the projects use.
     "GCP-COST-02": ["projects list", "billing projects describe", "billing budgets list"],
 }
@@ -135,15 +140,19 @@ class GCloud:
 
 
 class Rule:
-    def __init__(self, g, org, projects, owner_tags):
+    def __init__(self, g, org, projects, owner_tags, org_hidden=False):
         self.g, self.org, self.projects, self.owner_tags = g, org, projects, owner_tags
+        self.org_hidden = org_hidden   # projects sit under an organisation this identity cannot list
         self.refused, self.failed = set(), set()
 
-    def maybe(self, cli, args=()):
+    def maybe(self, cli, args=(), off_means_none=True):
         try:
             return self.g.call(cli, args)
         except NotEnabled:
-            return []   # the service is not in use in that project: nothing to count
+            if off_means_none:
+                return []   # the service is not in use in that project: nothing to count
+            # An API off in the caller's project says nothing about the estate (practice review P18, C14)
+            self.failed.add("%s (SERVICE_DISABLED)" % cli)
         except Refused:
             self.refused.add(cli)
         except Failed as e:
@@ -174,7 +183,7 @@ class Rule:
             return None
         out = []
         for s in self.scopes():
-            r = self.maybe(cli, ["--scope=" + s] + list(extra))
+            r = self.maybe(cli, ["--scope=" + s] + list(extra), off_means_none=False)
             if r is None:
                 return None
             out.extend(r)
@@ -213,11 +222,13 @@ def r_ops01(ctx):
 
 
 def r_ops07(ctx):
-    m = {"inOrganization": bool(ctx.org), "projects": None if ctx.projects is None else len(ctx.projects)}
+    # inOrganization is left unread when projects have an organisation or folder parent that this identity cannot see (P5)
+    m = {"inOrganization": True if ctx.org else (None if ctx.org_hidden else False),
+         "projects": None if ctx.projects is None else len(ctx.projects)}
     if ctx.org:
         f = ctx.maybe("resource-manager folders list", ["--organization=" + ctx.org])
         m["folders"] = None if f is None else len(f)
-        p = ctx.maybe("projects list", ["--filter=parent.type:organization lifecycleState:ACTIVE"])
+        p = ctx.maybe("projects list", ["--filter=parent.type:organization parent.id:%s lifecycleState:ACTIVE" % ctx.org])
         m["projectsAtRoot"] = None if p is None else len(p)
     return m
 
@@ -239,10 +250,11 @@ def r_sec04(ctx):
 
 
 def opens_admin(rule):
-    if rule.get("disabled") or rule.get("direction", "INGRESS") != "INGRESS" or "0.0.0.0/0" not in (rule.get("sourceRanges") or []):
+    srcs = rule.get("sourceRanges") or []
+    if rule.get("disabled") or rule.get("direction", "INGRESS") != "INGRESS" or not ("0.0.0.0/0" in srcs or "::/0" in srcs):
         return False
     for a in rule.get("allowed") or []:
-        if a.get("IPProtocol") not in ("tcp", "all"):
+        if str(a.get("IPProtocol")) not in ("tcp", "6", "all"):
             continue
         ports = a.get("ports")
         if not ports:
@@ -260,7 +272,17 @@ def r_sec05(ctx):
     if rules is None:
         return {}
     live = [r for r in rules if not r.get("disabled") and r.get("direction", "INGRESS") == "INGRESS"]
-    return {"firewallRules": len(live), "openAdminRules": n_of(live, opens_admin)}
+    m = {"firewallRules": len(live), "openAdminRules": n_of(live, opens_admin)}
+    # Rules that apply to a running instance: no target, or a target tag or service account a running instance carries (P12)
+    vms = ctx.each_project("compute instances list", ["--filter=status:RUNNING"])
+    if vms is not None:
+        tags = {t for v in vms for t in ((v.get("tags") or {}).get("items") or [])}
+        sas = {a.get("email") for v in vms for a in (v.get("serviceAccounts") or [])}
+        def applies(r):
+            tt, ts = r.get("targetTags") or [], r.get("targetServiceAccounts") or []
+            return bool(vms) and ((not tt and not ts) or bool(tags & set(tt)) or bool(sas & set(ts)))
+        m["openAdminRulesInUse"] = n_of(live, lambda r: opens_admin(r) and applies(r))
+    return m
 
 
 def r_sec07(ctx):
@@ -289,30 +311,65 @@ def r_sec09(ctx):
     return {"projects": len(ctx.projects), "projectsWithDataAccessLogs": on}
 
 
+def enforced(p):
+    rules = (p.get("spec") or {}).get("rules") or []
+    return bool((p.get("booleanPolicy") or {}).get("enforced")) or any(r.get("enforce") in (True, "TRUE", "true") for r in rules)
+
+
 def r_sec12(ctx):
-    b = ctx.each_project("storage buckets list")
-    m = {"buckets": None if b is None else len(b),
-         "bucketsPreventionNotEnforced": n_of(b, lambda x: x.get("public_access_prevention") != "enforced")}
+    """Prevention is read as the effective policy of each project, so a constraint set on a folder or project counts (P3)."""
+    m = {}
+    covered = set()
+    if ctx.projects is not None:
+        for pr in ctx.projects:
+            p = ctx.maybe("resource-manager org-policies describe", ["constraints/storage.publicAccessPrevention", "--project=" + pr, "--effective"])
+            if p is None:
+                covered = None
+                break
+            if enforced(p):
+                covered.add(pr)
+    if covered is not None and ctx.projects is not None:
+        m["projectsWithoutPreventionPolicy"] = len(ctx.projects) - len(covered)
+    b = []
+    for pr in ctx.projects or []:
+        r = ctx.maybe("storage buckets list", ["--project=" + pr])
+        if r is None:
+            b = None
+            break
+        b += [dict(x, _project=pr) for x in r]
+    if ctx.projects is None:
+        b = None
+    protected = lambda x: x.get("public_access_prevention") == "enforced" or (covered is not None and x["_project"] in covered)
+    m["buckets"] = None if b is None else len(b)
+    m["bucketsPreventionNotEnforced"] = n_of(b, lambda x: not protected(x)) if covered is not None else None
     pub = ctx.each_scope("asset search-all-iam-policies", ["--query=policy:(allUsers OR allAuthenticatedUsers)", "--asset-types=storage.googleapis.com/Bucket"])
-    m["publicBuckets"] = None if pub is None else len({x.get("resource") for x in pub})
-    if ctx.org:
-        p = ctx.maybe("resource-manager org-policies describe", ["constraints/storage.publicAccessPrevention", "--organization=" + ctx.org, "--effective"])
-        if p is not None:
-            rules = (p.get("spec") or {}).get("rules") or []
-            m["orgEnforcesPrevention"] = bool((p.get("booleanPolicy") or {}).get("enforced")) or any(r.get("enforce") in (True, "TRUE", "true") for r in rules)
+    if pub is not None and b is not None:
+        # A grant to allUsers on a bucket whose prevention is enforced grants nothing (P11)
+        guarded = {"//storage.googleapis.com/" + x.get("name", "") for x in b if protected(x)}
+        m["publicBuckets"] = len({x.get("resource") for x in pub} - guarded)
     return m
+
+
+def primaries(s):
+    # Read replicas cannot fail over and cannot hold backups; only primaries count (P24)
+    return None if s is None else [x for x in s if x.get("instanceType", "CLOUD_SQL_INSTANCE") == "CLOUD_SQL_INSTANCE"]
+
+
+def single_zone(g):
+    zones = ((g.get("distributionPolicy") or {}).get("zones")) or []
+    return ("zone" in g and "region" not in g) or ("region" in g and 0 < len(zones) < 2)
 
 
 def r_rel02(ctx):
     g = ctx.each_project("compute instance-groups managed list")
-    s = ctx.each_project("sql instances list")
-    return {"managedGroups": None if g is None else len(g), "zonalManagedGroups": n_of(g, lambda x: "zone" in x and "region" not in x),
+    s = primaries(ctx.each_project("sql instances list"))
+    return {"managedGroups": None if g is None else len(g), "zonalManagedGroups": n_of(g, single_zone),
             "sqlInstances": None if s is None else len(s),
             "zonalSqlInstances": n_of(s, lambda x: (x.get("settings") or {}).get("availabilityType") != "REGIONAL")}
 
 
 def r_rel03(ctx):
-    s = ctx.each_project("sql instances list")
+    s = primaries(ctx.each_project("sql instances list"))
     def bc(x):
         return (x.get("settings") or {}).get("backupConfiguration") or {}
     return {"sqlInstances": None if s is None else len(s), "sqlWithoutBackups": n_of(s, lambda x: not bc(x).get("enabled")),
@@ -320,9 +377,24 @@ def r_rel03(ctx):
 
 
 def org_policies(ctx):
+    """Policies set on the organisation, its folders and its projects, since all are inherited downwards (P3)."""
     if not ctx.org:
-        return "no-org"
-    return ctx.maybe("resource-manager org-policies list", ["--organization=" + ctx.org])
+        return None if ctx.org_hidden else "no-org"
+    out = ctx.maybe("resource-manager org-policies list", ["--organization=" + ctx.org])
+    folders = ctx.maybe("resource-manager folders list", ["--organization=" + ctx.org])
+    if out is None or folders is None or ctx.projects is None:
+        return None
+    for f in folders:
+        r = ctx.maybe("resource-manager org-policies list", ["--folder=" + str(f.get("name", "")).split("/")[-1]])
+        if r is None:
+            return None
+        out = out + r
+    for pr in ctx.projects:
+        r = ctx.maybe("resource-manager org-policies list", ["--project=" + pr])
+        if r is None:
+            return None
+        out = out + r
+    return out
 
 
 def r_cost09(ctx):
@@ -356,9 +428,26 @@ def r_ops03(ctx):
 
 
 def r_rel05(ctx):
-    a = ctx.assets()
-    return {} if a is None else {"managedGroups": n_of(a, lambda x: x.get("assetType") == "compute.googleapis.com/InstanceGroupManager"),
-                                 "autoscalers": n_of(a, lambda x: x.get("assetType") == "compute.googleapis.com/Autoscaler")}
+    g = ctx.each_project("compute instance-groups managed list")
+    return {} if g is None else {"managedGroups": len(g), "autoscalers": n_of(g, lambda x: bool((x.get("status") or {}).get("autoscaler")))}
+
+
+def r_rel11(ctx):
+    # Primaries with a read replica in another region, from the list REL-02 already reads; names stay in memory
+    s = ctx.each_project("sql instances list")
+    if s is None:
+        return {}
+    region = {x.get("name"): x.get("region") for x in s}
+    cross = {x.get("masterInstanceName") for x in s
+             if x.get("instanceType") == "READ_REPLICA_INSTANCE" and region.get(x.get("masterInstanceName")) not in (None, x.get("region"))}
+    m = {"sqlPrimaries": len(primaries(s)), "primariesWithCrossRegionReplica": len(cross)}
+    a = ctx.assets()   # Backup and DR and snapshot schedules, from the inventory OPS-01 already reads
+    if a is not None:
+        t = lambda name: n_of(a, lambda x: x.get("assetType") == name)
+        m.update({"backupVaults": t("backupdr.googleapis.com/BackupVault"), "backupPlans": t("backupdr.googleapis.com/BackupPlan"),
+                  "backupPlanAssociations": t("backupdr.googleapis.com/BackupPlanAssociation"),
+                  "snapshotSchedules": t("compute.googleapis.com/ResourcePolicy")})
+    return m
 
 
 def r_cost02(ctx):
@@ -367,8 +456,8 @@ def r_cost02(ctx):
         return {}
     accounts = set()
     for p in ctx.projects:
-        b = ctx.maybe("billing projects describe", [p])
-        if b is None:
+        b = ctx.maybe("billing projects describe", [p], off_means_none=False)
+        if not isinstance(b, dict):   # refused, failed, or the Cloud Billing API is off in the caller's project (P18)
             return {}
         if b.get("billingEnabled") and b.get("billingAccountName"):
             accounts.add(b["billingAccountName"].split("/")[-1])
@@ -385,7 +474,7 @@ def r_cost02(ctx):
 RULES = [("GCP-OPS-01", r_ops01), ("GCP-OPS-07", r_ops07), ("GCP-SEC-03", r_sec03), ("GCP-SEC-04", r_sec04), ("GCP-SEC-05", r_sec05),
          ("GCP-SEC-07", r_sec07), ("GCP-SEC-09", r_sec09), ("GCP-SEC-12", r_sec12), ("GCP-REL-02", r_rel02), ("GCP-REL-03", r_rel03),
          ("GCP-COST-09", r_cost09), ("GCP-AUTO-03", r_auto03), ("GCP-AUTO-02", r_auto02), ("GCP-AIR-03", r_air03),
-         ("GCP-OPS-03", r_ops03), ("GCP-REL-05", r_rel05), ("GCP-COST-02", r_cost02)]
+         ("GCP-OPS-03", r_ops03), ("GCP-REL-05", r_rel05), ("GCP-REL-11", r_rel11), ("GCP-COST-02", r_cost02)]
 
 
 def now():
@@ -415,6 +504,8 @@ def run_rule(g, ctx, rid, fn):
         raw = fn(ctx)
     except OutOfTime:
         return {"rule": rid, "status": "error", "reason": "The time budget ran out before this check finished"}
+    except (KeyError, TypeError, AttributeError, ValueError, IndexError) as e:   # an unexpected reply shape
+        return {"rule": rid, "status": "error", "reason": ("Unexpected reply (%s)" % type(e).__name__)[:300]}
     if raw == "no-org":
         return {"rule": rid, "status": "not-enabled", "reason": "The projects are not in a Google Cloud organisation, so there are no organisation policies"}
     m = clean(raw or {})
@@ -428,6 +519,14 @@ def run_rule(g, ctx, rid, fn):
     if notes:
         sig["reason"] = ("Some reads were " + "; ".join(notes))[:300]
     return sig
+
+
+def scope_hash(scope_id, key):
+    """A keyed hash of the scope id (practice review D5). With the consultant's engagement key the same scope gives the
+    same hash in every file of the engagement; without one, a random key is used and discarded, so the hash links to
+    nothing. Either way the id cannot be recovered by hashing candidate ids."""
+    k = key.encode("utf-8") if key else secrets.token_bytes(32)
+    return hmac.new(k, scope_id.encode("utf-8"), hashlib.sha256).hexdigest()[:16]
 
 
 def grant(states):
@@ -445,7 +544,8 @@ def main(argv=None):
     ap.add_argument("--organization", help="organisation id, when the identity can see more than one")
     ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="label keys that name an accountable owner, case-insensitive")
     ap.add_argument("--time-budget", type=int, default=1800, help="seconds before the collector stops reading (default 1800)")
-    ap.add_argument("--skip-billing", action="store_true", help="skip the billing checks, the optional second grant (E9)")
+    ap.add_argument("--billing", action="store_true", help="also run the billing checks; needs the optional billing grant (E9)")
+    ap.add_argument("--engagement-key", help="the key the LTM consultant gave you; it links this file to the review without revealing the scope id")
     ap.add_argument("--dry-run", action="store_true", help="list every call it would make, then stop without calling Google Cloud")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -469,9 +569,11 @@ def main(argv=None):
         sys.stderr.write("More than one organisation is visible; pass --organization.\n")
         return 2
     try:
-        projects = [p["projectId"] for p in g.call("projects list", ["--filter=lifecycleState:ACTIVE"])]
+        listed = g.call("projects list", ["--filter=lifecycleState:ACTIVE"])
+        projects = [p["projectId"] for p in listed]
+        org_hidden = not org and any((p.get("parent") or {}).get("type") in ("organization", "folder") for p in listed)
     except Refused:
-        projects = None
+        projects, org_hidden = None, False
     except Failed as e:
         sys.stderr.write("Cannot start: projects list failed (%s). Check that gcloud is signed in.\n" % e.code)
         return 2
@@ -481,9 +583,9 @@ def main(argv=None):
     owner_tags = {t.strip().lower() for t in a.owner_tags.split(",") if t.strip()}
     signals = []
     for rid, fn in RULES:
-        if a.skip_billing and rid in BILLING:
+        if not a.billing and rid in BILLING:
             continue
-        signals.append(run_rule(g, Rule(g, org, projects, owner_tags), rid, fn))
+        signals.append(run_rule(g, Rule(g, org, projects, owner_tags, org_hidden), rid, fn))
         sys.stderr.write("  %-12s %s\n" % (rid, signals[-1]["status"]))
     states = [s["status"] for s in signals]
     base = grant([s["status"] for s in signals if s["rule"] not in BILLING])
@@ -492,7 +594,7 @@ def main(argv=None):
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
         "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "gcp",
-        "scope": {"kind": "organization" if org else "project", "hash": hashlib.sha256(scope_id.encode()).hexdigest()[:16], "regions": 0},
+        "scope": {"kind": "organization" if org else "project", "hash": scope_hash(scope_id, a.engagement_key), "regions": 0},
         "permissions": {"base": base, "billing": billing},
         "signals": signals,
     }

@@ -1,411 +1,450 @@
 {
- "responses": {
-  "account show": {
-   "out": {
-    "tenantId": "72f988bf-0000-4000-8000-contoso00001",
-    "id": "a1b2c3d4-1111-4111-8111-contososub001",
-    "name": "contoso-prod",
-    "user": {
-     "name": "alice@contoso.example"
-    }
-   }
-  },
-  "graph query#locations": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "locations": 3
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#subscriptions": {
-   "out": {
-    "count": 2,
-    "data": [
-     {
-      "subscriptionId": "a1b2c3d4-1111-4111-8111-contososub001"
-     },
-     {
-      "subscriptionId": "a1b2c3d4-2222-4222-8222-contososub002"
-     }
-    ]
-   }
-  },
-  "graph query#resource-count": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "resources": 200
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#owner-tags": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "withOwnerTag": 196
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#management-groups": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "managementGroups": 5
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#subscription-placement": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "subscriptions": 2,
-      "subscriptionsAtRoot": 0
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "rest get#conditional-access": {
-   "out": {
-    "value": [
-     {
-      "displayName": "Contoso: phishing-resistant MFA for all",
-      "state": "enabled",
-      "conditions": {
-       "users": {
-        "includeUsers": [
-         "All"
+  "responses": {
+    "account show": {
+      "out": {
+        "tenantId": "72f988bf-0000-4000-8000-contoso00001",
+        "id": "a1b2c3d4-1111-4111-8111-contososub001",
+        "name": "contoso-prod",
+        "user": {
+          "name": "alice@contoso.example"
+        }
+      }
+    },
+    "graph query#locations": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "locations": 3
+          }
         ],
-        "excludeUsers": [
-         "breakglass-guid-1"
+        "total_records": 1
+      }
+    },
+    "graph query#subscriptions": {
+      "out": {
+        "count": 2,
+        "data": [
+          {
+            "subscriptionId": "a1b2c3d4-1111-4111-8111-contososub001"
+          },
+          {
+            "subscriptionId": "a1b2c3d4-2222-4222-8222-contososub002"
+          }
         ]
-       }
-      },
-      "grantControls": {
-       "builtInControls": [],
-       "authenticationStrength": {
-        "id": "00000000-0000-0000-0000-000000000004",
-        "displayName": "Phishing-resistant MFA"
-       }
       }
-     }
-    ]
-   }
-  },
-  "rest get#security-defaults": {
-   "out": {
-    "isEnabled": false,
-    "displayName": "Security Defaults"
-   }
-  },
-  "graph query#nsgs": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "nsgsInUse": 12
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#nsg-open": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "openAdminPortsInUse": 0
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#storage": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "storageAccounts": 8,
-      "storageWithoutHttpsOnly": 0,
-      "storageBelowTls12": 0,
-      "storageWithCustomerKey": 3,
-      "storageAllowingPublicBlobAccess": 0
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#disks": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "disks": 20,
-      "disksWithCustomerKey": 5,
-      "disksOpenToInternet": 0
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#defender-plans": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "subscriptionsWithDefender": 2,
-      "subscriptionsWithDefenderForServers": 2
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#sentinel": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "sentinelWorkspaces": 1
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "monitor diagnostic-settings subscription list": {
-   "out": {
-    "value": [
-     {
-      "name": "export-to-contoso-law",
-      "workspaceId": "/subscriptions/a1b2c3d4-1111-4111-8111-contososub001/resourceGroups/sec/providers/Microsoft.OperationalInsights/workspaces/contoso-law"
-     }
-    ]
-   }
-  },
-  "graph query#compute-zones": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "vms": 10,
-      "vmsWithoutZone": 0,
-      "scaleSets": 2,
-      "scaleSetsSingleZone": 0
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#backup-vaults": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "vaults": 2,
-      "immutableLockedVaults": 2,
-      "softDeleteOff": 0
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#protected-items": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "protectedItems": 30
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#policy-assignments": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "policyAssignments": 14,
-      "costPolicyAssignments": 3
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#federated-credentials": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "federatedCredentials": 4
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#secure-score": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "subscriptionsWithSecureScore": 2,
-      "secureScore": 0.82
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#owner-assignments": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "ownerAssignmentsAtBroadScope": 2
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#key-vaults": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "keyVaults": 3,
-      "keyVaultsWithPurgeProtection": 3
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#compute-identity": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "compute": 14,
-      "computeWithManagedIdentity": 12
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#ai-resources": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "aiResources": 1,
-      "aiResourcesPublic": 0
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#ai-deployments": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "deployments": 2,
-      "globalDeployments": 0,
-      "dataZoneDeployments": 2
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#content-filters": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "customContentFilters": 1
-     }
-    ],
-    "total_records": 1
-   }
-  },
-  "graph query#monitoring": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "workspaces": 2,
-      "alertRules": 15,
-      "appInsights": 3
-     }
-    ]
-   }
-  },
-  "graph query#autoscale": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "autoscaleSettings": 1,
-      "enabledAutoscaleSettings": 1,
-      "scaleSets": 2
-     }
-    ]
-   }
-  },
-  "graph query#changes": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "changes": 120,
-      "portalChanges": 4,
-      "userChanges": 10
-     }
-    ]
-   }
-  },
-  "graph query#chaos": {
-   "out": {
-    "count": 1,
-    "data": [
-     {
-      "chaosExperiments": 2
-     }
-    ]
-   }
-  },
-  "rest get#budgets": {
-   "out": {
-    "value": [
-     {
-      "name": "contoso-sub-budget",
-      "properties": {
-       "amount": 5000
+    },
+    "graph query#owner-tags": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "resources": 200,
+            "withOwnerTag": 196
+          }
+        ],
+        "total_records": 1
       }
-     }
-    ]
-   }
-  },
-  "rest get#anomaly-alerts": {
-   "out": {
-    "value": [
-     {
-      "name": "contoso-anomaly",
-      "kind": "InsightAlert"
-     }
-    ]
-   }
+    },
+    "graph query#management-groups": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "managementGroups": 5
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#subscription-placement": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "subscriptions": 2,
+            "subscriptionsAtRoot": 0
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "rest get#conditional-access": {
+      "out": {
+        "value": [
+          {
+            "displayName": "Contoso: phishing-resistant MFA for all",
+            "state": "enabled",
+            "conditions": {
+              "users": {
+                "includeUsers": [
+                  "All"
+                ],
+                "excludeUsers": [
+                  "breakglass-guid-1"
+                ]
+              }
+            },
+            "grantControls": {
+              "builtInControls": [],
+              "authenticationStrength": {
+                "id": "00000000-0000-0000-0000-000000000004",
+                "displayName": "Phishing-resistant MFA"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rest get#security-defaults": {
+      "out": {
+        "isEnabled": false,
+        "displayName": "Security Defaults"
+      }
+    },
+    "graph query#nsgs": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "nsgsInUse": 12
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#nsg-open": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "openAdminPortsInUse": 0
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#storage": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "storageAccounts": 8,
+            "storageWithoutHttpsOnly": 0,
+            "storageBelowTls12": 0,
+            "storageWithCustomerKey": 3,
+            "storageAllowingPublicBlobAccess": 0
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#disks": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "disks": 20,
+            "disksWithCustomerKey": 5,
+            "disksOpenToInternet": 0
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#defender-plans": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "subscriptionsWithDefender": 2,
+            "subscriptionsWithDefenderForServers": 2
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#sentinel": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "sentinelWorkspaces": 1
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "monitor diagnostic-settings subscription list": {
+      "out": {
+        "value": [
+          {
+            "name": "export-to-contoso-law",
+            "workspaceId": "/subscriptions/a1b2c3d4-1111-4111-8111-contososub001/resourceGroups/sec/providers/Microsoft.OperationalInsights/workspaces/contoso-law"
+          }
+        ]
+      }
+    },
+    "graph query#compute-zones": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "vms": 10,
+            "vmsWithoutZone": 0,
+            "scaleSets": 2,
+            "scaleSetsSingleZone": 0
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#backup-vaults": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "vaults": 2,
+            "immutableLockedVaults": 2,
+            "softDeleteOff": 0,
+            "geoRedundantVaults": 2,
+            "crossRegionRestoreVaults": 1
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#protected-items": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "protectedItems": 30
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#policy-assignments": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "policyAssignments": 14,
+            "costPolicyAssignments": 3
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#secure-score": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "subscriptionsWithSecureScore": 2,
+            "secureScore": 0.82
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#owner-assignments": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "ownerAssignmentsAtBroadScope": 2
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#key-vaults": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "keyVaults": 3,
+            "keyVaultsWithPurgeProtection": 3
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#compute-identity": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "compute": 14,
+            "computeWithManagedIdentity": 12
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#ai-resources": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "aiResources": 1,
+            "aiResourcesPublic": 0
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "graph query#monitoring": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "workspaces": 2,
+            "alertRules": 15,
+            "appInsights": 3
+          }
+        ]
+      }
+    },
+    "graph query#autoscale": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "autoscaleSettings": 1,
+            "enabledAutoscaleSettings": 1,
+            "scaleSets": 2
+          }
+        ]
+      }
+    },
+    "graph query#changes": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "changes": 120,
+            "portalChanges": 4,
+            "userChanges": 10
+          }
+        ]
+      }
+    },
+    "graph query#chaos": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "chaosExperiments": 2
+          }
+        ]
+      }
+    },
+    "rest get#budgets": {
+      "out": {
+        "value": [
+          {
+            "name": "contoso-sub-budget",
+            "properties": {
+              "amount": 5000
+            }
+          }
+        ]
+      }
+    },
+    "rest get#anomaly-alerts": {
+      "out": {
+        "value": [
+          {
+            "name": "contoso-anomaly",
+            "kind": "InsightAlert"
+          }
+        ]
+      }
+    },
+    "graph query#managed-identities": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "id": "/subscriptions/s/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/mi1"
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "rest get#federated-credentials": {
+      "out": {
+        "value": [
+          {
+            "name": "f0"
+          },
+          {
+            "name": "f1"
+          },
+          {
+            "name": "f2"
+          },
+          {
+            "name": "f3"
+          }
+        ]
+      }
+    },
+    "graph query#ai-accounts": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "id": "/subscriptions/s/resourceGroups/rg/providers/Microsoft.CognitiveServices/accounts/a1"
+          }
+        ],
+        "total_records": 1
+      }
+    },
+    "rest get#deployments": {
+      "out": {
+        "value": [
+          {
+            "sku": {
+              "name": "DataZoneStandard"
+            }
+          },
+          {
+            "sku": {
+              "name": "DataZoneStandard"
+            }
+          }
+        ]
+      }
+    },
+    "rest get#rai-policies": {
+      "out": {
+        "value": [
+          {
+            "name": "Microsoft.Default"
+          },
+          {
+            "name": "Microsoft.DefaultV2"
+          },
+          {
+            "name": "custom-0"
+          }
+        ]
+      }
+    },
+    "graph query#site-recovery": {
+      "out": {
+        "count": 1,
+        "data": [
+          {
+            "siteRecoveryItems": 3
+          }
+        ],
+        "total_records": 1
+      }
+    }
   }
- }
 }

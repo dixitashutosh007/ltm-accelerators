@@ -1,5 +1,5 @@
 {
-  "rulesVersion": "0.4.0",
+  "rulesVersion": "0.5.0",
   "statusAsOf": "2026-12-22",
   "formatVersion": 1,
   "note": "Collector rules for AWS (W3a), Azure (W3b), Google Cloud and OCI (W3c), and the billing grant and remaining checks (W3d) (W3-DESIGN.md, decisions E1-E9 accepted 22 Dec 2026). Each rule turns aggregates read by the collector into a range of levels the cloud data allows. A rule's min and max apply when its condition holds; several conditions narrow the range. No rule is verified against a real account yet (E8), so every signal is advisory: shown to the consultant, never evidence. Cloud data never changes a score: verified checks may only support automated evidence, which raises confidence.",
@@ -66,7 +66,7 @@
       },
       {
         "cli": "graph query#locations",
-        "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+        "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
         "regional": false,
         "purpose": "How many Azure regions hold resources"
       }
@@ -125,42 +125,13 @@
       "levels": [
         {
           "when": {
-            "all": [
-              {
-                "m": "taggedResources",
-                "gt": 0
-              },
-              {
-                "m": "withOwnerTag",
-                "eq": 0
-              }
-            ]
-          },
-          "max": 0
-        },
-        {
-          "when": {
             "m": "ownerTagShare",
-            "lt": 0.25
-          },
-          "max": 1
-        },
-        {
-          "when": {
-            "m": "ownerTagShare",
-            "lt": 0.75
+            "lt": 0.5
           },
           "max": 2
-        },
-        {
-          "when": {
-            "m": "ownerTagShare",
-            "lt": 0.95
-          },
-          "max": 3
         }
       ],
-      "caveat": "The tagging API returns only resources that carry, or once carried, a tag, so the true share is likely lower. The share can only bound the answer from above.",
+      "caveat": "The tagging API returns only resources that carry, or once carried, a tag, so the true share is likely lower. The share can only bound the answer from above. Owners recorded outside the cloud (a CMDB or service catalogue) meet level 2, so the data caps only level 3 and above: below half tagged allows at most level 2. The share counts every environment, not only production.",
       "docs": [
         "https://docs.aws.amazon.com/cli/latest/reference/resourcegroupstaggingapi/get-resources.html"
       ]
@@ -287,14 +258,23 @@
         "consoleUsersWithoutMfa": "Of those, users without an MFA device",
         "usersWithActiveKeys": "IAM users with an active access key",
         "identityCenter": "An IAM Identity Center instance exists",
-        "samlProviders": "IAM SAML identity providers"
+        "samlProviders": "IAM SAML identity providers",
+        "rootCredentialsPresent": "The root user has a password or an access key"
       },
       "text": "Root MFA: {rootMfa}. {consoleUsers} IAM users with a console password, {consoleUsersWithoutMfa} of them without MFA; {usersWithActiveKeys} IAM users with an active access key. IAM Identity Center: {identityCenter}; SAML providers: {samlProviders}.",
       "levels": [
         {
           "when": {
-            "m": "rootMfa",
-            "eq": false
+            "all": [
+              {
+                "m": "rootMfa",
+                "eq": false
+              },
+              {
+                "m": "rootCredentialsPresent",
+                "eq": true
+              }
+            ]
           },
           "max": 1
         },
@@ -313,7 +293,7 @@
           "max": 2
         }
       ],
-      "caveat": "Users with access keys may be machine users; the level-3 anchor rules out long-lived user keys either way. MFA device type is not read, so phishing resistance is not checked.",
+      "caveat": "Users with access keys may be machine users; the level-3 anchor rules out long-lived user keys either way. MFA device type is not read, so phishing resistance is not checked. Root MFA is not required where the root password and keys were removed, as AWS recommends for member accounts.",
       "docs": [
         "https://docs.aws.amazon.com/cli/latest/reference/iam/get-account-summary.html",
         "https://docs.aws.amazon.com/cli/latest/reference/iam/get-login-profile.html",
@@ -437,6 +417,11 @@
           "regional": false
         },
         {
+          "cli": "cloudtrail list-event-data-stores",
+          "action": "cloudtrail:ListEventDataStores",
+          "regional": false
+        },
+        {
           "cli": "guardduty list-detectors",
           "action": "guardduty:ListDetectors",
           "regional": true
@@ -467,28 +452,6 @@
           "when": {
             "all": [
               {
-                "m": "regions",
-                "gt": 0
-              },
-              {
-                "m": "regionsWithoutGuardDuty",
-                "eqMetric": "regions"
-              }
-            ]
-          },
-          "max": 0
-        },
-        {
-          "when": {
-            "m": "regionsWithoutGuardDuty",
-            "gt": 0
-          },
-          "max": 1
-        },
-        {
-          "when": {
-            "all": [
-              {
                 "m": "multiRegionTrailLogging",
                 "eq": true
               },
@@ -501,7 +464,7 @@
           "min": 1
         }
       ],
-      "caveat": "Covers this account only. Whether logs are protected from workload administrators, and how detections are handled, are not read.",
+      "caveat": "Covers this account only. Third-party threat detection is valid and not seen, so GuardDuty coverage informs the answer and sets no cap; a CloudTrail Lake event data store that logs all Regions counts as an audit trail. Whether logs are protected from workload administrators, and how detections are handled, are not read.",
       "docs": [
         "https://docs.aws.amazon.com/cli/latest/reference/cloudtrail/describe-trails.html",
         "https://docs.aws.amazon.com/cli/latest/reference/guardduty/get-detector.html"
@@ -565,7 +528,7 @@
               }
             ]
           },
-          "max": 1
+          "max": 3
         },
         {
           "when": {
@@ -582,7 +545,7 @@
           "max": 2
         }
       ],
-      "caveat": "Bucket ACLs and RDS snapshots are not read in this version. Whether a public resource was approved is for the consultant to establish.",
+      "caveat": "Bucket ACLs and RDS snapshots are not read in this version. Whether a public resource was approved is for the consultant to establish. Whether a public resource was approved is not read: the catalogue allows approved exceptions, so public resources cap at level 3. A public bucket policy is not counted when the account restricts public buckets. Block Public Access set at organisation level is to be confirmed on the sandbox (E8).",
       "docs": [
         "https://docs.aws.amazon.com/cli/latest/reference/s3control/get-public-access-block.html",
         "https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-policy-status.html",
@@ -624,7 +587,7 @@
       },
       "text": "Single-zone: {singleAzDbInstances} of {dbInstances} RDS instances, {singleAzGroups} of {autoScalingGroups} Auto Scaling groups, {singleAzLoadBalancers} of {loadBalancers} load balancers.",
       "levels": [],
-      "caveat": "Which workloads are critical is not known to the collector, so these counts inform the answer and do not bound it.",
+      "caveat": "Which workloads are critical is not known to the collector, so these counts inform the answer and do not bound it. Relational engines only: Aurora, Neptune and DocumentDB spread storage across zones themselves, and read replicas are left out.",
       "docs": [
         "https://docs.aws.amazon.com/cli/latest/reference/rds/describe-db-instances.html",
         "https://docs.aws.amazon.com/cli/latest/reference/autoscaling/describe-auto-scaling-groups.html"
@@ -658,10 +621,10 @@
       "metrics": {
         "backupPlans": "AWS Backup plans",
         "vaults": "Backup vaults",
-        "lockedVaults": "Backup vaults with Vault Lock",
-        "restoreJobsLast12Months": "AWS Backup restore jobs in the last 12 months"
+        "lockedVaults": "Vaults locked in compliance mode, or logically air-gapped",
+        "restoreJobsLast12Months": "Completed restore jobs in the last 12 months"
       },
-      "text": "{backupPlans} AWS Backup plans; {lockedVaults} of {vaults} vaults locked; {restoreJobsLast12Months} restore jobs in the last 12 months.",
+      "text": "{backupPlans} AWS Backup plans; {lockedVaults} of {vaults} vaults locked in compliance mode or air-gapped; {restoreJobsLast12Months} completed restore jobs in the last 12 months.",
       "levels": [],
       "caveat": "Native service backups, copies held in another account and restore tests run outside AWS Backup are not seen, so these counts inform the answer and do not bound it.",
       "docs": [
@@ -810,7 +773,7 @@
       },
       "text": "{oidcProviders} OpenID Connect providers for federated pipelines; {usersWithActiveKeys} IAM users with an active access key.",
       "levels": [],
-      "caveat": "Pipelines that run inside AWS use roles without OIDC, and which users serve pipelines is not known, so these counts inform the answer only.",
+      "caveat": "Pipelines that run inside AWS use roles without OIDC, and which users serve pipelines is not known, so these counts inform the answer only. EKS cluster OIDC providers are left out, since they serve pods, not pipelines.",
       "docs": [
         "https://docs.aws.amazon.com/cli/latest/reference/iam/list-open-id-connect-providers.html"
       ]
@@ -1019,61 +982,27 @@
       "verified": false,
       "calls": [
         {
-          "cli": "graph query#resource-count",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
-          "regional": false
-        },
-        {
           "cli": "graph query#owner-tags",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
       "metrics": {
-        "resources": "Resources the signed-in identity can read",
-        "withOwnerTag": "Of those, resources with an owner tag",
+        "resources": "Top-level resources the identity can read",
+        "withOwnerTag": "Of those, resources with an owner tag on the resource or its resource group",
         "ownerTagShare": "withOwnerTag / resources"
       },
-      "text": "{ownerTagShare%} of resources carry an owner tag ({withOwnerTag} of {resources}).",
+      "text": "{ownerTagShare%} of top-level resources carry an owner tag on the resource or its resource group ({withOwnerTag} of {resources}).",
       "levels": [
         {
           "when": {
-            "all": [
-              {
-                "m": "resources",
-                "gt": 0
-              },
-              {
-                "m": "withOwnerTag",
-                "eq": 0
-              }
-            ]
-          },
-          "max": 0
-        },
-        {
-          "when": {
             "m": "ownerTagShare",
-            "lt": 0.25
-          },
-          "max": 1
-        },
-        {
-          "when": {
-            "m": "ownerTagShare",
-            "lt": 0.75
+            "lt": 0.5
           },
           "max": 2
-        },
-        {
-          "when": {
-            "m": "ownerTagShare",
-            "lt": 0.95
-          },
-          "max": 3
         }
       ],
-      "caveat": "Counts every resource the identity can read, production or not, so it can only bound the answer from above. Subscriptions without Reader access are not seen.",
+      "caveat": "Child resource types, which often cannot take tags, are left out; a resource-group owner tag counts, since resources do not inherit it. Subscriptions the identity cannot read are not seen. Owners recorded outside the cloud (a CMDB or service catalogue) meet level 2, so the data caps only level 3 and above: below half tagged allows at most level 2.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview",
         "https://learn.microsoft.com/en-us/cli/azure/graph"
@@ -1090,12 +1019,12 @@
       "calls": [
         {
           "cli": "graph query#management-groups",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#subscription-placement",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1154,24 +1083,8 @@
         "securityDefaults": "Security defaults are on"
       },
       "text": "{enabledPolicies} enabled conditional access policies; MFA for all users: {mfaForAllUsers}; phishing-resistant MFA for all users: {phishingResistantForAllUsers}; security defaults: {securityDefaults}.",
-      "levels": [
-        {
-          "when": {
-            "all": [
-              {
-                "m": "mfaForAllUsers",
-                "eq": false
-              },
-              {
-                "m": "securityDefaults",
-                "eq": false
-              }
-            ]
-          },
-          "max": 1
-        }
-      ],
-      "caveat": "Exclusions in a policy, and sign-in to other clouds, are not read. Reading conditional access needs an Entra ID reader role; without it the check is not permitted.",
+      "levels": [],
+      "caveat": "Informs the answer only: Microsoft enforces MFA for Azure portal, CLI and PowerShell sign-in on every tenant, which conditional access does not show. Exclusions in a policy, and sign-in to other clouds, are not read. Reading conditional access needs an Entra ID reader role (Security Reader is enough); whether the CLI's token can read it is to be confirmed on the sandbox (E8).",
       "docs": [
         "https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-policies",
         "https://learn.microsoft.com/en-us/graph/api/identitysecuritydefaultsenforcementpolicy-get"
@@ -1188,12 +1101,12 @@
       "calls": [
         {
           "cli": "graph query#nsgs",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#nsg-open",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1228,12 +1141,12 @@
       "calls": [
         {
           "cli": "graph query#storage",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#disks",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1249,21 +1162,13 @@
       "levels": [
         {
           "when": {
-            "any": [
-              {
-                "m": "storageWithoutHttpsOnly",
-                "gt": 0
-              },
-              {
-                "m": "storageBelowTls12",
-                "gt": 0
-              }
-            ]
+            "m": "storageWithoutHttpsOnly",
+            "gt": 0
           },
           "max": 1
         }
       ],
-      "caveat": "Azure encrypts storage and disks at rest by default, so this reads transport settings and key source. Databases and AI resources are not read in this version.",
+      "caveat": "Azure encrypts storage and disks at rest by default, so this reads transport settings and key source. Databases and AI resources are not read in this version. Azure Storage now accepts only TLS 1.2 and 1.3, so an older minimum TLS setting is shown but sets no cap.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer",
         "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption"
@@ -1280,17 +1185,17 @@
       "calls": [
         {
           "cli": "graph query#subscriptions",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#defender-plans",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#sentinel",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
@@ -1309,35 +1214,13 @@
       "levels": [
         {
           "when": {
-            "all": [
-              {
-                "m": "subscriptions",
-                "gt": 0
-              },
-              {
-                "m": "subscriptionsWithoutDefender",
-                "eqMetric": "subscriptions"
-              }
-            ]
-          },
-          "max": 0
-        },
-        {
-          "when": {
-            "m": "subscriptionsWithoutDefender",
-            "gt": 0
-          },
-          "max": 1
-        },
-        {
-          "when": {
             "m": "subscriptionsWithoutLogExport",
             "gt": 0
           },
           "max": 1
         }
       ],
-      "caveat": "Entra ID sign-in logs and third-party detection tools are not read. Whether logs are protected from workload administrators is not read.",
+      "caveat": "Entra ID sign-in logs and third-party detection tools are not read. Whether logs are protected from workload administrators is not read. Third-party threat detection is valid and not seen, so Defender coverage informs the answer and sets no cap.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction",
         "https://learn.microsoft.com/en-us/cli/azure/monitor/diagnostic-settings/subscription"
@@ -1354,12 +1237,12 @@
       "calls": [
         {
           "cli": "graph query#storage",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#disks",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1377,16 +1260,9 @@
             "gt": 0
           },
           "max": 2
-        },
-        {
-          "when": {
-            "m": "disksOpenToInternet",
-            "gt": 0
-          },
-          "max": 2
         }
       ],
-      "caveat": "Whether a container is actually public is not read, so the check bounds the default block, not exposure. Older accounts with the setting unset are not counted.",
+      "caveat": "Whether a container is actually public is not read, so the check bounds the default block, not exposure. Older accounts with the setting unset are not counted. Disk export settings inform only until the platform default is confirmed on the sandbox (E8).",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent",
         "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-private-links-for-import-export-portal"
@@ -1403,7 +1279,7 @@
       "calls": [
         {
           "cli": "graph query#compute-zones",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1432,12 +1308,12 @@
       "calls": [
         {
           "cli": "graph query#backup-vaults",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#protected-items",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1466,7 +1342,7 @@
       "calls": [
         {
           "cli": "graph query#policy-assignments",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1483,7 +1359,7 @@
           "max": 1
         }
       ],
-      "caveat": "Whether an assignment denies or only audits is not read in this version.",
+      "caveat": "Whether an assignment denies or only audits is not read in this version. Read from the tenant root management group, so assignments inherited from management groups are counted.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
       ]
@@ -1499,7 +1375,7 @@
       "calls": [
         {
           "cli": "graph query#policy-assignments",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1517,7 +1393,7 @@
           "max": 1
         }
       ],
-      "caveat": "Custom policies for tags, locations or sizes are not recognised, so only the absence of any policy sets a bound.",
+      "caveat": "Custom policies for tags, locations or sizes are not recognised, so only the absence of any policy sets a bound. Read from the tenant root management group, so assignments inherited from management groups are counted.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies"
       ]
@@ -1532,8 +1408,13 @@
       "verified": false,
       "calls": [
         {
-          "cli": "graph query#federated-credentials",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "cli": "graph query#managed-identities",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "rest get#federated-credentials",
+          "action": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/read",
           "regional": false
         }
       ],
@@ -1542,7 +1423,7 @@
       },
       "text": "{federatedCredentials} federated credentials on managed identities.",
       "levels": [],
-      "caveat": "Federated credentials on app registrations need Microsoft Graph and are not read in this version, so this informs the answer only.",
+      "caveat": "Federated credentials on app registrations need Microsoft Graph and are not read in this version, so this informs the answer only. Read per account through Azure Resource Manager, since Resource Graph does not hold these child resources.",
       "docs": [
         "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation"
       ]
@@ -1558,7 +1439,7 @@
       "calls": [
         {
           "cli": "graph query#secure-score",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1584,7 +1465,7 @@
       "calls": [
         {
           "cli": "graph query#owner-assignments",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1593,7 +1474,7 @@
       },
       "text": "{ownerAssignmentsAtBroadScope} Owner role assignments at subscription or management group scope.",
       "levels": [],
-      "caveat": "Privileged Identity Management eligibility is not read in this version.",
+      "caveat": "Privileged Identity Management eligibility is not read in this version. Read from the tenant root management group, so assignments inherited from management groups are counted.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-list-portal"
       ]
@@ -1609,12 +1490,12 @@
       "calls": [
         {
           "cli": "graph query#key-vaults",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#compute-identity",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1642,12 +1523,12 @@
       "calls": [
         {
           "cli": "graph query#subscriptions",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
           "cli": "graph query#defender-plans",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -1673,12 +1554,17 @@
       "calls": [
         {
           "cli": "graph query#ai-resources",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         },
         {
-          "cli": "graph query#ai-deployments",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "cli": "graph query#ai-accounts",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "rest get#deployments",
+          "action": "Microsoft.CognitiveServices/accounts/deployments/read",
           "regional": false
         }
       ],
@@ -1691,7 +1577,7 @@
       },
       "text": "{aiResources} AI resources, {aiResourcesPublic} on a public network; {globalDeployments} Global and {dataZoneDeployments} Data Zone deployments out of {deployments}.",
       "levels": [],
-      "caveat": "Resources found show AI in use; none found does not mean none, since AI services outside Azure are not seen. Global deployments may process prompts in any Azure region.",
+      "caveat": "Resources found show AI in use; none found does not mean none, since AI services outside Azure are not seen. Global deployments may process prompts in any Azure region. Read per account through Azure Resource Manager, since Resource Graph does not hold these child resources.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/deployment-types"
       ]
@@ -1706,17 +1592,22 @@
       "verified": false,
       "calls": [
         {
-          "cli": "graph query#content-filters",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "cli": "graph query#ai-accounts",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "rest get#rai-policies",
+          "action": "Microsoft.CognitiveServices/accounts/raiPolicies/read",
           "regional": false
         }
       ],
       "metrics": {
-        "customContentFilters": "Custom content filter policies on AI accounts"
+        "customContentFilters": "Custom content filter policies on Azure OpenAI and AI Services accounts (built-in Microsoft policies left out)"
       },
       "text": "{customContentFilters} custom content filter policies.",
       "levels": [],
-      "caveat": "Default content filters apply without a custom policy, and guardrails from other tools are not seen.",
+      "caveat": "Default content filters apply without a custom policy, and guardrails from other tools are not seen. Read per account through Azure Resource Manager, since Resource Graph does not hold these child resources.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/content-filter"
       ]
@@ -1745,44 +1636,15 @@
       "levels": [
         {
           "when": {
-            "all": [
-              {
-                "m": "resources",
-                "gt": 0
-              },
-              {
-                "m": "withOwnerLabel",
-                "eq": 0
-              }
-            ]
-          },
-          "max": 0
-        },
-        {
-          "when": {
             "m": "ownerLabelShare",
-            "lt": 0.25
-          },
-          "max": 1
-        },
-        {
-          "when": {
-            "m": "ownerLabelShare",
-            "lt": 0.75
+            "lt": 0.5
           },
           "max": 2
-        },
-        {
-          "when": {
-            "m": "ownerLabelShare",
-            "lt": 0.95
-          },
-          "max": 3
         }
       ],
-      "caveat": "Counts every labelled resource in scope, production or not, so this bounds the answer from above only. Resource types that cannot carry labels are left out.",
+      "caveat": "Counts every labelled resource in scope, production or not, so this bounds the answer from above only. Resource types that cannot carry labels are left out. Owners recorded outside the cloud (a CMDB or service catalogue) meet level 2, so the data caps only level 3 and above: below half tagged allows at most level 2. The share counts every environment, not only production.",
       "docs": [
-        "https://cloud.google.com/asset-inventory/docs/searching-resources"
+        "https://docs.cloud.google.com/asset-inventory/docs/searching-resources"
       ]
     },
     {
@@ -1840,9 +1702,9 @@
           "max": 2
         }
       ],
-      "caveat": "Only projects and folders the identity can see are counted.",
+      "caveat": "Only projects and folders the identity can see are counted. If the projects sit under an organisation the identity cannot list, membership is left unread and no cap is set.",
       "docs": [
-        "https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+        "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
       ]
     },
     {
@@ -1868,7 +1730,7 @@
       "levels": [],
       "caveat": "IAM Recommender findings and privileged access management are not read in this version.",
       "docs": [
-        "https://cloud.google.com/asset-inventory/docs/searching-iam-policies"
+        "https://docs.cloud.google.com/asset-inventory/docs/searching-iam-policies"
       ]
     },
     {
@@ -1911,7 +1773,7 @@
       "levels": [],
       "caveat": "Secrets held outside Secret Manager are not seen.",
       "docs": [
-        "https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+        "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
       ]
     },
     {
@@ -1932,25 +1794,23 @@
           "cli": "compute firewall-rules list",
           "action": "roles/compute.viewer",
           "regional": false
+        },
+        {
+          "cli": "compute instances list",
+          "action": "roles/compute.viewer",
+          "regional": false
         }
       ],
       "metrics": {
-        "firewallRules": "Enabled ingress firewall rules",
-        "openAdminRules": "Of those, rules allowing SSH (22) or RDP (3389) from 0.0.0.0/0"
+        "firewallRules": "Enabled ingress VPC firewall rules",
+        "openAdminRules": "Rules allowing SSH (22) or RDP (3389) from 0.0.0.0/0 or ::/0",
+        "openAdminRulesInUse": "Of those, rules with no target or a target a running instance carries"
       },
-      "text": "{openAdminRules} of {firewallRules} enabled ingress firewall rules allow SSH or RDP from anywhere.",
-      "levels": [
-        {
-          "when": {
-            "m": "openAdminRules",
-            "gt": 0
-          },
-          "max": 1
-        }
-      ],
-      "caveat": "Includes the default network's rules, which allow SSH and RDP from anywhere unless removed. Whether a rule's target tags match a running instance, and hierarchical firewall policies, are not read.",
+      "text": "{openAdminRules} of {firewallRules} firewall rules allow SSH or RDP from anywhere; {openAdminRulesInUse} apply to a running instance.",
+      "levels": [],
+      "caveat": "Informs the answer only: hierarchical firewall policies, which can deny this traffic first, are not read in this version.",
       "docs": [
-        "https://cloud.google.com/firewall/docs/firewalls"
+        "https://docs.cloud.google.com/firewall/docs/firewalls"
       ]
     },
     {
@@ -1969,7 +1829,7 @@
         },
         {
           "cli": "storage buckets list",
-          "action": "roles/viewer",
+          "action": "roles/storage.bucketViewer",
           "regional": false
         },
         {
@@ -1995,8 +1855,8 @@
       "levels": [],
       "caveat": "Google Cloud encrypts at rest by default; load balancers without an SSL policy use Google's default, which is not counted. These counts inform the answer only.",
       "docs": [
-        "https://cloud.google.com/docs/security/encryption/default-encryption",
-        "https://cloud.google.com/load-balancing/docs/ssl-policies-concepts"
+        "https://docs.cloud.google.com/docs/security/encryption/default-encryption",
+        "https://docs.cloud.google.com/load-balancing/docs/ssl-policies-concepts"
       ]
     },
     {
@@ -2027,7 +1887,7 @@
       "levels": [],
       "caveat": "Admin Activity audit logs are always on. Logs set at folder or organisation level, and Security Command Center threat detection, are not read in this version.",
       "docs": [
-        "https://cloud.google.com/logging/docs/audit/configure-data-access"
+        "https://docs.cloud.google.com/logging/docs/audit/configure-data-access"
       ]
     },
     {
@@ -2046,7 +1906,7 @@
         },
         {
           "cli": "storage buckets list",
-          "action": "roles/viewer",
+          "action": "roles/storage.bucketViewer",
           "regional": false
         },
         {
@@ -2062,25 +1922,25 @@
       ],
       "metrics": {
         "buckets": "Cloud Storage buckets",
-        "bucketsPreventionNotEnforced": "Buckets where public access prevention is not enforced",
-        "publicBuckets": "Buckets granted to allUsers or allAuthenticatedUsers",
-        "orgEnforcesPrevention": "The organisation enforces public access prevention"
+        "bucketsPreventionNotEnforced": "Buckets with prevention neither set on the bucket nor enforced by the project's effective policy",
+        "publicBuckets": "Buckets granted to allUsers or allAuthenticatedUsers, not counting those where prevention overrides the grant",
+        "projectsWithoutPreventionPolicy": "Projects whose effective policy does not enforce public access prevention"
       },
-      "text": "{publicBuckets} of {buckets} buckets are granted to everyone; prevention not enforced on {bucketsPreventionNotEnforced}; organisation-wide prevention: {orgEnforcesPrevention}.",
+      "text": "{publicBuckets} of {buckets} buckets are granted to everyone; prevention not enforced on {bucketsPreventionNotEnforced}; {projectsWithoutPreventionPolicy} projects without an enforcing policy.",
       "levels": [
         {
           "when": {
             "m": "publicBuckets",
             "gt": 0
           },
-          "max": 1
+          "max": 3
         },
         {
           "when": {
             "all": [
               {
-                "m": "orgEnforcesPrevention",
-                "eq": false
+                "m": "projectsWithoutPreventionPolicy",
+                "gt": 0
               },
               {
                 "m": "bucketsPreventionNotEnforced",
@@ -2091,10 +1951,10 @@
           "max": 2
         }
       ],
-      "caveat": "Whether a public bucket was approved is for the consultant to establish. Disk images and snapshots shared publicly are not read in this version.",
+      "caveat": "Prevention is read as each project's effective policy, so a constraint set on the organisation, a folder or the project counts. Whether a public bucket was approved is not read: the catalogue allows approved exceptions, so public buckets cap at level 3. Object ACLs on buckets without uniform access, and disk images and snapshots shared publicly, are not read in this version.",
       "docs": [
-        "https://cloud.google.com/storage/docs/public-access-prevention",
-        "https://cloud.google.com/asset-inventory/docs/searching-iam-policies"
+        "https://docs.cloud.google.com/storage/docs/public-access-prevention",
+        "https://docs.cloud.google.com/asset-inventory/docs/searching-iam-policies"
       ]
     },
     {
@@ -2130,10 +1990,10 @@
       },
       "text": "Single-zone: {zonalManagedGroups} of {managedGroups} managed instance groups and {zonalSqlInstances} of {sqlInstances} Cloud SQL instances.",
       "levels": [],
-      "caveat": "Which workloads are critical is not known to the collector, and GKE is not read in this version, so these counts inform the answer only.",
+      "caveat": "Which workloads are critical is not known to the collector, and GKE is not read in this version, so these counts inform the answer only. Read replicas are left out; a regional group spread over fewer than two zones counts as single-zone.",
       "docs": [
-        "https://cloud.google.com/compute/docs/instance-groups/regional-migs",
-        "https://cloud.google.com/sql/docs/mysql/high-availability"
+        "https://docs.cloud.google.com/compute/docs/instance-groups/regional-migs",
+        "https://docs.cloud.google.com/sql/docs/mysql/high-availability"
       ]
     },
     {
@@ -2163,9 +2023,9 @@
       },
       "text": "{sqlWithoutBackups} of {sqlInstances} Cloud SQL instances have no automated backups and {sqlWithoutPitr} no point-in-time recovery.",
       "levels": [],
-      "caveat": "Backup and DR vaults, snapshot schedules and restore tests are not read in this version, so these counts inform the answer only.",
+      "caveat": "Backup and DR vaults, snapshot schedules and restore tests are not read in this version, so these counts inform the answer only. Read replicas, which cannot hold backups, are left out.",
       "docs": [
-        "https://cloud.google.com/sql/docs/mysql/backup-recovery/backups"
+        "https://docs.cloud.google.com/sql/docs/mysql/backup-recovery/backups"
       ]
     },
     {
@@ -2178,13 +2038,23 @@
       "verified": false,
       "calls": [
         {
+          "cli": "resource-manager folders list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
           "cli": "resource-manager org-policies list",
           "action": "roles/orgpolicy.policyViewer",
           "regional": false
         }
       ],
       "metrics": {
-        "orgPolicies": "Organisation policy constraints set at the organisation",
+        "orgPolicies": "Organisation policy constraints set on the organisation, its folders and its projects",
         "resourceLocationsPolicy": "The resource locations constraint is set"
       },
       "text": "{orgPolicies} organisation policy constraints set; resource locations restricted: {resourceLocationsPolicy}.",
@@ -2197,9 +2067,9 @@
           "max": 1
         }
       ],
-      "caveat": "Read at the organisation only; folder and project policies are not counted. Without an organisation, no bound is set.",
+      "caveat": "Constraints are counted on the organisation, every folder and every project. Without an organisation, no cap is set; if the organisation cannot be listed, the check is not permitted.",
       "docs": [
-        "https://cloud.google.com/resource-manager/docs/organization-policy/defining-locations"
+        "https://docs.cloud.google.com/resource-manager/docs/organization-policy/defining-locations"
       ]
     },
     {
@@ -2212,13 +2082,23 @@
       "verified": false,
       "calls": [
         {
+          "cli": "resource-manager folders list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
           "cli": "resource-manager org-policies list",
           "action": "roles/orgpolicy.policyViewer",
           "regional": false
         }
       ],
       "metrics": {
-        "orgPolicies": "Organisation policy constraints set at the organisation"
+        "orgPolicies": "Organisation policy constraints set on the organisation, its folders and its projects"
       },
       "text": "{orgPolicies} organisation policy constraints set at the organisation.",
       "levels": [
@@ -2230,9 +2110,9 @@
           "max": 1
         }
       ],
-      "caveat": "Read at the organisation only. Policy Controller on GKE is not read in this version.",
+      "caveat": "Constraints are counted on the organisation, every folder and every project. Without an organisation, no cap is set; if the organisation cannot be listed, the check is not permitted.",
       "docs": [
-        "https://cloud.google.com/resource-manager/docs/organization-policy/overview"
+        "https://docs.cloud.google.com/resource-manager/docs/organization-policy/overview"
       ]
     },
     {
@@ -2273,7 +2153,7 @@
       "levels": [],
       "caveat": "Which keys serve pipelines is not known, so this informs the answer only.",
       "docs": [
-        "https://cloud.google.com/iam/docs/workload-identity-federation"
+        "https://docs.cloud.google.com/iam/docs/workload-identity-federation"
       ]
     },
     {
@@ -2298,7 +2178,7 @@
       "levels": [],
       "caveat": "Gemini API calls without a deployed resource leave nothing to list, so none found does not mean none. VPC Service Controls are not read in this version.",
       "docs": [
-        "https://cloud.google.com/asset-inventory/docs/supported-asset-types"
+        "https://docs.cloud.google.com/asset-inventory/docs/supported-asset-types"
       ]
     },
     {
@@ -2326,42 +2206,13 @@
       "levels": [
         {
           "when": {
-            "all": [
-              {
-                "m": "resources",
-                "gt": 0
-              },
-              {
-                "m": "withOwnerTag",
-                "eq": 0
-              }
-            ]
-          },
-          "max": 0
-        },
-        {
-          "when": {
             "m": "ownerTagShare",
-            "lt": 0.25
-          },
-          "max": 1
-        },
-        {
-          "when": {
-            "m": "ownerTagShare",
-            "lt": 0.75
+            "lt": 0.5
           },
           "max": 2
-        },
-        {
-          "when": {
-            "m": "ownerTagShare",
-            "lt": 0.95
-          },
-          "max": 3
         }
       ],
-      "caveat": "Counts every resource the identity can inspect, production or not, so this bounds the answer from above only. Freeform and defined tag keys are both checked.",
+      "caveat": "Workload types only (instances, volumes, networks, buckets, databases, load balancers, clusters, functions); terminated and deleted resources are left out. Search is read page by page. Owners recorded outside the cloud (a CMDB or service catalogue) meet level 2, so the data caps only level 3 and above: below half tagged allows at most level 2.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/Search/Concepts/queryoverview.htm"
       ]
@@ -2407,7 +2258,7 @@
           "max": 2
         }
       ],
-      "caveat": "Resources such as users, groups and policies belong in the root compartment and are not counted there.",
+      "caveat": "Resources such as users, groups and policies belong in the root compartment and are not counted there. Only workload types count as misplaced: Oracle's landing zone keeps tags, policies, budgets, events, Cloud Guard and notifications in the root compartment.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/Identity/compartments/managingcompartments.htm"
       ]
@@ -2438,23 +2289,8 @@
         "usersWithApiKeys": "Users with an API signing key"
       },
       "text": "{usersWithoutMfa} of {users} console users have no MFA; {usersWithApiKeys} users hold an API signing key.",
-      "levels": [
-        {
-          "when": {
-            "m": "usersWithoutMfa",
-            "gt": 0
-          },
-          "max": 1
-        },
-        {
-          "when": {
-            "m": "usersWithApiKeys",
-            "gt": 0
-          },
-          "max": 2
-        }
-      ],
-      "caveat": "Service users without a console password, and users federated from another identity provider (MFA is set there), are left out of the MFA count. Identity domain sign-on policies are not read in this version. Users with API keys may be service users.",
+      "levels": [],
+      "caveat": "Service users without a console password, and users federated from another identity provider (MFA is set there), are left out of the MFA count. Identity domain sign-on policies are not read in this version. Users with API keys may be service users. Informs the answer only until the sandbox shows whether these fields reflect MFA in identity domains (E8).",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/usingmfa.htm"
       ]
@@ -2508,23 +2344,21 @@
           "cli": "network security-list list",
           "action": "read virtual-network-family",
           "regional": false
+        },
+        {
+          "cli": "network subnet list",
+          "action": "read virtual-network-family",
+          "regional": false
         }
       ],
       "metrics": {
         "securityLists": "Security lists",
-        "openAdminSecurityLists": "Security lists allowing SSH (22) or RDP (3389) from 0.0.0.0/0"
+        "openAdminSecurityLists": "Security lists allowing SSH (22) or RDP (3389) from 0.0.0.0/0 or ::/0",
+        "openAdminSecurityListsInUse": "Of those, lists attached to an active subnet"
       },
-      "text": "{openAdminSecurityLists} of {securityLists} security lists allow SSH or RDP from anywhere.",
-      "levels": [
-        {
-          "when": {
-            "m": "openAdminSecurityLists",
-            "gt": 0
-          },
-          "max": 1
-        }
-      ],
-      "caveat": "Includes each VCN's default security list, which allows SSH from anywhere unless changed. Network security groups and whether a list is attached to a subnet in use are not read in this version.",
+      "text": "{openAdminSecurityLists} of {securityLists} security lists allow SSH or RDP from anywhere; {openAdminSecurityListsInUse} are attached to an active subnet.",
+      "levels": [],
+      "caveat": "Informs the answer only: network security groups, which can also carry these rules, are not read in this version. Each VCN's default security list allows SSH from anywhere unless changed.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securitylists.htm"
       ]
@@ -2554,6 +2388,11 @@
           "regional": false
         },
         {
+          "cli": "bv boot-volume list",
+          "action": "inspect volumes",
+          "regional": false
+        },
+        {
           "cli": "os ns get",
           "action": "read objectstorage-namespaces",
           "regional": false
@@ -2570,12 +2409,12 @@
         }
       ],
       "metrics": {
-        "volumes": "Block volumes",
+        "volumes": "Block and boot volumes",
         "volumesWithVaultKey": "Block volumes encrypted with a Vault key",
         "buckets": "Object Storage buckets",
         "bucketsWithVaultKey": "Buckets encrypted with a Vault key"
       },
-      "text": "Vault keys on {volumesWithVaultKey} of {volumes} block volumes and {bucketsWithVaultKey} of {buckets} buckets.",
+      "text": "Vault keys on {volumesWithVaultKey} of {volumes} block and boot volumes and {bucketsWithVaultKey} of {buckets} buckets.",
       "levels": [],
       "caveat": "OCI encrypts at rest by default; these counts show key ownership and inform the answer only.",
       "docs": [
@@ -2607,16 +2446,8 @@
         "auditRetentionDays": "Audit log retention in days"
       },
       "text": "Cloud Guard enabled: {cloudGuardEnabled}; audit logs kept {auditRetentionDays} days.",
-      "levels": [
-        {
-          "when": {
-            "m": "cloudGuardEnabled",
-            "eq": false
-          },
-          "max": 0
-        }
-      ],
-      "caveat": "OCI audit logging is always on. Third-party detection tools are not seen.",
+      "levels": [],
+      "caveat": "OCI audit logging is always on. Third-party detection tools are not seen. Third-party threat detection is valid and not seen, so Cloud Guard informs the answer and sets no cap.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/cloud-guard/using/home.htm"
       ]
@@ -2667,10 +2498,10 @@
             "m": "publicBuckets",
             "gt": 0
           },
-          "max": 1
+          "max": 3
         }
       ],
-      "caveat": "Pre-authenticated requests and Security Zones are not read in this version.",
+      "caveat": "Pre-authenticated requests and Security Zones are not read in this version. Whether a public bucket was approved is not read: the catalogue allows approved exceptions, so public buckets cap at level 3.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/managingbuckets.htm"
       ]
@@ -2685,6 +2516,11 @@
       "verified": false,
       "calls": [
         {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
           "cli": "cloud-guard security-zone list",
           "action": "read cloud-guard-family",
           "regional": false
@@ -2695,7 +2531,7 @@
       },
       "text": "{securityZones} Security Zones.",
       "levels": [],
-      "caveat": "Cloud Guard problems are not read in this version, so this informs the answer only.",
+      "caveat": "Cloud Guard problems are not read in this version, so this informs the answer only. Zones are read in the root and every compartment.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/security-zone/home.htm"
       ]
@@ -2721,18 +2557,20 @@
         },
         {
           "cli": "compute instance list",
-          "action": "inspect instances",
+          "action": "read instances",
           "regional": false
         }
       ],
       "metrics": {
-        "instances": "Compute instances",
-        "faultDomainsUsed": "Distinct fault domains in use, summed over availability domains",
-        "availabilityDomainsUsed": "Distinct availability domains in use"
+        "instances": "Compute instances not terminated",
+        "regionsWithInstances": "Regions holding instances",
+        "regionsUsingOneAvailabilityDomain": "Of those, regions where every instance is in one availability domain",
+        "instancesInRegionsUsingOneAvailabilityDomain": "Instances in those regions",
+        "availabilityDomainsWithOneFaultDomain": "Availability domains where every instance is in one fault domain"
       },
-      "text": "{instances} instances across {availabilityDomainsUsed} availability domains and {faultDomainsUsed} fault domains.",
+      "text": "{instances} instances in {regionsWithInstances} regions; {regionsUsingOneAvailabilityDomain} regions use one availability domain ({instancesInRegionsUsingOneAvailabilityDomain} instances); {availabilityDomainsWithOneFaultDomain} availability domains use one fault domain.",
       "levels": [],
-      "caveat": "Which workloads are critical is not known to the collector, so these counts inform the answer only.",
+      "caveat": "Many OCI regions have one availability domain, where fault domains are the only spread. Which workloads are critical is not known to the collector, so these counts inform the answer only. Reading instances needs the read verb, which also returns instance metadata to the script's memory; only counts leave it.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/regions.htm"
       ]
@@ -2747,6 +2585,11 @@
       "verified": false,
       "calls": [
         {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
           "cli": "iam tag-default list",
           "action": "inspect tag-namespaces",
           "regional": false
@@ -2758,7 +2601,7 @@
         }
       ],
       "metrics": {
-        "tagDefaults": "Tag defaults in the root compartment",
+        "tagDefaults": "Tag defaults in the root and every compartment",
         "quotas": "Compartment quota policies"
       },
       "text": "{tagDefaults} tag defaults and {quotas} quota policies.",
@@ -2779,7 +2622,7 @@
           "max": 1
         }
       ],
-      "caveat": "Tag defaults in other compartments are not read in this version.",
+      "caveat": "Tag defaults are read in every compartment, since each applies to its compartment and those below it.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/Tagging/Tasks/managingtagdefaults.htm",
         "https://docs.oracle.com/en-us/iaas/Content/Quotas/Concepts/resourcequotas.htm"
@@ -2820,7 +2663,7 @@
       },
       "text": "{aiResources} AI resources (dedicated AI clusters, model deployments).",
       "levels": [],
-      "caveat": "On-demand Generative AI calls leave no resource to list, so none found does not mean none.",
+      "caveat": "On-demand Generative AI calls leave no resource to list, so none found does not mean none. Deleted and failed resources are left out.",
       "docs": [
         "https://docs.oracle.com/en-us/iaas/Content/generative-ai/ai-cluster.htm"
       ]
@@ -2843,15 +2686,27 @@
           "cli": "ce get-cost-and-usage",
           "action": "ce:GetCostAndUsage",
           "regional": false
+        },
+        {
+          "cli": "bcm-data-exports list-exports",
+          "action": "bcm-data-exports:ListExports",
+          "regional": false
+        },
+        {
+          "cli": "bcm-data-exports get-export",
+          "action": "bcm-data-exports:GetExport",
+          "regional": false
         }
       ],
       "metrics": {
         "ownerTagActive": "An owner tag is activated as a cost allocation tag",
-        "allocatedShare": "Share of last full month's amortised cost carrying a value for that tag"
+        "ownerTagsActive": "Owner tag keys activated",
+        "allocatedShare": "Highest share of last full month's amortised usage cost carrying a value for one of those keys (credits, refunds and tax left out)",
+        "costExports": "Data Exports of cost and usage data (CUR 2.0 or FOCUS)"
       },
-      "text": "Owner tag active for cost allocation: {ownerTagActive}; {allocatedShare%} of last month's amortised cost carries an owner tag value.",
+      "text": "Owner tag active for cost allocation: {ownerTagActive} ({ownerTagsActive} keys); {allocatedShare%} of last month's amortised usage cost carries an owner tag value. {costExports} cost data exports.",
       "levels": [],
-      "caveat": "Spend allocated by account rather than by tag is not seen, so the share can understate allocation. Read in the account the collector runs in; run it in the management account to see the whole organisation. No amounts are written, only the share.",
+      "caveat": "Spend allocated by account, Cost Categories or split charges is not seen, so the share can understate allocation. Tags are activated in the management account; run the collector there to see the whole organisation. No amounts are written, only the share. Each Cost Explorer request is billed at about one US cent; a run makes up to nine.",
       "docs": [
         "https://docs.aws.amazon.com/cli/latest/reference/ce/get-cost-and-usage.html",
         "https://docs.aws.amazon.com/cli/latest/reference/ce/list-cost-allocation-tags.html"
@@ -2868,12 +2723,12 @@
       "calls": [
         {
           "cli": "budgets describe-budgets",
-          "action": "budgets:ViewBudget",
+          "action": "budgets:ViewBudget, aws-portal:ViewBilling",
           "regional": false
         },
         {
           "cli": "budgets describe-notifications-for-budget",
-          "action": "budgets:ViewBudget",
+          "action": "budgets:ViewBudget, aws-portal:ViewBilling",
           "regional": false
         },
         {
@@ -3047,9 +2902,9 @@
         }
       ],
       "metrics": {
-        "experimentsLast12Months": "AWS Fault Injection Service experiments run in the last 12 months"
+        "completedExperiments": "Completed AWS Fault Injection Service experiments in the retained history (120 days)"
       },
-      "text": "{experimentsLast12Months} fault injection experiments in the last 12 months.",
+      "text": "{completedExperiments} completed fault injection experiments in the last 120 days.",
       "levels": [],
       "caveat": "Experiments run with other tools are not seen, so this informs the answer only.",
       "docs": [
@@ -3100,7 +2955,7 @@
       "calls": [
         {
           "cli": "graph query#monitoring",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -3127,7 +2982,7 @@
       "calls": [
         {
           "cli": "graph query#autoscale",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -3154,7 +3009,7 @@
       "calls": [
         {
           "cli": "graph query#changes",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -3165,7 +3020,7 @@
       },
       "text": "{portalChanges} of {changes} resource changes in the last 14 days came through the portal; {userChanges} were made by users.",
       "levels": [],
-      "caveat": "Covers every environment, not only production. The client-type values come from the Resource Graph change records and are confirmed on a sandbox before use (E8). This informs the answer only.",
+      "caveat": "Covers every environment, not only production. The client-type values come from the Resource Graph change records and are confirmed on a sandbox before use (E8). This informs the answer only. Platform changes (changed by System or Unspecified) are left out.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/governance/resource-graph/how-to/get-resource-changes"
       ]
@@ -3181,7 +3036,7 @@
       "calls": [
         {
           "cli": "graph query#chaos",
-          "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
           "regional": false
         }
       ],
@@ -3193,6 +3048,40 @@
       "caveat": "Run history is not read in this version, and other tools are not seen, so this informs the answer only.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview"
+      ]
+    },
+    {
+      "id": "AZ-REL-11",
+      "cloud": "azure",
+      "control": "REL-11",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "graph query#backup-vaults",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
+          "regional": false
+        },
+        {
+          "cli": "graph query#site-recovery",
+          "action": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "vaults": "Recovery Services vaults",
+        "geoRedundantVaults": "Vaults with geo-redundant storage",
+        "crossRegionRestoreVaults": "Vaults with cross-region restore on",
+        "siteRecoveryItems": "Items replicated by Azure Site Recovery"
+      },
+      "text": "{geoRedundantVaults} of {vaults} vaults geo-redundant, {crossRegionRestoreVaults} with cross-region restore; {siteRecoveryItems} items replicated by Site Recovery.",
+      "levels": [],
+      "caveat": "Recovery strategies outside Azure Backup and Site Recovery, and whether they meet the recovery targets, are not seen, so this informs the answer only.",
+      "docs": [
+        "https://learn.microsoft.com/en-us/rest/api/recoveryservices/vaults/get",
+        "https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources"
       ]
     },
     {
@@ -3229,7 +3118,7 @@
       "levels": [],
       "caveat": "Cost anomaly alerts and third-party cost tools are not read, so this informs the answer only.",
       "docs": [
-        "https://cloud.google.com/billing/docs/how-to/budgets",
+        "https://docs.cloud.google.com/billing/docs/how-to/budgets",
         "https://cloud.google.com/sdk/gcloud/reference/billing/budgets/list"
       ]
     },
@@ -3254,7 +3143,7 @@
         },
         {
           "cli": "logging sinks list",
-          "action": "roles/logging.viewer",
+          "action": "custom role: logging.sinks.list, logging.sinks.get",
           "regional": false
         }
       ],
@@ -3266,7 +3155,7 @@
       "levels": [],
       "caveat": "Telemetry sent to a third-party tool is not seen, and sinks at folder or organisation level are not read, so this informs the answer only.",
       "docs": [
-        "https://cloud.google.com/logging/docs/export/configure_export_v2"
+        "https://docs.cloud.google.com/logging/docs/export/configure_export_v2"
       ]
     },
     {
@@ -3279,20 +3168,66 @@
       "verified": false,
       "calls": [
         {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "compute instance-groups managed list",
+          "action": "roles/compute.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "managedGroups": "Managed instance groups, zonal and regional",
+        "autoscalers": "Of those, groups with an autoscaler"
+      },
+      "text": "{autoscalers} of {managedGroups} managed instance groups have an autoscaler.",
+      "levels": [],
+      "caveat": "GKE, Cloud Run and other managed services scale without an autoscaler resource, so this informs the answer only.",
+      "docs": [
+        "https://docs.cloud.google.com/compute/docs/autoscaler"
+      ]
+    },
+    {
+      "id": "GCP-REL-11",
+      "cloud": "gcp",
+      "control": "REL-11",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "sql instances list",
+          "action": "roles/cloudsql.viewer",
+          "regional": false
+        },
+        {
           "cli": "asset search-all-resources",
           "action": "roles/cloudasset.viewer",
           "regional": false
         }
       ],
       "metrics": {
-        "managedGroups": "Managed instance groups",
-        "autoscalers": "Autoscalers"
+        "sqlPrimaries": "Cloud SQL primary instances",
+        "primariesWithCrossRegionReplica": "Of those, primaries with a read replica in another region",
+        "backupVaults": "Backup and DR backup vaults",
+        "backupPlans": "Backup and DR backup plans",
+        "backupPlanAssociations": "Resources associated with a backup plan",
+        "snapshotSchedules": "Compute resource policies (snapshot schedules)"
       },
-      "text": "{autoscalers} autoscalers for {managedGroups} managed instance groups.",
+      "text": "{primariesWithCrossRegionReplica} of {sqlPrimaries} Cloud SQL primaries have a cross-region replica; {backupVaults} Backup and DR vaults, {backupPlans} plans covering {backupPlanAssociations} resources; {snapshotSchedules} snapshot schedules.",
       "levels": [],
-      "caveat": "GKE, Cloud Run and other managed services scale without an autoscaler resource, so this informs the answer only.",
+      "caveat": "Recovery strategies outside these services, and whether they meet the recovery targets, are not seen, so this informs the answer only.",
       "docs": [
-        "https://cloud.google.com/compute/docs/autoscaler"
+        "https://docs.cloud.google.com/sql/docs/mysql/replication",
+        "https://docs.cloud.google.com/asset-inventory/docs/asset-types"
       ]
     },
     {
@@ -3401,7 +3336,7 @@
       ],
       "metrics": {
         "instancePools": "Instance pools",
-        "autoscalingConfigurations": "Autoscaling configurations"
+        "autoscalingConfigurations": "Enabled autoscaling configurations"
       },
       "text": "{autoscalingConfigurations} autoscaling configurations for {instancePools} instance pools.",
       "levels": [],

@@ -1,423 +1,423 @@
 {
- "responses": {
-  "organizations list": {
-   "out": [
-    {
-     "name": "organizations/123456789012",
-     "displayName": "contoso.example"
-    }
-   ]
-  },
-  "projects list|--filter=lifecycleState:ACTIVE": {
-   "out": [
-    {
-     "projectId": "contoso-prod",
-     "name": "contoso-prod"
+  "responses": {
+    "organizations list": {
+      "out": [
+        {
+          "name": "organizations/123456789012",
+          "displayName": "contoso.example"
+        }
+      ]
     },
-    {
-     "projectId": "contoso-dev",
-     "name": "contoso-dev"
-    }
-   ]
-  },
-  "projects list|--filter=parent.type:organization lifecycleState:ACTIVE": {
-   "out": []
-  },
-  "resource-manager folders list": {
-   "out": [
-    {
-     "name": "folders/111",
-     "displayName": "Contoso Prod"
+    "projects list|--filter=lifecycleState:ACTIVE": {
+      "out": [
+        {
+          "projectId": "contoso-prod",
+          "name": "contoso-prod"
+        },
+        {
+          "projectId": "contoso-dev",
+          "name": "contoso-dev"
+        }
+      ]
     },
-    {
-     "name": "folders/222",
-     "displayName": "Contoso NonProd"
+    "resource-manager folders list": {
+      "out": [
+        {
+          "name": "folders/111",
+          "displayName": "Contoso Prod"
+        },
+        {
+          "name": "folders/222",
+          "displayName": "Contoso NonProd"
+        },
+        {
+          "name": "folders/333",
+          "displayName": "Contoso Shared"
+        }
+      ]
     },
-    {
-     "name": "folders/333",
-     "displayName": "Contoso Shared"
-    }
-   ]
-  },
-  "asset search-all-resources": {
-   "out": [
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "asset search-all-resources": {
+      "out": [
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Instance",
+          "labels": {
+            "owner": "alice",
+            "env": "prod"
+          }
+        },
+        {
+          "assetType": "aiplatform.googleapis.com/Endpoint",
+          "labels": {
+            "team": "contoso-ml"
+          }
+        },
+        {
+          "assetType": "monitoring.googleapis.com/AlertPolicy",
+          "labels": {
+            "owner": "sre"
+          }
+        },
+        {
+          "assetType": "monitoring.googleapis.com/AlertPolicy",
+          "labels": {
+            "owner": "sre"
+          }
+        },
+        {
+          "assetType": "monitoring.googleapis.com/AlertPolicy",
+          "labels": {
+            "owner": "sre"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/InstanceGroupManager",
+          "labels": {
+            "owner": "web"
+          }
+        },
+        {
+          "assetType": "compute.googleapis.com/Autoscaler",
+          "labels": {
+            "owner": "web"
+          }
+        },
+        {
+          "assetType": "iam.googleapis.com/ServiceAccount",
+          "labels": {}
+        }
+      ]
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "asset search-all-iam-policies|--scope=organizations/123456789012 --query=policy:roles/owner": {
+      "out": [
+        {
+          "resource": "//cloudresourcemanager.googleapis.com/projects/contoso-prod",
+          "policy": {
+            "bindings": [
+              {
+                "role": "roles/owner",
+                "members": [
+                  "group:gcp-admins@contoso.example"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "asset search-all-iam-policies": {
+      "out": []
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "secrets list": {
+      "out": [
+        {
+          "name": "projects/contoso-prod/secrets/db-password",
+          "rotation": {
+            "rotationPeriod": "7776000s"
+          }
+        }
+      ]
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "iam service-accounts list": {
+      "out": [
+        {
+          "email": "app@contoso-prod.iam.gserviceaccount.com"
+        }
+      ]
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "iam service-accounts keys list": {
+      "out": []
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "compute firewall-rules list": {
+      "out": [
+        {
+          "name": "allow-ssh-internal",
+          "direction": "INGRESS",
+          "sourceRanges": [
+            "10.0.0.0/8"
+          ],
+          "allowed": [
+            {
+              "IPProtocol": "tcp",
+              "ports": [
+                "22"
+              ]
+            }
+          ]
+        }
+      ]
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "storage buckets list": {
+      "out": [
+        {
+          "name": "contoso-data",
+          "default_kms_key": "projects/contoso-prod/locations/europe-west2/keyRings/k/cryptoKeys/c",
+          "public_access_prevention": "enforced"
+        }
+      ]
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "compute disks list": {
+      "out": [
+        {
+          "name": "web-1",
+          "diskEncryptionKey": {
+            "kmsKeyName": "projects/contoso-prod/locations/x/keyRings/k/cryptoKeys/d"
+          }
+        }
+      ]
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
+    "compute ssl-policies list": {
+      "out": [
+        {
+          "name": "contoso-modern",
+          "minTlsVersion": "TLS_1_2"
+        }
+      ]
     },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Instance",
-     "labels": {
-      "owner": "alice",
-      "env": "prod"
-     }
-    },
-    {
-     "assetType": "aiplatform.googleapis.com/Endpoint",
-     "labels": {
-      "team": "contoso-ml"
-     }
-    },
-    {
-     "assetType": "monitoring.googleapis.com/AlertPolicy",
-     "labels": {
-      "owner": "sre"
-     }
-    },
-    {
-     "assetType": "monitoring.googleapis.com/AlertPolicy",
-     "labels": {
-      "owner": "sre"
-     }
-    },
-    {
-     "assetType": "monitoring.googleapis.com/AlertPolicy",
-     "labels": {
-      "owner": "sre"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/InstanceGroupManager",
-     "labels": {
-      "owner": "web"
-     }
-    },
-    {
-     "assetType": "compute.googleapis.com/Autoscaler",
-     "labels": {
-      "owner": "web"
-     }
-    },
-    {
-     "assetType": "iam.googleapis.com/ServiceAccount",
-     "labels": {}
-    }
-   ]
-  },
-  "asset search-all-iam-policies|--scope=organizations/123456789012 --query=policy:roles/owner": {
-   "out": [
-    {
-     "resource": "//cloudresourcemanager.googleapis.com/projects/contoso-prod",
-     "policy": {
-      "bindings": [
-       {
-        "role": "roles/owner",
-        "members": [
-         "group:gcp-admins@contoso.example"
+    "projects get-iam-policy": {
+      "out": {
+        "bindings": [],
+        "auditConfigs": [
+          {
+            "service": "allServices",
+            "auditLogConfigs": [
+              {
+                "logType": "ADMIN_READ"
+              },
+              {
+                "logType": "DATA_READ"
+              },
+              {
+                "logType": "DATA_WRITE"
+              }
+            ]
+          }
         ]
-       }
+      }
+    },
+    "resource-manager org-policies describe": {
+      "out": {
+        "name": "organizations/123456789012/policies/storage.publicAccessPrevention",
+        "spec": {
+          "rules": [
+            {
+              "enforce": true
+            }
+          ]
+        }
+      }
+    },
+    "compute instance-groups managed list": {
+      "out": [
+        {
+          "name": "contoso-web",
+          "region": "https://www.googleapis.com/compute/v1/projects/contoso-prod/regions/europe-west2"
+        }
       ]
-     }
-    }
-   ]
-  },
-  "asset search-all-iam-policies": {
-   "out": []
-  },
-  "secrets list": {
-   "out": [
-    {
-     "name": "projects/contoso-prod/secrets/db-password",
-     "rotation": {
-      "rotationPeriod": "7776000s"
-     }
-    }
-   ]
-  },
-  "iam service-accounts list": {
-   "out": [
-    {
-     "email": "app@contoso-prod.iam.gserviceaccount.com"
-    }
-   ]
-  },
-  "iam service-accounts keys list": {
-   "out": []
-  },
-  "compute firewall-rules list": {
-   "out": [
-    {
-     "name": "allow-ssh-internal",
-     "direction": "INGRESS",
-     "sourceRanges": [
-      "10.0.0.0/8"
-     ],
-     "allowed": [
-      {
-       "IPProtocol": "tcp",
-       "ports": [
-        "22"
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  "storage buckets list": {
-   "out": [
-    {
-     "name": "contoso-data",
-     "default_kms_key": "projects/contoso-prod/locations/europe-west2/keyRings/k/cryptoKeys/c",
-     "public_access_prevention": "enforced"
-    }
-   ]
-  },
-  "compute disks list": {
-   "out": [
-    {
-     "name": "web-1",
-     "diskEncryptionKey": {
-      "kmsKeyName": "projects/contoso-prod/locations/x/keyRings/k/cryptoKeys/d"
-     }
-    }
-   ]
-  },
-  "compute ssl-policies list": {
-   "out": [
-    {
-     "name": "contoso-modern",
-     "minTlsVersion": "TLS_1_2"
-    }
-   ]
-  },
-  "projects get-iam-policy": {
-   "out": {
-    "bindings": [],
-    "auditConfigs": [
-     {
-      "service": "allServices",
-      "auditLogConfigs": [
-       {
-        "logType": "ADMIN_READ"
-       },
-       {
-        "logType": "DATA_READ"
-       },
-       {
-        "logType": "DATA_WRITE"
-       }
+    },
+    "sql instances list": {
+      "out": [
+        {
+          "name": "contoso-db",
+          "settings": {
+            "availabilityType": "REGIONAL",
+            "backupConfiguration": {
+              "enabled": true,
+              "pointInTimeRecoveryEnabled": true
+            }
+          }
+        }
       ]
-     }
-    ]
-   }
-  },
-  "resource-manager org-policies describe": {
-   "out": {
-    "name": "organizations/123456789012/policies/storage.publicAccessPrevention",
-    "spec": {
-     "rules": [
-      {
-       "enforce": true
+    },
+    "resource-manager org-policies list": {
+      "out": [
+        {
+          "constraint": "constraints/gcp.resourceLocations"
+        },
+        {
+          "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+        },
+        {
+          "constraint": "constraints/compute.requireOsLogin"
+        },
+        {
+          "constraint": "constraints/storage.publicAccessPrevention"
+        },
+        {
+          "constraint": "constraints/sql.restrictPublicIp"
+        },
+        {
+          "constraint": "constraints/compute.vmExternalIpAccess"
+        }
+      ]
+    },
+    "iam workload-identity-pools list": {
+      "out": [
+        {
+          "name": "projects/1/locations/global/workloadIdentityPools/contoso-github"
+        }
+      ]
+    },
+    "logging sinks list": {
+      "out": [
+        {
+          "name": "_Default"
+        },
+        {
+          "name": "_Required"
+        },
+        {
+          "name": "contoso-to-siem",
+          "destination": "pubsub.googleapis.com/projects/contoso-sec/topics/siem"
+        }
+      ]
+    },
+    "billing projects describe": {
+      "out": {
+        "billingAccountName": "billingAccounts/0X0X0X-CONTOSO-0X0X0X",
+        "billingEnabled": true,
+        "projectId": "contoso-prod"
       }
-     ]
-    }
-   }
-  },
-  "compute instance-groups managed list": {
-   "out": [
-    {
-     "name": "contoso-web",
-     "region": "https://www.googleapis.com/compute/v1/projects/contoso-prod/regions/europe-west2"
-    }
-   ]
-  },
-  "sql instances list": {
-   "out": [
-    {
-     "name": "contoso-db",
-     "settings": {
-      "availabilityType": "REGIONAL",
-      "backupConfiguration": {
-       "enabled": true,
-       "pointInTimeRecoveryEnabled": true
-      }
-     }
-    }
-   ]
-  },
-  "resource-manager org-policies list": {
-   "out": [
-    {
-     "constraint": "constraints/gcp.resourceLocations"
     },
-    {
-     "constraint": "constraints/iam.disableServiceAccountKeyCreation"
+    "billing budgets list": {
+      "out": [
+        {
+          "displayName": "contoso-monthly",
+          "amount": {
+            "specifiedAmount": {
+              "units": "10000"
+            }
+          }
+        }
+      ]
     },
-    {
-     "constraint": "constraints/compute.requireOsLogin"
-    },
-    {
-     "constraint": "constraints/storage.publicAccessPrevention"
-    },
-    {
-     "constraint": "constraints/sql.restrictPublicIp"
-    },
-    {
-     "constraint": "constraints/compute.vmExternalIpAccess"
+    "projects list|--filter=parent.type:organization parent.id:123456789012 lifecycleState:ACTIVE": {
+      "out": []
     }
-   ]
-  },
-  "iam workload-identity-pools list": {
-   "out": [
-    {
-     "name": "projects/1/locations/global/workloadIdentityPools/contoso-github"
-    }
-   ]
-  },
-  "logging sinks list": {
-   "out": [
-    {
-     "name": "_Default"
-    },
-    {
-     "name": "_Required"
-    },
-    {
-     "name": "contoso-to-siem",
-     "destination": "pubsub.googleapis.com/projects/contoso-sec/topics/siem"
-    }
-   ]
-  },
-  "billing projects describe": {
-   "out": {
-    "billingAccountName": "billingAccounts/0X0X0X-CONTOSO-0X0X0X",
-    "billingEnabled": true,
-    "projectId": "contoso-prod"
-   }
-  },
-  "billing budgets list": {
-   "out": [
-    {
-     "displayName": "contoso-monthly",
-     "amount": {
-      "specifiedAmount": {
-       "units": "10000"
-      }
-     }
-    }
-   ]
   }
- }
 }

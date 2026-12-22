@@ -5,6 +5,7 @@
       "Sid": "LtmWellArchitectedIqBillingReadOnly",
       "Effect": "Allow",
       "Action": [
+        "aws-portal:ViewBilling",
         "bcm-data-exports:GetExport",
         "bcm-data-exports:ListExports",
         "budgets:ViewBudget",

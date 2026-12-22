@@ -273,7 +273,9 @@ test('W3a cloud data: load a collector file, see it beside the questions, give a
   expect(sent.body.bundles[0]).not.toHaveProperty('log');
   // Consultant result: what the cloud allows, and the client view closed until the departure is explained.
   await expect(page.getByRole('heading', { name: 'Cloud data (consultant only)' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /^Answers above what the cloud data allows/ })).toContainText('(9)');
+  // Seven since the practice review (D1): OPS-01 and SEC-12 now cap at 2, so answers at 2 no longer disagree.
+  await expect(page.getByRole('heading', { name: /^Answers above what the cloud data allows/ })).toContainText('(7)');
+  await expect(page.locator('section', { has: page.locator('#cloud-result-h') })).toContainText('Read from one AWS account, not the whole estate.');
   await expect(page.getByRole('button', { name: 'Show client view' })).toBeDisabled();
   await expect(page.locator('#client-blocked')).toContainText('Give a reason for 1 answer');
   await axe(page, 'result with cloud data');
@@ -313,7 +315,7 @@ test('W3b cloud data: AWS and Azure collector files together, each shown against
   expect(sent.body.bundles.map((b: any) => b.cloud).sort()).toEqual(['aws', 'azure']);
   const notes = page.locator('#cloud-result-h ~ ul.small li');
   await expect(page.getByText(/^Microsoft Azure: collected 2026-12-20/)).toBeVisible();
-  await expect(page.locator('section', { has: page.locator('#cloud-result-h') })).toContainText('(Microsoft Azure): Cloud data allows at most level 0');
+  await expect(page.locator('section', { has: page.locator('#cloud-result-h') })).toContainText('(Microsoft Azure): Cloud data allows at most level 1');   // SEC-09: log export, not Defender (D1)
   expect(await notes.count()).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Back to questions' }).click();
   await page.locator('nav.steps button', { hasText: 'Security' }).click();
@@ -335,7 +337,7 @@ test('W3c cloud data: collector files from all four clouds, each shown against i
   }
   await expect(page.locator('.cloud-card .bundles li')).toHaveCount(4);
   await expect(page.locator('.cloud-card a[href$="aws-billing-policy.json"]')).toHaveText('billing permissions');
-  await expect(page.locator('.cloud-card')).toContainText('add --skip-billing to leave out the billing checks');
+  await expect(page.locator('.cloud-card')).toContainText(/--engagement-key [0-9a-f]{24}; add --billing to run the billing checks too/);
   await expect(page.locator('.cloud-card .bundles li').first()).toContainText('billing granted');
   await answerAll(page);
   await score(page);
@@ -343,7 +345,10 @@ test('W3c cloud data: collector files from all four clouds, each shown against i
   expect(sent.status).toBe(200);
   expect(sent.body.bundles.map((b: any) => b.cloud).sort()).toEqual(['aws', 'azure', 'gcp', 'oci']);
   const result = page.locator('section', { has: page.locator('#cloud-result-h') });
-  await expect(result).toContainText('(Oracle Cloud (OCI)): Cloud data allows at most level 0');
+  // Practice review (D1): Cloud Guard, MFA and security lists inform only, and public buckets cap at 3, so OCI no longer
+  // bounds an answer at 2 among the executive questions.
+  await expect(result).not.toContainText('(Oracle Cloud (OCI)): Cloud data allows');
+  await expect(result).toContainText('4 of 4 buckets are public.Levels 0 to 3');
   await expect(result).toContainText('(Google Cloud): Cloud data allows at most level 1');
   await page.getByRole('button', { name: 'Back to questions' }).click();
   await page.locator('nav.steps button', { hasText: 'Security' }).click();

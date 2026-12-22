@@ -2,7 +2,7 @@
 """A stand-in for the AWS CLI in the collector tests: answers from a fixture file and logs every call.
 
 WAIQ_FIXTURE: JSON {"responses": {key: reply}}; keys tried in order "svc op@region|args", "svc op|args", "svc op@region",
-"svc op". A reply is {"out": obj}, {"err": "Code"} or {"throttle": n, "out": obj} (throttled n times first).
+"svc op~text" (the arguments contain text), "svc op". A reply is {"out": obj}, {"err": "Code"} or {"throttle": n, "out": obj} (throttled n times first).
 Unlisted calls answer {}. WAIQ_CALLLOG: a file each call is appended to, one JSON line per call.
 """
 import json, os, sys
@@ -26,10 +26,14 @@ with open(os.environ["WAIQ_CALLLOG"], "a") as f:
 fx = json.load(open(os.environ["WAIQ_FIXTURE"]))["responses"]
 a = " ".join(args)
 reply = None
-for k in (cli + "@" + str(region) + "|" + a, cli + "|" + a, cli + "@" + str(region), cli):
+for k in (cli + "@" + str(region) + "|" + a, cli + "|" + a, cli + "@" + str(region)):
     if k in fx:
         reply = fx[k]
         break
+if reply is None:   # "svc op~text": the arguments contain text (for long JSON arguments such as a cost filter)
+    reply = next((fx[k] for k in fx if k.startswith(cli + "~") and k[len(cli) + 1:] in a), None)
+if reply is None and cli in fx:
+    reply = fx[cli]
 reply = reply if reply is not None else {"out": {}}
 if "throttle" in reply:
     counter = os.environ["WAIQ_CALLLOG"] + ".throttle"

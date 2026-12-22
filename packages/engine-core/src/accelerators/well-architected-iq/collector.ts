@@ -213,7 +213,7 @@ export function readCloudData(bundles: Bundle[], assessedOn: string, verified: (
 /** The read-only IAM policy the AWS collector needs, generated from the rules so the two cannot drift (E1). */
 export function awsReadPolicy() {
   const setup = (collectorRules as any).setupCalls.aws as Array<{ action: string }>;
-  const actions = [...new Set([...setup, ...rulesOf('aws', 'base').flatMap(r => r.calls)].map(c => c.action).filter(Boolean))].sort();
+  const actions = [...new Set([...setup, ...rulesOf('aws', 'base').flatMap(r => r.calls)].flatMap(c => splitActions(c.action)))].sort();
   return {
     Version: '2012-10-17',
     Statement: [{ Sid: 'LtmWellArchitectedIqReadOnly', Effect: 'Allow', Action: actions, Resource: '*' }]
@@ -222,11 +222,16 @@ export function awsReadPolicy() {
 
 /** The optional second grant for the AWS billing checks (E9), kept apart so the client can leave it out. */
 export function awsBillingPolicy() {
-  const actions = [...new Set(rulesOf('aws', 'billing').flatMap(r => r.calls).map(c => c.action))].sort();
+  const actions = [...new Set(rulesOf('aws', 'billing').flatMap(r => r.calls).flatMap(c => splitActions(c.action)))].sort();
   return {
     Version: '2012-10-17',
     Statement: [{ Sid: 'LtmWellArchitectedIqBillingReadOnly', Effect: 'Allow', Action: actions, Resource: '*' }]
   };
+}
+
+/** A call may need more than one IAM action (budgets reads need aws-portal:ViewBilling too); they are listed comma-separated. */
+function splitActions(action: string) {
+  return action.split(/,\s*/).filter(Boolean);
 }
 
 function rulesOf(cloud: string, permission: 'base' | 'billing') {
@@ -238,26 +243,45 @@ function billingSection(cloud: string, grant: string) {
   return {
     optional: true,
     grant,
-    for: `The billing checks (${rulesOf(cloud, 'billing').map(r => r.control).join(', ')}). Leave this out, or run the collector with --skip-billing, to skip them.`,
+    for: `The billing checks (${rulesOf(cloud, 'billing').map(r => r.control).join(', ')}). They run only when the collector is given --billing, so a client who has not reviewed this grant runs no billing call.`,
     operations: [...new Map(calls.map(c => [c.cli, { call: c.cli, needs: c.action }])).values()]
   };
 }
 
 /**
- * The access the Azure collector needs (W3b). Azure has no per-call policy to hand over: Resource Graph shows only what
- * the identity can read, so the built-in Reader role is the narrowest grant that lets the queries see resources.
+ * The access the Azure collector needs (W3b; least privilege after the practice review, D3). Resource Graph shows only
+ * what the identity can read, so the role reads every resource type, but leaves out the actions that read log data:
+ * Reader's wildcard read action lets an identity query every Log Analytics workspace and Application Insights resource.
  */
 export function azureReadAccess() {
   const rules = rulesOf('azure', 'base');
   const setup = (collectorRules as any).setupCalls.azure as Array<{ cli: string; action: string }>;
   return {
-    note: 'Read-only access for the LTM Well-Architected IQ Azure collector. Nothing here allows a change.',
-    azureRoles: [{ role: 'Reader', roleDefinitionId: 'acdd72a7-3385-48ef-bd42-f606fba81ae7', scope: 'The tenant root management group, or each management group or subscription in scope' }],
-    entraIdRoles: [{ role: 'Global Reader (or Security Reader)', for: 'Reading conditional access and security defaults through Microsoft Graph (check AZ-SEC-02). Without it that check is recorded as not permitted.' }],
+    note: 'Read-only access for the LTM Well-Architected IQ Azure collector. Nothing here allows a change, and the custom role cannot read log or telemetry data.',
+    customRole: {
+      Name: 'LTM Well-Architected IQ Reader',
+      IsCustom: true,
+      Description: 'Reads resource configuration for the LTM Well-Architected IQ collector. Cannot read log, telemetry or stored data.',
+      Actions: ['*/read'],
+      NotActions: [...AZURE_DATA_READS],
+      DataActions: [],
+      NotDataActions: [],
+      AssignableScopes: ['/providers/Microsoft.Management/managementGroups/<tenant-id>']
+    },
+    azureRoles: [{ role: 'LTM Well-Architected IQ Reader (the custom role above)', scope: 'The tenant root management group, so that policy and role assignments inherited from management groups are read' }],
+    entraIdRoles: [{ role: 'Security Reader', for: 'Reading conditional access and security defaults through Microsoft Graph (check AZ-SEC-02). Without it that check is recorded as not permitted. Global Reader is not needed.' }],
     operations: [...new Map([...setup, ...rules.flatMap(r => r.calls)].map(c => [c.cli, { call: `az ${c.cli.replace('#', ' (').replace(/ \(([\w-]+)$/, ' ($1)')}`, needs: c.action || 'No permission' }])).values()],
-    billing: billingSection('azure', 'Cost Management Reader on each subscription in scope')
+    billing: billingSection('azure', 'The custom role above already allows the budget and alert reads; nothing more is needed. They run only with --billing.')
   };
 }
+
+/** Read actions that return log or telemetry data rather than configuration; left out of the custom Azure role. */
+const AZURE_DATA_READS = [
+  'Microsoft.OperationalInsights/workspaces/query/*/read',
+  'Microsoft.OperationalInsights/workspaces/search/read',
+  'Microsoft.Insights/components/query/read',
+  'Microsoft.Insights/logs/*/read'
+];
 
 function callsOf(cloud: string) {
   const setup = (collectorRules as any).setupCalls[cloud] as Array<{ cli: string; action: string }>;
@@ -267,9 +291,15 @@ function callsOf(cloud: string) {
 /** The predefined roles the Google Cloud collector needs (W3c), granted at the organisation, or on each project without one. */
 export function gcpReadAccess() {
   const calls = callsOf('gcp');
+  const custom = (a: string) => a.startsWith('custom role: ');
   return {
-    note: 'Read-only access for the LTM Well-Architected IQ Google Cloud collector. Every role is a viewer or reviewer role; nothing here allows a change.',
-    roles: [...new Set(calls.map(c => c.action))].sort(),
+    note: 'Read-only access for the LTM Well-Architected IQ Google Cloud collector. Every role is a viewer or reviewer role, and none reads stored objects or log entries; nothing here allows a change.',
+    roles: [...new Set(calls.map(c => c.action).filter(a => !custom(a)))].sort(),
+    customRole: {
+      title: 'LTM Well-Architected IQ log sinks reader',
+      stage: 'GA',
+      includedPermissions: [...new Set(calls.map(c => c.action).filter(custom).flatMap(a => splitActions(a.slice('custom role: '.length))))].sort()
+    },
     scope: 'The organisation (or each project in scope, when the projects are not in an organisation)',
     operations: [...new Map(calls.map(c => [c.cli, { call: `gcloud ${c.cli}`, needs: c.action }])).values()],
     billing: billingSection('gcp', 'roles/billing.viewer on each billing account the projects are billed to')
@@ -283,6 +313,6 @@ export function ociReadPolicy() {
     note: 'Read-only policy for the LTM Well-Architected IQ OCI collector: inspect and read verbs only. Replace <reviewer-group> with the group the reviewer signs in with.',
     statements: [...new Set(calls.map(c => c.action))].sort().map(a => `Allow group <reviewer-group> to ${a} in tenancy`),
     operations: [...new Map(calls.map(c => [c.cli, { call: `oci ${c.cli}`, needs: c.action }])).values()],
-    billing: billingSection('oci', 'Allow group <reviewer-group> to read usage-budgets in tenancy')
+    billing: billingSection('oci', 'Allow group <reviewer-group> to read usage-budgets in tenancy (a broad inspect grant may already allow these reads; they run only with --billing)')
   };
 }

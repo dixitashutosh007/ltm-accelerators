@@ -19,6 +19,7 @@
         "cloudformation:ListStacks",
         "cloudtrail:DescribeTrails",
         "cloudtrail:GetTrailStatus",
+        "cloudtrail:ListEventDataStores",
         "cloudtrail:LookupEvents",
         "cloudwatch:DescribeAlarms",
         "config:DescribeConfigRules",

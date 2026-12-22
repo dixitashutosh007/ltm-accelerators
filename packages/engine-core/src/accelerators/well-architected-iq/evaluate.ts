@@ -159,6 +159,11 @@ export interface Finding {
 export interface WorksWell { control: string; pillar: string; title: string; clouds: Cloud[]; level: number; evidence: Evidence; note?: string; cloudData?: string }
 /** A level the cloud data fixes, offered to the consultant (E3). value: the option id or rating to use. */
 export interface Proposal { control: string; question: string; cloud: Cloud; level: number; value: string | number; verified: boolean }
+/** A bundle from one AWS account bounds the whole AWS answer, so the note says so (practice review D6). */
+function scopeNote(bundles: Array<{ cloud: Cloud; scopeKind: string; stale: boolean }>, cloud: Cloud) {
+  return bundles.some(b => b.cloud === cloud && !b.stale && b.scopeKind === 'account') ? ' Read from one AWS account, not the whole estate.' : '';
+}
+
 export interface Disagreement { control: string; cloud: Cloud; stated: number; max: number; rules: string[]; text: string; verified: boolean }
 export interface Override { control: string; cloud: Cloud; proposed: number; answer: number | 'unknown' | 'na' | 'blank'; reason: string }
 /** What the cloud data added. Consultant view only; the client view removes it (W4 reports it in the methodology). */
@@ -880,7 +885,7 @@ function cloudDataResult(
       if (cc.answer === 'level' && cc.level! > range.max) {
         disagreements.push({
           control: c.id, cloud, stated: cc.level!, max: range.max, rules: range.rules, verified: range.verified,
-          text: `Cloud data allows at most level ${range.max} (stated ${cc.level}): ${range.texts.join(' ')}`
+          text: `Cloud data allows at most level ${range.max} (stated ${cc.level}): ${range.texts.join(' ')}${scopeNote(cd.bundles, cloud)}`
         });
       }
     }

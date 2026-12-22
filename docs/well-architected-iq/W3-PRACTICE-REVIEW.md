@@ -10,7 +10,7 @@
 
 They advise; the product owner decides. Their full reports, with a source for every finding, are in `reviews/w3-practice/`.
 
-**Status:** awaiting the owner's decisions (section 3).
+**Status:** the owner accepted every recommended default (D1–D8) on 22 Dec 2026. Built as recorded in W3-DESIGN.md section 15.
 
 ## 1. Verdict
 

@@ -1,6 +1,6 @@
 # Well-Architected IQ W3: offline collector, design
 
-**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); **W3c built** (section 13); **W3d built** (section 14). Sandbox verification (E8) and practice-lead sign-off remain.
+**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); **W3c built** (section 13); **W3d built** (section 14). **Practice review** decisions D1–D8 accepted and built (section 15, [W3-PRACTICE-REVIEW.md](W3-PRACTICE-REVIEW.md)). Sandbox verification (E8) remains.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W3 and section 7. **Builds on:** catalogue 0.5.1 and engine 0.3.0 ([W2-DESIGN.md](W2-DESIGN.md)).
 
 W3 lets a client who will not issue credentials run a read-only script in their own cloud shell. The script writes a JSON bundle, and the consultant loads it into the assessment. The live connectors in W6 will produce the same bundle, so W3 also fixes the format both use.
@@ -288,3 +288,85 @@ This review is my own, not a practice-lead sign-off. The practice leads still re
   - the catalogue's other automated signals: OPS-09, SEC-06, SEC-11, REL-06, REL-08, REL-11, PERF-03 to PERF-08, COST-03 to COST-06, SUS-02, SUS-04, AUTO-04, AUTO-05, AUTO-07, AUTO-08, and AIR-02, AIR-04, AIR-05, AIR-07, AIR-08 and AIR-09.
 
   These are a later increment, to be prioritised once sandbox data shows which checks earn their place.
+
+## 15. Practice review fixes as built (22 Dec 2026)
+
+The four practice leads reviewed all 81 rules ([W3-PRACTICE-REVIEW.md](W3-PRACTICE-REVIEW.md)). The owner accepted every recommended default (D1–D8), and this section records what was built. Collector rules are now 0.5.0 (83 checks, 26 with a cap, down from 31); the four scripts are 0.3.0.
+
+**Caps (D1).**
+
+| Rules | Before | After |
+|---|---|---|
+| OPS-01, all clouds | Caps at 0, 1, 2 and 3 by share | One cap: below half tagged allows at most level 2. Default keys add `businessunit` and `opsteam` and drop the cost-centre keys |
+| AWS-SEC-02 | Root MFA off caps at 1 | Only when the root user has a password or key |
+| AZ-SEC-02, OCI-SEC-02, GCP-SEC-05, OCI-SEC-05, OCI-SEC-09 | Caps | Inform only (platform MFA, identity domains and hierarchical firewall policies are not read; third-party detection is valid) |
+| AWS-SEC-09, AZ-SEC-09 | Native detection off caps at 0 or 1 | Inform only; the audit-trail caps stay |
+| AZ-SEC-07 | TLS below 1.2 caps at 1 | Shown, no cap; the HTTP cap stays |
+| SEC-12 on AWS, Google Cloud and OCI | A public bucket caps at 1 | At 3. Grants a block overrides are not counted. Azure disk export informs only |
+| AZ-AUTO-03, AZ-COST-09, AZ-SEC-03 | Subscription scope | Read from the tenant root management group |
+| GCP-AUTO-03, GCP-COST-09, GCP-SEC-12 | Organisation only | Organisation, folders and projects; prevention read as each project's effective policy |
+| OCI-COST-09, OCI-SEC-01 | Root compartment only | Every compartment |
+| GCP-OPS-07 | A refused organisation read became "not in an organisation" | Left unread; the project filter names the organisation |
+| OCI-OPS-07, OCI-OPS-01 | Landing-zone types counted as misplaced; terminated objects counted | Workload types only; deleted and terminated left out |
+
+**Calls (D2).**
+- OCI-REL-02 uses `read instances`, and reports spread per region.
+- AZ-OPS-01 uses a regex in place of `mv-apply`, counts top-level types, and counts a resource-group owner tag.
+- OCI Search and the Azure subscription list are paged.
+- The GCP-COST-02 crash is fixed. A Google API switched off in the caller's project is an error, never "nothing found". Any unexpected reply now fails one check, never the run.
+- The AWS billing policy adds `aws-portal:ViewBilling`, and Cost Explorer, Budgets and Data Exports are pinned to `us-east-1`.
+- AWS-COST-01 uses two ungrouped totals, with credits, refunds and tax left out; it takes the best of every active owner key and counts cost exports.
+- Azure deployments, content-filter policies and federated credentials are read per parent through Azure Resource Manager, since Resource Graph does not hold them.
+- Smaller fixes:
+  - composite alarms;
+  - Cloud SQL read replicas;
+  - compliance-mode vault locks and completed restores;
+  - completed FIS experiments within the 120 days AWS keeps;
+  - relational RDS engines only;
+  - EKS OIDC providers left out;
+  - platform changes left out of AZ-AUTO-01;
+  - autoscalers from the managed-group list;
+  - CloudTrail Lake;
+  - boot volumes;
+  - IPv6 `::/0`;
+  - an allow-list of Azure error codes.
+
+**Access (D3, D4).**
+- **Azure:** a custom role with `*/read`, less the actions that query Log Analytics and Application Insights data, assigned at the tenant root. Security Reader in Entra ID. The lead suggested listing read actions per type; that would hide most types from OPS-01's denominator, so the role keeps `*/read` and removes the data reads instead. The exact action names are to be confirmed on the sandbox.
+- **Google Cloud:** `roles/storage.bucketViewer` replaces basic Viewer, and a custom role with `logging.sinks.list` and `logging.sinks.get` replaces Logs Viewer.
+- **Billing:** opt-in, with `--billing`.
+
+**Scope hash (D5).** HMAC-SHA-256 keyed with a per-engagement key. The page creates the key, saves it with the assessment and shows it in the run command (`--engagement-key`). Without a key, a random one is used and discarded.
+
+**Single-account bundles (D6).** A disagreement from an AWS bundle read in one account ends "Read from one AWS account, not the whole estate.
+
+**New checks (D7).**
+- **AZ-REL-11:** geo-redundant and cross-region-restore vaults, and Site Recovery items.
+- **GCP-REL-11:** Cloud SQL primaries with a cross-region replica, plus Backup and DR vaults, plans and associations, and snapshot schedules.
+
+Both inform only. AWS-REL-11 (`backup:GetBackupPlan`) and OCI-REL-11 need new permissions and wait for sandbox data.
+
+**Tests.**
+- Existing tests are updated to the new caps; each changed expectation names the decision behind it.
+- New tests (W3e) cover:
+  - the keyed hash;
+  - tenant-root scoping;
+  - subscription paging;
+  - the Google billing API off;
+  - an unexpected reply;
+  - a hidden organisation;
+  - folder policies;
+  - OCI Search paging and workload types;
+  - OCI spread per region and the read verb;
+  - Google least-privilege access;
+  - the inform-only rules.
+- WS25 to WS30 change their disagreement notes only: AWS OPS-01 and SEC-12 move from "at most 1" to "at most 2". No score or proposal changes.
+
+**Sandbox order (D8).**
+1. AZ-SEC-02 (Graph token).
+2. OCI-SEC-02 (identity domains).
+3. The gcloud bucket field names.
+4. Organisation-level S3 Block Public Access.
+5. The Resource Graph comment line and regex.
+6. The OCI permission names and Search type names.
+7. The Azure custom role's action names.

@@ -9,7 +9,6 @@
     "Allow group <reviewer-group> to inspect data-science-family in tenancy",
     "Allow group <reviewer-group> to inspect generative-ai-family in tenancy",
     "Allow group <reviewer-group> to inspect instance-pools in tenancy",
-    "Allow group <reviewer-group> to inspect instances in tenancy",
     "Allow group <reviewer-group> to inspect log-groups in tenancy",
     "Allow group <reviewer-group> to inspect orm-stacks in tenancy",
     "Allow group <reviewer-group> to inspect policies in tenancy",
@@ -20,6 +19,7 @@
     "Allow group <reviewer-group> to inspect volumes in tenancy",
     "Allow group <reviewer-group> to read buckets in tenancy",
     "Allow group <reviewer-group> to read cloud-guard-family in tenancy",
+    "Allow group <reviewer-group> to read instances in tenancy",
     "Allow group <reviewer-group> to read objectstorage-namespaces in tenancy",
     "Allow group <reviewer-group> to read virtual-network-family in tenancy"
   ],
@@ -53,7 +53,15 @@
       "needs": "read virtual-network-family"
     },
     {
+      "call": "oci network subnet list",
+      "needs": "read virtual-network-family"
+    },
+    {
       "call": "oci bv volume list",
+      "needs": "inspect volumes"
+    },
+    {
+      "call": "oci bv boot-volume list",
       "needs": "inspect volumes"
     },
     {
@@ -82,7 +90,7 @@
     },
     {
       "call": "oci compute instance list",
-      "needs": "inspect instances"
+      "needs": "read instances"
     },
     {
       "call": "oci iam tag-default list",
@@ -123,8 +131,8 @@
   ],
   "billing": {
     "optional": true,
-    "grant": "Allow group <reviewer-group> to read usage-budgets in tenancy",
-    "for": "The billing checks (COST-02). Leave this out, or run the collector with --skip-billing, to skip them.",
+    "grant": "Allow group <reviewer-group> to read usage-budgets in tenancy (a broad inspect grant may already allow these reads; they run only with --billing)",
+    "for": "The billing checks (COST-02). They run only when the collector is given --billing, so a client who has not reviewed this grant runs no billing call.",
     "operations": [
       {
         "call": "budgets budget list",

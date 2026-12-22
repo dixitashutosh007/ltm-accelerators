@@ -1,16 +1,34 @@
 {
-  "note": "Read-only access for the LTM Well-Architected IQ Azure collector. Nothing here allows a change.",
+  "note": "Read-only access for the LTM Well-Architected IQ Azure collector. Nothing here allows a change, and the custom role cannot read log or telemetry data.",
+  "customRole": {
+    "Name": "LTM Well-Architected IQ Reader",
+    "IsCustom": true,
+    "Description": "Reads resource configuration for the LTM Well-Architected IQ collector. Cannot read log, telemetry or stored data.",
+    "Actions": [
+      "*/read"
+    ],
+    "NotActions": [
+      "Microsoft.OperationalInsights/workspaces/query/*/read",
+      "Microsoft.OperationalInsights/workspaces/search/read",
+      "Microsoft.Insights/components/query/read",
+      "Microsoft.Insights/logs/*/read"
+    ],
+    "DataActions": [],
+    "NotDataActions": [],
+    "AssignableScopes": [
+      "/providers/Microsoft.Management/managementGroups/<tenant-id>"
+    ]
+  },
   "azureRoles": [
     {
-      "role": "Reader",
-      "roleDefinitionId": "acdd72a7-3385-48ef-bd42-f606fba81ae7",
-      "scope": "The tenant root management group, or each management group or subscription in scope"
+      "role": "LTM Well-Architected IQ Reader (the custom role above)",
+      "scope": "The tenant root management group, so that policy and role assignments inherited from management groups are read"
     }
   ],
   "entraIdRoles": [
     {
-      "role": "Global Reader (or Security Reader)",
-      "for": "Reading conditional access and security defaults through Microsoft Graph (check AZ-SEC-02). Without it that check is recorded as not permitted."
+      "role": "Security Reader",
+      "for": "Reading conditional access and security defaults through Microsoft Graph (check AZ-SEC-02). Without it that check is recorded as not permitted. Global Reader is not needed."
     }
   ],
   "operations": [
@@ -20,23 +38,19 @@
     },
     {
       "call": "az graph query (locations)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
-    },
-    {
-      "call": "az graph query (resource-count)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (owner-tags)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (management-groups)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (subscription-placement)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az rest get (conditional-access)",
@@ -48,31 +62,31 @@
     },
     {
       "call": "az graph query (nsgs)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (nsg-open)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (storage)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (disks)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (subscriptions)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (defender-plans)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (sentinel)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az monitor diagnostic-settings subscription list",
@@ -80,73 +94,85 @@
     },
     {
       "call": "az graph query (compute-zones)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (backup-vaults)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (protected-items)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (policy-assignments)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
-      "call": "az graph query (federated-credentials)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "call": "az graph query (managed-identities)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
+    },
+    {
+      "call": "az rest get (federated-credentials)",
+      "needs": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/read"
     },
     {
       "call": "az graph query (secure-score)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (owner-assignments)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (key-vaults)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (compute-identity)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (ai-resources)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
-      "call": "az graph query (ai-deployments)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "call": "az graph query (ai-accounts)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
-      "call": "az graph query (content-filters)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "call": "az rest get (deployments)",
+      "needs": "Microsoft.CognitiveServices/accounts/deployments/read"
+    },
+    {
+      "call": "az rest get (rai-policies)",
+      "needs": "Microsoft.CognitiveServices/accounts/raiPolicies/read"
     },
     {
       "call": "az graph query (monitoring)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (autoscale)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (changes)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     },
     {
       "call": "az graph query (chaos)",
-      "needs": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)"
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
+    },
+    {
+      "call": "az graph query (site-recovery)",
+      "needs": "Microsoft.ResourceGraph/resources/read (with the read role on the subscriptions)"
     }
   ],
   "billing": {
     "optional": true,
-    "grant": "Cost Management Reader on each subscription in scope",
-    "for": "The billing checks (COST-02). Leave this out, or run the collector with --skip-billing, to skip them.",
+    "grant": "The custom role above already allows the budget and alert reads; nothing more is needed. They run only with --billing.",
+    "for": "The billing checks (COST-02). They run only when the collector is given --billing, so a client who has not reviewed this grant runs no billing call.",
     "operations": [
       {
         "call": "rest get#budgets",

@@ -19,22 +19,30 @@ import argparse
 import configparser
 import datetime
 import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-oci", "version": "0.2.0", "rulesVersion": "0.4.0"}
+COLLECTOR = {"name": "waiq-collect-oci", "version": "0.3.0", "rulesVersion": "0.5.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "get", "structured-search")
 DENIED = {"NotAuthorizedOrNotFound", "NotAuthenticated", "NotAuthorized", "Forbidden"}
 THROTTLED = {"TooManyRequests"}
-DEFAULT_OWNER_TAGS = "owner,team,ownerteam,costcentre,costcenter,cost-center,application-owner"
-# Resource types that belong in the root compartment and are not counted as misplaced.
-ROOT_TYPES = {"user", "group", "policy", "compartment", "tagnamespace", "tagdefault", "dynamicresourcegroup", "identityprovider",
-              "domain", "quota", "networksource", "authenticationpolicy"}
+# Ownership tags: the Cloud Adoption Framework's businessunit and opsteam, and common owner keys. Cost-centre keys are
+# accounting tags, not owners, and are left out (practice review P1).
+DEFAULT_OWNER_TAGS = "owner,team,ownerteam,application-owner,businessunit,opsteam"
+# Workload types (Search resource-type names, lower case). Ownership and placement are measured on these only: Oracle's
+# landing zone puts tags, policies, budgets, events, Cloud Guard and notifications in the root compartment, and identity
+# objects are not owned workloads (practice review P6, P25).
+WORKLOAD_TYPES = {"instance", "volume", "bootvolume", "vcn", "subnet", "bucket", "autonomousdatabase", "dbsystem", "database",
+                  "loadbalancer", "networkloadbalancer", "clusterscluster", "functionsapplication", "functionsfunction",
+                  "filesystem", "mysqldbsystem", "instancepool", "containerinstance", "apigateway", "datasciencemodeldeployment"}
+GONE = ("TERMINATED", "TERMINATING", "DELETED", "DELETING", "FAILED")
 ADMIN = re.compile(r"^\s*allow\s+(group|any-user|dynamic-group)\s*(\S*)\s+to\s+manage\s+all-resources\s+in\s+tenancy", re.I)
 
 # Every call each rule may make. It must match collector-rules.json; the LTM test suite checks it.
@@ -42,15 +50,15 @@ CALLS = {
     "setup": ["iam region-subscription list", "iam compartment list"],
     "OCI-OPS-01": ["search resource structured-search"],
     "OCI-OPS-07": ["iam compartment list", "search resource structured-search"],
-    "OCI-SEC-01": ["cloud-guard security-zone list"],
+    "OCI-SEC-01": ["iam compartment list", "cloud-guard security-zone list"],
     "OCI-SEC-02": ["iam user list", "iam user api-key list"],
     "OCI-SEC-03": ["iam policy list"],
-    "OCI-SEC-05": ["iam region-subscription list", "iam compartment list", "network security-list list"],
-    "OCI-SEC-07": ["iam region-subscription list", "iam compartment list", "bv volume list", "os ns get", "os bucket list", "os bucket get"],
+    "OCI-SEC-05": ["iam region-subscription list", "iam compartment list", "network security-list list", "network subnet list"],
+    "OCI-SEC-07": ["iam region-subscription list", "iam compartment list", "bv volume list", "bv boot-volume list", "os ns get", "os bucket list", "os bucket get"],
     "OCI-SEC-09": ["cloud-guard configuration get", "audit config get"],
     "OCI-SEC-12": ["iam region-subscription list", "iam compartment list", "os ns get", "os bucket list", "os bucket get"],
     "OCI-REL-02": ["iam region-subscription list", "iam compartment list", "compute instance list"],
-    "OCI-COST-09": ["iam tag-default list", "limits quota list"],
+    "OCI-COST-09": ["iam compartment list", "iam tag-default list", "limits quota list"],
     "OCI-AIR-03": ["iam region-subscription list", "iam compartment list", "generative-ai dedicated-ai-cluster list", "data-science model-deployment list"],
     "OCI-OPS-03": ["iam region-subscription list", "iam compartment list", "logging log-group list", "monitoring alarm list"],
     "OCI-REL-05": ["iam region-subscription list", "iam compartment list", "compute-management instance-pool list", "autoscaling configuration list"],
@@ -83,6 +91,7 @@ class Oci:
     def __init__(self, budget_seconds):
         self.deadline = time.monotonic() + budget_seconds
         self.cache = {}
+        self.next_page = {}
         self.log = {}
         self.rule = "setup"
 
@@ -101,6 +110,7 @@ class Oci:
                 p = subprocess.run(["oci"] + cli.split(" ") + list(args), capture_output=True, text=True, timeout=300)
                 if p.returncode == 0:
                     out = json.loads(p.stdout) if p.stdout.strip() else {}
+                    self.next_page[key] = out.get("opc-next-page") if isinstance(out, dict) else None
                     out = out.get("data", out) if isinstance(out, dict) else out
                     if isinstance(out, dict) and isinstance(out.get("items"), list):   # some services wrap lists in items
                         out = out["items"]
@@ -160,7 +170,34 @@ class Rule:
         return out
 
     def search(self):
-        return self.each_region("search resource structured-search", ["--query-text", "query all resources", "--limit", "1000"])
+        """Workload resources in every region, page by page (Search returns at most 1,000 a call; P16). Terminated and
+        deleted resources are left out. If the time budget runs out the rule ends as an error, never with a sample."""
+        q = ["--query-text", "query all resources where lifeCycleState != 'TERMINATED' && lifeCycleState != 'DELETED'", "--limit", "1000"]
+        out = []
+        for r in self.regions:
+            page = None
+            while True:
+                args = ["--region", r] + q + (["--page", page] if page else [])
+                got = self.maybe("search resource structured-search", args)
+                if got is None:
+                    if "search resource structured-search" in self.refused:
+                        return None
+                    break
+                out.extend(got)
+                page = self.oci.next_page.get(("search resource structured-search", tuple(args)))
+                if not page:
+                    break
+        return [x for x in out if str(x.get("resource-type", "")).lower() in WORKLOAD_TYPES and x.get("lifecycle-state") not in GONE]
+
+    def in_compartments(self, cli, extra=()):
+        """A non-regional list read in the root and every compartment, or None if any read was refused or failed."""
+        out = []
+        for c in [self.tenancy] + self.compartments:
+            got = self.maybe(cli, ["--compartment-id", c, "--all"] + list(extra))
+            if got is None:
+                return None
+            out.extend(got)
+        return out
 
     def buckets(self):
         ns = self.maybe("os ns get")
@@ -199,7 +236,6 @@ def r_ops01(ctx):
     s = ctx.search()
     if s is None:
         return {}
-    s = [x for x in s if str(x.get("resource-type", "")).lower() not in ROOT_TYPES]   # identity objects are not owned workloads
     owned = n_of(s, lambda x: bool(tag_keys(x) & ctx.owner_tags))
     m = {"resources": len(s), "withOwnerTag": owned}
     if s:
@@ -210,11 +246,11 @@ def r_ops01(ctx):
 def r_ops07(ctx):
     s = ctx.search()
     return {"compartments": len(ctx.compartments),
-            "resourcesInRootCompartment": n_of(s, lambda x: x.get("compartment-id") == ctx.tenancy and str(x.get("resource-type", "")).lower() not in ROOT_TYPES)}
+            "resourcesInRootCompartment": n_of(s, lambda x: x.get("compartment-id") == ctx.tenancy)}
 
 
 def r_sec01(ctx):
-    z = ctx.maybe("cloud-guard security-zone list", ["--compartment-id", ctx.tenancy, "--all"])
+    z = ctx.in_compartments("cloud-guard security-zone list")   # zones usually sit on child compartments (P25)
     return {} if z is None else {"securityZones": len(z)}
 
 
@@ -249,7 +285,7 @@ def r_sec03(ctx):
 
 
 def opens_admin(rule):
-    if rule.get("source") != "0.0.0.0/0" or str(rule.get("protocol")) not in ("6", "all"):
+    if rule.get("source") not in ("0.0.0.0/0", "::/0") or str(rule.get("protocol")) not in ("6", "all"):
         return False
     rng = (rule.get("tcp-options") or {}).get("destination-port-range")
     if not rng:
@@ -261,11 +297,19 @@ def r_sec05(ctx):
     lists = ctx.each_compartment("network security-list list")
     if lists is None:
         return {}
-    return {"securityLists": len(lists), "openAdminSecurityLists": n_of(lists, lambda x: any(opens_admin(r) for r in x.get("ingress-security-rules") or []))}
+    opens = lambda x: any(opens_admin(r) for r in x.get("ingress-security-rules") or [])
+    m = {"securityLists": len(lists), "openAdminSecurityLists": n_of(lists, opens)}
+    subnets = ctx.each_compartment("network subnet list")
+    if subnets is not None:
+        used = {i for sn in subnets if sn.get("lifecycle-state") not in GONE for i in sn.get("security-list-ids") or []}
+        m["openAdminSecurityListsInUse"] = n_of(lists, lambda x: opens(x) and x.get("id") in used)   # P12
+    return m
 
 
 def r_sec07(ctx):
     v = ctx.each_compartment("bv volume list")
+    bv = ctx.each_compartment("bv boot-volume list")
+    v = None if v is None or bv is None else [x for x in v + bv if x.get("lifecycle-state") not in GONE]   # block and boot volumes (P25)
     b = ctx.buckets()
     return {"volumes": None if v is None else len(v), "volumesWithVaultKey": n_of(v, lambda x: bool(x.get("kms-key-id"))),
             "buckets": None if b is None else len(b), "bucketsWithVaultKey": n_of(b, lambda x: bool(x.get("kms-key-id")))}
@@ -288,16 +332,26 @@ def r_sec12(ctx):
 
 
 def r_rel02(ctx):
+    """Spread per region, kept in memory; only counts leave (P14). Each availability domain name carries its region."""
     i = ctx.each_compartment("compute instance list")
     if i is None:
         return {}
-    live = [x for x in i if x.get("lifecycle-state") not in ("TERMINATED", "TERMINATING")]
-    return {"instances": len(live), "availabilityDomainsUsed": len({x.get("availability-domain") for x in live}),
-            "faultDomainsUsed": len({(x.get("availability-domain"), x.get("fault-domain")) for x in live})}
+    live = [x for x in i if x.get("lifecycle-state") not in GONE]
+    by_region = {}
+    for x in live:
+        by_region.setdefault(x.get("region") or str(x.get("availability-domain", "")).split(":")[-1].rsplit("-AD-", 1)[0], []).append(x)
+    ads = {r: {x.get("availability-domain") for x in xs} for r, xs in by_region.items()}
+    by_ad = {}
+    for x in live:
+        by_ad.setdefault(x.get("availability-domain"), set()).add(x.get("fault-domain"))
+    return {"instances": len(live), "regionsWithInstances": len(by_region),
+            "regionsUsingOneAvailabilityDomain": sum(1 for r in ads if len(ads[r]) == 1),
+            "instancesInRegionsUsingOneAvailabilityDomain": sum(len(by_region[r]) for r in ads if len(ads[r]) == 1),
+            "availabilityDomainsWithOneFaultDomain": sum(1 for f in by_ad.values() if len(f) == 1)}
 
 
 def r_cost09(ctx):
-    t = ctx.maybe("iam tag-default list", ["--compartment-id", ctx.tenancy, "--all"])
+    t = ctx.in_compartments("iam tag-default list")   # tag defaults are set per compartment (P4)
     q = ctx.maybe("limits quota list", ["--compartment-id", ctx.tenancy, "--all"])
     return {"tagDefaults": None if t is None else len(t), "quotas": None if q is None else len(q)}
 
@@ -307,7 +361,7 @@ def r_air03(ctx):
     d = ctx.each_compartment("data-science model-deployment list")
     if c is None or d is None:
         return {}
-    return {"aiResources": len(c) + len(d)}
+    return {"aiResources": sum(1 for x in c + d if x.get("lifecycle-state") not in GONE)}
 
 
 def r_ops03(ctx):
@@ -320,7 +374,8 @@ def r_ops03(ctx):
 def r_rel05(ctx):
     pools = ctx.each_compartment("compute-management instance-pool list")
     conf = ctx.each_compartment("autoscaling configuration list")
-    return {"instancePools": n_of(pools, lambda x: x.get("lifecycle-state") != "TERMINATED"), "autoscalingConfigurations": None if conf is None else len(conf)}
+    return {"instancePools": n_of(pools, lambda x: x.get("lifecycle-state") not in GONE),
+            "autoscalingConfigurations": n_of(conf, lambda x: x.get("is-enabled", True))}
 
 
 def r_auto01(ctx):
@@ -374,6 +429,8 @@ def run_rule(oci, ctx, rid, fn):
         m = clean(fn(ctx))
     except OutOfTime:
         return {"rule": rid, "status": "error", "reason": "The time budget ran out before this check finished"}
+    except (KeyError, TypeError, AttributeError, ValueError, IndexError) as e:   # an unexpected reply shape
+        return {"rule": rid, "status": "error", "reason": ("Unexpected reply (%s)" % type(e).__name__)[:300]}
     if not m:
         if ctx.refused:
             return {"rule": rid, "status": "not-permitted", "reason": ("Read refused: " + ", ".join(sorted(ctx.refused)))[:300]}
@@ -398,6 +455,14 @@ def tenancy_ocid(arg):
     return cfg.get(profile, "tenancy", fallback=None)
 
 
+def scope_hash(scope_id, key):
+    """A keyed hash of the scope id (practice review D5). With the consultant's engagement key the same scope gives the
+    same hash in every file of the engagement; without one, a random key is used and discarded, so the hash links to
+    nothing. Either way the id cannot be recovered by hashing candidate ids."""
+    k = key.encode("utf-8") if key else secrets.token_bytes(32)
+    return hmac.new(k, scope_id.encode("utf-8"), hashlib.sha256).hexdigest()[:16]
+
+
 def grant(states):
     """How much of a grant worked: not requested (no checks run), denied, partial or granted."""
     if not states:
@@ -413,7 +478,8 @@ def main(argv=None):
     ap.add_argument("--tenancy", help="tenancy OCID (default: OCI_TENANCY, as set in Cloud Shell, or the CLI config)")
     ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="tag keys that name an accountable owner, case-insensitive")
     ap.add_argument("--time-budget", type=int, default=1800, help="seconds before the collector stops reading (default 1800)")
-    ap.add_argument("--skip-billing", action="store_true", help="skip the billing checks, the optional second grant (E9)")
+    ap.add_argument("--billing", action="store_true", help="also run the billing checks; needs the optional billing grant (E9)")
+    ap.add_argument("--engagement-key", help="the key the LTM consultant gave you; it links this file to the review without revealing the scope id")
     ap.add_argument("--dry-run", action="store_true", help="list every call it would make, then stop without calling OCI")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -441,7 +507,7 @@ def main(argv=None):
     owner_tags = {t.strip().lower() for t in a.owner_tags.split(",") if t.strip()}
     signals = []
     for rid, fn in RULES:
-        if a.skip_billing and rid in BILLING:
+        if not a.billing and rid in BILLING:
             continue
         signals.append(run_rule(oci, Rule(oci, tenancy, regions, compartments, owner_tags), rid, fn))
         sys.stderr.write("  %-12s %s\n" % (rid, signals[-1]["status"]))
@@ -451,7 +517,7 @@ def main(argv=None):
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
         "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "oci",
-        "scope": {"kind": "tenancy", "hash": hashlib.sha256(tenancy.encode()).hexdigest()[:16], "regions": min(len(regions), 100)},
+        "scope": {"kind": "tenancy", "hash": scope_hash(tenancy, a.engagement_key), "regions": min(len(regions), 100)},
         "permissions": {"base": base, "billing": billing},
         "signals": signals,
     }

@@ -3,15 +3,15 @@
   "formatVersion": 1,
   "collector": {
     "name": "waiq-collect-gcp",
-    "version": "0.2.0",
-    "rulesVersion": "0.4.0"
+    "version": "0.3.0",
+    "rulesVersion": "0.5.0"
   },
   "collectedAt": "2026-12-20T09:00:00Z",
   "collectedBy": "client",
   "cloud": "gcp",
   "scope": {
     "kind": "organization",
-    "hash": "fa3d6fdeb2275800",
+    "hash": "3e76463b6a31f889",
     "regions": 0
   },
   "permissions": {
@@ -61,7 +61,8 @@
       "status": "collected",
       "metrics": {
         "firewallRules": 2,
-        "openAdminRules": 1
+        "openAdminRules": 1,
+        "openAdminRulesInUse": 1
       }
     },
     {
@@ -88,10 +89,10 @@
       "rule": "GCP-SEC-12",
       "status": "collected",
       "metrics": {
+        "projectsWithoutPreventionPolicy": 2,
         "buckets": 2,
         "bucketsPreventionNotEnforced": 2,
-        "publicBuckets": 1,
-        "orgEnforcesPrevention": false
+        "publicBuckets": 1
       }
     },
     {
@@ -155,8 +156,20 @@
       "rule": "GCP-REL-05",
       "status": "collected",
       "metrics": {
-        "managedGroups": 1,
+        "managedGroups": 2,
         "autoscalers": 0
+      }
+    },
+    {
+      "rule": "GCP-REL-11",
+      "status": "collected",
+      "metrics": {
+        "sqlPrimaries": 2,
+        "primariesWithCrossRegionReplica": 0,
+        "backupVaults": 0,
+        "backupPlans": 0,
+        "backupPlanAssociations": 0,
+        "snapshotSchedules": 0
       }
     },
     {
@@ -169,7 +182,7 @@
       }
     }
   ],
-  "digest": "47569c5f61ffd3b60a9d505228c884e366b741b6fb97ecb160ac225ec75d9a7f",
+  "digest": "73955f1c82d28516a25b4ab509e62801241c9c4bc7e46b48d81f7a6b2472fff6",
   "log": [
     {
       "rule": "GCP-AUTO-02",
@@ -193,7 +206,7 @@
       "rule": "GCP-COST-09",
       "call": "resource-manager org-policies list",
       "outcome": "ok",
-      "count": 1
+      "count": 3
     },
     {
       "rule": "GCP-OPS-01",
@@ -262,6 +275,12 @@
       "count": 2
     },
     {
+      "rule": "GCP-SEC-05",
+      "call": "compute instances list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
       "rule": "GCP-SEC-07",
       "call": "compute disks list",
       "outcome": "ok",
@@ -295,7 +314,7 @@
       "rule": "GCP-SEC-12",
       "call": "resource-manager org-policies describe",
       "outcome": "ok",
-      "count": 1
+      "count": 2
     },
     {
       "rule": "setup",

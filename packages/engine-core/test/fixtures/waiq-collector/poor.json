@@ -1,734 +1,735 @@
 {
- "responses": {
-  "sts get-caller-identity": {
-   "out": {
-    "Account": "123456789012",
-    "Arn": "arn:aws:iam::123456789012:user/alice.admin",
-    "UserId": "AIDAEXAMPLE"
-   }
-  },
-  "ec2 describe-regions": {
-   "out": {
-    "Regions": [
-     {
-      "RegionName": "us-east-1"
-     },
-     {
-      "RegionName": "eu-west-2"
-     }
-    ]
-   }
-  },
-  "resourcegroupstaggingapi get-resources@us-east-1": {
-   "out": {
-    "ResourceTagMappingList": [
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-00",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-0"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-01",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-1"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-02",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-2"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-03",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-3"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-04",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-4"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-05",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-5"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-06",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-6"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-07",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-7"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-08",
-      "Tags": [
-       {
-        "Key": "Name",
-        "Value": "box-8"
-       }
-      ]
-     },
-     {
-      "ResourceARN": "arn:aws:s3:::acme-payroll-exports",
-      "Tags": [
-       {
-        "Key": "owner",
-        "Value": "payroll-team"
-       }
-      ]
-     }
-    ]
-   }
-  },
-  "resourcegroupstaggingapi get-resources@eu-west-2": {
-   "out": {
-    "ResourceTagMappingList": []
-   }
-  },
-  "organizations describe-organization": {
-   "err": "AWSOrganizationsNotInUseException"
-  },
-  "organizations list-roots": {
-   "out": {
-    "Roots": [
-     {
-      "Id": "r-ab12",
-      "Name": "Root"
-     }
-    ]
-   }
-  },
-  "organizations list-organizational-units-for-parent": {
-   "out": {
-    "OrganizationalUnits": [
-     {
-      "Id": "ou-1",
-      "Name": "Prod"
-     },
-     {
-      "Id": "ou-2",
-      "Name": "NonProd"
-     },
-     {
-      "Id": "ou-3",
-      "Name": "Security"
-     }
-    ]
-   }
-  },
-  "organizations list-accounts": {
-   "out": {
-    "Accounts": [
-     {
-      "Id": "123456789012",
-      "Name": "acme-management"
-     },
-     {
-      "Id": "210987654321",
-      "Name": "acme-prod"
-     },
-     {
-      "Id": "222233334444",
-      "Name": "acme-dev"
-     }
-    ]
-   }
-  },
-  "organizations list-accounts-for-parent": {
-   "out": {
-    "Accounts": [
-     {
-      "Id": "123456789012",
-      "Name": "acme-management"
-     }
-    ]
-   }
-  },
-  "iam get-account-summary": {
-   "out": {
-    "SummaryMap": {
-     "AccountMFAEnabled": 0
-    }
-   }
-  },
-  "iam list-users": {
-   "out": {
-    "Users": [
-     {
-      "UserName": "alice.admin"
-     },
-     {
-      "UserName": "ci-deployer"
-     }
-    ]
-   }
-  },
-  "iam get-login-profile": {
-   "err": "NoSuchEntity"
-  },
-  "iam list-access-keys": {
-   "out": {
-    "AccessKeyMetadata": []
-   }
-  },
-  "iam list-mfa-devices": {
-   "out": {
-    "MFADevices": []
-   }
-  },
-  "iam list-saml-providers": {
-   "out": {
-    "SAMLProviderList": []
-   }
-  },
-  "sso-admin list-instances@us-east-1": {
-   "out": {
-    "Instances": []
-   }
-  },
-  "ec2 describe-security-groups": {
-   "out": {
-    "SecurityGroups": [
-     {
-      "GroupId": "sg-0bad222",
-      "GroupName": "admin-anywhere",
-      "IpPermissions": [
-       {
-        "IpProtocol": "tcp",
-        "FromPort": 22,
-        "ToPort": 22,
-        "IpRanges": [
-         {
-          "CidrIp": "0.0.0.0/0"
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "GroupId": "sg-0unused",
-      "IpPermissions": [
-       {
-        "IpProtocol": "-1",
-        "IpRanges": [
-         {
-          "CidrIp": "0.0.0.0/0"
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   }
-  },
-  "ec2 describe-network-interfaces": {
-   "out": {
-    "NetworkInterfaces": [
-     {
-      "Groups": [
-       {
-        "GroupId": "sg-0bad222"
-       }
-      ]
-     }
-    ]
-   }
-  },
-  "ec2 get-ebs-encryption-by-default": {
-   "throttle": 1,
-   "out": {
-    "EbsEncryptionByDefault": false
-   }
-  },
-  "ec2 describe-volumes": {
-   "out": {
-    "Volumes": [
-     {
-      "VolumeId": "vol-0aa",
-      "Encrypted": true
-     }
-    ]
-   }
-  },
-  "rds describe-db-instances": {
-   "out": {
-    "DBInstances": [
-     {
-      "DBInstanceIdentifier": "payroll-db",
-      "StorageEncrypted": true,
-      "MultiAZ": true,
-      "Engine": "postgres"
-     }
-    ]
-   }
-  },
-  "cloudtrail describe-trails": {
-   "out": {
-    "trailList": []
-   }
-  },
-  "cloudtrail get-trail-status": {
-   "out": {
-    "IsLogging": true
-   }
-  },
-  "guardduty list-detectors": {
-   "out": {
-    "DetectorIds": []
-   }
-  },
-  "guardduty get-detector": {
-   "out": {
-    "Status": "ENABLED"
-   }
-  },
-  "s3control get-public-access-block": {
-   "err": "NoSuchPublicAccessBlockConfiguration"
-  },
-  "s3api list-buckets": {
-   "out": {
-    "Buckets": [
-     {
-      "Name": "acme-payroll-exports"
-     }
-    ]
-   }
-  },
-  "s3api get-bucket-policy-status": {
-   "out": {
-    "PolicyStatus": {
-     "IsPublic": true
-    }
-   }
-  },
-  "ec2 get-snapshot-block-public-access-state": {
-   "out": {
-    "State": "unblocked"
-   }
-  },
-  "ec2 describe-snapshots": {
-   "out": {
-    "Snapshots": []
-   }
-  },
-  "autoscaling describe-auto-scaling-groups": {
-   "out": {
-    "AutoScalingGroups": [
-     {
-      "AutoScalingGroupName": "web-asg",
-      "AvailabilityZones": [
-       "us-east-1a",
-       "us-east-1b"
-      ]
-     }
-    ]
-   }
-  },
-  "elbv2 describe-load-balancers": {
-   "out": {
-    "LoadBalancers": [
-     {
-      "LoadBalancerName": "web-lb",
-      "AvailabilityZones": [
-       {
-        "ZoneName": "us-east-1a"
-       },
-       {
-        "ZoneName": "us-east-1b"
-       }
-      ]
-     }
-    ]
-   }
-  },
-  "backup list-backup-plans": {
-   "out": {
-    "BackupPlansList": [
-     {
-      "BackupPlanName": "daily"
-     }
-    ]
-   }
-  },
-  "backup list-backup-vaults": {
-   "out": {
-    "BackupVaultList": [
-     {
-      "BackupVaultName": "acme-locked",
-      "Locked": true
-     }
-    ]
-   }
-  },
-  "backup list-restore-jobs": {
-   "out": {
-    "RestoreJobs": [
-     {
-      "RestoreJobId": "r-1"
-     }
-    ]
-   }
-  },
-  "organizations list-policies|--filter SERVICE_CONTROL_POLICY": {
-   "err": "AWSOrganizationsNotInUseException"
-  },
-  "organizations list-policies|--filter TAG_POLICY": {
-   "err": "AWSOrganizationsNotInUseException"
-  },
-  "config describe-config-rules": {
-   "out": {
-    "ConfigRules": []
-   }
-  },
-  "config describe-conformance-packs": {
-   "out": {
-    "ConformancePackDetails": []
-   }
-  },
-  "iam list-open-id-connect-providers": {
-   "out": {
-    "OpenIDConnectProviderList": [
-     {
-      "Arn": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
-     }
-    ]
-   }
-  },
-  "securityhub get-enabled-standards": {
-   "out": {
-    "StandardsSubscriptions": [
-     {
-      "StandardsArn": "arn:aws:securityhub:::standards/aws-foundational",
-      "StandardsStatus": "READY"
-     }
-    ]
-   }
-  },
-  "accessanalyzer list-analyzers": {
-   "out": {
-    "analyzers": [
-     {
-      "name": "org",
-      "type": "ORGANIZATION",
-      "status": "ACTIVE"
-     },
-     {
-      "name": "unused",
-      "type": "ORGANIZATION_UNUSED_ACCESS",
-      "status": "ACTIVE"
-     }
-    ]
-   }
-  },
-  "secretsmanager list-secrets": {
-   "out": {
-    "SecretList": [
-     {
-      "Name": "payroll-db-password",
-      "RotationEnabled": true
-     }
-    ]
-   }
-  },
-  "inspector2 batch-get-account-status": {
-   "out": {
-    "accounts": [
-     {
-      "accountId": "123456789012",
-      "state": {
-       "status": "ENABLED"
+  "responses": {
+    "sts get-caller-identity": {
+      "out": {
+        "Account": "123456789012",
+        "Arn": "arn:aws:iam::123456789012:user/alice.admin",
+        "UserId": "AIDAEXAMPLE"
       }
-     }
-    ]
-   }
-  },
-  "bedrock-agent list-agents@us-east-1": {
-   "out": {
-    "agentSummaries": [
-     {
-      "agentName": "helpdesk-bot",
-      "agentId": "AG123"
-     }
-    ]
-   }
-  },
-  "ec2 describe-vpc-endpoints@us-east-1": {
-   "out": {
-    "VpcEndpoints": [
-     {
-      "VpcEndpointId": "vpce-1",
-      "ServiceName": "com.amazonaws.us-east-1.bedrock-runtime"
-     }
-    ]
-   }
-  },
-  "bedrock list-guardrails@us-east-1": {
-   "out": {
-    "guardrails": []
-   }
-  },
-  "iam get-login-profile|--user-name alice.admin": {
-   "out": {
-    "LoginProfile": {
-     "UserName": "alice.admin"
-    }
-   }
-  },
-  "iam get-login-profile|--user-name ci-deployer": {
-   "err": "NoSuchEntity"
-  },
-  "iam list-access-keys|--user-name ci-deployer": {
-   "out": {
-    "AccessKeyMetadata": [
-     {
-      "AccessKeyId": "AKIAEXAMPLEKEY",
-      "Status": "Active"
-     }
-    ]
-   }
-  },
-  "ec2 describe-volumes@eu-west-2": {
-   "out": {
-    "Volumes": [
-     {
-      "VolumeId": "vol-0bb",
-      "Encrypted": false
-     }
-    ]
-   }
-  },
-  "ec2 describe-snapshots@us-east-1": {
-   "out": {
-    "Snapshots": [
-     {
-      "SnapshotId": "snap-0public"
-     }
-    ]
-   }
-  },
-  "sagemaker list-endpoints@eu-west-2": {
-   "out": {
-    "Endpoints": [
-     {
-      "EndpointName": "churn-model-prod"
-     }
-    ]
-   }
-  },
-  "logs describe-log-groups": {
-   "out": {
-    "logGroups": [
-     {
-      "logGroupName": "/contoso/app",
-      "retentionInDays": 365
-     },
-     {
-      "logGroupName": "/contoso/api"
-     }
-    ]
-   }
-  },
-  "cloudwatch describe-alarms": {
-   "out": {
-    "MetricAlarms": [],
-    "CompositeAlarms": []
-   }
-  },
-  "autoscaling describe-policies@us-east-1": {
-   "out": {
-    "ScalingPolicies": []
-   }
-  },
-  "cloudtrail lookup-events@us-east-1": {
-   "out": {
-    "Events": [
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": null, \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "EventName": "RunInstances",
-      "Username": "alice.admin",
-      "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": null, \"eventType\": \"AwsApiCall\"}"
-     },
-     {
-      "CloudTrailEvent": "{\"userIdentity\": {\"type\": \"AWSService\", \"invokedBy\": \"autoscaling.amazonaws.com\"}, \"eventType\": \"AwsServiceEvent\"}"
-     }
-    ]
-   }
-  },
-  "cloudformation list-stacks": {
-   "out": {
-    "StackSummaries": []
-   }
-  },
-  "fis list-experiments@us-east-1": {
-   "out": {
-    "experiments": [
-     {
-      "id": "EXPcontoso1",
-      "creationTime": "2025-06-01T10:00:00+00:00"
-     }
-    ]
-   }
-  },
-  "ce list-cost-allocation-tags|--status Active": {
-   "out": {
-    "CostAllocationTags": []
-   }
-  },
-  "ce get-cost-and-usage": {
-   "out": {
-    "ResultsByTime": [
-     {
-      "TimePeriod": {
-       "Start": "2026-11-01",
-       "End": "2026-12-01"
-      },
-      "Groups": [
-       {
-        "Keys": [
-         "Owner$alice"
-        ],
-        "Metrics": {
-         "AmortizedCost": {
-          "Amount": "9000.00",
-          "Unit": "USD"
-         }
+    },
+    "ec2 describe-regions": {
+      "out": {
+        "Regions": [
+          {
+            "RegionName": "us-east-1"
+          },
+          {
+            "RegionName": "eu-west-2"
+          }
+        ]
+      }
+    },
+    "resourcegroupstaggingapi get-resources@us-east-1": {
+      "out": {
+        "ResourceTagMappingList": [
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-00",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-0"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-01",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-1"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-02",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-2"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-03",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-3"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-04",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-4"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-05",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-5"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-06",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-6"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-07",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-7"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:ec2:us-east-1:123456789012:instance/i-08",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "box-8"
+              }
+            ]
+          },
+          {
+            "ResourceARN": "arn:aws:s3:::acme-payroll-exports",
+            "Tags": [
+              {
+                "Key": "owner",
+                "Value": "payroll-team"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "resourcegroupstaggingapi get-resources@eu-west-2": {
+      "out": {
+        "ResourceTagMappingList": []
+      }
+    },
+    "organizations describe-organization": {
+      "err": "AWSOrganizationsNotInUseException"
+    },
+    "organizations list-roots": {
+      "out": {
+        "Roots": [
+          {
+            "Id": "r-ab12",
+            "Name": "Root"
+          }
+        ]
+      }
+    },
+    "organizations list-organizational-units-for-parent": {
+      "out": {
+        "OrganizationalUnits": [
+          {
+            "Id": "ou-1",
+            "Name": "Prod"
+          },
+          {
+            "Id": "ou-2",
+            "Name": "NonProd"
+          },
+          {
+            "Id": "ou-3",
+            "Name": "Security"
+          }
+        ]
+      }
+    },
+    "organizations list-accounts": {
+      "out": {
+        "Accounts": [
+          {
+            "Id": "123456789012",
+            "Name": "acme-management"
+          },
+          {
+            "Id": "210987654321",
+            "Name": "acme-prod"
+          },
+          {
+            "Id": "222233334444",
+            "Name": "acme-dev"
+          }
+        ]
+      }
+    },
+    "organizations list-accounts-for-parent": {
+      "out": {
+        "Accounts": [
+          {
+            "Id": "123456789012",
+            "Name": "acme-management"
+          }
+        ]
+      }
+    },
+    "iam get-account-summary": {
+      "out": {
+        "SummaryMap": {
+          "AccountMFAEnabled": 0,
+          "AccountPasswordPresent": 1
         }
-       },
-       {
-        "Keys": [
-         "Owner$"
-        ],
-        "Metrics": {
-         "AmortizedCost": {
-          "Amount": "1000.00",
-          "Unit": "USD"
-         }
+      }
+    },
+    "iam list-users": {
+      "out": {
+        "Users": [
+          {
+            "UserName": "alice.admin"
+          },
+          {
+            "UserName": "ci-deployer"
+          }
+        ]
+      }
+    },
+    "iam get-login-profile": {
+      "err": "NoSuchEntity"
+    },
+    "iam list-access-keys": {
+      "out": {
+        "AccessKeyMetadata": []
+      }
+    },
+    "iam list-mfa-devices": {
+      "out": {
+        "MFADevices": []
+      }
+    },
+    "iam list-saml-providers": {
+      "out": {
+        "SAMLProviderList": []
+      }
+    },
+    "sso-admin list-instances@us-east-1": {
+      "out": {
+        "Instances": []
+      }
+    },
+    "ec2 describe-security-groups": {
+      "out": {
+        "SecurityGroups": [
+          {
+            "GroupId": "sg-0bad222",
+            "GroupName": "admin-anywhere",
+            "IpPermissions": [
+              {
+                "IpProtocol": "tcp",
+                "FromPort": 22,
+                "ToPort": 22,
+                "IpRanges": [
+                  {
+                    "CidrIp": "0.0.0.0/0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "GroupId": "sg-0unused",
+            "IpPermissions": [
+              {
+                "IpProtocol": "-1",
+                "IpRanges": [
+                  {
+                    "CidrIp": "0.0.0.0/0"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ec2 describe-network-interfaces": {
+      "out": {
+        "NetworkInterfaces": [
+          {
+            "Groups": [
+              {
+                "GroupId": "sg-0bad222"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ec2 get-ebs-encryption-by-default": {
+      "throttle": 1,
+      "out": {
+        "EbsEncryptionByDefault": false
+      }
+    },
+    "ec2 describe-volumes": {
+      "out": {
+        "Volumes": [
+          {
+            "VolumeId": "vol-0aa",
+            "Encrypted": true
+          }
+        ]
+      }
+    },
+    "rds describe-db-instances": {
+      "out": {
+        "DBInstances": [
+          {
+            "DBInstanceIdentifier": "payroll-db",
+            "StorageEncrypted": true,
+            "MultiAZ": true,
+            "Engine": "postgres"
+          }
+        ]
+      }
+    },
+    "cloudtrail describe-trails": {
+      "out": {
+        "trailList": []
+      }
+    },
+    "cloudtrail get-trail-status": {
+      "out": {
+        "IsLogging": true
+      }
+    },
+    "guardduty list-detectors": {
+      "out": {
+        "DetectorIds": []
+      }
+    },
+    "guardduty get-detector": {
+      "out": {
+        "Status": "ENABLED"
+      }
+    },
+    "s3control get-public-access-block": {
+      "err": "NoSuchPublicAccessBlockConfiguration"
+    },
+    "s3api list-buckets": {
+      "out": {
+        "Buckets": [
+          {
+            "Name": "acme-payroll-exports"
+          }
+        ]
+      }
+    },
+    "s3api get-bucket-policy-status": {
+      "out": {
+        "PolicyStatus": {
+          "IsPublic": true
         }
-       }
-      ]
-     }
-    ]
-   }
-  },
-  "budgets describe-budgets": {
-   "out": {
-    "Budgets": []
-   }
-  },
-  "budgets describe-notifications-for-budget": {
-   "out": {
-    "Notifications": [
-     {
-      "NotificationType": "FORECASTED",
-      "Threshold": 100
-     }
-    ]
-   }
-  },
-  "ce get-anomaly-monitors": {
-   "throttle": 1,
-   "out": {
-    "AnomalyMonitors": []
-   }
-  },
-  "ce get-anomaly-subscriptions": {
-   "out": {
-    "AnomalySubscriptions": []
-   }
-  },
-  "bcm-data-exports list-exports": {
-   "out": {
-    "Exports": []
-   }
-  },
-  "bcm-data-exports get-export": {
-   "out": {
-    "Export": {
-     "Name": "contoso-carbon",
-     "DataQuery": {
-      "QueryStatement": "SELECT last_refresh_timestamp, location, total_mbm_emissions_value FROM CARBON_EMISSIONS"
-     }
+      }
+    },
+    "ec2 get-snapshot-block-public-access-state": {
+      "out": {
+        "State": "unblocked"
+      }
+    },
+    "ec2 describe-snapshots": {
+      "out": {
+        "Snapshots": []
+      }
+    },
+    "autoscaling describe-auto-scaling-groups": {
+      "out": {
+        "AutoScalingGroups": [
+          {
+            "AutoScalingGroupName": "web-asg",
+            "AvailabilityZones": [
+              "us-east-1a",
+              "us-east-1b"
+            ]
+          }
+        ]
+      }
+    },
+    "elbv2 describe-load-balancers": {
+      "out": {
+        "LoadBalancers": [
+          {
+            "LoadBalancerName": "web-lb",
+            "AvailabilityZones": [
+              {
+                "ZoneName": "us-east-1a"
+              },
+              {
+                "ZoneName": "us-east-1b"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "backup list-backup-plans": {
+      "out": {
+        "BackupPlansList": [
+          {
+            "BackupPlanName": "daily"
+          }
+        ]
+      }
+    },
+    "backup list-backup-vaults": {
+      "out": {
+        "BackupVaultList": [
+          {
+            "BackupVaultName": "acme-locked",
+            "Locked": true
+          }
+        ]
+      }
+    },
+    "backup list-restore-jobs": {
+      "out": {
+        "RestoreJobs": [
+          {
+            "RestoreJobId": "r-1"
+          }
+        ]
+      }
+    },
+    "organizations list-policies|--filter SERVICE_CONTROL_POLICY": {
+      "err": "AWSOrganizationsNotInUseException"
+    },
+    "organizations list-policies|--filter TAG_POLICY": {
+      "err": "AWSOrganizationsNotInUseException"
+    },
+    "config describe-config-rules": {
+      "out": {
+        "ConfigRules": []
+      }
+    },
+    "config describe-conformance-packs": {
+      "out": {
+        "ConformancePackDetails": []
+      }
+    },
+    "iam list-open-id-connect-providers": {
+      "out": {
+        "OpenIDConnectProviderList": [
+          {
+            "Arn": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+          }
+        ]
+      }
+    },
+    "securityhub get-enabled-standards": {
+      "out": {
+        "StandardsSubscriptions": [
+          {
+            "StandardsArn": "arn:aws:securityhub:::standards/aws-foundational",
+            "StandardsStatus": "READY"
+          }
+        ]
+      }
+    },
+    "accessanalyzer list-analyzers": {
+      "out": {
+        "analyzers": [
+          {
+            "name": "org",
+            "type": "ORGANIZATION",
+            "status": "ACTIVE"
+          },
+          {
+            "name": "unused",
+            "type": "ORGANIZATION_UNUSED_ACCESS",
+            "status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    "secretsmanager list-secrets": {
+      "out": {
+        "SecretList": [
+          {
+            "Name": "payroll-db-password",
+            "RotationEnabled": true
+          }
+        ]
+      }
+    },
+    "inspector2 batch-get-account-status": {
+      "out": {
+        "accounts": [
+          {
+            "accountId": "123456789012",
+            "state": {
+              "status": "ENABLED"
+            }
+          }
+        ]
+      }
+    },
+    "bedrock-agent list-agents@us-east-1": {
+      "out": {
+        "agentSummaries": [
+          {
+            "agentName": "helpdesk-bot",
+            "agentId": "AG123"
+          }
+        ]
+      }
+    },
+    "ec2 describe-vpc-endpoints@us-east-1": {
+      "out": {
+        "VpcEndpoints": [
+          {
+            "VpcEndpointId": "vpce-1",
+            "ServiceName": "com.amazonaws.us-east-1.bedrock-runtime"
+          }
+        ]
+      }
+    },
+    "bedrock list-guardrails@us-east-1": {
+      "out": {
+        "guardrails": []
+      }
+    },
+    "iam get-login-profile|--user-name alice.admin": {
+      "out": {
+        "LoginProfile": {
+          "UserName": "alice.admin"
+        }
+      }
+    },
+    "iam get-login-profile|--user-name ci-deployer": {
+      "err": "NoSuchEntity"
+    },
+    "iam list-access-keys|--user-name ci-deployer": {
+      "out": {
+        "AccessKeyMetadata": [
+          {
+            "AccessKeyId": "AKIAEXAMPLEKEY",
+            "Status": "Active"
+          }
+        ]
+      }
+    },
+    "ec2 describe-volumes@eu-west-2": {
+      "out": {
+        "Volumes": [
+          {
+            "VolumeId": "vol-0bb",
+            "Encrypted": false
+          }
+        ]
+      }
+    },
+    "ec2 describe-snapshots@us-east-1": {
+      "out": {
+        "Snapshots": [
+          {
+            "SnapshotId": "snap-0public"
+          }
+        ]
+      }
+    },
+    "sagemaker list-endpoints@eu-west-2": {
+      "out": {
+        "Endpoints": [
+          {
+            "EndpointName": "churn-model-prod"
+          }
+        ]
+      }
+    },
+    "logs describe-log-groups": {
+      "out": {
+        "logGroups": [
+          {
+            "logGroupName": "/contoso/app",
+            "retentionInDays": 365
+          },
+          {
+            "logGroupName": "/contoso/api"
+          }
+        ]
+      }
+    },
+    "cloudwatch describe-alarms": {
+      "out": {
+        "MetricAlarms": [],
+        "CompositeAlarms": []
+      }
+    },
+    "autoscaling describe-policies@us-east-1": {
+      "out": {
+        "ScalingPolicies": []
+      }
+    },
+    "cloudtrail lookup-events@us-east-1": {
+      "out": {
+        "Events": [
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": \"true\", \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": null, \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "EventName": "RunInstances",
+            "Username": "alice.admin",
+            "CloudTrailEvent": "{\"eventName\": \"RunInstances\", \"userIdentity\": {\"type\": \"IAMUser\", \"arn\": \"arn:aws:iam::123456789012:user/alice.admin\"}, \"sessionCredentialFromConsole\": null, \"eventType\": \"AwsApiCall\"}"
+          },
+          {
+            "CloudTrailEvent": "{\"userIdentity\": {\"type\": \"AWSService\", \"invokedBy\": \"autoscaling.amazonaws.com\"}, \"eventType\": \"AwsServiceEvent\"}"
+          }
+        ]
+      }
+    },
+    "cloudformation list-stacks": {
+      "out": {
+        "StackSummaries": []
+      }
+    },
+    "fis list-experiments@us-east-1": {
+      "out": {
+        "experiments": [
+          {
+            "id": "EXPcontoso1",
+            "creationTime": "2025-06-01T10:00:00+00:00"
+          }
+        ]
+      }
+    },
+    "ce list-cost-allocation-tags|--status Active": {
+      "out": {
+        "CostAllocationTags": []
+      }
+    },
+    "budgets describe-budgets": {
+      "out": {
+        "Budgets": []
+      }
+    },
+    "budgets describe-notifications-for-budget": {
+      "out": {
+        "Notifications": [
+          {
+            "NotificationType": "FORECASTED",
+            "Threshold": 100
+          }
+        ]
+      }
+    },
+    "ce get-anomaly-monitors": {
+      "throttle": 1,
+      "out": {
+        "AnomalyMonitors": []
+      }
+    },
+    "ce get-anomaly-subscriptions": {
+      "out": {
+        "AnomalySubscriptions": []
+      }
+    },
+    "bcm-data-exports list-exports": {
+      "out": {
+        "Exports": []
+      }
+    },
+    "bcm-data-exports get-export": {
+      "out": {
+        "Export": {
+          "Name": "contoso-carbon",
+          "DataQuery": {
+            "QueryStatement": "SELECT last_refresh_timestamp, location, total_mbm_emissions_value FROM CARBON_EMISSIONS"
+          }
+        }
+      }
+    },
+    "ce get-cost-and-usage": {
+      "out": {
+        "ResultsByTime": [
+          {
+            "TimePeriod": {
+              "Start": "2026-11-01",
+              "End": "2026-12-01"
+            },
+            "Total": {
+              "AmortizedCost": {
+                "Amount": "10000.00",
+                "Unit": "USD"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ce get-cost-and-usage~\"ABSENT\"": {
+      "out": {
+        "ResultsByTime": [
+          {
+            "TimePeriod": {
+              "Start": "2026-11-01",
+              "End": "2026-12-01"
+            },
+            "Total": {
+              "AmortizedCost": {
+                "Amount": "1000.00",
+                "Unit": "USD"
+              }
+            }
+          }
+        ]
+      }
     }
-   }
   }
- }
 }

@@ -3,15 +3,15 @@
   "formatVersion": 1,
   "collector": {
     "name": "waiq-collect-oci",
-    "version": "0.2.0",
-    "rulesVersion": "0.4.0"
+    "version": "0.3.0",
+    "rulesVersion": "0.5.0"
   },
   "collectedAt": "2026-12-20T09:00:00Z",
   "collectedBy": "client",
   "cloud": "oci",
   "scope": {
     "kind": "tenancy",
-    "hash": "dcfb5502d7df407b",
+    "hash": "8ca8f9122829060c",
     "regions": 2
   },
   "permissions": {
@@ -40,7 +40,7 @@
       "rule": "OCI-SEC-01",
       "status": "collected",
       "metrics": {
-        "securityZones": 1
+        "securityZones": 2
       }
     },
     {
@@ -65,7 +65,8 @@
       "status": "collected",
       "metrics": {
         "securityLists": 4,
-        "openAdminSecurityLists": 4
+        "openAdminSecurityLists": 4,
+        "openAdminSecurityListsInUse": 0
       }
     },
     {
@@ -99,8 +100,10 @@
       "status": "collected",
       "metrics": {
         "instances": 12,
-        "availabilityDomainsUsed": 2,
-        "faultDomainsUsed": 3
+        "regionsWithInstances": 1,
+        "regionsUsingOneAvailabilityDomain": 0,
+        "instancesInRegionsUsingOneAvailabilityDomain": 0,
+        "availabilityDomainsWithOneFaultDomain": 1
       }
     },
     {
@@ -151,7 +154,7 @@
       }
     }
   ],
-  "digest": "5fb7d7139f94b273499f63f1c6cb26c19958dd2cba6384e4679a26800d4e0758",
+  "digest": "df9e4f61452207ee58eebc6533c3b8016c76a6bb05a3911bd329860605b1ffaa",
   "log": [
     {
       "rule": "OCI-AIR-03",
@@ -187,7 +190,7 @@
       "rule": "OCI-COST-09",
       "call": "iam tag-default list",
       "outcome": "ok",
-      "count": 1
+      "count": 2
     },
     {
       "rule": "OCI-COST-09",
@@ -235,7 +238,7 @@
       "rule": "OCI-SEC-01",
       "call": "cloud-guard security-zone list",
       "outcome": "ok",
-      "count": 1
+      "count": 2
     },
     {
       "rule": "OCI-SEC-02",
@@ -258,6 +261,18 @@
     {
       "rule": "OCI-SEC-05",
       "call": "network security-list list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-SEC-05",
+      "call": "network subnet list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-SEC-07",
+      "call": "bv boot-volume list",
       "outcome": "ok",
       "count": 4
     },

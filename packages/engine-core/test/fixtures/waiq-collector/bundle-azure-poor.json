@@ -3,15 +3,15 @@
   "formatVersion": 1,
   "collector": {
     "name": "waiq-collect-azure",
-    "version": "0.2.0",
-    "rulesVersion": "0.4.0"
+    "version": "0.3.0",
+    "rulesVersion": "0.5.0"
   },
   "collectedAt": "2026-12-20T09:00:00Z",
   "collectedBy": "client",
   "cloud": "azure",
   "scope": {
     "kind": "tenant",
-    "hash": "bb7e178b4473def1",
+    "hash": "0de0f69c36bf4b33",
     "regions": 3
   },
   "permissions": {
@@ -215,6 +215,16 @@
       }
     },
     {
+      "rule": "AZ-REL-11",
+      "status": "collected",
+      "metrics": {
+        "vaults": 2,
+        "geoRedundantVaults": 0,
+        "crossRegionRestoreVaults": 0,
+        "siteRecoveryItems": 0
+      }
+    },
+    {
       "rule": "AZ-COST-02",
       "status": "collected",
       "metrics": {
@@ -224,11 +234,11 @@
       }
     }
   ],
-  "digest": "bed1f0fa140a6af56981404692226d65428e5502d14fdb697b005100538cd540",
+  "digest": "f3dd166337b52636c27323297c62f5926f8a38d6f25bf4e9e81463e7d788c1de",
   "log": [
     {
       "rule": "AZ-AIR-03",
-      "call": "graph query#ai-deployments",
+      "call": "graph query#ai-accounts",
       "outcome": "ok",
       "count": 1
     },
@@ -239,8 +249,14 @@
       "count": 1
     },
     {
+      "rule": "AZ-AIR-03",
+      "call": "rest get#deployments",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
       "rule": "AZ-AIR-06",
-      "call": "graph query#content-filters",
+      "call": "rest get#rai-policies",
       "outcome": "ok",
       "count": 1
     },
@@ -252,7 +268,13 @@
     },
     {
       "rule": "AZ-AUTO-02",
-      "call": "graph query#federated-credentials",
+      "call": "graph query#managed-identities",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-AUTO-02",
+      "call": "rest get#federated-credentials",
       "outcome": "ok",
       "count": 1
     },
@@ -277,12 +299,6 @@
     {
       "rule": "AZ-OPS-01",
       "call": "graph query#owner-tags",
-      "outcome": "ok",
-      "count": 1
-    },
-    {
-      "rule": "AZ-OPS-01",
-      "call": "graph query#resource-count",
       "outcome": "ok",
       "count": 1
     },
@@ -331,6 +347,12 @@
     {
       "rule": "AZ-REL-09",
       "call": "graph query#chaos",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AZ-REL-11",
+      "call": "graph query#site-recovery",
       "outcome": "ok",
       "count": 1
     },

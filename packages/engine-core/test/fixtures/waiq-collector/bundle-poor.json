@@ -3,15 +3,15 @@
   "formatVersion": 1,
   "collector": {
     "name": "waiq-collect-aws",
-    "version": "0.2.0",
-    "rulesVersion": "0.4.0"
+    "version": "0.3.0",
+    "rulesVersion": "0.5.0"
   },
   "collectedAt": "2026-12-20T09:00:00Z",
   "collectedBy": "client",
   "cloud": "aws",
   "scope": {
     "kind": "account",
-    "hash": "2a33349e7e606a8a",
+    "hash": "bdaf934b7e318228",
     "regions": 2
   },
   "permissions": {
@@ -49,6 +49,7 @@
       "status": "collected",
       "metrics": {
         "rootMfa": false,
+        "rootCredentialsPresent": true,
         "usersWithActiveKeys": 1,
         "consoleUsers": 1,
         "consoleUsersWithoutMfa": 1,
@@ -142,8 +143,8 @@
       "metrics": {
         "backupPlans": 2,
         "vaults": 2,
-        "lockedVaults": 2,
-        "restoreJobsLast12Months": 2
+        "lockedVaults": 0,
+        "restoreJobsLast12Months": 0
       }
     },
     {
@@ -219,14 +220,16 @@
       "rule": "AWS-REL-09",
       "status": "collected",
       "metrics": {
-        "experimentsLast12Months": 0
+        "completedExperiments": 0
       }
     },
     {
       "rule": "AWS-COST-01",
       "status": "collected",
       "metrics": {
-        "ownerTagActive": false
+        "ownerTagActive": false,
+        "ownerTagsActive": 0,
+        "costExports": 0
       }
     },
     {
@@ -248,7 +251,7 @@
       }
     }
   ],
-  "digest": "aaa3b60c5cb73d0e69dd546cd5434e214f7b0110ff65a070ce447cf3923a85ac",
+  "digest": "6ea86e13e5685861761296114eafeb5d48c8b135ed5bcd834726c56ea6725a83",
   "log": [
     {
       "rule": "AWS-AIR-03",
@@ -320,6 +323,12 @@
       "rule": "AWS-AUTO-03",
       "call": "organizations list-policies",
       "outcome": "AWSOrganizationsNotInUseException",
+      "count": 1
+    },
+    {
+      "rule": "AWS-COST-01",
+      "call": "bcm-data-exports list-exports",
+      "outcome": "ok",
       "count": 1
     },
     {
@@ -534,6 +543,12 @@
     },
     {
       "rule": "AWS-SEC-09",
+      "call": "cloudtrail list-event-data-stores",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "AWS-SEC-09",
       "call": "guardduty list-detectors",
       "outcome": "ok",
       "count": 2
@@ -566,12 +581,6 @@
       "rule": "AWS-SEC-12",
       "call": "s3control get-public-access-block",
       "outcome": "NoSuchPublicAccessBlockConfiguration",
-      "count": 1
-    },
-    {
-      "rule": "AWS-SUS-05",
-      "call": "bcm-data-exports list-exports",
-      "outcome": "ok",
       "count": 1
     },
     {

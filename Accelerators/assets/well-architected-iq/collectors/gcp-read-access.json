@@ -1,5 +1,5 @@
 {
-  "note": "Read-only access for the LTM Well-Architected IQ Google Cloud collector. Every role is a viewer or reviewer role; nothing here allows a change.",
+  "note": "Read-only access for the LTM Well-Architected IQ Google Cloud collector. Every role is a viewer or reviewer role, and none reads stored objects or log entries; nothing here allows a change.",
   "roles": [
     "roles/browser",
     "roles/cloudasset.viewer",
@@ -7,11 +7,18 @@
     "roles/compute.viewer",
     "roles/iam.securityReviewer",
     "roles/iam.workloadIdentityPoolViewer",
-    "roles/logging.viewer",
     "roles/orgpolicy.policyViewer",
     "roles/secretmanager.viewer",
-    "roles/viewer"
+    "roles/storage.bucketViewer"
   ],
+  "customRole": {
+    "title": "LTM Well-Architected IQ log sinks reader",
+    "stage": "GA",
+    "includedPermissions": [
+      "logging.sinks.get",
+      "logging.sinks.list"
+    ]
+  },
   "scope": "The organisation (or each project in scope, when the projects are not in an organisation)",
   "operations": [
     {
@@ -51,8 +58,12 @@
       "needs": "roles/compute.viewer"
     },
     {
+      "call": "gcloud compute instances list",
+      "needs": "roles/compute.viewer"
+    },
+    {
       "call": "gcloud storage buckets list",
-      "needs": "roles/viewer"
+      "needs": "roles/storage.bucketViewer"
     },
     {
       "call": "gcloud compute disks list",
@@ -88,13 +99,13 @@
     },
     {
       "call": "gcloud logging sinks list",
-      "needs": "roles/logging.viewer"
+      "needs": "custom role: logging.sinks.list, logging.sinks.get"
     }
   ],
   "billing": {
     "optional": true,
     "grant": "roles/billing.viewer on each billing account the projects are billed to",
-    "for": "The billing checks (COST-02). Leave this out, or run the collector with --skip-billing, to skip them.",
+    "for": "The billing checks (COST-02). They run only when the collector is given --billing, so a client who has not reviewed this grant runs no billing call.",
     "operations": [
       {
         "call": "projects list",

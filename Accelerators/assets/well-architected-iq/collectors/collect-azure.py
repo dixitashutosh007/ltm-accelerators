@@ -22,20 +22,24 @@ Python 3 standard library only; nothing to install. Design: LTM Well-Architected
 import argparse
 import datetime
 import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-azure", "version": "0.2.0", "rulesVersion": "0.4.0"}
+COLLECTOR = {"name": "waiq-collect-azure", "version": "0.3.0", "rulesVersion": "0.5.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "show", "query", "get")
 DENIED = {"AuthorizationFailed", "Forbidden", "Authorization_RequestDenied", "AccessDenied", "InsufficientAccountPermissions",
           "LinkedAuthorizationFailed", "AuthenticationFailed", "InvalidAuthenticationToken"}
 THROTTLED = {"TooManyRequests", "RateLimiting", "Throttled", "ServerBusy"}
-DEFAULT_OWNER_TAGS = "owner,team,ownerteam,costcentre,costcenter,cost-center,application-owner"
+# Ownership tags: the Cloud Adoption Framework's businessunit and opsteam, and common owner keys. Cost-centre keys are
+# accounting tags, not owners, and are left out (practice review P1).
+DEFAULT_OWNER_TAGS = "owner,team,ownerteam,application-owner,businessunit,opsteam"
 OWNER_ROLE = "8e3af657-a8ff-443c-a75c-2fe8c4bcb635"
 PHISHING_RESISTANT = "00000000-0000-0000-0000-000000000004"
 # Built-in policies: Allowed locations, Require a tag on resources, Require a tag on resource groups,
@@ -50,19 +54,37 @@ REST = {
     # Billing grant (E9): Cost Management Reader. Read per subscription.
     "budgets": ARM + "subscriptions/{sub}/providers/Microsoft.Consumption/budgets?api-version=2023-05-01",
     "anomaly-alerts": ARM + "subscriptions/{sub}/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01",
+    # Child resources Resource Graph does not hold, read per parent (P19). Only counts leave the script.
+    "deployments": ARM + "{id}/deployments?api-version=2024-10-01",
+    "rai-policies": ARM + "{id}/raiPolicies?api-version=2024-10-01",
+    "federated-credentials": ARM + "{id}/federatedIdentityCredentials?api-version=2023-01-31",
 }
+# Policy and role assignments are read from the tenant root group, so those inherited from management groups are seen (P2).
+TENANT_SCOPED = {"policy-assignments", "owner-assignments"}
+KNOWN_CODES = DENIED | THROTTLED | {"ResourceNotFound", "SubscriptionNotFound", "NotFound", "BadRequest", "InvalidQuery",
+                                    "InternalServerError", "ServiceUnavailable", "GatewayTimeout", "ResourceGroupNotFound"}
 
 
 def kql(owner_tags):
     """Resource Graph queries. Each counts inside Azure; only subscription ids leave Azure, and only to this script's memory."""
-    owners = ", ".join("'%s'" % t for t in owner_tags)
+    # One regex over the tag bag replaces mv-apply, which Resource Graph does not support (practice review P15).
+    owners = "|".join(re.escape(t) for t in owner_tags)
+    tagged = "tostring(%%s) matches regex @'(?i)\"(%s)\"\\s*:\\s*\"[^\"]'" % owners
     cost = " or ".join("def contains '%s'" % g for g in COST_POLICIES)
     return {
         "locations": "resources | where isnotempty(location) and location !~ 'global' | summarize locations = dcount(location)",
         "subscriptions": "resourcecontainers | where type =~ 'microsoft.resources/subscriptions' | project subscriptionId",
-        "resource-count": "resources | summarize resources = count()",
-        "owner-tags": "resources | mv-apply k = bag_keys(tags) to typeof(string) on (summarize owner = countif(tolower(k) in (%s) "
-                      "and isnotempty(tostring(tags[k])))) | where owner > 0 | summarize withOwnerTag = count()" % owners,
+        # Top-level resource types only (child types often cannot take tags), and a resource counts as owned when it or
+        # its resource group carries an owner tag: resources do not inherit resource-group tags (P15).
+        "owner-tags": "resources | where array_length(split(type, '/')) == 2 "
+                      "| extend rgId = tolower(strcat('/subscriptions/', subscriptionId, '/resourcegroups/', resourceGroup)) "
+                      "| join kind=leftouter (resourcecontainers | where type =~ 'microsoft.resources/subscriptions/resourcegroups' "
+                      "| project rgId = tolower(id), rgTags = tags) on rgId "
+                      "| summarize resources = count(), withOwnerTag = countif(%s or %s)" % (tagged % "tags", tagged % "rgTags"),
+        "ai-accounts": "resources | where type =~ 'microsoft.cognitiveservices/accounts' and kind in~ ('OpenAI', 'AIServices') | project id",
+        "managed-identities": "resources | where type =~ 'microsoft.managedidentity/userassignedidentities' | project id",
+        "site-recovery": "recoveryservicesresources | where type =~ 'microsoft.recoveryservices/vaults/replicationfabrics/replicationprotectioncontainers/replicationprotecteditems' "
+                         "| summarize siteRecoveryItems = count()",
         "management-groups": "resourcecontainers | where type =~ 'microsoft.management/managementgroups' | summarize managementGroups = count()",
         "subscription-placement": "resourcecontainers | where type =~ 'microsoft.resources/subscriptions' "
                                   "| extend depth = array_length(properties.managementGroupAncestorsChain) "
@@ -94,6 +116,8 @@ def kql(owner_tags):
                          "| extend z = iff(isnull(zones), 0, array_length(zones)), vm = type =~ 'microsoft.compute/virtualmachines' "
                          "| summarize vms = countif(vm), vmsWithoutZone = countif(vm and z == 0), scaleSets = countif(not(vm)), scaleSetsSingleZone = countif(not(vm) and z <= 1)",
         "backup-vaults": "resources | where type =~ 'microsoft.recoveryservices/vaults' | summarize vaults = count(), "
+                         "geoRedundantVaults = countif(tostring(properties.redundancySettings.standardTierStorageRedundancy) =~ 'GeoRedundant'), "
+                         "crossRegionRestoreVaults = countif(tostring(properties.redundancySettings.crossRegionRestore) =~ 'Enabled'), "
                          "immutableLockedVaults = countif(tostring(properties.securitySettings.immutabilitySettings.state) =~ 'Locked'), "
                          "softDeleteOff = countif(tostring(properties.securitySettings.softDeleteSettings.softDeleteState) =~ 'Disabled')",
         "protected-items": "recoveryservicesresources | where type =~ 'microsoft.recoveryservices/vaults/backupfabrics/protectioncontainers/protecteditems' "
@@ -101,8 +125,6 @@ def kql(owner_tags):
         "policy-assignments": "policyresources | where type =~ 'microsoft.authorization/policyassignments' "
                               "| extend def = tolower(tostring(properties.policyDefinitionId)) "
                               "| summarize policyAssignments = countif(name !~ 'SecurityCenterBuiltIn'), costPolicyAssignments = countif(%s)" % cost,
-        "federated-credentials": "resources | where type =~ 'microsoft.managedidentity/userassignedidentities/federatedidentitycredentials' "
-                                 "| summarize federatedCredentials = count()",
         "secure-score": "securityresources | where type =~ 'microsoft.security/securescores' and name =~ 'ascScore' "
                         "| summarize subscriptionsWithSecureScore = count(), secureScore = avg(todouble(properties.score.percentage))",
         "owner-assignments": "authorizationresources | where type =~ 'microsoft.authorization/roleassignments' "
@@ -115,9 +137,6 @@ def kql(owner_tags):
         "ai-resources": "resources | where (type =~ 'microsoft.cognitiveservices/accounts' and kind in~ ('OpenAI', 'AIServices')) "
                         "or type =~ 'microsoft.machinelearningservices/workspaces' "
                         "| summarize aiResources = count(), aiResourcesPublic = countif(tostring(properties.publicNetworkAccess) !~ 'Disabled')",
-        "ai-deployments": "resources | where type =~ 'microsoft.cognitiveservices/accounts/deployments' | summarize deployments = count(), "
-                          "globalDeployments = countif(tostring(sku.name) startswith 'Global'), dataZoneDeployments = countif(tostring(sku.name) startswith 'DataZone')",
-        "content-filters": "resources | where type =~ 'microsoft.cognitiveservices/accounts/raipolicies' | summarize customContentFilters = count()",
         "monitoring": "resources | where type in~ ('microsoft.operationalinsights/workspaces', 'microsoft.insights/components', 'microsoft.insights/metricalerts', "
                       "'microsoft.insights/scheduledqueryrules', 'microsoft.insights/activitylogalerts') "
                       "| summarize workspaces = countif(type =~ 'microsoft.operationalinsights/workspaces'), appInsights = countif(type =~ 'microsoft.insights/components'), "
@@ -127,6 +146,7 @@ def kql(owner_tags):
                      "enabledAutoscaleSettings = countif(type =~ 'microsoft.insights/autoscalesettings' and tobool(properties.enabled) == true), "
                      "scaleSets = countif(type =~ 'microsoft.compute/virtualmachinescalesets')",
         "changes": "resourcechanges | extend a = properties.changeAttributes | where todatetime(a.timestamp) > ago(14d) "
+                   "| where tostring(a.changedByType) !in~ ('System', 'Unspecified') "
                    "| summarize changes = count(), portalChanges = countif(tostring(a.clientType) =~ 'Azure Portal'), userChanges = countif(tostring(a.changedByType) =~ 'User')",
         "chaos": "resources | where type =~ 'microsoft.chaos/experiments' | summarize chaosExperiments = count()",
     }
@@ -135,7 +155,7 @@ def kql(owner_tags):
 # Every call each rule may make. It must match collector-rules.json; the LTM test suite checks it.
 CALLS = {
     "setup": ["account show", "graph query#locations"],
-    "AZ-OPS-01": ["graph query#resource-count", "graph query#owner-tags"],
+    "AZ-OPS-01": ["graph query#owner-tags"],
     "AZ-OPS-07": ["graph query#management-groups", "graph query#subscription-placement"],
     "AZ-SEC-01": ["graph query#secure-score"],
     "AZ-SEC-02": ["rest get#conditional-access", "rest get#security-defaults"],
@@ -149,14 +169,15 @@ CALLS = {
     "AZ-REL-02": ["graph query#compute-zones"],
     "AZ-REL-03": ["graph query#backup-vaults", "graph query#protected-items"],
     "AZ-COST-09": ["graph query#policy-assignments"],
-    "AZ-AUTO-02": ["graph query#federated-credentials"],
+    "AZ-AUTO-02": ["graph query#managed-identities", "rest get#federated-credentials"],
     "AZ-AUTO-03": ["graph query#policy-assignments"],
-    "AZ-AIR-03": ["graph query#ai-resources", "graph query#ai-deployments"],
-    "AZ-AIR-06": ["graph query#content-filters"],
+    "AZ-AIR-03": ["graph query#ai-resources", "graph query#ai-accounts", "rest get#deployments"],
+    "AZ-AIR-06": ["graph query#ai-accounts", "rest get#rai-policies"],
     "AZ-OPS-03": ["graph query#monitoring"],
     "AZ-REL-05": ["graph query#autoscale"],
     "AZ-AUTO-01": ["graph query#changes"],
     "AZ-REL-09": ["graph query#chaos"],
+    "AZ-REL-11": ["graph query#backup-vaults", "graph query#site-recovery"],
     "AZ-COST-02": ["rest get#budgets", "rest get#anomaly-alerts"],
 }
 BILLING = ["AZ-COST-02"]
@@ -187,13 +208,17 @@ class Az:
         self.cache = {}
         self.log = {}
         self.rule = "setup"
+        self.tenant = None
 
     def command(self, cli, args):
         name = cli.split("#")[1] if "#" in cli else None
         if cli.startswith("graph query#"):
-            return ["az", "graph", "query", "-q", "// waiq:%s\n%s" % (name, self.queries[name]), "--first", "1000", "--output", "json"]
+            cmd = ["az", "graph", "query", "-q", "// waiq:%s\n%s" % (name, self.queries[name]), "--first", "1000", "--output", "json"]
+            if name in TENANT_SCOPED and self.tenant:
+                cmd += ["--management-groups", self.tenant]
+            return cmd + (["--skip-token", args[0]] if args else [])   # paging (P22)
         if cli.startswith("rest get#"):
-            url = REST[name].format(sub=args[0]) if args else REST[name]
+            url = REST[name].format(sub=args[0], id=args[0].lstrip("/")) if args else REST[name]
             return ["az", "rest", "--method", "get", "--url", url, "--output", "json"]
         return ["az"] + cli.split(" ") + list(args) + ["--output", "json"]
 
@@ -217,6 +242,7 @@ class Az:
                     return out
                 m = re.search(r"\(([A-Za-z_]+)\)", p.stderr) or re.search(r'"code"\s*:\s*"([A-Za-z_]+)"', p.stderr)
                 code = m.group(1) if m else "CliError"
+                code = code if code in KNOWN_CODES else "CliError"   # never copy other text from an error into the bundle (P25)
                 if (code in THROTTLED or "429" in p.stderr) and attempt < 4:
                     time.sleep(delay)
                     delay *= 2
@@ -253,14 +279,26 @@ class Rule:
         rows = out.get("data", []) if isinstance(out, dict) else out
         return rows[0] if rows else {}
 
+    def all_rows(self, name):
+        """Every row of a query that projects one row per item, following skip tokens; None if refused or failed."""
+        rows, token = [], None
+        while True:
+            out = self.maybe("graph query#" + name, [token] if token else [])
+            if out is None:
+                return None
+            rows += out.get("data", []) if isinstance(out, dict) else out
+            token = out.get("skip_token") if isinstance(out, dict) else None
+            if not token:
+                return rows
+
     def pick(self, name, *metrics):
         r = self.row(name)
         return {m: (None if r is None else r.get(m, 0)) for m in metrics}
 
 
 def r_ops01(ctx):
-    total = ctx.pick("resource-count", "resources")["resources"]
-    owned = ctx.pick("owner-tags", "withOwnerTag")["withOwnerTag"]
+    r = ctx.pick("owner-tags", "resources", "withOwnerTag")
+    total, owned = r["resources"], r["withOwnerTag"]
     m = {"resources": total, "withOwnerTag": owned}
     if total and owned is not None:
         m["ownerTagShare"] = owned / total
@@ -347,8 +385,22 @@ def r_cost09(ctx):
     return ctx.pick("policy-assignments", "policyAssignments", "costPolicyAssignments")
 
 
+def per_parent(ctx, query, rest, keep=lambda x: True):
+    """Items under each parent a query lists, read one parent at a time; None if any read failed or was refused."""
+    parents = ctx.all_rows(query)
+    if parents is None:
+        return None
+    n = 0
+    for p in parents:
+        out = ctx.maybe("rest get#" + rest, [p.get("id", "")])
+        if out is None:
+            return None
+        n += sum(1 for x in out.get("value", []) if keep(x))
+    return n
+
+
 def r_auto02(ctx):
-    return ctx.pick("federated-credentials", "federatedCredentials")
+    return {"federatedCredentials": per_parent(ctx, "managed-identities", "federated-credentials")}
 
 
 def r_sec01(ctx):
@@ -369,11 +421,22 @@ def r_sec04(ctx):
 
 
 def r_air03(ctx):
-    return {**ctx.pick("ai-resources", "aiResources", "aiResourcesPublic"), **ctx.pick("ai-deployments", "deployments", "globalDeployments", "dataZoneDeployments")}
+    m = ctx.pick("ai-resources", "aiResources", "aiResourcesPublic")
+    sku = lambda x: str((x.get("sku") or {}).get("name", ""))
+    m["deployments"] = per_parent(ctx, "ai-accounts", "deployments")
+    if m["deployments"] is not None:
+        m["globalDeployments"] = per_parent(ctx, "ai-accounts", "deployments", lambda x: sku(x).startswith("Global"))
+        m["dataZoneDeployments"] = per_parent(ctx, "ai-accounts", "deployments", lambda x: sku(x).startswith("DataZone"))
+    return m
 
 
 def r_air06(ctx):
-    return ctx.pick("content-filters", "customContentFilters")
+    # The built-in Microsoft.Default policies apply everywhere; only custom ones count.
+    return {"customContentFilters": per_parent(ctx, "ai-accounts", "rai-policies", lambda x: not str(x.get("name", "")).startswith("Microsoft."))}
+
+
+def r_rel11(ctx):
+    return {**ctx.pick("backup-vaults", "vaults", "geoRedundantVaults", "crossRegionRestoreVaults"), **ctx.pick("site-recovery", "siteRecoveryItems")}
 
 
 def r_ops03(ctx):
@@ -414,7 +477,7 @@ RULES = [("AZ-OPS-01", r_ops01), ("AZ-OPS-07", r_ops07), ("AZ-SEC-01", r_sec01),
          ("AZ-SEC-04", r_sec04), ("AZ-SEC-05", r_sec05), ("AZ-SEC-07", r_sec07), ("AZ-SEC-08", r_sec08), ("AZ-SEC-09", r_sec09),
          ("AZ-SEC-12", r_sec12), ("AZ-REL-02", r_rel02), ("AZ-REL-03", r_rel03), ("AZ-COST-09", r_cost09), ("AZ-AUTO-02", r_auto02),
          ("AZ-AUTO-03", r_auto03), ("AZ-AIR-03", r_air03), ("AZ-AIR-06", r_air06),
-         ("AZ-OPS-03", r_ops03), ("AZ-REL-05", r_rel05), ("AZ-AUTO-01", r_auto01), ("AZ-REL-09", r_rel09), ("AZ-COST-02", r_cost02)]
+         ("AZ-OPS-03", r_ops03), ("AZ-REL-05", r_rel05), ("AZ-AUTO-01", r_auto01), ("AZ-REL-09", r_rel09), ("AZ-REL-11", r_rel11), ("AZ-COST-02", r_cost02)]
 
 
 def now():
@@ -446,6 +509,8 @@ def run_rule(az, ctx, rid, fn):
         return {"rule": rid, "status": "not-permitted", "reason": ("Read refused: %s (%s)" % (e.cli, e.code))[:300]}
     except OutOfTime:
         return {"rule": rid, "status": "error", "reason": "The time budget ran out before this check finished"}
+    except (KeyError, TypeError, AttributeError, ValueError, IndexError) as e:   # an unexpected reply shape
+        return {"rule": rid, "status": "error", "reason": ("Unexpected reply (%s)" % type(e).__name__)[:300]}
     except Failed as e:
         return {"rule": rid, "status": "error", "reason": ("%s failed (%s)" % (e.cli, e.code))[:300]}
     if not m:
@@ -458,6 +523,14 @@ def run_rule(az, ctx, rid, fn):
     if notes:
         sig["reason"] = ("Some reads were " + "; ".join(notes))[:300]
     return sig
+
+
+def scope_hash(scope_id, key):
+    """A keyed hash of the scope id (practice review D5). With the consultant's engagement key the same scope gives the
+    same hash in every file of the engagement; without one, a random key is used and discarded, so the hash links to
+    nothing. Either way the id cannot be recovered by hashing candidate ids."""
+    k = key.encode("utf-8") if key else secrets.token_bytes(32)
+    return hmac.new(k, scope_id.encode("utf-8"), hashlib.sha256).hexdigest()[:16]
 
 
 def grant(states):
@@ -474,7 +547,8 @@ def main(argv=None):
     ap.add_argument("--out", default="waiq-azure.json", help="where to write the bundle (default waiq-azure.json)")
     ap.add_argument("--owner-tags", default=DEFAULT_OWNER_TAGS, help="tag keys that name an accountable owner, case-insensitive")
     ap.add_argument("--time-budget", type=int, default=1200, help="seconds before the collector stops reading (default 1200)")
-    ap.add_argument("--skip-billing", action="store_true", help="skip the billing checks, the optional second grant (E9)")
+    ap.add_argument("--billing", action="store_true", help="also run the billing checks; needs the optional billing grant (E9)")
+    ap.add_argument("--engagement-key", help="the key the LTM consultant gave you; it links this file to the review without revealing the scope id")
     ap.add_argument("--dry-run", action="store_true", help="list every call and query it would make, then stop without calling Azure")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
@@ -496,6 +570,7 @@ def main(argv=None):
     az = Az(a.time_budget, queries)
     try:
         tenant = az.call("account show")["tenantId"]
+        az.tenant = tenant
         out = az.call("graph query#locations")
         rows = out.get("data", []) if isinstance(out, dict) else out
         locations = int(rows[0].get("locations", 0)) if rows else 0
@@ -504,13 +579,18 @@ def main(argv=None):
         return 2
     az.rule = "AZ-SEC-09"   # the subscription list is read once, under a rule that declares it
     try:
-        subs = az.call("graph query#subscriptions")
-        subscriptions = [r["subscriptionId"] for r in (subs.get("data", []) if isinstance(subs, dict) else subs)]
+        subscriptions, token = [], None
+        while True:   # more than 1,000 subscriptions are read page by page (P22)
+            subs = az.call("graph query#subscriptions", [token] if token else [])
+            subscriptions += [r["subscriptionId"] for r in (subs.get("data", []) if isinstance(subs, dict) else subs)]
+            token = subs.get("skip_token") if isinstance(subs, dict) else None
+            if not token:
+                break
     except (Refused, Failed):
         subscriptions = None   # not readable: subscription counts are left out rather than reported as zero
     signals = []
     for rid, fn in RULES:
-        if a.skip_billing and rid in BILLING:
+        if not a.billing and rid in BILLING:
             continue
         signals.append(run_rule(az, Rule(az, subscriptions), rid, fn))
         sys.stderr.write("  %-11s %s\n" % (rid, signals[-1]["status"]))
@@ -520,7 +600,7 @@ def main(argv=None):
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
         "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "azure",
-        "scope": {"kind": "tenant", "hash": hashlib.sha256(tenant.encode()).hexdigest()[:16], "regions": locations},
+        "scope": {"kind": "tenant", "hash": scope_hash(tenant, a.engagement_key), "regions": locations},
         "permissions": {"base": base, "billing": billing},
         "signals": signals,
     }

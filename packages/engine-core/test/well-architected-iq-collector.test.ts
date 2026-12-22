@@ -39,7 +39,10 @@ function runCollector(fixture: string, extra: string[] = [], cloud: CollectorClo
   chmodSync(join(dir, cli), 0o755);
   const out = join(dir, 'bundle.json');
   const log = join(dir, 'calls.log');
-  execFileSync('python3', [SCRIPT_OF[cloud], '--out', out, ...extra], {
+  // Tests run billing unless 'NO_BILLING' is passed (billing is opt-in, D4), with a fixed engagement key so bundles are stable (D5).
+  const noBilling = extra.includes('NO_BILLING');
+  const args = [...(noBilling ? [] : ['--billing']), ...(extra.includes('--engagement-key') ? [] : ['--engagement-key', 'waiq-test-key']), ...extra.filter(x => x !== 'NO_BILLING')];
+  execFileSync('python3', [SCRIPT_OF[cloud], '--out', out, ...args], {
     env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, WAIQ_FIXTURE: fixture, WAIQ_CALLLOG: log, WAIQ_NOW: NOW },
     stdio: 'pipe'
   });
@@ -106,7 +109,7 @@ describe('AWS collector (W3a)', () => {
     const m = (run: typeof good, rule: string) => run.bundle.signals.find(s => s.rule === rule)!;
     expect(m(good, 'AWS-OPS-01').metrics).toEqual({ taggedResources: 4, withOwnerTag: 4, ownerTagShare: 1 });
     expect(m(poor, 'AWS-OPS-01').metrics).toMatchObject({ ownerTagShare: 0.1 });
-    expect(m(poor, 'AWS-SEC-02').metrics).toEqual({ rootMfa: false, consoleUsers: 1, consoleUsersWithoutMfa: 1, usersWithActiveKeys: 1, samlProviders: 0, identityCenter: false });
+    expect(m(poor, 'AWS-SEC-02').metrics).toEqual({ rootMfa: false, rootCredentialsPresent: true, consoleUsers: 1, consoleUsersWithoutMfa: 1, usersWithActiveKeys: 1, samlProviders: 0, identityCenter: false });
     expect(m(poor, 'AWS-SEC-09').metrics).toMatchObject({ multiRegionTrailLogging: false, regionsWithoutGuardDuty: 2 });
     expect(m(poor, 'AWS-OPS-07').metrics).toEqual({ inOrganization: false });
     // poor.json throttles the first EBS default-encryption read; the collector retries and still collects.
@@ -326,16 +329,24 @@ describe('collector rules data', () => {
       expect((c.evidence as any).automated?.[r.cloud]?.length, r.id).toBeGreaterThan(0);
       for (const k of r.text.match(/\{(\w+)%?\}/g) ?? []) expect(k.replace(/[{}%]/g, '') in r.metrics, `${r.id} ${k}`).toBe(true);
       expect(r.verified, `${r.id}: verified needs a sandbox run (E8)`).toBe(false);
-      const home = { aws: 'https://docs.aws.amazon.com/', azure: 'https://learn.microsoft.com/', gcp: 'https://cloud.google.com/', oci: 'https://docs.oracle.com/' }[r.cloud as CollectorCloud];
-      expect(r.docs.length && r.docs.every(u => u.startsWith(home)), r.id).toBe(true);
+      const home = { aws: 'https://docs.aws.amazon.com/', azure: 'https://learn.microsoft.com/', gcp: 'https://docs.cloud.google.com/', oci: 'https://docs.oracle.com/' }[r.cloud as CollectorCloud];
+      // Google's product docs moved to docs.cloud.google.com; the gcloud reference stays on cloud.google.com/sdk.
+      expect(r.docs.length && r.docs.every(u => u.startsWith(home) || (r.cloud === 'gcp' && u.startsWith('https://cloud.google.com/sdk/'))), r.id).toBe(true);
     }
   });
   it('ranges: a metric not read sets no bound, and several conditions narrow', () => {
     const r = RULE.get('AWS-SEC-09')!;
     expect(rangeOf(r, {})).toEqual({ min: 0, max: 4 });
     expect(rangeOf(r, { multiRegionTrailLogging: true, regions: 2, regionsWithoutGuardDuty: 0 })).toEqual({ min: 1, max: 4 });
-    expect(rangeOf(r, { multiRegionTrailLogging: true, regions: 2, regionsWithoutGuardDuty: 1 })).toEqual({ min: 0, max: 1 });
-    expect(rangeOf(r, { multiRegionTrailLogging: true, regions: 2, regionsWithoutGuardDuty: 2 })).toEqual({ min: 0, max: 0 });
+    // Practice review (D1, P10): GuardDuty gaps inform only, since third-party detection is valid; a missing trail still caps at 0.
+    expect(rangeOf(r, { multiRegionTrailLogging: true, regions: 2, regionsWithoutGuardDuty: 2 })).toEqual({ min: 0, max: 4 });
+    expect(rangeOf(r, { multiRegionTrailLogging: false, regions: 2, regionsWithoutGuardDuty: 0 })).toEqual({ min: 0, max: 0 });
+    const s12 = RULE.get('AWS-SEC-12')!;
+    expect(rangeOf(s12, { publicBuckets: 1 })).toEqual({ min: 0, max: 3 });
+    expect(rangeOf(s12, { publicBuckets: 1, accountBlockPublicAccess: false })).toEqual({ min: 0, max: 2 });
+    const s02 = RULE.get('AWS-SEC-02')!;
+    expect(rangeOf(s02, { rootMfa: false, rootCredentialsPresent: false })).toEqual({ min: 0, max: 4 });
+    expect(rangeOf(s02, { rootMfa: false, rootCredentialsPresent: true })).toEqual({ min: 0, max: 1 });
   });
   it('the heuristics behind the rules are in the claims register', () => {
     for (const id of COLLECTOR_RULES.claimIds) expect((register as any).claims.some((c: any) => c.id === id), id).toBe(true);
@@ -373,11 +384,11 @@ describe('Azure collector (W3b)', () => {
   it('only ever runs read operations: Resource Graph queries, GET requests and list or show commands', () => {
     for (const run of [azGood, azPoor, azDenied]) for (const c of run.calls) {
       if (c.query !== undefined) {
-        // Every query ends in a summary or projects subscription ids; none can change anything (Resource Graph is read-only).
-        expect(c.query, c.cli).toMatch(/\| (summarize|project subscriptionId)/);
+        // Every query ends in a summary or projects ids into the script's memory; none can change anything (Resource Graph is read-only).
+        expect(c.query, c.cli).toMatch(/\| (summarize|project subscriptionId$|project id$)/);
       } else if (c.method !== undefined) {
         expect(c.method).toBe('get');
-        expect(c.url).toMatch(/^https:\/\/(graph\.microsoft\.com\/v1\.0\/|management\.azure\.com\/subscriptions\/[^/]+\/providers\/Microsoft\.(Consumption\/budgets|CostManagement\/scheduledActions)\?)/);
+        expect(c.url).toMatch(/^https:\/\/(graph\.microsoft\.com\/v1\.0\/|management\.azure\.com\/subscriptions\/[^/]+\/(providers\/Microsoft\.(Consumption\/budgets|CostManagement\/scheduledActions)|resourceGroups\/[^/]+\/providers\/Microsoft\.(CognitiveServices\/accounts\/[^/]+\/(deployments|raiPolicies)|ManagedIdentity\/userAssignedIdentities\/[^/]+\/federatedIdentityCredentials))\?)/);
       } else expect(['list', 'show']).toContain(c.cli.split(' ').at(-1));
     }
   });
@@ -385,7 +396,13 @@ describe('Azure collector (W3b)', () => {
   it('the published access file matches the rules (npm run build:well-architected-iq-questions)', () => {
     const file = join(ROOT, 'Accelerators', 'assets', 'well-architected-iq', 'collectors', 'azure-read-access.json');
     expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(azureReadAccess());
-    expect(azureReadAccess().azureRoles.map(r => r.role)).toEqual(['Reader']);
+    // Least privilege (D3): a custom role that reads configuration but not log or telemetry data, and Security Reader in Entra ID.
+    const access = azureReadAccess();
+    expect(access.azureRoles.map(r => r.role)).toEqual(['LTM Well-Architected IQ Reader (the custom role above)']);
+    expect(access.customRole.Actions).toEqual(['*/read']);
+    expect(access.customRole.NotActions).toContain('Microsoft.OperationalInsights/workspaces/query/*/read');
+    expect(access.customRole.DataActions).toEqual([]);
+    expect(access.entraIdRoles.map(r => r.role)).toEqual(['Security Reader']);
   });
 
   it('writes bundles the server accepts, for a tenant scope', () => {
@@ -415,7 +432,8 @@ describe('Azure collector (W3b)', () => {
     const ranges = (run: typeof azGood) => Object.fromEntries(run.bundle.signals.filter(s => s.metrics).map(s => [s.rule, rangeOf(RULE.get(s.rule)!, s.metrics!)]))
     const poorR = ranges(azPoor);
     expect(Object.entries(poorR).filter(([, r]) => r.max < 4).map(([k, r]) => `${k} ${r.max}`).sort()).toEqual([
-      'AZ-AUTO-03 1', 'AZ-COST-09 1', 'AZ-OPS-01 1', 'AZ-OPS-07 1', 'AZ-SEC-02 1', 'AZ-SEC-05 1', 'AZ-SEC-07 1', 'AZ-SEC-09 0', 'AZ-SEC-12 2'
+      // Practice review (D1): OPS-01 has one cap at level 2; SEC-02 informs only; SEC-09 caps on the log export, not Defender.
+      'AZ-AUTO-03 1', 'AZ-COST-09 1', 'AZ-OPS-01 2', 'AZ-OPS-07 1', 'AZ-SEC-05 1', 'AZ-SEC-07 1', 'AZ-SEC-09 1', 'AZ-SEC-12 2'
     ]);
     expect(Object.values(ranges(azGood)).every(r => r.min === 0 && r.max === 4)).toBe(true);
   });
@@ -438,8 +456,12 @@ describe('Azure collector (W3b)', () => {
     expect(p.ok ? [] : p.errors).toEqual([]);
     const r = evaluateWellArchitectedIq(input);
     const d = (cloud: string) => r.cloudData!.disagreements.filter(x => x.cloud === cloud).map(x => `${x.control} ${x.max}`);
-    expect(d('azure')).toEqual(['OPS-01 1', 'OPS-07 1', 'SEC-02 1', 'SEC-05 1', 'SEC-07 1', 'SEC-09 0', 'SEC-12 2', 'COST-09 1', 'AUTO-03 1']);
-    expect(d('aws')).toContain('SEC-09 0');
+    expect(d('azure')).toEqual(['OPS-01 2', 'OPS-07 1', 'SEC-05 1', 'SEC-07 1', 'SEC-09 1', 'SEC-12 2', 'COST-09 1', 'AUTO-03 1']);
+    expect(d('aws')).toContain('SEC-09 0');   // no logging multi-Region trail still caps at 0
+    // D6: an AWS bundle read in one account says so; a tenant-wide Azure bundle does not.
+    const texts = (cloud: string) => r.cloudData!.disagreements.filter(x => x.cloud === cloud).map(x => x.text);
+    expect(texts('aws').every(t => t.endsWith('Read from one AWS account, not the whole estate.'))).toBe(true);
+    expect(texts('azure').some(t => t.includes('one AWS account'))).toBe(false);
     const strip = { ...input, bundles: undefined, answers: Object.fromEntries(Object.entries(input.answers).map(([k, a]) => [k, { ...a, overrideReason: undefined }])) };
     expect(r.overall.score).toBe(evaluateWellArchitectedIq(strip).overall.score);
   });
@@ -453,7 +475,8 @@ const W3C = {
     setupKeys: ['organizations list', 'projects list|--filter=lifecycleState:ACTIVE'],
     refusal: 'ERROR: (gcloud) PERMISSION_DENIED: The caller does not have permission',
     secrets: ['123456789012', 'contoso', 'alice', 'bob', 'gcp-admins', 'gserviceaccount', 'projects/', 'folders/'],
-    poorBounds: ['GCP-AUTO-03 1', 'GCP-COST-09 1', 'GCP-OPS-01 1', 'GCP-OPS-07 1', 'GCP-SEC-05 1', 'GCP-SEC-12 1'],
+    // Practice review (D1): OPS-01 caps at 2; SEC-05 informs only; a public bucket caps at 3, prevention not enforced at 2.
+    poorBounds: ['GCP-AUTO-03 1', 'GCP-COST-09 1', 'GCP-OPS-01 2', 'GCP-OPS-07 1', 'GCP-SEC-12 2'],
     throttled: 'secrets list',
     verbs: (c: any) => c.cli.split(' ').at(-1)
   },
@@ -462,7 +485,8 @@ const W3C = {
     setupKeys: ['iam region-subscription list', 'iam compartment list'],
     refusal: 'ServiceError: {"code": "NotAuthorizedOrNotFound", "status": 404}',
     secrets: ['ocid1', 'contoso', 'alice', 'bob', 'uk-london', 'FAULT-DOMAIN', 'fingerprint'],
-    poorBounds: ['OCI-COST-09 1', 'OCI-OPS-01 1', 'OCI-OPS-07 2', 'OCI-SEC-02 1', 'OCI-SEC-05 1', 'OCI-SEC-09 0', 'OCI-SEC-12 1'],
+    // Practice review (D1): OPS-01 caps at 2; SEC-02, SEC-05 and SEC-09 inform only; a public bucket caps at 3.
+    poorBounds: ['OCI-COST-09 1', 'OCI-OPS-01 2', 'OCI-OPS-07 2', 'OCI-SEC-12 3'],
     throttled: 'audit config get',
     verbs: (c: any) => c.cli.split(' ').at(-1)
   }
@@ -562,8 +586,8 @@ describe('Four clouds together (W3c)', () => {
     expect(parsed.ok ? [] : parsed.errors).toEqual([]);
     const r = evaluateWellArchitectedIq(input);
     const d = (cloud: string) => r.cloudData!.disagreements.filter(x => x.cloud === cloud).map(x => `${x.control} ${x.max}`).sort();
-    expect(d('gcp')).toEqual(['AUTO-03 1', 'COST-09 1', 'OPS-01 1', 'OPS-07 1', 'SEC-05 1', 'SEC-12 1']);
-    expect(d('oci')).toEqual(['COST-09 1', 'OPS-01 1', 'OPS-07 2', 'SEC-02 1', 'SEC-05 1', 'SEC-09 0', 'SEC-12 1']);
+    expect(d('gcp')).toEqual(['AUTO-03 1', 'COST-09 1', 'OPS-01 2', 'OPS-07 1', 'SEC-12 2']);
+    expect(d('oci')).toEqual(['COST-09 1', 'OPS-01 2', 'OPS-07 2']);   // SEC-12 caps at 3, the stated level
     expect(r.cloudData!.bundles.map(b => b.cloud).sort()).toEqual(['aws', 'azure', 'gcp', 'oci']);
     expect(r.overall.score).toBe(evaluateWellArchitectedIq({ ...input, bundles: undefined }).overall.score);
   });
@@ -586,15 +610,16 @@ describe('Billing grant (W3d, E9)', () => {
     const base = awsReadPolicy().Statement[0].Action;
     const billing = awsBillingPolicy().Statement[0].Action;
     expect(billing.filter(a => base.includes(a))).toEqual([]);
-    expect(billing.every(a => /^(ce|budgets|bcm-data-exports):(Get|List|View)[A-Za-z]+$/.test(a))).toBe(true);
+    expect(billing.every(a => /^(ce|budgets|bcm-data-exports|aws-portal):(Get|List|View)[A-Za-z]+$/.test(a))).toBe(true);
+    expect(billing).toContain('aws-portal:ViewBilling');   // budgets reads need it as well as budgets:ViewBudget (P17)
     expect(JSON.parse(readFileSync(join(COLLECTORS_DIR, 'aws-billing-policy.json'), 'utf8'))).toEqual(awsBillingPolicy());
     for (const a of [azureReadAccess(), gcpReadAccess(), ociReadPolicy()]) expect(a.billing.optional).toBe(true);
   });
 
   describe.each(['aws', 'azure', 'gcp', 'oci'] as const)('%s', cloud => {
     const ids = BILLING.filter(r => r.cloud === cloud).map(r => r.id).sort();
-    it('--skip-billing makes no billing call and records billing as not requested', () => {
-      const run = runCollector(join(FX, fxOf[cloud]), [...extraOf(cloud), '--skip-billing'], cloud);
+    it('without --billing it makes no billing call and records billing as not requested', () => {
+      const run = runCollector(join(FX, fxOf[cloud]), [...extraOf(cloud), 'NO_BILLING'], cloud);
       expect(run.bundle.permissions).toMatchObject({ base: 'granted', billing: 'not-requested' });
       expect(run.bundle.signals.filter(s => ids.includes(s.rule))).toEqual([]);
       const billingCalls = new Set(BILLING.filter(r => r.cloud === cloud).flatMap(r => r.calls.map(c => c.cli)));
@@ -620,8 +645,13 @@ describe('Billing grant (W3d, E9)', () => {
 
   it('writes shares, never amounts, from the AWS cost data', () => {
     const run = runCollector(join(FX, 'good.json'));
-    expect(run.bundle.signals.find(s => s.rule === 'AWS-COST-01')!.metrics).toEqual({ ownerTagActive: true, allocatedShare: 0.9 });
-    for (const t of ['9000', '1000', '12000', 'USD', 'Owner$', 'contoso-monthly', 'contoso-carbon']) expect(run.text.includes(t), t).toBe(false);
+    // 1 - untagged / total, from two ungrouped totals (practice review P21): no tag value reaches the script.
+    expect(run.bundle.signals.find(s => s.rule === 'AWS-COST-01')!.metrics).toEqual({ ownerTagActive: true, ownerTagsActive: 1, allocatedShare: 0.9, costExports: 1 });
+    const ce = run.calls.filter(c => c.cli === 'ce get-cost-and-usage');
+    expect(ce.length).toBe(2);
+    for (const c of [...ce, ...run.calls.filter(c => /^(budgets|bcm-data-exports) /.test(c.cli))]) expect(c.region, c.cli).toBe('us-east-1');
+    expect(ce.every(c => !c.args.includes('--group-by') && c.args.join(' ').includes('"Credit"'))).toBe(true);
+    for (const t of ['9000', '10000', '1000', '12000', 'USD', 'Owner$', 'contoso-monthly', 'contoso-carbon', 'contoso-cur']) expect(run.text.includes(t), t).toBe(false);
   });
 });
 
@@ -643,7 +673,140 @@ describe('Remaining checks (W3d)', () => {
     const m = (id: string) => run.bundle.signals.find(s => s.rule === id)!.metrics;
     expect(m('AWS-AUTO-01')).toEqual({ stacks: 0, writeEventsSampled: 10, consoleWriteShare: 0.8 });
     expect(m('AWS-COST-02')).toEqual({ budgets: 0, budgetsWithForecast: 0, anomalyMonitors: 0, anomalySubscriptions: 0 });
-    expect(m('AWS-COST-01')).toEqual({ ownerTagActive: false });
+    expect(m('AWS-COST-01')).toEqual({ ownerTagActive: false, ownerTagsActive: 0, costExports: 0 });
     expect(run.text.includes('alice')).toBe(false);
+  });
+});
+
+/* ----------------------- Practice review fixes (W3e, decisions D1-D8) ----------------------- */
+
+describe('Practice review fixes (W3e)', () => {
+  const fixtureWith = (base: string, change: (r: Record<string, any>) => void) => {
+    const fx = JSON.parse(readFileSync(join(FX, base), 'utf8'));
+    change(fx.responses);
+    const dir = mkdtempSync(join(tmpdir(), 'waiq-fx-'));
+    writeFileSync(join(dir, 'f.json'), JSON.stringify(fx));
+    return { file: join(dir, 'f.json'), done: () => rmSync(dir, { recursive: true, force: true }) };
+  };
+  const sig = (run: ReturnType<typeof runCollector>, id: string) => run.bundle.signals.find(s => s.rule === id)!;
+
+  it('hashes the scope with the engagement key: the same key matches, and without one the hash links to nothing (D5)', () => {
+    const a = runCollector(join(FX, 'poor.json'), ['--engagement-key', 'k1']).bundle.scope.hash;
+    const b = runCollector(join(FX, 'poor.json'), ['--engagement-key', 'k1']).bundle.scope.hash;
+    const c = runCollector(join(FX, 'poor.json'), ['--engagement-key', 'k2']).bundle.scope.hash;
+    expect(a).toBe(b);
+    expect(a).not.toBe(c);
+    expect(a).toMatch(/^[0-9a-f]{16}$/);
+    // The plain hash of the account id, which anyone could compute, is not what the bundle carries.
+    const plain = execFileSync('python3', ['-c', 'import hashlib;print(hashlib.sha256(b"123456789012").hexdigest()[:16])']).toString().trim();
+    expect(a).not.toBe(plain);
+    // Without a key a random one is used and discarded, so two runs do not match.
+    const r1 = runCollector(join(FX, 'poor.json'), ['--engagement-key', '']).bundle.scope.hash;
+    const r2 = runCollector(join(FX, 'poor.json'), ['--engagement-key', '']).bundle.scope.hash;
+    expect(r1).not.toBe(r2);
+  }, 60_000);
+
+  it('reads Azure policy and role assignments from the tenant root management group (P2)', () => {
+    const run = runCollector(join(FX, 'azure-poor.json'), [], 'azure');
+    for (const c of run.calls.filter(c => c.query !== undefined)) {
+      const scoped = ['graph query#policy-assignments', 'graph query#owner-assignments'].includes(c.cli);
+      expect(c.options.includes('--management-groups'), c.cli).toBe(scoped);
+    }
+  });
+
+  it('pages through more than 1,000 Azure subscriptions (P22)', () => {
+    const fx = fixtureWith('azure-poor.json', r => {
+      r['graph query#subscriptions'] = { out: { data: [{ subscriptionId: 'a1b2c3d4-1111-4111-8111-contososub001' }], skip_token: 'page2' } };
+      r['graph query#subscriptions|page2'] = { out: { data: [{ subscriptionId: 'a1b2c3d4-2222-4222-8222-contososub002' }, { subscriptionId: 'a1b2c3d4-3333-4333-8333-contososub003' }] } };
+    });
+    const run = runCollector(fx.file, [], 'azure');
+    fx.done();
+    expect(run.calls.filter(c => c.cli === 'graph query#subscriptions').length).toBe(2);
+    expect(sig(run, 'AZ-SEC-09').metrics!.subscriptions).toBe(3);
+  });
+
+  it('a Google Cloud billing API switched off fails that check only, and never reads as no budgets (P18)', () => {
+    const fx = fixtureWith('gcp-good.json', r => {
+      r['billing projects describe'] = { err: 'ERROR: (gcloud.billing.projects.describe) Cloud Billing API has not been used in project contoso-prod before or it is disabled. SERVICE_DISABLED' };
+    });
+    const run = runCollector(fx.file, [], 'gcp');
+    fx.done();
+    expect(sig(run, 'GCP-COST-02').status).toBe('error');
+    expect(sig(run, 'GCP-COST-02').metrics).toBeUndefined();
+    expect(run.bundle.signals.filter(s => s.rule !== 'GCP-COST-02').every(s => s.status === 'collected')).toBe(true);
+  });
+
+  it('an unexpected reply fails one check, never the run', () => {
+    const fx = fixtureWith('gcp-good.json', r => { r['billing projects describe'] = { out: [] }; });
+    const run = runCollector(fx.file, [], 'gcp');
+    fx.done();
+    expect(sig(run, 'GCP-COST-02').status).toBe('error');
+    expect(run.bundle.signals.length).toBe(COLLECTOR_RULES.rules.filter(r => r.cloud === 'gcp').length);
+  });
+
+  it('a Google Cloud organisation the identity cannot list sets no cap, and the policy checks are not permitted (P5)', () => {
+    const fx = fixtureWith('gcp-poor.json', r => {
+      r['organizations list'] = { err: 'ERROR: PERMISSION_DENIED: does not have permission' };
+      r['projects list|--filter=lifecycleState:ACTIVE'] = { out: [{ projectId: 'contoso-prod', parent: { type: 'folder', id: '42' } }] };
+    });
+    const run = runCollector(fx.file, [], 'gcp');
+    fx.done();
+    expect(sig(run, 'GCP-OPS-07').metrics).toEqual({ projects: 1 });
+    for (const id of ['GCP-AUTO-03', 'GCP-COST-09']) expect(sig(run, id).status, id).not.toBe('not-enabled');
+  });
+
+  it('reads Google Cloud policy constraints on folders and projects, not the organisation alone (P3)', () => {
+    const fx = fixtureWith('gcp-poor.json', r => {
+      r['resource-manager folders list'] = { out: [{ name: 'folders/42' }] };
+      r['resource-manager org-policies list|--folder=42'] = { out: [{ constraint: 'constraints/gcp.resourceLocations' }] };
+    });
+    const run = runCollector(fx.file, [], 'gcp');
+    fx.done();
+    expect(sig(run, 'GCP-COST-09').metrics).toEqual({ orgPolicies: 1, resourceLocationsPolicy: true });
+    expect(rangeOf(RULE.get('GCP-COST-09')!, sig(run, 'GCP-COST-09').metrics!).max).toBe(4);
+  });
+
+  it('pages OCI Search beyond 1,000 results and counts workload types only (P16, P6)', () => {
+    const item = (t: string, c = 'ocid1.tenancy.oc1..aaaacontoso') => ({ 'resource-type': t, 'compartment-id': c, 'freeform-tags': {}, 'defined-tags': {}, 'lifecycle-state': 'ACTIVE' });
+    const fx = fixtureWith('oci-poor.json', r => {
+      r['search resource structured-search'] = { out: { data: { items: [item('Instance'), item('Budget'), item('EventRule')] }, 'opc-next-page': 'p2' } };
+      r['search resource structured-search|--region uk-london-1 --query-text query all resources where lifeCycleState != \'TERMINATED\' && lifeCycleState != \'DELETED\' --limit 1000 --page p2'] =
+        { out: { data: { items: [item('Instance'), item('Volume', 'ocid1.compartment.oc1..aaaaprodcontoso')] } } };
+      r['search resource structured-search|--region eu-frankfurt-1 --query-text query all resources where lifeCycleState != \'TERMINATED\' && lifeCycleState != \'DELETED\' --limit 1000 --page p2'] = { out: { data: { items: [] } } };
+    });
+    const run = runCollector(fx.file, ['--tenancy', 'ocid1.tenancy.oc1..aaaacontoso'], 'oci');
+    fx.done();
+    // Two regions, two pages each: an instance in the root per page 1, and a volume in a child compartment on London's page 2.
+    expect(sig(run, 'OCI-OPS-01').metrics).toMatchObject({ resources: 4 });
+    expect(sig(run, 'OCI-OPS-07').metrics).toMatchObject({ resourcesInRootCompartment: 3 });
+  });
+
+  it('reads OCI instance spread per region, with the read verb (P14)', () => {
+    expect(RULE.get('OCI-REL-02')!.calls.find(c => c.cli === 'compute instance list')!.action).toBe('read instances');
+    expect(ociReadPolicy().statements).toContain('Allow group <reviewer-group> to read instances in tenancy');
+    const fx = fixtureWith('oci-poor.json', r => {
+      r['compute instance list'] = { out: { data: [
+        { 'availability-domain': 'Xyz:UK-LONDON-1-AD-1', 'fault-domain': 'FAULT-DOMAIN-1', 'lifecycle-state': 'RUNNING' },
+        { 'availability-domain': 'Xyz:UK-LONDON-1-AD-1', 'fault-domain': 'FAULT-DOMAIN-1', 'lifecycle-state': 'RUNNING' },
+        { 'availability-domain': 'Xyz:UK-LONDON-1-AD-1', 'fault-domain': 'FAULT-DOMAIN-2', 'lifecycle-state': 'TERMINATED' }
+      ] } };
+    });
+    const run = runCollector(fx.file, ['--tenancy', 'ocid1.tenancy.oc1..aaaacontoso'], 'oci');
+    fx.done();
+    expect(sig(run, 'OCI-REL-02').metrics).toMatchObject({ regionsWithInstances: 1, regionsUsingOneAvailabilityDomain: 1, availabilityDomainsWithOneFaultDomain: 1 });
+  });
+
+  it('ships least-privilege Google Cloud access: no basic Viewer and no Logs Viewer (D3)', () => {
+    const access = gcpReadAccess();
+    expect(access.roles).not.toContain('roles/viewer');
+    expect(access.roles).not.toContain('roles/logging.viewer');
+    expect(access.roles).toContain('roles/storage.bucketViewer');
+    expect(access.customRole.includedPermissions).toEqual(['logging.sinks.get', 'logging.sinks.list']);
+  });
+
+  it('every check the practice review moved to inform only sets no cap (D1)', () => {
+    for (const id of ['AZ-SEC-02', 'OCI-SEC-02', 'GCP-SEC-05', 'OCI-SEC-05', 'OCI-SEC-09']) expect(RULE.get(id)!.levels, id).toEqual([]);
+    for (const id of ['AWS-OPS-01', 'AZ-OPS-01', 'GCP-OPS-01', 'OCI-OPS-01']) expect(RULE.get(id)!.levels.map(l => l.max), id).toEqual([2]);
+    for (const id of ['AZ-REL-11', 'GCP-REL-11']) expect([RULE.get(id)!.use, RULE.get(id)!.levels]).toEqual(['corroborate', []]);
   });
 });

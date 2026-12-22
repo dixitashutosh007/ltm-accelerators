@@ -20,12 +20,16 @@ for a in argv:
 rest = argv[len(words):]
 if words[:2] == ["graph", "query"]:
     q = rest[rest.index("-q") + 1]
-    keys = ["graph query#" + re.search(r"// waiq:([\w-]+)", q).group(1)]
-    log = {"cli": keys[0], "query": q}
+    name = "graph query#" + re.search(r"// waiq:([\w-]+)", q).group(1)
+    page = rest[rest.index("--skip-token") + 1] if "--skip-token" in rest else None
+    keys = [name + "|" + page] if page else [name]   # a later page is keyed by its skip token
+    log = {"cli": name, "query": q, "options": [x for x in rest if x in ("--management-groups", "--skip-token")]}
 elif words[:1] == ["rest"]:
     url = rest[rest.index("--url") + 1]
     name = "conditional-access" if "conditionalAccess/policies" in url else "security-defaults" if "SecurityDefaults" in url else \
-        "budgets" if "Consumption/budgets" in url else "anomaly-alerts" if "scheduledActions" in url else "unknown"
+        "budgets" if "Consumption/budgets" in url else "anomaly-alerts" if "scheduledActions" in url else \
+        "deployments" if "/deployments?" in url else "rai-policies" if "/raiPolicies?" in url else \
+        "federated-credentials" if "/federatedIdentityCredentials?" in url else "unknown"
     keys = ["rest get#" + name]
     log = {"cli": keys[0], "method": rest[rest.index("--method") + 1], "url": url}
 else:

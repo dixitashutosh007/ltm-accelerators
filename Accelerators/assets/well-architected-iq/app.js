@@ -172,6 +172,16 @@
       differsFromProposal(qid) ? h('div', null, h('label', { for: 'over-' + qid }, 'Reason for a different answer (required before the client view)'),
         h('textarea', { id: 'over-' + qid, maxlength: '1000', oninput: function (e) { a.overrideReason = e.target.value; } }, a.overrideReason || '')) : null);
   }
+  // A random key per assessment (practice review D5): the collector hashes the scope id with it, so files from one
+  // engagement match each other and the id cannot be recovered. It is saved with the assessment, never in a bundle.
+  function engagementKey() {
+    if (!state.engagementKey) {
+      var bytes = new Uint8Array(12);
+      window.crypto.getRandomValues(bytes);
+      state.engagementKey = Array.prototype.map.call(bytes, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }
+    return state.engagementKey;
+  }
   function cloudDataCard() {
     var clouds = state.setup.clouds;
     var loaded = Object.keys(state.bundles || {}).filter(function (c) { return clouds.indexOf(c) >= 0; });
@@ -183,7 +193,7 @@
         if (!COLLECTORS[c]) return h('li', null, CLOUDS[c] + ': collector to follow in a later step.');
         return h('li', null, CLOUDS[c] + ': ', h('a', { href: COLLECTORS[c].script, download: '' }, 'collector script'), ' and ', h('a', { href: COLLECTORS[c].policy, download: '' }, 'read-only permissions'),
           COLLECTORS[c].billing ? [', with the optional ', h('a', { href: COLLECTORS[c].billing, download: '' }, 'billing permissions')] : null,
-          ' (in ' + COLLECTORS[c].shell + ': python3 collect-' + c + '.py --out waiq-' + c + '.json; add --skip-billing to leave out the billing checks)');
+          ' (in ' + COLLECTORS[c].shell + ': python3 collect-' + c + '.py --out waiq-' + c + '.json --engagement-key ' + engagementKey() + '; add --billing to run the billing checks too)');
       })),
       loaded.length ? h('ul', { class: 'plain bundles' }, loaded.map(function (c) {
         var b = state.bundles[c];
@@ -675,7 +685,7 @@
   /* ------------------------------ save and load ----------------------------- */
 
   function saveFile() {
-    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, setup: state.setup, answers: state.answers, bundles: state.bundles || {} };
+    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, setup: state.setup, answers: state.answers, bundles: state.bundles || {}, engagementKey: state.engagementKey || null };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -694,7 +704,7 @@
       try {
         var data = JSON.parse(String(reader.result));
         if (!data || data.format !== FILE_FORMAT || !data.setup || !data.answers) throw new Error('not an assessment file');
-        state = { client: data.client || '', setup: data.setup, answers: data.answers, bundles: data.bundles || {}, cloud: null, step: null, result: null, view: 'consultant', errors: null };
+        state = { client: data.client || '', setup: data.setup, answers: data.answers, bundles: data.bundles || {}, engagementKey: typeof data.engagementKey === 'string' && /^[0-9a-f]{24}$/.test(data.engagementKey) ? data.engagementKey : null, cloud: null, step: null, result: null, view: 'consultant', errors: null };
         state.step = pillarsAsked()[0].id;
         render('step-h');
         announce('Assessment loaded' + (data.catalogueVersion !== schema.catalogueVersion ? '; it was saved with catalogue ' + data.catalogueVersion + ', so check the answers' : '') + '.');
