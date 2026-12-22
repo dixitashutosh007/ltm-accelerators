@@ -1,19 +1,19 @@
 # Cost IQ methodology 9.4.0: change record
 
 **Date:** 22 Dec 2026
-**Release:** `COSTIQ-2.6.0-PREVIEW`, status `DRAFT_PENDING_PRACTICE_LEAD`, pending the product owner's release decision.
+**Release:** `COSTIQ-2.6.0-PREVIEW`, status `APPROVED` (product owner, 22 Dec 2026).
 **Previous release:** `COSTIQ-2.5.0-PREVIEW`, methodology 9.3.0, approved by the product owner on 21 Dec 2026.
 **Source:** the modular design (`MODULAR-DESIGN.md`). On 22 Dec 2026 the product owner chose "Meridians Option B" (profiles with their own area weights) over profiles made from Gravitas's modifiers (which moved no headline by more than 1 point) and parking them, then approved the drafted proposal (`meridians-proposal.md`, "Approve Meridians").
 
 ## 1. Release status
 
-**Draft.** Until the product owner records a release decision in the manifest, production serves this release only to pilot users (`COST_IQ_DRAFT_RELEASE_USERS`). No approval identity or date is filled in. As a governed change it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
+**Approved by the product owner on 22 Dec 2026** ("Approve release 2.6.0"): status `APPROVED`, Sales Preview, consultant-led use, as for 2.0.0 to 2.5.0. The manifest records the approver as "Product owner"; no individual is named. No practice-lead validation is recorded, and the owner accepted that risk (`RELEASE-DECISION.md`). The approved 9.4.0 bank was archived by the build (`archive/master-9.4.0.json`, sha256 pinned in `cost-iq-bank-archive.test.ts`). As a governed change it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
 
 The registry entries record the owner's approval of the Meridians' *design* (22 Dec 2026). That is separate from the release decision.
 
 ## 2. Versions
 
-| Component | 2.5.0 release | 2.6.0 draft |
+| Component | 2.5.0 release | 2.6.0 release |
 |---|---|---|
 | Methodology (bank) | 9.3.0 | **9.4.0** |
 | Engine | 11.3.0 | **11.4.0** (Meridian weights in the headlines) |

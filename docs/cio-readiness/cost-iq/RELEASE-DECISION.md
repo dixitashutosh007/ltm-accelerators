@@ -1,5 +1,24 @@
 # Cost IQ release decision
 
+## COSTIQ-2.6.0-PREVIEW (22 Dec 2026)
+**Release label:** `COSTIQ-2.6.0-PREVIEW`, status `APPROVED`. It uses methodology `9.4.0` (four Meridians added as enterprise profiles; Gravitas stays the method of record), calibration `7.4.0`, gates `7.1.0`, consultant inputs `1.2.0` and engine `11.4.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.5.0-PREVIEW` (methodology `9.3.0`).
+
+**Classification:** Sales Preview, for consultant-led use, as for 2.0.0 to 2.5.0. No new release status is added.
+
+**Authority:** the product owner, by the decision "Approve release 2.6.0" of 22 Dec 2026. The manifest records the approver as "Product owner"; no individual is named.
+
+**Approval and validation, stated separately:**
+- **Product-owner approval:** recorded (this decision).
+- **Practice-lead methodology validation:** not recorded. This covers methodology `9.4.0`, including Amplitude, Fulcrum and the Meridians' weights. Nothing may describe Cost IQ as validated by a practice lead.
+
+**Accepted risk:** the product owner releases methodology 9.4.0 without a recorded practice-lead methodology validation, and accepts that risk.
+
+**Conditions of use:** the conditions of COSTIQ-2.0.0-PREVIEW below, with their amendments of 15 and 17 Dec 2026, apply unchanged. Before "Meridian" appears in client reports, the name is checked against existing LTM and market product names.
+
+**What changes:** the full record is `methodology-9.4.0-change-record.md`. Scores are unchanged from 9.3.0: the services score with Gravitas and no Meridian, and neither a method nor a Meridian can be chosen on the page or the API. The approved 9.4.0 bank is archived automatically.
+
+**Governance:** governed files (bank, archive, adapter, release, lock, manifest). The change needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
+
 ## COSTIQ-2.5.0-PREVIEW (21 Dec 2026)
 **Release label:** `COSTIQ-2.5.0-PREVIEW`, status `APPROVED`. It uses methodology `9.3.0` (Fulcrum added as a comparison scoring method; Gravitas stays the method of record), calibration `7.4.0`, gates `7.1.0`, consultant inputs `1.2.0` and engine `11.3.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.4.0-PREVIEW` (methodology `9.2.0`).
 

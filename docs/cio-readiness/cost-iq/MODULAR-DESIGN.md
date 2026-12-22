@@ -95,7 +95,7 @@ Results saved under 9.0.0 name no method and keep their wording; banks before 9.
 
 **Fulcrum (methodology 9.3.0, release 2.5.0 approved 21 Dec 2026; engine 11.3.0).** Registered on 20 Dec 2026 as a comparison method: Gravitas with the spend weighting of the cost headline unbounded (Gravitas holds each dimension between half and twice an equal weight). It needs a valid spend split and refuses to score without one. The method's `headlineWeighting` sets the bounds, read by the adapter. It is not offered on the page or the API. See `methodology-9.3.0-change-record.md`.
 
-**Meridians (methodology 9.4.0, draft; engine 11.4.0).** Four enterprise profiles (Regulated, Public Sector, Outsourced, Cloud-native), approved by the product owner on 22 Dec 2026 (`meridians-proposal.md`). A consultant chooses one; it weights dimensions in the headlines on top of Gravitas or Amplitude, and is refused with Fulcrum. It is not offered on the page or the API. See `methodology-9.4.0-change-record.md`.
+**Meridians (methodology 9.4.0, release 2.6.0 approved 22 Dec 2026; engine 11.4.0).** Four enterprise profiles (Regulated, Public Sector, Outsourced, Cloud-native), approved by the product owner on 22 Dec 2026 (`meridians-proposal.md`). A consultant chooses one; it weights dimensions in the headlines on top of Gravitas or Amplitude, and is refused with Fulcrum. It is not offered on the page or the API. See `methodology-9.4.0-change-record.md`.
 
 ## 6. Step 4: every released bank archived automatically (done; engine 11.2.0)
 
