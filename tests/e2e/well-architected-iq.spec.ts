@@ -323,3 +323,30 @@ test('W3b cloud data: AWS and Azure collector files together, each shown against
   await axe(page, 'questions with two clouds of cloud data');
   expect(world.pageErrors).toEqual([]);
 });
+
+test('W3c cloud data: collector files from all four clouds, each shown against its own cloud', async ({ page, world }) => {
+  test.setTimeout(120_000);
+  await setUp(page, { mode: 'executive', clouds: ['AWS', 'Microsoft Azure', 'Google Cloud', 'Oracle Cloud (OCI)'] });
+  await expect(page.locator('.cloud-card')).not.toContainText('collector to follow');
+  await expect(page.locator('.cloud-card a[href$="gcp-read-access.json"]')).toHaveCount(1);
+  await expect(page.locator('.cloud-card a[href$="oci-read-policy.json"]')).toHaveCount(1);
+  for (const f of ['bundle-poor.json', 'bundle-azure-poor.json', 'bundle-gcp-poor.json', 'bundle-oci-poor.json']) {
+    await page.locator('#load-bundle').setInputFiles('packages/engine-core/test/fixtures/waiq-collector/' + f);
+  }
+  await expect(page.locator('.cloud-card .bundles li')).toHaveCount(4);
+  await answerAll(page);
+  await score(page);
+  const sent = scored.at(-1)!;
+  expect(sent.status).toBe(200);
+  expect(sent.body.bundles.map((b: any) => b.cloud).sort()).toEqual(['aws', 'azure', 'gcp', 'oci']);
+  const result = page.locator('section', { has: page.locator('#cloud-result-h') });
+  await expect(result).toContainText('(Oracle Cloud (OCI)): Cloud data allows at most level 0');
+  await expect(result).toContainText('(Google Cloud): Cloud data allows at most level 1');
+  await page.getByRole('button', { name: 'Back to questions' }).click();
+  await page.locator('nav.steps button', { hasText: 'Security' }).click();
+  const box = page.locator('#card-SEC-09-Q1 .cloud-data');
+  await expect(box).toContainText('Google Cloud: Data Access audit logs are on for all services in 1 of 2 projects');
+  await expect(box).toContainText('Oracle Cloud (OCI): Cloud Guard enabled: no; audit logs kept 90 days');
+  await axe(page, 'questions with four clouds of cloud data');
+  expect(world.pageErrors).toEqual([]);
+});

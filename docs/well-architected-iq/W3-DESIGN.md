@@ -1,6 +1,6 @@
 # Well-Architected IQ W3: offline collector, design
 
-**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); W3c and W3d to follow.
+**Date:** 22 Dec 2026. **Status:** E1–E9 accepted by the owner on 22 Dec 2026 (all defaults). **W3a built** (section 11); **W3b built** (section 12); **W3c built** (section 13); W3d to follow.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W3 and section 7. **Builds on:** catalogue 0.5.1 and engine 0.3.0 ([W2-DESIGN.md](W2-DESIGN.md)).
 
 W3 lets a client who will not issue credentials run a read-only script in their own cloud shell. The script writes a JSON bundle, and the consultant loads it into the assessment. The live connectors in W6 will produce the same bundle, so W3 also fixes the format both use.
@@ -183,3 +183,44 @@ The bundle scope is the tenant, hashed.
 **Tests.** The tests cover the same ground as AWS: every query ends in a summary, the requests are GETs to Microsoft Graph, and other commands are list or show. They also check that no tenant, subscription, user, policy or workspace name reaches the bundle, that a throttled call is retried, and that refused reads become "not permitted". The poorly run tenant is bounded on the nine expected controls and the well-run one on none. An AWS and an Azure bundle are read together, each against its own cloud, without changing the score. A browser test loads both files.
 
 **Not yet read on Azure (W3d).** Cost allocation (billing), infrastructure as code (activity log writes), databases and AI resources in SEC-07, Privileged Identity Management, app-registration federated credentials, and whether a policy denies or audits. All 18 rules are `verified: false` until a sandbox tenant runs them (E8).
+
+## 13. W3c as built: Google Cloud and OCI (22 Dec 2026)
+
+**Files.**
+- `collectors/collect-gcp.py` (gcloud) and `collectors/collect-oci.py` (OCI CLI). Each is standalone, uses the Python standard library only, and runs in its cloud's shell.
+- Generated access files: `gcp-read-access.json` (predefined viewer and reviewer roles) and `oci-read-policy.json` (IAM policy statements using only the inspect and read verbs).
+- 26 rules in `collector-rules.json`, which moves to version 0.3.0. The AWS script becomes 0.1.2 and the Azure script 0.1.1, with no other change.
+- Tests: the "gcp collector (W3c)" and "oci collector (W3c)" blocks, and "Four clouds together". They run against `fake-cli.py`, which stands in for both CLIs, with recorded good and poor estates for each cloud.
+
+**How it reads.** Both collectors list resources and count them in memory. Names and identifiers stay in the script's memory and never reach the bundle.
+- **Google Cloud.** Most counts come from Cloud Asset Inventory searches at the organisation; the rest are per-project list commands. The scope is the organisation, hashed. Without an organisation, the scope is the hashed project list, and the two organisation-policy checks are recorded as "not enabled" rather than as weak.
+- **OCI.** Commands loop over every compartment in every subscribed region. The scope is the tenancy, hashed. Search results count resources and owner tags, and spot resources misplaced in the root compartment (users, groups, policies and the like are expected there and are not counted).
+
+**Checks.**
+
+| Cloud | Sets a bound | Informs only |
+|---|---|---|
+| Google Cloud (14) | OPS-01 owner labels; OPS-07 no organisation, no folders, or projects at the root; SEC-05 firewall rules open to SSH or RDP; SEC-12 buckets granted to everyone, or prevention not enforced anywhere (level 2); COST-09 and AUTO-03 no organisation policies | SEC-03 Owner grants, SEC-04 secrets and service account keys, SEC-07 customer-managed keys and old TLS, SEC-09 Data Access logs, REL-02 single-zone groups and databases, REL-03 Cloud SQL backups, AUTO-02 workload identity pools, AIR-03 Vertex AI resources |
+| OCI (12) | OPS-01 owner tags; OPS-07 no compartments, or resources in the root (level 2); SEC-02 users without MFA, or users with API keys (level 2); SEC-05 security lists open to SSH or RDP; SEC-09 Cloud Guard off (level 0); SEC-12 public buckets; COST-09 no tag defaults and no quotas | SEC-01 Security Zones, SEC-03 broad manage statements, SEC-07 Vault keys, REL-02 availability and fault domains, AIR-03 dedicated AI clusters and model deployments |
+
+**Two details.**
+- **Regions.** The Google Cloud bundle reports 0 regions: its checks read at organisation or project level and do not count regions. The OCI bundle reports the tenancy's subscribed regions.
+- **Refused reads.** A refused project, compartment or region drops that count altogether rather than reporting a smaller number, as on AWS.
+
+**Tests.** Each cloud has the same tests as AWS and Azure:
+- the declared calls match the rules, and only those read commands run;
+- a dry run makes no calls;
+- the access file grants reading only;
+- the bundles pass the server checks;
+- no organisation or tenancy id, project, user, member, tag value, region or key fingerprint reaches the bundle;
+- a throttled call is retried;
+- refused reads never set a bound;
+- the poor estate is bounded on the expected controls and the good one on none.
+
+The "Four clouds together" test reads one bundle per cloud without changing the score, and a browser test loads all four files. WS1 to WS30 are unchanged.
+
+**Not yet read (W3d).**
+- Google Cloud: billing, IAM Recommender, Security Command Center, VPC Service Controls, Model Armor, Backup and DR vaults, and folder-level policies.
+- OCI: network security groups, Cloud Guard problems, identity-domain sign-on policies, database backups, Generative AI guardrails, and policies below the root compartment.
+
+All 26 rules are `verified: false` until a sandbox runs them (E8).

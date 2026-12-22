@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import register from '../src/claims/claims-register.json' with { type: 'json' };
 import {
   catalogue, evaluateWellArchitectedIq, parseWellArchitectedIqInput, questionPlan, clientView,
-  COLLECTOR_RULES, awsReadPolicy, azureReadAccess, bundleDigest, checkBundle, rangeOf, RULE,
+  COLLECTOR_RULES, awsReadPolicy, azureReadAccess, gcpReadAccess, ociReadPolicy, bundleDigest, checkBundle, rangeOf, RULE,
   type Answer, type WaiqInput, type WaiqSetup, type WaiqResult, type Bundle
 } from '../src/accelerators/well-architected-iq';
 
@@ -28,11 +28,14 @@ const NOW = '2026-12-20T09:00:00Z';
 const Q = new Map(catalogue.questions.map(q => [q.id, q]));
 const ALL_AWS_RULES = COLLECTOR_RULES.rules.filter(r => r.cloud === 'aws').map(r => r.id);
 
-const SCRIPT_OF = { aws: SCRIPT, azure: join(ROOT, 'Accelerators', 'assets', 'well-architected-iq', 'collectors', 'collect-azure.py') };
-function runCollector(fixture: string, extra: string[] = [], cloud: 'aws' | 'azure' = 'aws') {
+const COLLECTORS_DIR = join(ROOT, 'Accelerators', 'assets', 'well-architected-iq', 'collectors');
+const SCRIPT_OF = { aws: SCRIPT, azure: join(COLLECTORS_DIR, 'collect-azure.py'), gcp: join(COLLECTORS_DIR, 'collect-gcp.py'), oci: join(COLLECTORS_DIR, 'collect-oci.py') };
+type CollectorCloud = keyof typeof SCRIPT_OF;
+const CLI_OF = { aws: ['aws', 'fake-aws.py'], azure: ['az', 'fake-az.py'], gcp: ['gcloud', 'fake-cli.py'], oci: ['oci', 'fake-cli.py'] } as const;
+function runCollector(fixture: string, extra: string[] = [], cloud: CollectorCloud = 'aws') {
   const dir = mkdtempSync(join(tmpdir(), 'waiq-'));
-  const cli = cloud === 'aws' ? 'aws' : 'az';
-  copyFileSync(join(FX, `fake-${cli}.py`), join(dir, cli));
+  const [cli, fake] = CLI_OF[cloud];
+  copyFileSync(join(FX, fake), join(dir, cli));
   chmodSync(join(dir, cli), 0o755);
   const out = join(dir, 'bundle.json');
   const log = join(dir, 'calls.log');
@@ -323,7 +326,7 @@ describe('collector rules data', () => {
       expect((c.evidence as any).automated?.[r.cloud]?.length, r.id).toBeGreaterThan(0);
       for (const k of r.text.match(/\{(\w+)%?\}/g) ?? []) expect(k.replace(/[{}%]/g, '') in r.metrics, `${r.id} ${k}`).toBe(true);
       expect(r.verified, `${r.id}: verified needs a sandbox run (E8)`).toBe(false);
-      const home = { aws: 'https://docs.aws.amazon.com/', azure: 'https://learn.microsoft.com/' }[r.cloud as 'aws' | 'azure'];
+      const home = { aws: 'https://docs.aws.amazon.com/', azure: 'https://learn.microsoft.com/', gcp: 'https://cloud.google.com/', oci: 'https://docs.oracle.com/' }[r.cloud as CollectorCloud];
       expect(r.docs.length && r.docs.every(u => u.startsWith(home)), r.id).toBe(true);
     }
   });
@@ -439,5 +442,129 @@ describe('Azure collector (W3b)', () => {
     expect(d('aws')).toContain('SEC-09 0');
     const strip = { ...input, bundles: undefined, answers: Object.fromEntries(Object.entries(input.answers).map(([k, a]) => [k, { ...a, overrideReason: undefined }])) };
     expect(r.overall.score).toBe(evaluateWellArchitectedIq(strip).overall.score);
+  });
+});
+
+/* -------------------------- Google Cloud and OCI collectors (W3c) -------------------------- */
+
+const W3C = {
+  gcp: {
+    extra: [] as string[], scopeKind: 'organization', file: 'gcp-read-access.json', access: gcpReadAccess,
+    setupKeys: ['organizations list', 'projects list|--filter=lifecycleState:ACTIVE'],
+    refusal: 'ERROR: (gcloud) PERMISSION_DENIED: The caller does not have permission',
+    secrets: ['123456789012', 'contoso', 'alice', 'bob', 'gcp-admins', 'gserviceaccount', 'projects/', 'folders/'],
+    poorBounds: ['GCP-AUTO-03 1', 'GCP-COST-09 1', 'GCP-OPS-01 1', 'GCP-OPS-07 1', 'GCP-SEC-05 1', 'GCP-SEC-12 1'],
+    throttled: 'secrets list',
+    verbs: (c: any) => c.cli.split(' ').at(-1)
+  },
+  oci: {
+    extra: ['--tenancy', 'ocid1.tenancy.oc1..aaaacontoso'], scopeKind: 'tenancy', file: 'oci-read-policy.json', access: ociReadPolicy,
+    setupKeys: ['iam region-subscription list', 'iam compartment list'],
+    refusal: 'ServiceError: {"code": "NotAuthorizedOrNotFound", "status": 404}',
+    secrets: ['ocid1', 'contoso', 'alice', 'bob', 'uk-london', 'FAULT-DOMAIN', 'fingerprint'],
+    poorBounds: ['OCI-COST-09 1', 'OCI-OPS-01 1', 'OCI-OPS-07 2', 'OCI-SEC-02 1', 'OCI-SEC-05 1', 'OCI-SEC-09 0', 'OCI-SEC-12 1'],
+    throttled: 'audit config get',
+    verbs: (c: any) => c.cli.split(' ').at(-1)
+  }
+} as const;
+
+describe.each(Object.keys(W3C) as Array<keyof typeof W3C>)('%s collector (W3c)', cloud => {
+  const k = W3C[cloud];
+  const ids = COLLECTOR_RULES.rules.filter(r => r.cloud === cloud).map(r => r.id);
+  let g: ReturnType<typeof runCollector>;
+  let p: ReturnType<typeof runCollector>;
+  let d: ReturnType<typeof runCollector>;
+  beforeAll(() => {
+    g = runCollector(join(FX, `${cloud}-good.json`), [...k.extra], cloud);
+    p = runCollector(join(FX, `${cloud}-poor.json`), [...k.extra], cloud);
+    const fx = JSON.parse(readFileSync(join(FX, `${cloud}-good.json`), 'utf8'));
+    const refuse: Record<string, unknown> = Object.fromEntries(k.setupKeys.map(key => [key, fx.responses[key]]));
+    for (const r of COLLECTOR_RULES.rules.filter(x => x.cloud === cloud)) for (const c of r.calls) if (!(c.cli in refuse)) refuse[c.cli] = { err: k.refusal };
+    const dir = mkdtempSync(join(tmpdir(), 'waiq-fx-'));
+    writeFileSync(join(dir, 'denied.json'), JSON.stringify({ responses: refuse }));
+    d = runCollector(join(dir, 'denied.json'), [...k.extra], cloud);
+    rmSync(dir, { recursive: true, force: true });
+  }, 60_000);
+
+  it('declares exactly the calls in collector-rules.json, and every call reads', () => {
+    const declared = JSON.parse(execFileSync('python3', [SCRIPT_OF[cloud], '--list-calls'], { encoding: 'utf8' }));
+    const fromRules: Record<string, string[]> = { setup: (COLLECTOR_RULES as any).setupCalls[cloud].map((c: any) => c.cli) };
+    for (const r of COLLECTOR_RULES.rules.filter(x => x.cloud === cloud)) fromRules[r.id] = r.calls.map(c => c.cli);
+    const sorted = (o: Record<string, string[]>) => Object.fromEntries(Object.entries(o).map(([key, v]) => [key, [...v].sort()]));
+    expect(sorted(declared)).toEqual(sorted(fromRules));
+    for (const cli of Object.values(fromRules).flat()) expect(COLLECTOR_RULES.readVerbs[cloud], cli).toContain(cli.split(' ').at(-1));
+  });
+
+  it('only ever runs the read commands the rules declare', () => {
+    const allowed = new Set([...(COLLECTOR_RULES as any).setupCalls[cloud].map((c: any) => c.cli), ...COLLECTOR_RULES.rules.filter(r => r.cloud === cloud).flatMap(r => r.calls.map(c => c.cli))]);
+    for (const run of [g, p, d]) for (const c of run.calls) {
+      expect(allowed.has(c.cli), c.cli).toBe(true);
+      expect(COLLECTOR_RULES.readVerbs[cloud]).toContain(k.verbs(c));
+    }
+  });
+
+  it('a dry run lists the calls and makes none', () => {
+    const python = execFileSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim();
+    const out = execFileSync(python, [SCRIPT_OF[cloud], '--dry-run'], { encoding: 'utf8', env: { ...process.env, PATH: '/nonexistent' } });
+    expect(out).toContain('Read-only calls');
+  });
+
+  it('the published access file matches the rules and grants reading only', () => {
+    expect(JSON.parse(readFileSync(join(COLLECTORS_DIR, k.file), 'utf8'))).toEqual(k.access());
+    const text = JSON.stringify(k.access());
+    if (cloud === 'oci') expect((k.access() as any).statements.every((s: string) => / to (inspect|read) /.test(s))).toBe(true);
+    else expect((k.access() as any).roles.every((r: string) => /(viewer|Viewer|Reviewer|browser)$/.test(r))).toBe(true);
+    expect(text).not.toMatch(/\b(manage|use|admin|editor|owner)\b/i);
+  });
+
+  it('writes bundles the server accepts, with every check present', () => {
+    for (const run of [g, p, d]) {
+      expect(checkBundle(run.bundle, 'b', [cloud], DATE)).toEqual([]);
+      expect(run.bundle.scope.kind).toBe(k.scopeKind);
+      expect(run.bundle.signals.map(s => s.rule).sort()).toEqual([...ids].sort());
+    }
+  });
+
+  it('carries no identifier, name or tag value from the cloud (E5)', () => {
+    for (const run of [g, p, d]) for (const s of k.secrets) expect(run.text.includes(s), s).toBe(false);
+  });
+
+  it('retries a throttled call', () => {
+    expect(p.calls.filter(c => c.cli === k.throttled).length).toBeGreaterThan(g.calls.filter(c => c.cli === k.throttled).length);
+    expect(p.bundle.signals.every(s => s.status === 'collected')).toBe(true);
+  });
+
+  it('bounds the poorly run estate where the data allows, and the well-run one nowhere', () => {
+    const ranges = (run: typeof g) => Object.fromEntries(run.bundle.signals.filter(s => s.metrics).map(s => [s.rule, rangeOf(RULE.get(s.rule)!, s.metrics!)]));
+    expect(Object.entries(ranges(p)).filter(([, r]) => r.max < 4).map(([id, r]) => `${id} ${r.max}`).sort()).toEqual(k.poorBounds);
+    expect(Object.values(ranges(g)).every(r => r.min === 0 && r.max === 4)).toBe(true);
+  });
+
+  it('records refused reads as not permitted and never as a weak control', () => {
+    expect(d.bundle.signals.some(s => s.status === 'collected')).toBe(false);
+    for (const s of d.bundle.signals.filter(x => x.metrics)) expect(rangeOf(RULE.get(s.rule)!, s.metrics!).max, s.rule).toBe(4);
+    expect(d.bundle.permissions.base).not.toBe('granted');
+  });
+
+  it('the recorded bundle the browser test loads is the current collector output', () => {
+    const file = join(FX, `bundle-${cloud}-poor.json`);
+    if (process.env.UPDATE_GOLDEN) writeFileSync(file, p.text);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(p.bundle);
+  });
+});
+
+describe('Four clouds together (W3c)', () => {
+  it('reads one bundle per cloud, each against its own cloud, without changing the score', () => {
+    const setup: WaiqSetup = { mode: 'workshop', scope: 'estate', clouds: ['aws', 'azure', 'gcp', 'oci'], aiUse: 'production' };
+    const bundles = ['bundle-poor.json', 'bundle-azure-poor.json', 'bundle-gcp-poor.json', 'bundle-oci-poor.json'].map(f => JSON.parse(readFileSync(join(FX, f), 'utf8')));
+    const input = { ...build(setup, 3), bundles };
+    const parsed = parseWellArchitectedIqInput(input);
+    expect(parsed.ok ? [] : parsed.errors).toEqual([]);
+    const r = evaluateWellArchitectedIq(input);
+    const d = (cloud: string) => r.cloudData!.disagreements.filter(x => x.cloud === cloud).map(x => `${x.control} ${x.max}`).sort();
+    expect(d('gcp')).toEqual(['AUTO-03 1', 'COST-09 1', 'OPS-01 1', 'OPS-07 1', 'SEC-05 1', 'SEC-12 1']);
+    expect(d('oci')).toEqual(['COST-09 1', 'OPS-01 1', 'OPS-07 2', 'SEC-02 1', 'SEC-05 1', 'SEC-09 0', 'SEC-12 1']);
+    expect(r.cloudData!.bundles.map(b => b.cloud).sort()).toEqual(['aws', 'azure', 'gcp', 'oci']);
+    expect(r.overall.score).toBe(evaluateWellArchitectedIq({ ...input, bundles: undefined }).overall.score);
   });
 });

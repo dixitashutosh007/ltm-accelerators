@@ -1,0 +1,264 @@
+{
+ "responses": {
+  "iam region-subscription list": {
+   "out": {
+    "data": [
+     {
+      "region-name": "uk-london-1",
+      "status": "READY"
+     },
+     {
+      "region-name": "eu-frankfurt-1",
+      "status": "READY"
+     }
+    ]
+   }
+  },
+  "iam compartment list": {
+   "out": {
+    "data": [
+     {
+      "id": "ocid1.compartment.oc1..aaaaprodcontoso",
+      "name": "contoso-prod",
+      "lifecycle-state": "ACTIVE"
+     }
+    ]
+   }
+  },
+  "search resource structured-search": {
+   "out": {
+    "data": {
+     "items": [
+      {
+       "resource-type": "Instance",
+       "display-name": "contoso-vm",
+       "identifier": "ocid1.instance.oc1..x",
+       "compartment-id": "ocid1.compartment.oc1..aaaaprodcontoso",
+       "freeform-tags": {
+        "Owner": "alice@contoso.example"
+       },
+       "defined-tags": {}
+      },
+      {
+       "resource-type": "Instance",
+       "display-name": "contoso-vm",
+       "identifier": "ocid1.instance.oc1..x",
+       "compartment-id": "ocid1.compartment.oc1..aaaaprodcontoso",
+       "freeform-tags": {
+        "Owner": "alice@contoso.example"
+       },
+       "defined-tags": {}
+      },
+      {
+       "resource-type": "Instance",
+       "display-name": "contoso-vm",
+       "identifier": "ocid1.instance.oc1..x",
+       "compartment-id": "ocid1.compartment.oc1..aaaaprodcontoso",
+       "freeform-tags": {
+        "Owner": "alice@contoso.example"
+       },
+       "defined-tags": {}
+      },
+      {
+       "resource-type": "Instance",
+       "display-name": "contoso-vm",
+       "identifier": "ocid1.instance.oc1..x",
+       "compartment-id": "ocid1.compartment.oc1..aaaaprodcontoso",
+       "freeform-tags": {
+        "Owner": "alice@contoso.example"
+       },
+       "defined-tags": {}
+      },
+      {
+       "resource-type": "Instance",
+       "display-name": "contoso-vm",
+       "identifier": "ocid1.instance.oc1..x",
+       "compartment-id": "ocid1.compartment.oc1..aaaaprodcontoso",
+       "freeform-tags": {
+        "Owner": "alice@contoso.example"
+       },
+       "defined-tags": {}
+      }
+     ]
+    }
+   }
+  },
+  "cloud-guard security-zone list": {
+   "out": {
+    "data": {
+     "items": [
+      {
+       "id": "ocid1.securityzone.oc1..z",
+       "display-name": "contoso-zone"
+      }
+     ]
+    }
+   }
+  },
+  "iam user list": {
+   "out": {
+    "data": [
+     {
+      "id": "ocid1.user.oc1..alice",
+      "name": "alice@contoso.example",
+      "is-mfa-activated": true,
+      "lifecycle-state": "ACTIVE"
+     },
+     {
+      "id": "ocid1.user.oc1..bob",
+      "name": "bob@contoso.example",
+      "is-mfa-activated": true,
+      "lifecycle-state": "ACTIVE"
+     }
+    ]
+   }
+  },
+  "iam user api-key list": {
+   "out": {
+    "data": []
+   }
+  },
+  "iam policy list": {
+   "out": {
+    "data": [
+     {
+      "name": "Tenant Admin Policy",
+      "statements": [
+       "ALLOW GROUP Administrators to manage all-resources IN TENANCY"
+      ]
+     },
+     {
+      "name": "contoso-ops",
+      "statements": [
+       "Allow group Contoso-Ops to read all-resources in tenancy"
+      ]
+     }
+    ]
+   }
+  },
+  "network security-list list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-sl",
+      "ingress-security-rules": [
+       {
+        "source": "10.0.0.0/16",
+        "protocol": "6",
+        "tcp-options": {
+         "destination-port-range": {
+          "min": 22,
+          "max": 22
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "bv volume list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-vol",
+      "kms-key-id": "ocid1.key.oc1..k"
+     }
+    ]
+   }
+  },
+  "os ns get": {
+   "out": {
+    "data": "contosons"
+   }
+  },
+  "os bucket list": {
+   "out": {
+    "data": [
+     {
+      "name": "contoso-bkt"
+     }
+    ]
+   }
+  },
+  "os bucket get": {
+   "out": {
+    "data": {
+     "name": "contoso-bkt",
+     "public-access-type": "NoPublicAccess",
+     "kms-key-id": "ocid1.key.oc1..k"
+    }
+   }
+  },
+  "cloud-guard configuration get": {
+   "out": {
+    "data": {
+     "status": "ENABLED",
+     "reporting-region": "uk-london-1"
+    }
+   }
+  },
+  "audit config get": {
+   "out": {
+    "data": {
+     "retention-period-days": 365
+    }
+   }
+  },
+  "compute instance list": {
+   "out": {
+    "data": [
+     {
+      "display-name": "contoso-vm-0",
+      "availability-domain": "Xyz:UK-LONDON-1-AD-1",
+      "fault-domain": "FAULT-DOMAIN-1",
+      "lifecycle-state": "RUNNING"
+     },
+     {
+      "display-name": "contoso-vm-1",
+      "availability-domain": "Xyz:UK-LONDON-1-AD-2",
+      "fault-domain": "FAULT-DOMAIN-2",
+      "lifecycle-state": "RUNNING"
+     },
+     {
+      "display-name": "contoso-vm-2",
+      "availability-domain": "Xyz:UK-LONDON-1-AD-1",
+      "fault-domain": "FAULT-DOMAIN-3",
+      "lifecycle-state": "RUNNING"
+     }
+    ]
+   }
+  },
+  "iam tag-default list": {
+   "out": {
+    "data": [
+     {
+      "id": "ocid1.tagdefault.oc1..t",
+      "value": "unassigned"
+     }
+    ]
+   }
+  },
+  "limits quota list": {
+   "out": {
+    "data": [
+     {
+      "name": "contoso-quota"
+     }
+    ]
+   }
+  },
+  "generative-ai dedicated-ai-cluster list": {
+   "out": {
+    "data": {
+     "items": []
+    }
+   }
+  },
+  "data-science model-deployment list": {
+   "out": {
+    "data": []
+   }
+  }
+ }
+}

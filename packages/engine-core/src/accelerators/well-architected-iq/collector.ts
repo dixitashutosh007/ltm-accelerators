@@ -234,3 +234,29 @@ export function azureReadAccess() {
     operations: [...new Map([...setup, ...rules.flatMap(r => r.calls)].map(c => [c.cli, { call: `az ${c.cli.replace('#', ' (').replace(/ \(([\w-]+)$/, ' ($1)')}`, needs: c.action || 'No permission' }])).values()]
   };
 }
+
+function callsOf(cloud: string) {
+  const setup = (collectorRules as any).setupCalls[cloud] as Array<{ cli: string; action: string }>;
+  return [...setup, ...COLLECTOR_RULES.rules.filter(r => r.cloud === cloud).flatMap(r => r.calls)];
+}
+
+/** The predefined roles the Google Cloud collector needs (W3c), granted at the organisation, or on each project without one. */
+export function gcpReadAccess() {
+  const calls = callsOf('gcp');
+  return {
+    note: 'Read-only access for the LTM Well-Architected IQ Google Cloud collector. Every role is a viewer or reviewer role; nothing here allows a change.',
+    roles: [...new Set(calls.map(c => c.action))].sort(),
+    scope: 'The organisation (or each project in scope, when the projects are not in an organisation)',
+    operations: [...new Map(calls.map(c => [c.cli, { call: `gcloud ${c.cli}`, needs: c.action }])).values()]
+  };
+}
+
+/** The OCI IAM policy statements the OCI collector needs (W3c): inspect and read verbs only, generated from the rules. */
+export function ociReadPolicy() {
+  const calls = callsOf('oci');
+  return {
+    note: 'Read-only policy for the LTM Well-Architected IQ OCI collector: inspect and read verbs only. Replace <reviewer-group> with the group the reviewer signs in with.',
+    statements: [...new Set(calls.map(c => c.action))].sort().map(a => `Allow group <reviewer-group> to ${a} in tenancy`),
+    operations: [...new Map(calls.map(c => [c.cli, { call: `oci ${c.cli}`, needs: c.action }])).values()]
+  };
+}

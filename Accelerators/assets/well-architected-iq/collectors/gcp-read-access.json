@@ -1,0 +1,89 @@
+{
+  "note": "Read-only access for the LTM Well-Architected IQ Google Cloud collector. Every role is a viewer or reviewer role; nothing here allows a change.",
+  "roles": [
+    "roles/browser",
+    "roles/cloudasset.viewer",
+    "roles/cloudsql.viewer",
+    "roles/compute.viewer",
+    "roles/iam.securityReviewer",
+    "roles/iam.workloadIdentityPoolViewer",
+    "roles/orgpolicy.policyViewer",
+    "roles/secretmanager.viewer",
+    "roles/viewer"
+  ],
+  "scope": "The organisation (or each project in scope, when the projects are not in an organisation)",
+  "operations": [
+    {
+      "call": "gcloud organizations list",
+      "needs": "roles/browser"
+    },
+    {
+      "call": "gcloud projects list",
+      "needs": "roles/browser"
+    },
+    {
+      "call": "gcloud asset search-all-resources",
+      "needs": "roles/cloudasset.viewer"
+    },
+    {
+      "call": "gcloud resource-manager folders list",
+      "needs": "roles/browser"
+    },
+    {
+      "call": "gcloud asset search-all-iam-policies",
+      "needs": "roles/cloudasset.viewer"
+    },
+    {
+      "call": "gcloud secrets list",
+      "needs": "roles/secretmanager.viewer"
+    },
+    {
+      "call": "gcloud iam service-accounts list",
+      "needs": "roles/iam.securityReviewer"
+    },
+    {
+      "call": "gcloud iam service-accounts keys list",
+      "needs": "roles/iam.securityReviewer"
+    },
+    {
+      "call": "gcloud compute firewall-rules list",
+      "needs": "roles/compute.viewer"
+    },
+    {
+      "call": "gcloud storage buckets list",
+      "needs": "roles/viewer"
+    },
+    {
+      "call": "gcloud compute disks list",
+      "needs": "roles/compute.viewer"
+    },
+    {
+      "call": "gcloud compute ssl-policies list",
+      "needs": "roles/compute.viewer"
+    },
+    {
+      "call": "gcloud projects get-iam-policy",
+      "needs": "roles/iam.securityReviewer"
+    },
+    {
+      "call": "gcloud resource-manager org-policies describe",
+      "needs": "roles/orgpolicy.policyViewer"
+    },
+    {
+      "call": "gcloud compute instance-groups managed list",
+      "needs": "roles/compute.viewer"
+    },
+    {
+      "call": "gcloud sql instances list",
+      "needs": "roles/cloudsql.viewer"
+    },
+    {
+      "call": "gcloud resource-manager org-policies list",
+      "needs": "roles/orgpolicy.policyViewer"
+    },
+    {
+      "call": "gcloud iam workload-identity-pools list",
+      "needs": "roles/iam.workloadIdentityPoolViewer"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
-  "rulesVersion": "0.2.0",
+  "rulesVersion": "0.3.0",
   "statusAsOf": "2026-12-22",
   "formatVersion": 1,
-  "note": "Collector rules for AWS (W3a) and Azure (W3b) (W3-DESIGN.md, decisions E1-E9 accepted 22 Dec 2026). Each rule turns aggregates read by the collector into a range of levels the cloud data allows. A rule's min and max apply when its condition holds; several conditions narrow the range. No rule is verified against a real account yet (E8), so every signal is advisory: shown to the consultant, never evidence. Cloud data never changes a score: verified checks may only support automated evidence, which raises confidence.",
+  "note": "Collector rules for AWS (W3a), Azure (W3b), Google Cloud and OCI (W3c) (W3-DESIGN.md, decisions E1-E9 accepted 22 Dec 2026). Each rule turns aggregates read by the collector into a range of levels the cloud data allows. A rule's min and max apply when its condition holds; several conditions narrow the range. No rule is verified against a real account yet (E8), so every signal is advisory: shown to the consultant, never evidence. Cloud data never changes a score: verified checks may only support automated evidence, which raises confidence.",
   "maxAgeDays": 30,
   "maxBundleBytes": 65536,
   "maxFutureDays": 1,
@@ -24,6 +24,18 @@
       "show",
       "query",
       "get"
+    ],
+    "gcp": [
+      "list",
+      "describe",
+      "search-all-resources",
+      "search-all-iam-policies",
+      "get-iam-policy"
+    ],
+    "oci": [
+      "list",
+      "get",
+      "structured-search"
     ]
   },
   "claimIds": [
@@ -56,6 +68,34 @@
         "action": "Microsoft.ResourceGraph/resources/read (with Reader on the subscriptions)",
         "regional": false,
         "purpose": "How many Azure regions hold resources"
+      }
+    ],
+    "gcp": [
+      {
+        "cli": "organizations list",
+        "action": "roles/browser",
+        "regional": false,
+        "purpose": "The organisation in scope, hashed in the bundle"
+      },
+      {
+        "cli": "projects list",
+        "action": "roles/browser",
+        "regional": false,
+        "purpose": "The active projects to read"
+      }
+    ],
+    "oci": [
+      {
+        "cli": "iam region-subscription list",
+        "action": "inspect tenancies",
+        "regional": false,
+        "purpose": "The regions the tenancy subscribes to"
+      },
+      {
+        "cli": "iam compartment list",
+        "action": "inspect compartments",
+        "regional": false,
+        "purpose": "The compartments to read"
       }
     ]
   },
@@ -1678,6 +1718,1110 @@
       "caveat": "Default content filters apply without a custom policy, and guardrails from other tools are not seen.",
       "docs": [
         "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/content-filter"
+      ]
+    },
+    {
+      "id": "GCP-OPS-01",
+      "cloud": "gcp",
+      "control": "OPS-01",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "asset search-all-resources",
+          "action": "roles/cloudasset.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "resources": "Resources Cloud Asset Inventory returns",
+        "withOwnerLabel": "Of those, resources with an owner label",
+        "ownerLabelShare": "withOwnerLabel / resources"
+      },
+      "text": "{ownerLabelShare%} of resources carry an owner label ({withOwnerLabel} of {resources}).",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "resources",
+                "gt": 0
+              },
+              {
+                "m": "withOwnerLabel",
+                "eq": 0
+              }
+            ]
+          },
+          "max": 0
+        },
+        {
+          "when": {
+            "m": "ownerLabelShare",
+            "lt": 0.25
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "ownerLabelShare",
+            "lt": 0.75
+          },
+          "max": 2
+        },
+        {
+          "when": {
+            "m": "ownerLabelShare",
+            "lt": 0.95
+          },
+          "max": 3
+        }
+      ],
+      "caveat": "Counts every resource in scope, production or not, and some resource types cannot carry labels, so this bounds the answer from above only.",
+      "docs": [
+        "https://cloud.google.com/asset-inventory/docs/searching-resources"
+      ]
+    },
+    {
+      "id": "GCP-OPS-07",
+      "cloud": "gcp",
+      "control": "OPS-07",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "organizations list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "resource-manager folders list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "inOrganization": "The projects belong to a Google Cloud organisation",
+        "folders": "Folders directly under the organisation",
+        "projects": "Active projects",
+        "projectsAtRoot": "Projects placed directly under the organisation"
+      },
+      "text": "In an organisation: {inOrganization}; {folders} top-level folders; {projectsAtRoot} of {projects} projects sit directly under the organisation.",
+      "levels": [
+        {
+          "when": {
+            "m": "inOrganization",
+            "eq": false
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "folders",
+            "eq": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "projectsAtRoot",
+            "gt": 0
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Only projects and folders the identity can see are counted.",
+      "docs": [
+        "https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+      ]
+    },
+    {
+      "id": "GCP-SEC-03",
+      "cloud": "gcp",
+      "control": "SEC-03",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "asset search-all-iam-policies",
+          "action": "roles/cloudasset.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "ownerBindings": "Resources whose IAM policy grants the basic Owner role",
+        "ownerUserBindings": "Of those, where Owner is granted to a user directly"
+      },
+      "text": "The basic Owner role is granted on {ownerBindings} resources, to a user directly on {ownerUserBindings}.",
+      "levels": [],
+      "caveat": "IAM Recommender findings and privileged access management are not read in this version.",
+      "docs": [
+        "https://cloud.google.com/asset-inventory/docs/searching-iam-policies"
+      ]
+    },
+    {
+      "id": "GCP-SEC-04",
+      "cloud": "gcp",
+      "control": "SEC-04",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "secrets list",
+          "action": "roles/secretmanager.viewer",
+          "regional": false
+        },
+        {
+          "cli": "iam service-accounts list",
+          "action": "roles/iam.securityReviewer",
+          "regional": false
+        },
+        {
+          "cli": "iam service-accounts keys list",
+          "action": "roles/iam.securityReviewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "secrets": "Secret Manager secrets",
+        "secretsWithRotation": "Secrets with a rotation schedule",
+        "serviceAccounts": "Service accounts",
+        "userManagedKeys": "User-managed service account keys"
+      },
+      "text": "{secretsWithRotation} of {secrets} secrets have a rotation schedule; {userManagedKeys} user-managed keys on {serviceAccounts} service accounts.",
+      "levels": [],
+      "caveat": "Secrets held outside Secret Manager are not seen.",
+      "docs": [
+        "https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+      ]
+    },
+    {
+      "id": "GCP-SEC-05",
+      "cloud": "gcp",
+      "control": "SEC-05",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "compute firewall-rules list",
+          "action": "roles/compute.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "firewallRules": "Enabled ingress firewall rules",
+        "openAdminRules": "Of those, rules allowing SSH (22) or RDP (3389) from 0.0.0.0/0"
+      },
+      "text": "{openAdminRules} of {firewallRules} enabled ingress firewall rules allow SSH or RDP from anywhere.",
+      "levels": [
+        {
+          "when": {
+            "m": "openAdminRules",
+            "gt": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Rules are read per VPC network; whether a rule's target tags match a running instance, and hierarchical firewall policies, are not read.",
+      "docs": [
+        "https://cloud.google.com/firewall/docs/firewalls"
+      ]
+    },
+    {
+      "id": "GCP-SEC-07",
+      "cloud": "gcp",
+      "control": "SEC-07",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "storage buckets list",
+          "action": "roles/viewer",
+          "regional": false
+        },
+        {
+          "cli": "compute disks list",
+          "action": "roles/compute.viewer",
+          "regional": false
+        },
+        {
+          "cli": "compute ssl-policies list",
+          "action": "roles/compute.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "buckets": "Cloud Storage buckets",
+        "bucketsWithCmek": "Buckets with a default customer-managed key",
+        "disks": "Persistent disks",
+        "disksWithCmek": "Disks with a customer-managed key",
+        "sslPolicies": "SSL policies",
+        "sslPoliciesBelowTls12": "SSL policies allowing TLS below 1.2"
+      },
+      "text": "Customer-managed keys on {bucketsWithCmek} of {buckets} buckets and {disksWithCmek} of {disks} disks; {sslPoliciesBelowTls12} of {sslPolicies} SSL policies allow TLS below 1.2.",
+      "levels": [],
+      "caveat": "Google Cloud encrypts at rest by default; load balancers without an SSL policy use Google's default, which is not counted. These counts inform the answer only.",
+      "docs": [
+        "https://cloud.google.com/docs/security/encryption/default-encryption",
+        "https://cloud.google.com/load-balancing/docs/ssl-policies-concepts"
+      ]
+    },
+    {
+      "id": "GCP-SEC-09",
+      "cloud": "gcp",
+      "control": "SEC-09",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "projects get-iam-policy",
+          "action": "roles/iam.securityReviewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "projects": "Projects read",
+        "projectsWithDataAccessLogs": "Projects with Data Access audit logs on for all services"
+      },
+      "text": "Data Access audit logs are on for all services in {projectsWithDataAccessLogs} of {projects} projects.",
+      "levels": [],
+      "caveat": "Admin Activity audit logs are always on. Logs set at folder or organisation level, and Security Command Center threat detection, are not read in this version.",
+      "docs": [
+        "https://cloud.google.com/logging/docs/audit/configure-data-access"
+      ]
+    },
+    {
+      "id": "GCP-SEC-12",
+      "cloud": "gcp",
+      "control": "SEC-12",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "storage buckets list",
+          "action": "roles/viewer",
+          "regional": false
+        },
+        {
+          "cli": "asset search-all-iam-policies",
+          "action": "roles/cloudasset.viewer",
+          "regional": false
+        },
+        {
+          "cli": "resource-manager org-policies describe",
+          "action": "roles/orgpolicy.policyViewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "buckets": "Cloud Storage buckets",
+        "bucketsPreventionNotEnforced": "Buckets where public access prevention is not enforced",
+        "publicBuckets": "Buckets granted to allUsers or allAuthenticatedUsers",
+        "orgEnforcesPrevention": "The organisation enforces public access prevention"
+      },
+      "text": "{publicBuckets} of {buckets} buckets are granted to everyone; prevention not enforced on {bucketsPreventionNotEnforced}; organisation-wide prevention: {orgEnforcesPrevention}.",
+      "levels": [
+        {
+          "when": {
+            "m": "publicBuckets",
+            "gt": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "m": "orgEnforcesPrevention",
+                "eq": false
+              },
+              {
+                "m": "bucketsPreventionNotEnforced",
+                "gt": 0
+              }
+            ]
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Whether a public bucket was approved is for the consultant to establish. Disk images and snapshots shared publicly are not read in this version.",
+      "docs": [
+        "https://cloud.google.com/storage/docs/public-access-prevention",
+        "https://cloud.google.com/asset-inventory/docs/searching-iam-policies"
+      ]
+    },
+    {
+      "id": "GCP-REL-02",
+      "cloud": "gcp",
+      "control": "REL-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "compute instance-groups managed list",
+          "action": "roles/compute.viewer",
+          "regional": false
+        },
+        {
+          "cli": "sql instances list",
+          "action": "roles/cloudsql.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "managedGroups": "Managed instance groups",
+        "zonalManagedGroups": "Managed instance groups in one zone",
+        "sqlInstances": "Cloud SQL instances",
+        "zonalSqlInstances": "Cloud SQL instances without high availability"
+      },
+      "text": "Single-zone: {zonalManagedGroups} of {managedGroups} managed instance groups and {zonalSqlInstances} of {sqlInstances} Cloud SQL instances.",
+      "levels": [],
+      "caveat": "Which workloads are critical is not known to the collector, and GKE is not read in this version, so these counts inform the answer only.",
+      "docs": [
+        "https://cloud.google.com/compute/docs/instance-groups/regional-migs",
+        "https://cloud.google.com/sql/docs/mysql/high-availability"
+      ]
+    },
+    {
+      "id": "GCP-REL-03",
+      "cloud": "gcp",
+      "control": "REL-03",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "sql instances list",
+          "action": "roles/cloudsql.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "sqlInstances": "Cloud SQL instances",
+        "sqlWithoutBackups": "Cloud SQL instances without automated backups",
+        "sqlWithoutPitr": "Cloud SQL instances without point-in-time recovery"
+      },
+      "text": "{sqlWithoutBackups} of {sqlInstances} Cloud SQL instances have no automated backups and {sqlWithoutPitr} no point-in-time recovery.",
+      "levels": [],
+      "caveat": "Backup and DR vaults, snapshot schedules and restore tests are not read in this version, so these counts inform the answer only.",
+      "docs": [
+        "https://cloud.google.com/sql/docs/mysql/backup-recovery/backups"
+      ]
+    },
+    {
+      "id": "GCP-COST-09",
+      "cloud": "gcp",
+      "control": "COST-09",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "resource-manager org-policies list",
+          "action": "roles/orgpolicy.policyViewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "orgPolicies": "Organisation policy constraints set at the organisation",
+        "resourceLocationsPolicy": "The resource locations constraint is set"
+      },
+      "text": "{orgPolicies} organisation policy constraints set; resource locations restricted: {resourceLocationsPolicy}.",
+      "levels": [
+        {
+          "when": {
+            "m": "orgPolicies",
+            "eq": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Read at the organisation only; folder and project policies are not counted. Without an organisation, no bound is set.",
+      "docs": [
+        "https://cloud.google.com/resource-manager/docs/organization-policy/defining-locations"
+      ]
+    },
+    {
+      "id": "GCP-AUTO-03",
+      "cloud": "gcp",
+      "control": "AUTO-03",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "resource-manager org-policies list",
+          "action": "roles/orgpolicy.policyViewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "orgPolicies": "Organisation policy constraints set at the organisation"
+      },
+      "text": "{orgPolicies} organisation policy constraints set at the organisation.",
+      "levels": [
+        {
+          "when": {
+            "m": "orgPolicies",
+            "eq": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Read at the organisation only. Policy Controller on GKE is not read in this version.",
+      "docs": [
+        "https://cloud.google.com/resource-manager/docs/organization-policy/overview"
+      ]
+    },
+    {
+      "id": "GCP-AUTO-02",
+      "cloud": "gcp",
+      "control": "AUTO-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "projects list",
+          "action": "roles/browser",
+          "regional": false
+        },
+        {
+          "cli": "iam workload-identity-pools list",
+          "action": "roles/iam.workloadIdentityPoolViewer",
+          "regional": false
+        },
+        {
+          "cli": "iam service-accounts list",
+          "action": "roles/iam.securityReviewer",
+          "regional": false
+        },
+        {
+          "cli": "iam service-accounts keys list",
+          "action": "roles/iam.securityReviewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "workloadIdentityPools": "Workload identity pools",
+        "userManagedKeys": "User-managed service account keys"
+      },
+      "text": "{workloadIdentityPools} workload identity pools; {userManagedKeys} user-managed service account keys.",
+      "levels": [],
+      "caveat": "Which keys serve pipelines is not known, so this informs the answer only.",
+      "docs": [
+        "https://cloud.google.com/iam/docs/workload-identity-federation"
+      ]
+    },
+    {
+      "id": "GCP-AIR-03",
+      "cloud": "gcp",
+      "control": "AIR-03",
+      "use": "prefill",
+      "aiUse": true,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "asset search-all-resources",
+          "action": "roles/cloudasset.viewer",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "aiResources": "Vertex AI endpoints, models, index endpoints and notebook runtimes"
+      },
+      "text": "{aiResources} Vertex AI resources.",
+      "levels": [],
+      "caveat": "Gemini API calls without a deployed resource leave nothing to list, so none found does not mean none. VPC Service Controls are not read in this version.",
+      "docs": [
+        "https://cloud.google.com/asset-inventory/docs/supported-asset-types"
+      ]
+    },
+    {
+      "id": "OCI-OPS-01",
+      "cloud": "oci",
+      "control": "OPS-01",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "search resource structured-search",
+          "action": "inspect all-resources",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "resources": "Resources the Search service returns",
+        "withOwnerTag": "Of those, resources with an owner tag",
+        "ownerTagShare": "withOwnerTag / resources",
+        "resourcesInRootCompartment": "Resources in the root compartment"
+      },
+      "text": "{ownerTagShare%} of resources carry an owner tag ({withOwnerTag} of {resources}).",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "resources",
+                "gt": 0
+              },
+              {
+                "m": "withOwnerTag",
+                "eq": 0
+              }
+            ]
+          },
+          "max": 0
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.25
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.75
+          },
+          "max": 2
+        },
+        {
+          "when": {
+            "m": "ownerTagShare",
+            "lt": 0.95
+          },
+          "max": 3
+        }
+      ],
+      "caveat": "Counts every resource the identity can inspect, production or not, so this bounds the answer from above only. Freeform and defined tag keys are both checked.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Search/Concepts/queryoverview.htm"
+      ]
+    },
+    {
+      "id": "OCI-OPS-07",
+      "cloud": "oci",
+      "control": "OPS-07",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "search resource structured-search",
+          "action": "inspect all-resources",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "compartments": "Compartments below the root",
+        "resourcesInRootCompartment": "Resources placed in the root compartment"
+      },
+      "text": "{compartments} compartments below the root; {resourcesInRootCompartment} resources sit in the root compartment.",
+      "levels": [
+        {
+          "when": {
+            "m": "compartments",
+            "eq": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "resourcesInRootCompartment",
+            "gt": 0
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Resources such as users, groups and policies belong in the root compartment and are not counted there.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Identity/compartments/managingcompartments.htm"
+      ]
+    },
+    {
+      "id": "OCI-SEC-02",
+      "cloud": "oci",
+      "control": "SEC-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam user list",
+          "action": "inspect users",
+          "regional": false
+        },
+        {
+          "cli": "iam user api-key list",
+          "action": "inspect users",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "users": "IAM users",
+        "usersWithoutMfa": "Users without MFA activated",
+        "usersWithApiKeys": "Users with an API signing key"
+      },
+      "text": "{usersWithoutMfa} of {users} users have no MFA; {usersWithApiKeys} users hold an API signing key.",
+      "levels": [
+        {
+          "when": {
+            "m": "usersWithoutMfa",
+            "gt": 0
+          },
+          "max": 1
+        },
+        {
+          "when": {
+            "m": "usersWithApiKeys",
+            "gt": 0
+          },
+          "max": 2
+        }
+      ],
+      "caveat": "Users federated from another identity provider, and identity domain sign-on policies, are not read in this version. Users with API keys may be service users.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/usingmfa.htm"
+      ]
+    },
+    {
+      "id": "OCI-SEC-03",
+      "cloud": "oci",
+      "control": "SEC-03",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam policy list",
+          "action": "inspect policies",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "policyStatements": "Policy statements in the root compartment",
+        "manageAllStatements": "Statements granting manage all-resources, besides the Administrators group"
+      },
+      "text": "{manageAllStatements} of {policyStatements} root policy statements grant manage all-resources beyond the Administrators group.",
+      "levels": [],
+      "caveat": "Policies in other compartments are not read in this version.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Identity/Concepts/policysyntax.htm"
+      ]
+    },
+    {
+      "id": "OCI-SEC-05",
+      "cloud": "oci",
+      "control": "SEC-05",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam region-subscription list",
+          "action": "inspect tenancies",
+          "regional": false
+        },
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "network security-list list",
+          "action": "read virtual-network-family",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "securityLists": "Security lists",
+        "openAdminSecurityLists": "Security lists allowing SSH (22) or RDP (3389) from 0.0.0.0/0"
+      },
+      "text": "{openAdminSecurityLists} of {securityLists} security lists allow SSH or RDP from anywhere.",
+      "levels": [
+        {
+          "when": {
+            "m": "openAdminSecurityLists",
+            "gt": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Network security groups and whether a list is attached to a subnet in use are not read in this version.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securitylists.htm"
+      ]
+    },
+    {
+      "id": "OCI-SEC-07",
+      "cloud": "oci",
+      "control": "SEC-07",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam region-subscription list",
+          "action": "inspect tenancies",
+          "regional": false
+        },
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "bv volume list",
+          "action": "inspect volumes",
+          "regional": false
+        },
+        {
+          "cli": "os ns get",
+          "action": "read objectstorage-namespaces",
+          "regional": false
+        },
+        {
+          "cli": "os bucket list",
+          "action": "inspect buckets",
+          "regional": false
+        },
+        {
+          "cli": "os bucket get",
+          "action": "read buckets",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "volumes": "Block volumes",
+        "volumesWithVaultKey": "Block volumes encrypted with a Vault key",
+        "buckets": "Object Storage buckets",
+        "bucketsWithVaultKey": "Buckets encrypted with a Vault key"
+      },
+      "text": "Vault keys on {volumesWithVaultKey} of {volumes} block volumes and {bucketsWithVaultKey} of {buckets} buckets.",
+      "levels": [],
+      "caveat": "OCI encrypts at rest by default; these counts show key ownership and inform the answer only.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/KeyManagement/Concepts/keyoverview.htm"
+      ]
+    },
+    {
+      "id": "OCI-SEC-09",
+      "cloud": "oci",
+      "control": "SEC-09",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "cloud-guard configuration get",
+          "action": "read cloud-guard-family",
+          "regional": false
+        },
+        {
+          "cli": "audit config get",
+          "action": "inspect tenancies",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "cloudGuardEnabled": "Cloud Guard is enabled",
+        "auditRetentionDays": "Audit log retention in days"
+      },
+      "text": "Cloud Guard enabled: {cloudGuardEnabled}; audit logs kept {auditRetentionDays} days.",
+      "levels": [
+        {
+          "when": {
+            "m": "cloudGuardEnabled",
+            "eq": false
+          },
+          "max": 0
+        }
+      ],
+      "caveat": "OCI audit logging is always on. Third-party detection tools are not seen.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/cloud-guard/using/home.htm"
+      ]
+    },
+    {
+      "id": "OCI-SEC-12",
+      "cloud": "oci",
+      "control": "SEC-12",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam region-subscription list",
+          "action": "inspect tenancies",
+          "regional": false
+        },
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "os ns get",
+          "action": "read objectstorage-namespaces",
+          "regional": false
+        },
+        {
+          "cli": "os bucket list",
+          "action": "inspect buckets",
+          "regional": false
+        },
+        {
+          "cli": "os bucket get",
+          "action": "read buckets",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "buckets": "Object Storage buckets",
+        "publicBuckets": "Buckets with public visibility"
+      },
+      "text": "{publicBuckets} of {buckets} buckets are public.",
+      "levels": [
+        {
+          "when": {
+            "m": "publicBuckets",
+            "gt": 0
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Pre-authenticated requests and Security Zones are not read in this version.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/managingbuckets.htm"
+      ]
+    },
+    {
+      "id": "OCI-SEC-01",
+      "cloud": "oci",
+      "control": "SEC-01",
+      "use": "corroborate",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "cloud-guard security-zone list",
+          "action": "read cloud-guard-family",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "securityZones": "Security Zones"
+      },
+      "text": "{securityZones} Security Zones.",
+      "levels": [],
+      "caveat": "Cloud Guard problems are not read in this version, so this informs the answer only.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/security-zone/home.htm"
+      ]
+    },
+    {
+      "id": "OCI-REL-02",
+      "cloud": "oci",
+      "control": "REL-02",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam region-subscription list",
+          "action": "inspect tenancies",
+          "regional": false
+        },
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "compute instance list",
+          "action": "inspect instances",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "instances": "Compute instances",
+        "faultDomainsUsed": "Distinct fault domains in use, summed over availability domains",
+        "availabilityDomainsUsed": "Distinct availability domains in use"
+      },
+      "text": "{instances} instances across {availabilityDomainsUsed} availability domains and {faultDomainsUsed} fault domains.",
+      "levels": [],
+      "caveat": "Which workloads are critical is not known to the collector, so these counts inform the answer only.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/regions.htm"
+      ]
+    },
+    {
+      "id": "OCI-COST-09",
+      "cloud": "oci",
+      "control": "COST-09",
+      "use": "prefill",
+      "aiUse": false,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam tag-default list",
+          "action": "inspect tag-namespaces",
+          "regional": false
+        },
+        {
+          "cli": "limits quota list",
+          "action": "inspect quotas",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "tagDefaults": "Tag defaults in the root compartment",
+        "quotas": "Compartment quota policies"
+      },
+      "text": "{tagDefaults} tag defaults and {quotas} quota policies.",
+      "levels": [
+        {
+          "when": {
+            "all": [
+              {
+                "m": "tagDefaults",
+                "eq": 0
+              },
+              {
+                "m": "quotas",
+                "eq": 0
+              }
+            ]
+          },
+          "max": 1
+        }
+      ],
+      "caveat": "Tag defaults in other compartments are not read in this version.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/Tagging/Tasks/managingtagdefaults.htm",
+        "https://docs.oracle.com/en-us/iaas/Content/Quotas/Concepts/resourcequotas.htm"
+      ]
+    },
+    {
+      "id": "OCI-AIR-03",
+      "cloud": "oci",
+      "control": "AIR-03",
+      "use": "prefill",
+      "aiUse": true,
+      "permission": "base",
+      "verified": false,
+      "calls": [
+        {
+          "cli": "iam region-subscription list",
+          "action": "inspect tenancies",
+          "regional": false
+        },
+        {
+          "cli": "iam compartment list",
+          "action": "inspect compartments",
+          "regional": false
+        },
+        {
+          "cli": "generative-ai dedicated-ai-cluster list",
+          "action": "inspect generative-ai-family",
+          "regional": false
+        },
+        {
+          "cli": "data-science model-deployment list",
+          "action": "inspect data-science-family",
+          "regional": false
+        }
+      ],
+      "metrics": {
+        "aiResources": "Generative AI dedicated clusters and Data Science model deployments"
+      },
+      "text": "{aiResources} AI resources (dedicated AI clusters, model deployments).",
+      "levels": [],
+      "caveat": "On-demand Generative AI calls leave no resource to list, so none found does not mean none.",
+      "docs": [
+        "https://docs.oracle.com/en-us/iaas/Content/generative-ai/ai-cluster.htm"
       ]
     }
   ]

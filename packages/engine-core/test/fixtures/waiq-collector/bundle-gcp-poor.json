@@ -1,0 +1,270 @@
+{
+  "format": "waiq-bundle",
+  "formatVersion": 1,
+  "collector": {
+    "name": "waiq-collect-gcp",
+    "version": "0.1.0",
+    "rulesVersion": "0.3.0"
+  },
+  "collectedAt": "2026-12-20T09:00:00Z",
+  "collectedBy": "client",
+  "cloud": "gcp",
+  "scope": {
+    "kind": "organization",
+    "hash": "fa3d6fdeb2275800",
+    "regions": 0
+  },
+  "permissions": {
+    "base": "granted",
+    "billing": "not-requested"
+  },
+  "signals": [
+    {
+      "rule": "GCP-OPS-01",
+      "status": "collected",
+      "metrics": {
+        "resources": 20,
+        "withOwnerLabel": 2,
+        "ownerLabelShare": 0.1
+      }
+    },
+    {
+      "rule": "GCP-OPS-07",
+      "status": "collected",
+      "metrics": {
+        "inOrganization": true,
+        "projects": 2,
+        "folders": 0,
+        "projectsAtRoot": 2
+      }
+    },
+    {
+      "rule": "GCP-SEC-03",
+      "status": "collected",
+      "metrics": {
+        "ownerBindings": 1,
+        "ownerUserBindings": 0
+      }
+    },
+    {
+      "rule": "GCP-SEC-04",
+      "status": "collected",
+      "metrics": {
+        "secrets": 0,
+        "secretsWithRotation": 0,
+        "serviceAccounts": 2,
+        "userManagedKeys": 2
+      }
+    },
+    {
+      "rule": "GCP-SEC-05",
+      "status": "collected",
+      "metrics": {
+        "firewallRules": 2,
+        "openAdminRules": 1
+      }
+    },
+    {
+      "rule": "GCP-SEC-07",
+      "status": "collected",
+      "metrics": {
+        "buckets": 2,
+        "bucketsWithCmek": 0,
+        "disks": 2,
+        "disksWithCmek": 2,
+        "sslPolicies": 2,
+        "sslPoliciesBelowTls12": 2
+      }
+    },
+    {
+      "rule": "GCP-SEC-09",
+      "status": "collected",
+      "metrics": {
+        "projects": 2,
+        "projectsWithDataAccessLogs": 1
+      }
+    },
+    {
+      "rule": "GCP-SEC-12",
+      "status": "collected",
+      "metrics": {
+        "buckets": 2,
+        "bucketsPreventionNotEnforced": 2,
+        "publicBuckets": 1,
+        "orgEnforcesPrevention": false
+      }
+    },
+    {
+      "rule": "GCP-REL-02",
+      "status": "collected",
+      "metrics": {
+        "managedGroups": 2,
+        "zonalManagedGroups": 2,
+        "sqlInstances": 2,
+        "zonalSqlInstances": 2
+      }
+    },
+    {
+      "rule": "GCP-REL-03",
+      "status": "collected",
+      "metrics": {
+        "sqlInstances": 2,
+        "sqlWithoutBackups": 2,
+        "sqlWithoutPitr": 2
+      }
+    },
+    {
+      "rule": "GCP-COST-09",
+      "status": "collected",
+      "metrics": {
+        "orgPolicies": 0,
+        "resourceLocationsPolicy": false
+      }
+    },
+    {
+      "rule": "GCP-AUTO-03",
+      "status": "collected",
+      "metrics": {
+        "orgPolicies": 0
+      }
+    },
+    {
+      "rule": "GCP-AUTO-02",
+      "status": "collected",
+      "metrics": {
+        "workloadIdentityPools": 0,
+        "userManagedKeys": 2
+      }
+    },
+    {
+      "rule": "GCP-AIR-03",
+      "status": "collected",
+      "metrics": {
+        "aiResources": 0
+      }
+    }
+  ],
+  "digest": "18834a85374156958627c9c6b08717616ed7c2846b949a6aa930b5b071c84849",
+  "log": [
+    {
+      "rule": "GCP-AUTO-02",
+      "call": "iam workload-identity-pools list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-COST-09",
+      "call": "resource-manager org-policies list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "GCP-OPS-01",
+      "call": "asset search-all-resources",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "GCP-OPS-07",
+      "call": "projects list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "GCP-OPS-07",
+      "call": "resource-manager folders list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "GCP-REL-02",
+      "call": "compute instance-groups managed list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-REL-02",
+      "call": "sql instances list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-SEC-03",
+      "call": "asset search-all-iam-policies",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "GCP-SEC-04",
+      "call": "iam service-accounts keys list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "GCP-SEC-04",
+      "call": "iam service-accounts list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-SEC-04",
+      "call": "secrets list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-SEC-05",
+      "call": "compute firewall-rules list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-SEC-07",
+      "call": "compute disks list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-SEC-07",
+      "call": "compute ssl-policies list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-SEC-07",
+      "call": "storage buckets list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-SEC-09",
+      "call": "projects get-iam-policy",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "GCP-SEC-12",
+      "call": "asset search-all-iam-policies",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "GCP-SEC-12",
+      "call": "resource-manager org-policies describe",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "setup",
+      "call": "organizations list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "setup",
+      "call": "projects list",
+      "outcome": "ok",
+      "count": 1
+    }
+  ]
+}

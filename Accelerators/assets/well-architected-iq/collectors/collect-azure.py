@@ -29,7 +29,7 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-azure", "version": "0.1.0", "rulesVersion": "0.2.0"}
+COLLECTOR = {"name": "waiq-collect-azure", "version": "0.1.1", "rulesVersion": "0.3.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "show", "query", "get")
 DENIED = {"AuthorizationFailed", "Forbidden", "Authorization_RequestDenied", "AccessDenied", "InsufficientAccountPermissions",

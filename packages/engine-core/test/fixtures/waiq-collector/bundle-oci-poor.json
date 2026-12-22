@@ -1,0 +1,239 @@
+{
+  "format": "waiq-bundle",
+  "formatVersion": 1,
+  "collector": {
+    "name": "waiq-collect-oci",
+    "version": "0.1.0",
+    "rulesVersion": "0.3.0"
+  },
+  "collectedAt": "2026-12-20T09:00:00Z",
+  "collectedBy": "client",
+  "cloud": "oci",
+  "scope": {
+    "kind": "tenancy",
+    "hash": "dcfb5502d7df407b",
+    "regions": 2
+  },
+  "permissions": {
+    "base": "granted",
+    "billing": "not-requested"
+  },
+  "signals": [
+    {
+      "rule": "OCI-OPS-01",
+      "status": "collected",
+      "metrics": {
+        "resources": 22,
+        "withOwnerTag": 2,
+        "ownerTagShare": 0.0909
+      }
+    },
+    {
+      "rule": "OCI-OPS-07",
+      "status": "collected",
+      "metrics": {
+        "compartments": 1,
+        "resourcesInRootCompartment": 6
+      }
+    },
+    {
+      "rule": "OCI-SEC-01",
+      "status": "collected",
+      "metrics": {
+        "securityZones": 1
+      }
+    },
+    {
+      "rule": "OCI-SEC-02",
+      "status": "collected",
+      "metrics": {
+        "users": 2,
+        "usersWithoutMfa": 1,
+        "usersWithApiKeys": 1
+      }
+    },
+    {
+      "rule": "OCI-SEC-03",
+      "status": "collected",
+      "metrics": {
+        "policyStatements": 2,
+        "manageAllStatements": 1
+      }
+    },
+    {
+      "rule": "OCI-SEC-05",
+      "status": "collected",
+      "metrics": {
+        "securityLists": 4,
+        "openAdminSecurityLists": 4
+      }
+    },
+    {
+      "rule": "OCI-SEC-07",
+      "status": "collected",
+      "metrics": {
+        "volumes": 4,
+        "volumesWithVaultKey": 4,
+        "buckets": 4,
+        "bucketsWithVaultKey": 0
+      }
+    },
+    {
+      "rule": "OCI-SEC-09",
+      "status": "collected",
+      "metrics": {
+        "cloudGuardEnabled": false,
+        "auditRetentionDays": 90
+      }
+    },
+    {
+      "rule": "OCI-SEC-12",
+      "status": "collected",
+      "metrics": {
+        "buckets": 4,
+        "publicBuckets": 4
+      }
+    },
+    {
+      "rule": "OCI-REL-02",
+      "status": "collected",
+      "metrics": {
+        "instances": 12,
+        "availabilityDomainsUsed": 2,
+        "faultDomainsUsed": 3
+      }
+    },
+    {
+      "rule": "OCI-COST-09",
+      "status": "collected",
+      "metrics": {
+        "tagDefaults": 0,
+        "quotas": 0
+      }
+    },
+    {
+      "rule": "OCI-AIR-03",
+      "status": "collected",
+      "metrics": {
+        "aiResources": 4
+      }
+    }
+  ],
+  "digest": "d7b452dffbae5cc302747f19be0c8ad006991853a9cd1ce0f694c2122f35d2b9",
+  "log": [
+    {
+      "rule": "OCI-AIR-03",
+      "call": "data-science model-deployment list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-AIR-03",
+      "call": "generative-ai dedicated-ai-cluster list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-COST-09",
+      "call": "iam tag-default list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "OCI-COST-09",
+      "call": "limits quota list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "OCI-OPS-01",
+      "call": "search resource structured-search",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "OCI-REL-02",
+      "call": "compute instance list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-SEC-01",
+      "call": "cloud-guard security-zone list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "OCI-SEC-02",
+      "call": "iam user api-key list",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "OCI-SEC-02",
+      "call": "iam user list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "OCI-SEC-03",
+      "call": "iam policy list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "OCI-SEC-05",
+      "call": "network security-list list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-SEC-07",
+      "call": "bv volume list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-SEC-07",
+      "call": "os bucket get",
+      "outcome": "ok",
+      "count": 2
+    },
+    {
+      "rule": "OCI-SEC-07",
+      "call": "os bucket list",
+      "outcome": "ok",
+      "count": 4
+    },
+    {
+      "rule": "OCI-SEC-07",
+      "call": "os ns get",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "OCI-SEC-09",
+      "call": "audit config get",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "OCI-SEC-09",
+      "call": "cloud-guard configuration get",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "setup",
+      "call": "iam compartment list",
+      "outcome": "ok",
+      "count": 1
+    },
+    {
+      "rule": "setup",
+      "call": "iam region-subscription list",
+      "outcome": "ok",
+      "count": 1
+    }
+  ]
+}

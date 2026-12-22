@@ -134,7 +134,9 @@
 
   var COLLECTORS = {
     aws: { script: '/assets/well-architected-iq/collectors/collect-aws.py', policy: '/assets/well-architected-iq/collectors/aws-read-policy.json', shell: 'AWS CloudShell' },
-    azure: { script: '/assets/well-architected-iq/collectors/collect-azure.py', policy: '/assets/well-architected-iq/collectors/azure-read-access.json', shell: 'Azure Cloud Shell' }
+    azure: { script: '/assets/well-architected-iq/collectors/collect-azure.py', policy: '/assets/well-architected-iq/collectors/azure-read-access.json', shell: 'Azure Cloud Shell' },
+    gcp: { script: '/assets/well-architected-iq/collectors/collect-gcp.py', policy: '/assets/well-architected-iq/collectors/gcp-read-access.json', shell: 'Cloud Shell' },
+    oci: { script: '/assets/well-architected-iq/collectors/collect-oci.py', policy: '/assets/well-architected-iq/collectors/oci-read-policy.json', shell: 'OCI Cloud Shell' }
   };
   /** The last consultant result's cloud data: proposals, signals and disagreements to show beside the questions. */
   function cloudInfo() { return state.cloud || null; }
