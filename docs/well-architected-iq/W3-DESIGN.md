@@ -1,0 +1,113 @@
+# Well-Architected IQ W3: offline collector, design
+
+**Date:** 22 Dec 2026. **Status:** proposed; awaiting the owner's decisions in section 9.
+**Plan:** [PROPOSAL.md](PROPOSAL.md), phase W3 and section 7. **Builds on:** catalogue 0.5.1 and engine 0.3.0 ([W2-DESIGN.md](W2-DESIGN.md)).
+
+W3 lets a client who will not issue credentials run a read-only script in their own cloud shell. The script writes a JSON bundle, and the consultant loads it into the assessment. The live connectors in W6 will produce the same bundle, so W3 also fixes the format both use.
+
+## 1. Principles
+
+1. **The client stays in control.** The script runs in the client's cloud, under their identity, with permissions they can read beforehand. The bundle is plain JSON that they can inspect before sending.
+2. **Aggregates, not data.** The bundle holds counts, percentages and yes/no facts. It holds no resource names or identifiers, no data contents, no billing line items and no negotiated rates (PROPOSAL section 7; workstream S6). Account and subscription identifiers are hashed.
+3. **The consultant decides; the cloud informs.** A signal never changes a score by itself. It proposes an answer (prefill) or is shown beside the client's answer (corroborate). The consultant accepts, keeps or overrides it; an override needs a reason and is logged.
+4. **Missing access is not a gap.** If a read is not permitted or a service is off, the signal is recorded as "not collected" with the reason. That is never evidence of a weak control, except where the catalogue says so: a billing export that is not enabled is itself evidence for COST-01 and COST-02 (W1-CATALOGUE section 7).
+5. **No unverified signal reaches a client.** Each rule names the provider API it reads and cites the provider's documentation page. Until the rule has run against a real account, it is marked `verified: false` and treated as advisory (section 8).
+
+## 2. What W3 builds
+
+| Part | What it is |
+|---|---|
+| Bundle format | `waiq-bundle` JSON schema, version 1: manifest, per-cloud signals, collection log. Shared with W6 |
+| Collector scripts | One file per cloud: `collect-aws.py`, `collect-azure.py`, `collect-gcp.py`, `collect-oci.py`. Python 3 standard library only, calling the provider CLI that every cloud shell already has. No installs |
+| Rule catalogue | `collector-rules.json`: one rule per signal, naming the control, cloud, CLI call, how the result is reduced to an aggregate, and how the aggregate maps to a maturity level or to a yes/no fact |
+| Permission files | The exact read-only policy per cloud, base and billing, generated from the rules, for the client to review before running |
+| Engine integration | The request may carry a bundle. The engine checks it, links each signal to its control and cloud, and applies the rules in section 5 |
+| Page | Load a bundle; see what was collected and not collected; accept or override proposed answers; see disagreements |
+| Rules from W2 deferred to W3 | AIR-07 capped at 2 when the cloud shows AI services the client did not declare; a disagreement note when a corroborating signal contradicts an answer (W2-DESIGN section 3) |
+
+## 3. Bundle format (version 1)
+
+```text
+bundle
+├─ format: "waiq-bundle", formatVersion: 1
+├─ collector { name, version, rulesVersion }
+├─ collectedAt (ISO time), collectedBy: "client" | "ltm-live" (W6)
+├─ digest: SHA-256 of the canonical signals section
+├─ clouds[] { cloud, scopeHash, scopeKind (account | organization | subscription | management-group | project | folder | tenancy | compartment),
+│             permissions { base: granted|partial|denied, billing: … } }
+├─ signals[] { rule, control, cloud, status: collected | not-collected | not-permitted | not-enabled | error,
+│              value (number | boolean | count object), level? (0-4, prefill rules only), reason? }
+└─ log[] { rule, call, outcome, durationMs }   // no output data, only what was called and how it ended
+```
+
+- **Integrity.** The server recomputes the digest and rejects a bundle whose digest does not match. This catches accidental edits and corruption, not a determined forger: the client runs the script, so the bundle is labelled "client-collected" wherever it is used. A signed bundle needs the live connector (W6).
+- **Age.** A bundle older than 30 days at `assessedOn` is shown but not used as automated evidence.
+- **Size.** Capped at 1 MiB, in line with the W2 request cap.
+
+## 4. Collector scripts
+
+- **Run:** the client opens their cloud shell (AWS CloudShell, Azure Cloud Shell, Google Cloud Shell, OCI Cloud Shell), uploads one file, and runs `python3 collect-aws.py --out bundle.json`. Options: `--scope` (account, organisation, subscription list and so on), `--skip-billing`, `--dry-run` (print every call it would make and exit).
+- **Reads only.** The scripts call only list, describe and get operations. A test checks every CLI call in the rules against an allowlist of read verbs per cloud, and fails the build on anything else.
+- **Never starts work in the client's cloud.** No assessment runs, drift detection jobs or exports are started. The collector reads existing results (W1-CATALOGUE section 7).
+- **Throttling and time.** Calls are paced and retried with backoff; a run stops after a time budget (default 20 minutes) and records what it did not reach.
+- **Plain to review.** Each script is a single readable file. The client's security team can read every call before running it, and the `--dry-run` output lists them.
+
+## 5. How a signal meets an answer
+
+| Rule kind | Catalogue `use` | What the engine does |
+|---|---|---|
+| Prefill | `prefill` (19 controls) | The rule maps the aggregate to a level. The page proposes that answer, marked "from cloud data". The consultant accepts it (evidence becomes `automated`, 1.0 confidence points) or overrides it with a reason (evidence is whatever the consultant records; the override is logged) |
+| Corroborate | `corroborate` (33 controls) | The signal is shown beside the client's answer. If the answer is consistent, the consultant may mark the evidence `automated`. If the signal contradicts the answer, a disagreement note is raised (below) |
+| No signal | 21 controls | Questions only, as in W2 |
+
+- **`automated` evidence needs a signal.** The contract accepts `evidence: "automated"` only when the bundle holds a collected signal for that control and cloud that supports the answer. This replaces W2's blanket refusal of automated evidence.
+- **Disagreement.** When a collected signal points at least one level below the stated answer, the finding (or the "works well" entry) carries "Cloud data suggests level N or below: <signal>", and the answer cannot count as `automated`. Scores still use the consultant's answer; the disagreement is listed for the consultant to resolve before issue. Golden effect: none without a bundle.
+- **Undeclared AI.** If the bundle shows managed AI services in use on a cloud where `aiUse` is `none` or the AI inventory (AIR-03) is answered at level 2 or above with no such service listed, AIR-07 counts at most level 2 and a disagreement is raised.
+- **Overrides** are kept in the result (`overrides[]`: control, cloud, proposed level, chosen answer, reason, who, when) and shown in the methodology section of the report.
+
+## 6. Order of build
+
+The 257 candidate signals are too many to build and verify at once. W3 is split so that each step is usable and reviewed:
+
+| Step | Content |
+|---|---|
+| W3a | Bundle format, digest and age checks, engine and contract integration, page flow, overrides, disagreement and undeclared-AI rules. AWS collector with the rules for the 19 prefill controls and the security corroborate rules. Tests on recorded CLI output |
+| W3b | Azure collector, same scope |
+| W3c | Google Cloud and OCI collectors, same scope |
+| W3d | The remaining corroborate rules on all four clouds, billing and carbon reads, practice-lead review of every rule |
+
+## 7. Testing without a client cloud
+
+This environment cannot reach a cloud account. Each collector is tested against **recorded CLI output**: a fake CLI on the test path returns fixture JSON for each call, including throttling errors, access-denied answers and empty estates. The tests check:
+
+- the bundle validates against the schema and its digest;
+- every call is a read verb on the allowlist;
+- no identifier or name from the fixtures appears in the bundle;
+- each rule's aggregate and level for good, poor, empty and denied fixtures;
+- the engine invariants still hold with a bundle (a better signal never lowers a score; a bundle never raises a score on its own).
+
+Fixture shapes follow the provider CLI reference pages, cited per rule.
+
+## 8. Verification before client use
+
+Recorded output proves the script logic, not the provider's behaviour. Before a rule's signal can be used in a client assessment, it must run once against a real account set up for the purpose: an LTM sandbox account per cloud with known good and poor settings. Until then the rule is `verified: false`. Its signal is shown to the consultant as advisory, and it cannot support `automated` evidence. This needs sandbox accounts, which only the owner can arrange (decision E8).
+
+## 9. Decisions for the owner
+
+| # | Decision | Options | Recommended default |
+|---|---|---|---|
+| E1 | Script runtime | (a) Python 3 standard library calling the provider CLI; (b) provider SDKs (needs installs); (c) shell scripts | **(a)**: present in all four cloud shells, no installs, one readable file |
+| E2 | Build order | (a) W3a–W3d as in section 6, AWS first; (b) all four clouds at once | **(a)** |
+| E3 | Can a signal change a score without the consultant? | (a) No: prefill proposes, the consultant accepts or overrides with a reason; (b) yes, automatically | **(a)** |
+| E4 | Contradicting signal | (a) Disagreement note; answer cannot count as automated; score unchanged; (b) also cap the control at the signal's level | **(a)**, revisit after W3d calibration |
+| E5 | Identifiers in the bundle | (a) None; scopes hashed; (b) resource identifiers too, for a remediation backlog | **(a)**; identifiers wait for W6 and the data-residency decision (W-D11) |
+| E6 | Where the bundle is kept | (a) In the consultant's saved file only, as the answers are (D7); the server reads it to score and keeps nothing; (b) stored server-side | **(a)** until W-D11 |
+| E7 | Bundle age limit | 30 days / 90 days / none | **30 days** |
+| E8 | Sandbox accounts for verification | (a) LTM provides one sandbox account per cloud before client use; (b) verify on the first client's estate with their consent | **(a)**. Until then signals are advisory only |
+| E9 | Billing and carbon reads | (a) Optional second grant; skipped cleanly when not given; (b) required | **(a)** |
+
+## 10. Effect on W2
+
+- Without a bundle, nothing changes: every W2 golden stays as it is.
+- With a bundle: new reference scenarios WS25 onward (AWS prefill accepted; one override; one disagreement; undeclared AI; a stale bundle; a denied billing grant).
+- Engine 0.4.0, rules 0.4.0. New heuristics go in the claims register: the 30-day age limit, the disagreement threshold, the undeclared-AI cap and each prefill rule's level mapping.
