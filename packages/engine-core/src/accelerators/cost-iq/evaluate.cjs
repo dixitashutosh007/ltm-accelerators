@@ -65,11 +65,14 @@ function spendSplit(answers) {
   return { status: 'valid', parts, total };
 }
 
-/** Dimension weights (decision 1, 30 Nov 2026): by share of spend where a valid split is given, otherwise all 1. */
-function dimensionWeights(dimensions, split) {
+/**
+ * Dimension weights (decision 1, 30 Nov 2026): by share of spend where a valid split is given, otherwise all 1. `bounds` are those
+ * of consultant-inputs.json unless the scoring method sets its own; `null` (Fulcrum, methodology 9.3.0) means no bounds.
+ */
+function dimensionWeights(dimensions, split, bounds = INPUTS.weighting.bounds) {
   const w = Object.fromEntries(dimensions.map(d => [d.id, 1]));
   if (split.status !== 'valid') return { method: 'equal', weights: w };
-  const map = INPUTS.weighting.dimensionCategories, [lo, hi] = INPUTS.weighting.bounds;
+  const map = INPUTS.weighting.dimensionCategories, [lo, hi] = bounds || [0, Infinity];
   const share = id => (map[id] || []).reduce((t, c) => t + (split.parts[c] || 0), 0);
   const tied = dimensions.filter(d => map[d.id] && d.score !== null);
   const avg = tied.length ? tied.reduce((t, d) => t + share(d.id), 0) / tied.length : 0;
@@ -115,8 +118,22 @@ function evidenceLevels(answers) {
   return out;
 }
 
-function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibilityEvidence = {}, options = {} } = {}) {
+/** The services' entry point: always the method of record. Engine options, the choice of method included, are refused. */
+function evaluateCostIq(input = {}) {
+  return evaluateWithMethod(input, null);
+}
+
+/**
+ * Methodology 9.3.0: scores with a registered scoring method (null: the method of record). Not reachable from the services, which
+ * call evaluateCostIq; offering a choice of method is a separate page and API change. A method that sets `headlineWeighting`
+ * (Fulcrum) uses its bounds for the spend weighting, and one that requires a valid spend split refuses to score without one rather
+ * than falling back to equal weights.
+ */
+function evaluateWithMethod({ answers = {}, scope = null, evidence = {}, feasibilityEvidence = {}, options = {} } = {}, methodId) {
   const supplied = checkEngineInput({ answers, scope, evidence, feasibilityEvidence, options });
+  const method = canon.scoringMethod(config, methodId ?? null), hw = method.headlineWeighting || null;
+  const split = spendSplit(answers);
+  if (hw?.requiresValidSplit && split.status !== 'valid') throw new Error(`scoring method ${method.id} needs a valid spend split (the parts must sum to between ${INPUTS.spendSplit.minTotal} and ${INPUTS.spendSplit.maxTotal}); this assessment's split is ${split.status}`);
   const result = canon.evaluate(config, {
     calibration,
     opportunityGates,
@@ -124,11 +141,10 @@ function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibility
     selectedAreas: Array.isArray(scope?.selectedAreas) ? scope.selectedAreas : null,
     // WP2.1: requirement evidence comes only from `evidence` (never from the answers), so `answers._evidence`, which the
     // contract refuses anyway, cannot reach the canonical engine's own fallback either.
-    options: { evidence: supplied, feasibilityEvidence: {} }
+    options: { evidence: supplied, feasibilityEvidence: {}, ...(methodId != null ? { scoringMethod: methodId } : {}) }
   });
   // Production plan Phase 2: spend-split weighting, and the consultant's evidence and feasibility per finding.
-  const split = spendSplit(answers);
-  const weighting = dimensionWeights(result.dimensions, split);
+  const weighting = hw ? dimensionWeights(result.dimensions, split, hw.bounds) : dimensionWeights(result.dimensions, split);
   const headlines = weighting.method === 'equal' ? result.headlines : { costIQ: weightedHeadline(result.dimensions, weighting.weights, 'cost'), valueIQ: weightedHeadline(result.dimensions, weighting.weights, 'value') };
   // VM1: the evidence gate per finding. Only requirement items recorded per finding (`evidence`) open it; answer markers
   // (`EV:` keys) set confidence and are shown, but never count as a requirement supplied.
@@ -188,4 +204,4 @@ function scopeCounts({ answers = {}, scope = null, methodologyVersion = null } =
   return { shown: shown.size, answered: [...shown].filter(has).length };
 }
 
-module.exports = { evaluateCostIq, metadata, questions, scopeCounts, bankForMethodology, ARCHIVED_BANKS: ARCHIVE, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS, inputContract: contract, CostIqInputError };
+module.exports = { evaluateCostIq, evaluateWithMethod, metadata, questions, scopeCounts, bankForMethodology, ARCHIVED_BANKS: ARCHIVE, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS, inputContract: contract, CostIqInputError };

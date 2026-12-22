@@ -24,7 +24,8 @@ const RELEASED: Record<string, string> = {
   '8.0.0': 'f1b936280cd8f3e4241c956ec50af9445cb260ec518554edbc8da6d686bc33e4',
   '9.0.0': '1b0359655eabc00df081d7114720d9c433fd75796c8f8a1ee3c405a38b0252f6',
   '9.1.0': '2b9c78b3282f88318c75cd186eb13e5d3ed0ec095cb225f4d601c51ab6f54c90',
-  '9.2.0': 'eda3fcf26a629b71f439357d95523730a30f65a460690473b89ab831c9a285fe'
+  '9.2.0': 'eda3fcf26a629b71f439357d95523730a30f65a460690473b89ab831c9a285fe',
+  '9.3.0': '0bc26decad8e659865a36af44f6a7a2786bc39997458c7d79712b86c6af76db9'
 };
 
 /** A scratch copy of the archive folder, so the planner can be exercised without touching the repository. */

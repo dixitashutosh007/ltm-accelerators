@@ -1,7 +1,7 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.4.0-PREVIEW",
+  "releaseId": "COSTIQ-2.5.0-PREVIEW",
   "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
@@ -9,7 +9,7 @@
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "9.2.0",
+    "masterVersion": "9.3.0",
     "findingCalibrationVersion": "7.4.0",
     "opportunityGateVersion": "7.1.0"
   },
@@ -33,8 +33,8 @@
   },
   "approval": {
     "approvedBy": "Product owner",
-    "approvedOn": "2026-12-20",
+    "approvedOn": "2026-12-21",
     "decision": "APPROVED",
-    "note": "Sales Preview: approved by the product owner on 20 Dec 2026 for consultant-led use only. Methodology 9.2.0 adds Amplitude, a comparison scoring method (Gravitas with the weighting removed); Gravitas stays the method of record, so scores are unchanged from 9.1.0, and Amplitude is not offered on the page or the API. No practice-lead validation of methodology 9.2.0, its question weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
+    "note": "Sales Preview: approved by the product owner on 21 Dec 2026 for consultant-led use only. Methodology 9.3.0 adds Fulcrum, a comparison scoring method (Gravitas with the spend weighting of the cost headline unbounded; it needs a valid spend split); Gravitas stays the method of record, so scores are unchanged from 9.2.0, and Fulcrum is not offered on the page or the API. No practice-lead validation of methodology 9.3.0, its question weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }
