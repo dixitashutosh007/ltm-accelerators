@@ -81,3 +81,28 @@ Sources read 10 Dec 2026:
 - Brennan Center Section 702 page (advocacy, updated 9 Dec 2026): https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page
 - Commission AI Act page (last update 27 Nov 2026): https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 - PIB, DPDP Rules 2025 explainer: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf
+
+## 8. Review of 23 December 2026 (claims due 24 December 2026)
+
+Four volatile claims were due on 24 Dec 2026, after which `check-claims` would fail CI. Each was re-read at primary sources on 23 Dec 2026; facts moved for all four.
+
+| Claim | Outcome | Verification | Next review |
+|---|---|---|---|
+| CLM-SOV-096 | Restated. The Commons considered the Lords message on 14 Dec 2026 and agreed to Lords amendment 107B; both Houses have agreed the final text and the Bill awaits Royal Assent. Bills API: isAct false, current stage "Royal Assent" with no sitting. legislation.gov.uk: no 2026 Act of that title (latest chapter 31). | V (Bills API, legislation.gov.uk) | 2027-01-13 |
+| CLM-SOV-097 | Restated to say both Houses agreed the final text on 14 Dec 2026. The agreed text is on publications.parliament.uk (refused by the proxy), so scope and penalty stay "as introduced". | S (unchanged) | 2027-01-13 |
+| CLM-SOV-103 | Restated. No law after PL 119-87 extends Title VII (govinfo feed to PL 119-162; Daily Digest PL 119-163 and 119-164 read, neither is FISA). S. 1353 passed both Houses (House 16 Dec, Senate concurred 20 Dec 2026). Its section 2 would move the repeal date to 17 June 2027, applying as if enacted on 11 June 2026, once conditions are met within 45 days of enactment. It was presented to the President on 21 Dec 2026 and is not yet signed. | V (unchanged) | 2027-01-08 |
+| CLM-SOV-104 | Restated. The FY2027 NDAA H.R. 11244 (no Title VII text as introduced) failed under suspension of the rules on 16 Dec 2026 (205 to 216). H.R. 11245, the Foreign Intelligence Accountability Act, had no floor vote. S. 1353 is the conditional extension. The press and advocacy items (29 Apr House vote, 5 Jun Senate vote, 17 Mar 2027 certification expiry) were not re-read at congress.gov. | S (unchanged) | 2027-01-08 |
+
+Registry (`regimes.json`): `UK_CSR_BILL` citation now reads "passed both Houses, awaiting Royal Assent". It gains the 14 Dec 2026 stage, and its reason and penalty note are dated 23 Dec 2026. The `US_FISA_702` reason now names the S. 1353 conditional extension. `statusAsOf` and the verification `checked` dates are set to 2026-12-23 (the FISA penalty note, which rests on CLM-SOV-102, is not re-dated). No control, scoring rule, golden or engine code changed.
+
+Still open: Royal Assent and the Act's chapter number; the agreed scope and penalty text; whether the President signs S. 1353 and whether its 45-day conditions are met. Counsel review before external use is still required.
+
+Sources read 23 Dec 2026:
+- UK Parliament Bills API for Bill 4035: https://bills-api.parliament.uk/api/v1/Bills/4035 (also /Stages, /NewsArticles, /Publications)
+- legislation.gov.uk 2026 UK Public General Acts feed: https://www.legislation.gov.uk/ukpga/2026/data.feed
+- govinfo.gov public laws feed: https://www.govinfo.gov/rss/plaw.xml
+- S. 1353 enrolled text: https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm, and bill status: https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s1353.xml
+- H.R. 11244 and H.R. 11245 bill status: https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11244.xml, https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11245.xml
+- H.R. 1520 (PL 119-163) enrolled text: https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm
+- Congressional Record on govinfo: Daily Digest D1158 (16 Dec), D1164 (17 Dec), D1186 (19 Dec), and E1443 (21 Dec 2026)
+- api.congress.gov, S. 1353 actions: https://api.congress.gov/v3/bill/119/s/1353/actions
