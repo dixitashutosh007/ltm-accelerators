@@ -188,3 +188,64 @@ describe('Cost IQ 9.3.0: Fulcrum, the spend-weighted comparison method', () => {
     expect(() => adapter.evaluateWithMethod({ answers: withSplit('profile: mixed') }, 'meridian')).toThrow('not registered');
   });
 });
+
+/**
+ * Methodology 9.4.0 (owner approval of the Meridians proposal, 22 Dec 2026): four enterprise profiles a consultant chooses. Each multiplies
+ * dimensions' headline weights (1 where it names none); with a spend split the combined weight stays within 0.5 to 2. Dimension scores do
+ * not change. Allowed with Gravitas and Amplitude, refused with Fulcrum; engine only until the method-choice change.
+ */
+describe('Cost IQ 9.4.0: Meridians, enterprise profiles', () => {
+  const reg = cfg.settings.scoring.meridians;
+  const client = (id: string) => goldens.clients.find((x: any) => x.id === id).answers;
+  const SPLIT = { CLOUD: 40, SAAS: 15, APPS: 15, PEOPLE: 15, INFRA: 10, NETWORK: 5 };
+  const withSplit = (id: string) => ({ ...client(id), ...Object.fromEntries(Object.entries(SPLIT).map(([k, v]) => [`BASE:SHARE:${k}`, v])) });
+
+  it('registers the four approved profiles with the approved weights, within the approved steps', () => {
+    expect(Object.keys(reg)).toEqual(['regulated', 'public-sector', 'outsourced', 'cloud-native']);
+    expect(reg['public-sector'].weights).toEqual({ 'COST-01': 1.5, 'COST-02': 1.5, 'COST-06': 1.25, 'COST-07': 1.5, 'VALUE-02': 1.25, 'VALUE-03': 1.5 });
+    const dims = new Set(cfg.dimensions.map((d: any) => d.id));
+    for (const [id, m] of Object.entries<any>(reg)) {
+      expect(m, id).toMatchObject({ approvedBy: 'Product owner', approvedOn: '2026-12-22', since: '9.4.0', methods: ['gravitas', 'amplitude'], combinedBounds: [0.5, 2] });
+      for (const [d, w] of Object.entries<number>(m.weights)) { expect(dims.has(d), `${id} ${d}`).toBe(true); expect([0.75, 1.25, 1.5], `${id} ${d}`).toContain(w); }
+    }
+  });
+
+  it('scores the reference clients as in the approved proposal, with Gravitas\'s dimension scores', () => {
+    const expected: Record<string, Record<string, [number, number]>> = {
+      'profile: on-premises-heavy': { regulated: [58, 57], 'public-sector': [57, 60], outsourced: [56, 58], 'cloud-native': [58, 58] },
+      'profile: cloud-heavy': { regulated: [55, 63], 'public-sector': [55, 63], outsourced: [56, 63], 'cloud-native': [56, 62] },
+      'profile: SaaS-heavy': { regulated: [60, 42], 'public-sector': [60, 38], outsourced: [60, 42], 'cloud-native': [59, 43] },
+      'profile: outsourced': { regulated: [50, 62], 'public-sector': [51, 65], outsourced: [50, 63], 'cloud-native': [46, 62] },
+      'profile: mixed': { regulated: [51, 59], 'public-sector': [52, 60], outsourced: [51, 60], 'cloud-native': [50, 61] }
+    };
+    for (const [cid, byM] of Object.entries(expected)) {
+      const g = adapter.evaluateCostIq({ answers: client(cid) });
+      for (const [mid, [c, v]] of Object.entries(byM)) {
+        const r = adapter.evaluateWithMethod({ answers: client(cid) }, null, mid);
+        expect([r.headlines.costIQ, r.headlines.valueIQ], `${cid} ${mid}`).toEqual([c, v]);
+        expect(r.dimensions.map((d: any) => d.score), `${cid} ${mid}`).toEqual(g.dimensions.map((d: any) => d.score));
+        expect(r.scoring, `${cid} ${mid}`).toMatchObject({ method: { id: 'gravitas' }, meridian: { id: mid, name: reg[mid].name } });
+      }
+    }
+  });
+
+  it('with a spend split, multiplies the spend weight and holds the combined weight within 0.5 to 2', () => {
+    const plain = adapter.evaluateCostIq({ answers: withSplit('profile: cloud-heavy') }).weighting.weights;
+    const r = adapter.evaluateWithMethod({ answers: withSplit('profile: cloud-heavy') }, null, 'cloud-native');
+    expect(plain['COST-03']).toBe(2);
+    expect(r.weighting.weights['COST-03']).toBe(2);
+    expect(r.weighting.weights['COST-04']).toBe(Math.round(Math.min(2, plain['COST-04'] * 1.25) * 100) / 100);
+    expect(r.weighting).toMatchObject({ method: 'spend-split', meridian: 'cloud-native', split: 'valid' });
+    for (const w of Object.values<number>(r.weighting.weights)) { expect(w).toBeGreaterThanOrEqual(0.5); expect(w).toBeLessThanOrEqual(2); }
+  });
+
+  it('works with Amplitude, is refused with Fulcrum or when unregistered, and leaves results without one unchanged', () => {
+    expect(adapter.evaluateWithMethod({ answers: client('profile: mixed') }, 'amplitude', 'regulated').scoring).toMatchObject({ method: { id: 'amplitude' }, meridian: { id: 'regulated' } });
+    expect(() => adapter.evaluateWithMethod({ answers: withSplit('profile: mixed') }, 'fulcrum', 'regulated')).toThrow('cannot be used with scoring method fulcrum');
+    expect(() => adapter.evaluateWithMethod({ answers: client('profile: mixed') }, null, 'toString')).toThrow('Meridian toString is not registered');
+    const g = adapter.evaluateCostIq({ answers: client('profile: mixed') });
+    expect(g.scoring.meridian).toBeUndefined();
+    expect(g.weighting.meridian).toBeUndefined();
+    expect(adapter.evaluateWithMethod({ answers: client('profile: mixed') }, null, null)).toEqual(g);
+  });
+});

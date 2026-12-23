@@ -6,8 +6,8 @@ export function evaluateCostIq(input?: {
   feasibilityEvidence?: Record<string, unknown>;
   options?: Record<string, unknown>;
 }): Record<string, unknown>;
-/** Methodology 9.3.0: scores with a registered scoring method (null: the method of record). Engine only; the services call evaluateCostIq. */
-export function evaluateWithMethod(input: Parameters<typeof evaluateCostIq>[0], methodId: string | null): Record<string, unknown>;
+/** Methodology 9.3.0: scores with a registered scoring method (null: the method of record); 9.4.0: optionally with a Meridian. Engine only; the services call evaluateCostIq. */
+export function evaluateWithMethod(input: Parameters<typeof evaluateCostIq>[0], methodId: string | null, meridianId?: string | null): Record<string, unknown>;
 export function metadata(): Record<string, unknown>;
 export function questions(): Record<string, unknown>;
 export function scopeCounts(input?: { answers?: Record<string, unknown>; scope?: Record<string, unknown> | null; methodologyVersion?: string | null }): { shown: number; answered: number };

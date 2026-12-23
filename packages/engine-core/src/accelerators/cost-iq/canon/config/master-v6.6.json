@@ -2,10 +2,10 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.3.0",
-    "releaseId": "COSTIQ-2.5.0-PREVIEW",
+    "masterVersion": "9.4.0",
+    "releaseId": "COSTIQ-2.6.0-PREVIEW",
     "releaseStatus": "approved",
-    "lastUpdated": "2026-12-21",
+    "lastUpdated": "2026-12-22",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
     "methodologyOwner": "Infrastructure Technology Advisory",
@@ -11118,7 +11118,7 @@
       "registry": "costiq-scoring-methods/1",
       "method": "gravitas",
       "since": "9.1.0",
-      "note": "The scoring methods this bank can score with, by id; `method` is the method of record, used unless a run names another. Each method gives its parameters and the engine model that applies them, so a new method is a new entry here, not an engine change. Only a method approved by the product owner may be added. Gravitas is the 9.0.0 weighting unchanged. Amplitude (9.2.0) is Gravitas with the weighting removed, for comparison only. Fulcrum (9.3.0) is Gravitas with the spend weighting of the cost headline unbounded, and needs a valid spend split. Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights.",
+      "note": "The scoring methods this bank can score with, by id; `method` is the method of record, used unless a run names another. Each method gives its parameters and the engine model that applies them, so a new method is a new entry here, not an engine change. Only a method approved by the product owner may be added. Gravitas is the 9.0.0 weighting unchanged. Amplitude (9.2.0) is Gravitas with the weighting removed, for comparison only. Fulcrum (9.3.0) is Gravitas with the spend weighting of the cost headline unbounded, and needs a valid spend split. Meridians (9.4.0) are enterprise profiles a consultant chooses: each weights dimensions in the headlines, on top of the method. Owner-approved weighting proposal of 18 Dec 2026 (cost-iq-weighting-proposal). Modifier M1, the spend split, stays in consultant-inputs.json and weights dimensions, not questions. Tiers and curves are LTM judgement; no published framework gives per-question weights.",
       "methods": {
         "gravitas": {
           "name": "Gravitas",
@@ -11414,13 +11414,108 @@
             "requiresValidSplit": true
           }
         }
+      },
+      "meridians": {
+        "regulated": {
+          "name": "Meridian Regulated",
+          "summary": "For regulated enterprises (banking, insurance, healthcare, energy, telecoms): supervisors expect governed, explainable spend and control of third-party and technology risk.",
+          "approvedBy": "Product owner",
+          "approvedOn": "2026-12-22",
+          "since": "9.4.0",
+          "methods": [
+            "gravitas",
+            "amplitude"
+          ],
+          "combinedBounds": [
+            0.5,
+            2
+          ],
+          "weights": {
+            "COST-01": 1.25,
+            "COST-02": 1.5,
+            "COST-07": 1.25,
+            "COST-09": 1.25,
+            "VALUE-02": 1.25
+          }
+        },
+        "public-sector": {
+          "name": "Meridian Public Sector",
+          "summary": "For public bodies: accountability for public money, procurement rules and benefits realisation dominate, and workforce is often the largest controllable cost.",
+          "approvedBy": "Product owner",
+          "approvedOn": "2026-12-22",
+          "since": "9.4.0",
+          "methods": [
+            "gravitas",
+            "amplitude"
+          ],
+          "combinedBounds": [
+            0.5,
+            2
+          ],
+          "weights": {
+            "COST-01": 1.5,
+            "COST-02": 1.5,
+            "COST-06": 1.25,
+            "COST-07": 1.5,
+            "VALUE-02": 1.25,
+            "VALUE-03": 1.5
+          }
+        },
+        "outsourced": {
+          "name": "Meridian Outsourced",
+          "summary": "For enterprises where suppliers deliver most technology: commercial and supplier management is where cost is won or lost, and the client runs little infrastructure or internal workforce itself.",
+          "approvedBy": "Product owner",
+          "approvedOn": "2026-12-22",
+          "since": "9.4.0",
+          "methods": [
+            "gravitas",
+            "amplitude"
+          ],
+          "combinedBounds": [
+            0.5,
+            2
+          ],
+          "weights": {
+            "COST-01": 1.25,
+            "COST-02": 1.25,
+            "COST-05": 0.75,
+            "COST-06": 0.75,
+            "COST-07": 1.5,
+            "COST-08": 1.25,
+            "VALUE-06": 1.25
+          }
+        },
+        "cloud-native": {
+          "name": "Meridian Cloud-native",
+          "summary": "For cloud-native enterprises: cloud and SaaS are the main cost lines, and the cost of running them depends on operations and architecture.",
+          "approvedBy": "Product owner",
+          "approvedOn": "2026-12-22",
+          "since": "9.4.0",
+          "methods": [
+            "gravitas",
+            "amplitude"
+          ],
+          "combinedBounds": [
+            0.5,
+            2
+          ],
+          "weights": {
+            "COST-03": 1.5,
+            "COST-04": 1.25,
+            "COST-05": 0.75,
+            "COST-08": 1.25,
+            "COST-09": 1.25,
+            "VALUE-04": 1.25,
+            "VALUE-05": 1.25
+          }
+        }
       }
     }
   },
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.3.0 (20 Dec 2026): Fulcrum added to the scoring-method registry as a comparison method (Gravitas with the spend weighting of the cost headline unbounded; needs a valid spend split); Gravitas stays the method of record. Scores, findings and question wording are unchanged.",
+    "lastChange": "9.4.0 (22 Dec 2026): four Meridians (Regulated, Public Sector, Outsourced, Cloud-native) added as enterprise profiles that weight dimensions in the headlines, per the owner-approved proposal of 22 Dec 2026; Gravitas stays the method of record and no Meridian applies unless chosen. Scores, findings and question wording are unchanged.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",
