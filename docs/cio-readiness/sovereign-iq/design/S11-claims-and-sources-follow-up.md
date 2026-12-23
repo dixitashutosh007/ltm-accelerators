@@ -81,3 +81,34 @@ Sources read 10 Dec 2026:
 - Brennan Center Section 702 page (advocacy, updated 9 Dec 2026): https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page
 - Commission AI Act page (last update 27 Nov 2026): https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 - PIB, DPDP Rules 2025 explainer: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf
+
+## 8. Review of 23 December 2026 (claims due 24 December)
+
+Four volatile claims were due on 24 Dec 2026. Each was re-checked at the source.
+
+| Claim | Outcome | Verification | Next review |
+|---|---|---|---|
+| CLM-SOV-096 | Restated. The Commons considered the Lords message on 14 Dec 2026, and the Bills API now shows the current stage as Royal Assent. The Bill is not yet an Act: no Royal Assent is recorded, and it is not on legislation.gov.uk (the latest Acts are c. 29 and c. 31, 22–23 Dec 2026). The 14 Dec proceedings paper is on publications.parliament.uk, which this session cannot reach, so the claim does not say how each amendment was settled. | V (unchanged) | 2027-01-06, or on Royal Assent |
+| CLM-SOV-097 | Restated to "at the Royal Assent stage". The agreed text has not been read, so the claim stays limited to the Bill as introduced. | S (unchanged) | 2027-01-06 |
+| CLM-SOV-103 | No reauthorisation enacted. The Congress.gov API law list runs to Public Law 119-164. The enrolled texts of 119-103, 119-155 and 119-163 (the continuing appropriations acts, now to 19 Mar 2027, and the one large law of December) do not mention FISA. Date moved to "as of 23 December 2026". | V (unchanged) | 2027-01-06 |
+| CLM-SOV-104 | Restated as of 23 Dec 2026. The FY2027 NDAA (H.R. 8800) passed the House on 22 Jul 2026 and was received in the Senate on 14 Sep 2026, with no later action. Neither continuing appropriations act extends Section 702. The Brennan Center page (updated 19 Dec 2026) reports no enactment. | S (unchanged) | 2027-01-06 |
+
+**Registry (`regimes.json`).**
+- `UK_CSR_BILL` gains the 14 Dec 2026 stage. Its citation now reads "Bill 4035, awaiting Royal Assent", and its reason reads "at the Royal Assent stage, not yet law as of 23 Dec 2026".
+- `US_FISA_702` moves its status date to 23 Dec 2026.
+- The page question file was rebuilt; its only change is the citation text.
+
+**Still open.**
+- When Royal Assent is given:
+  - read the Act on legislation.gov.uk;
+  - restate CLM-SOV-097 on the enacted scope and penalties;
+  - move `UK_CSR_BILL` from pending to enacted, with commencement by regulations.
+- Reading the 14 Dec proceedings paper needs publications.parliament.uk allowed in this environment.
+- Counsel's review before external use, as before.
+
+**Sources read 23 Dec 2026.**
+- UK Parliament Bills API for Bill 4035: https://bills-api.parliament.uk/api/v1/Bills/4035 (also /Stages and /Publications)
+- legislation.gov.uk new UK Public General Acts feed: https://www.legislation.gov.uk/new/ukpga/data.feed
+- Congress.gov API, public laws of the 119th Congress: https://api.congress.gov/v3/law/119/pub; H.R. 8800 actions; enrolled texts of H.R. 6500, H.R. 2347 and H.R. 1520 on congress.gov
+- govinfo.gov public laws feed: https://www.govinfo.gov/rss/plaw.xml
+- Brennan Center Section 702 page (advocacy, updated 19 Dec 2026): https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page
