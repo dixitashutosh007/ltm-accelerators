@@ -14,7 +14,7 @@ import { catalogue, CLOUDS, type WaiqControl, type WaiqQuestion } from './catalo
 import { COLLECTOR_RULES, readCloudData, type Bundle, type BundleView, type CloudRange, type SignalView } from './collector';
 
 import { deliveryPlan, type DeliveryPlan } from './plan';
-export const ENGINE_VERSION = '0.4.0';
+export const ENGINE_VERSION = '0.5.0';
 export const RULES = rules;
 
 export type Mode = 'executive' | 'workshop';
@@ -179,7 +179,7 @@ export interface CloudDataResult {
   notes: string[];
 }
 export interface ToComplete { control: string; pillar: string; title: string; question: string; clouds: Cloud[] }
-export interface Notice { id: 'not-a-compliance-verdict' | 'overlays-not-applied' | 'indicative' | 'insufficient-information' | 'ai-readiness-insufficient' | 'complete-before-issue'; text: string }
+export interface Notice { id: 'not-a-compliance-verdict' | 'overlays-not-applied' | 'indicative' | 'insufficient-information' | 'ai-readiness-insufficient' | 'complete-before-issue' | 'coverage' | 'gcc-not-covered'; text: string }
 export interface WaiqResult {
   engineVersion: string;
   rulesVersion: string;
@@ -439,6 +439,8 @@ const pct = (x: number) => Math.round(x * 100);
 const N = R.notices;
 const NOTICE = {
   verdict: N.verdict as string,
+  coverage: N.coverage as string,
+  gccNotCovered: N.gccNotCovered as string,
   overlays: (names: string[]) => fill(N.overlays, { overlays: names.join('; ') }),
   indicative: (coreQuestions: number, share: number, aiQuestions: number) => fill(N.indicative, {
     coreQuestions, coverage: pct(share), aiQuestions: aiQuestions ? fill(N.indicativeAi, { n: aiQuestions, s: aiQuestions === 1 ? '' : 's' }) : ''
@@ -794,6 +796,9 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   ];
   const notices: Notice[] = [{ id: 'not-a-compliance-verdict', text: NOTICE.verdict }];
   if (overlays.length) notices.push({ id: 'overlays-not-applied', text: NOTICE.overlays(overlays.map(o => (o.kind === 'industry' ? INDUSTRY_LABELS[o.value as Industry] : REGION_LABELS[o.value as Region]))) });
+  notices.push({ id: 'coverage', text: NOTICE.coverage });
+  // Sovereign IQ has no regime for these markets yet (W4c C1), so the verdict notice's pointer to it does not reach them.
+  if (overlays.some(o => o.kind === 'region' && ['sa', 'ae', 'qa', 'mea-other'].includes(o.value))) notices.push({ id: 'gcc-not-covered', text: NOTICE.gccNotCovered });
   if (setup.mode === 'executive') {
     const aiAsked = plan.asked.filter(c => c.pillar === air.id).length;
     notices.push({ id: 'indicative', text: NOTICE.indicative(plan.asked.length - aiAsked, overallCoverage, aiAsked) });
@@ -831,8 +836,8 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     worksWell,
     reportedNotEvidenced,
     advice: plan.adviceOnly.map(id => { const c = CONTROL.get(id)!; return { control: id, title: c.title, statement: c.statement }; }),
-    // No regional overlay is applied before W5, so the Sovereign IQ route holds whenever its findings arise.
-    delivery: deliveryPlan(findings, pillars, false),
+    // No overlay is applied before W5: every recorded overlay is passed to the plan, which routes regulated industries and markets.
+    delivery: deliveryPlan(findings, pillars, { overlays }),
     readyForClient: toComplete.length === 0 && !unexplained,
     clientBlockers: [
       ...(toComplete.length ? [NOTICE.complete(new Set(toComplete.map(t => t.control)).size)] : []),

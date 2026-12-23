@@ -13,7 +13,7 @@
 
 Their full reports are in `reviews/w4c/`.
 
-**Status:** awaiting the owner's decisions (section 3). Nothing has been changed yet.
+**Status:** decisions J1–J13 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026). W4c-1 to W4c-3 built the same day (section 5). The client edition stays closed by the J8 and J9 gates until counsel approves the notices, the owner releases the delivery library and W4d writes the remaining playbook entries.
 
 ## 1. Verdict
 
@@ -159,3 +159,110 @@ Their full reports are in `reviews/w4c/`.
 4. **W4d:** playbook entries for the remaining 45 controls, with third-party options (J11). This lifts the J8 gate.
 
 The engine's scores are not affected. The engine golden files do not change. The report golden file changes and is re-approved, with the differences explained.
+
+## 5. As built (W4c-1 to W4c-3, 23 Dec 2026)
+
+**Plan** (`plan.ts`; findings A1–A6, J2, J3, J6).
+- A critical finding with a confirmed gap always starts in Now. Where its full fix waits on a prerequisite, it starts with the library's new `interimAction`, and the full fix follows once the prerequisite reaches its milestone. The prerequisite is pulled into Now.
+- Dependency timing uses the prerequisite's lower duration. A dependency counts only when the two findings share a cloud (A5). This is simpler than the review's rule, which let process controls cross clouds.
+- A quick win (critical or high, effort S, a confirmed gap, nothing to wait for) starts in Now.
+- Unknown answers become find-out work: effort S, about a month, no dependencies, Now on a capping control and Next otherwise. They are never quick wins, and they map to the new Evidence and discovery offering (A3, G1).
+- Starts are shown as quarters, and anything past month 18 is flagged (A2; no scenario now starts past month 12).
+- Capacity warnings go to the consultant checks when an owner role has more than three starts in one quarter. WS2 has ten such warnings, most in quarter 2.
+- Every control gets one neutral reference, F-01 and so on, in priority order (J4).
+- Routes: FinOps IQ, Resilience IQ, Sovereign IQ and Modernization IQ (C4, J12). Sovereign IQ fires when a regulated industry or any region overlay is recorded. No route reason names a level (C6).
+- Effect on the reference scenarios:
+  - REL-04 starts in quarter 1 in WS2, WS4 and WS10 (it started in months 13, 6 and 13).
+  - WS2 has 16 actions in Now, 54 in Next and 18 in Later.
+
+**Delivery library 1.1.0** (`catalogue/delivery.json`, still a draft; B1, B2, G2–G4).
+- Every record gains a `gap` title and an `action`, and records with a prerequisite gain an `interimAction`.
+- REL-04 depends on REL-01 only.
+- COST-01's milestone reads "At least 85%".
+- OPS-02, OPS-06 and OPS-09 map to a new Operating model and readiness offering. REL-02, REL-03, REL-11 and REL-12 map to a new Recovery capability build.
+- Offerings also gain Evidence and discovery, and the Modernization IQ route.
+- Longer scopes are written as phases.
+- The managed-operations outline says "suppliers", not "LTM".
+
+**Report** (`report.ts`; J1, J5, J7, B1–B8, C1–C7, D2, D3, E1–E4, H1–H7).
+- The workshop body holds:
+  - the summary;
+  - posture;
+  - "What works well, what does not, and what to do", one row per control with the level on each cloud;
+  - "Framework alignment and coverage";
+  - the priority list (reference, gap title, "After:", start quarter and a Quick win column);
+  - the roadmap: full rows for critical and high actions, medium and low actions listed by reference, three key risks per wave, and a "Beyond month 18" row when needed;
+  - How LTM can help;
+  - methodology.
+- The appendices hold:
+  - all findings;
+  - framework alignment (one row per control, page titles, the C5 wording, the provider frameworks listed in Sources);
+  - technical execution;
+  - the calculation (the rules once, a worked example per pillar, every value grouped by finding);
+  - the assumption register (adds the strict recovery cap, stacked caps, the weakest-cloud rule and spend shares);
+  - sources.
+- Page counts: WS2's body went from 28 pages to 20, WS10's is 12, and the executive brief is 4 pages (H2).
+- When information is insufficient, the roadmap becomes a discovery plan: find-out tasks, open questions and the offer of a read-only check (J7).
+- The "today" text joins "Plus …" anchors to the levels below them.
+- The decisions come from the library.
+- A five-level legend sits under the headline.
+- Answers given with a level are counted apart from Unknowns.
+- Cap labels read "Cap not reached", "No capping control below target" and "Tied".
+- Ties are explained.
+- Spend shares and the per-cloud line are printed.
+- One box on page 1 carries the coverage statement and the verdict (C3).
+- The heat map uses three tones and has a combined column. In the brief, a map of identical cells becomes a one-line table (H6).
+- The cover carries the edition, not engine versions.
+- The brief folds its sources into the methodology.
+- LTM method claims are shown as "LTM method note (available on request)" in both editions (D3).
+- The SEC-10 works-well line notes that notification deadlines are not assessed (H2).
+- The methodology carries the data-handling notice for the Mumbai region (H4).
+
+**Notices** (`engine-rules.json` 0.4.0; engine 0.5.0; C1, C2).
+- The verdict notice points to Sovereign IQ only "in the jurisdictions it covers".
+- New notices:
+  - `coverage` (C2);
+  - `gcc-not-covered`, shown when Saudi Arabia, the United Arab Emirates, Qatar or other MEA markets are recorded (C1);
+  - `dataHandling`.
+- `counselReview` stays "pending": all the notice text goes to counsel.
+- The engine golden file changes only in notice text. No score, level or finding moved.
+
+**Checks and outputs** (`report-checks`; D1, D2, H1, J8, J9, J13).
+- The report check now requires:
+  - the new sections;
+  - the coverage and GCC notices where they apply;
+  - "Beyond month 18" where it applies;
+  - the internal-pilot marking on a client edition issued before release.
+- It reconciles the plan rules: critical findings and quick wins start in Now, prerequisites share a cloud and reach their milestone first, references are consistent, and no route reason names a level.
+- New forbidden patterns: bare "compliant", "non-compliant", "meets the requirements of", and plan IDs.
+- The checks strip URL line-break hints before matching (D2). github.com stays banned except the provider-owned `oci-landing-zones` organisation (J13).
+- The backlog CSV starts with "LTM planning estimates; not a compliance verdict; confidential." It uses references, and the client file has no control IDs. The endpoint runs the report checks on it before returning it (D1).
+- The SOW names findings, never plan IDs.
+- The endpoint returns 409 `not_released` for any client edition while counsel has not approved the notices or the library is a draft, and for a workshop report while a critical or high finding lacks technical execution (J8, J9). It lists the reasons.
+- The page has an "Internal pilot" tick box. With it ticked, the client edition and backlog are produced, and the cover, footer and status read "Internal pilot – not for issue".
+
+**Playbook** (F1–F5; seven new claims, CLM-WAF-091 to 097, each read on the provider's page on 23 Dec 2026).
+- AWS OPS-01: tag policy with `report_required_tag_for`, IaC enforcement, an SCP on `aws:RequestTag`, and Config as the detective control.
+- AWS SEC-12: an Organizations S3 policy, and an EC2 declarative policy with `block_all_sharing`.
+- Azure SEC-09: adds Entra ID sign-in and audit logs, and the Defender for Cloud plans.
+- GCP SEC-02: adds 2-step verification, or MFA at the identity provider.
+- AWS SEC-02: the check confirms phishing-resistant MFA at the identity provider.
+- Azure SEC-07: the check confirms the minimum TLS version is set explicitly.
+
+**Tests.** The report tests (91) cover each new rule:
+- both backlog files and the SOW for every scenario;
+- a cloud-data scenario (WS10's answers with the recorded AWS bundle);
+- the WS5 client backlog (H8);
+- the gates and the pilot marking;
+- the github.com check with hidden line-break hints;
+- the verdict words.
+
+The report golden file was re-approved after review. Its differences: the new section list, references, quarters, first steps, capacity warnings and execution gaps, and the plan changes above.
+
+**Still open**
+- **J1, partly built.** The priority list stays a separate section; it is not merged into the roadmap with a bar.
+- **H5.** Re-source CLM-FIN-060, 065 and 211 before 12 and 20 Jan 2027, and add a 30-day warning.
+- **Counsel review** of all notice text (C1, C2, H4, the pilot marking).
+- **Owner release** of the delivery library, after the cloud lead reviews the 73 `gap`, `action` and `interimAction` texts.
+- **W4d.** Playbook entries for the remaining 45 controls, with third-party options (J11), which lifts the J8 gate. For example, WS2 has 11 critical or high controls without technical execution.
+- **Re-check** by the three leads on the new review pack.

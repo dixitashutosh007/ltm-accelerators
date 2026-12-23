@@ -300,7 +300,8 @@
     "advice": [],
     "readyForClient": false,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
       "complete-before-issue: 4 asked questions are not answered. Complete them before a report is issued; until then they score level 0."
     ],
     "coverage": {
@@ -777,7 +778,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -1077,7 +1079,8 @@
     "advice": [],
     "readyForClient": false,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
       "complete-before-issue: 4 asked questions are not answered. Complete them before a report is issued; until then they score level 0."
     ],
     "coverage": {
@@ -1396,8 +1399,10 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
-      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia; United Arab Emirates): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia; United Arab Emirates): scores, targets and findings are the same for every industry and region.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
+      "gcc-not-covered: Sovereign IQ does not yet cover Saudi Arabia, the United Arab Emirates, Qatar or other Middle East and Africa jurisdictions. For these markets, take local legal advice.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
@@ -1799,7 +1804,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
       "insufficient-information: Insufficient information to score: 100% of the asked core-posture control weight is Unknown or not answered. The client report gives no scores until more is known.",
       "ai-readiness-insufficient: Insufficient information to score AI readiness: 100% of its asked control weight is Unknown or not answered. The client cannot say whether AI is in use."
     ],
@@ -2174,7 +2180,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -2449,7 +2456,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 49,
@@ -2791,7 +2799,8 @@
     ],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 59,
@@ -3101,7 +3110,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -3426,7 +3436,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -3763,7 +3774,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -4083,7 +4095,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -4404,7 +4417,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -4670,8 +4684,9 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
-      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; European Union; United Kingdom): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; European Union; United Kingdom): scores, targets and findings are the same for every industry and region.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
@@ -5057,7 +5072,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -5380,7 +5396,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -5641,8 +5658,10 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
-      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia): scores, targets and findings are the same for every industry and region.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
+      "gcc-not-covered: Sovereign IQ does not yet cover Saudi Arabia, the United Arab Emirates, Qatar or other Middle East and Africa jurisdictions. For these markets, take local legal advice.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
@@ -6039,7 +6058,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -6364,7 +6384,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
       "ai-readiness-insufficient: Insufficient information to score AI readiness: 100% of its asked control weight is Unknown or not answered. The client cannot say whether AI is in use."
     ],
     "coverage": {
@@ -6695,7 +6716,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -7036,7 +7058,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -7338,7 +7361,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -7640,7 +7664,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,
@@ -7961,7 +7986,8 @@
     "advice": [],
     "readyForClient": true,
     "notices": [
-      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ."
+      "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module."
     ],
     "coverage": {
       "asked": 64,

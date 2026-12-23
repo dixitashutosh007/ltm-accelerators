@@ -1,5 +1,5 @@
 {
-  "rulesVersion": "0.3.0",
+  "rulesVersion": "0.4.0",
   "statusAsOf": "2026-12-22",
   "rule": "Well-Architected IQ scoring constants. 0.1.0: W2 design (docs/well-architected-iq/W2-DESIGN.md, owner decisions D1-D7). 0.2.0: W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). 0.3.0: W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026). Every constant is an LTM heuristic and cites its claim in the claims register. Controls, weights, scopes, options and which controls cap a pillar (capsPillar) come from the catalogue, not from here.",
   "targetLevel": {
@@ -242,10 +242,10 @@
     "note": "A next step for an Unknown answer where \"establish the current position\" would understate the risk (V4)."
   },
   "notices": {
-    "note": "Client-facing notice text (V8). Language-checked by scripts/check-claims.cjs and recorded in the golden file, so any change after counsel's review shows in the diff. {placeholders} are filled by the engine. The verdict notice says \"this assessment\", not \"these scores\", because it also appears when every score is withheld (R3).",
+    "note": "Client-facing notice text (V8). Language-checked by scripts/check-claims.cjs and recorded in the golden file, so any change after counsel's review shows in the diff. {placeholders} are filled by the engine. The verdict notice says \"this assessment\", not \"these scores\", because it also appears when every score is withheld (R3). W4c (owner decisions J1-J13, 23 Dec 2026): the verdict notice points to Sovereign IQ only for the jurisdictions it covers (C1); the coverage, Gulf-market and data-handling notices are new (C2, C1, H4). All of it waits for counsel's review.",
     "counselReview": "pending",
-    "verdict": "This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty, use Sovereign IQ.",
-    "overlays": "Industry and regional overlays are recorded but not yet applied ({overlays}): scores, targets and findings are the same for every industry and region, and regulatory requirements are not assessed here.",
+    "verdict": "This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
+    "overlays": "Industry and regional overlays are recorded but not yet applied ({overlays}): scores, targets and findings are the same for every industry and region.",
     "indicative": "Executive mode: an indicative view from {coreQuestions} core-posture questions covering {coverage}% of the control weight a workshop would assess{aiQuestions}. Confidence cannot exceed Medium.",
     "indicativeAi": "; AI readiness: {n} question{s}",
     "insufficient": "Insufficient information to score: {share}% of the asked core-posture control weight is Unknown or not answered. The client report gives no scores until more is known.",
@@ -254,6 +254,9 @@
     "complete": {
       "one": "1 asked question is not answered. Complete it before a report is issued; until then it scores level 0.",
       "many": "{n} asked questions are not answered. Complete them before a report is issued; until then they score level 0."
-    }
+    },
+    "coverage": "Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
+    "gccNotCovered": "Sovereign IQ does not yet cover Saudi Arabia, the United Arab Emirates, Qatar or other Middle East and Africa jurisdictions. For these markets, take local legal advice.",
+    "dataHandling": "LTM is responsible for the information in this assessment. The report is built by LTM's service in Amazon Web Services, Mumbai region (India); if you are in the EU or UK, what is sent is transferred to India, which the EU and the UK have not recognised as giving adequate data protection. The service builds the report from the answers and does not keep them; the assessment file stays with the consultant. Access logs, which record the consultant's email and network address, are kept for one year. The assessment needs no personal details about individuals."
   }
 }

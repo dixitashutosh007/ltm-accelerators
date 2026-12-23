@@ -1,6 +1,6 @@
 # Well-Architected IQ W4: report, design
 
-**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)): the client edition is not ready to issue, and decisions J1–J13 await the owner.
+**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)); decisions J1–J13 accepted and the fixes built the same day (W4C-REVIEW section 5). Client editions stay closed by the J8 and J9 gates, with an internal-pilot override, until counsel approves the notices, the library is released and W4d completes the playbook.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), section 8 (output) and phase W4. **Builds on:** engine 0.4.0 and catalogue 0.5.1 ([W2-DESIGN.md](W2-DESIGN.md)), collector rules 0.5.0 ([W3-DESIGN.md](W3-DESIGN.md)).
 
 W4 turns a scored assessment into what the client receives:
@@ -286,7 +286,7 @@ The AI review (Layer 2) is not in W4 (decision H11).
 - The browser test checks that each file is a PDF (its header) and that it passed the report checks (the `X-Report-Checks` header). It does not parse the PDF with pdf.js.
 - The SOW draft is also available on its own (`format=sow`), as well as being appendix E.
 
-**Next: W4c.**
+**Next: W4d** (playbook for the remaining 45 controls, third-party options), after counsel's review and the owner's release of the delivery library.
 - The practice-lead review of the report and the plan.
 - The CIO challenge test on a WS2 and a WS4 report.
 - Counsel's review of the notice text, which is still pending.

@@ -4,18 +4,20 @@
  *   POST /api/well-architected-iq/report?format=pdf|csv|sow&view=client|consultant
  * (sow: the statement of work draft as a PDF, consultant only.)
  * The body is the assessment the page holds (set-up and answers, as for /api/evaluate/well-architected-iq) plus
- * `report: { client, clientLogo? }`. Assessments are not stored (W2 decision D7), so the server scores the answers again,
+ * `report: { client, clientLogo?, pilot? }`. Assessments are not stored (W2 decision D7), so the server scores the answers again,
  * dated today, builds the report from that result, runs the report checks and returns the file. The client edition is
- * refused (409) until every asked question is answered and every override has a reason; a report that fails a check is
- * not issued (422).
+ * refused (409) until every asked question is answered and every override has a reason, and (409 not_released) until
+ * counsel has approved the notices, the delivery library is released and, in workshop mode, every critical or high
+ * finding has technical execution (W4c J8, J9). report.pilot, ticked by the consultant, gives an internal-pilot edition
+ * marked "not for issue" instead. A report or backlog that fails a check is not issued (422).
  */
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import { randomUUID } from 'node:crypto';
 import { corsHeaders } from '../_shared/http';
 import { withAcceleratorAccess } from '../_shared/access';
 import { evaluateWellArchitectedIq, parseWellArchitectedIqInput, LIMITS } from '../../../packages/engine-core/src/accelerators/well-architected-iq';
-import { wellArchitectedIqBacklog, wellArchitectedIqReport, wellArchitectedIqSow } from '../../../packages/engine-core/src/accelerators/well-architected-iq/report';
-import { checkWellArchitectedIqReport, checkWellArchitectedIqSow } from '../../../packages/engine-core/src/report-checks/accelerators';
+import { clientIssueBlockers, wellArchitectedIqBacklog, wellArchitectedIqReport, wellArchitectedIqSow } from '../../../packages/engine-core/src/accelerators/well-architected-iq/report';
+import { checkWellArchitectedIqBacklog, checkWellArchitectedIqReport, checkWellArchitectedIqSow } from '../../../packages/engine-core/src/report-checks/accelerators';
 import { failureMessage } from '../../../packages/engine-core/src/report-checks';
 import { renderPdf } from '../../../packages/engine-core/src/report/pdf';
 import { toCsv } from '../../../packages/engine-core/src/report/csv';
@@ -68,16 +70,29 @@ const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResu
     if (view === 'client' && !result.readyForClient)
       return respond(409, { ok: false, error: 'complete_before_issue', message: 'Complete every asked question, and give a reason for every override, before producing the client edition.', details: result.clientBlockers });
 
+    const pilot = report.pilot === true;
+    const blockers = clientIssueBlockers(result);
+    if (view === 'client' && blockers.length && !pilot)
+      return respond(409, { ok: false, error: 'not_released', message: 'The client edition is not yet released. Tick "Internal pilot" for an edition marked not for issue.', details: blockers });
+
     const date = result.assessedOn;
-    if (format === 'csv') return {
-      statusCode: 200,
-      headers: { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fileName(client, date, view, 'csv', 'backlog')}"`, 'Cache-Control': 'no-store' },
-      body: toCsv(wellArchitectedIqBacklog(result, view))
-    };
+    if (format === 'csv') {
+      const backlog = wellArchitectedIqBacklog(result, view);
+      const checkedCsv = checkWellArchitectedIqBacklog(backlog, view, date);
+      if (checkedCsv.status === 'fail') {
+        console.error('[WellArchitectedIqReport] backlog checks failed', { requestId, view, failures: checkedCsv.failures });
+        return respond(422, { ok: false, error: 'report_checks_failed', message: failureMessage(checkedCsv), failures: checkedCsv.failures });
+      }
+      return {
+        statusCode: 200,
+        headers: { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fileName(client, date, view, 'csv', 'backlog')}"`, 'Cache-Control': 'no-store', 'X-Report-Checks': `pass ${checkedCsv.checks.join(' ')}` },
+        body: toCsv(backlog)
+      };
+    }
 
     const email = consultantEmail(event);
     const opts = { client, dataProvidedBy: client, preparedBy: view === 'consultant' && email ? `LTM consultant (${email})` : 'LTM', ...(logo ? { clientLogo: logo } : {}) };
-    const doc = format === 'sow' ? wellArchitectedIqSow(result, opts) : wellArchitectedIqReport(result, { ...opts, view });
+    const doc = format === 'sow' ? wellArchitectedIqSow(result, opts) : wellArchitectedIqReport(result, { ...opts, view, pilot });
     // Report checks (REPORT-VALIDATION.md): a report that fails any check is not issued.
     const checked = format === 'sow' ? checkWellArchitectedIqSow(doc, result, date) : checkWellArchitectedIqReport(doc, result, view, date);
     if (checked.status === 'fail') {

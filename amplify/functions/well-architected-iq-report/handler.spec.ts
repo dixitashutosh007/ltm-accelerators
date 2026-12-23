@@ -34,10 +34,15 @@ describe('well-architected-iq-report', () => {
     expect(Buffer.from(String(r.body), 'base64').subarray(0, 5).toString()).toBe('%PDF-');
   }, 60_000);
 
-  it('returns the client PDF once every asked question is answered', async () => {
+  it('refuses the client edition until it is released, and gives a marked internal pilot when asked (J9)', async () => {
     const r = await call(event(complete, { view: 'client' }));
-    expect(r.statusCode).toBe(200);
-    expect(String(r.headers!['Content-Disposition'])).toMatch(/-client\.pdf/);
+    expect(r.statusCode).toBe(409);
+    expect(json(r).error).toBe('not_released');
+    expect(json(r).details.join(' ')).toMatch(/Counsel has not yet approved/);
+    const p = await call(event({ ...complete, report: { client: 'Example Client', pilot: true } }, { view: 'client' }));
+    expect(p.statusCode).toBe(200);
+    expect(String(p.headers!['Content-Disposition'])).toMatch(/-client\.pdf/);
+    expect(String(p.headers!['X-Report-Checks'])).toMatch(/^pass /);
   }, 60_000);
 
   it('refuses the client edition while asked questions are blank', async () => {
@@ -52,10 +57,15 @@ describe('well-architected-iq-report', () => {
     const r = await call(event(complete, { format: 'csv' }));
     expect(r.statusCode).toBe(200);
     expect(r.headers!['Content-Type']).toMatch(/text\/csv/);
-    expect(String(r.body).split('\r\n')[0]).toContain('Cloud data');
-    const c = await call(event(complete, { format: 'csv', view: 'client' }));
-    expect(String(c.body).split('\r\n')[0]).not.toContain('Cloud data');
+    expect(String(r.body).split('\r\n')[0]).toContain('LTM planning estimates; not a compliance verdict; confidential.');
+    expect(String(r.body).split('\r\n')[1]).toContain('Cloud data');
+    expect(String(r.headers!['X-Report-Checks'])).toMatch(/^pass /);
+    expect((await call(event(complete, { format: 'csv', view: 'client' }))).statusCode).toBe(409);
+    const c = await call(event({ ...complete, report: { client: 'Example Client', pilot: true } }, { format: 'csv', view: 'client' }));
+    expect(c.statusCode).toBe(200);
+    expect(String(c.body).split('\r\n')[1]).not.toContain('Cloud data');
     expect(String(c.body)).not.toContain('DR test report');
+    expect(String(c.body)).not.toMatch(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b/);
   });
 
   it('returns the statement of work draft to the consultant only', async () => {

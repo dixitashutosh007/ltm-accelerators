@@ -406,10 +406,16 @@ test('W4b reports: consultant and client report, backlog and SOW draft, built on
   await answerAll(page);
   await score(page);
   await expect(page.getByRole('button', { name: 'Download report (client)' })).toBeEnabled();
+  // Not yet released (W4c J9): refused until the consultant ticks the internal pilot.
+  await page.getByRole('button', { name: 'Download report (client)' }).click();
+  await expect(page.locator('#report-status')).toContainText('not yet released');
+  expect(reports.at(-1)!.status).toBe(409);
+  await page.getByLabel(/Internal pilot/).check();
   const client = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download report (client)' }).click();
   expect((await client).suggestedFilename()).toMatch(/-client\.pdf$/);
   expect(reports.at(-1)!.query).toEqual({ format: 'pdf', view: 'client' });
+  expect(reports.at(-1)!.body.report.pilot).toBe(true);
 
   await page.getByRole('button', { name: 'Show client view' }).click();
   await expect(page.getByRole('button', { name: 'Show consultant view' })).toBeVisible();
@@ -420,8 +426,10 @@ test('W4b reports: consultant and client report, backlog and SOW draft, built on
   const csvFile = await csv;
   expect(csvFile.suggestedFilename()).toMatch(/^well-architected-iq-backlog-example-bank-.*-client\.csv$/);
   const text = readFileSync(await csvFile.path(), 'utf8');
-  expect(text.split('\r\n')[0]).toContain('Priority,Wave,Severity');
-  expect(text.split('\r\n')[0]).not.toContain('Cloud data');
+  expect(text.split('\r\n')[0]).toContain('LTM planning estimates; not a compliance verdict; confidential.');
+  expect(text.split('\r\n')[1]).toContain('Priority,Ref,Wave,Severity');
+  expect(text.split('\r\n')[1]).not.toContain('Cloud data');
+  expect(text).not.toMatch(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b/);
   await axe(page, 'result with reports');
   expect(world.pageErrors).toEqual([]);
 });

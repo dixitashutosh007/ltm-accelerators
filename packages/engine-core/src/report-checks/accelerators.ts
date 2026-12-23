@@ -2,7 +2,7 @@
  * Each accelerator's report rules for the shared checks (REPORT-VALIDATION.md, RV1). Input-consistency rules (R6)
  * arrive with each accelerator's review pack (RV2).
  */
-import type { ReportDocument } from '../report/model';
+import type { Backlog, ReportDocument } from '../report/model';
 import type { FinOpsIqV3Result } from '../accelerators/finops-iq/v3/evaluate';
 import { clientView as finopsClientView } from '../accelerators/finops-iq/v3/client-view';
 import { resolveTraceField } from '../accelerators/finops-iq/v3/report';
@@ -10,7 +10,7 @@ import type { SovereignIqV4Result } from '../accelerators/sovereign-iq/v4';
 import { cloudless, indicativeFor, resolveCostIqField, type CostIqReportInput } from '../accelerators/cost-iq/report';
 import { FINOPS_IQ_LEVER_IDS } from '../accelerators/finops-iq/v3/cost-iq-summary';
 import type { WaiqResult } from '../accelerators/well-architected-iq/evaluate';
-import { resolveWaiqTrace } from '../accelerators/well-architected-iq/report';
+import { BACKLOG_NOTICE, PILOT_MARK, backlogDocument, clientIssueBlockers, reportText, resolveWaiqTrace } from '../accelerators/well-architected-iq/report';
 import { runReportChecks, type CheckResult, type View } from './index';
 
 const CASES = ['conservative', 'expected', 'upper'] as const;
@@ -132,29 +132,65 @@ export function checkCostIqReport(doc: ReportDocument, input: CostIqReportInput,
  */
 export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqResult, view: View, today: string): CheckResult {
   const brief = result.mode === 'executive';
-  const body = brief ? ['summary', 'posture', 'priorities', 'roadmap', 'help', 'methodology'] : ['summary', 'posture', 'assessment', 'compliance', 'priorities', 'roadmap', 'execution', 'help', 'methodology'];
+  const body = brief ? ['summary', 'posture', 'priorities', 'roadmap', 'help', 'methodology'] : ['summary', 'posture', 'assessment', 'compliance', 'priorities', 'roadmap', 'help', 'methodology'];
+  const appendices = brief ? [] : ['findings', 'alignment', 'execution', 'calculation', 'assumptions', 'sources'];
+  const overlays = result.coverage.overlaysNotApplied.length > 0;
+  const gcc = result.notices.some(n => n.id === 'gcc-not-covered');
+  const closed = view === 'client' && clientIssueBlockers(result).length > 0;
+  const items = result.delivery.items;
   return runReportChecks(doc, view, {
-    requiredSections: [...body, ...(brief ? [] : ['calculation', 'assumptions']), 'sources', ...(view === 'consultant' ? ['sow', 'consultant'] : [])],
-    requiredNotices: ['not a compliance verdict', 'LTM planning estimates', ...(brief ? ['Indicative view'] : ['Jurisdictions not covered by this module: Oman, Bahrain, Kuwait'])],
+    requiredSections: [...body, ...appendices, ...(view === 'consultant' ? ['sow', 'consultant'] : [])],
+    requiredNotices: [
+      'not a compliance verdict', 'LTM planning estimates', 'Regulatory and industry requirements are not assessed', 'Oman, Bahrain and Kuwait are not covered by this module',
+      ...(brief ? ['Indicative view'] : []), ...(overlays ? ['Recorded but not applied'] : []), ...(gcc ? ['take local legal advice'] : []),
+      ...(items.some(i => i.beyondHorizon) ? ['Beyond month 18'] : []), ...(closed ? [PILOT_MARK] : [])
+    ],
     resolve: field => resolveWaiqTrace(result, view, field),
-    clientForbidden: [/\b(?:AWS|AZ|GCP|OCI)-[A-Z]+-\d{2}\b/, /\bdisagreement/i, /indicative scope/i],
-    ids: { pattern: /\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b|\((?:[KVRDEH]\d{1,2}|W-D\d+)\)/, clientBannedIn: ['summary', 'posture', 'assessment', 'compliance', 'priorities', 'roadmap', 'execution', 'help', 'methodology'] },
+    clientForbidden: WAIQ_FORBIDDEN,
+    ids: { pattern: WAIQ_IDS, clientBannedIn: [...body, ...appendices] },
     reconcile: () => {
       const out: string[] = [];
-      const items = result.delivery.items;
       const ids = items.map(i => i.id);
       if (new Set(ids).size !== ids.length) out.push('a finding appears more than once in the plan');
       const fs = new Set(result.findings.map(f => `${f.control}@${f.clouds.join('+')}`));
       if (ids.length !== fs.size || ids.some(id => !fs.has(id))) out.push('the plan and the findings do not list the same controls');
       const inWaves = result.delivery.waves.flatMap(w => w.items);
       if (inWaves.length !== ids.length || ids.some(id => !inWaves.includes(id))) out.push('each finding must sit in exactly one wave');
-      for (const i of items) for (const a of i.after) {
-        const p = items.find(x => x.id === a);
-        if (!p) out.push(`${i.id}: prerequisite ${a} is not in the plan`);
-        else if (i.startMonth < p.startMonth + p.durationMonths[1]) out.push(`${i.id}: starts before ${a} is expected to finish`);
+      const refs = new Map<string, string>();
+      for (const i of items) {
+        if (!/^F-\d{2,}$/.test(i.ref)) out.push(`${i.id}: no reference`);
+        if (refs.has(i.control) && refs.get(i.control) !== i.ref) out.push(`${i.control}: two references`);
+        refs.set(i.control, i.ref);
+        if (i.severity === 'Critical' && !i.discovery && i.wave !== 'now') out.push(`${i.id}: a critical finding must start in the first wave (J2)`);
+        if (i.quickWin && i.wave !== 'now') out.push(`${i.id}: a quick win must start in the first wave (J3)`);
+        if (i.beyondHorizon !== (i.startMonth > 18)) out.push(`${i.id}: start month and the beyond-month-18 flag disagree`);
+        const full = i.interim ? i.interim.fullFixMonth : i.startMonth;
+        for (const a of i.after) {
+          const p = items.find(x => x.id === a);
+          if (!p) out.push(`${i.id}: prerequisite ${a} is not in the plan`);
+          else if (full < p.startMonth + p.durationMonths[0]) out.push(`${i.id}: starts before ${a} is expected to reach its milestone`);
+          else if (!p.clouds.some(c => i.clouds.includes(c))) out.push(`${i.id}: depends on ${a}, which shares no cloud with it`);
+        }
       }
+      // A route reason that names a level would leak a withheld score (C6).
+      for (const rt of result.delivery.routes) if (/\blevel \d/i.test(rt.reason)) out.push(`${rt.id}: the route reason names a level`);
       return out;
     }
+  }, today);
+}
+
+/** Text the client edition, the backlog and the SOW never carry (W4c H1, D1). */
+const WAIQ_FORBIDDEN = [/\b(?:AWS|AZ|GCP|OCI)-[A-Z]+-\d{2}\b/, /\bdisagreement/i, /indicative scope/i, /(?<!non-)\bcompliant\b/i, /\bnon-compliant\b/i, /meets the requirements of/i];
+const WAIQ_IDS = /\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b|\((?:[KVRDEHJ]\d{1,2}|W-D\d+)\)|\b[A-Z]{2,5}-\d{2}@/;
+
+/** The backlog file: its notice line, the language checks and, in the client file, no control IDs (D1). */
+export function checkWellArchitectedIqBacklog(b: Backlog & { preface?: string }, view: View, today: string): CheckResult {
+  return runReportChecks(backlogDocument(b, view), view, {
+    requiredSections: ['backlog'],
+    requiredNotices: [BACKLOG_NOTICE],
+    resolve: () => undefined,
+    clientForbidden: WAIQ_FORBIDDEN,
+    ids: { pattern: WAIQ_IDS, clientBannedIn: ['backlog'] }
   }, today);
 }
 
@@ -163,6 +199,8 @@ export function checkWellArchitectedIqSow(doc: ReportDocument, result: WaiqResul
   return runReportChecks(doc, 'consultant', {
     requiredSections: ['sow', 'sources'],
     requiredNotices: ['subject to contract'],
-    resolve: field => resolveWaiqTrace(result, 'consultant', field)
+    resolve: field => resolveWaiqTrace(result, 'consultant', field),
+    // The SOW goes to the client's procurement team, so it carries no internal plan IDs or verdict words (D3, H1).
+    reconcile: () => { const t = reportText(doc); return [...WAIQ_FORBIDDEN.slice(3), /\b[A-Z]{2,5}-\d{2}@/].flatMap(re => { const m = t.match(re); return m ? [`the SOW says "${m[0]}"`] : []; }); }
   }, today);
 }

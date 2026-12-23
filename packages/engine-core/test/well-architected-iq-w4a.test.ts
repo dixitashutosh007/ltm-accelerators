@@ -62,10 +62,19 @@ describe('W4a delivery library', () => {
 describe('W4a offering catalogue', () => {
   it('passes the shared catalogue checks', () => expect(validateOfferings(WAIQ_OFFERINGS, CLAIMS)).toEqual([]));
 
-  it('uses every offering, and has the three routes of decision H8', () => {
-    const used = new Set(WAIQ_DELIVERY.records.map(r => r.offering));
+  it('uses every offering, and has the routes of decisions H8 and J12', () => {
+    // Evidence and discovery serves Unknown answers (W4c G1), so no library record names it.
+    const used = new Set([...WAIQ_DELIVERY.records.map(r => r.offering), 'OFF.CLOUD.DISCOVERY']);
     for (const o of WAIQ_OFFERINGS.offerings.filter(o => o.type !== 'Route')) expect(used.has(o.id), o.id).toBe(true);
-    expect(WAIQ_OFFERINGS.offerings.filter(o => o.type === 'Route').map(o => o.id)).toEqual(['REF.FINOPS_IQ', 'REF.RESILIENCE_IQ', 'REF.SOVEREIGN_IQ']);
+    expect(WAIQ_OFFERINGS.offerings.filter(o => o.type === 'Route').map(o => o.id)).toEqual(['REF.FINOPS_IQ', 'REF.RESILIENCE_IQ', 'REF.SOVEREIGN_IQ', 'REF.MODERNIZATION_IQ']);
+  });
+
+  it('gives every record a gap title and an action, and an interim action exactly where it has a prerequisite (W4c B1, B2, J2)', () => {
+    for (const r of WAIQ_DELIVERY.records) {
+      expect(r.gap.length, r.control).toBeGreaterThan(10);
+      expect(r.action.length, r.control).toBeGreaterThan(10);
+      expect(!!r.interimAction, r.control).toBe(r.dependsOn.length > 0);
+    }
   });
 
   it('scopes outline items only to catalogue controls the offering serves', () => {

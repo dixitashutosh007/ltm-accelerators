@@ -534,6 +534,7 @@
       var body = request();
       body.report = { client: state.client };
       if (state.logo) body.report.clientLogo = state.logo;
+      if (view === 'client' && state.pilot) body.report.pilot = true;
       var res = await API.fetch(REPORT + '?' + q.toString(), { method: 'POST', body: JSON.stringify(body) });
       if (res.status !== 200) {
         var err = await res.json().catch(function () { return {}; });
@@ -554,6 +555,14 @@
     }
   }
 
+  /** Kept for this session only (not saved in the file); the client view's downloads use it too. */
+  function pilotBox() {
+    var box = h('input', { type: 'checkbox', id: 'pilot' });
+    box.checked = !!state.pilot;
+    box.onchange = function () { state.pilot = box.checked; };
+    return h('label', { class: 'small', for: 'pilot' }, box, ' Internal pilot: mark the client edition and backlog "Internal pilot – not for issue". Needed until the client edition is released.');
+  }
+
   function reportsCard(r) {
     var client = r.view === 'client';
     var blocked = !r.readyForClient;
@@ -571,6 +580,8 @@
         btn('Download backlog (CSV)', 'csv', client ? 'client' : 'consultant', 'dl-csv', false),
         client ? null : btn('Download SOW draft', 'sow', 'consultant', 'dl-sow', false)),
       blocked ? h('p', { class: 'small', id: 'report-blocked' }, 'The client report needs every asked question answered and a reason for every override.') : null,
+      // Until counsel approves the notices and the delivery library is released, a client edition is an internal pilot only (W4c J9).
+      client ? null : pilotBox(),
       h('p', { class: 'small', id: 'report-status', role: 'status', 'aria-live': 'polite' }));
   }
 

@@ -14,6 +14,10 @@ export type WaveId = 'now' | 'next' | 'later';
 
 export interface DeliveryRecord {
   control: string;
+  /** The finding stated as a gap, for titles the client reads (W4c B2). */
+  gap: string;
+  /** What to do, written as an action (W4c B1). */
+  action: string;
   ownerRole: string;
   effort: Effort;
   /** Controls whose action must reach its milestone before this one starts (only when both are findings). */
@@ -27,6 +31,8 @@ export interface DeliveryRecord {
   offering: string;
   /** The first action when the answer was Unknown: find out. */
   unknownAction: string;
+  /** The first step that can start in Now when the full fix waits on a prerequisite (J2); required when dependsOn is not empty. */
+  interimAction?: string;
 }
 
 export interface DeliveryLibrary {
@@ -67,8 +73,9 @@ export function validateDelivery(lib: DeliveryLibrary, controlIds: string[], off
     if (seen.has(r.control)) out.push(`${at}: duplicate record`);
     seen.add(r.control);
     if (!lib.effortScale[r.effort]) out.push(`${at}: effort must be S, M or L`);
-    for (const k of ['ownerRole', 'milestone', 'kpi', 'risk', 'decision', 'unknownAction'] as const) if (typeof r[k] !== 'string' || !r[k].trim()) out.push(`${at}: ${k} is required`);
+    for (const k of ['gap', 'action', 'ownerRole', 'milestone', 'kpi', 'risk', 'decision', 'unknownAction'] as const) if (typeof r[k] !== 'string' || !r[k].trim()) out.push(`${at}: ${k} is required`);
     for (const d of r.dependsOn) if (!known.has(d) || d === r.control) out.push(`${at}: depends on unknown control ${d}`);
+    if (r.dependsOn.length && !r.interimAction?.trim()) out.push(`${at}: interimAction is required when the record has dependencies (J2)`);
     const type = offeringIds.get(r.offering);
     if (!type) out.push(`${at}: unknown offering ${r.offering}`);
     else if (type === 'Route') out.push(`${at}: maps to a route (${r.offering}); routes are condition-based`);

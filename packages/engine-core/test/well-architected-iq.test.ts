@@ -97,7 +97,7 @@ describe('Well-Architected IQ reference scenarios (golden outputs)', () => {
     const input = SCENARIOS['WS4 executive mode, estate, GCC bank'];
     const r = evaluateWellArchitectedIq(input);
     expect(questionPlan({ mode: 'executive', scope: 'estate', aiUse: 'production' }).asked).toHaveLength(23);
-    expect(r.notices.map(n => n.id)).toEqual(['not-a-compliance-verdict', 'overlays-not-applied', 'indicative']);
+    expect(r.notices.map(n => n.id)).toEqual(['not-a-compliance-verdict', 'overlays-not-applied', 'coverage', 'gcc-not-covered', 'indicative']);
     expect(r.overall.indicative).toBe(true);
     expect(r.overall.coverageShare).toBeLessThan(0.5);
     expect(r.coverage.notInMode.length + r.coverage.asked + r.coverage.adviceOnly.length).toBe(64);

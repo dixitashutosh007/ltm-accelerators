@@ -17344,6 +17344,163 @@
       "lastReviewed": "2026-12-22",
       "nextReview": "2027-03-22",
       "notes": "Fetched from the official source on 22 Dec 2026; the statement's key terms were checked against the page text (W4a)."
+    },
+    {
+      "id": "CLM-WAF-091",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Organizations tag policies do not evaluate untagged resources; a tag policy's report_required_tag_for setting reports resources missing a required tag, and infrastructure-as-code tools can enforce it.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html",
+        "title": "AWS Organizations User Guide: Tag policies",
+        "publisher": "AWS",
+        "secondaryUrls": [
+          "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_example-tag-policies.html"
+        ]
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 (W4c review F1-F5); the statement's facts appear on the page."
+    },
+    {
+      "id": "CLM-WAF-092",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An Amazon S3 policy in AWS Organizations sets all four S3 Block Public Access settings for the accounts it applies to.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_s3.html",
+        "title": "AWS Organizations User Guide: Amazon S3 policies",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 (W4c review F1-F5); the statement's facts appear on the page."
+    },
+    {
+      "id": "CLM-WAF-093",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An EC2 declarative policy can set snapshot block public access to block_all_sharing; block_new_sharing leaves snapshots that were already public publicly available.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_ec2_syntax.html",
+        "title": "AWS Organizations User Guide: EC2 policy syntax and examples",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 (W4c review F1-F5); the statement's facts appear on the page."
+    },
+    {
+      "id": "CLM-WAF-094",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Entra sign-in and audit logs can be sent to a Log Analytics workspace through a diagnostic setting.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-integrate-activity-logs-with-azure-monitor-logs",
+        "title": "Microsoft Entra ID: Integrate Microsoft Entra logs with Azure Monitor logs",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 (W4c review F1-F5); the statement's facts appear on the page."
+    },
+    {
+      "id": "CLM-WAF-095",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Defender for Cloud includes workload protection that defends virtual machines, containers, storage, databases and serverless functions from threats.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction",
+        "title": "Microsoft Defender for Cloud: Overview",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 (W4c review F1-F5); the statement's facts appear on the page."
+    },
+    {
+      "id": "CLM-WAF-096",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google Cloud requires 2-step verification for user accounts that access the Google Cloud console; accounts that sign in through single sign-on rely on the identity provider for it.",
+      "source": {
+        "url": "https://docs.cloud.google.com/docs/authentication/mfa-requirement",
+        "title": "Google Cloud Authentication: 2-step verification requirement for Google Cloud",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 (W4c review F1-F5); the statement's facts appear on the page."
+    },
+    {
+      "id": "CLM-WAF-097",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "For Azure Storage accounts created through some tools, the MinimumTlsVersion property is not set by default and returns no value until it is configured.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version",
+        "title": "Azure Storage: Enforce a minimum required version of TLS",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 (W4c review F1-F5); the statement's facts appear on the page."
     }
   ]
 }

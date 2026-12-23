@@ -1,14 +1,14 @@
 {
-  "catalogueVersion": "1.0.0",
-  "statusAsOf": "2026-12-22",
-  "rule": "How LTM can help for Well-Architected IQ (W4, decision H8). Generic practice names only; no partner claims. The client sees type, purpose and execution outline; indicative scope appears only in the consultant's statement of work draft (shared rule D7). Outline items with scopes show only when a finding the offering serves names one of those controls. Routes point to another LTM accelerator when its condition holds: FinOps IQ when the cost pillar is below level 2; Resilience IQ when a capping reliability control (REL-01, REL-03, REL-04, REL-11) is below target; Sovereign IQ when a data-location or AI-data finding arises (SEC-06, AIR-03) and no regional overlay was applied. The text reads as advice, never as a sales pitch.",
+  "catalogueVersion": "1.1.0",
+  "statusAsOf": "2026-12-23",
+  "rule": "How LTM can help for Well-Architected IQ (W4, decision H8; W4c, decisions J1-J13). Generic practice names only; no partner claims. The client sees type, purpose and execution outline; indicative scope appears only in the consultant's statement of work draft (shared rule D7), phrased as phases where the work is longer than one engagement. Outline items with scopes show only when a finding the offering serves names one of those controls. Findings the client could not confirm map to Evidence and discovery, not to implementation. Routes point to another LTM accelerator when its condition holds: FinOps IQ when the cost pillar is rated below level 2; Resilience IQ when a capping reliability control (REL-01, REL-03, REL-04, REL-11) is below target; Sovereign IQ when a regulated industry (BFSI, healthcare, public sector) or a market is recorded and not applied; Modernization IQ when SUS-04, PERF-02 or SEC-04 is a finding. The text reads as advice, never as a sales pitch.",
   "claimIds": [
     "CLM-WAF-015"
   ],
   "offerings": [
     {
       "id": "OFF.CLOUD.WAR_DEEP_DIVE",
-      "name": "Workload architecture and resilience review",
+      "name": "Workload architecture review",
       "practice": "Cloud Architecture",
       "type": "Advisory",
       "purpose": "Review the design of your critical workloads against the findings, and agree the changes that close the reliability, performance and sustainability gaps.",
@@ -17,25 +17,23 @@
         {
           "text": "Recovery objectives agreed with the business, and a recovery design that meets them",
           "scopes": [
-            "REL-01",
-            "REL-11",
-            "REL-12"
+            "REL-01"
           ]
         },
         {
           "text": "A disaster recovery test plan, run with your teams and measured against the objectives",
           "scopes": [
-            "REL-03",
             "REL-04"
           ]
         },
         {
-          "text": "Zone resilience, scaling and dependency mapping for each critical tier",
+          "text": "Scaling, quota and dependency mapping for each critical tier",
           "scopes": [
-            "REL-02",
             "REL-05",
+            "REL-06",
             "REL-07",
-            "REL-09"
+            "REL-09",
+            "REL-10"
           ]
         },
         {
@@ -44,6 +42,13 @@
             "PERF-02",
             "PERF-04",
             "PERF-05"
+          ]
+        },
+        {
+          "text": "Region choice and emissions reporting that weigh carbon alongside latency and compliance",
+          "scopes": [
+            "SUS-01",
+            "SUS-05"
           ]
         },
         "A prioritised change list for each workload, with owners and effort"
@@ -73,7 +78,7 @@
         },
         "Migration of existing accounts in waves, without breaking running workloads"
       ],
-      "indicativeScope": "8–16 weeks, depending on the number of clouds and accounts"
+      "indicativeScope": "Phase 1, 8–16 weeks: the hierarchy and shared services for the first clouds and accounts; the remaining accounts move in planned waves after it"
     },
     {
       "id": "OFF.SEC.POSTURE",
@@ -113,7 +118,7 @@
         },
         "A security baseline measured in every account and reported to leadership"
       ],
-      "indicativeScope": "6–12 weeks"
+      "indicativeScope": "Phase 1, 6–12 weeks: the Critical and High findings; longer items such as least privilege and data classification continue in later phases"
     },
     {
       "id": "OFF.OPS.OBSERVABILITY",
@@ -227,27 +232,15 @@
       "name": "Managed cloud operations",
       "practice": "Cloud Operations",
       "type": "Transformation (run)",
-      "purpose": "Run cloud operations as a service with clear responsibilities, automation of routine work and support matched to workload criticality.",
+      "purpose": "Run cloud operations as a service once responsibilities and readiness are agreed, with automation of routine work and service reviews against agreed measures.",
       "outline": [
-        {
-          "text": "A responsibility matrix across your teams, LTM and the providers",
-          "scopes": [
-            "OPS-02",
-            "OPS-09"
-          ]
-        },
         {
           "text": "Automation of routine operations and known failures",
           "scopes": [
             "AUTO-05"
           ]
         },
-        {
-          "text": "Operational readiness reviews before go-live",
-          "scopes": [
-            "OPS-06"
-          ]
-        },
+        "Operations run to the responsibilities agreed with your teams, suppliers and the providers",
         "Monthly service reviews against agreed measures"
       ],
       "indicativeScope": "Ongoing service after an 8–12 week transition"
@@ -298,11 +291,86 @@
       "indicativeScope": "6–8 weeks"
     },
     {
+      "id": "OFF.OPS.READINESS",
+      "name": "Operating model and readiness",
+      "practice": "Cloud Operations",
+      "type": "Advisory",
+      "purpose": "Agree who runs what across your teams, suppliers and the providers, the checks a workload passes before go-live, and support matched to workload criticality.",
+      "outline": [
+        {
+          "text": "A responsibility matrix for each cloud service across your teams, suppliers and the providers",
+          "scopes": [
+            "OPS-02"
+          ]
+        },
+        {
+          "text": "A readiness checklist with sign-off before go-live",
+          "scopes": [
+            "OPS-06"
+          ]
+        },
+        {
+          "text": "Provider support plans and health-event routing matched to workload criticality",
+          "scopes": [
+            "OPS-09"
+          ]
+        }
+      ],
+      "indicativeScope": "3–6 weeks"
+    },
+    {
+      "id": "OFF.RES.IMPLEMENT",
+      "name": "Recovery capability build",
+      "practice": "Resilience Engineering",
+      "type": "Implementation",
+      "purpose": "Build the recovery capability the objectives need: zone resilience, protected backups, a deployed recovery strategy, and recovery that does not depend on what has failed.",
+      "outline": [
+        {
+          "text": "Every tier of each critical workload across zones, with zone failover tested",
+          "scopes": [
+            "REL-02"
+          ]
+        },
+        {
+          "text": "Automated backups with tested restores and an isolated, retention-locked copy",
+          "scopes": [
+            "REL-03"
+          ]
+        },
+        {
+          "text": "A recovery strategy deployed for each critical workload, with data, keys and capacity in the recovery location",
+          "scopes": [
+            "REL-11"
+          ]
+        },
+        {
+          "text": "Runbooks that use pre-provisioned capacity and an independent identity recovery path",
+          "scopes": [
+            "REL-12"
+          ]
+        }
+      ],
+      "indicativeScope": "Phase 1, 8–16 weeks for the most critical workloads; the others follow in planned waves"
+    },
+    {
+      "id": "OFF.CLOUD.DISCOVERY",
+      "name": "Evidence and discovery",
+      "practice": "Cloud Architecture",
+      "type": "Advisory",
+      "purpose": "Establish the facts the assessment could not confirm, with your teams' evidence and a read-only check of each cloud, then score again and update the roadmap.",
+      "outline": [
+        "Evidence requests for each question that could not be confirmed, agreed with the owners who hold the answer",
+        "LTM's read-only collector run with temporary read-only access, returning aggregate counts only",
+        "A scored re-assessment and an updated roadmap"
+      ],
+      "indicativeScope": "2–4 weeks"
+    },
+    {
       "id": "REF.FINOPS_IQ",
       "name": "FinOps IQ",
       "practice": "FinOps",
       "type": "Route",
-      "purpose": "The cost pillar is below level 2: FinOps IQ assesses the full FinOps practice and its value case.",
+      "purpose": "Cost allocation, budgets or commitments need a fuller view: FinOps IQ assesses the full FinOps practice and its value case.",
       "outline": [],
       "indicativeScope": null
     },
@@ -320,7 +388,16 @@
       "name": "Sovereign IQ",
       "practice": "Sovereignty and Compliance",
       "type": "Route",
-      "purpose": "Data location or AI data handling needs a view of the laws that apply: Sovereign IQ assesses sovereignty and compliance exposure.",
+      "purpose": "An industry or regional requirement was recorded but is not assessed here: Sovereign IQ assesses sovereignty and regulatory exposure in the jurisdictions it covers.",
+      "outline": [],
+      "indicativeScope": null
+    },
+    {
+      "id": "REF.MODERNIZATION_IQ",
+      "name": "Modernization IQ",
+      "practice": "Cloud Transformation",
+      "type": "Route",
+      "purpose": "Architecture choices, hardware generations or legacy applications hold several findings back: Modernization IQ assesses which applications to modernise and how.",
       "outline": [],
       "indicativeScope": null
     }

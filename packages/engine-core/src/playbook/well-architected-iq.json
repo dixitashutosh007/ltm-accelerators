@@ -1,7 +1,7 @@
 {
   "catalogueVersion": "1.0.0",
   "accelerator": "well-architected-iq",
-  "statusAsOf": "2026-12-22",
+  "statusAsOf": "2026-12-23",
   "rule": "Well-Architected IQ platform playbook (W4a, decision H7). Platform-level entries for AWS, Azure, Google Cloud and OCI for the 28 executive-set controls; the other 45 controls follow in W4d, and until then their findings say that technical options are confirmed in discovery. Technical controls have an entry on every cloud; process controls use one 'any' entry. Each provider option is sourced in the claims register with a 90-day review. Where the W3 collector reads a control, the verification step reuses its check, so the client can re-run the collector to show the fix. Options are indicative and are confirmed per engagement for the client's regions and terms.",
   "technicalControls": [
     "WAF.OPS-01",
@@ -33,11 +33,15 @@
       "control": "WAF.OPS-01",
       "platform": "aws",
       "level": "platform",
-      "action": "Enforce the owner tag standard with AWS Organizations tag policies and report untagged resources",
+      "action": "Publish the owner tag in an AWS Organizations tag policy with report_required_tag_for, enforce it in infrastructure-as-code pipelines and with a service control policy on aws:RequestTag for create calls, and keep the AWS Config required-tags rule as the detective control",
       "approach": "Publish one owner tag standard, apply it through infrastructure-as-code modules, enforce it at creation where the cloud allows, and report coverage weekly",
       "options": [
         {
-          "name": "AWS Organizations tag policies",
+          "name": "AWS Organizations tag policies (report_required_tag_for)",
+          "kind": "native"
+        },
+        {
+          "name": "Service control policy requiring aws:RequestTag on create calls",
           "kind": "native"
         },
         {
@@ -45,19 +49,20 @@
           "kind": "native"
         }
       ],
-      "verification": "The collector's owner-tag share for AWS reaches the target, and new untagged resources are reported within a day",
+      "verification": "The collector's owner-tag share for AWS reaches the target, the tag policy report lists no resource missing the owner tag, and a create call without the tag is refused",
       "effort": "S",
       "ownerRole": "Head of cloud platform",
       "confirmRegionalAvailability": false,
       "confidence": "High",
       "claimIds": [
         "CLM-WAF-021",
+        "CLM-WAF-091",
         "CLM-FIN-088",
         "CLM-WAF-016"
       ],
-      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
-      "lastReviewed": "2026-12-22",
-      "nextReview": "2027-03-22"
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.WAF.OPS-01.azure.platform",
@@ -545,7 +550,7 @@
           "kind": "native"
         }
       ],
-      "verification": "The collector reads root MFA on, no root credentials, no IAM console users and no users with active access keys",
+      "verification": "The collector reads root MFA on, no root credentials, no IAM console users and no users with active access keys; the identity provider's policy requires phishing-resistant MFA for the AWS application",
       "effort": "M",
       "ownerRole": "Chief information security officer",
       "confirmRegionalAvailability": false,
@@ -554,9 +559,9 @@
         "CLM-WAF-036",
         "CLM-WAF-016"
       ],
-      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
-      "lastReviewed": "2026-12-22",
-      "nextReview": "2027-03-22"
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.WAF.SEC-02.azure.platform",
@@ -593,7 +598,7 @@
       "control": "WAF.SEC-02",
       "platform": "gcp",
       "level": "platform",
-      "action": "Federate the corporate identity provider and restrict IAM grants to the organisation's domains",
+      "action": "Federate the corporate identity provider with phishing-resistant MFA required there, enforce 2-step verification for any account that signs in to Google directly, and restrict IAM grants to the organisation's domains",
       "approach": "Federate every cloud to the corporate identity provider, require phishing-resistant multi-factor authentication, remove long-lived user keys, and lock down break-glass accounts",
       "options": [
         {
@@ -601,22 +606,27 @@
           "kind": "native"
         },
         {
+          "name": "2-step verification enforcement for Google accounts",
+          "kind": "native"
+        },
+        {
           "name": "Domain restricted sharing organisation policy",
           "kind": "native"
         }
       ],
-      "verification": "IAM grants in the organisation name only identities from the allowed domains or the workforce pool",
+      "verification": "IAM grants name only identities from the allowed domains or the workforce pool; the 2-step verification conformance log shows it in place for every account that signs in directly; the identity provider requires phishing-resistant MFA for federated users",
       "effort": "M",
       "ownerRole": "Chief information security officer",
       "confirmRegionalAvailability": false,
       "confidence": "High",
       "claimIds": [
         "CLM-WAF-038",
+        "CLM-WAF-096",
         "CLM-WAF-016"
       ],
-      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
-      "lastReviewed": "2026-12-22",
-      "nextReview": "2027-03-22"
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.WAF.SEC-02.oci.platform",
@@ -691,18 +701,19 @@
           "kind": "native"
         }
       ],
-      "verification": "The collector reads no storage accounts without HTTPS only or below TLS 1.2; every customer-managed key has a rotation policy",
+      "verification": "The collector reads no storage accounts without HTTPS only or below TLS 1.2, with the minimum TLS version set explicitly on every account (it has no value until it is set); every customer-managed key has a rotation policy",
       "effort": "M",
       "ownerRole": "Chief information security officer",
       "confirmRegionalAvailability": false,
       "confidence": "High",
       "claimIds": [
         "CLM-WAF-041",
+        "CLM-WAF-097",
         "CLM-WAF-016"
       ],
-      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
-      "lastReviewed": "2026-12-22",
-      "nextReview": "2027-03-22"
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.WAF.SEC-07.gcp.platform",
@@ -795,7 +806,7 @@
       "control": "WAF.SEC-09",
       "platform": "azure",
       "level": "platform",
-      "action": "Send activity logs from every subscription to a central workspace by policy, and run Microsoft Sentinel over it",
+      "action": "Send activity logs from every subscription and Microsoft Entra sign-in and audit logs to a central workspace by policy, turn on the Defender for Cloud threat-protection plans, and run Microsoft Sentinel over it",
       "approach": "Send audit logs from every account to a central store that workload administrators cannot change, turn on threat detection organisation-wide, and route detections to a monitored team",
       "options": [
         {
@@ -803,22 +814,32 @@
           "kind": "native"
         },
         {
+          "name": "Microsoft Entra diagnostic settings for sign-in and audit logs",
+          "kind": "native"
+        },
+        {
+          "name": "Microsoft Defender for Cloud workload protection plans",
+          "kind": "native"
+        },
+        {
           "name": "Microsoft Sentinel",
           "kind": "native"
         }
       ],
-      "verification": "Every subscription sends its activity log to the central workspace, and a test incident reaches the monitored team",
+      "verification": "Every subscription sends its activity log, and the tenant its Entra sign-in and audit logs, to the central workspace; the Defender plans are on for each workload type in use; a test incident reaches the monitored team",
       "effort": "M",
       "ownerRole": "Chief information security officer",
       "confirmRegionalAvailability": false,
       "confidence": "High",
       "claimIds": [
         "CLM-WAF-045",
+        "CLM-WAF-094",
+        "CLM-WAF-095",
         "CLM-WAF-016"
       ],
-      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
-      "lastReviewed": "2026-12-22",
-      "nextReview": "2027-03-22"
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.WAF.SEC-09.gcp.platform",
@@ -889,15 +910,15 @@
       "control": "WAF.SEC-12",
       "platform": "aws",
       "level": "platform",
-      "action": "Turn on S3 Block Public Access and EBS snapshot block public access in every account, and stop accounts turning them off",
+      "action": "Turn on S3 Block Public Access for every account with an AWS Organizations S3 policy, and set snapshot block public access to block all sharing with an EC2 declarative policy",
       "approach": "Block public access to storage and snapshots by default at the top of each cloud, allow exceptions only by approval, and report any public resource daily",
       "options": [
         {
-          "name": "Amazon S3 Block Public Access (account level)",
+          "name": "AWS Organizations S3 policy (Block Public Access)",
           "kind": "native"
         },
         {
-          "name": "Amazon EBS block public access for snapshots",
+          "name": "EC2 declarative policy: snapshot block public access, block_all_sharing",
           "kind": "native"
         },
         {
@@ -905,19 +926,21 @@
           "kind": "native"
         }
       ],
-      "verification": "The collector reads account-level block public access on, no public buckets, no public snapshots and no Regions with snapshot public sharing unblocked",
+      "verification": "The collector reads account-level block public access on, no public buckets, no public snapshots and every Region set to block all snapshot sharing (block_new_sharing leaves existing public snapshots public)",
       "effort": "S",
       "ownerRole": "Chief information security officer",
       "confirmRegionalAvailability": false,
       "confidence": "High",
       "claimIds": [
         "CLM-WAF-048",
+        "CLM-WAF-092",
+        "CLM-WAF-093",
         "CLM-FIN-242",
         "CLM-WAF-016"
       ],
-      "owner": "product owner (W4 decisions H6 to H8, 22 Dec 2026); practice-lead review in W4c",
-      "lastReviewed": "2026-12-22",
-      "nextReview": "2027-03-22"
+      "owner": "product owner (W4c decisions J1-J13, 23 Dec 2026); cloud practice-lead review F1-F5",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.WAF.SEC-12.azure.platform",
