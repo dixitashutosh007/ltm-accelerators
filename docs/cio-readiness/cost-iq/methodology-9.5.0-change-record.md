@@ -43,7 +43,7 @@ A new methodology version is needed even though no weight changes: the release I
 ## 4. Not in this change
 
 - **Changing the choice after completion.** Fixed at completion, by the owner's decision.
-- **The name check on "Meridian".** When the owner confirms it, the report wording can use the registry names.
+- **The name check on "Meridian".** Name check done on 23 Dec 2026 (`profile-name-check.md`): "Meridian" is in use elsewhere, Infosys Meridian among others, so the product owner decided that clients see these as "Enterprise profile" permanently. "Meridian" stays an internal registry name only. The report wording does not change.
 - **Client editions.** They stay blocked pending counsel review, as before.
 
 ## 5. Testing
