@@ -99,7 +99,7 @@ Results saved under 9.0.0 name no method and keep their wording; banks before 9.
 
 **Choosing the method and profile (methodology 9.5.0, release 2.7.0 approved 23 Dec 2026; engine 11.5.0).** Consultants choose the scoring method and an optional enterprise profile on the question screen for CORE-05. The choice is stored as consultant inputs in the answers, validated by the input contract, scored by the services, fixed at completion, and named in the result, the report and the page. Profiles are named neutrally ("Enterprise profile: Regulated") permanently: the name check of 23 Dec 2026 found "Meridian" in use elsewhere (`profile-name-check.md`), so it stays an internal registry name. See `methodology-9.5.0-change-record.md`.
 
-**Wording release (methodology 9.6.0, draft).** From the coverage review (`COVERAGE-REVIEW-9.5.md`): British spelling, "We do not know" on every scored question, a visibility gap as its own answer, clearer prompts, and the area screen naming the dimensions a selection leaves thin. No score changes. See `methodology-9.6.0-change-record.md`.
+**Wording release (methodology 9.6.0, release 2.8.0 approved 23 Dec 2026).** From the coverage review (`COVERAGE-REVIEW-9.5.md`): British spelling, "We do not know" on every scored question, a visibility gap as its own answer, clearer prompts, and the area screen naming the dimensions a selection leaves thin. No score changes. See `methodology-9.6.0-change-record.md`.
 
 ## 6. Step 4: every released bank archived automatically (done; engine 11.2.0)
 

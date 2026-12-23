@@ -4,7 +4,7 @@
   "components": {
     "methodology": {
       "version": "9.6.0",
-      "sha256": "c8a4fb27a8b7b7093112486aec7f03e3c4c4d475d2bebff4ee3bbfc9b0d8ce27",
+      "sha256": "e59227dbfda2208fead4db2c4b65f20d8a528269990d777a4a3119d5fad27c78",
       "files": [
         "canon/config/master-v6.6.json"
       ]

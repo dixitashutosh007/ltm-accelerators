@@ -2,7 +2,7 @@
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
   "releaseId": "COSTIQ-2.8.0-PREVIEW",
-  "status": "DRAFT_PENDING_PRACTICE_LEAD",
+  "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
@@ -32,7 +32,9 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "decision": "PENDING",
-    "note": "Draft: methodology 9.6.0 is a wording release from the coverage review of 23 Dec 2026 (COVERAGE-REVIEW-9.5.md): British spelling in the questions and answers, a \"We do not know\" answer on every scored question, a separate answer for a visibility gap where \"We do not know\" was worded as one, \"not applicable\" placed last, and clearer prompts. No weight, tier or curve changes; an answer saved under 9.5.0 scores the same. Until the manifest records the product owner's release decision, production serves this release only to pilot users (COST_IQ_DRAFT_RELEASE_USERS). The previous release, COSTIQ-2.7.0-PREVIEW (methodology 9.5.0), was approved by the product owner on 23 Dec 2026."
+    "approvedBy": "Product owner",
+    "approvedOn": "2026-12-23",
+    "decision": "APPROVED",
+    "note": "Sales Preview: approved by the product owner on 23 Dec 2026 for consultant-led use only. Methodology 9.6.0 is a wording release from the coverage review (British spelling, \"We do not know\" on every scored question, a visibility gap as its own answer, clearer prompts) with finding calibration 7.5.0; no weight, tier or curve changes, and an answer saved under 9.5.0 scores the same. No practice-lead validation of methodology 9.6.0, its methods, question or profile weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }

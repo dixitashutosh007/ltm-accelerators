@@ -114,30 +114,22 @@ beforeEach(async () => {
 });
 afterEach(() => { setCostIqManifestSource(null); delete process.env.COST_IQ_RELEASE_ENVIRONMENT; delete process.env.COST_IQ_DRAFT_RELEASE_USERS; });
 
-// Methodology 9.6.0 (23 Dec 2026, wording): this build carries the draft release COSTIQ-2.8.0-PREVIEW. It records no approval identity: the product
-// owner records the release decision in the manifest, and this block changes with it. Until then production serves pilot users only.
-describe('the release this build carries: the 9.6.0 draft', () => {
-  it('is COSTIQ-2.8.0-PREVIEW, a draft pending the product owner, with the fail-closed control kept', () => {
+describe('Sales Preview: the release this build carries', () => {
+  it('is COSTIQ-2.8.0-PREVIEW (methodology 9.6.0), approved by the product owner on 23 Dec 2026, with the fail-closed control kept', () => {
     expect(MANIFEST).toMatchObject({
-      releaseId: 'COSTIQ-2.8.0-PREVIEW', status: 'DRAFT_PENDING_PRACTICE_LEAD', methodology: { masterVersion: '9.6.0' }, baseline: { questions: 143 },
+      releaseId: 'COSTIQ-2.8.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '9.6.0' }, baseline: { questions: 143 },
       controls: { failClosedBeforeApprovedBundle: true },
-      approval: { decision: 'PENDING' }
+      approval: { approvedBy: 'Product owner', approvedOn: '2026-12-23', decision: 'APPROVED' }
     });
-    expect(MANIFEST.approval.approvedBy).toBeUndefined();
-    expect(MANIFEST.approval.approvedOn).toBeUndefined();
+    // The record states the accepted risk; it never claims practice-lead validation.
+    expect(MANIFEST.approval.note).toContain('No practice-lead validation');
     expect(MANIFEST.approval.note).not.toMatch(/validated by (the|a|its) practice lead/i);
   });
 
-  it('in production serves a pilot user and refuses a Consultant who is not one, until the release decision is recorded', async () => {
+  it('serves a Consultant who is not a pilot user on every entry point in production, with no allow-list', async () => {
     process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
-    process.env.COST_IQ_DRAFT_RELEASE_USERS = PILOT.email;
-    expect(costIqRelease(ev('GET', '/', OTHER))).toMatchObject({ ok: false });
-    await served(PILOT);
-    expect((await routes(OTHER).questions()).status).toBe(403);
-    // Once approved, the same release serves every authorised Consultant with no allow-list.
-    setCostIqManifestSource(approved);
-    delete process.env.COST_IQ_DRAFT_RELEASE_USERS;
     expect(costIqRelease(ev('GET', '/', OTHER))).toMatchObject({ ok: true, via: 'approved', check: { release: { releaseId: 'COSTIQ-2.8.0-PREVIEW', approved: true } } });
+    await served(PILOT);
     const other = routes(OTHER);
     expect((await other.questions()).status).toBe(200);
     expect((await other['read one']()).status).toBe(404);   // L-1: another consultant's assessment is still not disclosed
@@ -163,7 +155,6 @@ describe('the release this build carries: the 9.6.0 draft', () => {
 
   it('still refuses client editions (client PDF, client CSV, CIO brief) pending counsel review when the switch is not enabled', async () => {
     process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
-    process.env.COST_IQ_DRAFT_RELEASE_USERS = PILOT.email;
     delete process.env.COST_IQ_CLIENT_EDITIONS;
     try {
       const client = routes(PILOT, { query: { view: 'client' } });
@@ -177,7 +168,6 @@ describe('the release this build carries: the 9.6.0 draft', () => {
 
   it('keeps the AI service off: generating a narrative and switching it on for an engagement are refused', async () => {
     process.env.COST_IQ_RELEASE_ENVIRONMENT = 'production';
-    process.env.COST_IQ_DRAFT_RELEASE_USERS = PILOT.email;
     const n = narrative(store, { enabled: () => false, start: async () => {}, now: () => NOW });
     for (const action of ['generate', 'enable']) {
       const r = await run(n, ev('POST', '/api/cost-iq/narrative', PILOT, { action, assessmentId: ID }));
@@ -267,7 +257,7 @@ describe('D4 a missing, malformed or inconsistent release fails closed', () => {
     ['approved without an approver', () => ({ manifest: { ...MANIFEST, approval: { ...MANIFEST.approval, approvedBy: null } }, bankStatus: 'approved' })],
     ['approved without a date', () => ({ manifest: { ...MANIFEST, approval: { ...MANIFEST.approval, approvedOn: null } }, bankStatus: 'approved' })],
     ['approved without the decision', () => ({ manifest: { ...MANIFEST, approval: { ...MANIFEST.approval, decision: null } }, bankStatus: 'approved' })],
-    ['approved while the bank is a draft', () => ({ manifest: approved().manifest, bankStatus: 'draft' })],
+    ['approved while the bank is a draft', () => ({ manifest: MANIFEST, bankStatus: 'draft' })],
     ['a draft while the bank says approved', () => ({ manifest: DRAFT_MANIFEST, bankStatus: 'approved' })]
   ];
   it.each(bad)('%s: every entry point refuses everyone, in development too', async (_name, src) => {

@@ -1,5 +1,24 @@
 # Cost IQ release decision
 
+## COSTIQ-2.8.0-PREVIEW (23 Dec 2026)
+**Release label:** `COSTIQ-2.8.0-PREVIEW`, status `APPROVED`. It uses methodology `9.6.0` (question wording from the coverage review), calibration `7.5.0`, gates `7.1.0`, consultant inputs `1.3.0` and engine `11.5.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.7.0-PREVIEW` (methodology `9.5.0`).
+
+**Classification:** Sales Preview, for consultant-led use, as for 2.0.0 to 2.7.0. No new release status is added.
+
+**Authority:** the product owner, by the decision "Approve release 2.8.0" of 23 Dec 2026. The manifest records the approver as "Product owner"; no individual is named.
+
+**Approval and validation, stated separately:**
+- **Product-owner approval:** recorded (this decision).
+- **Practice-lead methodology validation:** not recorded. This covers methodology `9.6.0`. The coverage review (`COVERAGE-REVIEW-9.5.md`) is LTM-internal advice, not validation. Nothing may describe Cost IQ as validated by a practice lead.
+
+**Accepted risk:** the product owner releases methodology 9.6.0 without a recorded practice-lead methodology validation, and accepts that risk.
+
+**Conditions of use:** the conditions of COSTIQ-2.0.0-PREVIEW below, with their amendments of 15, 17 and 23 Dec 2026, apply unchanged.
+
+**What changes:** the full record is `methodology-9.6.0-change-record.md`. The wording of questions and answers changes, a "We do not know" answer and a visibility-gap answer are added where they were missing, and the area screen names the dimensions a selection leaves thin. No weight, tier or curve changes: every answer saved under 9.5.0 scores the same. The approved 9.6.0 bank is archived automatically.
+
+**Governance:** governed files (bank, calibration, archive, lock, manifest). The change needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
+
 ## Amendment of 23 Dec 2026: enterprise profile naming
 **Decision:** the product owner, "Keep Enterprise profile" (23 Dec 2026). The profiles registered as Meridians are named to clients as "Enterprise profile" with a neutral label (for example "Enterprise profile: Regulated"), permanently. "Meridian" stays an internal registry and code name and is not used in reports, the page or sales material.
 
