@@ -44,8 +44,11 @@ describe('Cost IQ 9.0.0: the weighted model as configured', () => {
     expect(createHash('sha256').update(readFileSync(file)).digest('hex')).toBe('f1b936280cd8f3e4241c956ec50af9445cb260ec518554edbc8da6d686bc33e4');
     const old = require(file);
     expect(old.manifest.masterVersion).toBe('8.0.0');
-    // 9.0.0 changed scoring only; the one new option is "We do not know" on CORE-19, now a scored question.
-    const opts = (b: any) => b.questions.map((q: any) => [q.id, q.prompt, (q.options || []).map((o: any) => o.id).filter((id: string) => !(q.id === 'CORE-19' && id === 'UNKNOWN'))]);
+    // 9.0.0 changed scoring only; the one new option is "We do not know" on CORE-19, now a scored question. 9.6.0 reworded prompts
+    // (British spelling and clearer wording, so prompts are not compared), added "We do not know" to ADP-07, ADP-13 and ADP-14 and a
+    // visibility-gap answer (NO_VISIBILITY) to eleven questions, and moved "not applicable" last; every other option ID is as in 8.0.0.
+    const added = (id: string, o: string) => (id === 'CORE-19' && o === 'UNKNOWN') || o === 'NO_VISIBILITY' || (['ADP-07', 'ADP-13', 'ADP-14'].includes(id) && o === 'UNKNOWN');
+    const opts = (b: any) => b.questions.map((q: any) => [q.id, (q.options || []).map((o: any) => o.id).filter((o: string) => !added(q.id, o)).sort()]);
     expect(opts(cfg)).toEqual(opts(old));
   });
 
@@ -58,7 +61,7 @@ describe('Cost IQ 9.0.0: the weighted model as configured', () => {
       expect(m.factor, m.id).toBeLessThanOrEqual(1.5);
       for (const id of m.questions) expect(Q.get(id)?.scoring?.weightTier, `${m.id} ${id}`).toBeTruthy();
     }
-    expect(cfg.manifest).toMatchObject({ masterVersion: '9.5.0', releaseId: 'COSTIQ-2.7.0-PREVIEW' });
+    expect(cfg.manifest).toMatchObject({ masterVersion: '9.6.0', releaseId: 'COSTIQ-2.8.0-PREVIEW' });
   });
 
   it('gives every scored question a tier, 107 in all, and nothing outside the three tiers', () => {

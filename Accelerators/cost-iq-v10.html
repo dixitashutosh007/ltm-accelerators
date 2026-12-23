@@ -87,6 +87,7 @@ let assessmentMetadata={},savedAssessment=null,persistTimer=null,persistQueue=Pr
 // Which questions a client is asked comes from the engine (settings.selection): baseline sections, the sections of each focus area, and the
 // default areas. The page and the engine use one definition, so completeness is counted over the questions shown.
 let BASELINE=[],DEFAULT_AREAS=[],AREAS={};
+let DIMS=[],BASELINE_COUNTS=null;
 let RETIRED={};
 // The input contract the server enforces (WP2.1), loaded from /assets/cost-iq-input-contract.js: the same file as the engine's copy.
 let CONTRACT=null;
@@ -125,7 +126,7 @@ async function authedFetch(url,opts){
 async function api(path,opts){const r=await authedFetch(API+path,opts);const t=await r.text();let d={};try{d=t?JSON.parse(t):{}}catch(e){throw Error('Invalid API response ('+r.status+')')}if(!r.ok)throw Error(d.message||d.error||('HTTP '+r.status));return d}
 function boot(){
   showSplash(['Opening Cost IQ…','Loading the diagnostic framework…','Preparing your assessment…'],function(){
-    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};RETIRED=(values[0].selection||{}).retired||{};CONTRACT=window.CostIqInputContract?window.CostIqInputContract.create({questions:allQuestions,areas:Object.keys(AREAS),inputs:CINPUTS||{},retired:RETIRED}):null;assessmentMetadata=values[1].release||{};notices=values[1].notices||null;costIqAccess=values[1].access&&typeof values[1].access==='object'?values[1].access:null;home()}).catch(function(e){fail(e.message)});
+    Promise.all([api('/api/evaluate/cost-iq/questions'),api('/api/evaluate/cost-iq/metadata')]).then(function(values){allQuestions=values[0].questions||[];CINPUTS=values[0].consultantInputs||null;BASELINE=(values[0].selection||{}).baselineSections||[];DIMS=values[0].dimensions||[];BASELINE_COUNTS=values[1].baseline||null;DEFAULT_AREAS=(values[0].selection||{}).defaultAreas||[];AREAS=(values[0].selection||{}).areas||{};RETIRED=(values[0].selection||{}).retired||{};CONTRACT=window.CostIqInputContract?window.CostIqInputContract.create({questions:allQuestions,areas:Object.keys(AREAS),inputs:CINPUTS||{},retired:RETIRED}):null;assessmentMetadata=values[1].release||{};notices=values[1].notices||null;costIqAccess=values[1].access&&typeof values[1].access==='object'?values[1].access:null;home()}).catch(function(e){fail(e.message)});
   });
 }
 function showSplash(steps,done){
@@ -135,9 +136,22 @@ function showSplash(steps,done){
 }
 // Questions that are always asked for this selection; estate questions gated on the footprint are added as the footprint is answered.
 function questionCountForSelection(){return selectQuestions(selectedAreas).filter(function(q){return !(q.applicableWhen&&q.applicableWhen.questionId==='CORE-01')}).length}
+// Methodology 9.6.0 (coverage review C1b): the dimensions this selection can leave without a score, or on one question at most. It counts
+// every scored question the selection can show, estate questions included, so it is a best case: the footprint can only lower it.
+function thinDimensions(){
+  const n={};DIMS.forEach(function(d){n[d.id]=0});
+  selectQuestions(selectedAreas).forEach(function(q){if(!q.scoring||!q.scoring.weightTier)return;(q.scoring.dimensionIds||[]).forEach(function(id){if(id in n)n[id]++})});
+  return {none:DIMS.filter(function(d){return n[d.id]===0}),one:DIMS.filter(function(d){return n[d.id]===1})};
+}
+function thinDimensionsText(){
+  if(!DIMS.length)return '';const t=thinDimensions(),names=function(l){return l.map(function(d){return d.name}).join(', ')};
+  if(!t.none.length&&!t.one.length)return 'Every dimension has at least two questions in this selection.';
+  return (t.none.length?'Not scored with this selection: '+names(t.none)+'. ':'')+(t.one.length?'One question at most: '+names(t.one)+'. ':'')+'Add focus areas to cover them; otherwise the report shows them as not assessed or as a weak signal.';
+}
 function updateQuestionCount(){
   const el=$('selectionQuestionCount');
   if(el) el.textContent=questionCountForSelection();
+  const th=$('thinDims');if(th)th.textContent=thinDimensionsText();
 }
 function home(){
   const epoch=++viewEpoch;lastSection=null;showIssues=false;activeQ=null;ctxOpen={};
@@ -149,7 +163,7 @@ function home(){
     const checked=selectedAreas.includes(a);
     return '<label class="area '+(checked?'selected':'')+'" data-area="'+esc(a)+'"><input type="checkbox" '+(checked?'checked':'')+' onchange="toggleArea(this,\''+esc(a).replace(/'/g,"\\'")+'\')"><span class="check">'+(checked?'✓':'')+'</span><h3>'+esc(a)+'</h3><p>'+esc(AREA_DESC[a])+'</p></label>';
   }).join('');
-  $('app').innerHTML='<div class="hero"><div class="eyebrow">LTM VANTAGE · RESPONSIBLE ADVISORY</div><h1>Technology Cost & Value Diagnostic</h1><p>Cost IQ helps leadership understand where technology spend is going, where value is being created, and where management attention may be required.</p>'+(isAdminOnlyUser()?adminOnlyNoteHtml():'<label class="field-label" for="clientName">Organisation this assessment is for</label><input class="field" id="clientName" type="text" maxlength="120" autocomplete="organization" aria-describedby="clientNameError" placeholder="For example, Example Bank plc"><div class="field-error" id="clientNameError" role="alert"></div><div class="actions"><button class="btn primary" onclick="begin()">Start the assessment →</button></div>')+scenarioCard()+'</div>'+noticeCard()+'<div class="stat-grid"><div class="stat"><span class="mini">Questions</span><br><b id="selectionQuestionCount">'+questionCountForSelection()+'</b><div class="mini">Questions for this selection, plus any estate questions your footprint calls for</div></div><div class="stat"><span class="mini">Baseline</span><br><b>16</b><div class="mini">Cost & value dimensions</div></div><div class="stat"><span class="mini">Findings</span><br><b>20</b><div class="mini">Issues Cost IQ can identify</div></div><div class="stat"><span class="mini">Report</span><br><b>PDF</b><div class="mini">A client-ready report, with a consultant appendix for LTM</div></div></div>'+(isAdminOnlyUser()?'':'<div class="card" id="focusAreasCard"><div class="eyebrow" style="color:#60717d">STEP 01 · FOCUS AREAS</div><h2>What would you like to diagnose?</h2><p class="muted">Select one or more focus areas. Two are pre-selected to give you a useful starting point. Baseline questions remain part of every assessment.</p><div class="baseline">✓ Enterprise context, CIO priorities, spend visibility and cost governance remain part of every assessment.</div><div class="section-grid" style="margin-top:16px">'+cards+'</div><div class="actions"><button class="btn primary" onclick="begin()">Start focused assessment →</button></div></div>')+'';
+  $('app').innerHTML='<div class="hero"><div class="eyebrow">LTM VANTAGE · RESPONSIBLE ADVISORY</div><h1>Technology Cost & Value Diagnostic</h1><p>Cost IQ helps leadership understand where technology spend is going, where value is being created, and where management attention may be required.</p>'+(isAdminOnlyUser()?adminOnlyNoteHtml():'<label class="field-label" for="clientName">Organisation this assessment is for</label><input class="field" id="clientName" type="text" maxlength="120" autocomplete="organization" aria-describedby="clientNameError" placeholder="For example, Example Bank plc"><div class="field-error" id="clientNameError" role="alert"></div><div class="actions"><button class="btn primary" onclick="begin()">Start the assessment →</button></div>')+scenarioCard()+'</div>'+noticeCard()+'<div class="stat-grid"><div class="stat"><span class="mini">Questions</span><br><b id="selectionQuestionCount">'+questionCountForSelection()+'</b><div class="mini">Questions for this selection, plus any estate questions your footprint calls for</div></div><div class="stat"><span class="mini">Baseline</span><br><b>'+(DIMS.length||'')+'</b><div class="mini">Cost & value dimensions</div></div><div class="stat"><span class="mini">Findings</span><br><b>'+((BASELINE_COUNTS&&BASELINE_COUNTS.findings)||'')+'</b><div class="mini">Issues Cost IQ can identify</div></div><div class="stat"><span class="mini">Report</span><br><b>PDF</b><div class="mini">A client-ready report, with a consultant appendix for LTM</div></div></div>'+(isAdminOnlyUser()?'':'<div class="card" id="focusAreasCard"><div class="eyebrow" style="color:#60717d">STEP 01 · FOCUS AREAS</div><h2>What would you like to diagnose?</h2><p class="muted">Select one or more focus areas. Two are pre-selected to give you a useful starting point. Baseline questions remain part of every assessment.</p><div class="baseline">✓ Enterprise context, CIO priorities, spend visibility and cost governance remain part of every assessment.</div><div class="section-grid" style="margin-top:16px">'+cards+'</div><p id="thinDims" role="status" class="muted" style="margin-top:12px">'+esc(thinDimensionsText())+'</p><div class="actions"><button class="btn primary" onclick="begin()">Start focused assessment →</button></div></div>')+'';
   if(window.CostIqPersistence?.configured()) loadSavedAssessments(epoch);
   else {const note=document.createElement('div');note.className='card';note.innerHTML='<div class="eyebrow">SAVED ASSESSMENTS</div><p class="muted">Assessment saving is not configured in this environment yet. You can still complete a session in this browser.</p>';$('app').appendChild(note)}
 }

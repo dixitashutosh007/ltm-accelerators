@@ -13,8 +13,8 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.5.0",
-    "releaseId": "COSTIQ-2.7.0-PREVIEW",
+    "masterVersion": "9.6.0",
+    "releaseId": "COSTIQ-2.8.0-PREVIEW",
     "releaseStatus": "approved",
     "lastUpdated": "2026-12-23",
     "author": "LTM Cost IQ Methodology",
@@ -1628,7 +1628,7 @@
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.5.0 (23 Dec 2026): consultants may choose the scoring method and an enterprise profile (Meridian) for an assessment until it is completed; each Meridian gains a neutral label for reports pending the name check. No weight, question or rule changes; Gravitas with no profile stays the default.",
+    "lastChange": "9.6.0 (23 Dec 2026): wording release from the coverage review (COVERAGE-REVIEW-9.5.md). British spelling in prompts, answers and guidance; \"We do not know\" added to ADP-07, ADP-13 and ADP-14; where \"We do not know\" was worded as a visibility gap (CORE-26, ADP-09, ADP-25, ADP-27, ADP-31, ADP-32, ADP-39, ADP-41, ADP-48, ADP-51, ADP-60) the gap is its own answer, NO_VISIBILITY, scored as UNKNOWN was; ADP-06 and ADP-93 relabelled; \"not applicable\" placed last; prompts of ADP-10, ADP-30, ADP-37, ADP-42, ADP-45, ADP-60 and ADP-66 and one CORE-31 answer reworded. No weight, tier, curve or option ID removed; an answer saved under 9.5.0 scores the same.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",

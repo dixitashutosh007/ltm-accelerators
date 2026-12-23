@@ -26,10 +26,10 @@ describe('D1 the release this build carries', () => {
     });
   });
 
-  // Methodology 9.5.0: approved by the product owner on 23 Dec 2026 (Sales Preview, as 2.0.0 to 2.6.0 were); no individual is named.
-  it('is the Sales Preview release COSTIQ-2.7.0-PREVIEW: approved by the product owner, methodology 9.5.0, 143 questions', () => {
+  // Methodology 9.6.0: approved by the product owner on 23 Dec 2026 (Sales Preview, as 2.0.0 to 2.7.0 were); no individual is named.
+  it('is the Sales Preview release COSTIQ-2.8.0-PREVIEW: approved by the product owner, methodology 9.6.0, 143 questions', () => {
     const master = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
-    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.7.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '9.5.0' }, baseline: { questions: 143 } });
+    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.8.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '9.6.0' }, baseline: { questions: 143 } });
     expect(MANIFEST.approval).toMatchObject({ approvedBy: 'Product owner', approvedOn: '2026-12-23', decision: 'APPROVED' });
     expect(master.manifest).toMatchObject({ releaseId: MANIFEST.releaseId, masterVersion: MANIFEST.methodology.masterVersion, releaseStatus: 'approved' });
     expect(master.questions).toHaveLength(143);
@@ -48,7 +48,7 @@ describe('D1 the release this build carries', () => {
 });
 
 describe('D5 version discipline', () => {
-  it('the content is versioned: the sizing library is 1.3.0 (WP2 B-1) and the consultant inputs 1.3.0 (9.5.0 method and profile keys)', () => {
+  it('the content is versioned: the sizing library is 1.3.0 (WP2 B-1) and the consultant inputs 1.3.0 (9.6.0 method and profile keys)', () => {
     expect(release.componentVersions()).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.3.0' });
   });
 
