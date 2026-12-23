@@ -1,7 +1,7 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.6.0-PREVIEW",
+  "releaseId": "COSTIQ-2.7.0-PREVIEW",
   "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
@@ -9,7 +9,7 @@
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "9.4.0",
+    "masterVersion": "9.5.0",
     "findingCalibrationVersion": "7.4.0",
     "opportunityGateVersion": "7.1.0"
   },
@@ -33,8 +33,8 @@
   },
   "approval": {
     "approvedBy": "Product owner",
-    "approvedOn": "2026-12-22",
+    "approvedOn": "2026-12-23",
     "decision": "APPROVED",
-    "note": "Sales Preview: approved by the product owner on 22 Dec 2026 for consultant-led use only. Methodology 9.4.0 adds four Meridians (Regulated, Public Sector, Outsourced, Cloud-native), enterprise profiles that weight dimensions in the headlines; no Meridian applies unless chosen and none can be chosen on the page or the API, so scores are unchanged from 9.3.0. No practice-lead validation of methodology 9.4.0, its question or Meridian weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
+    "note": "Sales Preview: approved by the product owner on 23 Dec 2026 for consultant-led use only. Methodology 9.5.0 lets a consultant choose the scoring method (Gravitas, the method of record, by default; Amplitude; Fulcrum) and an enterprise profile for an assessment until it is completed; the result, the report and the page name the choice, and profiles are named neutrally until the name check on \"Meridian\" is confirmed. No practice-lead validation of methodology 9.5.0, its methods, question or profile weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }
