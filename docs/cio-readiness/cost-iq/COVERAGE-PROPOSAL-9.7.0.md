@@ -56,4 +56,6 @@ The test clients' large moves come from blanks in the new default area and on th
 - **ADP-108 (important, replaces ADP-29).** "Approximately what share of committed transformation spend has a measurable business outcome defined?" (0 to 100%, higher is better).
 
 ## Release
-Methodology 9.7.0, a new finding calibration only if a retired question carries a trigger, and a new release (2.9.0) as a draft until the product owner approves it.
+Methodology 9.7.0 and a new release (2.9.0), a draft until the product owner approves it.
+
+Four of the questions C4 retires carry finding triggers: F-018 (CORE-44 and ADP-29), F-013 (ADP-23) and F-009 (ADP-38). Each trigger would move to the question that is kept (CORE-20 and ADP-108, CORE-41, ADP-105), in a new finding calibration (7.6.0). The simulations above kept the old triggers, so the build would prove again, client by client, that no finding is lost.
