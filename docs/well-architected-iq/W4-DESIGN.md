@@ -341,4 +341,4 @@ The AI review (Layer 2) is not in W4 (decision H11).
 **Still to do before a client edition.**
 - Counsel's review of the notices, including the M4 data notice.
 - The owner's release of delivery library 1.2.0 (the J9 gate).
-- **Recommended:** a cloud practice-lead review of the 138 new entries, as W4c did for W4a's.
+- **Practice-lead review done 23 Dec 2026** ([W4D-REVIEW.md](W4D-REVIEW.md)): changes needed. Decisions P1–P12 await the owner. Its findings correct three statements in this section: OCI DevOps does have canary releases for OKE, OCI Vault does rotate secrets automatically, and Google Cloud has a fault-injection service in preview.
