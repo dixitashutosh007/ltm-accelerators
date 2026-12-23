@@ -1,5 +1,12 @@
 # Cost IQ release decision
 
+## Amendment of 23 Dec 2026: enterprise profile naming
+**Decision:** the product owner, "Keep Enterprise profile" (23 Dec 2026). The profiles registered as Meridians are named to clients as "Enterprise profile" with a neutral label (for example "Enterprise profile: Regulated"), permanently. "Meridian" stays an internal registry and code name and is not used in reports, the page or sales material.
+
+**Why:** the name check required by the 2.6.0 and 2.7.0 conditions found "Meridian" in use by other products, notably Infosys Meridian, a named platform of a direct competitor (`profile-name-check.md`). That condition is closed by this decision. The check was a web search, not a trademark clearance.
+
+**What changes:** nothing in the product. Reports and the page already use the neutral wording; methodology, engine and release are unchanged.
+
 ## COSTIQ-2.7.0-PREVIEW (23 Dec 2026)
 **Release label:** `COSTIQ-2.7.0-PREVIEW`, status `APPROVED`. It uses methodology `9.5.0` (consultants choose the scoring method and an enterprise profile; Gravitas stays the method of record), calibration `7.4.0`, gates `7.1.0`, consultant inputs `1.3.0` and engine `11.5.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.6.0-PREVIEW` (methodology `9.4.0`).
 
