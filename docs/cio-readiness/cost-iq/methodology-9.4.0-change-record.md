@@ -39,7 +39,7 @@ As in the approved proposal, and pinned by `cost-iq-scoring-methods.test.ts`. No
 ## 5. Not in this change
 
 - **Choosing a method or a Meridian on the page or through the API**, and their report wording ("Scored with Gravitas, Meridian Regulated").
-- **The name check.** Before "Meridian" appears in client reports, someone checks it does not clash with an existing LTM or market product name.
+- **The name check.** Before "Meridian" appears in client reports, someone checks it does not clash with an existing LTM or market product name. Name check done on 23 Dec 2026 (`profile-name-check.md`): "Meridian" is in use elsewhere, Infosys Meridian among others, so the product owner decided that clients see these as "Enterprise profile" permanently. "Meridian" stays an internal registry name only.
 
 ## 6. Testing
 
