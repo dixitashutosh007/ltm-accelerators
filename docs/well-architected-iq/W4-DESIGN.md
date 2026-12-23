@@ -1,6 +1,6 @@
 # Well-Architected IQ W4: report, design
 
-**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c (practice-lead review and CIO challenge test) next.
+**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)): the client edition is not ready to issue, and decisions J1–J13 await the owner.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), section 8 (output) and phase W4. **Builds on:** engine 0.4.0 and catalogue 0.5.1 ([W2-DESIGN.md](W2-DESIGN.md)), collector rules 0.5.0 ([W3-DESIGN.md](W3-DESIGN.md)).
 
 W4 turns a scored assessment into what the client receives:
