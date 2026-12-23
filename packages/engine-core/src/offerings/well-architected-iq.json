@@ -32,7 +32,6 @@
             "REL-05",
             "REL-06",
             "REL-07",
-            "REL-09",
             "REL-10"
           ]
         },
@@ -341,6 +340,12 @@
           "text": "A recovery strategy deployed for each critical workload, with data, keys and capacity in the recovery location",
           "scopes": [
             "REL-11"
+          ]
+        },
+        {
+          "text": "Regular fault-injection experiments, including in production, with safeguards and their findings fixed",
+          "scopes": [
+            "REL-09"
           ]
         },
         {

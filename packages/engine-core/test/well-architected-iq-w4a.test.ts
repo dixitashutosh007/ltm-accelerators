@@ -156,3 +156,93 @@ describe('W4a platform playbook', () => {
     for (const re of [...BANNED, /\bnon-?compliant\b/i, /\bcompliant\b/i]) expect(text, String(re)).not.toMatch(re);
   });
 });
+
+// W4d review fixes (W4D-REVIEW.md, decisions P2 to P5 and P8, accepted 23 Dec 2026).
+import finops from '../src/playbook/finops-iq.json' with { type: 'json' };
+
+const RULES = new Map<string, any>((rules as any).rules.map((r: any) => [`${r.control}.${r.cloud}`, r]));
+const FIN = (finops as any).entries as Array<{ id: string; control: string; platform: string; effort: string; options: Array<{ name: string; lifecycle?: { status: string } }> }>;
+/** Well-Architected IQ cost controls and the FinOps IQ entries for the same capability (decision P5). */
+const FINOPS_MAP: Record<string, string> = { 'COST-02': 'ANOMALY_MANAGEMENT', 'COST-05': 'LEV-04', 'COST-06': 'LEV-05', 'COST-07': 'UNIT_ECONOMICS', 'COST-09': 'GOVERNANCE_POLICY_RISK', 'AIR-08': 'LEV-10' };
+/** What no collector rule reads, so a collector clause must not claim it (decision P4). */
+const NOT_READ = [/\bcritical\b/i, /\bevery owner\b/i, /\bproduction\b/i, /\bdeny effect\b/i, /\bfailback\b/i, /\bclosed within\b/i, /\bused by a workload\b/i, /\bran\b|\brun in\b/i, /\banother region\b/i, /\beligible\b/i, /\bentitlement/i];
+
+describe('W4d review fixes', () => {
+  it('names the collector only in a first clause, resting on metrics its rule reads, and claims nothing the rule cannot see (P4)', () => {
+    const naming = WAIQ_PLAYBOOK.entries.filter(e => /collector/i.test(e.verification));
+    expect(naming.length).toBeGreaterThan(50);
+    for (const e of naming) {
+      const rule = RULES.get(`${e.control.slice(4)}.${e.platform}`);
+      expect(e.collectorMetrics?.length, e.id).toBeGreaterThan(0);
+      for (const m of e.collectorMetrics!) expect(Object.keys(rule.metrics), `${e.id} ${m}`).toContain(m);
+      const clause = e.verification.split(';')[0];
+      expect(clause, e.id).toMatch(/collector/i);
+      expect(e.verification.slice(clause.length), `${e.id}: collector named after the first clause`).not.toMatch(/collector (shows|reads)/i);
+      for (const re of NOT_READ) expect(clause, `${e.id}: ${re}`).not.toMatch(re);
+    }
+    for (const e of WAIQ_PLAYBOOK.entries.filter(e => e.collectorMetrics)) expect(e.verification, e.id).toMatch(/collector/i);
+  });
+
+  it('names a preview service only labelled, below High confidence, and never as the only route (P2)', () => {
+    for (const e of WAIQ_PLAYBOOK.entries) for (const o of e.options) {
+      const preview = o.lifecycle?.status === 'preview';
+      expect(/\(preview\b/i.test(o.name), `${e.id} ${o.name}`).toBe(preview);
+      if (!preview) continue;
+      expect(e.confidence, e.id).not.toBe('High');
+      expect(e.options.some(x => !x.lifecycle), `${e.id}: preview is the only route`).toBe(true);
+      expect(e.claimIds, e.id).toContain(o.lifecycle!.claimId);
+    }
+  });
+
+  it('names a retiring or closed service only for existing deployments, never first, with the notice recorded on its claim (P3)', () => {
+    for (const e of WAIQ_PLAYBOOK.entries) e.options.forEach((o, i) => {
+      if (!o.lifecycle || o.lifecycle.status === 'preview') return;
+      expect(o.note, `${e.id} ${o.name}`).toMatch(/^Existing deployments only/);
+      expect(i, `${e.id}: a retiring option is listed first`).toBeGreaterThan(0);
+      expect(e.options.some(x => x.kind === 'native' && !x.lifecycle), e.id).toBe(true);
+      expect(CLAIM.get(o.lifecycle.claimId).noticeCheck?.outcome, o.lifecycle.claimId).toBe('recorded');
+    });
+  });
+
+  it('has every cited provider claim scanned for retirement, preview and rename notices, with each finding reviewed (P3)', () => {
+    const cited = new Set(WAIQ_PLAYBOOK.entries.flatMap(e => e.claimIds));
+    for (const id of cited) {
+      const c = CLAIM.get(id);
+      if (c.kind !== 'provider' || !c.source?.url) continue;
+      const n = c.noticeCheck;
+      expect(n, `${id}: run scripts/check-claim-notices.cjs --record`).toBeTruthy();
+      expect(n.outcome, id).not.toBe('to_review');
+      expect(n.checkedOn >= c.checkedOn || n.checkedOn >= '2026-12-23', id).toBe(true);
+      if (n.outcome === 'none') expect(n.found, id).toEqual([]);
+      else expect(n.note, `${id}: say why`).toBeTruthy();
+      if (n.outcome === 'recorded' && n.found.some((k: string) => ['preview', 'retiring', 'end of support', 'closed to new customers'].includes(k)))
+        expect(`${c.statement} ${n.note}`, id).toMatch(/preview|retir|end of support|new customers|maintenance mode|archive|deprecat|historical|shut down/i);
+    }
+  });
+
+  it('fails when a recommended option is closed to new customers or retiring (P3): the services found in the W4d review', () => {
+    const named = WAIQ_PLAYBOOK.entries.flatMap(e => e.options.filter(o => !o.lifecycle).map(o => o.name)).join('\n');
+    for (const re of [/DevOps Guru/, /Azure Cache for Redis/, /Purview sensitivity labels in the Data Map/, /Purview Unified Catalog/, /Start\/Stop VMs/, /SageMaker Model Monitor/, /(?<!formerly )Dataplex Universal Catalog/])
+      expect(named, String(re)).not.toMatch(re);
+    expect(JSON.stringify(WAIQ_PLAYBOOK.entries).replace(/\(formerly Vertex AI\)/g, ''), 'Google naming (P6)').not.toMatch(/Vertex AI/);
+  });
+
+  it('pins every open-source option to a verified release or digest (P8)', () => {
+    const oss = WAIQ_PLAYBOOK.entries.flatMap(e => e.options.filter(o => o.kind === 'open_source'));
+    expect(oss.length).toBeGreaterThan(40);
+    for (const o of oss) expect(o.note, o.name).toMatch(/verified release or image digest/);
+  });
+
+  it('agrees with FinOps IQ on effort for the same capability, and neither recommends an option the other marks retiring (P5)', () => {
+    for (const [waf, fin] of Object.entries(FINOPS_MAP)) for (const cloud of CLOUDS) {
+      const w = WAIQ_PLAYBOOK.entries.find(e => e.control === `WAF.${waf}` && (e.platform === cloud || e.platform === 'any'))!;
+      const f = FIN.filter(e => e.control === `FIN.${fin}` && e.platform === cloud);
+      if (!f.length) continue;
+      if (waf !== 'AIR-08') expect(w.effort, `${w.id} vs ${f[0].id}`).toBe(f[0].effort === 'S' ? 'S' : 'M');
+      const status = (opts: Array<{ name: string; lifecycle?: { status: string } }>) => new Map(opts.map(o => [o.name, o.lifecycle?.status ?? 'ga']));
+      const a = status(w.options), b = status(f.flatMap(e => e.options));
+      for (const [name, s] of a) if (b.has(name)) expect(s, `${w.id} ${name}`).toBe(b.get(name));
+    }
+    for (const c of ['COST-05', 'COST-06', 'COST-09', 'SUS-02']) expect(deliveryOf(c)!.ownerRole, c).toBe('FinOps lead with the cloud platform team');
+  });
+});

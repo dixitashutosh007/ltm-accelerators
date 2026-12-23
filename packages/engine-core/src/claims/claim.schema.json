@@ -32,6 +32,18 @@
     "lastReviewed": { "type": "string", "format": "date" },
     "nextReview": { "type": "string", "format": "date" },
     "basisNote": { "type": "string", "description": "For heuristics: the reasoning; for UNSOURCED: what would settle it" },
-    "notes": { "type": "string" }
+    "notes": { "type": "string" },
+    "noticeCheck": {
+      "type": "object",
+      "description": "Source notice check (Well-Architected IQ decision P3, scripts/check-claim-notices.cjs): the kinds of preview, retirement, rename or archive wording found on the source page, and the reviewer's outcome.",
+      "required": ["checkedOn", "found", "outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "checkedOn": { "type": "string", "format": "date" },
+        "found": { "type": "array", "items": { "type": "string" } },
+        "outcome": { "enum": ["none", "recorded", "not_applicable", "unreachable", "to_review"] },
+        "note": { "type": "string" }
+      }
+    }
   }
 }

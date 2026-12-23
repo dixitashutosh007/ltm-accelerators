@@ -76,7 +76,8 @@ export interface PlanContext {
 
 const SEVERITY_ORDER: Record<Severity, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 const EFFORT_ORDER: Record<Effort, number> = { S: 0, M: 1, L: 2 };
-const RESILIENCE_CONTROLS = ['REL-01', 'REL-03', 'REL-04', 'REL-11'];
+/** Routed to Resilience IQ when below target; REL-10 and REL-12 added on the W4d review (decision P10). */
+const RESILIENCE_CONTROLS = ['REL-01', 'REL-03', 'REL-04', 'REL-10', 'REL-11', 'REL-12'];
 const MODERNIZATION_CONTROLS = ['SUS-04', 'PERF-02', 'SEC-04'];
 const REGULATED = ['bfsi', 'healthcare', 'public-sector'];
 const HORIZON = 18;

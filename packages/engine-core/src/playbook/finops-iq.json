@@ -2046,7 +2046,11 @@
         {
           "name": "Start/Stop VMs v2",
           "kind": "native",
-          "detail": "Archived by Microsoft, with no further development; for existing deployments only"
+          "detail": "Archived by Microsoft, with no further development; for existing deployments only",
+          "lifecycle": {
+            "status": "retiring",
+            "claimId": "CLM-FIN-096"
+          }
         },
         {
           "name": "Azure Policy built-in tag definitions",

@@ -191,7 +191,7 @@ describe('Well-Architected IQ report: rules', () => {
       const cost = r.pillars.find(p => p.id === 'COST')!;
       const ov = r.coverage.overlaysNotApplied;
       expect(r.delivery.routes.some(x => x.id === 'REF.FINOPS_IQ')).toBe(!!(cost.rated && cost.score !== null && cost.score < 2));
-      expect(r.delivery.routes.some(x => x.id === 'REF.RESILIENCE_IQ')).toBe(r.findings.some(f => ['REL-01', 'REL-03', 'REL-04', 'REL-11'].includes(f.control)));
+      expect(r.delivery.routes.some(x => x.id === 'REF.RESILIENCE_IQ')).toBe(r.findings.some(f => ['REL-01', 'REL-03', 'REL-04', 'REL-10', 'REL-11', 'REL-12'].includes(f.control)));
       expect(r.delivery.routes.some(x => x.id === 'REF.SOVEREIGN_IQ')).toBe(ov.some(o => o.kind === 'region' || ['bfsi', 'healthcare', 'public-sector'].includes(o.value)));
       expect(r.delivery.routes.some(x => x.id === 'REF.MODERNIZATION_IQ')).toBe(r.findings.some(f => f.answer !== 'unknown' && ['SUS-04', 'PERF-02', 'SEC-04'].includes(f.control)));
       for (const rt of r.delivery.routes) expect(rt.reason).not.toMatch(/level \d/i);

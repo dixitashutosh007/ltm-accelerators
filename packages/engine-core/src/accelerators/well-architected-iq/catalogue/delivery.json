@@ -499,7 +499,7 @@
       "kpi": "Experiments run in the quarter, and findings closed",
       "risk": "An experiment without safeguards causes an outage",
       "decision": "Introduce regular fault-injection testing with safeguards",
-      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "offering": "OFF.RES.IMPLEMENT",
       "unknownAction": "Find out whether resilience has ever been tested by injecting faults",
       "interimAction": "Run a first fault-injection game day in a non-production environment"
     },
@@ -739,7 +739,7 @@
       "control": "COST-05",
       "gap": "Non-production environments run when nobody needs them",
       "action": "Run non-production environments on a default schedule, with exceptions approved",
-      "ownerRole": "FinOps lead",
+      "ownerRole": "FinOps lead with the cloud platform team",
       "effort": "S",
       "dependsOn": [
         "OPS-01"
@@ -756,8 +756,8 @@
       "control": "COST-06",
       "gap": "Tiering and expiry policies do not cover every store, or transfer flows are not reviewed",
       "action": "Set tiering and expiry by policy on every store, including snapshots and backups, and review the largest transfer flows",
-      "ownerRole": "FinOps lead",
-      "effort": "S",
+      "ownerRole": "FinOps lead with the cloud platform team",
+      "effort": "M",
       "dependsOn": [],
       "milestone": "Every store, including snapshots and backups, has tiering and expiry by policy, and the largest transfer flows are reviewed",
       "kpi": "Share of storage under lifecycle policies, and data transfer cost trend",
@@ -801,8 +801,8 @@
       "control": "COST-09",
       "gap": "Cost policies are not enforced automatically",
       "action": "Apply preventive policies for mandatory tags and allowed regions to every production account",
-      "ownerRole": "FinOps lead",
-      "effort": "S",
+      "ownerRole": "FinOps lead with the cloud platform team",
+      "effort": "M",
       "dependsOn": [
         "AUTO-03"
       ],
@@ -832,7 +832,7 @@
       "control": "SUS-02",
       "gap": "Utilisation targets are not set and tracked for every production workload",
       "action": "Set and track utilisation targets for every production workload",
-      "ownerRole": "FinOps lead",
+      "ownerRole": "FinOps lead with the cloud platform team",
       "effort": "S",
       "dependsOn": [
         "OPS-03"

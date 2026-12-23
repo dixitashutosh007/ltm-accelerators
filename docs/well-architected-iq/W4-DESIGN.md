@@ -1,6 +1,6 @@
 # Well-Architected IQ W4: report, design
 
-**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)); decisions J1–J13 accepted and the fixes built the same day (W4C-REVIEW section 5); re-check done ([W4C-RECHECK.md](W4C-RECHECK.md)); decisions M1–M5 accepted and built as W4c-4 the same day; W4d built 23 Dec 2026 (section 14), which lifts the J8 gate. Client editions stay closed by the J9 gate, with an internal-pilot override, until counsel approves the notices and the owner releases the delivery library.
+**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)); decisions J1–J13 accepted and the fixes built the same day (W4C-REVIEW section 5); re-check done ([W4C-RECHECK.md](W4C-RECHECK.md)); decisions M1–M5 accepted and built as W4c-4 the same day; W4d built 23 Dec 2026 (section 14), which lifts the J8 gate; W4d review done and decisions P1–P12 accepted and built as W4d-2 the same day (section 15). Client editions stay closed by the J9 gate, with an internal-pilot override, until counsel approves the notices and the owner releases the delivery library.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), section 8 (output) and phase W4. **Builds on:** engine 0.4.0 and catalogue 0.5.1 ([W2-DESIGN.md](W2-DESIGN.md)), collector rules 0.5.0 ([W3-DESIGN.md](W3-DESIGN.md)).
 
 W4 turns a scored assessment into what the client receives:
@@ -316,8 +316,8 @@ The AI review (Layer 2) is not in W4 (decision H11).
 - **How each page was checked.** Every provider page and project README was fetched on 23 Dec 2026, and each claim's key terms were checked against the page text. Pages that had moved were replaced with their current URLs.
 - **Pages that were not usable:**
   - OCI Anomaly Detection is retired; its page says "no longer available". OCI's AUTO-07 entry therefore sends metrics and logs through Connector Hub to the estate's correlation platform.
-  - No current OCI page was found for canary releases in OCI DevOps or for rotating Vault secrets. OCI's OPS-05 entry uses OCI DevOps with Argo Rollouts on Kubernetes Engine, and its SEC-04 entry cites the existing OCI Vault claim.
-  - No native fault-injection service exists on Google Cloud or OCI, so those REL-09 entries use Chaos Mesh and LitmusChaos.
+  - ~~No current OCI page was found for canary releases in OCI DevOps or for rotating Vault secrets.~~ Corrected by the W4d review: both exist, and W4d-2 now names them (section 15).
+  - ~~No native fault-injection service exists on Google Cloud or OCI.~~ Corrected by the W4d review: Google Cloud Fault Injection Testing exists, in preview, and W4d-2 names it labelled. OCI has none, so its REL-09 entry uses Chaos Mesh and LitmusChaos.
 - **Review date.** All new provider claims are volatile and due for review by 23 Mar 2027.
 
 **Collector and regions.**
@@ -341,4 +341,15 @@ The AI review (Layer 2) is not in W4 (decision H11).
 **Still to do before a client edition.**
 - Counsel's review of the notices, including the M4 data notice.
 - The owner's release of delivery library 1.2.0 (the J9 gate).
-- **Practice-lead review done 23 Dec 2026** ([W4D-REVIEW.md](W4D-REVIEW.md)): changes needed. Decisions P1–P12 await the owner. Its findings correct three statements in this section: OCI DevOps does have canary releases for OKE, OCI Vault does rotate secrets automatically, and Google Cloud has a fault-injection service in preview.
+- **Practice-lead review done 23 Dec 2026** ([W4D-REVIEW.md](W4D-REVIEW.md)): changes needed. Decisions P1–P12 accepted with the recommended defaults and built as W4d-2 the same day (section 15).
+
+## 15. W4d-2 as built (23 Dec 2026)
+
+The fixes from the W4d practice-lead review ([W4D-REVIEW.md](W4D-REVIEW.md)), built to decisions P1–P12 as the owner accepted them ("Accept all defaults"). Section 6 of W4D-REVIEW lists what was built, what was left out and why.
+
+- **Playbook 1.2.0:** 133 entries changed, all must-fix and should-fix items, and the minor items that were text changes. Every W4d entry now carries the review as its owner.
+- **Claims:** 69 new provider claims (CLM-WAF-244 to 312), 11 restated, and every provider claim the playbook cites scanned for notices.
+- **New checks:** the source notice check (`scripts/check-claim-notices.cjs`, run by hand with the network) and its offline test; option lifecycle; collector metrics per verification step; agreement with FinOps IQ; open-source pinning.
+- **Routing:** REL-10 and REL-12 route to Resilience IQ, and REL-09 maps to OFF.RES.IMPLEMENT.
+- **Reports:** body pages unchanged (WS2 Appendix C still starts on page 32). The WS2 client report grows from 66 to 68 pages, the consultant edition from 71 to 74, all in the appendices. In the report golden file, cost items of effort M move later in their waves, owner capacity counts change with the new owner role, and one more scenario now routes to Resilience IQ. No score changes.
+

@@ -2,7 +2,7 @@
 
 **Date:** 23 Dec 2026. **Reviewed:** commit d7ba673, the 138 playbook entries added in W4d (W4-DESIGN section 14), and the open-source options added to SEC-01, SEC-09, REL-03 and AUTO-01 (decision J11).
 
-**Status:** awaiting the owner's decisions (section 3). Nothing has been changed since d7ba673.
+**Status:** decisions P1–P12 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026), and built as W4d-2 the same day (section 6).
 
 **Reviewers.** Four practice-lead agents, each on its own domain, advising the owner and not signing off. Their reports are filed in `reviews/w4d/`:
 
@@ -104,3 +104,46 @@ Each has a recommended default (**bold**). It draws together the decisions the f
 - The J8 gate stays lifted: every finding still has an entry.
 - The client edition is still closed by counsel's review and the owner's release of delivery library 1.2.0.
 - **Recommended:** treat this fix round as part of the release condition. Release the library only after W4d-2 is built.
+
+## 6. W4d-2 as built (23 Dec 2026)
+
+**Built**
+- **Entries (P1):** 133 playbook entries changed: every must-fix and should-fix item, and the minor items that were text changes. Playbook version 1.2.0.
+  - Retiring or closed services replaced: CloudWatch anomaly detection, composite alarms and investigations (AWS operations); Azure Managed Redis; Azure Policy classification tag with Defender CSPM data discovery; OneLake catalog; Scheduled Actions or Automation runbooks.
+  - Purview Unified Catalog and Start/Stop VMs v2 remain only as "existing deployments only" options, never listed first.
+  - Options that could not work as written now use TEAM (AWS just-in-time access), `request.region` conditions or zero quotas (OCI regions), service control policies on missing tags (AWS), and defined tags with a compartment per use case (OCI AI cost).
+  - Verification steps now check each level-3 element the leads found missing, such as keys, capacity, quota and failback on REL-11, production experiments on REL-09, drift and quality on AIR-09, and snapshot and backup retention on COST-06.
+- **Claims:** 69 new provider claims (CLM-WAF-244 to 312), each fetched and checked on 23 Dec 2026. Eleven existing claims were restated or re-cited where the page had changed or a notice had been missed (CLM-WAF-213, 215, 220, 221, 225, 234, 235, 237, 238, 136, 176).
+- **Preview services (P2):** 5 options are labelled "(preview)", each with confidence below High and another route beside it. A test enforces this.
+- **Source notices (P3):**
+  - `scripts/check-claim-notices.cjs` fetches every provider claim the playbook cites (342) and looks for preview, retirement, closed-to-new-customer, deprecation, rename, maintenance-mode, archive and historical-reference wording. It fails on a notice the claim has not recorded. It needs the network, so it is run by hand when claims are verified.
+  - Results recorded on each claim (`noticeCheck`): 264 with no notice; 17 where the notice is now stated in the claim; 59 where the wording concerns another feature on the page, with a note; and 2 pages this session cannot reach, to be checked by hand.
+  - The scan found notices beyond the review's: Sentinel is leaving the Azure portal for the Defender portal; Application Insights URL ping tests are deprecated (the playbook now names standard tests); the Security Command Center Enterprise tier is shutting down (the playbook names the Premium tier); and the AWS Well-Architected pages cited are marked historical reference.
+  - Options carry a `lifecycle` (preview, closed to new customers, retiring) with the claim that records it. A test fails if a recommended option is retiring or closed, or names one of the services the review found.
+- **Collector wording (P4):** 64 verification steps name the collector. Each now does so only in its first clause, lists the metrics that clause rests on (`collectorMetrics`), and avoids what no rule reads, such as "critical", "production", "every owner", "deny effect" and run history. A test checks the metrics against the rules.
+- **FinOps IQ (P5):** owner "FinOps lead with the cloud platform team" for COST-05, COST-06, COST-09 and SUS-02, and effort M for COST-06 and COST-09, in the delivery library and the playbook. The ten largest transfer line items, as in FinOps IQ. A test checks effort and option status against FinOps IQ for the same capability; FinOps IQ's Start/Stop VMs v2 option now carries the same retiring status.
+- **Google names (P6):** "Gemini Enterprise Agent Platform (formerly Vertex AI)" and "Knowledge Catalog (formerly Dataplex Universal Catalog)" in the playbook and delivery library. The question catalogue keeps its wording until its next version.
+- **AI logging (P7):** metadata for every call on all four clouds; content only where a privacy assessment allows it, sampled, masked or access-restricted, with set retention.
+- **Open source (P8):** all 75 open-source options carry "Pin to a verified release or image digest". On REL-03, AWS Backup for EKS, Azure Backup for AKS and Backup for GKE come before Velero.
+- **AWS access (P9):** TEAM with a generic privileged-access tool as the alternative; Customer Lockbox, Access Approval and Oracle Managed Access added. Nothing said for AWS provider-staff access.
+- **Routing (P10):** REL-10 and REL-12 route to Resilience IQ; REL-09 maps to OFF.RES.IMPLEMENT, whose outline now includes fault injection. In the reference scenarios, one more now routes to Resilience IQ.
+- **Break-glass (P11):** sign-in validated every 90 days; the full recovery path in the yearly disaster recovery test.
+- **Saving figure (P12):** COST-05 AWS cites a new Instance Scheduler claim without AWS's "up to 70%".
+
+**Effect on reports.** No score changes. WS2 body pages are unchanged; the client report grows from 66 to 68 pages and the consultant edition from 71 to 74, all in the appendices. In the report golden file, cost items now rated M move later in their waves, and owner capacity counts change with the new owner role.
+
+**Tests.** 2,466 pass, plus 14 browser tests. The claims check passes. Seven new tests cover P2–P5 and P8.
+
+**Left out, with the reason**
+- OCI Log Analytics clustering (A15): no OCI service page found; the tutorial alone was not used.
+- Azure Monitor service level indicators (R19): no Learn product page confirms general availability, as the lead advised.
+- The AWS operations agent the leads mentioned (C1, A1): not sourced in this round, so not named. CloudWatch anomaly detection, composite alarms and investigations cover the entry.
+- Time-bound requests in Oracle Access Governance (C10): not sourced, so not claimed.
+- The Trivy advisory (C18) and the Velero object-lock issue (R16) could not be fetched here (GitHub returned 403). The fixes they motivate stand without them, and both are noted on the claims as reported by the leads.
+
+**Follow-ups outside Well-Architected IQ**
+- FinOps IQ: add an OCI anomaly entry (OCI Cost Anomaly Detection), and snapshot and backup options on Azure and Google Cloud (FinOps lead).
+- Resilience IQ: CLM-RES-001 and CLM-RES-007 cite AWS Reliability Pillar pages that AWS now marks as historical reference; re-cite them to the current Framework.
+- Next collector release: Azure Chaos Studio Workspaces (R3, D6) and OCI cost anomaly monitors (F3, D3).
+- Question catalogue: the Google names (P6) at its next version.
+
