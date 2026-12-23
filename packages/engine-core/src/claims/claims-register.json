@@ -10647,6 +10647,173 @@
       }
     },
     {
+      "id": "CLM-FIN-274",
+      "accelerators": [
+        "finops-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Cost Anomaly Detection monitors daily cloud cost with cost monitors: a default monitor for each tenancy, service and region, and custom cost monitors filtered by compartment, tag, region or service. A monitor needs 60 days of cost history before it becomes active. A cost anomaly alert subscription on a monitor sets an absolute or percentage alert threshold and sends an email alert to a notification group of email recipients; anomalies are also visible in the Console, API and CLI without a subscription.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/costanomalydetectionoverview.htm",
+        "title": "Cost Anomaly Detection",
+        "publisher": "Oracle",
+        "secondaryUrls": [
+          "https://docs.oracle.com/en-us/iaas/Content/Billing/Tasks/create-cost-monitor.htm",
+          "https://docs.oracle.com/en-us/iaas/Content/Billing/Tasks/notification-groups.htm",
+          "https://docs.oracle.com/en-us/iaas/releasenotes/billing/cost-anomaly-detection.htm"
+        ]
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "finops-cost-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 for the W4d review follow-up (FinOps IQ gaps, decision P5); the statement's key terms were checked against the page text. Key terms found on the overview page: \"Default Cost Monitors\", \"Custom Cost Monitors\", \"requires 60 days of historical data\", \"cost anomaly alert subscription\", \"alert threshold\", \"an email alert is sent to the notification group\". \"Creating a Cost Monitor\" (secondary URL) lists the compartment, region, tag and service filters and says anomalies remain visible without an alert subscription; \"Notification Groups\" says groups specify the email recipients. Oracle's release notes announce the service on 13 January 2026. The pages describe email alerts to Cost Anomaly Detection notification groups; they do not describe delivery through the OCI Notifications service, so the playbook does not claim it.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-23",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-FIN-275",
+      "accelerators": [
+        "finops-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An Azure Backup policy for Azure VMs sets the backup schedule and how long daily, weekly, monthly and yearly recovery points are retained; the default policy keeps daily backups for 30 days and instant recovery snapshots for two days.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-vms-prepare",
+        "title": "Back up Azure VMs in a Recovery Services vault",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "finops-cost-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 for the W4d review follow-up (FinOps IQ gaps, decision P5); the statement's key terms were checked against the page text. Key terms found on the page: \"configure a backup policy\", \"The daily backups are retained for 30 days\", \"Instant recovery snapshots are retained for two days\", \"Retention range\", \"Retention of monthly backup point and Retention of yearly backup point\".",
+      "noticeCheck": {
+        "checkedOn": "2026-12-23",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-FIN-276",
+      "accelerators": [
+        "finops-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Disk Backup takes incremental snapshots of managed disks on the schedule in its backup policy and deletes older snapshots according to the policy's retention duration; snapshots are kept in the customer's tenant (operational tier).",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/backup/disk-backup-overview",
+        "title": "Overview of Azure Disk Backup",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "finops-cost-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 for the W4d review follow-up (FinOps IQ gaps, decision P5); the statement's key terms were checked against the page text. Key terms found on the page: \"Backup policy that allows you to configure backup frequency and retention duration\", \"Older snapshots are deleted according to the retention duration specified by the backup policy\", \"incremental snapshot\", \"Operational Tier\".",
+      "noticeCheck": {
+        "checkedOn": "2026-12-23",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-FIN-277",
+      "accelerators": [
+        "finops-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An Azure managed disk snapshot is a full, read-only copy of a managed disk that exists independently of the source disk and is billed separately from it, on its used size.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/snapshot-copy-managed-disk",
+        "title": "Create a snapshot of an Azure managed disk",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "finops-cost-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 for the W4d review follow-up (FinOps IQ gaps, decision P5); the statement's key terms were checked against the page text. Key terms found on the page: \"a full, read-only copy of a managed disk\", \"exist independently of the source disk\", \"Snapshots are billed based on the used size\", \"Snapshots are billed separately from their original disk\". The page describes no retention setting for manual snapshots, so the playbook asks for a review and clean-up of manual snapshots against the retention policy.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-23",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-FIN-278",
+      "accelerators": [
+        "finops-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Compute Engine snapshot schedules take disk snapshots on an hourly, daily or weekly schedule with a retention policy that deletes snapshots after a set number of days; the onSourceDiskDelete setting defaults to keepAutoSnapshots (snapshots kept indefinitely after the disk is deleted) and can be set to applyRetentionPolicy.",
+      "source": {
+        "url": "https://docs.cloud.google.com/compute/docs/disks/scheduled-snapshots",
+        "title": "Create schedules for disk snapshots",
+        "publisher": "Google Cloud"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "finops-cost-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 for the W4d review follow-up (FinOps IQ gaps, decision P5); the statement's key terms were checked against the page text. Key terms found on the page: \"you must always set a retention policy when creating a snapshot schedule\", \"If you make a request using REST, then you can omit this field and your snapshots will be retained indefinitely\", \"onSourceDiskDelete parameter is set to keepAutoSnapshots\", \"apply-retention-policy\", \"The retention policy is set to 10 days\". The page labels regionally scoped snapshot schedules \"( Preview )\"; this claim and the playbook option rest on the generally available zonal snapshot schedules, not on that feature.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-23",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-FIN-279",
+      "accelerators": [
+        "finops-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "In Google Cloud Backup and DR, a backup plan sets the backup frequency, the backup retention period and the backup vault for resources such as Compute Engine instances and disks; backups expire at the end of the assigned retention period, and a backup vault can enforce a minimum retention during which backups cannot be deleted.",
+      "source": {
+        "url": "https://docs.cloud.google.com/backup-disaster-recovery/docs/concepts/backup-plan",
+        "title": "Backup plans overview",
+        "publisher": "Google Cloud"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "finops-cost-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026 for the W4d review follow-up (FinOps IQ gaps, decision P5); the statement's key terms were checked against the page text. Key terms found on the page: \"the backup frequency, the backup retention period, and the backup vault location\", \"Assigned retention period\", \"Backups are retained for this period and expire at its end\", \"Enforced retention period\", \"Compute Engine instances and disks\".",
+      "noticeCheck": {
+        "checkedOn": "2026-12-23",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
       "id": "CLM-SOV-201",
       "accelerators": [
         "sovereign-iq"

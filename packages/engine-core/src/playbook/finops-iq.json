@@ -1,7 +1,7 @@
 {
-  "catalogueVersion": "1.1.0",
+  "catalogueVersion": "1.2.0",
   "accelerator": "finops-iq",
-  "statusAsOf": "2026-10-23",
+  "statusAsOf": "2026-12-23",
   "rule": "FinOps IQ platform playbook (WS-S3; PLAN F8; IMPROVEMENT_PLAN 5.1). Controls are FIN.<CAPABILITY> for capability gap findings and FIN.<LEVER> for levers (e.g. FIN.ALLOCATION, FIN.LEV-01). The approach comes first, then options per platform, named as the provider names them on the review date, with open-source or third-party alternatives where credible; options are validated per engagement against current availability, pricing and licensing. Every control in technicalControls has an entry, or an explicit noPlatformAction entry saying why, for every platform. Where no provider-specific option is catalogued (IBM Cloud, Alibaba Cloud or an unidentified provider for some levers), the entry is a Low-confidence practice action whose options are found in discovery. Other controls (anomaly management, Kubernetes efficiency, SaaS and licensing) have entries on selected platforms only. Each entry cites claims in the claims register and is reviewed by its nextReview date, which is never later than the review date of the claims it cites.",
   "technicalControls": [
     "FIN.DATA_INGESTION",
@@ -2352,32 +2352,45 @@
       "control": "FIN.LEV-05",
       "platform": "azure",
       "level": "stack",
-      "action": "Apply Azure Blob Storage lifecycle management rules to move blobs to cool, cold or archive tiers and delete them by age.",
+      "action": "Apply Azure Blob Storage lifecycle management rules to move blobs to cool, cold or archive tiers and delete them by age; set retention in Azure Backup policies for VMs and in Azure Disk Backup policies for managed disks, and review manual managed-disk snapshots against the retention policy and delete those past it.",
       "approach": "Classify data by access pattern and retention need, apply lifecycle rules (tier down, then expire) and snapshot retention by policy, and use automatic tiering where access is unpredictable; check retrieval and minimum-duration charges before moving data to cold tiers.",
       "options": [
         {
           "name": "Azure Blob Storage lifecycle management",
           "kind": "native"
+        },
+        {
+          "name": "Azure Backup policy retention",
+          "kind": "native",
+          "detail": "Azure VMs"
+        },
+        {
+          "name": "Azure Disk Backup retention",
+          "kind": "native",
+          "detail": "Managed disks; incremental snapshots deleted at the end of retention"
         }
       ],
       "verification": "Share of object storage in its intended tier and share of snapshots older than the retention policy, reported monthly; no restore incident caused by a lifecycle rule.",
       "effort": "M",
-      "ownerRole": "Cloud platform team with data owners",
+      "ownerRole": "FinOps lead with the cloud platform team",
       "confirmRegionalAvailability": false,
       "confidence": "Medium",
       "claimIds": [
-        "CLM-FIN-097"
+        "CLM-FIN-097",
+        "CLM-FIN-275",
+        "CLM-FIN-276",
+        "CLM-FIN-277"
       ],
       "owner": "finops-cost-lead",
-      "lastReviewed": "2026-10-22",
-      "nextReview": "2027-04-14"
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.FIN.LEV-05.gcp.stack",
       "control": "FIN.LEV-05",
       "platform": "gcp",
       "level": "stack",
-      "action": "Apply Object Lifecycle Management rules by data class, or Autoclass where access is unpredictable.",
+      "action": "Apply Object Lifecycle Management rules by data class, or Autoclass where access is unpredictable; attach snapshot schedules with a retention policy to persistent disks, set onSourceDiskDelete to applyRetentionPolicy where snapshots of deleted disks are not needed, and set retention periods in Backup and DR backup plans.",
       "approach": "Classify data by access pattern and retention need, apply lifecycle rules (tier down, then expire) and snapshot retention by policy, and use automatic tiering where access is unpredictable; check retrieval and minimum-duration charges before moving data to cold tiers.",
       "options": [
         {
@@ -2387,19 +2400,30 @@
         {
           "name": "Cloud Storage Autoclass",
           "kind": "native"
+        },
+        {
+          "name": "Snapshot schedules with a retention policy (onSourceDiskDelete: applyRetentionPolicy)",
+          "kind": "native"
+        },
+        {
+          "name": "Backup and DR backup plan retention",
+          "kind": "native",
+          "detail": "Within the backup vault's minimum enforced retention"
         }
       ],
       "verification": "Share of object storage in its intended tier and share of snapshots older than the retention policy, reported monthly; no restore incident caused by a lifecycle rule.",
       "effort": "M",
-      "ownerRole": "Cloud platform team with data owners",
+      "ownerRole": "FinOps lead with the cloud platform team",
       "confirmRegionalAvailability": false,
       "confidence": "Medium",
       "claimIds": [
-        "CLM-FIN-104"
+        "CLM-FIN-104",
+        "CLM-FIN-278",
+        "CLM-FIN-279"
       ],
       "owner": "finops-cost-lead",
-      "lastReviewed": "2026-10-22",
-      "nextReview": "2027-04-14"
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.FIN.LEV-05.oci.stack",
@@ -3690,6 +3714,38 @@
       "owner": "finops-cost-lead",
       "lastReviewed": "2026-10-22",
       "nextReview": "2027-04-14"
+    },
+    {
+      "id": "PB.FIN.ANOMALY_MANAGEMENT.oci.platform",
+      "control": "FIN.ANOMALY_MANAGEMENT",
+      "platform": "oci",
+      "level": "platform",
+      "action": "Create OCI Cost Anomaly Detection custom cost monitors filtered to each owner's compartments or tags, each with a cost anomaly alert subscription that emails the owner's notification group, and keep budgets with alert rules as a backstop.",
+      "approach": "Dedicated anomaly detection per owner, with alerts reaching the accountable team within a day and a triage record for each anomaly.",
+      "options": [
+        {
+          "name": "OCI Cost Anomaly Detection",
+          "kind": "native",
+          "detail": "Needs 60 days of cost history before a monitor is active"
+        },
+        {
+          "name": "OCI budgets and alert rules",
+          "kind": "native",
+          "detail": "Notify only; do not stop spend"
+        }
+      ],
+      "verification": "Every owner's compartments or tags in scope are covered by an active cost monitor with an alert subscription to the owner's notification group; anomalies triaged within the agreed time.",
+      "effort": "S",
+      "ownerRole": "FinOps lead with the cloud platform team",
+      "confirmRegionalAvailability": false,
+      "confidence": "High",
+      "claimIds": [
+        "CLM-FIN-274",
+        "CLM-FIN-251"
+      ],
+      "owner": "finops-cost-lead",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23"
     },
     {
       "id": "PB.FIN.LEV-07.kubernetes.stack",

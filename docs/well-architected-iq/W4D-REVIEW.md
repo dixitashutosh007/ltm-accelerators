@@ -142,7 +142,7 @@ Each has a recommended default (**bold**). It draws together the decisions the f
 - The Trivy advisory (C18) and the Velero object-lock issue (R16) could not be fetched here (GitHub returned 403). The fixes they motivate stand without them, and both are noted on the claims as reported by the leads.
 
 **Follow-ups outside Well-Architected IQ**
-- FinOps IQ: add an OCI anomaly entry (OCI Cost Anomaly Detection), and snapshot and backup options on Azure and Google Cloud (FinOps lead).
+- FinOps IQ: add an OCI anomaly entry (OCI Cost Anomaly Detection), and snapshot and backup options on Azure and Google Cloud (FinOps lead). **Done 23 Dec 2026:** FinOps IQ playbook 1.2.0 adds `PB.FIN.ANOMALY_MANAGEMENT.oci.platform` (CLM-FIN-274) and snapshot and backup retention options to the Azure and Google Cloud LEV-05 entries (CLM-FIN-275 to 279). OCI's pages describe email alerts to Cost Anomaly Detection notification groups, not delivery through the OCI Notifications service, so the entry names notification groups.
 - Resilience IQ: CLM-RES-001 and CLM-RES-007 cite AWS Reliability Pillar pages that AWS now marks as historical reference; re-cite them to the current Framework.
 - Next collector release: Azure Chaos Studio Workspaces (R3, D6) and OCI cost anomaly monitors (F3, D3).
 - Question catalogue: the Google names (P6) at its next version.

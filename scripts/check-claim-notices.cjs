@@ -12,7 +12,8 @@
  *
  *   node scripts/check-claim-notices.cjs            check, print findings, exit 1 on any unrecorded notice
  *   node scripts/check-claim-notices.cjs --record   also write what was found to claims as outcome "to_review"
- *   node scripts/check-claim-notices.cjs CLM-WAF-213 ...   only these claims
+ *   node scripts/check-claim-notices.cjs CLM-WAF-213 ...   only these claims; a provider claim named here is checked
+ *                                                           even if only another playbook cites it (e.g. FinOps IQ)
  *
  * A reviewer then sets each `to_review` outcome to "recorded" (the claim statement now states the notice), or
  * "not_applicable" (the wording is about something else on the page, explained in `note`), or
@@ -70,7 +71,7 @@ async function main() {
   const only = new Set(args.filter(a => a.startsWith('CLM-')));
   const reg = JSON.parse(fs.readFileSync(REGISTER, 'utf8'));
   const cited = new Set(JSON.parse(fs.readFileSync(PLAYBOOK, 'utf8')).entries.flatMap(e => e.claimIds));
-  const claims = reg.claims.filter(c => cited.has(c.id) && c.kind === 'provider' && c.source?.url && (!only.size || only.has(c.id)));
+  const claims = reg.claims.filter(c => (cited.has(c.id) || only.has(c.id)) && c.kind === 'provider' && c.source?.url && (!only.size || only.has(c.id)));
   const today = new Date().toISOString().slice(0, 10);
   const problems = [];
   let i = 0;

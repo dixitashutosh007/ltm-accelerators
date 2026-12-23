@@ -10,7 +10,7 @@
 | Lever library | 1.2.0 |
 | Engine rules | 1.3.0 |
 | Value rules | 1.2.0 |
-| Platform playbook | 1.1.0 |
+| Platform playbook | 1.2.0 |
 | Offering catalogue | 1.0.0 |
 | Claims register | 0.1.0 |
 
@@ -1039,7 +1039,7 @@ Answers that contradict each other raise these probes on the consultant's screen
 
 ## 9. Technical execution
 
-The report adds platform actions from the platform playbook (145 entries) for the platforms the client has, each with a verification step. Controls covered:
+The report adds platform actions from the platform playbook (146 entries) for the platforms the client has, each with a verification step. Controls covered:
 
 | Control | Entries | Platforms |
 |---|---|---|
@@ -1054,7 +1054,7 @@ The report adds platform actions from the platform playbook (145 entries) for th
 | LEV-06 Spot and preemptible capacity | 11 | AWS, Azure, Google Cloud, OCI, IBM Cloud, Alibaba Cloud, Other public cloud, Kubernetes, Data centre and private cloud, SaaS and licensing, Data platform |
 | LEV-08 Data transfer | 11 | AWS, Azure, Google Cloud, OCI, IBM Cloud, Alibaba Cloud, Other public cloud, Kubernetes, Data centre and private cloud, SaaS and licensing, Data platform |
 | LEV-10 AI and GPU | 11 | AWS, Azure, Google Cloud, OCI, IBM Cloud, Alibaba Cloud, Other public cloud, Kubernetes, Data centre and private cloud, SaaS and licensing, Data platform |
-| ANOMALY MANAGEMENT | 3 | AWS, Azure, Google Cloud |
+| ANOMALY MANAGEMENT | 4 | AWS, Azure, Google Cloud, OCI |
 | LEV-07 Kubernetes efficiency | 1 | Kubernetes |
 | LEV-09 SaaS and licensing | 2 | SaaS and licensing, Azure |
 | GOVERNANCE POLICY RISK | 11 | AWS, Azure, Google Cloud, OCI, IBM Cloud, Alibaba Cloud, Other public cloud, Kubernetes, Data centre and private cloud, SaaS and licensing, Data platform |
@@ -1079,4 +1079,4 @@ Findings map to these offerings. Indicative scope is an LTM heuristic to be agre
 
 ## 11. Sources
 
-FinOps IQ rests on 237 claims in `packages/engine-core/src/claims/claims-register.json`: 235 verified against the source (V), 1 from a secondary source (S), 0 pending (P), and 1 LTM heuristics or other statuses. Each question above lists its claim IDs; the report's methodology appendix cites them for the client.
+FinOps IQ rests on 243 claims in `packages/engine-core/src/claims/claims-register.json`: 241 verified against the source (V), 1 from a secondary source (S), 0 pending (P), and 1 LTM heuristics or other statuses. Each question above lists its claim IDs; the report's methodology appendix cites them for the client.
