@@ -2,7 +2,7 @@
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
   "releaseId": "COSTIQ-2.7.0-PREVIEW",
-  "status": "DRAFT_PENDING_PRACTICE_LEAD",
+  "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
@@ -32,7 +32,9 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "decision": "PENDING",
-    "note": "Draft: methodology 9.5.0 lets consultants choose the scoring method (Gravitas, Amplitude or Fulcrum) and an enterprise profile for an assessment until it is completed; the result records both, and the report and the page name them. Gravitas with no profile stays the default, and no weight, question or rule changes. Profiles are named neutrally (\"Enterprise profile: Regulated\") until the product owner confirms the name check on \"Meridian\". Until the manifest records the product owner's release decision, production serves this release only to pilot users (COST_IQ_DRAFT_RELEASE_USERS). The previous release, COSTIQ-2.6.0-PREVIEW (methodology 9.4.0), was approved by the product owner on 22 Dec 2026."
+    "approvedBy": "Product owner",
+    "approvedOn": "2026-12-23",
+    "decision": "APPROVED",
+    "note": "Sales Preview: approved by the product owner on 23 Dec 2026 for consultant-led use only. Methodology 9.5.0 lets a consultant choose the scoring method (Gravitas, the method of record, by default; Amplitude; Fulcrum) and an enterprise profile for an assessment until it is completed; the result, the report and the page name the choice, and profiles are named neutrally until the name check on \"Meridian\" is confirmed. No practice-lead validation of methodology 9.5.0, its methods, question or profile weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }

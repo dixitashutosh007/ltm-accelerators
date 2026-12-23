@@ -1,7 +1,7 @@
 # Cost IQ methodology 9.5.0: change record
 
 **Date:** 23 Dec 2026
-**Release:** `COSTIQ-2.7.0-PREVIEW`, status `DRAFT_PENDING_PRACTICE_LEAD`, pending the product owner's release decision.
+**Release:** `COSTIQ-2.7.0-PREVIEW`, status `APPROVED` (product owner, 23 Dec 2026).
 **Previous release:** `COSTIQ-2.6.0-PREVIEW`, methodology 9.4.0, approved by the product owner on 22 Dec 2026.
 **Source:** the modular design (`MODULAR-DESIGN.md`). On 23 Dec 2026 the product owner asked to start the method choice ("Start method choice") and decided:
 - reports and the page name a profile neutrally ("Enterprise profile: Regulated") until the owner confirms the name check on "Meridian";
@@ -9,13 +9,13 @@
 
 ## 1. Release status
 
-**Draft.** Until the product owner records a release decision in the manifest, production serves this release only to pilot users (`COST_IQ_DRAFT_RELEASE_USERS`). No approval identity or date is filled in. As a governed change it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
+**Approved by the product owner on 23 Dec 2026** ("Approve release 2.7.0"): status `APPROVED`, Sales Preview, consultant-led use, as for 2.0.0 to 2.6.0. The manifest records the approver as "Product owner"; no individual is named. No practice-lead validation is recorded, and the owner accepted that risk (`RELEASE-DECISION.md`). The approved 9.5.0 bank was archived by the build (`archive/master-9.5.0.json`, sha256 pinned in `cost-iq-bank-archive.test.ts`). As a governed change it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
 
 A new methodology version is needed even though no weight changes: the release ID is part of the bank, and a released bank cannot change.
 
 ## 2. Versions
 
-| Component | 2.6.0 release | 2.7.0 draft |
+| Component | 2.6.0 release | 2.7.0 release |
 |---|---|---|
 | Methodology (bank) | 9.4.0 | **9.5.0** (neutral profile labels; registry note) |
 | Engine | 11.4.0 | **11.5.0** (the services score with the choice; method-aware report wording) |
@@ -56,4 +56,4 @@ A new methodology version is needed even though no weight changes: the release I
 - the Cost IQ browser tests (38) passing, including a new one: choosing the method and profile, Fulcrum clearing a profile, the choice saved and sent with the answers, and the result naming it;
 - `check:repo`, `validate:costiq`, `test:costiq`, `test:reports`, `check:backend` and `check:costiq-report-links` passing; the bank build reports the runtime bank matches its sources.
 
-GitHub Actions CI runs on the pull request. There is no deployment or production check until the owner approves and merges.
+The approval commit (manifest, bank status, archive, release tests) was checked again with the full unit suites and repository checks. GitHub Actions CI runs on the pull request. There is no deployment or production check until the owner approves and merges.
