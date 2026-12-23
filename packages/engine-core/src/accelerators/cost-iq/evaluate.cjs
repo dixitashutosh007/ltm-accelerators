@@ -14,8 +14,19 @@ const { applyEvidenceGate, parseSuppliedEvidence } = require('./evidence-gate.cj
 const INPUTS = require('./consultant-inputs.json');
 const inputContract = require('./input-contract.cjs');
 
+/** Methodology 9.5.0: the scoring registry as the input contract and the page need it (ids, labels, what each needs). */
+const SCORING = (() => {
+  const sc = config.settings?.scoring || {};
+  return {
+    method: sc.method ?? null,
+    methods: Object.entries(sc.methods || {}).map(([id, m]) => ({ id, name: m.name, role: m.role, summary: m.summary, needsSpendSplit: !!m.headlineWeighting?.requiresValidSplit })),
+    meridians: Object.entries(sc.meridians || {}).map(([id, m]) => ({ id, label: m.label, summary: m.summary, methods: m.methods }))
+  };
+})();
+
 /** The input contract (WP2.1) built from the bank, findings, focus areas and consultant inputs this engine loads. */
 const contract = inputContract.create({
+  scoring: SCORING,
   questions: config.questions,
   findingIds: config.findings.map(f => f.id),
   areas: Object.keys(config.settings?.selection?.areas || {}),
@@ -138,9 +149,15 @@ function withMeridian(weighting, meridian) {
   return { ...weighting, weights: w, meridian: meridian.id };
 }
 
-/** The services' entry point: always the method of record. Engine options, the choice of method included, are refused. */
+/**
+ * The services' entry point. Methodology 9.5.0: scores with the method and enterprise profile the consultant chose in the answers
+ * (BASE:SCORING_METHOD, BASE:MERIDIAN), validated by the input contract; the method of record and no profile when none is chosen.
+ * Engine options stay refused.
+ */
 function evaluateCostIq(input = {}) {
-  return evaluateWithMethod(input, null);
+  const a = input && input.answers && typeof input.answers === 'object' ? input.answers : {};
+  const pick = k => (k && typeof a[k] === 'string' ? a[k] : null);
+  return evaluateWithMethod(input, pick(INPUTS.keys.scoringMethod), pick(INPUTS.keys.meridian));
 }
 
 /**
@@ -174,7 +191,7 @@ function evaluateWithMethod({ answers = {}, scope = null, evidence = {}, feasibi
   const findings = gated.findings;
   // What the client said about their context, priorities and hotspots, set against the findings (CQ12 slice 2). Moves no score.
   return {
-    ...result, ...(meridian ? { scoring: { ...result.scoring, meridian: { id: meridian.id, name: meridian.name } } } : {}), headlines, findings, opportunities: gated.opportunities,
+    ...result, ...(meridian ? { scoring: { ...result.scoring, meridian: { id: meridian.id, name: meridian.name, label: meridian.label } } } : {}), headlines, findings, opportunities: gated.opportunities,
     weighting: { ...weighting, split: split.status, splitTotal: split.total },
     evidence: { ...result.evidence, levels: evidenceLevels(answers) },
     cio: cioContext(answers, findings)
@@ -202,7 +219,7 @@ function questions() {
     dimensions: config.dimensions,
     selection: config.settings.selection,
     // Production plan Phase 2: the consultant inputs the page records, with their labels, from one definition.
-    consultantInputs: { keys: INPUTS.keys, evidenceLevels: INPUTS.evidence.levels, feasibility: INPUTS.feasibility.labels, spendSplit: INPUTS.spendSplit, dataPlatformBilling: INPUTS.dataPlatformBilling.options }
+    consultantInputs: { keys: INPUTS.keys, evidenceLevels: INPUTS.evidence.levels, feasibility: INPUTS.feasibility.labels, spendSplit: INPUTS.spendSplit, dataPlatformBilling: INPUTS.dataPlatformBilling.options, scoring: SCORING }
   };
 }
 

@@ -116,7 +116,7 @@ describe('D2 the calculation stored at completion', () => {
   it('records the versions, the parameters, the evidence gates, feasibility, ownership and the money', () => {
     expect(calc).toMatchObject({ revision: 1, previousRevision: null, basis: 'completion', reason: 'completed', assessmentId: 'CIQ-CALC-0001' });
     expect(calc.versions).toEqual(check.versions);
-    expect(calc.versions).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.2.0', engineVersion: release.ENGINE_VERSION });
+    expect(calc.versions).toMatchObject({ indicativeLibraryVersion: '1.3.0', consultantInputsVersion: '1.3.0', engineVersion: release.ENGINE_VERSION });
     expect(calc.parameters.indicativeLibrary.findings['F-033'].rate).toEqual(library.findings['F-033'].rate);
     expect(calc.parameters.consultantInputs.feasibility.factors).toEqual(INPUTS.feasibility.factors);
     const f009 = calc.calculation.findings.find((f: any) => f.id === 'F-009').consultant;

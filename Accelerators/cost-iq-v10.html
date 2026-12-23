@@ -390,7 +390,7 @@ function questionHTML(q,n,total){
 // Production plan Phase 2 (consultant only): the evidence seen behind each scored answer, and the spend baseline under the
 // categories question. Stored as flat keys beside the answers (see consultant-inputs.json); none is a question or a score.
 function isScoredQ(q){return !!(q.scoring&&Array.isArray(q.scoring.dimensionIds)&&q.scoring.dimensionIds.length)}
-function consultantExtras(q){if(!CINPUTS||!isConsultantUser())return '';return (q.id==='CORE-05'?baselineHTML():'')+(q.id==='ADP-79'?billingHTML():'')+(isScoredQ(q)?evidenceHTML(q):'')}
+function consultantExtras(q){if(!CINPUTS||!isConsultantUser())return '';return (q.id==='CORE-05'?baselineHTML()+scoringHTML():'')+(q.id==='ADP-79'?billingHTML():'')+(isScoredQ(q)?evidenceHTML(q):'')}
 // VM2: where data-platform spend is billed, so FinOps IQ and Cost IQ never both size it.
 function billingHTML(){const K=CINPUTS.keys,o=CINPUTS.dataPlatformBilling||{},v=String(answers[K.dataPlatformBilling]||''),sh=answers[K.dataPlatformDirectShare];
   return '<div class="baseline" style="margin-top:14px"><label for="dpBilling"><b>Where is this spend billed? (consultant)</b></label><select class="input" id="dpBilling" onchange="setBilling(this.value)"><option value="">Not recorded</option>'+Object.keys(o).map(function(k){return '<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(o[k])+'</option>'}).join('')+'</select>'+
@@ -412,6 +412,30 @@ function baselineHTML(){
     cats.map(function(o){return field('share-'+o.id,K.sharePrefix+o.id,optionLabel(q,o)+', % of that spend')}).join('')+
     (cats.length?'<p class="muted" style="margin-top:8px">Where to count common items: mainframe hardware and hosting under infrastructure, its software charges under software licences; WAN, internet and cloud data egress under network; mobile devices and plans under workplace; IaaS and PaaS under cloud; SaaS, including Microsoft 365, under SaaS subscriptions; cloud data warehouses, AI services and GPU capacity under data platforms; managed service providers and systems integrators under external services.</p>':'')+
     '<p id="shareTotal" role="status" class="muted" style="margin-top:8px">'+shareTotalText()+'</p></div>';
+}
+// Methodology 9.5.0 (consultant only): the scoring method and enterprise profile for this assessment, stored as consultant inputs
+// (BASE:SCORING_METHOD, BASE:MERIDIAN) beside the answers. They can change until the assessment is completed, then stay as recorded.
+// The services validate them; this is early feedback only.
+let scoringNote='';
+function scoringHTML(){
+  const S=CINPUTS.scoring,K=CINPUTS.keys;if(!S||!K.scoringMethod||!K.meridian)return '';
+  const m=answers[K.scoringMethod]||S.method,p=answers[K.meridian]||'',cur=(S.methods||[]).find(function(x){return x.id===m})||{};
+  const allowed=function(x){return !Array.isArray(x.methods)||x.methods.indexOf(m)>=0};
+  return '<div class="baseline" style="margin-top:14px"><b>Scoring (consultant).</b> Gravitas is the method of record. A comparison method or an enterprise profile changes how the headline scores weigh the answers; the findings and the evidence behind them do not change. The choice is recorded with the result and named in the report.'+
+    '<label for="scoringMethod" class="muted" style="display:block;margin-top:8px">Scoring method</label><select class="input" id="scoringMethod" onchange="setScoring(\'method\',this.value)">'+(S.methods||[]).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===m?' selected':'')+'>'+esc(x.name)+(x.id===S.method?' (method of record)':' ('+esc(String(x.role||'').toLowerCase())+')')+'</option>'}).join('')+'</select>'+
+    (cur.summary?'<p class="muted" style="margin-top:6px">'+esc(cur.summary)+'</p>':'')+
+    (cur.needsSpendSplit?'<p class="muted" style="margin-top:6px"><b>Needs a split of spend.</b> Record the split above, adding up to between '+CINPUTS.spendSplit.minTotal+'% and '+CINPUTS.spendSplit.maxTotal+'%; without one the assessment cannot be completed with this method. No enterprise profile can be used with it.</p>':'')+
+    '<label for="scoringProfile" class="muted" style="display:block;margin-top:8px">Enterprise profile</label><select class="input" id="scoringProfile" onchange="setScoring(\'profile\',this.value)"'+((S.meridians||[]).some(allowed)?'':' disabled')+'><option value="">None</option>'+(S.meridians||[]).filter(allowed).map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===p?' selected':'')+'>'+esc(x.label)+'</option>'}).join('')+'</select>'+
+    (p?'<p class="muted" style="margin-top:6px">'+esc(((S.meridians||[]).find(function(x){return x.id===p})||{}).summary||'')+'</p>':'')+
+    (scoringNote?'<p role="status" class="muted" style="margin-top:6px">'+esc(scoringNote)+'</p>':'')+'</div>';
+}
+function setScoring(kind,v){
+  const S=CINPUTS.scoring,K=CINPUTS.keys;
+  if(kind==='method'){if(!v||v===S.method)delete answers[K.scoringMethod];else answers[K.scoringMethod]=v;
+    const p=(S.meridians||[]).find(function(x){return x.id===answers[K.meridian]});const m=answers[K.scoringMethod]||S.method;
+    if(p&&Array.isArray(p.methods)&&p.methods.indexOf(m)<0){delete answers[K.meridian];scoringNote='The enterprise profile was cleared: it cannot be used with '+(((S.methods||[]).find(function(x){return x.id===m})||{}).name||m)+'.'}else scoringNote=''}
+  else{scoringNote='';if(v)answers[K.meridian]=v;else delete answers[K.meridian]}
+  scheduleProgressSave();renderAssessment()
 }
 function shareTotalText(){const K=CINPUTS.keys;let t=0,n=0;for(const k in answers)if(k.indexOf(K.sharePrefix)===0&&typeof answers[k]==='number'){t+=answers[k];n++}if(!n)return 'No split recorded: LTM\'s typical split is used and every dimension counts equally.';const ok=t>=CINPUTS.spendSplit.minTotal&&t<=CINPUTS.spendSplit.maxTotal;return 'Split total '+Math.round(t*10)/10+'%. '+(ok?'It will be used.':'It is used only when the parts add up to between '+CINPUTS.spendSplit.minTotal+'% and '+CINPUTS.spendSplit.maxTotal+'%.')}
 // WP2.1 review fix: an edit that fails the contract removes the earlier value (in memory and, through the next progress save,
@@ -513,7 +537,12 @@ function explain(html){return '<p class="explain">'+html+'</p>'}
 const HOW_SCORED='Each score runs from 0 to 100 and is the average of the scored answers that feed it; a higher score means stronger practice. A score built on few answers is a weaker signal than one built on many.';
 // Methodology 9.0.0 (weighted scoring): the method in one line, and the coverage and critical gaps the engine returns with the scores.
 const HOW_SCORED_WEIGHTED='Each score runs from 0 to 100 and is the weighted average of the scored answers that feed it: a critical question counts three times, an important one twice, a supporting one once. A critical control answered at its weakest level, or not known, holds its dimension at 50 or below.';
-function howScored(){const m=assessment?.scoring?.method?.name;return assessment?.scoring?.model==='weighted'?(m?'Scored with '+m+'. ':'')+HOW_SCORED_WEIGHTED:HOW_SCORED}
+// Methodology 9.5.0: the wording follows the method and profile that scored the assessment; Gravitas's is unchanged.
+const HOW_SCORED_EQUAL='Each score runs from 0 to 100 and is the average of the scored answers that feed it: every question counts the same, and no cap applies to a critical gap.';
+const HOW_SCORED_FULCRUM=' The cost headline is weighted fully by the client\'s split of spend.';
+function howScored(){const sc=assessment?.scoring||{},m=sc.method?.name,meth=((CINPUTS&&CINPUTS.scoring&&CINPUTS.scoring.methods)||[]).find(function(x){return x.id===sc.method?.id})||{},p=sc.meridian?(sc.meridian.label||sc.meridian.name):'';
+  if(sc.model!=='weighted')return HOW_SCORED;
+  return (m?'Scored with '+m+(p?', enterprise profile '+p:'')+'. ':'')+(Number(sc.criticalGapCap)>=100?HOW_SCORED_EQUAL:HOW_SCORED_WEIGHTED)+(meth.needsSpendSplit?HOW_SCORED_FULCRUM:'')+(p?' The profile changes how much each dimension counts in the headline scores, not the dimension scores.':'')}
 function coverageCard(){const sc=assessment?.scoring;if(!sc||sc.model!=='weighted')return '';
   const cov=sc.coverage||{},pct=function(v){return v==null?'not scored':v+'%'};
   const gaps=(sc.criticalGaps||[]).map(function(g){const q=(allQuestions||[]).find(function(x){return x.id===g.questionId});return q?q.prompt:null}).filter(Boolean);

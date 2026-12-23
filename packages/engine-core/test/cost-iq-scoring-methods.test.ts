@@ -249,3 +249,82 @@ describe('Cost IQ 9.4.0: Meridians, enterprise profiles', () => {
     expect(adapter.evaluateWithMethod({ answers: client('profile: mixed') }, null, null)).toEqual(g);
   });
 });
+
+/**
+ * Methodology 9.5.0 (23 Dec 2026): a consultant chooses the scoring method and an enterprise profile for an assessment, as consultant
+ * inputs beside the answers (BASE:SCORING_METHOD, BASE:MERIDIAN). The input contract validates them, the services score with them, and
+ * the result, the report and the page name them. Owner decisions of 23 Dec 2026: the choice is fixed at completion (answers are), and
+ * a profile is named neutrally ("Enterprise profile: Regulated") until the owner confirms the name check on "Meridian".
+ */
+describe('Cost IQ 9.5.0: choosing the method and the enterprise profile', () => {
+  const K = adapter.CONSULTANT_INPUTS.keys;
+  const mixed = goldens.clients.find((x: any) => x.id === 'profile: mixed').answers;
+  const SPLIT = { 'BASE:SHARE:CLOUD': 40, 'BASE:SHARE:SAAS': 15, 'BASE:SHARE:APPS': 15, 'BASE:SHARE:PEOPLE': 15, 'BASE:SHARE:INFRA': 10, 'BASE:SHARE:NETWORK': 5 };
+  const codes = (answers: any, stage: 'draft' | 'final' = 'final') => adapter.inputContract.validateAnswers(answers, { stage }).errors.map((e: any) => `${e.path} ${e.code}`);
+
+  it('the consultant inputs name the two keys, and the questions API serves the registry the page offers', () => {
+    expect(K).toMatchObject({ scoringMethod: 'BASE:SCORING_METHOD', meridian: 'BASE:MERIDIAN' });
+    expect(adapter.CONSULTANT_INPUTS.version).toBe('1.3.0');
+    const s = adapter.questions().consultantInputs.scoring;
+    expect(s.method).toBe('gravitas');
+    expect(s.methods.map((m: any) => [m.id, m.needsSpendSplit])).toEqual([['gravitas', false], ['amplitude', false], ['fulcrum', true]]);
+    expect(s.meridians.map((m: any) => m.label)).toEqual(['Regulated', 'Public Sector', 'Outsourced', 'Cloud-native']);
+  });
+
+  it('the contract refuses an unregistered choice, a profile the method does not allow, and Fulcrum without a split at completion', () => {
+    expect(codes({ ...mixed, [K.scoringMethod]: 'amplitude', [K.meridian]: 'regulated' })).toEqual([]);
+    expect(codes({ ...mixed, [K.scoringMethod]: 'toString' })).toEqual(['answers.BASE:SCORING_METHOD not_option']);
+    expect(codes({ ...mixed, [K.meridian]: 'meridian regulated' })).toEqual(['answers.BASE:MERIDIAN not_option']);
+    expect(codes({ ...mixed, [K.scoringMethod]: 'fulcrum', [K.meridian]: 'regulated', ...SPLIT })).toEqual(['answers.BASE:MERIDIAN not_allowed_with_method']);
+    expect(codes({ ...mixed, [K.scoringMethod]: 'fulcrum' })).toEqual(['answers.BASE:SCORING_METHOD needs_spend_split']);
+    expect(codes({ ...mixed, [K.scoringMethod]: 'fulcrum' }, 'draft')).toEqual([]);
+    expect(codes({ ...mixed, [K.scoringMethod]: 'fulcrum', ...SPLIT })).toEqual([]);
+    // The browser copy is the same contract (validate-cost-iq checks the bytes).
+    expect(readFileSync(join(__dirname, '../../../Accelerators/assets/cost-iq-input-contract.js'), 'utf8')).toBe(readFileSync(join(__dirname, '../src/accelerators/cost-iq/input-contract.cjs'), 'utf8'));
+  });
+
+  it('the services score with the choice, as the engine does, and with Gravitas and no profile when nothing is chosen', () => {
+    const r = adapter.evaluateCostIq({ answers: { ...mixed, [K.scoringMethod]: 'amplitude', [K.meridian]: 'regulated' } });
+    const e = adapter.evaluateWithMethod({ answers: { ...mixed, [K.scoringMethod]: 'amplitude', [K.meridian]: 'regulated' } }, 'amplitude', 'regulated');
+    expect(r).toEqual(e);
+    expect(r.scoring).toMatchObject({ method: { id: 'amplitude', name: 'Amplitude' }, meridian: { id: 'regulated', label: 'Regulated' } });
+    const f = adapter.evaluateCostIq({ answers: { ...mixed, [K.scoringMethod]: 'fulcrum', ...SPLIT } });
+    expect(f.scoring.method.id).toBe('fulcrum');
+    const g = adapter.evaluateCostIq({ answers: mixed });
+    expect(g.scoring.method.id).toBe('gravitas');
+    expect(g.scoring.meridian).toBeUndefined();
+    expect(adapter.evaluateCostIq({ answers: { ...mixed, [K.scoringMethod]: 'gravitas' } }).headlines).toEqual(g.headlines);
+  });
+
+  const reportOf = (answers: Record<string, unknown>) => {
+    const scope = { selectedAreas: AREAS };
+    const i: CostIqReportInput = { result: adapter.evaluateCostIq({ answers, scope }) as CostIqResult, answers, selectedAreas: AREAS, scope: adapter.scopeCounts({ answers, scope }), assessmentDate: '2026-12-23', currency: 'GBP', finops: null, finopsLinkedAt: null };
+    const doc = (view: 'consultant' | 'client') => costIqReport(i, { client: 'Example Client', preparedBy: 'LTM consultant', dataProvidedBy: 'Example Client', view });
+    const text = (view: 'consultant' | 'client' = 'consultant') => { const out: string[] = []; walkSegments(doc(view), s => out.push(typeof s === 'string' ? s : s.text)); return out.join(''); };
+    return { i, doc, text };
+  };
+
+  it('the report describes Amplitude and the profile as they scored, names the profile neutrally, and passes its checks', () => {
+    const r = reportOf({ ...mixed, [K.scoringMethod]: 'amplitude', [K.meridian]: 'regulated' }), t = r.text();
+    expect(t.split('Scoring method: Amplitude (comparison). Enterprise profile: Regulated (A-20). ').length - 1).toBe(2);
+    expect(t).toContain('Every question counts the same. No cap applies when a critical question is answered at its weakest level.');
+    expect(t).toContain('Every question carries the same weight, with no adjustment for the client\'s situation.');
+    expect(t).toContain('The headline scores apply the enterprise profile Regulated (A-20); it counts more for ');
+    expect(t).toContain('Regulated, chosen by the consultant: each dimension\'s headline weight is multiplied by ');
+    expect(t).not.toContain('A question counts three times');
+    expect(t).not.toMatch(/Meridian/);
+    expect(r.text('client')).not.toMatch(/Meridian/);
+    for (const view of ['consultant', 'client'] as const) expect(checkCostIqReport(r.doc(view), r.i, view, '2026-12-23').failures, view).toEqual([]);
+  });
+
+  it('the report describes Fulcrum\'s unbounded spend weighting, and a Gravitas report reads as before', () => {
+    const f = reportOf({ ...mixed, [K.scoringMethod]: 'fulcrum', ...SPLIT }).text();
+    expect(f).toContain('Scoring method: Fulcrum (comparison). ');
+    expect(f).toContain('relative to the average, with no bounds');
+    expect(f).toContain('the cost headline is weighted fully by the split of spend, with no bounds.');
+    const g = reportOf(mixed).text();
+    expect(g).toContain('Scoring method: Gravitas (method of record). Each dimension is the weighted average of the scored answers that feed it, on a scale where a higher score is stronger practice. A question counts three times if LTM rates it critical, twice if important and once if supporting. A critical question answered at its weakest level, or with "We do not know", holds its dimension at 50 or below. The scores describe');
+    expect(g).not.toContain('Enterprise profile');
+    expect(g).not.toContain('A-20');
+  });
+});

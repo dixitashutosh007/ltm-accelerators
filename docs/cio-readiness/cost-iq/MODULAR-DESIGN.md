@@ -97,6 +97,8 @@ Results saved under 9.0.0 name no method and keep their wording; banks before 9.
 
 **Meridians (methodology 9.4.0, release 2.6.0 approved 22 Dec 2026; engine 11.4.0).** Four enterprise profiles (Regulated, Public Sector, Outsourced, Cloud-native), approved by the product owner on 22 Dec 2026 (`meridians-proposal.md`). A consultant chooses one; it weights dimensions in the headlines on top of Gravitas or Amplitude, and is refused with Fulcrum. It is not offered on the page or the API. See `methodology-9.4.0-change-record.md`.
 
+**Choosing the method and profile (methodology 9.5.0, draft; engine 11.5.0).** Consultants choose the scoring method and an optional enterprise profile on the question screen for CORE-05. The choice is stored as consultant inputs in the answers, validated by the input contract, scored by the services, fixed at completion, and named in the result, the report and the page. Profiles are named neutrally ("Enterprise profile: Regulated") until the owner confirms the name check on "Meridian". See `methodology-9.5.0-change-record.md`.
+
 ## 6. Step 4: every released bank archived automatically (done; engine 11.2.0)
 
 - **What each assessment records.** It already recorded what it needs. Each stored calculation names the methodology version (questions, answers and scoring, which are one bank since step 1), the engine version (which covers the report code) and the other component versions (`versions` and `completion` on the calculation).

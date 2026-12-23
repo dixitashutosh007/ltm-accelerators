@@ -53,9 +53,9 @@ export interface CostIqResult {
   headlines: { costIQ: number | null; valueIQ: number | null };
   evidence: { assessmentCompleteness: number; confidence: string; levels?: { answered: number; STATED: number; EVIDENCED: number; VALIDATED: number } };
   /** Production plan 2.1: how dimensions were weighted (absent on results saved before Phase 2). */
-  weighting?: { method: 'equal' | 'spend-split'; weights: Record<string, number>; split: 'none' | 'valid' | 'invalid'; splitTotal: number };
+  weighting?: { method: 'equal' | 'spend-split'; weights: Record<string, number>; split: 'none' | 'valid' | 'invalid'; splitTotal: number; meridian?: string };
   /** Methodology 9.0.0: the weighted model's coverage, modifiers and critical gaps; from 9.1.0 also the named scoring method that scored it., modifiers and critical gaps (absent, or model 'equal', on earlier results). */
-  scoring?: { model: 'equal' | 'weighted'; method?: { id: string; name: string }; criticalGapCap?: number; minimumWeight?: number; modifiers?: string[]; coverage?: { cost: number | null; value: number | null }; criticalGaps?: Array<{ questionId: string; dimensionIds: string[] }> };
+  scoring?: { model: 'equal' | 'weighted'; method?: { id: string; name: string }; meridian?: { id: string; name: string; label?: string }; criticalGapCap?: number; minimumWeight?: number; modifiers?: string[]; coverage?: { cost: number | null; value: number | null }; criticalGaps?: Array<{ questionId: string; dimensionIds: string[] }> };
   findings: Finding[];
   recommendations: Recommendation[];
   opportunities: Opportunity[];
@@ -918,8 +918,28 @@ const methodLead = (i: CostIqReportInput): Seg[] => {
   const m = i.result.scoring?.method;
   if (!m?.name) return [];
   const role = (config as any).settings?.scoring?.methods?.[m.id]?.role;
-  return [strong(`Scoring method: ${m.name}`), role ? ` (${String(role).toLowerCase()}). ` : '. '];
+  const p = profileOf(i);
+  return [strong(`Scoring method: ${m.name}`), role ? ` (${String(role).toLowerCase()}). ` : '. ', ...(p ? [strong(`Enterprise profile: ${p.label}`), ' (', ref('A-20'), '). '] : [])];
 };
+/**
+ * Methodology 9.5.0: what the method that scored the result does, from this build's registry (Gravitas, the method of record, for a
+ * result that names none). Gravitas's wording is unchanged; Amplitude (equal weights, no cap) and Fulcrum (spend weighting without
+ * bounds) are described as they score.
+ */
+function scoringOf(i: CostIqReportInput) {
+  const reg = (config as any).settings?.scoring ?? {}, sc = i.result.scoring;
+  const p = reg.methods?.[sc?.method?.id ?? reg.method] ?? reg.methods?.[reg.method] ?? {};
+  const tw = Object.values<number>(p.tierWeights ?? { critical: 3, important: 2, supporting: 1 });
+  const cap = Number(sc?.criticalGapCap ?? 50);
+  return { equalWeights: tw.every(w => w === tw[0]) && !(p.modifiers ?? []).length, capped: cap < 100, cap, oneAnswer: Number(sc?.minimumWeight ?? 3) <= 1, unboundedSpend: p.headlineWeighting?.bounds === null, name: sc?.method?.name ?? 'Gravitas', approvedOn: p.approvedOn };
+}
+/** Methodology 9.5.0: the enterprise profile (Meridian) chosen for the result, by its neutral label, with its weights from this build's registry. */
+function profileOf(i: CostIqReportInput): { id: string; label: string; weights: Record<string, number>; approvedOn?: string } | null {
+  const m = i.result.scoring?.meridian;
+  if (!m?.id) return null;
+  const reg = (config as any).settings?.scoring?.meridians?.[m.id] ?? {};
+  return { id: m.id, label: m.label ?? reg.label ?? m.name, weights: reg.weights ?? {}, approvedOn: reg.approvedOn };
+}
 /** The weighted model's coverage and critical gaps, under the dimension scores. */
 function weightedNotes(c: Ctx): Block[] {
   const { i } = c, sc = i.result.scoring;
@@ -932,7 +952,7 @@ function weightedNotes(c: Ctx): Block[] {
   const gaps = (sc.criticalGaps || []).filter(g => promptOf(g.questionId));
   if (gaps.length) {
     const dn = (id: string) => i.result.dimensions.find(d => d.id === id)?.name ?? id;
-    out.push({ kind: 'paragraph', segs: [strong('Critical gaps.'), ' Each of these critical questions was answered at its weakest level or not known, and holds the dimension named at ', ref(String(sc.criticalGapCap ?? 50)), ' or below:'] });
+    out.push({ kind: 'paragraph', segs: scoringOf(i).capped ? [strong('Critical gaps.'), ' Each of these critical questions was answered at its weakest level or not known, and holds the dimension named at ', ref(String(sc.criticalGapCap ?? 50)), ' or below:'] : [strong('Critical gaps.'), ' Each of these critical questions was answered at its weakest level or not known. Under ', scoringOf(i).name, ' no cap applies, so they lower the dimension named only through their own value:'] });
     out.push({ kind: 'list', items: gaps.map(g => [quoted(promptOf(g.questionId)!), ' (', g.dimensionIds.map(dn).join(', '), ')']) });
   }
   return out;
@@ -946,7 +966,7 @@ function scores(c: Ctx): ReportSection {
     return [{ kind: 'bars', max: 100, items: ds.map(row) }];
   };
   const blocks: Block[] = [
-    weightedResult(i) ? { kind: 'paragraph', segs: [...methodLead(i), 'Each dimension is the weighted average of the scored answers that feed it, on a scale where a higher score is stronger practice. A question counts three times if LTM rates it critical, twice if important and once if supporting. A critical question answered at its weakest level, or with "We do not know", holds its dimension at ', ref(String(i.result.scoring?.criticalGapCap ?? 50)), ' or below. The scores describe how well cost and value are managed; they are not a measure of how much could be saved.'] }
+    weightedResult(i) ? { kind: 'paragraph', segs: [...methodLead(i), ...(scoringOf(i).equalWeights ? ['Each dimension is the average of the scored answers that feed it, on a scale where a higher score is stronger practice. Every question counts the same. '] : ['Each dimension is the weighted average of the scored answers that feed it, on a scale where a higher score is stronger practice. A question counts three times if LTM rates it critical, twice if important and once if supporting. ']), ...(scoringOf(i).capped ? ['A critical question answered at its weakest level, or with "We do not know", holds its dimension at ', ref(String(i.result.scoring?.criticalGapCap ?? 50)), ' or below. '] : ['No cap applies when a critical question is answered at its weakest level. ']), 'The scores describe how well cost and value are managed; they are not a measure of how much could be saved.'] }
       : { kind: 'paragraph', segs: ['Each dimension is the mean of the scored answers that feed it, on a scale where a higher score is stronger practice. A dimension fed by few questions is a weaker signal than one fed by many; the number of questions is shown beside each score. The scores describe how well cost and value are managed; they are not a measure of how much could be saved.'] },
     ...weightedNotes(c),
     ...lookFirst(c),
@@ -965,11 +985,18 @@ function scores(c: Ctx): ReportSection {
     const named = (pred: (w: number) => boolean) => i.result.dimensions.filter(d => d.type === 'cost' && d.score != null && pred(wt.weights[d.id] ?? 1)).map(d => d.name);
     const more = named(w => w > 1), less = named(w => w < 1);
     blocks.push({ kind: 'paragraph', style: 'small', segs: ['The cost management score weights each spend-linked dimension by the client\'s own split of spend (', ref('A-17'), ')', ...(more.length ? ['; it counts more for ', more.join(', ')] : []), ...(less.length ? ['; it counts less for ', less.join(', ')] : []), '. Dimensions that cut across all spend, and every value dimension, count equally.'] });
-  } else if (wt) blocks.push({ kind: 'paragraph', style: 'small', segs: [wt.split === 'invalid' ? 'The split of spend recorded does not add up to the whole, so it was not used: every dimension counts equally.' : 'Every dimension counts equally: no split of spend by category was recorded.'] });
+  } else if (wt && profileOf(i)) blocks.push({ kind: 'paragraph', style: 'small', segs: [wt.split === 'invalid' ? 'The split of spend recorded does not add up to the whole, so spend does not weight the scores.' : 'No split of spend by category was recorded, so spend does not weight the scores.'] });
+  else if (wt) blocks.push({ kind: 'paragraph', style: 'small', segs: [wt.split === 'invalid' ? 'The split of spend recorded does not add up to the whole, so it was not used: every dimension counts equally.' : 'Every dimension counts equally: no split of spend by category was recorded.'] });
+  const prof = profileOf(i);
+  if (prof) {
+    const named = (pred: (w: number) => boolean) => i.result.dimensions.filter(d => d.score != null && pred(Number(prof.weights[d.id] ?? 1))).map(d => d.name);
+    const more = named(w => w > 1), less = named(w => w < 1);
+    blocks.push({ kind: 'paragraph', style: 'small', segs: ['The headline scores apply the enterprise profile ', prof.label, ' (', ref('A-20'), ')', ...(more.length ? ['; it counts more for ', more.join(', ')] : []), ...(less.length ? ['; it counts less for ', less.join(', ')] : []), '. It changes how much each dimension counts, not the dimension scores.'] });
+  }
   const lvl = i.result.evidence.levels;
   if (lvl && (lvl.EVIDENCED || lvl.VALIDATED)) blocks.push({ kind: 'paragraph', style: 'small', segs: ['Of ', count('evidence.levels.answered', lvl.answered), ' scored answers, the consultant saw documents behind ', count('evidence.levels.EVIDENCED', lvl.EVIDENCED), ' and checked ', count('evidence.levels.VALIDATED', lvl.VALIDATED), ' against data; the rest are as stated by the respondent.'] });
   const unscored = i.result.dimensions.filter(d => d.score == null);
-  if (unscored.length) blocks.push({ kind: 'paragraph', style: 'small', segs: [weightedResult(i) ? `Not assessed, because too little was answered to score it (at least one critical answer, or two others, is needed): ${unscored.map(d => d.name).join('; ')}.` : `Not scored, because no scored question feeding it was asked: ${unscored.map(d => d.name).join('; ')}.`] });
+  if (unscored.length) blocks.push({ kind: 'paragraph', style: 'small', segs: [weightedResult(i) && scoringOf(i).oneAnswer ? `Not assessed, because none of its questions was answered: ${unscored.map(d => d.name).join('; ')}.` : weightedResult(i) ? `Not assessed, because too little was answered to score it (at least one critical answer, or two others, is needed): ${unscored.map(d => d.name).join('; ')}.` : `Not scored, because no scored question feeding it was asked: ${unscored.map(d => d.name).join('; ')}.`] });
   blocks.push({ kind: 'paragraph', style: 'small', segs: ['The ', count('dimensions.total', i.result.dimensions.length), ' dimensions are LTM\'s own constructs. They are not a published taxonomy; the closest published references are named under Methodology.'] });
   return { id: 'scores', title: 'Scores by dimension', blocks };
 }
@@ -1265,10 +1292,21 @@ function sow(c: Ctx): ReportSection {
 
 /* ------------------------------- Appendices ------------------------------- */
 
+/** The calculation appendix's account of the weighted model, for the method and profile that scored the result (9.5.0); Gravitas's wording unchanged. */
+function appendixScoring(i: CostIqReportInput): Seg[] {
+  const m = scoringOf(i), p = profileOf(i);
+  return [...methodLead(i), 'Each scored question maps every answer to a fixed value on a scale where a higher value is stronger practice; on a critical question the weakest answer is ', ref('0'), '. ',
+    ...(m.equalWeights ? ['Every question carries the same weight, with no adjustment for the client\'s situation. '] : ['Each question carries a weight: ', ref('3'), ' if critical, ', ref('2'), ' if important, ', ref('1'), ' if supporting, adjusted within ', ref('0.75'), ' to ', ref('1.5'), ' for a regulated client, the size of the estate and the share of work done by external parties. ']),
+    ...(m.oneAnswer ? ['A dimension score is the average of the values of its questions; it is scored once one of its questions is answered. '] : ['A dimension score is the weighted average of the values of its questions; it is scored only when at least one critical answer, or two others, is in. ']),
+    ...(m.capped ? ['A critical question at ', ref('0'), ' holds its dimension at ', ref(String(i.result.scoring?.criticalGapCap ?? 50)), ' or below. '] : ['No cap applies to a critical question at ', ref('0'), '. ']),
+    m.unboundedSpend ? 'The cost headline and the value headline are the means of their dimension scores; the cost headline is weighted fully by the split of spend, with no bounds.' : 'The cost headline and the value headline are the means of their dimension scores, weighted by the split of spend where one is recorded.',
+    ...(p ? [' The enterprise profile then weights the dimensions (', ref('A-20'), ').'] : [])];
+}
+
 function calculation(c: Ctx): ReportSection {
   const rows = c.i.result.dimensions.map(d => [[strong(d.name)], [d.type], [d.score != null ? traced(`dimensions[${d.id}].score`, d.score, 'index', []) : 'Not scored'], [count(`dimensions[${d.id}].answered`, d.answered)], [count(`dimensions[${d.id}].unanswered`, d.unanswered ?? 0)]] as Seg[][]);
   return { id: 'calculation', title: 'How we calculated this', appendix: true, blocks: [
-    weightedResult(c.i) ? { kind: 'paragraph', segs: [...methodLead(c.i), 'Each scored question maps every answer to a fixed value on a scale where a higher value is stronger practice; on a critical question the weakest answer is ', ref('0'), '. Each question carries a weight: ', ref('3'), ' if critical, ', ref('2'), ' if important, ', ref('1'), ' if supporting, adjusted within ', ref('0.75'), ' to ', ref('1.5'), ' for a regulated client, the size of the estate and the share of work done by external parties. A dimension score is the weighted average of the values of its questions; it is scored only when at least one critical answer, or two others, is in. A critical question at ', ref('0'), ' holds its dimension at ', ref(String(c.i.result.scoring?.criticalGapCap ?? 50)), ' or below. The cost headline and the value headline are the means of their dimension scores, weighted by the split of spend where one is recorded.'] }
+    weightedResult(c.i) ? { kind: 'paragraph', segs: appendixScoring(c.i) }
       : { kind: 'paragraph', segs: ['Each scored question maps every answer to a fixed value on a scale where a higher value is stronger practice. A dimension score is the mean of the values of the scored questions asked for it, each counting equally; a question asked and left blank counts as "We do not know". The cost headline and the value headline are the means of their dimension scores, each dimension counting equally; a dimension with no question asked is left out, not counted as zero.'] },
     { kind: 'table', head: ['Dimension', 'Kind', 'Score', 'Answered', 'Left blank'], widths: ['*', 50, 50, 60, 60], small: true, rows },
     weightedResult(c.i) ? { kind: 'paragraph', style: 'small', segs: ['On a critical question, "We do not know" and a question asked and left blank take the value ', ref('0'), ': not knowing a critical control is itself a finding. On any other question they are left out of the score and lower the coverage shown with the scores instead. Context questions and hypotheses are recorded but never scored.'] }
@@ -1276,11 +1314,20 @@ function calculation(c: Ctx): ReportSection {
   ] };
 }
 
+/** A-02 for the weighted model, by the method that scored the result (9.5.0); Gravitas's entry unchanged. */
+function a02Weighted(i: CostIqReportInput) {
+  const m = scoringOf(i), what = 'How questions combine into a score';
+  if (m.equalWeights) return { id: 'A-02', what, value: `A dimension is the plain average of its answers (${m.name}): every question counts the same, with no adjustment for the client's situation and no cap for critical gaps; one answered question is enough to score a dimension; headlines are the mean of dimension scores, weighted by the split of spend where one is recorded`, basis: `${m.name}, a comparison method approved by the product owner on ${longDate(m.approvedOn)}: Gravitas with the weighting removed`, confidence: 'Medium', ifWrong: 'Under Gravitas, the method of record, critical questions would count more and a critical gap could hold a dimension down; the difference between the two is the effect of the weighting. Findings and the evidence behind them do not change' };
+  const value = `A dimension is the weighted average of its answers: critical questions count 3, important 2, supporting 1, adjusted within 0.75 to 1.5 for the client's situation; a critical gap holds its dimension at 50 or below; headlines are the mean of dimension scores, ${m.unboundedSpend ? 'the cost headline weighted fully by the split of spend, with no bounds (A-17)' : 'weighted by the split of spend where one is recorded'}`;
+  return { id: 'A-02', what, value, basis: m.unboundedSpend ? `${m.name}, a comparison method approved by the product owner on ${longDate(m.approvedOn)}: Gravitas's weights (approved 18 Dec 2026) with the spend weighting unbounded` : 'LTM judgement, approved by the product owner on 18 Dec 2026: no published framework gives weights per question', confidence: 'Medium', ifWrong: 'Moving a question between tiers changes its dimension by a few points; the critical-gap cap can hold a dimension down by more. Findings and the evidence behind them do not change' };
+}
+const longDate = (iso?: string) => { if (!iso) return 'a recorded date'; const d = new Date(`${iso}T00:00:00Z`); return Number.isNaN(+d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+
 function assumptions(c: Ctx): ReportSection {
   const bands = (config as any).settings.currencyBands;
   const list: Array<{ id: string; what: string; value: string; basis: string; confidence: string; ifWrong: string }> = [
     { id: 'A-01', what: 'The value given to each answer', value: weightedResult(c.i) ? 'A fixed ladder on each question, from 100 for the strongest practice; on a critical question the weakest answer and Unknown are 0' : 'A fixed ladder on each question, from 100 for the strongest practice down to the lowest value for Unknown', basis: 'LTM heuristic. The FinOps Framework describes maturity in stages (Crawl, Walk, Run) and does not give scores, so the steps are LTM\'s convention and not a benchmark', confidence: 'Medium', ifWrong: 'Scores move by the same step in every client; the order of practices on a question does not change' },
-    weightedResult(c.i) ? { id: 'A-02', what: 'How questions combine into a score', value: 'A dimension is the weighted average of its answers: critical questions count 3, important 2, supporting 1, adjusted within 0.75 to 1.5 for the client\'s situation; a critical gap holds its dimension at 50 or below; headlines are the mean of dimension scores, weighted by the split of spend where one is recorded', basis: 'LTM judgement, approved by the product owner on 18 Dec 2026: no published framework gives weights per question', confidence: 'Medium', ifWrong: 'Moving a question between tiers changes its dimension by a few points; the critical-gap cap can hold a dimension down by more. Findings and the evidence behind them do not change' } :
+    weightedResult(c.i) ? a02Weighted(c.i) :
     { id: 'A-02', what: 'How questions combine into a score', value: 'A dimension is the mean of its scored answers; each counts equally; headlines are the mean of dimension scores, each dimension counting equally whatever the number of questions behind it', basis: 'LTM heuristic: no published weighting for these dimensions exists', confidence: 'Medium', ifWrong: 'Weighting dimensions by the number of questions answered, or giving some dimensions more weight, would change the headline scores, by several points where dimensions rest on very different numbers of questions; findings and the evidence needed would not change' },
     { id: 'A-03', what: 'Answers are accurate', value: 'Answers are self-reported and have not been audited or verified by LTM', basis: 'Client input', confidence: 'Varies by question', ifWrong: 'A score reflects what the respondent believed; evidence supplied later can raise or lower it' },
     { id: 'A-04', what: 'Which questions count', value: `${c.i.scope.shown} questions were asked, from the focus areas chosen and the estate described; questions about an estate not described are not asked`, basis: 'Client input: the focus areas chosen and the estate described', confidence: 'High', ifWrong: 'Areas not chosen would add questions and could add findings; scores for the areas assessed would not change' },
@@ -1297,7 +1344,15 @@ function assumptions(c: Ctx): ReportSection {
   if (c.ind.lines.some(l => l.baseKind === 'recorded') || c.ind.notSized.some(n => n.reason.startsWith('base-'))) list.push({ id: 'A-19', what: 'Data-platform base', value: `The data-platform finding is sized only on the annual spend on consumption-priced data platforms the consultant records, in the reporting currency, and only on the part Cost IQ owns (all of it when contracted directly, none when it is on the cloud bill FinOps IQ sizes, the direct share when mixed). Without that figure no range is given; the general data category is never used in its place. The LTM planning rate is unchanged${c.b1 ? '. The range is in money only when the exact annual technology spend in scope is also recorded; otherwise it is the owned amount\'s share of the spend in scope, set against the spend band, with no amount' : ''}`, basis: `Correction C1 (30 Nov 2026); the amount is client input recorded by the consultant, not verified by LTM${c.b1 ? '. Amounts only with the exact spend: owner decision of 13 Dec 2026' : ''}`, confidence: 'Low', ifWrong: 'The range moves in proportion to the recorded amount; an amount that includes spend FinOps IQ also sizes would count it twice' });
   if (c.ind.lines.length) list.push({ id: 'A-18', what: 'Hypothesis or evidence-supported', value: 'Each finding names the evidence needed before it can be measured. A range is a hypothesis until the consultant records every named item as supplied by the client; only those ranges enter the evidence-supported figure. Evidence supplied is not evidence verified: LTM does not audit it. A range with all its evidence supplied is still an indicative estimate, not a measured saving. The consultant\'s marker on an answer (document seen, checked against data) sets confidence but does not count as the named evidence', basis: 'Design rule (value-model fix VM1, 30 Nov 2026); the evidence is client-supplied and not audited by LTM', confidence: 'High', ifWrong: 'A range could be presented as supported before its evidence exists' });
   if (c.rec.totals.practical || c.rec.coverage.rated || c.rec.coverage.evidenceSupplied) list.push({ id: 'A-16', what: 'Practical value', value: `The consultant rates each sized finding for what contracts, regulation, dependencies and change capacity allow: ${Object.entries(inputsOf(c).feasibility.labels).map(([k, v]) => `${(v as string).toLowerCase()} keeps ${Math.round((inputsOf(c).feasibility.factors as Record<string, number>)[k] * 100)}%`).join('; ')} of the range. A finding enters the practical estimate only when its named evidence is supplied and it is rated; others are left out, and the estimate is provisional until every counted finding has both. It remains an estimate, not a measured saving`, basis: 'Consultant judgement on LTM factors (production plan 2.4)', confidence: 'Low', ifWrong: 'The practical value moves with each rating; the economic range does not change' });
-  if (c.i.result.weighting?.method === 'spend-split') list.push({ id: 'A-17', what: 'Weighting of the cost score', value: 'Each cost dimension tied to spend categories counts in proportion to the client\'s share of spend in those categories, relative to the average, bounded between half and twice an equal weight; spend transparency, cost governance and operations count equally', basis: 'Owner decision of 30 Nov 2026 on an LTM rule; the split is client input', confidence: 'Medium', ifWrong: 'The cost score moves towards the dimensions with more spend; dimension scores and findings do not change' });
+  if (c.i.result.weighting?.method === 'spend-split') list.push(scoringOf(c.i).unboundedSpend
+    ? { id: 'A-17', what: 'Weighting of the cost score', value: 'Each cost dimension tied to spend categories counts in proportion to the client\'s share of spend in those categories, relative to the average, with no bounds; spend transparency, cost governance and operations count equally', basis: `${scoringOf(c.i).name} (product owner, ${longDate(scoringOf(c.i).approvedOn)}): the rule of the owner decision of 30 Nov 2026 without its bounds; the split is client input`, confidence: 'Medium', ifWrong: 'The cost score moves further towards the dimensions with more spend than under Gravitas; dimension scores and findings do not change' }
+    : { id: 'A-17', what: 'Weighting of the cost score', value: 'Each cost dimension tied to spend categories counts in proportion to the client\'s share of spend in those categories, relative to the average, bounded between half and twice an equal weight; spend transparency, cost governance and operations count equally', basis: 'Owner decision of 30 Nov 2026 on an LTM rule; the split is client input', confidence: 'Medium', ifWrong: 'The cost score moves towards the dimensions with more spend; dimension scores and findings do not change' });
+  const prof = profileOf(c.i);
+  if (prof) {
+    const dn = (id: string) => c.i.result.dimensions.find(d => d.id === id)?.name ?? id;
+    const w = Object.entries(prof.weights).map(([id, x]) => `${dn(id)} ${x}`).join(', ');
+    list.push({ id: 'A-20', what: 'Enterprise profile', value: `${prof.label}, chosen by the consultant: each dimension's headline weight is multiplied by ${w}, and 1 for the others; with a split of spend the combined weight stays between 0.5 and 2`, basis: `LTM judgement, approved by the product owner on ${longDate(prof.approvedOn)}: no published framework gives weights by type of enterprise`, confidence: 'Low', ifWrong: 'The headline scores move by a few points; dimension scores and findings do not change' });
+  }
   if (c.ind.lines.length) list.push(
     c.ind.basis?.shares === 'split' ? { id: 'A-12', what: 'Share of spend by category', value: 'The client\'s own split of the in-scope spend by category, as recorded by the consultant', basis: 'Client input', confidence: 'Medium', ifWrong: 'A category\'s range moves in proportion to its share' } : { id: 'A-12', what: 'Share of spend by category', value: `Typical shares of technology spend, rescaled to the categories the spend figure includes: ${Object.entries(libOf(c).categoryShares).filter(([k]) => k !== 'note').map(([k, v]) => `${(libOf(c).categoryLabels as Record<string, string>)[k]} ${v}%`).join('; ')}`, basis: 'LTM heuristic for rescaling, not a benchmark of the client; to be calibrated by LTM\'s practice lead', confidence: 'Low', ifWrong: 'A category\'s range moves in proportion to its share; the client\'s own split by category replaces it' },
     { id: 'A-13', what: 'Planning rates', value: Object.entries(libOf(c).findings).map(([, f]) => `${f.lever}: ${Math.round(f.rate[0] * 100)}% to ${Math.round(f.rate[1] * 100)}% of its category`).join('; '), basis: 'LTM heuristic: no public source gives a savings range for these levers (searched 3 Nov 2026); to be calibrated by LTM\'s practice lead against delivered work', confidence: 'Low', ifWrong: 'Each range scales with its rate; the rate stays an indicative estimate until a measured opportunity is calculated from the client\'s own data' },
