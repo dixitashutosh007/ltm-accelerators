@@ -102,9 +102,15 @@ describe('W4a platform playbook', () => {
     for (const s of selected) expect(s.missingPlatforms, s.control).toEqual([]);
   });
 
+  it('covers all 73 controls on all four clouds after W4d (decision H7, W4-DESIGN section 9)', () => {
+    const selected = selectActions(WAIQ_PLAYBOOK, CONTROL_IDS.map(playbookControl), CLOUDS);
+    expect(selected.map(s => s.control).sort()).toEqual(CONTROL_IDS.map(playbookControl).sort());
+    for (const s of selected) expect(s.missingPlatforms, s.control).toEqual([]);
+  });
+
   it('gives technical controls one entry per cloud, and process controls one any entry', () => {
     const technical = new Set(WAIQ_PLAYBOOK.technicalControls);
-    for (const id of EXECUTIVE.map(playbookControl)) {
+    for (const id of CONTROL_IDS.map(playbookControl)) {
       const platforms = WAIQ_PLAYBOOK.entries.filter(e => e.control === id).map(e => e.platform).sort();
       expect(platforms, id).toEqual(technical.has(id) ? [...CLOUDS].sort() : ['any']);
     }
@@ -133,6 +139,17 @@ describe('W4a platform playbook', () => {
       expect(e.effort, e.id).toBe(d.effort);
     }
   });
+
+  it('names an open-source option, with a sourced claim, for security checks, logging, backup and infrastructure as code (J11)', () => {
+    const OSS = { 'WAF.SEC-01': /Prowler/, 'WAF.SEC-09': /Wazuh/, 'WAF.REL-03': /Velero/, 'WAF.AUTO-01': /OpenTofu/ } as Record<string, RegExp>;
+    for (const e of WAIQ_PLAYBOOK.entries.filter(e => OSS[e.control])) {
+      expect(e.options.some(o => o.kind === 'open_source' && OSS[e.control].test(o.name)), e.id).toBe(true);
+      expect(e.claimIds.some(id => /\(open source, GitHub\)/.test(CLAIM.get(id)?.source.title ?? '')), e.id).toBe(true);
+    }
+  });
+
+  it('names no commercial third-party product, so no option reads as a partner claim (J11)', () =>
+    expect(WAIQ_PLAYBOOK.entries.flatMap(e => e.options).filter(o => o.kind === 'third_party')).toEqual([]));
 
   it('has no banned phrase in its text', () => {
     const text = JSON.stringify(WAIQ_PLAYBOOK.entries.map(e => [e.action, e.approach, e.verification, e.options]));

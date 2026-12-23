@@ -17507,6 +17507,3218 @@
       "lastReviewed": "2026-12-23",
       "nextReview": "2027-03-23",
       "notes": "Fetched from the official source on 23 Dec 2026 (W4c review F1-F5); the statement's facts appear on the page."
+    },
+    {
+      "id": "CLM-WAF-098",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS CodeDeploy deployment configurations shift traffic in canary or linear steps for Lambda and Amazon ECS deployments.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+        "title": "AWS CodeDeploy: Working with deployment configurations",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-099",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS CodeDeploy can roll back a deployment automatically when it fails or when a monitoring threshold that the customer specifies is met.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html",
+        "title": "AWS CodeDeploy: Redeploy and roll back a deployment",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-100",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Argo Rollouts is an open-source Kubernetes controller that provides blue-green and canary deployments with automated promotion and rollback.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/argoproj/argo-rollouts/master/README.md",
+        "title": "Argo Rollouts (open source, GitHub)",
+        "publisher": "Argo Project"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-101",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure App Service deployment slots let a new version be validated in a staging slot and swapped into production, and swapped back if needed.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots",
+        "title": "Azure App Service: Set up staging environments (deployment slots)",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-102",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Container Apps can split traffic between revisions by percentage, for blue-green or progressive releases.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting",
+        "title": "Azure Container Apps: Traffic splitting",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-103",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud Deploy supports canary deployments that release a new version to a percentage of capacity before full rollout.",
+      "source": {
+        "url": "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary",
+        "title": "Cloud Deploy: Use a canary deployment strategy",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-104",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Health events can be sent to Amazon EventBridge, whose rules route them to targets such as notification or incident tools.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html",
+        "title": "AWS Health: Monitoring AWS Health events with Amazon EventBridge",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-105",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Service Health alerts notify action groups when service issues, planned maintenance or health advisories affect the subscription.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/service-health/alerts-activity-log-service-notifications-portal",
+        "title": "Azure Service Health: Create activity log alerts on service notifications",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-106",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Personalized Service Health reports Google Cloud service disruptions relevant to the customer's projects, with alerts that can be routed to notification channels.",
+      "source": {
+        "url": "https://docs.cloud.google.com/service-health/docs/overview",
+        "title": "Personalized Service Health overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-107",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Console announcements communicate service status such as incidents and planned or emergency maintenance, and announcement subscriptions deliver them by email or another mechanism.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/announcements.htm",
+        "title": "OCI Console announcements",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-108",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "IAM Access Analyzer produces findings for external access and for unused access, such as unused roles, access keys, passwords and permissions.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-findings.html",
+        "title": "IAM Access Analyzer findings",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-109",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Entra Privileged Identity Management provides just-in-time, time-bound and approval-based privileged access to Microsoft Entra and Azure resources, with access reviews.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure",
+        "title": "What is Microsoft Entra Privileged Identity Management?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-110",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "IAM role recommendations identify and remove excess permissions from principals based on their observed permission usage.",
+      "source": {
+        "url": "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview",
+        "title": "Role recommendations overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-111",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google Cloud Privileged Access Manager grants temporary, just-in-time elevation of privileges, with optional approval, and logs the grants.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/pam-overview",
+        "title": "Privileged Access Manager overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-112",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Oracle Access Governance automates access provisioning, analyses access permissions and identifies anomalies so that security risks can be remediated.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/access-governance/",
+        "title": "Oracle Access Governance documentation",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-113",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "IAM roles for Amazon EC2 give applications temporary credentials, so long-term access keys are not stored on the instance.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html",
+        "title": "Use an IAM role to grant permissions to applications running on Amazon EC2 instances",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-114",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Secrets Manager rotation periodically updates a secret and the credentials in the database or service.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html",
+        "title": "AWS Secrets Manager: Rotate secrets",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-115",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Gitleaks is an open-source tool for detecting secrets such as passwords, API keys and tokens in git repositories and files, and can run as a pre-commit hook.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/master/README.md",
+        "title": "Gitleaks (open source, GitHub)",
+        "publisher": "Gitleaks project"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-116",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Managed identities give Azure resources an identity in Microsoft Entra ID, so applications obtain tokens without managing credentials.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+        "title": "What are managed identities for Azure resources?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-117",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google advises avoiding service account keys where possible and using more secure alternatives such as attached service accounts and workload identity federation.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+        "title": "Best practices for managing service account keys",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-118",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Secret Manager can send rotation notifications on a schedule to drive the rotation of secrets.",
+      "source": {
+        "url": "https://docs.cloud.google.com/secret-manager/docs/secret-rotation",
+        "title": "Secret Manager: Rotation of secrets",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-119",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI instance principals let instances make API calls through dynamic groups, without user credentials or configuration files on the instance.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/callingservicesfrominstances.htm",
+        "title": "Calling services from an instance (instance principals)",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-120",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS WAF is a web application firewall that monitors and controls web requests to protected resources such as Amazon CloudFront, Application Load Balancers and Amazon API Gateway.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html",
+        "title": "What is AWS WAF?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-121",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Shield provides protection against distributed denial of service (DDoS) attacks, with Shield Advanced adding protections for selected resources.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html",
+        "title": "AWS Shield",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-122",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS PrivateLink connects a VPC to supported services as if they were in the VPC, without an internet gateway or public IP addresses.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html",
+        "title": "What is AWS PrivateLink?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-123",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Web Application Firewall protects web applications from common exploits and can be deployed with Application Gateway and Azure Front Door.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/overview",
+        "title": "What is Azure Web Application Firewall?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-124",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure DDoS Protection provides enhanced mitigation of distributed denial of service attacks for resources in a virtual network.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview",
+        "title": "Azure DDoS Protection overview",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-125",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An Azure private endpoint gives a service a private IP address from a virtual network, bringing the service into the network.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview",
+        "title": "What is a private endpoint?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-126",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google Cloud Armor protects applications behind Google Cloud load balancers against DDoS and web attacks with security policies, including preconfigured WAF rules.",
+      "source": {
+        "url": "https://docs.cloud.google.com/armor/docs/cloud-armor-overview",
+        "title": "Google Cloud Armor overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-127",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Private Service Connect lets consumers reach managed services privately from inside their VPC network.",
+      "source": {
+        "url": "https://docs.cloud.google.com/vpc/docs/private-service-connect",
+        "title": "Private Service Connect",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-128",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI network security groups act as a virtual firewall for a set of VNICs that share the same security posture.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/networksecuritygroups.htm",
+        "title": "OCI Network security groups",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-129",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Web Application Firewall protects applications from malicious and unwanted internet traffic, including on OCI load balancers.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/WAF/Concepts/overview.htm",
+        "title": "OCI Web Application Firewall overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-130",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Purview can apply sensitivity labels to data assets in the Data Map, extending classification beyond Microsoft 365.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/purview/data-map-sensitivity-labels",
+        "title": "Microsoft Purview: Sensitivity labels in the Data Map",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-131",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Sensitive Data Protection discovery profiles data across an organisation to show where sensitive data is stored and its risk levels.",
+      "source": {
+        "url": "https://docs.cloud.google.com/sensitive-data-protection/docs/data-profiles",
+        "title": "Sensitive Data Protection: Data profiles",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-132",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An OCI tenancy uses only the regions it subscribes to; administrators subscribe the tenancy to additional regions.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/managingregions.htm",
+        "title": "OCI: Managing regions",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-133",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon Inspector continuously scans Amazon EC2 instances, container images in Amazon ECR and Lambda functions for software vulnerabilities and unintended network exposure.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+        "title": "What is Amazon Inspector?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-134",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "EC2 Image Builder automates the creation, management and deployment of customised, secure and up-to-date server images.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html",
+        "title": "What is EC2 Image Builder?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-135",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Systems Manager Patch Manager automates patching of managed nodes with patch baselines and reports patch compliance.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html",
+        "title": "AWS Systems Manager Patch Manager",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-136",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Trivy is an open-source scanner that finds vulnerabilities, misconfigurations and secrets in container images, file systems, git repositories and infrastructure as code.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md",
+        "title": "Trivy (open source, GitHub)",
+        "publisher": "Aqua Security (open-source project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-137",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Update Manager manages and governs updates for Windows and Linux machines across Azure, on-premises and other clouds, with compliance views and scheduled patching.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/update-manager/overview",
+        "title": "About Azure Update Manager",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-138",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OS patch management in VM Manager applies operating system patches across Compute Engine VMs on demand or on a schedule and reports patch compliance.",
+      "source": {
+        "url": "https://docs.cloud.google.com/compute/docs/os-patch-management",
+        "title": "VM Manager: OS patch management",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-139",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Artifact Analysis scans container images and packages in Artifact Registry for vulnerabilities.",
+      "source": {
+        "url": "https://docs.cloud.google.com/artifact-analysis/docs/artifact-analysis",
+        "title": "Artifact Analysis overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-140",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Vulnerability Scanning checks compute hosts and container images for vulnerabilities and open ports.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/scanning/using/overview.htm",
+        "title": "OCI Vulnerability Scanning overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-141",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI OS Management Hub manages updates and patches for operating systems on OCI instances, other clouds and on-premises.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/osmh/doc/overview.htm",
+        "title": "OCI OS Management Hub overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-142",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon ECR image scanning identifies software vulnerabilities in container images, with basic scanning and enhanced scanning through Amazon Inspector.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html",
+        "title": "Amazon ECR: Scan images for software vulnerabilities",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-143",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon ECR can sign container images so that their integrity and origin can be verified before deployment.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-signing.html",
+        "title": "Amazon ECR: Managed signing of container images",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-144",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Defender for Cloud DevOps security connects Azure DevOps, GitHub and GitLab to show code, dependency, secret and infrastructure-as-code findings across pipelines.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-devops-introduction",
+        "title": "Microsoft Defender for Cloud DevOps security overview",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-145",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cosign is an open-source tool for signing and verifying container images and other artefacts.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/sigstore/cosign/main/README.md",
+        "title": "Sigstore cosign (open source, GitHub)",
+        "publisher": "Sigstore project"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-146",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Binary Authorization enforces deploy-time policies so that only trusted, attested container images are deployed to GKE and Cloud Run.",
+      "source": {
+        "url": "https://docs.cloud.google.com/binary-authorization/docs/overview",
+        "title": "Binary Authorization overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-147",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Container Registry images can be signed with master encryption keys in OCI Vault, and Kubernetes Engine can require signed images.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Registry/Tasks/registrysigningimages_topic.htm",
+        "title": "OCI Container Registry: Signing images for security",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-148",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An Amazon RDS Multi-AZ DB instance deployment synchronously replicates to a standby in a different Availability Zone and fails over to it.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html",
+        "title": "Amazon RDS: Multi-AZ DB instance deployments",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-149",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Zonal shift in Amazon Application Recovery Controller moves traffic for supported resources away from an impaired Availability Zone, and zonal autoshift can practise it on a schedule.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html",
+        "title": "Amazon Application Recovery Controller: Zonal shift",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-150",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure availability zones are separate groups of datacenters in a region; zone-redundant and zonal deployments protect workloads against the loss of a zone.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview",
+        "title": "What are Azure availability zones?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-151",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Chaos Studio runs chaos engineering experiments that inject faults into Azure applications and services in a controlled way.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview",
+        "title": "What is Azure Chaos Studio?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-152",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "A regional managed instance group spreads its VMs across multiple zones in a region, protecting against a zonal failure.",
+      "source": {
+        "url": "https://docs.cloud.google.com/compute/docs/instance-groups/regional-migs",
+        "title": "Compute Engine: About regional managed instance groups",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-153",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI regions contain one or more availability domains, and each availability domain has three fault domains; some regions have a single availability domain.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/regions.htm",
+        "title": "OCI Regions and availability domains",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-154",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Predictive scaling forecasts load from history and scales Amazon EC2 Auto Scaling capacity ahead of predicted demand.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+        "title": "Amazon EC2 Auto Scaling: Predictive scaling",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-155",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Distributed Load Testing on AWS is an AWS solution that automates load testing of applications at scale.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/solutions/latest/distributed-load-testing-on-aws/solution-overview.html",
+        "title": "Distributed Load Testing on AWS",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-156",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Grafana k6 is an open-source load testing tool whose tests can set thresholds that pass or fail the run, for use in pipelines.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/grafana/k6/master/README.md",
+        "title": "Grafana k6 (open source, GitHub)",
+        "publisher": "Grafana Labs (open-source project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-157",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Monitor autoscale adds and removes resources such as virtual machine scale sets and App Service plans based on metrics or schedules.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-overview",
+        "title": "Overview of autoscale in Azure",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-158",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Load Testing is a managed service that generates high-scale load and can run tests in CI/CD pipelines with pass or fail criteria.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/app-testing/load-testing/overview-what-is-azure-load-testing",
+        "title": "What is Azure Load Testing?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-159",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The Compute Engine autoscaler adds or removes VMs in a managed instance group based on load, including predictive autoscaling.",
+      "source": {
+        "url": "https://docs.cloud.google.com/compute/docs/autoscaler",
+        "title": "Compute Engine: Autoscaling groups of instances",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-160",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI autoscaling adjusts the number of instances in an instance pool on performance metrics or a schedule.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/autoscalinginstancepools.htm",
+        "title": "OCI Compute: Autoscaling instance pools",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-161",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Service Quotas can create Amazon CloudWatch alarms that notify when usage approaches a quota.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/configure-cloudwatch.html",
+        "title": "Service Quotas: Create a CloudWatch alarm for a quota",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-162",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure quota alerts notify when usage of a quota reaches a set threshold.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/quotas/how-to-guide-monitoring-alerting",
+        "title": "Azure Quotas: Create alerts for quotas",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-163",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google Cloud quota alerts use Cloud Monitoring to notify when quota usage approaches the limit.",
+      "source": {
+        "url": "https://docs.cloud.google.com/docs/quotas/set-up-quota-alerts",
+        "title": "Cloud Quotas: Set up quota alerts",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-164",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI service limits cap the resources a tenancy can use per region or availability domain; usage against limits can be viewed and increases requested.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/servicelimits.htm",
+        "title": "OCI Service limits",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-165",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The OCI Monitoring service uses metrics to monitor resources and alarms to notify when metrics meet alarm triggers.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Monitoring/Concepts/monitoringoverview.htm",
+        "title": "OCI Monitoring overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-166",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "CloudWatch Application Signals service level objectives track the reliability of services against a goal, with attainment and error budget.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html",
+        "title": "CloudWatch Application Signals: Service level objectives",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-167",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "CloudWatch Synthetics canaries are scripts that run on a schedule to check endpoints and APIs from the user's point of view.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html",
+        "title": "Amazon CloudWatch Synthetics: canaries",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-168",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Application Insights availability tests check an application's endpoint from points around the world and alert when it fails.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/availability",
+        "title": "Application Insights availability tests",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-169",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud Monitoring service monitoring defines service-level objectives and alerts on error budget burn rate.",
+      "source": {
+        "url": "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring",
+        "title": "Cloud Monitoring: Service monitoring and SLOs",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-170",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Application Performance Monitoring synthetic monitors, including scripted browser and REST monitors, run from public or dedicated vantage points.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/application-performance-monitoring/doc/synthetic-monitoring.html",
+        "title": "OCI Application Performance Monitoring: Synthetic monitoring",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-171",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Fault Injection Service runs fault injection experiments on AWS workloads, with stop conditions that end an experiment when an alarm fires.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html",
+        "title": "What is AWS Fault Injection Service?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-172",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Chaos Mesh is an open-source chaos engineering platform for Kubernetes that injects faults such as pod, network and I/O failures.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/chaos-mesh/chaos-mesh/master/README.md",
+        "title": "Chaos Mesh (open source, GitHub)",
+        "publisher": "Chaos Mesh (CNCF project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-173",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "LitmusChaos is an open-source chaos engineering platform for running chaos experiments on Kubernetes and other targets.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/litmuschaos/litmus/master/README.md",
+        "title": "LitmusChaos (open source, GitHub)",
+        "publisher": "LitmusChaos (CNCF project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-174",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Resilience Hub assesses applications against a resiliency policy with recovery time and recovery point objectives, and reports drift.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/resilience-hub/latest/userguide/concepts-terms.html",
+        "title": "AWS Resilience Hub: Concepts and terms",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-175",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Backup can copy backups to a backup vault in another AWS Region, on demand or as part of a backup plan.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/cross-region-backup.html",
+        "title": "AWS Backup: Cross-Region backup",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-176",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Velero is an open-source tool to back up and restore Kubernetes cluster resources and persistent volumes, and to migrate them to another cluster.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/vmware-tanzu/velero/main/README.md",
+        "title": "Velero (open source, GitHub)",
+        "publisher": "Velero project"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-177",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure SQL Database failover groups replicate databases to a secondary server in another region and fail over together.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/failover-group-sql-db",
+        "title": "Azure SQL Database: Failover groups overview",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-178",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "A Recovery Services vault can use geo-redundant storage and cross-region restore to restore backups in the paired secondary region.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault",
+        "title": "Azure Backup: Create a Recovery Services vault (cross-region restore)",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-179",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud SQL cross-region read replicas keep a copy of the data in another region that can be promoted for disaster recovery.",
+      "source": {
+        "url": "https://docs.cloud.google.com/sql/docs/mysql/replication/cross-region-replicas",
+        "title": "Cloud SQL for MySQL: Cross-region replicas",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-180",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Autonomous Data Guard keeps a standby Autonomous Database, which can be in another region, for disaster recovery switchover or failover.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/autonomous-data-guard.html",
+        "title": "Autonomous Database: Autonomous Data Guard",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-181",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "CloudWatch Database Insights monitors database load for Amazon RDS, and its Advanced mode adds lock diagnostics and execution plan capture.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PerfInsights.Overview.html",
+        "title": "Amazon RDS: Overview of Performance Insights",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-182",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon ElastiCache is a fully managed caching service; node-based clusters can be placed across Availability Zones.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html",
+        "title": "What is Amazon ElastiCache?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-183",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The Query Store captures a history of queries, plans and runtime statistics in SQL Server and Azure SQL, for finding performance regressions.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store",
+        "title": "Monitor performance by using the Query Store",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-184",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud SQL query insights detects, diagnoses and helps prevent query performance problems.",
+      "source": {
+        "url": "https://docs.cloud.google.com/sql/docs/mysql/using-query-insights",
+        "title": "Cloud SQL for MySQL: Query insights",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-185",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Database Management monitors the key performance and configuration metrics of Oracle Databases, with Performance Hub to diagnose performance.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/database-management/doc/database-management-oracle-databases.html",
+        "title": "OCI Database Management: Diagnostics & Management for Oracle Databases",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-186",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon CloudFront delivers content through a worldwide network of edge locations, routing users to the location with the lowest latency.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+        "title": "What is Amazon CloudFront?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-187",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Direct Connect links an internal network to AWS over a dedicated connection.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+        "title": "What is AWS Direct Connect?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-188",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Front Door is a global content delivery network that serves content from edge locations close to users.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview",
+        "title": "What is Azure Front Door?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-189",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure ExpressRoute extends on-premises networks into Microsoft cloud over a private connection that does not go over the public internet.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction",
+        "title": "What is Azure ExpressRoute?",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-190",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud CDN caches content at the edge of Google's network, close to users.",
+      "source": {
+        "url": "https://docs.cloud.google.com/cdn/docs/overview",
+        "title": "Cloud CDN overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-191",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud Interconnect provides low-latency, high-availability connections between an on-premises network and Google Cloud.",
+      "source": {
+        "url": "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+        "title": "Cloud Interconnect overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-192",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Web Application Acceleration speeds up web applications behind OCI load balancers with response caching and compression.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/web-app-acceleration/overview.htm",
+        "title": "OCI Web Application Acceleration overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-193",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI FastConnect provides a dedicated, private connection between a data centre and Oracle Cloud Infrastructure.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/fastconnect.htm",
+        "title": "OCI FastConnect overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-194",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "CloudWatch Application Signals collects latency, error and request metrics for applications and their dependencies.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Application-Monitoring-Sections.html",
+        "title": "Amazon CloudWatch application performance monitoring",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-195",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Application Insights Profiler captures traces of applications running in production to show where time is spent.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/profiler/profiler-overview",
+        "title": "Application Insights Profiler",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-196",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud Profiler continuously gathers CPU and memory profiles from production applications with low overhead.",
+      "source": {
+        "url": "https://docs.cloud.google.com/profiler/docs/about-profiler",
+        "title": "About Cloud Profiler",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-197",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon EC2 On-Demand Capacity Reservations reserve compute capacity for instances in a specific Availability Zone for any duration.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html",
+        "title": "Amazon EC2: On-Demand Capacity Reservations",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-198",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Capacity Blocks for ML reserve accelerated (GPU) instances for a future start date and a set duration.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html",
+        "title": "Amazon EC2 Capacity Blocks for ML",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-199",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure on-demand capacity reservation reserves compute capacity for a virtual machine size in a region or availability zone for any duration.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/capacity-reservation-overview",
+        "title": "On-demand capacity reservation",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-200",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Compute Engine reservations assure capacity for VMs, including GPUs and other accelerators, in a zone.",
+      "source": {
+        "url": "https://docs.cloud.google.com/compute/docs/instances/reservations-overview",
+        "title": "Compute Engine: Reservations of zonal resources",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-201",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI capacity reservations reserve compute capacity in an availability domain for future use.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/reserve-capacity.htm",
+        "title": "OCI Compute: Capacity reservations",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-202",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Cloud Custodian is an open-source rules engine that applies YAML policies to cloud resources on AWS, Azure and Google Cloud, for example to stop resources off-hours or enforce tagging.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/cloud-custodian/cloud-custodian/main/README.md",
+        "title": "Cloud Custodian (open source, GitHub)",
+        "publisher": "Cloud Custodian (CNCF project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-203",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "CloudFormation drift detection finds where stack resources differ from their expected template configuration.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html",
+        "title": "AWS CloudFormation: Detect unmanaged configuration changes (drift)",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-204",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OpenTofu is an open-source infrastructure-as-code tool that builds, changes and versions infrastructure from declarative configuration, and its plan shows changes before they are applied.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/opentofu/opentofu/main/README.md",
+        "title": "OpenTofu (open source, GitHub)",
+        "publisher": "OpenTofu (Linux Foundation project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-205",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The Bicep what-if operation previews the changes a deployment would make to existing resources before it runs.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if",
+        "title": "Bicep deployment what-if operation",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-206",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Config Sync keeps Kubernetes cluster configuration in line with a source of truth in a repository and reverts drift.",
+      "source": {
+        "url": "https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview",
+        "title": "Config Sync overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-207",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Resource Manager defines drift as the difference between the real state of infrastructure and the stack's last executed configuration, and can detect it.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/ResourceManager/Concepts/resourcemanager.htm",
+        "title": "OCI Resource Manager overview (drift)",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-208",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Systems Manager Automation runs runbooks that automate common maintenance, deployment and remediation tasks, and can be started by EventBridge.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html",
+        "title": "AWS Systems Manager Automation",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-209",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Automation runs process-automation runbooks for frequent, error-prone management tasks across Azure and other environments.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/automation/overview",
+        "title": "Azure Automation overview",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-210",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Eventarc routes events from Google Cloud sources to targets such as Cloud Run, Cloud Run functions and Workflows.",
+      "source": {
+        "url": "https://docs.cloud.google.com/eventarc/docs/overview",
+        "title": "Eventarc overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-211",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Events rules react to resource state changes and trigger actions such as Functions, Notifications and Streaming.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Events/Concepts/eventsoverview.htm",
+        "title": "OCI Events overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-212",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "CloudWatch anomaly detection applies machine learning to a metric's history to create a band of expected values, and alarms can fire outside the band.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html",
+        "title": "Using CloudWatch anomaly detection",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-213",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon DevOps Guru applies machine learning to operational data, application metrics and events to identify behaviour that deviates from normal operating patterns, and notifies teams.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/devops-guru/latest/userguide/welcome.html",
+        "title": "What is Amazon DevOps Guru?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-214",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Monitor dynamic thresholds learn a metric's behaviour with machine learning and alert on deviations, without static thresholds.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-dynamic-thresholds",
+        "title": "Azure Monitor: Dynamic thresholds in metric alerts",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-215",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Gemini Cloud Assist investigations analyse logs, metrics and configuration to suggest likely causes of an issue and possible fixes.",
+      "source": {
+        "url": "https://docs.cloud.google.com/cloud-assist/investigations",
+        "title": "Gemini Cloud Assist investigations",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-216",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Connector Hub transfers data such as logs and metrics between OCI services and to targets such as Functions, Log Analytics, Monitoring, Notifications and Streaming.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/connector-hub/overview.htm",
+        "title": "Overview of Connector Hub",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-217",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon DataZone catalogues, discovers, shares and governs data across an organisation, with owners and governed access.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/datazone/latest/userguide/what-is-datazone.html",
+        "title": "What is Amazon DataZone?",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-218",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS Glue Data Quality measures and monitors the quality of data with rules and recommendations.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html",
+        "title": "AWS Glue Data Quality",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-219",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OpenLineage is an open standard and framework for collecting data lineage metadata from data pipelines.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/OpenLineage/OpenLineage/main/README.md",
+        "title": "OpenLineage (open source, GitHub)",
+        "publisher": "OpenLineage (LF AI & Data project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-220",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Purview Unified Catalog lets organisations catalogue data, assign owners, measure data quality and govern access.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/purview/unified-catalog",
+        "title": "Microsoft Purview Unified Catalog",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-221",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Dataplex Universal Catalog catalogues and governs data and AI assets, with data quality and lineage.",
+      "source": {
+        "url": "https://docs.cloud.google.com/dataplex/docs/introduction",
+        "title": "Dataplex Universal Catalog overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-222",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Data Catalog is a metadata management service that harvests, catalogues and lets users search data assets.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/data-catalog/using/overview.htm",
+        "title": "OCI Data Catalog overview",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-223",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The SageMaker AI Model Registry catalogues model versions, records approval status and deploys models through CI/CD.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry.html",
+        "title": "Amazon SageMaker AI Model Registry",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-224",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon Bedrock evaluation jobs evaluate models and knowledge bases against prompt data sets with automatic metrics or human reviewers.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+        "title": "Amazon Bedrock: Evaluate model and knowledge base performance",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-225",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "MLflow is an open-source platform for the machine learning and generative AI lifecycle, including a model registry and evaluation.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/mlflow/mlflow/master/README.md",
+        "title": "MLflow (open source, GitHub)",
+        "publisher": "MLflow project (Linux Foundation)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-226",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure Machine Learning registers and versions models and deploys them through pipelines as part of MLOps.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-model-management-and-deployment",
+        "title": "MLOps model management with Azure Machine Learning",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-227",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Foundry provides evaluators to measure the quality and safety of generative AI applications before deployment and in production.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/observability",
+        "title": "Microsoft Foundry: Observability in generative AI",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-228",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Vertex AI Model Registry manages the lifecycle of models with versions, evaluation and deployment to endpoints.",
+      "source": {
+        "url": "https://docs.cloud.google.com/vertex-ai/docs/model-registry/introduction",
+        "title": "Vertex AI Model Registry introduction",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-229",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The Gen AI evaluation service evaluates generative AI models and applications against chosen metrics and data sets.",
+      "source": {
+        "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview",
+        "title": "Gen AI evaluation service overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-230",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Data Science stores models in a model catalog with metadata and versions, from which they can be deployed.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/data-science/using/models-about.htm",
+        "title": "OCI Data Science: Models (model catalog)",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-231",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon Bedrock Provisioned Throughput buys a set level of model throughput for a commitment term.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+        "title": "Amazon Bedrock: Provisioned Throughput",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-232",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Provisioned throughput in Microsoft Foundry reserves model processing capacity for predictable performance, separate from standard tokens-per-minute quota.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/provisioned-throughput",
+        "title": "Microsoft Foundry: Provisioned throughput",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-233",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Vertex AI Provisioned Throughput is a fixed-cost subscription that reserves throughput for supported generative AI models.",
+      "source": {
+        "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/overview",
+        "title": "Vertex AI: Provisioned Throughput overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-234",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure OpenAI costs can be analysed in Cost Management with budgets and alerts, and are charged per token for standard deployments.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/manage-costs",
+        "title": "Plan to manage costs for Azure OpenAI in Microsoft Foundry",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-235",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Custom metadata labels on Vertex AI generative AI calls are forwarded to billing, so usage and charges can be broken down by label.",
+      "source": {
+        "url": "https://docs.cloud.google.com/gemini/platform/models/capabilities/add-labels-to-api-calls",
+        "title": "Gemini platform: Custom metadata labels",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-236",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Amazon Bedrock model invocation logging records invocation logs, input data and output data to CloudWatch Logs or Amazon S3.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html",
+        "title": "Amazon Bedrock: Monitor model invocation using CloudWatch Logs and Amazon S3",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-237",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Azure OpenAI metrics and logs flow into Azure Monitor, where diagnostic settings, alerts and dashboards can be configured.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/monitor-openai",
+        "title": "Monitor Azure OpenAI in Microsoft Foundry",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-238",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Vertex AI can log samples of generative AI requests and responses to a BigQuery table for supported models.",
+      "source": {
+        "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/request-response-logging",
+        "title": "Vertex AI: Log requests and responses",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-239",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI Generative AI publishes metrics to monitor dedicated AI clusters and endpoints.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/generative-ai/metrics.htm",
+        "title": "OCI Generative AI metrics",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Fetched from the official source on 23 Dec 2026; the statement's key terms were checked against the page text (W4d)."
+    },
+    {
+      "id": "CLM-WAF-240",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Wazuh is an open-source security platform whose agents and management server collect and analyse security data from monitored systems for threat detection and response.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/wazuh/wazuh/main/README.md",
+        "title": "Wazuh (open source, GitHub)",
+        "publisher": "Wazuh project"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-241",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OpenCost is an open-source tool that measures and allocates Kubernetes and cloud costs.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/opencost/opencost/develop/README.md",
+        "title": "OpenCost (open source, GitHub)",
+        "publisher": "OpenCost (CNCF project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-242",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Backstage is an open-source framework for building developer portals, with a software catalogue and software templates for creating projects.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/backstage/backstage/master/README.md",
+        "title": "Backstage (open source, GitHub)",
+        "publisher": "Backstage (CNCF project)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
+    },
+    {
+      "id": "CLM-WAF-243",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Prowler is an open-source cloud security tool that runs security best-practice and framework checks on AWS, Azure, Google Cloud and other platforms.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/prowler-cloud/prowler/master/README.md",
+        "title": "Prowler (open source, GitHub)",
+        "publisher": "Prowler project"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-23",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W4d, \"Start W4d\", 23 Dec 2026); practice-lead review to follow",
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Open-source project, named as an option with no partner claim (decision J11); its README was fetched from the project's official GitHub repository on 23 Dec 2026 and the statement's key terms were checked against it (W4d)."
     }
   ]
 }

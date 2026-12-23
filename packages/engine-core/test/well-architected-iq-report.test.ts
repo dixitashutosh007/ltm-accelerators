@@ -428,6 +428,20 @@ describe('Well-Architected IQ report: W4c re-check fixes (M1-M5)', () => {
   });
 });
 
+describe('Well-Architected IQ report: W4d technical execution for every finding', () => {
+  it('leaves no finding in any reference scenario without technical execution on each of its clouds', () => {
+    for (const [name, r] of Object.entries(RESULTS)) {
+      expect(executionGaps(r), name).toEqual([]);
+      for (const view of ['client', 'consultant'] as const) expect(docText(build(r, view)), `${name} ${view}`).not.toMatch(/to be confirmed in discovery/i);
+      expect(toCsv(wellArchitectedIqBacklog(r, 'consultant')), name).not.toMatch(/To be confirmed in discovery/);
+    }
+  });
+
+  it('no longer refuses a workshop client edition for missing technical execution (J8 lifted)', () => {
+    for (const r of Object.values(RESULTS)) expect(clientIssueBlockers(r).join(' ')).not.toMatch(/Technical execution is not yet written/);
+  });
+});
+
 describe('Well-Architected IQ report golden', () => {
   const actual = Object.fromEntries(Object.entries(RESULTS).map(([k, r]) => [k, outline(r)]));
   const file = join(__dirname, 'golden', 'well-architected-iq-report.json');

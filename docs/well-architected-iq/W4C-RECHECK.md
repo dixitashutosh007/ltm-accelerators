@@ -2,7 +2,7 @@
 
 **Date:** 23 Dec 2026. **What was checked:** the W4c fixes in commit 26e1850 ([W4C-REVIEW.md](W4C-REVIEW.md) section 5). The review pack was rendered with the internal-pilot marking for four scenarios: WS2, WS4, WS5 and WS10.
 **Who checked:** three practice-lead agents, each against their own W4c findings. Their raw reports are in [reviews/w4c-recheck/](reviews/w4c-recheck/): [cloud](reviews/w4c-recheck/cloud.md), [compliance](reviews/w4c-recheck/compliance.md) and [CIO test](reviews/w4c-recheck/cio.md). The leads advise; the owner decides.
-**Status:** decisions M1–M5 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026), and built the same day as W4c-4 (section 5). The client edition stays closed until counsel approves the notices, the owner releases the delivery library and W4d is built.
+**Status:** decisions M1–M5 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026), and built the same day as W4c-4 (section 5). W4d was built the same day (W4-DESIGN section 14). The client edition stays closed until counsel approves the notices and the owner releases the delivery library.
 
 ## 1. Verdict
 

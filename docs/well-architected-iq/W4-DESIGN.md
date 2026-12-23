@@ -1,6 +1,6 @@
 # Well-Architected IQ W4: report, design
 
-**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)); decisions J1–J13 accepted and the fixes built the same day (W4C-REVIEW section 5); re-check done ([W4C-RECHECK.md](W4C-RECHECK.md)); decisions M1–M5 accepted and built as W4c-4 the same day. Client editions stay closed by the J8 and J9 gates, with an internal-pilot override, until counsel approves the notices, the library is released and W4d completes the playbook.
+**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)); decisions J1–J13 accepted and the fixes built the same day (W4C-REVIEW section 5); re-check done ([W4C-RECHECK.md](W4C-RECHECK.md)); decisions M1–M5 accepted and built as W4c-4 the same day; W4d built 23 Dec 2026 (section 14), which lifts the J8 gate. Client editions stay closed by the J9 gate, with an internal-pilot override, until counsel approves the notices and the owner releases the delivery library.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), section 8 (output) and phase W4. **Builds on:** engine 0.4.0 and catalogue 0.5.1 ([W2-DESIGN.md](W2-DESIGN.md)), collector rules 0.5.0 ([W3-DESIGN.md](W3-DESIGN.md)).
 
 W4 turns a scored assessment into what the client receives:
@@ -291,3 +291,54 @@ The AI review (Layer 2) is not in W4 (decision H11).
 - The CIO challenge test on a WS2 and a WS4 report.
 - Counsel's review of the notice text, which is still pending.
 - Then W4d: playbook entries for the remaining 45 controls.
+
+## 14. W4d as built (23 Dec 2026)
+
+**What it adds.** Playbook entries for the other 45 controls, so that all 73 controls have technical execution on AWS, Azure, Google Cloud and OCI.
+
+| Item | Where | What it holds |
+|---|---|---|
+| Playbook 1.1.0 | `playbook/well-architected-iq.json` | 232 platform-level entries (94 from W4a, 138 new): 31 technical controls × 4 clouds, and 14 process controls with one `any` entry each. 53 of the 73 controls are technical |
+| Claims | `claims/claims-register.json` | CLM-WAF-098 to 243: 146 new provider claims (145 cited by the new entries, plus the Prowler claim cited by the W4a SEC-01 entries). The new entries also reuse 32 FinOps IQ claims and 23 W4a claims |
+| Tests | `test/well-architected-iq-w4a.test.ts`, `test/well-architected-iq-report.test.ts` | 5 new tests (below) |
+
+**Technical and process controls.**
+- **Technical (one entry per cloud):** OPS-05, OPS-09, SEC-03, SEC-04, SEC-05, SEC-06, SEC-08, SEC-11, REL-02, REL-05, REL-06, REL-08, REL-09, REL-11, PERF-04, PERF-05, PERF-07, PERF-08, COST-02, COST-05, COST-06, COST-09, SUS-02, AUTO-04, AUTO-05, AUTO-07, AIR-01, AIR-04, AIR-05, AIR-08 and AIR-09.
+- **Process (one `any` entry):** OPS-04, OPS-06, OPS-08, SEC-10, REL-07, REL-10, REL-12, PERF-02, PERF-06, COST-07, COST-08, SUS-03, AUTO-06 and AUTO-09. A process entry's owner role and effort match its delivery record.
+
+**Open-source options (decision J11).**
+- Open-source options are named where they fit: Prowler (security checks), Wazuh (detection and log analysis), Velero (Kubernetes backup), OpenTofu (infrastructure as code), Trivy and Sigstore cosign (supply chain), Gitleaks (secrets), Argo Rollouts (progressive delivery), Chaos Mesh and LitmusChaos (fault injection), Grafana k6 (load testing), Cloud Custodian (scheduling and policy), OpenLineage, MLflow, Backstage and OpenCost.
+- Prowler, Wazuh, Velero and OpenTofu are also added to the W4a entries for SEC-01, SEC-09, REL-03 and AUTO-01, the four areas J11 named.
+- **No commercial third-party product is named,** so no option can read as a partner claim. A test enforces this.
+- Each open-source option is sourced from its project's official GitHub README.
+
+**Sources.**
+- **How each page was checked.** Every provider page and project README was fetched on 23 Dec 2026, and each claim's key terms were checked against the page text. Pages that had moved were replaced with their current URLs.
+- **Pages that were not usable:**
+  - OCI Anomaly Detection is retired; its page says "no longer available". OCI's AUTO-07 entry therefore sends metrics and logs through Connector Hub to the estate's correlation platform.
+  - No current OCI page was found for canary releases in OCI DevOps or for rotating Vault secrets. OCI's OPS-05 entry uses OCI DevOps with Argo Rollouts on Kubernetes Engine, and its SEC-04 entry cites the existing OCI Vault claim.
+  - No native fault-injection service exists on Google Cloud or OCI, so those REL-09 entries use Chaos Mesh and LitmusChaos.
+- **Review date.** All new provider claims are volatile and due for review by 23 Mar 2027.
+
+**Collector and regions.**
+- A verification step names the collector only where a W3 collector rule reads that control on that cloud. The existing test checks this.
+- 25 new entries ask for regional availability to be confirmed, mainly AI, accelerator and disaster recovery services.
+
+**Effect on reports.**
+- The J8 gate is lifted: no critical or high finding in any reference scenario lacks technical execution. Before W4d, 8 scenarios had such gaps, including 11 findings in WS2.
+- "Technical options to be confirmed in discovery" no longer appears in any report or backlog.
+- The gate code stays, so that a future catalogue change that leaves a gap is caught again.
+- **Report golden file:** the only change is that `executionGaps` is now empty in those 8 scenarios. The engine golden file is unchanged.
+- **Page counts:** the WS2 client report grows from 55 to 66 pages, all of it in Appendix C (Technical execution). The body is still 20 pages and the executive brief still 4.
+
+**Tests.** 2,459 pass, plus 14 browser tests. The new tests check that:
+- all 73 controls are covered on all four clouds;
+- every control follows the technical or process entry rule;
+- the J11 open-source options are present and sourced;
+- no commercial third-party option is named;
+- no finding in any scenario lacks technical execution, and no workshop client edition is refused for it.
+
+**Still to do before a client edition.**
+- Counsel's review of the notices, including the M4 data notice.
+- The owner's release of delivery library 1.2.0 (the J9 gate).
+- **Recommended:** a cloud practice-lead review of the 138 new entries, as W4c did for W4a's.

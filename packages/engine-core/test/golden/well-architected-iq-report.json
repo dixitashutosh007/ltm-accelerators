@@ -113,12 +113,7 @@
     "capacity": [
       "Head of site reliability engineering q2 4"
     ],
-    "executionGaps": [
-      "SEC-05",
-      "SEC-03",
-      "SEC-11",
-      "REL-10"
-    ],
+    "executionGaps": [],
     "decisions": [
       "Find out where audit logs go and who watches for threats",
       "Find out when disaster recovery was last tested and what it showed",
@@ -351,19 +346,7 @@
       "Head of cloud platform q4 5",
       "FinOps lead q4 5"
     ],
-    "executionGaps": [
-      "SEC-04",
-      "REL-11",
-      "SEC-03",
-      "OPS-04",
-      "COST-02",
-      "REL-02",
-      "SEC-08",
-      "SEC-11",
-      "REL-10",
-      "SEC-06",
-      "AIR-01"
-    ],
+    "executionGaps": [],
     "decisions": [
       "Block public access to storage by default everywhere",
       "Agree recovery objectives for every critical workload with the business",
@@ -473,13 +456,7 @@
     "capacity": [
       "Head of engineering q2 4"
     ],
-    "executionGaps": [
-      "OPS-06",
-      "OPS-04",
-      "COST-02",
-      "SEC-08",
-      "SEC-06"
-    ],
+    "executionGaps": [],
     "decisions": [
       "Run an end-to-end disaster recovery test against the objectives every year",
       "Make an operational readiness review a condition of go-live",
@@ -1156,9 +1133,7 @@
       "F-01 OPS-04@aws S m1 quick win"
     ],
     "capacity": [],
-    "executionGaps": [
-      "OPS-04"
-    ],
+    "executionGaps": [],
     "decisions": [
       "Require a blameless review for every significant incident"
     ],
@@ -1431,9 +1406,7 @@
       "Enterprise architect q2 4",
       "Head of cloud platform q4 5"
     ],
-    "executionGaps": [
-      "COST-02"
-    ],
+    "executionGaps": [],
     "decisions": [
       "Set coverage and utilisation targets for commitment discounts",
       "Give every cost owner a budget with alerts and anomaly detection",
@@ -1585,9 +1558,7 @@
       "F-01 SEC-04@aws M m1"
     ],
     "capacity": [],
-    "executionGaps": [
-      "SEC-04"
-    ],
+    "executionGaps": [],
     "decisions": [
       "Ban secrets in code and move workloads to managed identities"
     ],
@@ -1705,9 +1676,7 @@
       "F-01 REL-12@aws M m4"
     ],
     "capacity": [],
-    "executionGaps": [
-      "REL-12"
-    ],
+    "executionGaps": [],
     "decisions": [
       "Make recovery independent of the services that may have failed"
     ],
@@ -1875,9 +1844,7 @@
       "Head of cloud platform q2 4",
       "Head of cloud platform q4 5"
     ],
-    "executionGaps": [
-      "COST-02"
-    ],
+    "executionGaps": [],
     "decisions": [
       "Make every team accountable for the cloud spend it causes",
       "Set coverage and utilisation targets for commitment discounts",
