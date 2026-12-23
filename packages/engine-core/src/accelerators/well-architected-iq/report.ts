@@ -185,7 +185,7 @@ export function executionGaps(result: WaiqResult): string[] {
 export function clientIssueBlockers(result: WaiqResult): string[] {
   const out: string[] = [];
   if (N.counselReview !== 'approved') out.push('Counsel has not yet approved the notice text.');
-  if ((WAIQ_DELIVERY as any).status !== 'released') out.push(`The delivery library (${WAIQ_DELIVERY.catalogueVersion}) is a draft; the owner releases it before a client edition is issued.`);
+  if (WAIQ_DELIVERY.status !== 'released' || WAIQ_DELIVERY.signOff?.version !== WAIQ_DELIVERY.catalogueVersion) out.push(`The delivery library (${WAIQ_DELIVERY.catalogueVersion}) is a draft; the owner releases it before a client edition is issued.`);
   if (result.mode === 'workshop') {
     const gaps = executionGaps(result);
     if (gaps.length) out.push(`Technical execution is not yet written for ${gaps.length} critical or high ${plural(gaps.length, 'finding', 'findings')}: ${gaps.join(', ')}.`);

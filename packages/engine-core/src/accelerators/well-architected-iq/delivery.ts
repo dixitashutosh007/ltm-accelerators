@@ -39,6 +39,8 @@ export interface DeliveryLibrary {
   catalogueVersion: string;
   status: string;
   statusAsOf: string;
+  /** The owner's release (J9): a client edition needs status released and a sign-off for this version. */
+  signOff?: { version: string; by: string; on: string; note: string };
   note: string;
   claimIds: string[];
   effortScale: Record<Effort, { durationMonths: [number, number] }>;

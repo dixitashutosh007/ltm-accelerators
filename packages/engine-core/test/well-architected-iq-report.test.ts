@@ -222,7 +222,13 @@ describe('Well-Architected IQ report: rules', () => {
     const r = RESULTS['WS10 realistic mid-maturity estate, one cloud'];
     const blockers = clientIssueBlockers(r);
     expect(blockers.join(' ')).toMatch(/Counsel has not yet approved/);
-    expect(blockers.join(' ')).toMatch(/delivery library \(1\.1\.0\) is a draft/);
+    // Library 1.2.0 released by the owner on 23 Dec 2026; counsel's approval is the gate left (J9).
+    expect(blockers.join(' ')).not.toMatch(/delivery library/);
+    const draft = structuredClone(WAIQ_DELIVERY);
+    Object.assign(WAIQ_DELIVERY, { status: 'draft' });
+    try { expect(clientIssueBlockers(r).join(' ')).toMatch(/delivery library \(1\.2\.0\) is a draft/); } finally { Object.assign(WAIQ_DELIVERY, { status: draft.status }); }
+    Object.assign(WAIQ_DELIVERY, { signOff: { ...draft.signOff!, version: '1.1.0' } });
+    try { expect(clientIssueBlockers(r).join(' ')).toMatch(/is a draft/); } finally { Object.assign(WAIQ_DELIVERY, { signOff: draft.signOff }); }
     if (executionGaps(r).length) expect(blockers.join(' ')).toMatch(/Technical execution is not yet written/);
     const unmarked = wellArchitectedIqReport(r, { ...OPTS, view: 'client' });
     expect(checkWellArchitectedIqReport(unmarked, r, 'client', TODAY).failures.map(f => f.detail)).toContain(`required notice missing: "${PILOT_MARK}"`);

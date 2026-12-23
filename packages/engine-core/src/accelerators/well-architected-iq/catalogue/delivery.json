@@ -1,8 +1,14 @@
 {
-  "catalogueVersion": "1.1.0",
-  "status": "draft",
+  "catalogueVersion": "1.2.0",
+  "status": "released",
   "statusAsOf": "2026-12-23",
-  "note": "Delivery library (W4a, decision H6): for each control, the owner role, effort, dependencies, milestone, KPI, key risk, the decision it asks of the CIO, the offering it maps to, and the first action when the answer was Unknown. Effort, duration and waves are LTM planning estimates (CLM-WAF-014); the practice leads review the records in W4c. 1.1.0 (W4c review, owner decisions J1-J13, 23 Dec 2026): each record gains the finding stated as a gap, a written action, and an interim action that can start in the first wave when the full fix waits on a prerequisite (J2). REL-04 depends on REL-01 only. Readiness and resilience implementation work map to their own offerings (G2, G3). 1.2.0 (23 Dec 2026): gap titles, actions and first steps revised after the cloud lead's W4c re-check; awaiting the owner's release.",
+  "signOff": {
+    "version": "1.2.0",
+    "by": "product owner",
+    "on": "2026-12-23",
+    "note": "Released by the product owner (\"Release library 1.2.0\", 23 Dec 2026) after the W4d-2 fixes were built (docs/well-architected-iq/W4D-REVIEW.md, decisions P1-P12), as the W4d review recommended. Client editions stay closed until counsel approves the notices (J9)."
+  },
+  "note": "Delivery library (W4a, decision H6): for each control, the owner role, effort, dependencies, milestone, KPI, key risk, the decision it asks of the CIO, the offering it maps to, and the first action when the answer was Unknown. Effort, duration and waves are LTM planning estimates (CLM-WAF-014); the practice leads review the records in W4c. 1.1.0 (W4c review, owner decisions J1-J13, 23 Dec 2026): each record gains the finding stated as a gap, a written action, and an interim action that can start in the first wave when the full fix waits on a prerequisite (J2). REL-04 depends on REL-01 only. Readiness and resilience implementation work map to their own offerings (G2, G3). 1.2.0 (23 Dec 2026): gap titles, actions and first steps revised after the cloud lead's W4c re-check; owner and effort aligned with FinOps IQ for COST-05, COST-06, COST-09 and SUS-02, and REL-09 mapped to OFF.RES.IMPLEMENT (W4d review, P5 and P10). Released by the owner on 23 Dec 2026.",
   "claimIds": [
     "CLM-WAF-014"
   ],
@@ -1170,6 +1176,5 @@
       "offering": "OFF.AI.PLATFORM",
       "unknownAction": "Find out how AI applications are monitored in production"
     }
-  ],
-  "version": "1.2.0"
+  ]
 }

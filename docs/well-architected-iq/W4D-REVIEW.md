@@ -2,7 +2,7 @@
 
 **Date:** 23 Dec 2026. **Reviewed:** commit d7ba673, the 138 playbook entries added in W4d (W4-DESIGN section 14), and the open-source options added to SEC-01, SEC-09, REL-03 and AUTO-01 (decision J11).
 
-**Status:** decisions P1–P12 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026), and built as W4d-2 the same day (section 6).
+**Status:** decisions P1–P12 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026), and built as W4d-2 the same day (section 6). Delivery library 1.2.0 released by the owner the same day ("Release library 1.2.0"), as the gate recommendation advised.
 
 **Reviewers.** Four practice-lead agents, each on its own domain, advising the owner and not signing off. Their reports are filed in `reviews/w4d/`:
 
