@@ -132,7 +132,7 @@ export function checkCostIqReport(doc: ReportDocument, input: CostIqReportInput,
  */
 export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqResult, view: View, today: string): CheckResult {
   const brief = result.mode === 'executive';
-  const body = brief ? ['summary', 'posture', 'priorities', 'roadmap', 'help', 'methodology'] : ['summary', 'posture', 'assessment', 'compliance', 'priorities', 'roadmap', 'help', 'methodology'];
+  const body = brief ? ['summary', 'posture', 'priorities', 'roadmap', 'help', 'methodology'] : ['summary', 'posture', 'assessment', 'compliance', 'roadmap', 'help', 'methodology'];
   const appendices = brief ? [] : ['findings', 'alignment', 'execution', 'calculation', 'assumptions', 'sources'];
   const overlays = result.coverage.overlaysNotApplied.length > 0;
   const gcc = result.notices.some(n => n.id === 'gcc-not-covered');
@@ -142,6 +142,7 @@ export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqRe
     requiredSections: [...body, ...appendices, ...(view === 'consultant' ? ['sow', 'consultant'] : [])],
     requiredNotices: [
       'not a compliance verdict', 'LTM planning estimates', 'Regulatory and industry requirements are not assessed', 'Oman, Bahrain and Kuwait are not covered by this module',
+      'Public cloud only', 'data protection rights',
       ...(brief ? ['Indicative view'] : []), ...(overlays ? ['Recorded but not applied'] : []), ...(gcc ? ['take local legal advice'] : []),
       ...(items.some(i => i.beyondHorizon) ? ['Beyond month 18'] : []), ...(closed ? [PILOT_MARK] : [])
     ],
@@ -150,6 +151,16 @@ export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqRe
     ids: { pattern: WAIQ_IDS, clientBannedIn: [...body, ...appendices] },
     reconcile: () => {
       const out: string[] = [];
+      // The client edition names its preparer and reviewer (W4c re-check M3).
+      if (view === 'client' && !/; reviewed by \S/.test(doc.meta.preparedBy)) out.push('the client edition must name its preparer and reviewer');
+      // Verdict words stay out of the consultant edition too (W4c re-check H1).
+      if (view === 'consultant') { const t = reportText(doc); for (const re of WAIQ_VERDICT) if (re.test(t)) out.push(`the consultant edition carries a verdict word (${re.source})`); }
+      // With scores withheld, the routes may not say "below target" or name a level (C6, as printed).
+      if (!result.overall.sufficient) {
+        const help = doc.sections.find(x => x.id === 'help');
+        const t = help ? reportText({ meta: doc.meta, sections: [help] }) : '';
+        if (/below target|\blevel \d/i.test(t)) out.push('How LTM can help says "below target" or names a level while scores are withheld');
+      }
       const ids = items.map(i => i.id);
       if (new Set(ids).size !== ids.length) out.push('a finding appears more than once in the plan');
       const fs = new Set(result.findings.map(f => `${f.control}@${f.clouds.join('+')}`));
@@ -168,7 +179,7 @@ export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqRe
         for (const a of i.after) {
           const p = items.find(x => x.id === a);
           if (!p) out.push(`${i.id}: prerequisite ${a} is not in the plan`);
-          else if (full < p.startMonth + p.durationMonths[0]) out.push(`${i.id}: starts before ${a} is expected to reach its milestone`);
+          else if (full < (p.interim ? p.interim.fullFixMonth : p.startMonth) + p.durationMonths[0]) out.push(`${i.id}: starts before ${a} is expected to reach its milestone`);
           else if (!p.clouds.some(c => i.clouds.includes(c))) out.push(`${i.id}: depends on ${a}, which shares no cloud with it`);
         }
       }
@@ -179,15 +190,18 @@ export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqRe
   }, today);
 }
 
+/** Verdict words no edition carries (W4c H1). */
+const WAIQ_VERDICT = [/(?<!non-)\bcompliant\b/i, /\bnon-compliant\b/i, /meets the requirements of/i];
 /** Text the client edition, the backlog and the SOW never carry (W4c H1, D1). */
 const WAIQ_FORBIDDEN = [/\b(?:AWS|AZ|GCP|OCI)-[A-Z]+-\d{2}\b/, /\bdisagreement/i, /indicative scope/i, /(?<!non-)\bcompliant\b/i, /\bnon-compliant\b/i, /meets the requirements of/i];
 const WAIQ_IDS = /\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b|\((?:[KVRDEHJ]\d{1,2}|W-D\d+)\)|\b[A-Z]{2,5}-\d{2}@/;
 
 /** The backlog file: its notice line, the language checks and, in the client file, no control IDs (D1). */
-export function checkWellArchitectedIqBacklog(b: Backlog & { preface?: string }, view: View, today: string): CheckResult {
+export function checkWellArchitectedIqBacklog(b: Backlog & { preface?: string }, view: View, today: string, opts: { pilot?: boolean } = {}): CheckResult {
   return runReportChecks(backlogDocument(b, view), view, {
     requiredSections: ['backlog'],
-    requiredNotices: [BACKLOG_NOTICE],
+    // A pilot backlog says so on its first line (W4c re-check R5).
+    requiredNotices: [BACKLOG_NOTICE, ...(opts.pilot ? [PILOT_MARK] : [])],
     resolve: () => undefined,
     clientForbidden: WAIQ_FORBIDDEN,
     ids: { pattern: WAIQ_IDS, clientBannedIn: ['backlog'] }
@@ -201,6 +215,12 @@ export function checkWellArchitectedIqSow(doc: ReportDocument, result: WaiqResul
     requiredNotices: ['subject to contract'],
     resolve: field => resolveWaiqTrace(result, 'consultant', field),
     // The SOW goes to the client's procurement team, so it carries no internal plan IDs or verdict words (D3, H1).
-    reconcile: () => { const t = reportText(doc); return [...WAIQ_FORBIDDEN.slice(3), /\b[A-Z]{2,5}-\d{2}@/].flatMap(re => { const m = t.match(re); return m ? [`the SOW says "${m[0]}"`] : []; }); }
+    reconcile: () => {
+      const t = reportText(doc);
+      const out = [...WAIQ_FORBIDDEN.slice(3), /\b[A-Z]{2,5}-\d{2}@/].flatMap(re => { const m = t.match(re); return m ? [`the SOW says "${m[0]}"`] : []; });
+      // A Sovereign IQ route for a Gulf market carries the coverage caveat (W4c re-check N4).
+      if (result.notices.some(n => n.id === 'gcc-not-covered') && /Sovereign IQ/.test(t) && !/take local legal advice/.test(t)) out.push('the SOW routes to Sovereign IQ without the Gulf coverage caveat');
+      return out;
+    }
   }, today);
 }

@@ -1,6 +1,6 @@
 # Well-Architected IQ W4: report, design
 
-**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)); decisions J1–J13 accepted and the fixes built the same day (W4C-REVIEW section 5); re-check done ([W4C-RECHECK.md](W4C-RECHECK.md)), decisions M1–M5 await the owner. Client editions stay closed by the J8 and J9 gates, with an internal-pilot override, until counsel approves the notices, the library is released and W4d completes the playbook.
+**Date:** 22 Dec 2026. **Status:** decisions H1–H12 accepted by the owner with the recommended defaults ("Accept all defaults", 22 Dec 2026). W4a built (section 12); W4b built (section 13); W4c review done 23 Dec 2026 ([W4C-REVIEW.md](W4C-REVIEW.md)); decisions J1–J13 accepted and the fixes built the same day (W4C-REVIEW section 5); re-check done ([W4C-RECHECK.md](W4C-RECHECK.md)); decisions M1–M5 accepted and built as W4c-4 the same day. Client editions stay closed by the J8 and J9 gates, with an internal-pilot override, until counsel approves the notices, the library is released and W4d completes the playbook.
 **Plan:** [PROPOSAL.md](PROPOSAL.md), section 8 (output) and phase W4. **Builds on:** engine 0.4.0 and catalogue 0.5.1 ([W2-DESIGN.md](W2-DESIGN.md)), collector rules 0.5.0 ([W3-DESIGN.md](W3-DESIGN.md)).
 
 W4 turns a scored assessment into what the client receives:

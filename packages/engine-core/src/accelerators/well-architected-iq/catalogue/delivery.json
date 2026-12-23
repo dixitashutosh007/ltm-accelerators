@@ -2,7 +2,7 @@
   "catalogueVersion": "1.1.0",
   "status": "draft",
   "statusAsOf": "2026-12-23",
-  "note": "Delivery library (W4a, decision H6): for each control, the owner role, effort, dependencies, milestone, KPI, key risk, the decision it asks of the CIO, the offering it maps to, and the first action when the answer was Unknown. Effort, duration and waves are LTM planning estimates (CLM-WAF-014); the practice leads review the records in W4c. 1.1.0 (W4c review, owner decisions J1-J13, 23 Dec 2026): each record gains the finding stated as a gap, a written action, and an interim action that can start in the first wave when the full fix waits on a prerequisite (J2). REL-04 depends on REL-01 only. Readiness and resilience implementation work map to their own offerings (G2, G3).",
+  "note": "Delivery library (W4a, decision H6): for each control, the owner role, effort, dependencies, milestone, KPI, key risk, the decision it asks of the CIO, the offering it maps to, and the first action when the answer was Unknown. Effort, duration and waves are LTM planning estimates (CLM-WAF-014); the practice leads review the records in W4c. 1.1.0 (W4c review, owner decisions J1-J13, 23 Dec 2026): each record gains the finding stated as a gap, a written action, and an interim action that can start in the first wave when the full fix waits on a prerequisite (J2). REL-04 depends on REL-01 only. Readiness and resilience implementation work map to their own offerings (G2, G3). 1.2.0 (23 Dec 2026): gap titles, actions and first steps revised after the cloud lead's W4c re-check; awaiting the owner's release.",
   "claimIds": [
     "CLM-WAF-014"
   ],
@@ -34,7 +34,7 @@
         1,
         3
       ],
-      "takes": "Critical findings; High findings on a control that caps its pillar; Unknown answers on a capping control, as a find-out action"
+      "takes": "Critical findings; High findings on a control that caps its pillar; and all find-out work for Unknown answers, in weeks 1-4 (critical, high and capping controls) or weeks 5-8 (the rest)"
     },
     {
       "id": "next",
@@ -58,8 +58,8 @@
   "records": [
     {
       "control": "OPS-01",
-      "gap": "Workloads and accounts lack a named owner",
-      "action": "Publish an owner tag standard, apply it to every production resource, and report untagged resources weekly",
+      "gap": "Ownership is not recorded in the cloud for every production workload and account",
+      "action": "Publish an owner tag standard, record an owner for every production account, apply the tag to every production resource that supports tags, and report untagged resources weekly",
       "ownerRole": "Head of cloud platform",
       "effort": "S",
       "dependsOn": [],
@@ -72,7 +72,7 @@
     },
     {
       "control": "OPS-02",
-      "gap": "Responsibilities across teams, suppliers and providers are not mapped",
+      "gap": "Responsibilities are not mapped for each cloud service across teams, suppliers and providers",
       "action": "Map who runs what for each cloud service across internal teams, suppliers and providers, and reflect it in supplier contracts and on-call rotas",
       "ownerRole": "Head of IT operations",
       "effort": "M",
@@ -86,7 +86,7 @@
     },
     {
       "control": "OPS-03",
-      "gap": "Logs, metrics and traces are not collected centrally or correlated",
+      "gap": "Logs, metrics and traces are not correlated across services in one place",
       "action": "Send logs, metrics and traces from every critical workload to one platform, so one request can be followed across services",
       "ownerRole": "Head of site reliability engineering",
       "effort": "M",
@@ -114,7 +114,7 @@
     },
     {
       "control": "OPS-05",
-      "gap": "Production changes are not small, checked and reversible",
+      "gap": "Production changes do not ship in small steps with automated health checks",
       "action": "Ship production changes for critical workloads in small steps with automated health checks and automatic rollback",
       "ownerRole": "Head of engineering",
       "effort": "M",
@@ -145,7 +145,7 @@
     },
     {
       "control": "OPS-07",
-      "gap": "The cloud estate does not sit in a governed landing zone",
+      "gap": "The landing zone does not cover every account with shared services held centrally",
       "action": "Place every account, subscription, project and compartment in a governed hierarchy, with shared identity, logging and networking held centrally",
       "ownerRole": "Head of cloud platform",
       "effort": "L",
@@ -159,7 +159,7 @@
     },
     {
       "control": "OPS-08",
-      "gap": "Operations are not measured and improved",
+      "gap": "Operational measures are not reviewed with the business and used to plan improvements",
       "action": "Review operational measures monthly with engineering and the business, and plan improvements from them",
       "ownerRole": "Head of IT operations",
       "effort": "S",
@@ -176,8 +176,8 @@
     },
     {
       "control": "OPS-09",
-      "gap": "Provider support and health alerts do not match workload criticality",
-      "action": "Match provider support plans to workload criticality, and route provider health events to the on-call team",
+      "gap": "Provider health events do not reach on-call, or support and escalation do not match workload criticality",
+      "action": "Match provider support plans to workload criticality, route provider health events to the on-call team, and agree a provider escalation path",
       "ownerRole": "Head of IT operations",
       "effort": "S",
       "dependsOn": [],
@@ -190,7 +190,7 @@
     },
     {
       "control": "SEC-01",
-      "gap": "No security baseline is measured across the clouds",
+      "gap": "The security baseline is not measured continuously in every account and cloud",
       "action": "Measure a written security baseline continuously in every account and cloud, and report it to leadership monthly",
       "ownerRole": "Chief information security officer",
       "effort": "M",
@@ -204,7 +204,7 @@
     },
     {
       "control": "SEC-02",
-      "gap": "Sign-in is not central, or strong authentication is not enforced for everyone",
+      "gap": "Not everyone signs in centrally with phishing-resistant MFA, or long-lived user keys remain",
       "action": "Move every user to the central identity provider with phishing-resistant multi-factor authentication, and remove long-lived user access keys",
       "ownerRole": "Chief information security officer",
       "effort": "M",
@@ -249,8 +249,8 @@
     },
     {
       "control": "SEC-05",
-      "gap": "Networks are flat or exposed to the internet",
-      "action": "Segment networks, close management ports to the internet, and put web-application and DDoS protection on internet entry points",
+      "gap": "Network exposure is not fully controlled at internet entry points and platform services",
+      "action": "Segment networks, close management ports to the internet, use private endpoints for platform services, and put web-application and DDoS protection on internet entry points",
       "ownerRole": "Head of cloud platform",
       "effort": "M",
       "dependsOn": [],
@@ -277,7 +277,7 @@
     },
     {
       "control": "SEC-07",
-      "gap": "Sensitive data is not encrypted under keys you control, or transit is not protected everywhere",
+      "gap": "Sensitive data is not encrypted under customer-managed keys, or transit is not protected everywhere",
       "action": "Enforce encryption in transit everywhere, use customer-managed keys with rotation for sensitive data, and log key use",
       "ownerRole": "Chief information security officer",
       "effort": "M",
@@ -305,8 +305,8 @@
     },
     {
       "control": "SEC-09",
-      "gap": "Audit logging and threat detection do not cover the whole estate",
-      "action": "Send audit logs from every account to a protected central store, and have a monitored team triage threat detections",
+      "gap": "Audit logs and threat detections are not complete, protected and monitored across the estate",
+      "action": "Send audit and sign-in logs from every account to a central store that workload administrators cannot change, turn on threat detection in every account, and have a monitored team triage the detections",
       "ownerRole": "Chief information security officer",
       "effort": "M",
       "dependsOn": [],
@@ -332,11 +332,11 @@
       "decision": "Exercise the security incident playbooks yearly, with legal and communications",
       "offering": "OFF.SEC.POSTURE",
       "unknownAction": "Collect the security incident playbooks and the date of the last exercise",
-      "interimAction": "Write down the regulator notice deadlines that apply and the people who must act on them"
+      "interimAction": "With legal and compliance, record the regulator notice deadlines that apply and who must act on each"
     },
     {
       "control": "SEC-11",
-      "gap": "Security checks are not built into development and the software supply chain",
+      "gap": "Security scanning and release gates do not cover every pipeline",
       "action": "Run code, dependency, image and infrastructure-code scanning in every pipeline, with release gates on critical findings",
       "ownerRole": "Head of engineering",
       "effort": "M",
@@ -413,7 +413,7 @@
     {
       "control": "REL-04",
       "gap": "Disaster recovery has not been shown to meet the objectives",
-      "action": "Run an end-to-end disaster recovery test that shows the recovery time and point objectives are met, at least yearly",
+      "action": "Run an end-to-end disaster recovery test against the recovery time and point objectives at least yearly, fix the gaps it finds, and re-test after the recovery strategy changes",
       "ownerRole": "Business continuity manager",
       "effort": "M",
       "dependsOn": [
@@ -429,7 +429,7 @@
     },
     {
       "control": "REL-05",
-      "gap": "Workloads do not scale with demand automatically",
+      "gap": "Not every critical tier scales automatically and has been load-tested to peak",
       "action": "Scale critical tiers automatically and load-test them to peak demand",
       "ownerRole": "Head of site reliability engineering",
       "effort": "S",
@@ -443,7 +443,7 @@
     },
     {
       "control": "REL-06",
-      "gap": "Service quotas and limits are not monitored with headroom",
+      "gap": "Quotas are not alerted before limits, or recovery-region quotas are not sized for failover",
       "action": "Alert before quotas and limits are reached, and size recovery-region quotas for failover",
       "ownerRole": "Head of cloud platform",
       "effort": "S",
@@ -457,7 +457,7 @@
     },
     {
       "control": "REL-07",
-      "gap": "Dependencies and failure modes are not mapped",
+      "gap": "Failure modes of critical workloads are not analysed and designed for",
       "action": "Map the dependencies of each critical workload, analyse failure modes and apply resilience patterns",
       "ownerRole": "Enterprise architect",
       "effort": "M",
@@ -488,7 +488,7 @@
     },
     {
       "control": "REL-09",
-      "gap": "Resilience is not tested by injecting faults",
+      "gap": "Fault injection is not run regularly, including in production",
       "action": "Run fault-injection experiments regularly, including in production, and fix what they find",
       "ownerRole": "Head of site reliability engineering",
       "effort": "M",
@@ -505,7 +505,7 @@
     },
     {
       "control": "REL-10",
-      "gap": "Concentration on one provider or region is not assessed, and exit is not planned",
+      "gap": "Exit plans for critical services are missing, or concentration on one provider or region is not assessed",
       "action": "Assess concentration on one provider or region and write exit plans for critical services",
       "ownerRole": "Enterprise architect",
       "effort": "M",
@@ -532,7 +532,7 @@
       "decision": "Fund recovery strategies that match the agreed objectives",
       "offering": "OFF.RES.IMPLEMENT",
       "unknownAction": "Find out what recovery strategy each critical workload uses",
-      "interimAction": "Compare the current recovery set-up of each critical workload with the agreed objectives and record the gaps"
+      "interimAction": "Record the current recovery set-up of each critical workload and the recovery time and point it can achieve, ready to compare with the objectives once they are agreed"
     },
     {
       "control": "REL-12",
@@ -553,7 +553,7 @@
     },
     {
       "control": "PERF-01",
-      "gap": "Performance targets are not set for critical user journeys",
+      "gap": "Performance targets are not set and measured for every critical user journey",
       "action": "Set performance targets for every critical user journey and measure them in production",
       "ownerRole": "Head of engineering",
       "effort": "S",
@@ -567,7 +567,7 @@
     },
     {
       "control": "PERF-02",
-      "gap": "Service and architecture choices are not tied to workload needs",
+      "gap": "Service and pattern choices are not documented and reviewed for every critical workload",
       "action": "Document service and pattern choices for critical workloads, preferring managed services where they meet the requirements",
       "ownerRole": "Enterprise architect",
       "effort": "M",
@@ -595,7 +595,7 @@
     },
     {
       "control": "PERF-04",
-      "gap": "Data stores are not designed or tuned for how they are used",
+      "gap": "Data stores are not tuned and monitored for query performance",
       "action": "Use caching, replicas and partitioning where needed, and monitor query performance",
       "ownerRole": "Head of engineering",
       "effort": "M",
@@ -626,7 +626,7 @@
     },
     {
       "control": "PERF-06",
-      "gap": "Performance is not tested before release",
+      "gap": "Performance tests do not run in pipelines with pass or fail against targets",
       "action": "Run performance tests in pipelines with pass or fail against the targets",
       "ownerRole": "Head of engineering",
       "effort": "M",
@@ -661,7 +661,7 @@
     },
     {
       "control": "PERF-08",
-      "gap": "Capacity is not planned ahead of known demand",
+      "gap": "Capacity for known demand is not forecast and reserved, including scarce types",
       "action": "Forecast capacity ahead of known demand and reserve it where needed, including scarce types",
       "ownerRole": "Head of cloud platform",
       "effort": "S",
@@ -675,7 +675,7 @@
     },
     {
       "control": "COST-01",
-      "gap": "Cloud spend is not allocated to accountable owners",
+      "gap": "Less than 85% of cloud spend is allocated to accountable owners",
       "action": "Allocate at least 85% of cloud spend to accountable owners, through enforced tags or account structure",
       "ownerRole": "FinOps lead",
       "effort": "M",
@@ -692,7 +692,7 @@
     },
     {
       "control": "COST-02",
-      "gap": "Budgets, forecasts and anomaly alerts are missing",
+      "gap": "Not every owner has a budget with alerts, or anomaly detection does not cover every account",
       "action": "Give every owner a budget with alerts, and route anomaly detection on all accounts to the owner",
       "ownerRole": "FinOps lead",
       "effort": "S",
@@ -709,7 +709,7 @@
     },
     {
       "control": "COST-03",
-      "gap": "Commitment discounts do not cover steady usage",
+      "gap": "Commitment discounts are not managed against written coverage and utilisation targets",
       "action": "Manage commitment discounts centrally against written coverage and utilisation targets, reviewed at least monthly",
       "ownerRole": "FinOps lead",
       "effort": "S",
@@ -723,7 +723,7 @@
     },
     {
       "control": "COST-04",
-      "gap": "Idle and orphaned resources are not removed regularly",
+      "gap": "Idle and orphaned resources are not removed at least monthly",
       "action": "Remove idle and orphaned resources at least monthly by routine, with owners accountable",
       "ownerRole": "FinOps lead",
       "effort": "S",
@@ -754,7 +754,7 @@
     },
     {
       "control": "COST-06",
-      "gap": "Storage is not tiered or expired by policy, and data transfer is not watched",
+      "gap": "Tiering and expiry policies do not cover every store, or transfer flows are not reviewed",
       "action": "Set tiering and expiry by policy on every store, including snapshots and backups, and review the largest transfer flows",
       "ownerRole": "FinOps lead",
       "effort": "S",
@@ -768,7 +768,7 @@
     },
     {
       "control": "COST-07",
-      "gap": "Cloud spend is not linked to business value",
+      "gap": "Unit costs are not defined and trended for every key product",
       "action": "Define unit costs for every key product and trend them at least monthly",
       "ownerRole": "FinOps lead",
       "effort": "M",
@@ -781,11 +781,11 @@
       "decision": "Link cloud spend to business value through unit costs",
       "offering": "OFF.FIN.OPTIMISE",
       "unknownAction": "Find out whether any unit costs exist for key products",
-      "interimAction": "Choose one key product and calculate its unit cost from the spend already allocated"
+      "interimAction": "Choose one key product and estimate its unit cost from the spend that can already be attributed to it"
     },
     {
       "control": "COST-08",
-      "gap": "Cost is not part of architecture decisions",
+      "gap": "Cost estimates are not required for every new workload and major change",
       "action": "Require and review a cost estimate for every new workload and major change",
       "ownerRole": "Enterprise architect",
       "effort": "S",
@@ -816,7 +816,7 @@
     },
     {
       "control": "SUS-01",
-      "gap": "Region choices do not weigh carbon",
+      "gap": "Carbon is not weighed in region choice for new workloads, or existing workloads are not reviewed",
       "action": "Record carbon alongside latency and compliance when choosing regions for new workloads, and review existing workloads",
       "ownerRole": "Sustainability lead",
       "effort": "S",
@@ -830,7 +830,7 @@
     },
     {
       "control": "SUS-02",
-      "gap": "Utilisation of production compute is not targeted",
+      "gap": "Utilisation targets are not set and tracked for every production workload",
       "action": "Set and track utilisation targets for every production workload",
       "ownerRole": "FinOps lead",
       "effort": "S",
@@ -878,7 +878,7 @@
     },
     {
       "control": "SUS-05",
-      "gap": "Cloud emissions are not measured or reported",
+      "gap": "Cloud emissions are not measured for every cloud, or not reported to leadership",
       "action": "Measure cloud emissions regularly for every cloud in scope and report them to leadership",
       "ownerRole": "Sustainability lead",
       "effort": "S",
@@ -892,7 +892,7 @@
     },
     {
       "control": "AUTO-01",
-      "gap": "Infrastructure is not defined in code",
+      "gap": "Less than 90% of infrastructure is defined in code",
       "action": "Define at least 90% of infrastructure in code, and detect console changes in production",
       "ownerRole": "Head of cloud platform",
       "effort": "L",
@@ -906,7 +906,7 @@
     },
     {
       "control": "AUTO-02",
-      "gap": "Applications and infrastructure do not ship through automated pipelines",
+      "gap": "Not every application and infrastructure change ships through a pipeline with short-lived credentials",
       "action": "Ship applications and infrastructure through pipelines with recorded approvals and short-lived federated credentials",
       "ownerRole": "Head of engineering",
       "effort": "M",
@@ -920,7 +920,7 @@
     },
     {
       "control": "AUTO-03",
-      "gap": "Guardrails are not enforced as policy as code",
+      "gap": "Guardrails are not applied across all accounts as versioned policy as code",
       "action": "Apply preventive and detective policies across all accounts, versioned in code",
       "ownerRole": "Head of cloud platform",
       "effort": "M",
@@ -934,7 +934,7 @@
     },
     {
       "control": "AUTO-04",
-      "gap": "Configuration drift is not detected or corrected",
+      "gap": "Configuration drift is not detected continuously and corrected through code",
       "action": "Detect drift on every pipeline run or continuously, and correct it through code",
       "ownerRole": "Head of cloud platform",
       "effort": "S",
@@ -951,7 +951,7 @@
     },
     {
       "control": "AUTO-05",
-      "gap": "Routine operations and known failures are handled by hand",
+      "gap": "Known failures are fixed by hand, not remediated automatically",
       "action": "Automate routine operations, and remediate known failures automatically from alerts",
       "ownerRole": "Head of site reliability engineering",
       "effort": "M",
@@ -968,7 +968,7 @@
     },
     {
       "control": "AUTO-06",
-      "gap": "Teams cannot provision approved patterns themselves",
+      "gap": "Self-service paths with guardrails do not cover most needs",
       "action": "Offer self-service paths with guardrails for the approved patterns that cover most needs",
       "ownerRole": "Head of cloud platform",
       "effort": "L",
@@ -982,18 +982,18 @@
       "decision": "Offer self-service paths for approved patterns",
       "offering": "OFF.AUTO.PLATFORM",
       "unknownAction": "Find out how teams get new environments today",
-      "interimAction": "Publish templates for the two most requested patterns, deployed through the existing pipeline"
+      "interimAction": "Publish templates for the two most requested patterns, deployed through an existing pipeline where one exists"
     },
     {
       "control": "AUTO-07",
-      "gap": "Operational events are not correlated with machine learning",
-      "action": "Use machine learning to correlate events and reduce noise across monitoring tools",
+      "gap": "Anomaly detection is not applied to key operational metrics",
+      "action": "Turn on anomaly detection for key operational metrics and route it to the on-call team",
       "ownerRole": "Head of site reliability engineering",
       "effort": "M",
       "dependsOn": [
         "OPS-03"
       ],
-      "milestone": "Machine learning correlates events and reduces noise across monitoring tools",
+      "milestone": "Anomaly detection runs on key operational metrics and reaches the on-call team",
       "kpi": "Alert volume reaching on-call, and share correlated into incidents",
       "risk": "Correlation hides an important alert",
       "decision": "Use machine learning to correlate operational events",
@@ -1004,11 +1004,11 @@
     {
       "control": "AUTO-08",
       "gap": "AI assistants and agents in operations are not governed",
-      "action": "Give each AI assistant or agent in operations its own scoped identity, log every action, and require human approval for production changes",
+      "action": "Limit AI assistants and agents in operations to read-only or suggestion use by permission; where one must make changes, give it its own scoped identity, log every action and require human approval for production changes",
       "ownerRole": "Chief information security officer",
       "effort": "S",
       "dependsOn": [],
-      "milestone": "Each AI assistant or agent in operations has its own scoped identity, every action is logged, and production changes need human approval",
+      "milestone": "AI assistants and agents in operations are read-only by permission, or have their own scoped identity, logged actions and human approval for production changes",
       "kpi": "Share of agents with a scoped identity, logged actions and human approval for production changes",
       "risk": "Agents gain broad permissions to make them useful",
       "decision": "Set rules for AI assistants and agents in operations before they scale",
@@ -1034,7 +1034,7 @@
     },
     {
       "control": "AIR-01",
-      "gap": "Data for AI is not governed, catalogued or of known quality",
+      "gap": "Data sets used by AI are not catalogued and owned, or lack quality measures and lineage",
       "action": "Catalogue the data sets AI uses, name their owners, and measure their quality and lineage",
       "ownerRole": "Head of data",
       "effort": "L",
@@ -1068,7 +1068,7 @@
     },
     {
       "control": "AIR-03",
-      "gap": "Where models run, and what happens to the data, is not controlled",
+      "gap": "Private network paths and a review of what AI services store are missing for sensitive use",
       "action": "Control where models run and what the service stores, with private network paths for sensitive use",
       "ownerRole": "Chief information security officer",
       "effort": "M",
@@ -1113,7 +1113,7 @@
     },
     {
       "control": "AIR-06",
-      "gap": "AI applications lack guardrails and misuse testing",
+      "gap": "Not every production AI application has guardrails and misuse testing",
       "action": "Configure guardrails for every production AI application, log blocked events, and test applications against misuse before release",
       "ownerRole": "Head of AI",
       "effort": "M",
@@ -1127,7 +1127,7 @@
     },
     {
       "control": "AIR-07",
-      "gap": "AI risk is not governed through a recognised framework",
+      "gap": "The AI risk framework is not applied to every use case, or the inventory does not match the cloud",
       "action": "Adopt a recognised AI risk framework, apply it to every use case, and keep an inventory that matches the AI services in the cloud",
       "ownerRole": "CIO",
       "effort": "M",
@@ -1141,7 +1141,7 @@
     },
     {
       "control": "AIR-08",
-      "gap": "AI costs are not visible per use case",
+      "gap": "AI costs are not allocated per use case with cost per request known",
       "action": "Allocate AI costs per use case and track cost per request",
       "ownerRole": "FinOps lead",
       "effort": "S",
@@ -1170,5 +1170,6 @@
       "offering": "OFF.AI.PLATFORM",
       "unknownAction": "Find out how AI applications are monitored in production"
     }
-  ]
+  ],
+  "version": "1.2.0"
 }

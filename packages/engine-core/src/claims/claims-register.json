@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "claims": [
     {
       "id": "CLM-SOV-001",
@@ -5762,22 +5762,22 @@
       "jurisdiction": "global",
       "statement": "AWS: EC2 Instance Savings Plans provide savings of up to 72% off On-Demand prices (similar to Standard Reserved Instances); Compute Savings Plans up to 66% (similar to Convertible Reserved Instances), applying across instance family, size, Region, operating system and tenancy and to Fargate and Lambda.",
       "source": {
-        "url": "https://aws.amazon.com/savingsplans/faq/",
-        "title": "AWS Savings Plans FAQs",
+        "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html",
+        "title": "Savings Plans and Reserved Instances (AWS Savings Plans User Guide)",
         "publisher": "Amazon Web Services",
         "secondaryUrls": [
-          "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html",
-          "https://docs.aws.amazon.com/en_us/whitepapers/latest/cost-optimization-reservation-models/savings-plans.html"
+          "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html",
+          "https://aws.amazon.com/savingsplans/faq/"
         ]
       },
       "verification": "V",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-23",
       "volatile": true,
       "clientVisible": true,
       "owner": "finops-cost-lead (agent); approver: product owner",
-      "lastReviewed": "2026-11-06",
-      "nextReview": "2027-01-12",
-      "notes": "Read at source on 6 Nov 2026: \"Savings Plans FAQ | Amazon Web Services\", https://aws.amazon.com/savingsplans/faq/ (no date; footer 2026): \"EC2 Instance Savings Plans provide the lowest prices, offering savings up to 72%\"; \"Compute Savings Plans ... help to reduce your costs by up to 66%\", \"(just like Convertible RIs)\"; EC2 Instance Savings Plans \"(just like Standard RIs)\". The Savings Plans User Guide page \"What are Savings Plans?\" confirms Compute Savings Plans apply across instance family, size, OS, tenancy and Region and to AWS Fargate and AWS Lambda. Maximum discounts on covered usage, not bill-level savings. Used as the LEV-01 upper rate for AWS (72%, or 66% where the client uses Compute Savings Plans). Corrects VALIDATION.md row 21."
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Re-sourced to the documentation page (W4c re-check H5, 23 Dec 2026). Read at source on 23 Dec 2026, sp-ris.html: \"Compute Savings Plans provide savings up to 66% off On-Demand, similar to Convertible RIs. Compute Savings Plans automatically reduce your cost on EC2 instance usage, Fargate, and Lambda. EC2 Instance Savings Plans offer savings up to 72% off of On-Demand, similar to Standard RIs\"; its comparison table shows Compute Savings Plans apply across instance family, size, tenancy, OS and Regions. what-is-savings-plans.html confirms the cross-family, size, OS, tenancy and Region application and Fargate and Lambda. Maximum discounts on covered usage, not bill-level savings. Used as the LEV-01 upper rate for AWS (72%, or 66% where the client uses Compute Savings Plans). Corrects VALIDATION.md row 21."
     },
     {
       "id": "CLM-FIN-061",
@@ -5887,16 +5887,19 @@
       "source": {
         "url": "https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview",
         "title": "Google Cloud: Committed use discounts overview",
-        "publisher": "Google Cloud"
+        "publisher": "Google Cloud",
+        "secondaryUrls": [
+          "https://cloud.google.com/compute/vm-instance-pricing"
+        ]
       },
       "verification": "V",
-      "checkedOn": "2026-11-06",
+      "checkedOn": "2026-12-23",
       "volatile": true,
       "clientVisible": true,
       "owner": "finops-cost-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-01-12",
-      "notes": "Re-read 6 Nov 2026 on the overview page (last updated 2026-11-03 UTC: 'up to 70%' memory-optimised, 'up to 55%' all other series, no per-term split) and on https://cloud.google.com/compute/vm-instance-pricing (1-year 'up to 37%'; 3-year 70% memory-optimised and 55% other). These are maxima, not rates for every series. LEV-01 upper rate for Google Cloud (55%; 70% only when the client states memory-optimised series dominate)."
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Re-read 23 Dec 2026 on the documentation page (last updated 2026-12-17 UTC): hardware commitments give \"a discount of up to 70% for memory-optimized machine series and a discount of up to 55% for all other machine series\". The one-year figure (up to 37%) is from the Compute Engine pricing page, read 6 Nov 2026. These are maxima, not rates for every series. LEV-01 upper rate for Google Cloud (55%; 70% only when the client states memory-optimised series dominate)."
     },
     {
       "id": "CLM-FIN-066",
@@ -8880,20 +8883,23 @@
       ],
       "kind": "provider",
       "jurisdiction": "global",
-      "statement": "Oracle Cloud Infrastructure is bought either Pay As You Go or under the Universal Credit annual commitment model: a prepaid amount drawn down by usage on eligible services in any region, with a discount on service prices; usage above the annual commitment is invoiced monthly in arrears at the order's rate card.",
+      "statement": "Oracle Cloud Infrastructure is bought either Pay As You Go, with no committed amount, or under an Oracle Cloud Universal Credits subscription with a monthly or annual commitment, whose commitment balance is drawn down by usage in each commitment period.",
       "source": {
-        "url": "https://www.oracle.com/cloud/universal-credits/",
-        "title": "Oracle Universal Credits",
-        "publisher": "Oracle"
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/subscriptions.htm",
+        "title": "Subscriptions (Oracle Cloud Infrastructure Documentation)",
+        "publisher": "Oracle",
+        "secondaryUrls": [
+          "https://www.oracle.com/cloud/universal-credits/"
+        ]
       },
       "verification": "V",
-      "checkedOn": "2026-10-22",
+      "checkedOn": "2026-12-23",
       "volatile": true,
       "clientVisible": true,
       "owner": "finops-cost-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-22",
-      "nextReview": "2027-01-20",
-      "notes": "Commercial terms; discount levels are negotiated and not published on this page. Fetched and read from the publisher's page on 2026-10-22 (docs.aws.amazon.com, learn.microsoft.com, docs.cloud.google.com, docs.oracle.com, cloud.ibm.com, alibabacloud.com, kubernetes.io, cncf.io, focus.finops.org, docs.snowflake.com, docs.databricks.com, docs.nvidia.com and knowledge.broadcom.com were reachable from this environment). Used by the platform playbook (src/playbook/finops-iq.json)."
+      "lastReviewed": "2026-12-23",
+      "nextReview": "2027-03-23",
+      "notes": "Re-sourced to the documentation page (W4c re-check H5, 23 Dec 2026), and the statement narrowed to what that page says. Read at source on 23 Dec 2026: the Subscriptions page lists \"Oracle Cloud Universal Credits subscriptions\", for which \"you can review commitment balances, consumption by service, and usage for each commitment period\"; \"Credit quantity and Fulfilled value are 0 for a Pay As You Go subscription, because there's no committed amount, and you're paying for what you use. For customers in monthly/annual commit plans, however, the billing schedule line entries add up to the value in these fields.\" The earlier wording on price discounts and invoicing of usage above the commitment came from the marketing page (secondary URL) and is not on the documentation page, so it was removed. Discount levels are negotiated and not published. Used by the platform playbooks (src/playbook/finops-iq.json, src/playbook/well-architected-iq.json)."
     },
     {
       "id": "CLM-FIN-212",

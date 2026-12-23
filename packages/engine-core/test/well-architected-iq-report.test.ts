@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { evaluateWellArchitectedIq, clientView, baseWave, type WaiqResult } from '../src/accelerators/well-architected-iq';
+import { evaluateWellArchitectedIq, clientView, baseWave, fullFixStart, RULES, type WaiqResult } from '../src/accelerators/well-architected-iq';
 import { wellArchitectedIqReport, wellArchitectedIqBacklog, wellArchitectedIqSow, resolveWaiqTrace, clientIssueBlockers, executionGaps, PRODUCT, PILOT_MARK, BACKLOG_NOTICE } from '../src/accelerators/well-architected-iq/report';
 import { WAIQ_DELIVERY } from '../src/accelerators/well-architected-iq/delivery';
 import { planId } from '../src/accelerators/well-architected-iq/plan';
@@ -23,7 +23,7 @@ import { SCENARIOS } from './fixtures/well-architected-iq-scenarios';
 import type { WaiqInput } from '../src/accelerators/well-architected-iq';
 
 const TODAY = '2026-12-22';
-const OPTS = { client: 'Example Client', preparedBy: 'LTM consultant', dataProvidedBy: 'Example Client' };
+const OPTS = { client: 'Example Client', preparedBy: 'A. Consultant', reviewedBy: 'B. Reviewer, Cloud practice', dataProvidedBy: 'Example Client' };
 const RESULTS = Object.fromEntries(Object.entries(SCENARIOS).map(([k, v]) => [k, evaluateWellArchitectedIq(v)])) as Record<string, WaiqResult>;
 /** Until counsel approves the notices and the library is released, a client edition is an internal pilot (J9). */
 const build = (r: WaiqResult, view: 'client' | 'consultant') => wellArchitectedIqReport(r, { ...OPTS, view, pilot: view === 'client' });
@@ -104,7 +104,8 @@ describe('Well-Architected IQ report: rules', () => {
     expect(ex.sections.map(s => s.id)).toEqual(['summary', 'posture', 'priorities', 'roadmap', 'help', 'methodology', 'sow', 'consultant']);
     const ws = build(RESULTS['WS10 realistic mid-maturity estate, one cloud'], 'consultant');
     expect(ws.meta.layout).toBeUndefined();
-    expect(ws.sections.map(s => s.id)).toEqual(['summary', 'posture', 'assessment', 'compliance', 'priorities', 'roadmap', 'help', 'methodology',
+    // The priority list is merged into the roadmap in workshop mode (M2).
+    expect(ws.sections.map(s => s.id)).toEqual(['summary', 'posture', 'assessment', 'compliance', 'roadmap', 'help', 'methodology',
       'findings', 'alignment', 'execution', 'calculation', 'assumptions', 'sources', 'sow', 'consultant']);
     expect(ws.sections.find(s => s.id === 'compliance')!.title).toBe('Framework alignment and coverage');
     expect(ws.sections.filter(s => !s.appendix).map(s => s.id)).not.toContain('execution');
@@ -131,7 +132,13 @@ describe('Well-Architected IQ report: rules', () => {
         for (const a of i.after) {
           const p = items.find(x => x.id === a)!;
           expect(p.clouds.some(c => i.clouds.includes(c)), `${i.id} after ${a}`).toBe(true);
-          expect(i.interim ? i.interim.fullFixMonth : i.startMonth, `${i.id} after ${a}`).toBeGreaterThanOrEqual(p.startMonth + p.durationMonths[0]);
+          // Timed from the prerequisite's full fix, not its first step (W4c re-check S3).
+          expect(fullFixStart(i), `${i.id} after ${a}`).toBeGreaterThanOrEqual(fullFixStart(p) + p.durationMonths[0]);
+        }
+        // A first step only when the full fix would start after the first wave (S2).
+        if (i.interim) expect(i.interim.fullFixMonth, i.id).toBeGreaterThan(3);
+        if (i.discovery) {
+          expect(i.startMonth, i.id).toBe(i.capsPillar || i.severity === 'Critical' || i.severity === 'High' ? 1 : 2);
         }
       }
     }
@@ -142,10 +149,9 @@ describe('Well-Architected IQ report: rules', () => {
       const items = RESULTS[k].delivery.items;
       for (const i of items.filter(x => x.control === 'REL-04' && x.severity === 'Critical' && !x.discovery)) {
         expect(i.wave, k).toBe('now');
-        if (i.after.length) {
-          expect(i.interim, k).not.toBeNull();
-          for (const a of i.after) expect(items.find(x => x.id === a)!.wave, `${k} ${a}`).toBe('now');
-        }
+        // The full fix starts in the first wave once its prerequisite allows, or a first step starts there (J2, S2).
+        expect(i.interim ? i.startMonth : fullFixStart(i), k).toBeLessThanOrEqual(3);
+        for (const a of i.after) expect(items.find(x => x.id === a)!.wave, `${k} ${a}`).toBe('now');
       }
     }
     expect(WAIQ_DELIVERY.records.find(d => d.control === 'REL-04')!.dependsOn).toEqual(['REL-01']);
@@ -158,7 +164,9 @@ describe('Well-Architected IQ report: rules', () => {
       expect(i.after).toEqual([]);
       expect(i.quickWin).toBe(false);
       expect(i.offering).toBe('OFF.CLOUD.DISCOVERY');
-      expect(i.wave).toBe(i.capsPillar ? 'now' : 'next');
+      // Find-out work runs in weeks 1-4 (critical, high, capping) or 5-8 (W4c re-check).
+      expect(i.wave).toBe('now');
+      expect(i.startMonth).toBe(i.capsPillar || i.severity === 'Critical' || i.severity === 'High' ? 1 : 2);
     }
     const d = build(r, 'consultant');
     expect(d.sections.find(s => s.id === 'roadmap')!.title).toBe('Discovery plan');
@@ -272,6 +280,153 @@ function outline(r: WaiqResult) {
     summary: text((d.sections[0].blocks[0] as any).segs)
   };
 }
+
+const pdfText = async (doc: ReportDocument, opts = {}) => {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await renderPdf(doc, opts)), verbosity: 0 }).promise;
+  const pages: string[] = [];
+  for (let n = 1; n <= pdf.numPages; n++) pages.push(await pdf.getPage(n).then(p => p.getTextContent()).then(t => (t.items as any[]).map(x => x.str).join(' ').replace(/\s+/g, ' ')));
+  return pages;
+};
+
+describe('Well-Architected IQ report: W4c re-check fixes (M1-M5)', () => {
+  it('recomputes every pillar score from the rules the report prints (R2, E1)', () => {
+    const W: any = (RULES as any).weakestLink;
+    for (const [name, r] of Object.entries(RESULTS)) {
+      for (const p of r.pillars.filter(x => x.rated && x.score != null && x.id !== 'AIR')) {
+        const ctls = r.controls.filter(c => c.pillar === p.id);
+        const per = new Map<string, { raw: number; cap: number | null }>();
+        for (const cl of r.clouds) {
+          const pc = p.byCloud[cl];
+          if (!pc?.rated) continue;
+          let sum = 0, wsum = 0;
+          const caps: number[] = [];
+          let atZero = 0;
+          for (const c of ctls) {
+            const cc = c.byCloud[cl];
+            if (!cc || cc.answer === 'na') continue;
+            const lvl = cc.scoredLevel ?? 0;
+            sum += c.weight * lvl; wsum += c.weight;
+            if (!c.capsPillar) continue;
+            // The printed rules: level 0 or Unknown caps at levels[0], level 1 at levels[1]; strict recovery; stacked.
+            for (const x of W.levels) if (lvl <= x.atOrBelow) caps.push(x.cap);
+            if (W.strict.controls.includes(c.id) && lvl <= W.strict.atOrBelow) caps.push(W.strict.cap);
+            if (lvl <= W.stacked.atOrBelow) atZero++;
+          }
+          if (atZero >= W.stacked.count) caps.push(W.stacked.cap);
+          const cap = caps.length ? Math.min(...caps) : null;
+          const raw = cap == null ? sum / wsum : Math.min(sum / wsum, cap);
+          per.set(cl, { raw, cap });
+          expect(Math.abs(raw - pc.score!), `${name} ${p.id} on ${cl}`).toBeLessThan(0.051);
+        }
+        const shares = r.clouds.filter(cl => per.has(cl)).map(cl => [cl, (r.cloudShares as any)[cl] ?? 0] as const);
+        const total = shares.reduce((t, [, v]) => t + v, 0);
+        const weight = (cl: string) => (total ? ((r.cloudShares as any)[cl] ?? 0) / total : 1 / shares.length);
+        const mean = shares.reduce((t, [cl]) => t + weight(cl) * per.get(cl)!.raw, 0);
+        // Combined: the lowest cap any rated cloud carries holds the pillar, except Cost (capped per cloud, then by share).
+        const lowest = Math.min(...[...per.values()].map(x => x.cap ?? Infinity));
+        const combined = p.id === 'COST' ? mean : Math.min(mean, lowest);
+        expect(Math.abs(combined - p.score!), `${name} ${p.id} combined`).toBeLessThan(0.051);
+      }
+    }
+    // The stacked rule is printed where the score is explained.
+    const doc = build(RESULTS['WS2 AWS and Azure estate, Azure weaker'], 'client');
+    const t = docText(doc);
+    expect(t).toContain(`two or more capping controls at level 0 or Unknown on one cloud hold the pillar there at ${W.stacked.cap} of 4`);
+    expect(t).toMatch(/capping controls at level 0 or Unknown on Microsoft Azure/);
+  });
+
+  it('never states an Unknown answer as a gap, and says "not yet known" for recovery when nothing is confirmed (R3, C6)', () => {
+    const r = RESULTS['WS5 every answer Unknown'];
+    for (const view of ['client', 'consultant'] as const) {
+      const d = build(r, view);
+      const t = docText(d);
+      expect(t).toMatch(/Not known: whether /);
+      const kpis = d.sections[0].blocks.find(b => b.kind === 'kpis') as any;
+      expect(kpis.items.map((k: any) => k.label)).toContain('Critical and high unknowns');
+      expect(t).toContain('not yet known; Resilience IQ assesses');
+      expect(t).not.toMatch(/Withheld\)/);
+      for (const i of r.delivery.items) expect(t).not.toContain(`${i.ref} ${i.gap}`);
+    }
+    const csv = wellArchitectedIqBacklog(r, 'client');
+    expect(csv.rows.every(row => String(row[4]).startsWith('Not known: whether '))).toBe(true);
+    expect(csv.rows.every(row => /^Weeks [15]–[48]$/.test(String(row[csv.header.indexOf('Start quarter')])) && row[csv.header.indexOf('Duration (months)')] === '1–2 weeks')).toBe(true);
+  });
+
+  it('gives the severity on each cloud where the clouds differ, and names the cloud on every roadmap row (R4, M2)', () => {
+    const r = RESULTS['WS2 AWS and Azure estate, Azure weaker'];
+    const doc = build(r, 'client');
+    const road = doc.sections.find(s => s.id === 'roadmap')!;
+    expect(doc.sections.map(s => s.id)).not.toContain('priorities');
+    const controls = [...new Set(r.delivery.items.map(i => i.control))];
+    const mixed = controls.find(ctl => new Set(r.delivery.items.filter(i => i.control === ctl).map(i => i.severity)).size > 1);
+    expect(mixed, 'WS2 has a control with different severities by cloud').toBeTruthy();
+    const t = docText(doc);
+    expect(t).toMatch(/Critical on Microsoft Azure; Medium on AWS|Critical on Microsoft Azure; Low on AWS|High on Microsoft Azure; (?:Medium|Low) on AWS/);
+    for (const b of road.blocks) if (b.kind === 'table') for (const row of b.rows) expect(text(row[2]), text(row[0])).toMatch(/AWS|Microsoft Azure/);
+    expect(t).toContain('Every critical and high finding is on Microsoft Azure');
+  });
+
+  it('prints a first step only when the full fix starts after the first quarter, with its reason (S2)', () => {
+    for (const r of Object.values(RESULTS)) for (const i of r.delivery.items.filter(x => x.interim)) {
+      expect(i.interim!.fullFixMonth).toBeGreaterThan(3);
+      const t = docText(build(r, 'consultant'));
+      expect(t).toMatch(new RegExp(`The full fix starts in quarter ${Math.ceil(i.interim!.fullFixMonth / 3)}`));
+    }
+  });
+
+  it('names the preparer and the reviewer, and the check refuses a client edition without them (M3)', () => {
+    const r = RESULTS['WS10 realistic mid-maturity estate, one cloud'];
+    const doc = build(r, 'client');
+    expect(doc.meta.preparedBy).toBe('A. Consultant; reviewed by B. Reviewer, Cloud practice');
+    expect(docText(doc)).toContain('Prepared by A. Consultant; reviewed by B. Reviewer, Cloud practice.');
+    const bare = wellArchitectedIqReport(r, { client: 'Example Client', preparedBy: 'LTM', dataProvidedBy: 'Example Client', view: 'client', pilot: true });
+    expect(checkWellArchitectedIqReport(bare, r, 'client', TODAY).failures.map(f => f.detail)).toContain('the client edition must name its preparer and reviewer');
+  });
+
+  it('marks a pilot backlog on its first line, and the check requires it (R5)', () => {
+    const r = RESULTS['WS10 realistic mid-maturity estate, one cloud'];
+    expect(clientIssueBlockers(r).length).toBeGreaterThan(0);
+    const pilot = wellArchitectedIqBacklog(r, 'client', { pilot: true });
+    expect(pilot.preface).toBe(`${PILOT_MARK}. ${BACKLOG_NOTICE}`);
+    expect(toCsv(pilot).replace(/^\uFEFF/, '').split(/\r?\n/)[0]).toContain(PILOT_MARK);
+    expect(checkWellArchitectedIqBacklog(pilot, 'client', TODAY, { pilot: true }).failures).toEqual([]);
+    expect(checkWellArchitectedIqBacklog(wellArchitectedIqBacklog(r, 'client'), 'client', TODAY, { pilot: true }).failures.map(f => f.detail).join(' ')).toContain(PILOT_MARK);
+    const doc = build(r, 'client');
+    expect(doc.meta.footer).toBe(`${PRODUCT} · ${PILOT_MARK} · Confidential`);
+  });
+
+  it('keeps every SOW offering in the PDF, even with 56 find-out tasks in one row, and marks pilot pages (R1, R5)', async () => {
+    const r = RESULTS['WS5 every answer Unknown'];
+    const sowDoc = wellArchitectedIqSow(r, OPTS);
+    const pages = await pdfText(sowDoc);
+    const all = pages.join(' ');
+    const tbl = sowDoc.sections[0].blocks.find(b => b.kind === 'table') as Extract<ReportDocument['sections'][0]['blocks'][0], { kind: 'table' }>;
+    for (const row of tbl.rows) expect(all, text(row[0])).toContain(text(row[0]).slice(0, 30));
+    expect(all).toMatch(/\d+ findings: F-01 to F-\d+/);
+    for (const p of pages) expect(p.trim().split(' ').length, 'no blank page').toBeGreaterThan(25);
+    const doc = build(RESULTS['WS10 realistic mid-maturity estate, one cloud'], 'client');
+    const marked = await pdfText(doc, { mark: PILOT_MARK });
+    for (const p of marked.slice(1)) expect(p).toContain(`${PILOT_MARK} · Example Client`);
+  }, 120_000);
+
+  it('carries the Gulf caveat on the SOW route to Sovereign IQ, and the scope line in the brief (N4, N8, J10)', () => {
+    const r = RESULTS['WS4 executive mode, estate, GCC bank'];
+    const sowT = docText(wellArchitectedIqSow(r, OPTS));
+    if (/Sovereign IQ/.test(sowT)) expect(sowT).toContain('take local legal advice');
+    const t = docText(build(r, 'client'));
+    expect(t).toContain('Cloud IQ assesses those estates; Sovereign IQ assesses where data and workloads may run, in the jurisdictions it covers.');
+    expect(t).not.toContain('Cloud IQ and Sovereign IQ cover those estates');
+    expect(t).toContain('data protection rights');
+  });
+
+  it('checks the consultant edition for verdict words too (H1)', () => {
+    const r = RESULTS['WS10 realistic mid-maturity estate, one cloud'];
+    const doc = build(r, 'consultant');
+    (doc.sections[0].blocks as any[]).push({ kind: 'paragraph', segs: ['The estate is compliant.'] });
+    expect(checkWellArchitectedIqReport(doc, r, 'consultant', TODAY).failures.map(f => f.detail).join(' ')).toMatch(/verdict word/);
+  });
+});
 
 describe('Well-Architected IQ report golden', () => {
   const actual = Object.fromEntries(Object.entries(RESULTS).map(([k, r]) => [k, outline(r)]));

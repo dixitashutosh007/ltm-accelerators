@@ -23,6 +23,8 @@ const setup = { mode: 'executive', scope: 'workload', clouds: ['aws', 'azure'], 
 const partial = { setup, answers: { 'REL-01-Q1': { value: 'o2' }, 'REL-04-Q1': { value: 'o3', evidence: 'document', document: 'DR test report, Oct 2026' } }, report: { client: 'Example Client' } };
 const all = Object.fromEntries(questionPlan(setup as any).questions.map(q => [q.id, { value: 'o1' }]));
 const complete = { ...partial, answers: { ...all, ...partial.answers } };
+/** A client-edition request before release: the internal pilot, with the named preparer and reviewer (W4c re-check M3). */
+const pilotReport = { client: 'Example Client', pilot: true, preparedBy: 'A. Consultant', reviewedBy: 'B. Reviewer, Cloud practice' };
 
 describe('well-architected-iq-report', () => {
   it('returns the consultant PDF, with the report checks passed', async () => {
@@ -39,9 +41,13 @@ describe('well-architected-iq-report', () => {
     expect(r.statusCode).toBe(409);
     expect(json(r).error).toBe('not_released');
     expect(json(r).details.join(' ')).toMatch(/Counsel has not yet approved/);
-    const p = await call(event({ ...complete, report: { client: 'Example Client', pilot: true } }, { view: 'client' }));
+    // The client edition names its preparer and reviewer, even as a pilot (M3).
+    const unnamed = await call(event({ ...complete, report: { client: 'Example Client', pilot: true } }, { view: 'client' }));
+    expect(unnamed.statusCode).toBe(409);
+    expect(json(unnamed).error).toBe('names_required');
+    const p = await call(event({ ...complete, report: pilotReport }, { view: 'client' }));
     expect(p.statusCode).toBe(200);
-    expect(String(p.headers!['Content-Disposition'])).toMatch(/-client\.pdf/);
+    expect(String(p.headers!['Content-Disposition'])).toMatch(/-client-internal-pilot\.pdf/);
     expect(String(p.headers!['X-Report-Checks'])).toMatch(/^pass /);
   }, 60_000);
 
@@ -61,8 +67,10 @@ describe('well-architected-iq-report', () => {
     expect(String(r.body).split('\r\n')[1]).toContain('Cloud data');
     expect(String(r.headers!['X-Report-Checks'])).toMatch(/^pass /);
     expect((await call(event(complete, { format: 'csv', view: 'client' }))).statusCode).toBe(409);
-    const c = await call(event({ ...complete, report: { client: 'Example Client', pilot: true } }, { format: 'csv', view: 'client' }));
+    const c = await call(event({ ...complete, report: pilotReport }, { format: 'csv', view: 'client' }));
     expect(c.statusCode).toBe(200);
+    expect(String(c.headers!['Content-Disposition'])).toMatch(/-client-internal-pilot\.csv/);
+    expect(String(c.body).split('\r\n')[0]).toContain('Internal pilot – not for issue. LTM planning estimates; not a compliance verdict; confidential.');
     expect(String(c.body).split('\r\n')[1]).not.toContain('Cloud data');
     expect(String(c.body)).not.toContain('DR test report');
     expect(String(c.body)).not.toMatch(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b/);
@@ -78,6 +86,7 @@ describe('well-architected-iq-report', () => {
   it('requires a client name and checks the logo', async () => {
     expect((await call(event({ ...partial, report: {} }))).statusCode).toBe(400);
     expect((await call(event({ ...partial, report: { client: 'x'.repeat(201) } }))).statusCode).toBe(400);
+    expect((await call(event({ ...partial, report: { client: 'A', reviewedBy: 'x'.repeat(121) } }))).statusCode).toBe(400);
     expect((await call(event({ ...partial, report: { client: 'A', clientLogo: 'data:image/svg+xml;base64,PHN2Zz4=' } }))).statusCode).toBe(400);
   });
 

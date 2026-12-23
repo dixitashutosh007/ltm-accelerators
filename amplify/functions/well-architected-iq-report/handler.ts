@@ -4,7 +4,7 @@
  *   POST /api/well-architected-iq/report?format=pdf|csv|sow&view=client|consultant
  * (sow: the statement of work draft as a PDF, consultant only.)
  * The body is the assessment the page holds (set-up and answers, as for /api/evaluate/well-architected-iq) plus
- * `report: { client, clientLogo?, pilot? }`. Assessments are not stored (W2 decision D7), so the server scores the answers again,
+ * `report: { client, clientLogo?, preparedBy?, reviewedBy?, pilot? }`; the client edition needs both names (409 names_required). Assessments are not stored (W2 decision D7), so the server scores the answers again,
  * dated today, builds the report from that result, runs the report checks and returns the file. The client edition is
  * refused (409) until every asked question is answered and every override has a reason, and (409 not_released) until
  * counsel has approved the notices, the delivery library is released and, in workshop mode, every critical or high
@@ -16,7 +16,7 @@ import { randomUUID } from 'node:crypto';
 import { corsHeaders } from '../_shared/http';
 import { withAcceleratorAccess } from '../_shared/access';
 import { evaluateWellArchitectedIq, parseWellArchitectedIqInput, LIMITS } from '../../../packages/engine-core/src/accelerators/well-architected-iq';
-import { clientIssueBlockers, wellArchitectedIqBacklog, wellArchitectedIqReport, wellArchitectedIqSow } from '../../../packages/engine-core/src/accelerators/well-architected-iq/report';
+import { PILOT_MARK, clientIssueBlockers, wellArchitectedIqBacklog, wellArchitectedIqReport, wellArchitectedIqSow } from '../../../packages/engine-core/src/accelerators/well-architected-iq/report';
 import { checkWellArchitectedIqBacklog, checkWellArchitectedIqReport, checkWellArchitectedIqSow } from '../../../packages/engine-core/src/report-checks/accelerators';
 import { failureMessage } from '../../../packages/engine-core/src/report-checks';
 import { renderPdf } from '../../../packages/engine-core/src/report/pdf';
@@ -25,11 +25,12 @@ import { toCsv } from '../../../packages/engine-core/src/report/csv';
 const FORMATS = new Set(['pdf', 'csv', 'sow']);
 /** A PNG or JPEG logo as a data URL, up to about 100 KB, as FinOps IQ accepts. */
 const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
-export const REPORT_LIMITS = { clientName: 200, logoChars: 150_000 } as const;
+export const REPORT_LIMITS = { clientName: 200, personName: 120, logoChars: 150_000 } as const;
 const CONTROL = /[\u0000-\u001F\u007F]/g;
 
-const fileName = (client: string, date: string, view: string, ext: string, kind: string) =>
-  `well-architected-iq-${kind}-${client.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).toLowerCase() || 'assessment'}-${date}${view === 'client' ? '-client' : ''}.${ext}`;
+/** The file name; an internal-pilot copy says so in its name too (W4c re-check R5). */
+const fileName = (client: string, date: string, view: string, ext: string, kind: string, pilot = false) =>
+  `well-architected-iq-${kind}-${client.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).toLowerCase() || 'assessment'}-${date}${view === 'client' ? '-client' : ''}${pilot ? '-internal-pilot' : ''}.${ext}`;
 
 const consultantEmail = (event: APIGatewayProxyEventV2): string | undefined => {
   const claims = (event.requestContext as any)?.authorizer?.jwt?.claims;
@@ -63,6 +64,12 @@ const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResu
     if (logo !== undefined && logo !== null && logo !== '' && (typeof logo !== 'string' || logo.length > REPORT_LIMITS.logoChars || !LOGO.test(logo)))
       return respond(400, { ok: false, error: 'report.clientLogo: expected a PNG or JPEG image up to about 100 KB' });
 
+    // The named preparer and reviewer (W4c re-check M3): optional strings, required for the client edition.
+    const person = (v: unknown) => (typeof v === 'string' ? v.replace(CONTROL, ' ').trim() : '');
+    const preparedBy = person(report.preparedBy), reviewedBy = person(report.reviewedBy);
+    if (preparedBy.length > REPORT_LIMITS.personName || reviewedBy.length > REPORT_LIMITS.personName)
+      return respond(400, { ok: false, error: `report.preparedBy and report.reviewedBy: up to ${REPORT_LIMITS.personName} characters` });
+
     const assessmentJson = JSON.stringify(assessment);
     const parsed = parseWellArchitectedIqInput({ ...assessment, assessedOn: new Date().toISOString().slice(0, 10) }, { bodyBytes: Buffer.byteLength(assessmentJson, 'utf-8') });
     if (!parsed.ok) return respond(400, { ok: false, error: 'Invalid assessment payload.', details: parsed.errors.slice(0, 20) });
@@ -75,23 +82,32 @@ const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResu
     if (view === 'client' && blockers.length && !pilot)
       return respond(409, { ok: false, error: 'not_released', message: 'The client edition is not yet released. Tick "Internal pilot" for an edition marked not for issue.', details: blockers });
 
+    if (view === 'client' && (!preparedBy || !reviewedBy))
+      return respond(409, { ok: false, error: 'names_required', message: 'Add "Prepared by" and "Reviewed by" before producing the client edition.' });
+
     const date = result.assessedOn;
+    const pilotCopy = view === 'client' && pilot && blockers.length > 0;
     if (format === 'csv') {
-      const backlog = wellArchitectedIqBacklog(result, view);
-      const checkedCsv = checkWellArchitectedIqBacklog(backlog, view, date);
+      const backlog = wellArchitectedIqBacklog(result, view, { pilot });
+      const checkedCsv = checkWellArchitectedIqBacklog(backlog, view, date, { pilot: pilotCopy });
       if (checkedCsv.status === 'fail') {
         console.error('[WellArchitectedIqReport] backlog checks failed', { requestId, view, failures: checkedCsv.failures });
         return respond(422, { ok: false, error: 'report_checks_failed', message: failureMessage(checkedCsv), failures: checkedCsv.failures });
       }
       return {
         statusCode: 200,
-        headers: { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fileName(client, date, view, 'csv', 'backlog')}"`, 'Cache-Control': 'no-store', 'X-Report-Checks': `pass ${checkedCsv.checks.join(' ')}` },
+        headers: { ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${fileName(client, date, view, 'csv', 'backlog', pilotCopy)}"`, 'Cache-Control': 'no-store', 'X-Report-Checks': `pass ${checkedCsv.checks.join(' ')}` },
         body: toCsv(backlog)
       };
     }
 
     const email = consultantEmail(event);
-    const opts = { client, dataProvidedBy: client, preparedBy: view === 'consultant' && email ? `LTM consultant (${email})` : 'LTM', ...(logo ? { clientLogo: logo } : {}) };
+    const opts = {
+      client, dataProvidedBy: client,
+      preparedBy: preparedBy || (view === 'consultant' && email ? `LTM consultant (${email})` : 'LTM'),
+      ...(reviewedBy ? { reviewedBy } : {}),
+      ...(logo ? { clientLogo: logo } : {})
+    };
     const doc = format === 'sow' ? wellArchitectedIqSow(result, opts) : wellArchitectedIqReport(result, { ...opts, view, pilot });
     // Report checks (REPORT-VALIDATION.md): a report that fails any check is not issued.
     const checked = format === 'sow' ? checkWellArchitectedIqSow(doc, result, date) : checkWellArchitectedIqReport(doc, result, view, date);
@@ -99,10 +115,10 @@ const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResu
       console.error('[WellArchitectedIqReport] report checks failed', { requestId, view, failures: checked.failures });
       return respond(422, { ok: false, error: 'report_checks_failed', message: failureMessage(checked), failures: checked.failures });
     }
-    const pdf = await renderPdf(doc);
+    const pdf = await renderPdf(doc, pilotCopy && format !== 'sow' ? { mark: PILOT_MARK } : {});
     return {
       statusCode: 200,
-      headers: { ...headers, 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileName(client, date, view, 'pdf', format === 'sow' ? 'sow-draft' : 'report')}"`, 'Cache-Control': 'no-store', 'X-Report-Checks': `pass ${checked.checks.join(' ')}` },
+      headers: { ...headers, 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileName(client, date, view, 'pdf', format === 'sow' ? 'sow-draft' : 'report', pilotCopy && format !== 'sow')}"`, 'Cache-Control': 'no-store', 'X-Report-Checks': `pass ${checked.checks.join(' ')}` },
       body: pdf.toString('base64'),
       isBase64Encoded: true
     };

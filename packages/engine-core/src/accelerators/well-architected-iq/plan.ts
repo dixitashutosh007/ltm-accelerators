@@ -82,9 +82,9 @@ const REGULATED = ['bfsi', 'healthcare', 'public-sector'];
 const HORIZON = 18;
 const CAPACITY_LIMIT = 3;
 
-/** The wave a finding's severity puts it in, before dependencies (H4). Unknown answers: Now on a capping control, else Next. */
+/** The wave a finding's severity puts it in, before dependencies (H4). Unknown answers are find-out work in weeks 1-8 (W4c re-check). */
 export function baseWave(f: Pick<Finding, 'severity' | 'capsPillar' | 'answer'>): WaveId {
-  if (f.answer === 'unknown') return f.capsPillar ? 'now' : 'next';
+  if (f.answer === 'unknown') return 'now';
   if (f.severity === 'Critical') return 'now';
   if (f.capsPillar && f.severity === 'High') return 'now';
   if (f.severity === 'High' || f.severity === 'Medium') return 'next';
@@ -93,6 +93,9 @@ export function baseWave(f: Pick<Finding, 'severity' | 'capsPillar' | 'answer'>)
 
 const waveOfMonth = (m: number): WaveId => WAIQ_DELIVERY.waves.find(w => m >= w.months[0] && m <= w.months[1])?.id ?? 'later';
 const waveStart = (w: WaveId) => WAIQ_DELIVERY.waves.find(x => x.id === w)!.months[0];
+const waveEnd = (w: WaveId) => WAIQ_DELIVERY.waves.find(x => x.id === w)!.months[1];
+/** The month the full fix starts: after the first step when there is one. */
+export const fullFixStart = (i: Pick<PlanItem, 'startMonth' | 'interim'>) => i.interim?.fullFixMonth ?? i.startMonth;
 
 export const planId = (f: Pick<Finding, 'control' | 'clouds'>) => `${f.control}@${f.clouds.join('+')}`;
 
@@ -120,13 +123,17 @@ export function deliveryPlan(findings: Finding[], pillars: PillarResult[], ctx: 
     const effort: Effort = discovery ? 'S' : d.effort;
     const durationMonths = (discovery ? [1, 1] : [...scale[effort].durationMonths]) as [number, number];
     // A prerequisite is ready at its start plus its lower duration: the milestone, not the latest finish (J2).
-    const ready = Math.max(0, ...prereqs.map(y => { const p = settle(y); return p.startMonth + p.durationMonths[0]; }));
+    // Timed from the prerequisite's full fix, not its first step (W4c re-check S3).
+    const ready = Math.max(0, ...prereqs.map(y => { const p = settle(y); return fullFixStart(p) + p.durationMonths[0]; }));
     const pulled = pulledBy.get(id) ?? [];
     const base = waveStart(pulled.length ? 'now' : baseWave(f));
     const quickWin = !discovery && (f.severity === 'Critical' || f.severity === 'High') && effort === 'S' && ready <= waveStart('now');
-    let startMonth = quickWin ? waveStart('now') : Math.max(base, ready);
+    // Find-out work is one to two weeks: critical, high and capping unknowns in weeks 1-4, the rest in weeks 5-8 (W4c re-check).
+    const urgentUnknown = f.capsPillar || f.severity === 'Critical' || f.severity === 'High';
+    let startMonth = discovery ? (urgentUnknown ? 1 : 2) : quickWin ? waveStart('now') : Math.max(base, ready);
     let interim: PlanItem['interim'] = null;
-    if (!discovery && f.severity === 'Critical' && startMonth > waveStart('now')) {
+    // A first step only when the full fix would start after the first wave (W4c re-check S2).
+    if (!discovery && f.severity === 'Critical' && startMonth > waveEnd('now')) {
       interim = { action: d.interimAction ?? d.unknownAction, fullFixMonth: startMonth };
       startMonth = waveStart('now');
     }
@@ -157,7 +164,10 @@ export function deliveryPlan(findings: Finding[], pillars: PillarResult[], ctx: 
   if (cost?.rated && cost.score !== null && cost.score < 2)
     routes.push({ id: 'REF.FINOPS_IQ', controls: uniq(ordered.filter(i => i.pillar === 'COST').map(i => i.control)), reason: 'Cost allocation, budgets or commitments need a fuller view.' });
   const rel = uniq(ordered.filter(i => RESILIENCE_CONTROLS.includes(i.control)).map(i => i.control));
-  if (rel.length) routes.push({ id: 'REF.RESILIENCE_IQ', controls: rel, reason: 'Recovery objectives, backups or disaster recovery testing are below target or not confirmed.' });
+  const relConfirmed = confirmed.some(i => RESILIENCE_CONTROLS.includes(i.control));
+  if (rel.length) routes.push({ id: 'REF.RESILIENCE_IQ', controls: rel, reason: relConfirmed
+    ? 'Recovery objectives, backups or disaster recovery testing are below target or not confirmed.'
+    : 'Recovery objectives, backups and disaster recovery testing are not yet known; Resilience IQ assesses business continuity and recovery in depth.' });
   const regulated = ctx.overlays.filter(o => o.kind === 'industry' && REGULATED.includes(o.value));
   const regions = ctx.overlays.filter(o => o.kind === 'region');
   if (regulated.length || regions.length)

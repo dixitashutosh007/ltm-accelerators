@@ -23,7 +23,7 @@ import { CLOUD_LABELS, INDUSTRY_LABELS, REGION_LABELS, RULES, type Cloud, type F
 import { clientView } from './client-view';
 import { catalogue } from './catalogue';
 import { WAIQ_OFFERINGS, WAIQ_PLAYBOOK, WAIQ_DELIVERY, playbookControl } from './delivery';
-import { planId, type PlanItem } from './plan';
+import { planId, fullFixStart, type PlanItem } from './plan';
 
 /** The working name in one place, so a rename is one change (H12). */
 export const PRODUCT = 'Well-Architected IQ';
@@ -41,6 +41,8 @@ const N: any = (RULES as any).notices;
 export interface WaiqReportOptions {
   client: string;
   preparedBy: string;
+  /** The LTM reviewer (W4c re-check M3); the endpoint requires it, with the preparer, for the client edition. */
+  reviewedBy?: string;
   dataProvidedBy: string;
   view: 'client' | 'consultant';
   clientLogo?: string;
@@ -62,15 +64,33 @@ const uniq = <T>(xs: T[]) => [...new Set(xs)];
 /** Engine text in the client edition loses internal codes: control IDs and design-decision references in brackets. */
 const CODES = /\s*\((?:(?:[A-Z]{2,4}-\d{2}|[A-Z]{1,2}\d{1,2}|W-D\d+)(?:,\s*|\s+and\s+)?)+\)/g;
 const CONTROL = new Map(catalogue.controls.map(x => [x.id, x]));
-const TITLE = new Map(catalogue.controls.map(x => [x.id, x.title.charAt(0).toLowerCase() + x.title.slice(1)]));
+/** A title as part of a sentence: the first letter lower case, unless the word is an acronym ("AI systems"). */
+const inSentence = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+const TITLE = new Map(catalogue.controls.map(x => [x.id, inSentence(x.title)]));
 /** Client text: bracketed codes go; a bare control ID that is part of the sentence becomes the control's name. */
 const clientText = (t: string) => String(t ?? '').replace(CODES, '').replace(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b/g, id => TITLE.get(id) ?? 'another control');
 const eng = (c: Ctx, t: string) => (c.client ? clientText(t) : String(t ?? ''));
 /** A control's name for works-well lines and appendices: the catalogue title. */
 const label = (c: Ctx, f: { control?: string; id?: string; title: string }) => (c.client ? f.title : `${f.title} (${f.control ?? f.id})`);
-/** A finding's name: its reference and its gap title (B2, J4); the consultant edition adds the control ID. */
-const fname = (c: Ctx, i: Pick<PlanItem, 'ref' | 'gap' | 'control'>) => (c.client ? `${i.ref} ${i.gap}` : `${i.ref} ${i.gap} (${i.control})`);
-const gapName = (c: Ctx, i: Pick<PlanItem, 'gap' | 'control'>) => (c.client ? i.gap : `${i.gap} (${i.control})`);
+/**
+ * A finding's title: its gap (B2), or for an Unknown answer a question, so an unconfirmed gap is never stated as fact
+ * (W4c re-check R3).
+ */
+export const findingTitle = (i: Pick<PlanItem, 'gap' | 'control' | 'discovery'>) => (i.discovery ? `Not known: whether ${TITLE.get(i.control) ?? i.control}` : i.gap);
+/** A finding's name: its reference and its title (J4); the consultant edition adds the control ID. */
+const fname = (c: Ctx, i: Pick<PlanItem, 'ref' | 'gap' | 'control' | 'discovery'>) => (c.client ? `${i.ref} ${findingTitle(i)}` : `${i.ref} ${findingTitle(i)} (${i.control})`);
+const gapName = (c: Ctx, i: Pick<PlanItem, 'gap' | 'control' | 'discovery'>) => (c.client ? findingTitle(i) : `${findingTitle(i)} (${i.control})`);
+/** The severity of a group of findings, by cloud when the clouds differ (W4c re-check R4): "Critical on Microsoft Azure; Medium on AWS". */
+function severityText(items: PlanItem[]): string {
+  const sevs = uniq(items.map(i => i.severity));
+  if (sevs.length === 1) return sevs[0];
+  return sevs.map(sv => `${sv} on ${cloudList(uniq(items.filter(i => i.severity === sv).flatMap(i => i.clouds)))}`).join('; ');
+}
+/** The severity and clouds of a roadmap row: "Critical: Microsoft Azure and AWS", or "Critical on Microsoft Azure; Medium on AWS". */
+const cloudsAndSeverity = (items: PlanItem[]) => {
+  const sevs = uniq(items.map(i => i.severity));
+  return sevs.length === 1 ? `${sevs[0]}: ${cloudList(uniq(items.flatMap(i => i.clouds)))}` : severityText(items);
+};
 const maturity = (field: string, v: number, claims: string[] = ['CLM-WAF-001', 'CLM-WAF-010']): Seg => traced(field, v, 'maturity', claims);
 const count = (field: string, n: number): Seg => traced(field, n, 'count', []);
 /** Three tones a reader can tell apart, plus not rated (H6). */
@@ -81,8 +101,16 @@ const levelSeg = (c: Ctx, control: string, cloud: Cloud): Seg => {
   const l = c.r.controls.find(x => x.id === control)?.byCloud[cloud]?.level;
   return l == null ? (c.r.overall.sufficient ? 'Unknown' : 'Withheld') : traced(`controls[${control}].byCloud[${cloud}].level`, l, 'count', ['CLM-WAF-001']);
 };
-const quarter = (i: PlanItem): Seg[] => ['Quarter ', traced(`delivery.items[${i.id}].startQuarter`, i.startQuarter, 'count', [ESTIMATE_CLAIM])];
-const duration = (i: PlanItem): Seg[] => [
+/** Find-out work runs in weeks 1-4 or 5-8 (W4c re-check). */
+const findOutWeeks = (i: PlanItem) => (i.startMonth <= 1 ? 'Weeks 1–4' : 'Weeks 5–8');
+const quarter = (i: PlanItem): Seg[] => (i.discovery ? [findOutWeeks(i)] : ['Quarter ', traced(`delivery.items[${i.id}].startQuarter`, i.startQuarter, 'count', [ESTIMATE_CLAIM])]);
+/** The quarters an action spans, from its start to the end of its upper duration: "Q1–Q2" (M2). */
+const span = (i: PlanItem): string => {
+  const from = i.discovery ? 1 : i.startQuarter;
+  const to = i.discovery ? 1 : Math.ceil((fullFixStart(i) + i.durationMonths[1] - 1) / 3);
+  return to > from ? `Q${from}–Q${to}` : `Q${from}`;
+};
+const duration = (i: PlanItem): Seg[] => i.discovery ? ['1–2 weeks'] : [
   traced(`delivery.items[${i.id}].durationMonths[0]`, i.durationMonths[0], 'count', [ESTIMATE_CLAIM]), '–',
   traced(`delivery.items[${i.id}].durationMonths[1]`, i.durationMonths[1], 'count', [ESTIMATE_CLAIM]), ' months'
 ];
@@ -92,7 +120,13 @@ const RISKS_PER_WAVE = 3;
 const EFFORT_WORD: Record<string, string> = { S: 'Small', M: 'Medium', L: 'Large' };
 const WAVE_NAME = (id: string) => WAIQ_DELIVERY.waves.find(w => w.id === id)!.name;
 const LEVELS = 'Levels: 0 absent; 1 initial, informal or for some workloads; 2 defined, not yet consistent; 3 managed, in place for most production workloads (the target for most controls); 4 optimised, enforced, measured and reviewed.';
+/** The stacked-cap rule in words, from the rules file (W4c re-check E1). */
+const STACKED_RULE = (w: any) => `two or more capping controls at level ${w.stacked.atOrBelow} or Unknown on one cloud hold the pillar there at ${w.stacked.cap} of 4`;
 const PARALLEL = 'Start dates assume parallel teams; discovery sets capacity and may phase the Next wave over two quarters.';
+/** Why a large high action can start in the first wave (W4c re-check). */
+/** The scope line (J10, W4c re-check N8). */
+const PUBLIC_CLOUD = 'Public cloud only: on-premises, private cloud and hybrid estates are out of scope. Cloud IQ assesses those estates; Sovereign IQ assesses where data and workloads may run, in the jurisdictions it covers.';
+const CAPPING_HIGH = 'A high finding that can hold its pillar down also starts in the first wave, even when it is large.';
 /** Works-well lines that need a scope note (H2). */
 const WORKS_WELL_NOTE: Record<string, string> = { 'SEC-10': ' (notification deadlines are not assessed here)' };
 
@@ -173,39 +207,65 @@ function summary(c: Ctx): ReportSection {
     count('findings.length', r.findings.length), ` ${plural(r.findings.length, 'finding', 'findings')}.`
   ] });
   const sev = (s: string) => r.findings.filter(f => f.severity === s).length;
+  const allUnknown = c.items.length > 0 && c.items.every(i => i.discovery);
   blocks.push({ kind: 'kpis', items: [
     { label: 'Core posture', value: o.score == null ? [o.sufficient ? 'Not scored' : 'Insufficient information to score'] : [maturity('overall.score', o.score)],
       note: o.confidence ? [`Confidence ${o.confidence.band.toLowerCase()}`] : undefined },
     { label: 'AI readiness', value: !r.aiReadiness.assessed ? ['Not assessed'] : r.aiReadiness.score == null ? ['Not scored'] : [maturity('aiReadiness.score', r.aiReadiness.score)],
       note: ['Reported on its own, not in the core score'] },
-    { label: 'Critical and high findings', value: [count('findings.count[Critical]', sev('Critical')), ' critical, ', count('findings.count[High]', sev('High')), ' high'] },
+    { label: allUnknown ? 'Critical and high unknowns' : 'Critical and high findings', value: [count('findings.count[Critical]', sev('Critical')), ' critical, ', count('findings.count[High]', sev('High')), ' high'] },
     { label: 'Actions starting in the first wave', value: [count('delivery.waves[now].count', r.delivery.waves.find(w => w.id === 'now')!.items.length)], note: ['Months 1 to 3'] }
   ] });
   blocks.push({ kind: 'paragraph', style: 'fine', segs: [LEVELS] });
+  // The brief says on page 1 that it is indicative (W4c re-check, CIO Q5).
+  if (c.brief && notice(r, 'indicative')) blocks.push({ kind: 'paragraph', style: 'fine', segs: [strong('Indicative view. '), eng(c, notice(r, 'indicative')), ' A workshop asks every control and raises confidence.'] });
   if (!o.sufficient) blocks.push({ kind: 'callout', tone: 'warn', title: 'Insufficient information to score', segs: [eng(c, notice(r, 'insufficient-information'))] });
   if (r.clouds.length > 1 && o.score != null) blocks.push({ kind: 'paragraph', segs: [
     'By cloud: ', ...r.clouds.flatMap((cl, n): Seg[] => [n ? '; ' : '', `${cloudName(cl)} `, ...(o.byCloud[cl] == null ? ['not scored'] : [maturity(`overall.byCloud[${cl}]`, o.byCloud[cl]!)])]),
     `, combined ${r.cloudSharesAssumedEqual ? 'with equal weight' : 'by share of cloud spend'}.`
   ] });
+  // Where the serious findings sit, by cloud (W4c re-check, CIO "so what").
+  if (r.clouds.length > 1) {
+    const major = c.items.filter(i => !i.discovery && (i.severity === 'Critical' || i.severity === 'High'));
+    const on = uniq(major.flatMap(i => i.clouds));
+    const n = (sv: string) => major.filter(i => i.severity === sv).length;
+    if (major.length && on.length === 1) blocks.push({ kind: 'paragraph', segs: [
+      strong(`Every critical and high finding is on ${cloudName(on[0])}`), ' (', count('delivery.major.critical', n('Critical')), ' critical, ', count('delivery.major.high', n('High')), ' high); ',
+      `on ${cloudList(r.clouds.filter(cl => cl !== on[0]))} the findings are medium or low. The main task is to bring ${cloudName(on[0])} up to the others, starting with its critical findings in the first quarter.`
+    ] });
+  }
   if (o.lowestPillars && o.score != null) blocks.push({ kind: 'paragraph', segs: o.lowestPillars.allTied
-    ? ['Every rated pillar scores ', maturity(`pillars[${o.lowestPillars.pillars[0]}].score`, o.lowestPillars.score), '. A tie like this usually means the answers sit at one level throughout; confirm it in a workshop.']
+    ? tieText(c, o.lowestPillars.pillars[0], o.lowestPillars.score)
     : [`${plural(o.lowestPillars.pillars.length, 'The weakest pillar is', 'The weakest pillars are')} `, o.lowestPillars.pillars.map(p => pillarName(r, p)).join(', '), ' at ', maturity(`pillars[${o.lowestPillars.pillars[0]}].score`, o.lowestPillars.score), '.'] });
   const groups = byControl(c).filter(g => g.item.severity === 'Critical' || g.item.severity === 'High').slice(0, c.brief ? 3 : 5);
-  blocks.push({ kind: 'subheading', text: 'Top risks' });
+  blocks.push({ kind: 'subheading', text: allUnknown ? 'Top unknowns' : 'Top risks' });
   blocks.push(groups.length
-    ? { kind: 'list', items: groups.map(g => [strong(`${g.item.severity}: `), fname(c, g.item), ` (${cloudList(uniq(g.items.flatMap(i => i.clouds)))}). `, eng(c, g.findings[0] ? todayText(g.findings[0]).replace(/([^.])$/, '$1.') : '')]) }
+    ? { kind: 'list', items: groups.map(g => { const major = g.items.filter(i => i.severity === g.item.severity); return [
+      strong(`${g.item.severity}: `), fname(c, g.item), ` (${cloudList(uniq(major.flatMap(i => i.clouds)))}${major.length < g.items.length ? `; ${severityText(g.items.filter(i => !major.includes(i))).toLowerCase()}` : ''}). `,
+      eng(c, g.findings[0] ? todayText(g.findings[0]).replace(/([^.])$/, '$1.') : '')]; }) }
     : { kind: 'paragraph', segs: ['No critical or high findings.'] });
   blocks.push({ kind: 'subheading', text: o.sufficient ? 'Decisions for the CIO' : 'First steps for the CIO' });
   blocks.push(r.delivery.topDecisions.length
-    ? { kind: 'list', items: r.delivery.topDecisions.map(d => [cite(eng(c, d.decision), [ESTIMATE_CLAIM])]) }
+    ? { kind: 'list', items: r.delivery.topDecisions.slice(0, c.brief ? 3 : 5).map(d => { const i = c.items.find(x => x.control === d.control);
+      return [cite(eng(c, d.decision).replace(/\.?$/, '.'), [ESTIMATE_CLAIM]), ...(i ? [` ${i.ownerRole}; `, ...quarter(i).map(q => (typeof q === 'string' ? q.toLowerCase() : q)), '.'] : [])]; }) }
     : { kind: 'paragraph', segs: ['No decisions are needed: no control is below its target.'] });
   // One box on page 1 for coverage and the verdict (C3, B8).
   if (r.coverage.overlaysNotApplied.length) blocks.push({ kind: 'callout', tone: 'warn', title: 'Coverage: not a compliance verdict', segs: [
     `Recorded but not applied: ${overlayNames(r).join('; ')}. Scores, targets and findings are the same for every industry and region. `, notice(r, 'coverage'), ...(notice(r, 'gcc-not-covered') ? [' ', notice(r, 'gcc-not-covered')] : []),
-    ' ', eng(c, notice(r, 'not-a-compliance-verdict'))
+    ' ', eng(c, notice(r, 'not-a-compliance-verdict')), ...(c.brief ? [' ', PUBLIC_CLOUD] : [])
   ] });
-  else blocks.push({ kind: 'callout', tone: 'warn', title: 'Not a compliance verdict', segs: [eng(c, notice(r, 'not-a-compliance-verdict'))] });
+  else blocks.push({ kind: 'callout', tone: 'warn', title: 'Not a compliance verdict', segs: [eng(c, notice(r, 'not-a-compliance-verdict')), ...(c.brief ? [' ', PUBLIC_CLOUD] : [])] });
   return { id: 'summary', title: 'Executive summary', blocks };
+}
+
+/** A tie, stated as the facts are (W4c re-check E4): which findings sit lower, and why the score does not move. */
+function tieText(c: Ctx, pillar: string, score: number): Seg[] {
+  const lower = byControl(c).filter(g => !g.item.discovery && g.findings.some(f => f.clouds.some(cl => { const l = c.r.controls.find(x => x.id === f.control)?.byCloud[cl]?.level; return l != null && l < score; })));
+  const head: Seg[] = ['Every rated pillar scores ', maturity(`pillars[${pillar}].score`, score), '. '];
+  if (!lower.length) return [...head, 'The answers sit at one level throughout; confirm the levels in a workshop.'];
+  const refs = lower.map(g => g.item.ref);
+  const named = refs.length > 3 ? `${refs.slice(0, 3).join(', ')} and ${refs.length - 3} more` : refs.join(refs.length === 2 ? ' and ' : ', ');
+  return [...head, `Most answers are at that level; ${named} ${plural(lower.length, 'is', 'are')} lower, but no cap holds a pillar below it. Confirm the levels in a workshop.`];
 }
 
 /** Clouds tied for weakest show "Tied" (B6). */
@@ -224,7 +284,6 @@ function posture(c: Ctx): ReportSection {
   const core = r.pillars.filter(p => p.assessed && p.id !== 'AIR');
   const shares = r.clouds.length > 1 ? (r.cloudSharesAssumedEqual ? ' No spend shares were given, so each cloud counts equally.' : ` Spend shares as given: ${sharesText(r)}.`) : '';
   const blocks: Block[] = [];
-  if (r.mode === 'executive') blocks.push({ kind: 'callout', tone: 'info', title: 'Indicative view', segs: [eng(c, notice(r, 'indicative')), ' A workshop asks every control and raises confidence.'] });
   blocks.push({ kind: 'paragraph', segs: [
     'Each pillar scores 0 to 4 against written maturity anchors, with level 3 the target for most controls. ',
     r.clouds.length > 1 ? `Each cloud is scored on its own, then combined ${r.cloudSharesAssumedEqual ? 'with equal weight' : 'by its share of cloud spend'}.${shares} ` : '',
@@ -261,7 +320,18 @@ function capCell(c: Ctx, p: PillarResult): Seg[] {
   if (!p.cap) return ['No capping control below target'];
   const by = p.cap.by.map(b => { const ctl = c.r.controls.find(x => x.id === b.control); return ctl ? label(c, ctl) : b.control; }).join('; ');
   if (p.cap.combined === 'share') return [`Per cloud: ${by}`];
-  return p.cap.binds ? ['At most ', maturity(`pillars[${p.id}].cap.value`, p.cap.value, ['CLM-WAF-007']), `: ${by}`] : [`Cap not reached: ${by}`];
+  if (!p.cap.binds) return [`Cap not reached: ${by}`];
+  return ['At most ', maturity(`pillars[${p.id}].cap.value`, p.cap.value, ['CLM-WAF-007']), stackedWhy(c, p) ?? '', `: ${by}`];
+}
+
+/** Why a pillar is held at the stacked cap (W4c re-check E1): several capping controls at level 0 or Unknown on one cloud. */
+function stackedWhy(c: Ctx, p: PillarResult): string | null {
+  const W: any = (RULES as any).weakestLink;
+  if (!p.cap || p.cap.value !== W.stacked.cap) return null;
+  const on = c.r.clouds.filter(cl => p.byCloud[cl]?.cap?.value === W.stacked.cap);
+  if (!on.length) return null;
+  const n = Math.max(...on.map(cl => p.byCloud[cl]!.cap!.by.length));
+  return ` (${n} capping controls at level 0 or Unknown on ${cloudList(on)})`;
 }
 
 function assessment(c: Ctx): ReportSection {
@@ -276,8 +346,9 @@ function assessment(c: Ctx): ReportSection {
     blocks.push({ kind: 'subheading', text: p.name });
     if (good.length) blocks.push({ kind: 'list', small: true, items: good.map(w => [strong('Works well: '), label(c, w), WORKS_WELL_NOTE[w.control] ?? '', ` (${cloudList(w.clouds)}; ${w.evidence === 'automated' ? 'checked in the cloud' : w.evidence === 'document' ? 'documented' : 'stated'})`, ...(c.client || !w.cloudData ? [] : [{ text: ` Cloud data: ${w.cloudData}`, italic: true }])]) });
     if (bad.length) blocks.push({ kind: 'table', small: true, head: ['Finding', 'Severity', 'Today, by cloud', 'What to do'], widths: [120, 45, '*', '*'], rows: bad.map(g => [
-      [fname(c, g.item)], [g.item.severity],
-      g.findings.flatMap((f, n): Seg[] => [n ? '\n' : '', strong(cloudList(f.clouds)), ' (level ', ...f.clouds.flatMap((cl, k): Seg[] => [k ? ', ' : '', levelSeg(c, f.control, cl)]), '): ', eng(c, todayText(f)),
+      [fname(c, g.item)], [severityText(g.items)],
+      g.findings.flatMap((f, n): Seg[] => [n ? '\n' : '', strong(cloudList(f.clouds)),
+        ...(f.answer === 'unknown' ? [': Unknown. '] : [' (level ', ...f.clouds.flatMap((cl, k): Seg[] => [k ? ', ' : '', levelSeg(c, f.control, cl)]), '): ']), f.answer === 'unknown' ? '' : eng(c, todayText(f)),
         ...(c.client || !f.cloudData ? [] : [{ text: `\nCloud data: ${f.cloudData}`, italic: true }])]),
       [eng(c, g.item.action)]
     ]) });
@@ -297,7 +368,7 @@ function coverage(c: Ctx): ReportSection {
     : 'No industry or regional overlay was recorded.']);
   items.push([notice(r, 'coverage')]);
   if (notice(r, 'gcc-not-covered')) items.push([notice(r, 'gcc-not-covered')]);
-  items.push(['Public cloud only: on-premises, private cloud and hybrid estates are out of scope. Cloud IQ and Sovereign IQ cover those estates.']);
+  items.push([PUBLIC_CLOUD]);
   blocks.push({ kind: 'list', items });
   return { id: 'compliance', title: 'Framework alignment and coverage', blocks };
 }
@@ -312,7 +383,7 @@ function priorities(c: Ctx): ReportSection {
     const first = g.items.reduce((a, b) => (b.startMonth < a.startMonth ? b : a));
     const after = uniq(g.items.flatMap(i => i.after.map(refOf)));
     return [
-      [ref(g.item.ref)], [gapName(c, g.item), ...(after.length ? [`\nAfter: ${after.join(', ')}`] : [])], [g.item.severity],
+      [ref(g.item.ref)], [gapName(c, g.item), ...(after.length ? [`\nAfter: ${after.join(', ')}`] : [])], [severityText(g.items)],
       [cloudList(uniq(g.items.flatMap(i => i.clouds)))], [g.item.discovery ? 'Find out' : EFFORT_WORD[g.item.effort]], [g.item.ownerRole], quarter(first), [g.items.some(i => i.quickWin) ? 'Yes' : '']
     ];
   }) });
@@ -324,8 +395,8 @@ function discoveryPlan(c: Ctx): ReportSection {
   const find = c.items.filter(i => i.discovery);
   const confirmed = byControl(c).filter(g => !g.item.discovery);
   const blocks: Block[] = [{ kind: 'paragraph', segs: [
-    'There is not yet enough information to plan a full programme, so the first step is to find out. Each task below is sized at one to two weeks (',
-    cite('LTM planning estimate', [ESTIMATE_CLAIM]), '); when the answers are in, the assessment is scored again and the roadmap is planned from it. No cost is estimated.'
+    'There is not yet enough information to plan a full programme, so the first step is to find out. Each task below takes one to two weeks; critical, high and capping questions run in weeks 1 to 4 and the rest in weeks 5 to 8, about six to eight weeks in all with the owners working in parallel. These are ',
+    cite('LTM planning estimates', [ESTIMATE_CLAIM]), '. When the answers are in, the assessment is scored again and the roadmap is planned from it. No cost is estimated.'
   ] }];
   const controls = uniq(find.map(i => i.control));
   if (find.length) blocks.push({ kind: 'table', small: true, head: ['Ref', 'Find out', 'Owner', 'Starts'], widths: [30, '*', 90, 55], rows: controls.map(ctl => {
@@ -342,12 +413,31 @@ function discoveryPlan(c: Ctx): ReportSection {
   return { id: 'roadmap', title: 'Discovery plan', blocks };
 }
 
+/** The busiest start quarter and the owner role with most starts in it (W4c re-check, CIO Q10). */
+function busiest(c: Pick<Ctx, 'items'>): { quarter: number; count: number; owner: string; ownerCount: number } | null {
+  const actions = c.items.filter(i => !i.discovery);
+  if (!actions.length) return null;
+  const byQ = new Map<number, PlanItem[]>();
+  for (const i of actions) byQ.set(i.startQuarter, [...(byQ.get(i.startQuarter) ?? []), i]);
+  const [quarter, its] = [...byQ].sort((a, b) => b[1].length - a[1].length || a[0] - b[0])[0];
+  const byOwner = new Map<string, number>();
+  for (const i of its) byOwner.set(i.ownerRole, (byOwner.get(i.ownerRole) ?? 0) + 1);
+  const [owner, ownerCount] = [...byOwner].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  return { quarter, count: its.length, owner, ownerCount };
+}
+
 function roadmap(c: Ctx): ReportSection {
   if (!c.r.overall.sufficient) return discoveryPlan(c);
   const blocks: Block[] = [{ kind: 'paragraph', segs: [
-    'Severity sets the earliest wave; a prerequisite can delay the full fix. A critical finding starts in the first wave, with a first step where its full fix waits on another; a quick win starts in the first wave. An action that depends on another starts once that one is expected to reach its milestone. ',
-    PARALLEL, ' Each row covers the clouds named in it; medium and low actions are listed by reference, and the backlog file has every action with its KPI. Durations and effort are ', cite('LTM planning estimates', [ESTIMATE_CLAIM]), ' (small 1–2 months, medium 2–4, large 4–9) that discovery and a statement of work replace. No cost is estimated.'
+    'Severity sets the earliest wave; a prerequisite can delay the full fix. A critical finding starts in the first wave, with a first step where its full fix waits on another. ',
+    CAPPING_HIGH, ' A quick win is a critical or high gap with small effort and nothing to wait for; it starts in the first wave. An action that depends on another starts once that one is expected to reach its milestone. ',
+    ...(c.brief ? [] : ['Within a wave, actions are in start order, then by severity and effort; findings split by cloud share a row, which names each cloud and its severity. ']),
+    PARALLEL, ' Durations and effort are ', cite('LTM planning estimates', [ESTIMATE_CLAIM]), ' (small 1–2 months, medium 2–4, large 4–9; a find-out task 1–2 weeks) that discovery and a statement of work replace. The backlog file has every action with its KPI. No cost is estimated.'
   ] }];
+  const load = busiest(c);
+  if (load && !c.brief) blocks.push({ kind: 'paragraph', style: 'small', segs: [
+    count('delivery.busiest.count', load.count), ` actions start in quarter ${load.quarter}, the busiest; the largest load is the ${inSentence(load.owner)}'s team with `, count('delivery.busiest.ownerCount', load.ownerCount), '. Discovery confirms what can run in parallel.'
+  ] });
   if (!c.items.length) return { id: 'roadmap', title: 'Roadmap', blocks: [...blocks, { kind: 'paragraph', segs: ['No actions: no control is below its target.'] }] };
   const refOf = (id: string) => c.items.find(y => y.id === id)?.ref ?? '';
   const beyond = c.items.filter(i => i.beyondHorizon);
@@ -364,40 +454,47 @@ function roadmap(c: Ctx): ReportSection {
     blocks.push({ kind: 'table', small: true, head: ['Wave', 'Actions, in start order'], widths: [80, '*'], rows });
     return { id: 'roadmap', title: 'Roadmap', blocks };
   }
-  // One row per control in each wave (J1): findings split by cloud share the row, which names their clouds. KPIs are in the backlog.
-  const table = (items: PlanItem[]): Block => {
-    const rows = uniq(items.map(i => i.control)).map(ctl => {
-      const its = items.filter(i => i.control === ctl), i = its[0];
-      const after = uniq(its.flatMap(x => x.after.map(refOf)));
-      const cell: Seg[] = [
-        strong(fname(c, i)), ` (${cloudList(uniq(its.flatMap(x => x.clouds)))})`, '\n', eng(c, i.action),
-        ...(i.interim ? ['\nFirst step now: ', eng(c, i.interim.action), ' The full fix follows from quarter ', traced(`delivery.items[${i.id}].fullFixQuarter`, Math.ceil(i.interim.fullFixMonth / 3), 'count', [ESTIMATE_CLAIM]), '.'] : []),
-        ...(after.length ? [`\nAfter: ${after.join(', ')}`] : [])
-      ];
-      return [cell, [i.ownerRole], [...quarter(i), ', ', ...duration(i)], [i.discovery ? 'Find out' : EFFORT_WORD[i.effort]], [cite(i.milestone, [ESTIMATE_CLAIM])]];
-    });
-    return { kind: 'table', small: true, head: ['Action', 'Owner', 'Start and duration', 'Effort', 'Milestone'], widths: ['*', 75, 75, 35, 120], rows };
-  };
-  // The body keeps a full row for critical and high actions; medium and low actions are listed by reference, and every
-  // row is in the backlog file (J1: a workshop body of about 15 to 20 pages).
+  // One roadmap (J1, M2): the ranked list and the schedule in one table per wave, one row per control in the wave, naming
+  // its clouds and the severity on each (R4). Critical and high rows carry the action; medium and low rows are a compact
+  // table in start order. KPIs are in the backlog.
+  const order = new Map(c.items.map((i, n) => [i.id, n]));
+  const rowsOf = (items: PlanItem[], full: boolean): Seg[][][] => uniq(items.map(i => i.control)).map(ctl => {
+    const its = items.filter(i => i.control === ctl), i = its[0];
+    const after = uniq(its.flatMap(x => x.after.map(refOf)));
+    const cell: Seg[] = [strong(gapName(c, i))];
+    if (full) {
+      cell.push('\n', eng(c, i.action).replace(/\.?$/, '.'));
+      if (i.interim) cell.push('\nFirst step now: ', eng(c, i.interim.action).replace(/\.?$/, '.'), ' The full fix starts in quarter ',
+        traced(`delivery.items[${i.id}].fullFixQuarter`, Math.ceil(i.interim.fullFixMonth / 3), 'count', [ESTIMATE_CLAIM]), after.length ? `, once ${after.join(' and ')} ${plural(after.length, 'reaches its', 'reach their')} milestone.` : '.');
+      cell.push('\n', { text: 'Done when: ', italic: true }, cite(i.milestone.replace(/\.?$/, '.'), [ESTIMATE_CLAIM]));
+    }
+    if (after.length && !(full && i.interim)) cell.push(`\nAfter: ${after.join(', ')}`);
+    return [[ref(i.ref)], cell, [cloudsAndSeverity(its)], [i.ownerRole],
+      [...quarter(i), ', ', ...duration(i), ...(full ? [`\n${i.discovery ? 'Find out' : EFFORT_WORD[i.effort]}${its.some(x => x.quickWin) ? '; quick win' : ''}`] : [])], [span(i)]];
+  });
+  const head = ['Ref', 'Finding and action', 'Clouds and severity', 'Owner', 'Start', 'Quarters'];
+  const widths: Array<number | '*'> = [28, '*', 80, 72, 62, 38];
+  const byStart = (xs: PlanItem[]) => [...xs].sort((a, b) => (a.discovery ? a.startMonth : a.startQuarter * 3) - (b.discovery ? b.startMonth : b.startQuarter * 3) || order.get(a.id)! - order.get(b.id)!);
   const major = (i: PlanItem) => i.severity === 'Critical' || i.severity === 'High';
   for (const w of c.r.delivery.waves) {
     const items = inWave(w.id);
     if (!items.length) continue;
     blocks.push({ kind: 'subheading', text: `${w.name}: months ${w.months[0]} to ${w.months[1]}` });
-    if (items.some(major)) blocks.push(table(items.filter(major)));
-    const minor = items.filter(i => !major(i));
-    if (minor.length) blocks.push({ kind: 'paragraph', style: 'small', segs: [strong(items.some(major) ? 'Also in this wave (medium and low): ' : 'Medium and low: '),
-      ...uniq(minor.map(i => i.control)).flatMap((ctl, n): Seg[] => { const i = minor.find(x => x.control === ctl)!; return [n ? '; ' : '', `${i.ref} ${gapName(c, i)} (`, ...quarter(i), ')']; }), '.'] });
+    const big = items.filter(major), small = items.filter(i => !major(i));
+    if (big.length) blocks.push({ kind: 'table', small: true, head, widths, rows: rowsOf(byStart(big), true) });
+    if (small.length) blocks.push({ kind: 'table', small: true, head: [big.length ? 'Ref' : 'Ref', big.length ? 'Also in this wave: medium and low' : 'Medium and low', 'Clouds and severity', 'Owner', 'Start', 'Quarters'], widths, rows: rowsOf(byStart(small), false) });
     blocks.push({ kind: 'list', small: true, items: uniq(items.map(i => i.risk)).slice(0, RISKS_PER_WAVE).map(t => [strong('Key risk: '), t]) });
   }
   if (beyond.length) {
     blocks.push({ kind: 'subheading', text: 'Beyond month 18' });
     blocks.push({ kind: 'paragraph', style: 'small', segs: ['These actions wait on work that is not expected to reach its milestone within the 18-month horizon. Discovery may bring them forward.'] });
-    blocks.push(table(beyond));
+    blocks.push({ kind: 'table', small: true, head, widths, rows: rowsOf(byStart(beyond), true) });
   }
   return { id: 'roadmap', title: 'Roadmap', blocks };
 }
+
+/** Verification read as a read-only check where no cloud data was collected (B7). */
+const verification = (full: WaiqResult, t: string) => (full.cloudData ? t : t.replace(/\bThe collector's /g, 'A read-only check shows the ').replace(/\bThe collector reads /g, 'A read-only check finds ').replace(/\bthe collector reads /g, 'a read-only check finds '));
 
 function execution(c: Ctx, used: Set<string>): ReportSection {
   const cd = !!c.full.cloudData;
@@ -419,12 +516,13 @@ function execution(c: Ctx, used: Set<string>): ReportSection {
     blocks.push({ kind: 'paragraph', style: 'small', segs: [ref(i.ref), ' ', cite(entries[0].approach, ['CLM-WAF-016'])] });
     blocks.push({ kind: 'table', small: true, head: ['Cloud', 'Action', 'Options', 'Verification'], widths: [55, '*', '*', '*'], rows: entries.map((e: PlaybookEntry) => {
       e.claimIds.forEach(id => used.add(id));
-      return [[e.platform === 'any' ? 'Every cloud' : cloudName(e.platform as Cloud)], [cite(e.action, e.claimIds)], [e.options.map(o => o.name).join('; ')], [e.verification]];
+      return [[e.platform === 'any' ? 'Every cloud' : cloudName(e.platform as Cloud)], [cite(e.action, e.claimIds)], [e.options.map(o => o.name).join('; ')], [verification(c.full, e.verification)]];
     }) });
   }
   if (pending.length) blocks.push({ kind: 'subheading', text: 'Technical options to be confirmed in discovery' }, { kind: 'paragraph', style: 'small', segs: [uniq(pending.map(i => fname(c, i))).join('; '), '.'] });
-  const unknown = uniq(c.items.filter(i => i.discovery).map(i => fname(c, i)));
-  if (unknown.length) blocks.push({ kind: 'subheading', text: 'To find out first' }, { kind: 'paragraph', style: 'small', segs: [unknown.join('; '), '.'] });
+  // Find-out work is listed once, in the roadmap or discovery plan (W4c re-check).
+  const unknown = uniq(c.items.filter(i => i.discovery).map(i => i.ref));
+  if (unknown.length) blocks.push({ kind: 'subheading', text: 'To find out first' }, { kind: 'paragraph', style: 'small', segs: [`${unknown.length} ${plural(unknown.length, 'answer is', 'answers are')} not yet known (${unknown.join(', ')}); the technical steps follow once ${plural(unknown.length, 'it is', 'they are')} confirmed. The find-out tasks are in the ${c.r.overall.sufficient ? 'roadmap' : 'discovery plan'}.`] });
   return { id: 'execution', title: 'Technical execution', appendix: true, blocks };
 }
 
@@ -453,7 +551,12 @@ function help(c: Ctx): ReportSection {
       const o = WAIQ_OFFERINGS.offerings.find(x => x.id === rt.id)!;
       const gcc = rt.id === 'REF.SOVEREIGN_IQ' && notice(c.r, 'gcc-not-covered');
       const finops = rt.id === 'REF.FINOPS_IQ' && !c.r.overall.sufficient;
-      return [strong(`${o.name}: `), gcc ? notice(c.r, 'gcc-not-covered') : finops ? 'A full FinOps assessment would establish the cost position.' : cite(o.purpose, [OFFERING_CLAIM])];
+      // Where nothing on the route is confirmed, the reason says so instead of the purpose's "below target" (C6).
+      const unknown = /not yet known/.test(rt.reason);
+      // With scores withheld, no route says "below target" (C6, as printed).
+      const resilienceWithheld = rt.id === 'REF.RESILIENCE_IQ' && !c.r.overall.sufficient && !unknown;
+      return [strong(`${o.name}: `), gcc ? notice(c.r, 'gcc-not-covered') : finops ? 'A full FinOps assessment would establish the cost position.' : unknown ? rt.reason
+        : resilienceWithheld ? 'Recovery objectives, backups and disaster recovery testing need confirming; Resilience IQ assesses business continuity and recovery in depth.' : cite(o.purpose, [OFFERING_CLAIM])];
     }) });
   }
   return { id: 'help', title: 'How LTM can help', blocks };
@@ -508,7 +611,7 @@ function methodology(c: Ctx, used: Set<string>): ReportSection {
         && !(!c.brief && n.id === 'coverage')).map(n => [eng(c, n.text)]),
       [N.dataHandling]
     ] },
-    { kind: 'paragraph', style: 'fine', segs: [`Engine ${r.engineVersion}, scoring rules ${r.rulesVersion}, control catalogue ${r.catalogueVersion} (${r.catalogueStatus}), delivery library ${WAIQ_DELIVERY.catalogueVersion} (${(WAIQ_DELIVERY as any).status}). Data provided by ${c.opts.dataProvidedBy}.`] }
+    { kind: 'paragraph', style: 'fine', segs: [`Engine ${r.engineVersion}, scoring rules ${r.rulesVersion}, control catalogue ${r.catalogueVersion} (${r.catalogueStatus}), delivery library ${WAIQ_DELIVERY.catalogueVersion} (${(WAIQ_DELIVERY as any).status}). Prepared by ${c.opts.preparedBy}${c.opts.reviewedBy ? `; reviewed by ${c.opts.reviewedBy}` : ''}. Data provided by ${c.opts.dataProvidedBy}.`] }
   ];
   if (c.brief) {
     const rows = sourceRows(c, [...used].filter(id => id.startsWith('CLM-')).sort(), false);
@@ -559,6 +662,9 @@ const FIELD_WORDS = (field: string, r: WaiqResult): string => {
   if (field === 'coverage.withLevel') return 'Asked controls answered with a level';
   if (field === 'coverage.unknownCount') return 'Asked controls answered Unknown';
   if ((m = /^delivery\.waves\[(\w+)\]\.count$/.exec(field))) return `Actions starting in the ${m[1]} wave`;
+  if (field === 'delivery.busiest.count') return 'Actions starting in the busiest quarter';
+  if (field === 'delivery.busiest.ownerCount') return 'Of those, the most any one owner role starts';
+  if ((m = /^delivery\.major\.(critical|high)$/.exec(field))) return `Number of confirmed ${m[1]} findings, one per cloud group`;
   return field;
 };
 
@@ -579,8 +685,8 @@ function calculation(c: Ctx, doc: ReportDocument): ReportSection {
   const multi = r.clouds.length > 1;
   const blocks: Block[] = [
     { kind: 'paragraph', segs: [
-      `The rules, once. Each cloud is scored on its own: a pillar is the weighted mean of its controls' levels. A capping control at level 0 or Unknown holds the pillar on that cloud at ${w.levels[0].cap} of 4, and at level 1 at ${w.levels[1].cap} of 4; untested restores, recovery or disaster recovery hold the reliability pillar at ${w.strict.cap} of 4; where several caps apply, the lowest holds. `,
-      multi ? `The clouds are then combined ${r.cloudSharesAssumedEqual ? 'with equal weight' : `by share of spend (${sharesText(r)})`}, and the pillar is held at the lowest cap any rated cloud carries. ` : '',
+      `The rules, once. Each cloud is scored on its own: a pillar is the weighted mean of its controls' levels. A capping control at level 0 or Unknown holds the pillar on that cloud at ${w.levels[0].cap} of 4, and at level 1 at ${w.levels[1].cap} of 4; untested restores, recovery or disaster recovery hold the reliability pillar at ${w.strict.cap} of 4; ${STACKED_RULE(w)}; where several caps apply, the lowest holds. `,
+      multi ? `The clouds are then combined ${r.cloudSharesAssumedEqual ? 'with equal weight' : `by share of spend (${sharesText(r)})`}, and the pillar is held at the lowest cap any rated cloud carries, except Cost, where each cloud is capped on its own before the shares are combined. ` : '',
       'The core posture is the equal mean of the rated pillars other than AI readiness.'
     ] }
   ];
@@ -591,7 +697,7 @@ function calculation(c: Ctx, doc: ReportDocument): ReportSection {
       strong(`${p.name}: `),
       ...(multi ? r.clouds.flatMap((cl, n): Seg[] => [n ? ', ' : '', `${cloudName(cl)} `, ...(p.byCloud[cl]?.score == null ? ['not rated'] : [maturity(`pillars[${p.id}].byCloud[${cl}].score`, p.byCloud[cl]!.score!)])]) : []),
       multi ? `; combined ${r.cloudSharesAssumedEqual ? 'equally' : 'by spend share'}` : '',
-      ...(binds ? [multi ? '; ' : '', 'held at ', maturity(`pillars[${p.id}].cap.value`, p.cap!.value, ['CLM-WAF-007']), ' by ', p.cap!.by.map(b => { const i = r.delivery.items.find(x => x.control === b.control); return i ? `${i.ref} ${gapName(c, i)}` : CONTROL.get(b.control)?.title ?? b.control; }).join('; ')] : []),
+      ...(binds ? [multi ? '; ' : '', 'held at ', maturity(`pillars[${p.id}].cap.value`, p.cap!.value, ['CLM-WAF-007']), stackedWhy(c, p) ?? '', ' by ', p.cap!.by.map(b => { const i = r.delivery.items.find(x => x.control === b.control); return i ? `${i.ref} ${gapName(c, i)}` : CONTROL.get(b.control)?.title ?? b.control; }).join('; ')] : []),
       multi || binds ? '; ' : '', 'score ', maturity(`pillars[${p.id}].score`, p.score!), '.'
     ];
   });
@@ -619,16 +725,16 @@ function assumptions(c: Ctx): ReportSection {
     [['Target level'], [`${R.targetLevel.value} for most controls`], ['LTM heuristic'], ['More or fewer findings']],
     [['Caps'], [`A capping control at level 0 or Unknown holds its pillar at ${w.levels[0].cap} of 4; at level 1, at ${w.levels[1].cap} of 4`], ['LTM heuristic'], ['A pillar could read higher or lower']],
     [['Strict recovery cap'], [`Untested restores, recovery or disaster recovery at level 1 or below hold the reliability pillar at ${w.strict.cap} of 4`], ['LTM heuristic'], ['The reliability pillar could read higher']],
-    [['Stacked caps'], ['Where several caps apply to a pillar, the lowest holds'], ['LTM heuristic'], ['A pillar could read higher']],
-    [['Weakest cloud'], ['A pillar combined across clouds is held at the lowest cap any rated cloud carries'], ['LTM heuristic'], ['A multi-cloud pillar could read higher']],
+    [['Stacked caps'], [`${STACKED_RULE(w).replace(/^t/, 'T')}. Where several caps apply to a pillar, the lowest holds`], ['LTM heuristic'], ['A pillar could read higher']],
+    [['Weakest cloud'], ['A pillar combined across clouds is held at the lowest cap any rated cloud carries; Cost is capped per cloud, then combined by spend share'], ['LTM heuristic'], ['A multi-cloud pillar could read higher']],
     [['Evidence points'], [`Cloud ${R.confidence.points.automated}, document ${R.confidence.points.document}, stated ${R.confidence.points.stated}`], ['LTM heuristic'], ['Confidence bands would move; scores would not']],
     [['Cloud weighting'], [c.r.cloudSharesAssumedEqual ? 'Equal (no spend shares given)' : `Share of cloud spend, as given${shares}`], [c.r.cloudSharesAssumedEqual ? 'LTM heuristic' : 'Client input'], ['The combined score would move']],
     [['Effort and duration'], ['Small 1–2 months, medium 2–4, large 4–9; a find-out task 1–2 weeks'], [cite('LTM planning estimate', [ESTIMATE_CLAIM])], ['Roadmap dates would move; discovery replaces them']],
-    [['Waves'], ['Now months 1–3, next 4–9, later 10–18; parallel teams'], [cite('LTM planning estimate', [ESTIMATE_CLAIM])], ['The order of work would not change, only its pace']]
+    [['Waves'], [`Now months 1–3, next 4–9, later 10–18; parallel teams. Critical findings, capping high findings and find-out work start in Now`], [cite('LTM planning estimate', [ESTIMATE_CLAIM])], ['The order of work would not change, only its pace']]
   ];
   return { id: 'assumptions', title: 'Assumption register', appendix: true, blocks: [
     { kind: 'table', small: true, head: ['Assumption', 'Value', 'Basis', 'If it is wrong'], widths: [80, '*', 80, '*'], rows },
-    { kind: 'paragraph', style: 'small', segs: ['The caps work together: each cloud is capped on its own, the strict recovery cap applies on top of the general one, and the lowest cap holds.'] }
+    { kind: 'paragraph', style: 'small', segs: ['The caps work together: each cloud is capped on its own, the strict recovery cap and the stacked cap apply on top of the general one, and the lowest cap holds.'] }
   ] };
 }
 
@@ -656,14 +762,41 @@ function cloudDataAppendix(c: Ctx): ReportSection | null {
   return { id: 'cloud-data', title: 'Cloud data', appendix: true, blocks };
 }
 
+/** Findings named in a SOW row before it lists references instead (W4c re-check R1). */
+const SOW_NAMES = 12;
+/** References as ranges: "F-01 to F-05, F-07, F-09 to F-12". */
+function refRanges(refs: string[]): string {
+  const n = refs.map(r => Number(r.slice(2))).sort((a, b) => a - b);
+  const fmt = (x: number) => `F-${String(x).padStart(2, '0')}`;
+  const out: string[] = [];
+  for (let k = 0; k < n.length;) {
+    let j = k;
+    while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++;
+    out.push(j > k + 1 ? `${fmt(n[k])} to ${fmt(n[j])}` : j === k + 1 ? `${fmt(n[k])}, ${fmt(n[j])}` : fmt(n[k]));
+    k = j + 1;
+  }
+  return out.join(', ');
+}
+
 function sow(c: Ctx): ReportSection {
   const { lines, routes } = sowDraft(WAIQ_OFFERINGS, c.items.map(i => ({ id: i.id, offeringIds: [i.offering] })));
   const lead = 'OFF.CLOUD.DISCOVERY';
   const sorted = [...lines].sort((a, b) => Number(b.offering.id === lead) - Number(a.offering.id === lead));
-  const name = (id: string) => { const i = c.items.find(x => x.id === id); return i ? `${i.ref} ${i.gap}` : id; };
+  const name = (id: string) => { const i = c.items.find(x => x.id === id); return i ? `${i.ref} ${findingTitle(i)}` : id; };
+  // A long list of findings is given as references, so a row fits on a page (W4c re-check R1).
+  const findingsCell = (ids: string[]) => {
+    const its = uniq(ids).map(id => c.items.find(x => x.id === id)).filter((i): i is PlanItem => !!i);
+    if (its.length <= SOW_NAMES) return uniq(ids.map(name)).join('; ');
+    const refs = uniq(its.map(i => i.ref)).sort();
+    return `${refs.length} findings: ${refRanges(refs)}. The backlog file names each.`;
+  };
   const blocks: Block[] = [{ kind: 'callout', tone: 'warn', segs: ['Consultant edition only. Draft for discussion, subject to contract: not an offer or a quotation. Indicative scope is an LTM heuristic to agree per engagement; longer work is phased.'] }];
-  blocks.push({ kind: 'table', small: true, head: ['Offering', 'Type', 'Indicative scope', 'Findings'], widths: ['*', 80, 110, 150], rows: sorted.map(l => [[l.offering.name], [l.offering.type], [cite(l.offering.indicativeScope ?? '—', [OFFERING_CLAIM])], [uniq(l.findingIds.map(name)).join('; ')]]) });
-  const rts = [...routes.map(r => r.offering.name), ...c.r.delivery.routes.map(r => WAIQ_OFFERINGS.offerings.find(o => o.id === r.id)!.name)];
+  blocks.push({ kind: 'table', small: true, head: ['Offering', 'Type', 'Indicative scope', 'Findings'], widths: ['*', 80, 110, 150], rows: sorted.map(l => [[l.offering.name], [l.offering.type], [cite(l.offering.indicativeScope ?? '—', [OFFERING_CLAIM])], [findingsCell(l.findingIds)]]) });
+  const gcc = !!notice(c.r, 'gcc-not-covered');
+  const rts = [...routes.map(r => r.offering.name), ...c.r.delivery.routes.map(r => {
+    const n = WAIQ_OFFERINGS.offerings.find(o => o.id === r.id)!.name;
+    return r.id === 'REF.SOVEREIGN_IQ' && gcc ? `${n} (it does not yet cover Saudi Arabia, the United Arab Emirates, Qatar or other Middle East and Africa jurisdictions; take local legal advice)` : n;
+  })];
   if (rts.length) blocks.push({ kind: 'paragraph', style: 'small', segs: ['Routed to other accelerators: ', uniq(rts).join('; '), '.'] });
   return { id: 'sow', title: 'Statement of work draft', appendix: true, blocks };
 }
@@ -703,16 +836,17 @@ export function wellArchitectedIqReport(result: WaiqResult, opts: WaiqReportOpti
   const pilot = client && !!opts.pilot && clientIssueBlockers(result).length > 0;
   const body: ReportSection[] = brief
     ? [summary(c), posture(c), priorities(c), roadmap(c), help(c)]
-    : [summary(c), posture(c), assessment(c), coverage(c), priorities(c), roadmap(c), help(c)];
+    : [summary(c), posture(c), assessment(c), coverage(c), roadmap(c), help(c)];
   if (brief) body[1].newPage = true;
   const doc: ReportDocument = {
     meta: {
       platform: PLATFORM, product: PRODUCT,
       title: brief ? 'Cloud posture brief' : 'Cloud posture review',
       subtitle: brief ? 'Executive view: how well the cloud is run, the biggest risks, and the decisions to take first' : 'Workshop review: posture by pillar and cloud, findings, a ranked roadmap and how to carry it out',
-      client: opts.client, preparedBy: opts.preparedBy, dataProvidedBy: opts.dataProvidedBy, date: r.assessedOn,
+      client: opts.client, preparedBy: opts.reviewedBy ? `${opts.preparedBy}; reviewed by ${opts.reviewedBy}` : opts.preparedBy, dataProvidedBy: opts.dataProvidedBy, date: r.assessedOn,
       version: pilot ? PILOT_MARK : client ? 'Client edition' : 'Consultant edition', view: opts.view,
-      footer: pilot ? `${PRODUCT} · ${PILOT_MARK}` : `${PLATFORM} · ${PRODUCT} · Confidential`,
+      // One line: the running header already names the platform (W4c re-check N7).
+      footer: pilot ? `${PRODUCT} · ${PILOT_MARK} · Confidential` : `${PLATFORM} · ${PRODUCT} · Confidential`,
       status: `${pilot ? `${PILOT_MARK}. ` : ''}Not a compliance verdict. Planning estimates are replaced by discovery.`,
       ...(opts.clientLogo ? { clientLogo: opts.clientLogo } : {}),
       ...(brief ? { layout: 'brief' as const } : {})
@@ -770,6 +904,9 @@ export function resolveWaiqField(r: WaiqResult, field: string): number | undefin
   if ((m = /^delivery\.items\[([\w@+-]+)\]\.fullFixQuarter$/.exec(field))) { const f = item(m[1])?.interim?.fullFixMonth; return f == null ? undefined : Math.ceil(f / 3); }
   if ((m = /^delivery\.items\[([\w@+-]+)\]\.durationMonths\[(\d)\]$/.exec(field))) return item(m[1])?.durationMonths[Number(m[2])];
   if ((m = /^delivery\.waves\[(\w+)\]\.count$/.exec(field))) return r.delivery.waves.find(w => w.id === m![1])?.items.length;
+  if (field === 'delivery.busiest.count') return busiest({ items: r.delivery.items })?.count;
+  if (field === 'delivery.busiest.ownerCount') return busiest({ items: r.delivery.items })?.ownerCount;
+  if ((m = /^delivery\.major\.(critical|high)$/.exec(field))) return r.delivery.items.filter(i => !i.discovery && i.severity.toLowerCase() === m![1]).length;
   return undefined;
 }
 export const resolveWaiqTrace = (result: WaiqResult, view: 'client' | 'consultant', field: string) => resolveWaiqField(editionResult(result, view), field);
@@ -782,7 +919,7 @@ export const BACKLOG_NOTICE = 'LTM planning estimates; not a compliance verdict;
  * owner, effort, start quarter, milestone, KPI, offering and the technical action and verification for that cloud. No
  * control IDs in the client file (J4); the consultant file adds the control and the cloud-data note.
  */
-export function wellArchitectedIqBacklog(result: WaiqResult, view: 'client' | 'consultant' = 'consultant'): Backlog & { preface: string } {
+export function wellArchitectedIqBacklog(result: WaiqResult, view: 'client' | 'consultant' = 'consultant', opts: { pilot?: boolean } = {}): Backlog & { preface: string } {
   const r = editionResult(result, view);
   const findings = new Map<string, Finding>(r.findings.map(f => [planId(f), f]));
   const entries = new Map(selectActions(WAIQ_PLAYBOOK, r.delivery.items.map(i => playbookControl(i.control)), r.clouds).map(s => [s.control, s.entries]));
@@ -797,15 +934,17 @@ export function wellArchitectedIqBacklog(result: WaiqResult, view: 'client' | 'c
       const es = i.discovery ? [] : entries.get(playbookControl(i.control)) ?? [];
       const e = es.find(x => x.platform === cl) ?? es.find(x => x.platform === 'any');
       rows.push([
-        n + 1, i.ref, i.beyondHorizon ? 'Beyond month 18' : WAVE_NAME(i.wave), i.severity, ...(consultantCols ? [i.control] : []), i.gap, CLOUD_LABELS[cl],
-        text(i.action), i.interim ? text(i.interim.action) : '', i.discovery ? 'Find out first' : e?.action ?? 'To be confirmed in discovery', e ? e.options.map(o => o.name).join('; ') : '', e?.verification ?? i.kpi,
-        i.ownerRole, i.discovery ? 'Find out' : EFFORT_WORD[i.effort], i.startQuarter, i.discovery ? 'Under 1' : `${i.durationMonths[0]}–${i.durationMonths[1]}`, uniq(i.after.map(refOf)).join('; '), i.milestone, i.kpi,
+        n + 1, i.ref, i.beyondHorizon ? 'Beyond month 18' : WAVE_NAME(i.wave), i.severity, ...(consultantCols ? [i.control] : []), findingTitle(i), CLOUD_LABELS[cl],
+        text(i.action), i.interim ? text(i.interim.action) : '', i.discovery ? 'Find out first' : e?.action ?? 'To be confirmed in discovery', e ? e.options.map(o => o.name).join('; ') : '', e ? verification(result, e.verification) : i.kpi,
+        i.ownerRole, i.discovery ? 'Find out' : EFFORT_WORD[i.effort], i.discovery ? findOutWeeks(i) : i.startQuarter, i.discovery ? '1–2 weeks' : `${i.durationMonths[0]}–${i.durationMonths[1]}`, uniq(i.after.map(refOf)).join('; '), i.milestone, i.kpi,
         offering.get(i.offering) ?? i.offering, i.quickWin ? 'Yes' : '',
         ...(consultantCols ? [findings.get(i.id)?.cloudData ?? ''] : [])
       ]);
     }
   });
-  return { preface: BACKLOG_NOTICE, header, rows };
+  // A client backlog issued before the gates open says so on its first line (W4c re-check R5).
+  const pilot = view === 'client' && !!opts.pilot && clientIssueBlockers(result).length > 0;
+  return { preface: pilot ? `${PILOT_MARK}. ${BACKLOG_NOTICE}` : BACKLOG_NOTICE, header, rows };
 }
 
 /** The backlog as a document, so the report checks can read it (D1). */

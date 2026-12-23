@@ -411,11 +411,18 @@ test('W4b reports: consultant and client report, backlog and SOW draft, built on
   await expect(page.locator('#report-status')).toContainText('not yet released');
   expect(reports.at(-1)!.status).toBe(409);
   await page.getByLabel(/Internal pilot/).check();
+  // The client edition names its preparer and reviewer (W4c re-check M3).
+  await page.getByRole('button', { name: 'Download report (client)' }).click();
+  await expect(page.locator('#report-status')).toContainText('Prepared by');
+  expect(reports.at(-1)!.status).toBe(409);
+  await page.getByLabel('Prepared by (LTM)').fill('A. Consultant');
+  await page.getByLabel('Reviewed by (LTM)').fill('B. Reviewer, Cloud practice');
+  await page.getByLabel('Reviewed by (LTM)').blur();
   const client = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download report (client)' }).click();
-  expect((await client).suggestedFilename()).toMatch(/-client\.pdf$/);
+  expect((await client).suggestedFilename()).toMatch(/-client-internal-pilot\.pdf$/);
   expect(reports.at(-1)!.query).toEqual({ format: 'pdf', view: 'client' });
-  expect(reports.at(-1)!.body.report.pilot).toBe(true);
+  expect(reports.at(-1)!.body.report).toMatchObject({ pilot: true, preparedBy: 'A. Consultant', reviewedBy: 'B. Reviewer, Cloud practice' });
 
   await page.getByRole('button', { name: 'Show client view' }).click();
   await expect(page.getByRole('button', { name: 'Show consultant view' })).toBeVisible();
@@ -424,9 +431,9 @@ test('W4b reports: consultant and client report, backlog and SOW draft, built on
   const csv = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download backlog (CSV)' }).click();
   const csvFile = await csv;
-  expect(csvFile.suggestedFilename()).toMatch(/^well-architected-iq-backlog-example-bank-.*-client\.csv$/);
+  expect(csvFile.suggestedFilename()).toMatch(/^well-architected-iq-backlog-example-bank-.*-client-internal-pilot\.csv$/);
   const text = readFileSync(await csvFile.path(), 'utf8');
-  expect(text.split('\r\n')[0]).toContain('LTM planning estimates; not a compliance verdict; confidential.');
+  expect(text.split('\r\n')[0]).toContain('Internal pilot – not for issue. LTM planning estimates; not a compliance verdict; confidential.');
   expect(text.split('\r\n')[1]).toContain('Priority,Ref,Wave,Severity');
   expect(text.split('\r\n')[1]).not.toContain('Cloud data');
   expect(text).not.toMatch(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b/);

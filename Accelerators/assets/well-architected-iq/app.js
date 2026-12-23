@@ -290,6 +290,8 @@
     }));
     append(form, [
       h('div', { class: 'field' }, h('label', { for: 'client' }, 'Client organisation'), h('p', { class: 'hint' }, 'Kept in the saved file, and sent only to name the report; never used for scoring.'), h('input', { type: 'text', id: 'client', name: 'client', autocomplete: 'off', maxlength: '120' })),
+      h('div', { class: 'field' }, h('label', { for: 'preparedBy' }, 'Prepared by (LTM)'), h('p', { class: 'hint' }, 'The consultant\'s name, for the report cover. Kept in the saved file. The client edition needs a preparer and a reviewer.'), h('input', { type: 'text', id: 'preparedBy', name: 'preparedBy', autocomplete: 'name', maxlength: '120' })),
+      h('div', { class: 'field' }, h('label', { for: 'reviewedBy' }, 'Reviewed by (LTM)'), h('p', { class: 'hint' }, 'The LTM reviewer\'s name and practice.'), h('input', { type: 'text', id: 'reviewedBy', name: 'reviewedBy', autocomplete: 'off', maxlength: '120' })),
       h('div', { class: 'field' }, h('label', { for: 'logo' }, 'Client logo (optional)'), h('p', { class: 'hint' }, 'PNG or JPEG up to 100 KB, for the report cover.'), h('input', { type: 'file', id: 'logo', name: 'logo', accept: 'image/png,image/jpeg' })),
       h('fieldset', null, h('legend', null, 'Mode'), radios('mode', MODES, 'workshop'),
         h('p', { class: 'hint small' }, MODES.executive.label + ': ' + MODES.executive.text + ' ' + MODES.workshop.label + ': ' + MODES.workshop.text)),
@@ -342,6 +344,8 @@
     if (logoFile && logoFile.size) { var lr = new FileReader(); lr.onload = function () { if (state) state.logo = String(lr.result); }; lr.readAsDataURL(logoFile); }
     state = {
       client: String(fd.get('client') || '').trim(),
+      preparedBy: String(fd.get('preparedBy') || '').trim(),
+      reviewedBy: String(fd.get('reviewedBy') || '').trim(),
       logo: null,
       setup: { mode: fd.get('mode'), scope: fd.get('scope'), clouds: clouds, aiUse: fd.get('aiUse'), cloudShares: shares, industry: fd.get('industry') || null, regions: fd.getAll('regions') },
       answers: {}, step: null, result: null, view: 'consultant', errors: null
@@ -533,6 +537,8 @@
     try {
       var body = request();
       body.report = { client: state.client };
+      if (state.preparedBy) body.report.preparedBy = state.preparedBy;
+      if (state.reviewedBy) body.report.reviewedBy = state.reviewedBy;
       if (state.logo) body.report.clientLogo = state.logo;
       if (view === 'client' && state.pilot) body.report.pilot = true;
       var res = await API.fetch(REPORT + '?' + q.toString(), { method: 'POST', body: JSON.stringify(body) });
@@ -563,6 +569,17 @@
     return h('label', { class: 'small', for: 'pilot' }, box, ' Internal pilot: mark the client edition and backlog "Internal pilot – not for issue". Needed until the client edition is released.');
   }
 
+  /** Preparer and reviewer, editable here for files saved before the set-up asked for them (W4c re-check M3). */
+  function namesFields() {
+    var field = function (key, label) {
+      var input = h('input', { type: 'text', id: 'report-' + key, maxlength: '120', value: state[key] || '' });
+      input.onchange = function () { state[key] = input.value.trim(); };
+      return h('div', { class: 'field' }, h('label', { for: 'report-' + key, class: 'small' }, label), input);
+    };
+    return h('div', { class: 'names' }, field('preparedBy', 'Prepared by (LTM)'), field('reviewedBy', 'Reviewed by (LTM)'),
+      h('p', { class: 'hint small' }, 'Shown on the report. The client edition is refused until both are given.'));
+  }
+
   function reportsCard(r) {
     var client = r.view === 'client';
     var blocked = !r.readyForClient;
@@ -581,6 +598,7 @@
         client ? null : btn('Download SOW draft', 'sow', 'consultant', 'dl-sow', false)),
       blocked ? h('p', { class: 'small', id: 'report-blocked' }, 'The client report needs every asked question answered and a reason for every override.') : null,
       // Until counsel approves the notices and the delivery library is released, a client edition is an internal pilot only (W4c J9).
+      client ? null : namesFields(),
       client ? null : pilotBox(),
       h('p', { class: 'small', id: 'report-status', role: 'status', 'aria-live': 'polite' }));
   }
@@ -762,7 +780,7 @@
   /* ------------------------------ save and load ----------------------------- */
 
   function saveFile() {
-    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, logo: state.logo || null, setup: state.setup, answers: state.answers, bundles: state.bundles || {}, engagementKey: state.engagementKey || null };
+    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, preparedBy: state.preparedBy || '', reviewedBy: state.reviewedBy || '', logo: state.logo || null, setup: state.setup, answers: state.answers, bundles: state.bundles || {}, engagementKey: state.engagementKey || null };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -781,7 +799,7 @@
       try {
         var data = JSON.parse(String(reader.result));
         if (!data || data.format !== FILE_FORMAT || !data.setup || !data.answers) throw new Error('not an assessment file');
-        state = { client: data.client || '', logo: typeof data.logo === 'string' && /^data:image\/(png|jpeg);base64,/.test(data.logo) ? data.logo : null, setup: data.setup, answers: data.answers, bundles: data.bundles || {}, engagementKey: typeof data.engagementKey === 'string' && /^[0-9a-f]{24}$/.test(data.engagementKey) ? data.engagementKey : null, cloud: null, step: null, result: null, view: 'consultant', errors: null };
+        state = { client: data.client || '', preparedBy: typeof data.preparedBy === 'string' ? data.preparedBy.slice(0, 120) : '', reviewedBy: typeof data.reviewedBy === 'string' ? data.reviewedBy.slice(0, 120) : '', logo: typeof data.logo === 'string' && /^data:image\/(png|jpeg);base64,/.test(data.logo) ? data.logo : null, setup: data.setup, answers: data.answers, bundles: data.bundles || {}, engagementKey: typeof data.engagementKey === 'string' && /^[0-9a-f]{24}$/.test(data.engagementKey) ? data.engagementKey : null, cloud: null, step: null, result: null, view: 'consultant', errors: null };
         state.step = pillarsAsked()[0].id;
         render('step-h');
         announce('Assessment loaded' + (data.catalogueVersion !== schema.catalogueVersion ? '; it was saved with catalogue ' + data.catalogueVersion + ', so check the answers' : '') + '.');
