@@ -1,0 +1,147 @@
+# Well-Architected IQ: W5 design — first overlay (BFSI)
+
+**Date:** 23 Dec 2026. **Status:** draft for the owner. Decisions T1–T12 (section 10) await the owner.
+
+W5 applies the first industry and regional overlay: banking, financial services and insurance (BFSI), in the US, EU, UK, Saudi Arabia, the UAE and Qatar (PROPOSAL section 6, W-D16). Until now, Well-Architected IQ has recorded the industry and regions but not used them, and the report says so ("Recorded but not applied"). W5 is the first phase in which the choice of industry and region changes targets, findings and the report.
+
+## 1. What exists
+
+- **Recorded but unused.** The setup records an industry (seven values, `bfsi` among them) and regions (`us`, `eu`, `uk`, `sa`, `ae`, `qa`, `mea-other`). The engine passes them to the plan, which only routes regulated industries to the Sovereign IQ referral. The report shows the "overlays-not-applied" notice and, for GCC regions, "gcc-not-covered".
+- **Regimes in Sovereign IQ.** Sovereign IQ's registry (`sovereign-iq/registry/regimes.json`) already holds sourced, counsel-gated entries for the BFSI regimes in three of the six markets:
+  - EU: DORA (EU_DORA), NIS2, GDPR;
+  - UK: operational resilience (UK_OPRES: PRA SS1/21, FCA SYSC 15A), PRA SS2/21 outsourcing, the critical third parties regime, the NIS Regulations;
+  - US: NYDFS Part 500, GLBA and the FTC Safeguards Rule, the SEC cybersecurity disclosure rules.
+- **Gaps in the registry.** There is nothing for the GCC. Nor are there entries for the EBA outsourcing guidelines, the US interagency guidance on third-party relationships, the FFIEC IT Examination Handbook, or PCI DSS.
+- **Controls already fit.** The 73 controls already cover most of what BFSI regulators ask about cloud: recovery objectives and tests (REL-01, 03, 04, 11, 12), concentration and exit (REL-10), shared responsibilities and suppliers (OPS-02), incidents and regulator notice (SEC-10), privileged access (SEC-03), encryption and keys (SEC-07), logging (SEC-09), data location (SEC-06). What they lack are a few BFSI-specific objects: an ICT third-party register, important business services with impact tolerances, threat-led testing, and regulator notification of material cloud outsourcing.
+
+## 2. Principles
+
+1. **An overlay is data.** One file per overlay holds its regimes, clause mappings, target changes and extra controls. The engine applies whichever overlays the setup selects. It has no BFSI-specific code, so the W7 overlays need no engine work.
+2. **One registry of regimes.** Well-Architected IQ cites Sovereign IQ's regime entries and claims; it does not hold a copy. New regimes, the GCC included, go into that registry under the sovereignty and compliance lead. Sovereign IQ gains the GCC markets as a result, and the "gcc-not-covered" notice is removed for whatever W5 covers.
+3. **"Helps meet", never "compliant".** A mapping says that a control helps meet a clause, never that meeting the control meets the clause. The compliance view is a posture view, not a verdict, and keeps the existing "not a compliance verdict" notice.
+4. **Scores stay comparable.** An overlay never changes a control's weight, so pillar and overall scores mean the same for every industry. It changes targets, and with them the findings, severity and roadmap. (The proposal allows weight changes; T2 explains why this design avoids them.)
+5. **Every regulatory statement is a claim**, read at its primary source, client-visible only after counsel's review (J9 already gates client editions on it).
+6. **Paraphrase and cite.** Clause text is paraphrased in LTM's words and cited by article or section number. Standards whose text is licensed (PCI DSS, NCA controls, ISO) are cited by requirement number only.
+
+## 3. Scope of the BFSI overlay
+
+The proposed regimes, by market. **Bold** marks regimes already in the Sovereign IQ registry; the rest are new.
+
+| Market | Regimes |
+|---|---|
+| EU | **DORA** (Regulation (EU) 2022/2554) with the RTS on ICT risk management, the ICT third-party register and contractual arrangements, and incident reporting; EBA Guidelines on outsourcing arrangements (EBA/GL/2019/02); **NIS2** where a financial entity is not covered by DORA's lex specialis |
+| UK | **PRA SS1/21 and FCA SYSC 15A** (operational resilience); **PRA SS2/21** (outsourcing and third-party risk); **critical third parties regime**; FCA SYSC 8 outsourcing |
+| US | **NYDFS 23 NYCRR Part 500**; **GLBA and the FTC Safeguards Rule** (non-bank financial institutions); Interagency Guidance on Third-Party Relationships: Risk Management (2023); FFIEC IT Examination Handbook (Business Continuity Management, Architecture, Infrastructure and Operations); **SEC cybersecurity disclosure** (listed firms) |
+| Saudi Arabia | SAMA Cyber Security Framework; SAMA Business Continuity Management Framework; SAMA rules on outsourcing; NCA Essential Cybersecurity Controls (ECC) and Cloud Cybersecurity Controls (CCC), where they apply; CST Cloud Computing Regulatory Framework |
+| UAE | CBUAE Outsourcing Regulation and Standards for banks; CBUAE Business Continuity Management requirements; UAE Information Assurance Regulation (TDRA) where it applies. Free zones (DIFC and DFSA; ADGM and FSRA) are left to T4 |
+| Qatar | QCB circulars and instructions on cloud computing, outsourcing and technology risk; National Information Assurance Standard (NCSA) where it applies. QFC (QFCRA) is left to T4 |
+| All | PCI DSS v4.0.1 where card data is in scope (T5) |
+
+Not in W5: insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes beyond PCI DSS, and the AI Act's financial-services uses (credit scoring, insurance pricing). They are listed in the coverage statement as not assessed (T3).
+
+## 4. Overlay file
+
+`packages/engine-core/src/accelerators/well-architected-iq/overlays/bfsi.json`, checked by a validator and the claims check.
+
+- **Header:** `overlayVersion`, `status` (draft or released), `statusAsOf`, and `signOff`, as for the delivery library.
+- **`applies`:** `industry: bfsi`, plus the regions it covers. A regime applies when its market is among the setup's regions and its `appliesWhen` conditions on the new setup answers hold (section 5).
+- **`regimes`:** for each, the Sovereign IQ regime id (new ones are added there first), the market, `appliesWhen`, and `claims`.
+- **`mappings`:** control → regime → clause references, each with:
+  - the clause cited (for example "DORA Art. 12(1)–(3)");
+  - a paraphrase of what the clause requires that the control helps meet;
+  - `fit`: full or partial;
+  - claim ids.
+- **`targets`:** control → target level when the overlay applies, with the regime that justifies it (T2).
+- **`controls`:** the extra overlay controls (section 6), in the same shape as catalogue controls, with questions, maturity anchors, evidence and delivery records.
+- **`notices`:** overlay-specific notice text, language-checked like `engine-rules.json`.
+
+## 5. Setup questions
+
+Applying the overlay well needs three facts the setup does not ask today. Each is shown only when the industry is BFSI:
+
+1. **Entity type**, any of: bank or credit institution; insurer; investment firm or asset manager; payment or e-money institution; market infrastructure; other financial entity. This sets, for example, whether DORA or NIS2 applies, or whether GLBA reaches a non-bank.
+2. **Supervisors**, any of a list per market (for example ECB/NCA, PRA, FCA, NYDFS, OCC/FDIC/Fed, SEC, SAMA, CBUAE, DFSA, FSRA, QCB, QFCRA), plus "not known". "Not known" applies every regime for the market and says so (T6).
+3. **Card data in the cloud**, yes, no or not known, for PCI DSS.
+
+These are setup answers, not scored questions. The consultant can change them, and the report states them in the coverage statement.
+
+## 6. Overlay controls
+
+Five controls, in the existing pillars, scored and planned like any other, and shown only when the overlay applies (T7):
+
+| Id | Pillar | Title | Why BFSI regulators ask |
+|---|---|---|---|
+| BFSI-01 | OPS | A register of ICT third-party arrangements, cloud included, is kept and reported | DORA register of information; EBA outsourcing register; PRA SS2/21; SAMA and CBUAE outsourcing |
+| BFSI-02 | REL | Important business services have impact tolerances, are mapped to their cloud resources, and are tested against severe but plausible scenarios | PRA SS1/21, FCA SYSC 15A; DORA critical or important functions; SAMA BCM |
+| BFSI-03 | SEC | Threat-led penetration testing covers critical functions running in the cloud | DORA TLPT (Art. 26–27); CBEST; NYDFS Part 500 penetration testing; SAMA CSF |
+| BFSI-04 | OPS | Material cloud outsourcing is notified to or approved by the supervisor before go-live | PRA SS2/21; EBA GL notification; SAMA, CBUAE and QCB prior approval |
+| BFSI-05 | SEC | Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | DORA Art. 19 and RTS; NYDFS 72-hour notice; SAMA and CBUAE incident reporting. Complements SEC-10 with the classification and deadlines |
+
+Each has maturity anchors 0–4 in LTM's words, workshop and executive questions, delivery and playbook entries (`platform: any`, since they are process controls), and routes to existing offerings. None needs a new collector rule. BFSI-01 and BFSI-02 can use Resilience IQ's outputs where the client has them.
+
+## 7. Targets, findings and the roadmap
+
+- **Raised targets (T2).** When the overlay applies, these controls target level 3 at least, or level 4 where a regime requires testing or enforcement:
+  - REL-01, REL-03, REL-04, REL-10, REL-11 and REL-12 (DORA Art. 11–12, PRA SS1/21, SAMA BCM);
+  - SEC-03, SEC-07, SEC-09 and SEC-10;
+  - OPS-02.
+
+  Every raised target cites the clause that justifies it. A regime that only names a theme does not raise a target.
+- **Severity.** A finding on a mapped control gains a "regulatory" tag, which lists the regimes and clauses. Severity rises one band (Medium to High, High to Critical) only where the clause is a binding requirement and the control is at level 1 or below (T8). Guidance alone (FFIEC, EBA guidelines in the UK) never raises severity.
+- **Roadmap.** No new waves. Raised severity moves findings into earlier waves under the existing rules. BFSI-04 (supervisor notification) becomes a dependency of the actions that move material workloads.
+- **Routes.** The existing Sovereign IQ and Resilience IQ routes stay. The overlay adds the regime names to the route text.
+
+## 8. Report
+
+- **Compliance view (section 4 of the report).** It replaces "Recorded but not applied" for the overlays applied. It has:
+  1. a table per market, regime → clauses → controls, showing each control's current level against its overlay target, with "helps meet" wording and partial fits marked;
+  2. a list of the regimes in scope and the setup answers that selected them;
+  3. a coverage statement naming the regimes, entity types and markets *not* assessed, including `mea-other` and anything left out by T3 and T4.
+- **Notices.** "Not a compliance verdict" stays. "Overlays not applied" remains only for the industries without an overlay (W7). "gcc-not-covered" is dropped for Saudi Arabia, the UAE and Qatar once their regimes are released.
+- **Editions.** The compliance view is in both editions, gated like everything else by counsel's review (J9). The consultant edition adds the claim ids and verification status for each mapping.
+- **Backlog CSV.** It gains a "Regulatory reference" column on mapped findings.
+- **Executive mode.** A short version: the five regimes most relevant to the findings, and the coverage statement.
+
+## 9. Build steps and tests
+
+| Step | Content |
+|---|---|
+| W5a | **Sourcing.** The sovereignty and compliance lead, with the resilience lead for BCM, reads each new regime at its primary source and drafts registry entries and claims; existing entries are re-read where W5 relies on new clauses. Needs the regulators' sites allowed in this environment (T11). |
+| W5b | **Engine.** Overlay file and validator; the setup questions; applying targets, severity and overlay controls; the five controls with their questions, delivery and playbook entries. |
+| W5c | **Report.** Compliance view, coverage statement, notices, the CSV column, executive version. |
+| W5d | **Review.** Practice-lead review (sovereignty and compliance, resilience, cloud), then the owner's decisions on findings, then counsel's review of every client-visible regulatory statement before the overlay is released. |
+
+**Tests:**
+- every mapping cites a released regime and verified claims;
+- no mapping or notice uses "compliant", "compliance with" or a verdict word;
+- scores are identical with and without the overlay (T2);
+- targets rise only where a clause is cited;
+- the overlay controls appear only when the overlay applies;
+- new reference scenarios for an EU bank, a UK insurer, a US NYDFS-licensed firm, and a Saudi and a UAE bank, with golden files;
+- the coverage statement names what is not assessed;
+- the question page data changes only by the setup questions.
+
+## 10. Decisions for the owner
+
+| # | Decision | Options | Recommended default |
+|---|---|---|---|
+| T1 | Where regimes live | (a) In the Sovereign IQ registry, shared, with the sovereignty lead as owner; (b) a separate Well-Architected IQ list | **(a)**: one sourced, counsel-reviewed record per regime; Sovereign IQ gains the GCC as a by-product |
+| T2 | How the overlay changes results | (a) Raise targets and severity, never weights, so scores stay comparable across industries; (b) also change weights, as the proposal allowed | **(a)**: a bank and a retailer with the same answers get the same scores; the overlay changes what counts as good enough and how urgent the gap is |
+| T3 | Sub-sectors in W5 | (a) Banks, investment firms, payment institutions and insurers under the cross-sector regimes in section 3; insurance-only and payments-only regimes listed as not assessed; (b) also Solvency II, EIOPA and NAIC now | **(a)**: covers most of the named opportunities without doubling the sourcing |
+| T4 | GCC financial free zones | (a) Onshore regulators only (SAMA, CBUAE, QCB) in W5; DIFC, ADGM and QFC listed as not assessed; (b) include DFSA, FSRA and QFCRA now | **(a)**: the onshore regimes come first; the free zones are a W5 follow-up if an opportunity names one |
+| T5 | PCI DSS | (a) Include, cited by requirement number only, when card data is in the cloud; (b) leave out | **(a)**: common in BFSI cloud estates; citing numbers only avoids the licensing question |
+| T6 | "Supervisor not known" | (a) Apply every regime for the market and say so in the coverage statement; (b) apply none until the consultant answers | **(a)**: errs towards showing the obligations; the statement makes the assumption visible |
+| T7 | Extra controls | (a) The five BFSI controls in section 6; (b) none, mappings only | **(a)**: the register, impact tolerances, TLPT, notification and incident classification are what supervisors examine, and none of the 73 covers them |
+| T8 | Severity rule | (a) One band up only for a binding clause and a control at level 1 or below; (b) no severity change, tags only | **(a)**: keeps severity meaningful; a binding gap that is barely started is urgent for a regulated firm |
+| T9 | Language and translations | (a) English only; Arabic texts of SAMA, CBUAE and QCB rules read where they are the authoritative version, with the English cited where official; (b) English sources only | **(a)**: several GCC rules are authoritative in Arabic; reading only English could miss a later amendment |
+| T10 | Client release | (a) The overlay ships with status draft and client editions stay internal pilots until counsel reviews the regulatory text (extends J9); (b) release with the build | **(a)**: the same gate as the notices; regulatory statements are what counsel most needs to see |
+| T11 | Sources and network | (a) Add the regulators' official sites to this environment's allowed hosts when W5a starts, one approval card for the list (for example sama.gov.sa, nca.gov.sa, cst.gov.sa, centralbank.ae, rulebook.centralbank.ae, tdra.gov.ae, qcb.gov.qa, ncsa.gov.qa, eba.europa.eu, bankofengland.co.uk, handbook.fca.org.uk, dfs.ny.gov, ffiec.gov, occ.gov, federalregister.gov, pcisecuritystandards.org); (b) use secondary summaries where a site is blocked | **(a)**: primary sources only, as for every claim; a site that refuses automated reads (as publications.parliament.uk does) is noted as unverified, not replaced by a summary |
+| T12 | Order of markets | (a) EU, UK and US first, reusing the registry, then Saudi Arabia, the UAE and Qatar in the same phase; (b) the GCC first, for the named opportunities | **(a)**: the engine and report are proven on markets already sourced, and the GCC sourcing runs in parallel; either way all six ship together in W5 |
+
+## 11. Effect on earlier phases
+
+- **W2 scoring:** no change to weights or scores (T2). Target levels become overlay-aware.
+- **W3 collector:** no change; the overlay controls are process controls.
+- **W4 report:** the compliance view section is rebuilt; the "Recorded but not applied" text remains for industries without an overlay.
+- **Delivery library and playbook:** five records and five entries added; library 1.3.0, released by the owner after the W5 review.
+- **Sovereign IQ:** new regime entries (GCC, EBA, US interagency guidance, FFIEC, PCI DSS), reviewed by the sovereignty lead. Sovereign IQ's own applicability rules for them are a separate decision for its owner; W5 adds the records only.
