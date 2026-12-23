@@ -1,6 +1,6 @@
 {
-  "version": "7.4.0",
-  "source": "v6.6 deterministic scoring maps; CQ12 slice 3 (8 Nov 2026) adds option-level triggers for the focus-area questions: the options scored 48 or below (the two weakest levels, as v7.1.1), never Unknown; stars 1 or 2; inverted sliders above 50; 7.4.0 (18 Dec 2026, methodology 8.0.0): triggers for the 25 new questions on the same rule (the two weakest options, never Unknown), and the triggers of the five retired questions removed",
+  "version": "7.5.0",
+  "source": "v6.6 deterministic scoring maps; CQ12 slice 3 (8 Nov 2026) adds option-level triggers for the focus-area questions: the options scored 48 or below (the two weakest levels, as v7.1.1), never Unknown; stars 1 or 2; inverted sliders above 50; 7.4.0 (18 Dec 2026, methodology 8.0.0): triggers for the 25 new questions on the same rule (the two weakest options, never Unknown), and the triggers of the five retired questions removed; 7.5.0 (23 Dec 2026, methodology 9.6.0): where a trigger fired on an Unknown that was worded as a visibility gap (CORE-26 for F-007, ADP-31 and ADP-32 for F-019), it also fires on that gap, now its own answer NO_VISIBILITY, so findings are unchanged",
   "rule": "Only explicitly calibrated scored questions can activate an existing finding; signal/hypothesis/tradeoff/constraint questions remain evidence signals unless separately configured.",
   "findingActivation": {
     "F-001": [
@@ -233,6 +233,7 @@
         "triggerOptions": [
           "SELECTIVE",
           "COUNT",
+          "NO_VISIBILITY",
           "UNKNOWN"
         ],
         "applicableWhen": {
@@ -817,6 +818,7 @@
         "type": "option",
         "triggerOptions": [
           "NONE",
+          "NO_VISIBILITY",
           "UNKNOWN"
         ],
         "applicableWhen": {
@@ -831,6 +833,7 @@
         "type": "option",
         "triggerOptions": [
           "EXPERIMENTAL",
+          "NO_VISIBILITY",
           "UNKNOWN"
         ],
         "applicableWhen": {

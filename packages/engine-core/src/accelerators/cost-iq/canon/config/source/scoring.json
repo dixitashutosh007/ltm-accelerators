@@ -713,7 +713,8 @@
         "RENEWAL": 70,
         "SELECTIVE": 35,
         "COUNT": 0,
-        "UNKNOWN": 0
+        "UNKNOWN": 0,
+        "NO_VISIBILITY": 0
       },
       "weightTier": "critical",
       "curveNote": "From 9.0.0: control curve (critical question); the worst answer and \"Don't know\" score 0."
@@ -963,7 +964,8 @@
         "MATERIAL_REVIEW": 70,
         "SEPARATE": 35,
         "REACTIVE": 0,
-        "UNKNOWN": 0
+        "UNKNOWN": 0,
+        "NO_VISIBILITY": 0
       },
       "basis": "Ordered scale of how integrated the decision is: INTEGRATED (total-cost case across licensing, infrastructure, workload fit and migration) down to UNKNOWN. Mirrors the Walk/Run idea in the FinOps Licensing and SaaS capability (a pre-signature check of options against validated demand); the application to virtualisation is LTM heuristic. SEPARATE and REACTIVE can both be true at once, so the order of those two is a judgement. The question also carries valueDimensionIds VALUE-05; the engine ignores valueDimensionIds, and putting it in dimensionIds would count one answer in both the Cost and Value headlines, so score COST-05 only. Needs applicability gating (clients with no virtualised estate must not be asked).",
       "weightTier": "critical",
@@ -1117,7 +1119,8 @@
         "POLICY": 80,
         "MIXED": 60,
         "COST_LAST": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Ordered scale from retention explicitly mapped to cost and reviewed by the data owner, down to not being able to judge. Options are in best-to-worst order in the master, UNKNOWN last at the lowest level. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Retention periods can be set by law or contract; the scale rewards knowing and balancing the cost, not shortening retention. The dimension is COST-09 in the master although the question sits in the Data section; kept as is. No published source verified.",
       "weightTier": "supporting"
@@ -1145,7 +1148,8 @@
         "MEASURED": 80,
         "PARTIAL": 60,
         "CONTROL": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Ordered scale of how far security spend is tied to risk reduction and outcomes: quantified before investment, measured after deployment, partial, reported only as controls or compliance, no evidence. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. The PARTIAL over CONTROL order is a judgement: a compliance-only view is a legitimate state for a regulated client, so the owner may prefer to rate PARTIAL and CONTROL equally (both 50). Score the question as written. Security investment is often mandated, so the finding text should say \"not linked to outcomes\", not \"wasted\". No published source verified.",
       "weightTier": "supporting"
@@ -1190,7 +1194,8 @@
         "PARTIAL": 80,
         "MIXED": 60,
         "NONE": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Ordered scale of how separately AI cost and benefit are tracked while still reconciling to enterprise spend. The FinOps for AI paper says to allocate at the grain the business measures value, and that FinOps supplies the cost while the business owns the value claim. It does not give a scale; the map is LTM heuristic. MIXED and NONE overlap in meaning (limited visibility versus not visible), so respondents may split them arbitrarily: consider collapsing to four options (owner optional). Cloud and GPU cost of AI is FinOps IQ territory; this question stays at whole-estate level.",
       "weightTier": "supporting"
@@ -1204,7 +1209,8 @@
         "KPIS": 80,
         "ACTIVITY": 60,
         "EXPERIMENTAL": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Ordered scale of how far AI investments have defined outcomes and adoption targets before funding, down to not visible. FinOps for AI: report cost per successful outcome and tie unit costs to outcomes an owner can defend. The scale confuses discipline with stage: an exploratory programme with firm spend limits is acceptable at Crawl, yet scores 40. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Overlaps in theme with CORE-44 (benefits measured) but is AI specific; keep.",
       "weightTier": "supporting"
@@ -1284,7 +1290,8 @@
         "MANAGED": 80,
         "PARTIAL": 60,
         "GROWING": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Ordered scale of how observability tooling and telemetry cost is managed against value, down to not visible. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. Telemetry growth is a cost driver in cloud estates, but I found no neutral published range and cite none. No footprint answer gates it reliably (observability applies to any estate); the Operations focus-area selection is the gate.",
       "weightTier": "supporting"
@@ -1306,7 +1313,8 @@
         "PARTIAL": 80,
         "TECH_ONLY": 60,
         "SHARED": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Ordered scale of how fully product or application teams own technology cost. The FinOps Allocation capability describes shared platform owners moving from absorbing shared costs (Crawl) to showback (Walk) to full allocation and chargeback (Run), and product and engineering being aware of their share; the Decision and Accountability Structure page (previous Framework version) moves authority to the edge as maturity grows. Neither gives a scale for this question; the map is LTM heuristic. The Product Operating Model section is shown with the Applications focus area. A client without a product model would answer SHARED and score 40; the owner may want a not-applicable option or a routing question (no setter exists today).",
       "weightTier": "supporting"
@@ -1373,7 +1381,8 @@
         "CATEGORY": 80,
         "PROJECT": 60,
         "LOCAL": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Ordered scale of how consistently purchases are aggregated for leverage: across the enterprise, by category, by project or team, independently by business unit despite overlap, cannot assess. UNKNOWN last at the lowest level. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. Aggregation helps only where there is real overlap, which the options acknowledge ('when scale can improve terms'). The strongest statement, LOCAL, is a direct description of commercial leakage and could corroborate F-011; I do not propose that trigger because F-011 is already reachable through CORE-28 and CORE-37 and a single hit fires a high-severity finding. No published source verified.",
       "weightTier": "important"
@@ -1386,7 +1395,8 @@
         "LOW": 100,
         "MODERATE": 80,
         "HIGH": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Four options, so the map is 100/80/40/20 (skip 60) rather than 100/80/60/40/20: the question reads whether regional cost differences are understood, not whether they exist. MODERATE (differences with clear local drivers) is a transparent state and scores close to LOW; HIGH (large differences with limited explanation) is a spend-transparency gap; UNKNOWN (no regional unit-cost comparison) at the lowest level. Dimension stays COST-01 Spend Transparency as in the master. Regional cost differences can be legitimate (labour, regulation, data residency), so the score is not a ranking of countries and must never be adjusted by region (GLOBAL-COVERAGE rule); the gate must be a fact about the client's operation, never the identity of a country. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. LOW can also mean nobody has compared, a weakness the question cannot separate from true similarity; present it with that caveat. No published source verified.",
       "weightTier": "supporting"
@@ -1477,7 +1487,8 @@
         "MAJOR": 80,
         "MIXED": 60,
         "UNIFORM": 40,
-        "UNKNOWN": 20
+        "UNKNOWN": 20,
+        "NO_VISIBILITY": 20
       },
       "basis": "Ordered scale of how far service levels and cost are differentiated by business criticality: deliberately, for critical services only, some, uniform, not transparent enough to say. UNKNOWN last at the lowest level. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. Uniform service levels are not always wasteful (a small estate may not justify tiers) and a regulator may require them; the scale reads whether the choice is deliberate. MIXED sits in the middle by option position. Overlaps ADP-21 (criticality concentration, context) and ADP-38 (disaster-recovery sizing); present with them. No published source verified.",
       "weightTier": "important"

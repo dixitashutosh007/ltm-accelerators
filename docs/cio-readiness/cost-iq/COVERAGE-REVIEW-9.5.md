@@ -2,7 +2,7 @@
 
 **Date:** 23 Dec 2026
 **Asked by:** the product owner ("Coverage review").
-**Status:** proposal only. No bank, engine or page file is changed. Each change below needs the product owner's decision, then a governed methodology update (9.6.0) with its own release.
+**Status:** W1, W2, W3 and C1b were built as methodology 9.6.0 at the product owner's decision of 23 Dec 2026 ("Build 9.6.0 wording"; `methodology-9.6.0-change-record.md`). ADP-29 and ADP-38 are left for 9.7.0. C1a, C2, C3 and C4 await the owner's decision.
 **Replaces:** `COVERAGE-MATRIX.md` (3 Nov 2026), which describes the 99-question bank. Several of its findings are now fixed: VALUE-01 has scored questions, the VMware section belongs to the Infrastructure area, and completeness counts only the questions a client is shown.
 
 ## 1. Summary

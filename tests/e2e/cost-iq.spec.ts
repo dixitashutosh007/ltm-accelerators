@@ -73,6 +73,21 @@ test.describe('Cost IQ', () => {
     await expect(card).toContainText('ask your consultant to delete it sooner');
   });
 
+  test('the area screen names the dimensions a selection leaves unscored or on one question, and the counts come from the engine (9.6.0)', async ({ page, context }) => {
+    await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
+    await page.goto('/cost-iq-v10');
+    const thin = page.locator('#thinDims');
+    await expect(thin).toContainText('Not scored with this selection:');
+    await expect(thin).not.toContainText('Infrastructure Economics');
+    await expect(thin).toContainText('Platform, Storage & Data Economics');
+    await expect(page.locator('.stat').filter({ hasText: 'Cost & value dimensions' })).toContainText('18');
+    await expect(page.locator('.stat').filter({ hasText: 'Issues Cost IQ can identify' })).toContainText('40');
+    await page.locator('label.area[data-area="Platform & Data"] input').check();
+    await expect(thin).not.toContainText('Platform, Storage & Data Economics');
+    await page.evaluate(() => { document.querySelectorAll('label.area input').forEach((el: any) => { if (!el.checked) el.click(); }); });
+    await expect(thin).toHaveText('Every dimension has at least two questions in this selection.');
+  });
+
   test('without a session it goes to sign-in and calls nothing', async ({ page, world }) => {
     await page.goto('/cost-iq-v10');
     await expect(page).toHaveURL(/require_login=1/);

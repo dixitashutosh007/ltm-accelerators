@@ -28,7 +28,7 @@
         },
         {
           "id": "VMWARE",
-          "label": "VMware or other virtualization platforms"
+          "label": "VMware or other virtualisation platforms"
         },
         {
           "id": "COLO",
@@ -90,10 +90,10 @@
     {
       "id": "CORE-02",
       "section": "Enterprise Context",
-      "prompt": "Which industry most closely reflects the organization’s primary business model?",
+      "prompt": "Which industry most closely reflects the organisation’s primary business model?",
       "intent": "Select the industry context used to tailor later diagnostic questions and interpretation.",
       "interaction": "single-select",
-      "answerDesign": "Choose one primary industry; select the closest match where the organization spans multiple sectors.",
+      "answerDesign": "Choose one primary industry; select the closest match where the organisation spans multiple sectors.",
       "required": true,
       "adaptiveTrigger": "Activates industry hooks",
       "costDimension": null,
@@ -168,7 +168,7 @@
       "findingIds": [],
       "recommendationIds": [],
       "questionDesignVersion": "6.2",
-      "answerGuidance": "Choose the industry that best describes the organization’s principal revenue-generating business."
+      "answerGuidance": "Choose the industry that best describes the organisation’s principal revenue-generating business."
     },
     {
       "adaptiveTrigger": null,
@@ -256,7 +256,7 @@
     {
       "id": "CORE-03",
       "section": "Enterprise Context",
-      "prompt": "What is the organization’s approximate annual revenue, in your reporting currency?",
+      "prompt": "What is the organisation’s approximate annual revenue, in your reporting currency?",
       "intent": "Establish enterprise scale for interpreting technology economics and normalizing cost without requiring an exact financial figure.",
       "interaction": "range",
       "answerDesign": "Choose the closest annual revenue band. Use the USD-equivalent band if the enterprise reports in another currency.",
@@ -886,7 +886,7 @@
         },
         {
           "id": "MODERNIZE_ESTATE",
-          "label": "Modernize aging platforms and infrastructure"
+          "label": "Modernise aging platforms and infrastructure"
         },
         {
           "id": "ACCELERATE_TRANSFORMATION",
@@ -996,7 +996,7 @@
         },
         {
           "id": "WORKFORCE_PRODUCTIVITY",
-          "label": "Improve technology workforce productivity and capacity utilization"
+          "label": "Improve technology workforce productivity and capacity utilisation"
         },
         {
           "id": "VENDOR_ECONOMICS",
@@ -1020,7 +1020,7 @@
         },
         {
           "id": "BENEFITS_REALIZATION",
-          "label": "Improve measurement and realization of technology benefits"
+          "label": "Improve measurement and realisation of technology benefits"
         },
         {
           "id": "BUSINESS_ALIGNMENT",
@@ -1117,7 +1117,7 @@
         },
         {
           "id": "SLOW",
-          "label": "Redirection requires significant reprioritization and usually spans multiple quarters."
+          "label": "Redirection requires significant reprioritisation and usually spans multiple quarters."
         },
         {
           "id": "COMMITTED",
@@ -1225,7 +1225,7 @@
         },
         {
           "id": "PROJECTS",
-          "label": "Primarily through projects/programs, with weak visibility into ongoing service economics."
+          "label": "Primarily through projects/programmes, with weak visibility into ongoing service economics."
         },
         {
           "id": "GL",
@@ -1395,7 +1395,7 @@
     {
       "id": "CORE-16",
       "section": "Spend & Financial Visibility",
-      "prompt": "Is material technology spend initiated, owned or controlled outside the central technology organization?",
+      "prompt": "Is material technology spend initiated, owned or controlled outside the central technology organisation?",
       "intent": "Identify business-led or decentralized technology spend that may create visibility, duplication or governance gaps.",
       "interaction": "true-false",
       "answerDesign": "Answer whether material spend exists outside central technology; use unsure where the boundary cannot be confidently established.",
@@ -1408,7 +1408,7 @@
       "options": [
         {
           "id": "TRUE",
-          "label": "Yes — material business-led or decentralized technology spend exists."
+          "label": "Yes — material business-led or decentralised technology spend exists."
         },
         {
           "id": "FALSE",
@@ -1676,7 +1676,7 @@
         },
         {
           "id": "PROJECT",
-          "label": "Funding is primarily organized around projects and programs, with limited ongoing product/service ownership."
+          "label": "Funding is primarily organised around projects and programmes, with limited ongoing product/service ownership."
         },
         {
           "id": "TOWER",
@@ -1705,7 +1705,7 @@
         "R-010"
       ],
       "questionDesignVersion": "6.3",
-      "answerGuidance": "Consider how funding is actually committed and governed across run, change, products/services and major programs.",
+      "answerGuidance": "Consider how funding is actually committed and governed across run, change, products/services and major programmes.",
       "opportunityImplication": "Identify structural funding constraints that prevent investment redirection or continuation of low-value spend.",
       "confidenceImpact": "Funding rigidity is a practical constraint that should moderate actionable opportunity, not erase economic opportunity."
     },
@@ -1782,19 +1782,23 @@
         },
         {
           "id": "RENEWAL",
-          "label": "Utilization is reviewed before major renewals and meaningful reductions are made."
+          "label": "Utilisation is reviewed before major renewals and meaningful reductions are made."
         },
         {
           "id": "SELECTIVE",
-          "label": "Some major products have utilization data, but coverage is inconsistent."
+          "label": "Some major products have utilisation data, but coverage is inconsistent."
         },
         {
           "id": "COUNT",
           "label": "We mainly manage licence counts and contracts rather than actual usage."
         },
         {
+          "id": "NO_VISIBILITY",
+          "label": "Actual usage is not measured."
+        },
+        {
           "id": "UNKNOWN",
-          "label": "Actual utilization is largely unknown."
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -1807,7 +1811,7 @@
         "R-004"
       ],
       "questionDesignVersion": "6.4",
-      "answerGuidance": "Consider active users, feature utilization, business-owner validation, overlapping products and whether renewal quantities change based on evidence.",
+      "answerGuidance": "Consider active users, feature utilisation, business-owner validation, overlapping products and whether renewal quantities change based on evidence.",
       "opportunityImplication": "Can activate SaaS licence right-sizing and renewal challenge analysis.",
       "confidenceImpact": "Medium; test against usage and renewal evidence.",
       "control": {
@@ -1861,7 +1865,7 @@
         },
         {
           "id": "E",
-          "label": "There is no consistent process to identify and rationalize overlapping SaaS capability."
+          "label": "There is no consistent process to identify and rationalise overlapping SaaS capability."
         },
         {
           "id": "F",
@@ -1901,7 +1905,7 @@
       "prompt": "When cloud or SaaS demand changes, how much practical flexibility do you have to change major commercial commitments?",
       "intent": "Separate commercial economics from practical feasibility by identifying contractual lock-in affecting optimization.",
       "interaction": "single-select",
-      "answerDesign": "Choose the statement that best reflects what the organization can realistically change—not what contracts theoretically permit.",
+      "answerDesign": "Choose the statement that best reflects what the organisation can realistically change—not what contracts theoretically permit.",
       "required": true,
       "adaptiveTrigger": "Deepens commercial economics diagnostic when PUBLIC_CLOUD or SAAS is selected",
       "costDimension": "Vendor & Commercial Economics",
@@ -1927,11 +1931,11 @@
         },
         {
           "id": "E",
-          "label": "Contractual lock-in materially constrains optimization decisions and creates significant execution friction."
+          "label": "Contractual lock-in materially constrains optimisation decisions and creates significant execution friction."
         },
         {
           "id": "F",
-          "label": "The organization does not have dependable visibility into the terms or flexibility of major commitments."
+          "label": "The organisation does not have dependable visibility into the terms or flexibility of major commitments."
         },
         {
           "id": "UNKNOWN",
@@ -1985,7 +1989,7 @@
         },
         {
           "id": "VIRTUALIZATION",
-          "label": "Virtualization platforms, including VMware"
+          "label": "Virtualisation platforms, including VMware"
         },
         {
           "id": "ERP",
@@ -2139,11 +2143,11 @@
         },
         {
           "id": "COMMITMENT_EXPIRY",
-          "label": "Savings Plan, reservation or committed-use term expiry"
+          "label": "Reservation, savings-plan or committed-use discount term expiry"
         },
         {
           "id": "CONSOLIDATION",
-          "label": "Planned enterprise consolidation, sourcing event or platform standardization"
+          "label": "Planned enterprise consolidation, sourcing event or platform standardisation"
         },
         {
           "id": "NONE",
@@ -2179,10 +2183,10 @@
     {
       "id": "CORE-32",
       "section": "Infrastructure & Operations",
-      "prompt": "Which infrastructure areas show the clearest potential for excess capacity, underutilization or avoidable footprint?",
+      "prompt": "Which infrastructure areas show the clearest potential for excess capacity, underutilisation or avoidable footprint?",
       "intent": "Identify infrastructure cost-leakage hotspots for targeted utilization and footprint analysis.",
       "interaction": "multi-select",
-      "answerDesign": "Select areas where leadership sees credible concern based on utilization, capacity, footprint, refresh or operating-cost patterns.",
+      "answerDesign": "Select areas where leadership sees credible concern based on utilisation, capacity, footprint, refresh or operating-cost patterns.",
       "required": true,
       "adaptiveTrigger": "Activates infrastructure economics deep dive",
       "costDimension": "Infrastructure Economics",
@@ -2212,7 +2216,7 @@
         },
         {
           "id": "VIRTUALIZATION",
-          "label": "Virtualization clusters and host utilization"
+          "label": "Virtualisation clusters and host utilisation"
         },
         {
           "id": "END_USER",
@@ -2258,15 +2262,15 @@
       "options": [
         {
           "id": "A",
-          "label": "Demand forecasts, utilization and service requirements are combined to size, consolidate or retire capacity before major purchases."
+          "label": "Demand forecasts, utilisation and service requirements are combined to size, consolidate or retire capacity before major purchases."
         },
         {
           "id": "B",
-          "label": "Utilization and demand are reviewed regularly and materially influence capacity and refresh decisions."
+          "label": "Utilisation and demand are reviewed regularly and materially influence capacity and refresh decisions."
         },
         {
           "id": "C",
-          "label": "Capacity is reviewed during planning or refresh, but actual utilization is not always decisive."
+          "label": "Capacity is reviewed during planning or refresh, but actual utilisation is not always decisive."
         },
         {
           "id": "D",
@@ -2278,7 +2282,7 @@
         },
         {
           "id": "F",
-          "label": "Utilization and demand are not reliable enough to determine whether the current footprint is appropriately sized."
+          "label": "Utilisation and demand are not reliable enough to determine whether the current footprint is appropriately sized."
         },
         {
           "id": "UNKNOWN",
@@ -2339,7 +2343,7 @@
     {
       "id": "CORE-35",
       "section": "People & Vendors",
-      "prompt": "How reliably can the organization align technology workforce capacity and skills to the demand it actually needs to deliver?",
+      "prompt": "How reliably can the organisation align technology workforce capacity and skills to the demand it actually needs to deliver?",
       "intent": "Assess workforce economics by testing whether staffing, skills and demand are actively matched rather than managed through reactive escalation.",
       "interaction": "single-select",
       "answerDesign": "Choose the operating state that best describes normal enterprise practice today.",
@@ -2604,7 +2608,7 @@
         },
         {
           "id": "CUSTOMIZATION",
-          "label": "Heavy customization increases upgrade, testing or support cost."
+          "label": "Heavy customisation increases upgrade, testing or support cost."
         },
         {
           "id": "UNCLEAR_OWNER",
@@ -2675,7 +2679,7 @@
     {
       "id": "CORE-41",
       "section": "Architecture & Applications",
-      "prompt": "How systematically does the organization decide which applications to retain, modernize, consolidate or retire?",
+      "prompt": "How systematically does the organisation decide which applications to retain, modernise, consolidate or retire?",
       "intent": "Assess whether application portfolio decisions are driven by value, cost and strategic fit rather than isolated project events.",
       "interaction": "single-select",
       "answerDesign": "Choose the pattern that best describes normal portfolio management practice.",
@@ -2694,11 +2698,11 @@
         },
         {
           "id": "PERIODIC",
-          "label": "Formal rationalization reviews occur periodically and usually lead to action."
+          "label": "Formal rationalisation reviews occur periodically and usually lead to action."
         },
         {
           "id": "EVENT_DRIVEN",
-          "label": "Rationalization mainly happens during transformation, migration, renewal or major architecture events."
+          "label": "Rationalisation mainly happens during transformation, migration, renewal or major architecture events."
         },
         {
           "id": "VISIBLE_BUT_HARD",
@@ -2722,7 +2726,7 @@
       "recommendationIds": [
         "R-008"
       ],
-      "answerGuidance": "Focus on actual portfolio decisions and governance. A policy or inventory alone does not count as systematic rationalization.",
+      "answerGuidance": "Focus on actual portfolio decisions and governance. A policy or inventory alone does not count as systematic rationalisation.",
       "questionDesignVersion": "6.5",
       "reviewStatus": "Reviewed v6.5"
     },
@@ -2732,7 +2736,7 @@
       "prompt": "When application retirement or consolidation is considered, which constraints most often make the change difficult or slow?",
       "intent": "Formalize practical feasibility by capturing business, regulatory, contractual and technology constraints that can limit otherwise attractive economic opportunities.",
       "interaction": "multi-select",
-      "answerDesign": "Select every material constraint that commonly affects application rationalization decisions.",
+      "answerDesign": "Select every material constraint that commonly affects application rationalisation decisions.",
       "required": true,
       "adaptiveTrigger": "Selected constraints activate feasibility and sequencing validation",
       "costDimension": "Application Economics",
@@ -2756,7 +2760,7 @@
         },
         {
           "id": "CONTRACTS",
-          "label": "Vendor contracts, licenses or commitments create lock-in or timing constraints."
+          "label": "Vendor contracts, licences or commitments create lock-in or timing constraints."
         },
         {
           "id": "DATA",
@@ -2772,7 +2776,7 @@
         },
         {
           "id": "CHANGE_CAPACITY",
-          "label": "Teams lack sufficient change capacity to execute rationalization alongside other priorities."
+          "label": "Teams lack sufficient change capacity to execute rationalisation alongside other priorities."
         },
         {
           "id": "USER_ADOPTION",
@@ -2802,7 +2806,7 @@
       "prompt": "How would business leaders describe the value they receive from technology relative to the cost they see?",
       "intent": "Capture business-facing perception of technology value independently from IT's self-assessment.",
       "interaction": "stars",
-      "answerDesign": "Use the observed business stakeholder perspective, not the technology organization's own view.",
+      "answerDesign": "Use the observed business stakeholder perspective, not the technology organisation's own view.",
       "required": true,
       "adaptiveTrigger": "Low business-value perception activates benefits realization and stakeholder deep dive",
       "costDimension": null,
@@ -2839,7 +2843,7 @@
     {
       "id": "CORE-44",
       "section": "Technology Value",
-      "prompt": "For major technology investments, how consistently does the organization measure whether the expected business outcome was actually achieved?",
+      "prompt": "For major technology investments, how consistently does the organisation measure whether the expected business outcome was actually achieved?",
       "intent": "Assess benefits realization discipline so technology investment can be evaluated on outcomes rather than delivery activity alone.",
       "interaction": "single-select",
       "answerDesign": "Choose the description that best matches normal practice for significant technology investments.",
@@ -2916,7 +2920,7 @@
         },
         {
           "id": "REDUCE_SAAS",
-          "label": "Reduce SaaS/software overlap, unused licenses and subscriptions"
+          "label": "Reduce SaaS/software overlap, unused licences and subscriptions"
         },
         {
           "id": "REDUCE_VENDOR",
@@ -2944,7 +2948,7 @@
         },
         {
           "id": "INVEST_MODERN",
-          "label": "Reinvest in modernization and platform renewal"
+          "label": "Reinvest in modernisation and platform renewal"
         },
         {
           "id": "INVEST_DIGITAL",
@@ -3012,7 +3016,7 @@
         },
         {
           "id": "UNKNOWN",
-          "label": "The portfolio is not visible enough to estimate"
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -3070,6 +3074,10 @@
         {
           "id": "UNCLEAR",
           "label": "There is little reliable visibility of inactive users or unused licences."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -3130,10 +3138,10 @@
     {
       "id": "ADP-09",
       "section": "VMware",
-      "prompt": "When evaluating virtualization strategy, how are licensing, infrastructure cost and platform alternatives considered together?",
+      "prompt": "When evaluating virtualisation strategy, how are licensing, infrastructure cost and platform alternatives considered together?",
       "intent": "Assess whether virtualization decisions use an integrated total-cost and strategic-options view.",
       "interaction": "single-select",
-      "answerDesign": "Choose the pattern that best describes current renewal, modernization and migration decisions.",
+      "answerDesign": "Choose the pattern that best describes current renewal, modernisation and migration decisions.",
       "required": false,
       "adaptiveTrigger": "VMware=Yes",
       "costDimension": "Infrastructure Economics",
@@ -3158,8 +3166,12 @@
           "label": "Alternatives are considered mainly when renewal cost becomes a problem."
         },
         {
+          "id": "NO_VISIBILITY",
+          "label": "The organisation does not have a reliable integrated view."
+        },
+        {
           "id": "UNKNOWN",
-          "label": "The organization does not have a reliable integrated view."
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -3171,7 +3183,7 @@
       "findingIds": [],
       "recommendationIds": [],
       "questionDesignVersion": "6.6",
-      "answerGuidance": "Think about platform alternatives, workload fit, infrastructure footprint, licensing changes and migration cost—not license price alone.",
+      "answerGuidance": "Think about platform alternatives, workload fit, infrastructure footprint, licensing changes and migration cost—not licence price alone.",
       "applicableWhen": {
         "questionId": "CORE-01",
         "anyOf": [
@@ -3182,7 +3194,7 @@
     {
       "id": "ADP-10",
       "section": "VMware",
-      "prompt": "Approximately what proportion of the virtualized estate should be investigated for consolidation, modernization or migration after evidence review?",
+      "prompt": "Approximately what share of the virtualised estate is a candidate for consolidation, modernisation or migration?",
       "intent": "Capture the size of the virtualization opportunity hypothesis without treating it as a committed migration target.",
       "interaction": "slider",
       "answerDesign": "Provide a directional estimate; the result is a hypothesis for evidence-led validation, not a migration commitment.",
@@ -3209,7 +3221,7 @@
       "findingIds": [],
       "recommendationIds": [],
       "questionDesignVersion": "6.6",
-      "answerGuidance": "Consider age, utilization, application fit, licensing exposure, platform dependency and business criticality. Do not assume every VM is a migration candidate.",
+      "answerGuidance": "Consider age, utilisation, application fit, licensing exposure, platform dependency and business criticality. Do not assume every VM is a migration candidate.",
       "confidenceNote": "Low until workload-level evidence confirms candidate population.",
       "applicableWhen": {
         "questionId": "CORE-01",
@@ -3320,7 +3332,7 @@
     {
       "id": "ADP-13",
       "section": "Colocation",
-      "prompt": "How actively are colocation capacity and contract economics optimized against actual demand?",
+      "prompt": "How actively are colocation capacity and contract economics optimised against actual demand?",
       "intent": "Assess whether rack, power, space, connectivity and contract commitments are sized and managed economically.",
       "interaction": "single-select",
       "answerDesign": "Select the operating pattern that best matches how colocation economics are managed today.",
@@ -3333,7 +3345,7 @@
       "options": [
         {
           "id": "CONTINUOUS",
-          "label": "Capacity and contract commitments are continuously reviewed against demand and optimized."
+          "label": "Capacity and contract commitments are continuously reviewed against demand and optimised."
         },
         {
           "id": "PLANNED",
@@ -3341,7 +3353,7 @@
         },
         {
           "id": "PERIODIC",
-          "label": "Optimization happens periodically, but data or ownership is fragmented."
+          "label": "Optimisation happens periodically, but data or ownership is fragmented."
         },
         {
           "id": "RENEWAL",
@@ -3349,7 +3361,11 @@
         },
         {
           "id": "UNCLEAR",
-          "label": "Actual utilization and commercial exposure are not sufficiently visible."
+          "label": "Actual utilisation and commercial exposure are not sufficiently visible."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -3361,7 +3377,7 @@
       "findingIds": [],
       "recommendationIds": [],
       "questionDesignVersion": "6.6",
-      "answerGuidance": "Consider committed space/power, utilization, connectivity, expansion rights, exit flexibility and the cost of unused capacity.",
+      "answerGuidance": "Consider committed space/power, utilisation, connectivity, expansion rights, exit flexibility and the cost of unused capacity.",
       "applicableWhen": {
         "questionId": "CORE-01",
         "anyOf": [
@@ -3402,6 +3418,10 @@
         {
           "id": "UNRECONCILED",
           "label": "Charges cannot be reliably reconciled to service demand or outcomes."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -3591,7 +3611,7 @@
     {
       "id": "ADP-20",
       "section": "Vendors",
-      "prompt": "How much commercial leverage does the organization have today across its major technology vendor contracts?",
+      "prompt": "How much commercial leverage does the organisation have today across its major technology vendor contracts?",
       "intent": "Capture the executive view of negotiation leverage while creating an explicit hypothesis for evidence-led commercial validation.",
       "interaction": "stars",
       "answerDesign": "5-point cumulative leverage rating.",
@@ -3823,8 +3843,12 @@
           "label": "Storage cost is addressed mainly after growth becomes a problem."
         },
         {
+          "id": "NO_VISIBILITY",
+          "label": "The organisation cannot reliably judge whether retention is cost-effective."
+        },
+        {
           "id": "UNKNOWN",
-          "label": "The organization cannot reliably judge whether retention is cost-effective."
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -3904,8 +3928,12 @@
           "label": "Effectiveness is mainly reported through controls/compliance rather than business outcomes."
         },
         {
-          "id": "UNKNOWN",
+          "id": "NO_VISIBILITY",
           "label": "There is no consistent evidence linking security spend to outcomes."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -3986,7 +4014,7 @@
     {
       "id": "ADP-30",
       "section": "Transformation",
-      "prompt": "How often are transformation programs re-baselined when costs, timelines, or benefits materially change?",
+      "prompt": "How are transformation programmes re-baselined when costs, timelines or benefits change materially?",
       "intent": "Adaptive deep-dive triggered by Transformation=Yes. Quantify or qualify the program governance issue.",
       "interaction": "single-select",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -3999,7 +4027,7 @@
       "options": [
         {
           "id": "ACTIVE",
-          "label": "Programs are re-baselined whenever material economics or benefits change."
+          "label": "Programmes are re-baselined whenever material economics or benefits change."
         },
         {
           "id": "GOVERNED",
@@ -4011,7 +4039,7 @@
         },
         {
           "id": "LATE",
-          "label": "Programs are often re-baselined only after material variance is visible."
+          "label": "Programmes are often re-baselined only after material variance is visible."
         },
         {
           "id": "NONE",
@@ -4064,8 +4092,12 @@
           "label": "AI-related economics are not separately visible."
         },
         {
+          "id": "NO_VISIBILITY",
+          "label": "The organisation cannot reliably isolate AI economics."
+        },
+        {
           "id": "UNKNOWN",
-          "label": "The organization cannot reliably isolate AI economics."
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -4116,8 +4148,12 @@
           "label": "Most AI work remains exploratory without a firm value case."
         },
         {
-          "id": "UNKNOWN",
+          "id": "NO_VISIBILITY",
           "label": "Outcome and adoption expectations are not sufficiently visible."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -4197,7 +4233,7 @@
     {
       "id": "ADP-34",
       "section": "Business-led IT",
-      "prompt": "How often are business-led technology purchases consolidated or rationalized with enterprise capabilities?",
+      "prompt": "How often are business-led technology purchases consolidated or rationalised with enterprise capabilities?",
       "intent": "Adaptive deep-dive triggered by BusinessLedIT=Yes. Quantify or qualify the capability overlap issue.",
       "interaction": "single-select",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -4218,7 +4254,7 @@
         },
         {
           "id": "RENEWAL",
-          "label": "Rationalization happens mainly at renewal or contract events."
+          "label": "Rationalisation happens mainly at renewal or contract events."
         },
         {
           "id": "CASE",
@@ -4310,7 +4346,7 @@
     {
       "id": "ADP-37",
       "section": "Data Center",
-      "prompt": "What proportion of data-centre capacity appears structurally underutilized after considering resilience and seasonal requirements?",
+      "prompt": "Approximately what share of data-centre capacity is unused after allowing for resilience and seasonal peaks?",
       "intent": "Quantify addressable physical-footprint inefficiency.",
       "interaction": "slider",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -4415,7 +4451,7 @@
       "options": [
         {
           "id": "VALUE",
-          "label": "Tooling and telemetry are actively optimized against operational and business value."
+          "label": "Tooling and telemetry are actively optimised against operational and business value."
         },
         {
           "id": "MANAGED",
@@ -4430,8 +4466,12 @@
           "label": "Telemetry costs grow with limited challenge because data volume is hard to control."
         },
         {
-          "id": "UNKNOWN",
+          "id": "NO_VISIBILITY",
           "label": "Observability economics are not sufficiently visible."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -4523,11 +4563,15 @@
         },
         {
           "id": "SHARED",
-          "label": "Cost accountability sits mainly with centralized technology functions."
+          "label": "Cost accountability sits mainly with centralised technology functions."
+        },
+        {
+          "id": "NO_VISIBILITY",
+          "label": "Full-product cost accountability is unclear."
         },
         {
           "id": "UNKNOWN",
-          "label": "Full-product cost accountability is unclear."
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -4544,7 +4588,7 @@
     {
       "id": "ADP-42",
       "section": "Cloud & SaaS Economics",
-      "prompt": "How mature is the organization's FinOps capability in turning cloud cost data into action?",
+      "prompt": "How mature is the organisation's FinOps capability (managing cloud cost jointly across finance, technology and business teams) in turning cloud cost data into action?",
       "intent": "Adaptive deep-dive triggered by FinOps=Yes. Quantify or qualify the finops maturity issue.",
       "interaction": "single-select",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -4561,7 +4605,7 @@
         },
         {
           "id": "MANAGED",
-          "label": "FinOps provides governance, visibility and recurring optimization across major workloads."
+          "label": "FinOps provides governance, visibility and recurring optimisation across major workloads."
         },
         {
           "id": "EMERGING",
@@ -4600,7 +4644,7 @@
     {
       "id": "ADP-45",
       "section": "Architecture",
-      "prompt": "How often are architectural standards challenged when they create material cost without corresponding business value?",
+      "prompt": "What happens when an architecture standard creates material cost without matching business value?",
       "intent": "Adaptive deep-dive triggered by Architecture=Yes. Quantify or qualify the architecture governance issue.",
       "interaction": "single-select",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -4753,15 +4797,19 @@
         },
         {
           "id": "PROJECT",
-          "label": "Purchasing is largely organized around individual projects or teams."
+          "label": "Purchasing is largely organised around individual projects or teams."
         },
         {
           "id": "LOCAL",
           "label": "Business units frequently negotiate independently despite material overlap."
         },
         {
+          "id": "NO_VISIBILITY",
+          "label": "The organisation cannot reliably assess aggregation potential."
+        },
+        {
           "id": "UNKNOWN",
-          "label": "The organization cannot reliably assess aggregation potential."
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -4802,8 +4850,12 @@
           "label": "Large cost differences exist for similar capabilities with limited explanation."
         },
         {
-          "id": "UNKNOWN",
+          "id": "NO_VISIBILITY",
           "label": "Regional unit-cost comparison is not readily available."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -4828,7 +4880,7 @@
     {
       "id": "ADP-52",
       "section": "Geography",
-      "prompt": "How effectively are technology services standardized across regions where standardization would reduce cost or complexity?",
+      "prompt": "How effectively are technology services standardised across regions where standardisation would reduce cost or complexity?",
       "intent": "Adaptive deep-dive triggered by Global=Yes. Quantify or qualify the service standardization issue.",
       "interaction": "single-select",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -4841,11 +4893,11 @@
       "options": [
         {
           "id": "STANDARDIZED",
-          "label": "Services are deliberately standardized across regions where economics and business needs justify it."
+          "label": "Services are deliberately standardised across regions where economics and business needs justify it."
         },
         {
           "id": "MOSTLY",
-          "label": "Core services are standardized, with a controlled number of local variants."
+          "label": "Core services are standardised, with a controlled number of local variants."
         },
         {
           "id": "MIXED",
@@ -4857,7 +4909,7 @@
         },
         {
           "id": "NONE",
-          "label": "There is little meaningful standardization across regions."
+          "label": "There is little meaningful standardisation across regions."
         },
         {
           "id": "UNKNOWN",
@@ -4956,7 +5008,7 @@
       "options": [
         {
           "id": "OFTEN",
-          "label": "Business leaders regularly challenge technology value and use that dialogue to reprioritize spend."
+          "label": "Business leaders regularly challenge technology value and use that dialogue to reprioritise spend."
         },
         {
           "id": "QUARTERLY",
@@ -5010,7 +5062,7 @@
         },
         {
           "id": "SAAS",
-          "label": "SaaS and software utilization / rationalization"
+          "label": "SaaS and software utilisation / rationalisation"
         },
         {
           "id": "INFRA",
@@ -5022,7 +5074,7 @@
         },
         {
           "id": "APPS",
-          "label": "Application portfolio rationalization"
+          "label": "Application portfolio rationalisation"
         },
         {
           "id": "PEOPLE",
@@ -5058,7 +5110,7 @@
     {
       "id": "ADP-56",
       "section": "Cost Reduction",
-      "prompt": "What is the biggest practical barrier to realizing technology cost savings?",
+      "prompt": "What is the biggest practical barrier to realising technology cost savings?",
       "intent": "Surface execution constraints that can block otherwise attractive opportunities.",
       "interaction": "multi-select",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -5071,7 +5123,7 @@
       "options": [
         {
           "id": "DATA",
-          "label": "We lack trusted cost, usage or utilization evidence."
+          "label": "We lack trusted cost, usage or utilisation evidence."
         },
         {
           "id": "CONTRACTS",
@@ -5099,7 +5151,7 @@
         },
         {
           "id": "FUNDING",
-          "label": "Up-front investment is needed before savings can be realized."
+          "label": "Up-front investment is needed before savings can be realised."
         },
         {
           "id": "OTHER",
@@ -5188,7 +5240,7 @@
     {
       "id": "ADP-59",
       "section": "Operating Model",
-      "prompt": "How effectively is technology demand prioritized against available funding and capacity?",
+      "prompt": "How effectively is technology demand prioritised against available funding and capacity?",
       "intent": "Adaptive deep-dive triggered by OperatingModel=Yes. Quantify or qualify the demand governance issue.",
       "interaction": "single-select",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -5205,11 +5257,11 @@
         },
         {
           "id": "GOVERNED",
-          "label": "Portfolio governance actively prioritizes demand within quarterly/annual cycles."
+          "label": "Portfolio governance actively prioritises demand within quarterly/annual cycles."
         },
         {
           "id": "MIXED",
-          "label": "Prioritization occurs, but business units and technology teams apply different approaches."
+          "label": "Prioritisation occurs, but business units and technology teams apply different approaches."
         },
         {
           "id": "LIMITED",
@@ -5217,7 +5269,7 @@
         },
         {
           "id": "NONE",
-          "label": "There is no consistent enterprise demand prioritization mechanism."
+          "label": "There is no consistent enterprise demand prioritisation mechanism."
         },
         {
           "id": "UNKNOWN",
@@ -5238,7 +5290,7 @@
     {
       "id": "ADP-60",
       "section": "Operating Model",
-      "prompt": "How often are service levels differentiated according to business criticality rather than applied uniformly?",
+      "prompt": "How are service levels set across services of different business criticality?",
       "intent": "Adaptive deep-dive triggered by OperatingModel=Yes. Quantify or qualify the service tiering issue.",
       "interaction": "single-select",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
@@ -5266,8 +5318,12 @@
           "label": "Most services use common service levels regardless of business criticality."
         },
         {
-          "id": "UNKNOWN",
+          "id": "NO_VISIBILITY",
           "label": "Service-level differentiation is not transparent enough to assess."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
@@ -5284,7 +5340,7 @@
     {
       "id": "ADP-61",
       "section": "Cost Governance & Investment",
-      "prompt": "How clearly can your organization trace technology investment and run spend to named strategy objectives?",
+      "prompt": "How clearly can your organisation trace technology investment and run spend to named strategy objectives?",
       "intent": "Assess whether technology spend is linked to the enterprise's named strategy objectives, so that the organization can show leadership what it is buying toward and stop spend that supports nothing.",
       "interaction": "single-select",
       "answerDesign": "Select the description that is true for most material technology spend today, not for the best single programme. If the enterprise strategy has no named objectives, choose the fourth option.",
@@ -5330,7 +5386,7 @@
     {
       "id": "ADP-62",
       "section": "People",
-      "prompt": "How well does your organization know the fully loaded cost of its internal technology staff and contractors, and how far is it used in decisions?",
+      "prompt": "How well does your organisation know the fully loaded cost of its internal technology staff and contractors, and how far is it used in decisions?",
       "intent": "Assess whether the largest technology cost pool, people, is costed completely enough to compare internal, contractor and managed-service options.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches how technology people cost is known and used today. Fully loaded means more than salary or day rate: include benefits, overheads, tools, facilities and management time.",
@@ -5440,7 +5496,7 @@
     {
       "id": "ADP-64",
       "section": "Infrastructure & Operations",
-      "prompt": "How well does your organization know what end-user devices and workplace software cost per user?",
+      "prompt": "How well does your organisation know what end-user devices and workplace software cost per user?",
       "intent": "Assess whether end-user and workplace technology, the main infrastructure cost of many software-heavy and outsourced estates, is understood per user and by type of user.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches how end-user cost is known today. Include laptops, desktops, mobile devices, workplace software licences and end-user support; exclude data-centre and cloud infrastructure.",
@@ -5481,7 +5537,7 @@
       "findingIds": [],
       "recommendationIds": [],
       "questionDesignVersion": "6.6",
-      "answerGuidance": "A user is anyone issued a device or workplace-software licence by the organization. Answer on current practice, not on what could be built.",
+      "answerGuidance": "A user is anyone issued a device or workplace-software licence by the organisation. Answer on current practice, not on what could be built.",
       "applicableWhen": {
         "questionId": "CORE-01",
         "anyOf": [
@@ -5544,7 +5600,7 @@
     {
       "id": "ADP-66",
       "section": "On-Prem",
-      "prompt": "How well does your organization know the unit cost of its own infrastructure, such as a virtual machine, a terabyte or a rack, and how far is it shown to consumers and compared with alternatives?",
+      "prompt": "How well do you know the unit cost of your own infrastructure (per virtual machine, terabyte or rack), and is it shown to consumers and compared with alternatives?",
       "intent": "Assess whether internally run infrastructure is costed per unit, made visible to its consumers and tested against other ways of running the same workload.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches current practice for most internally run infrastructure (data centre, private cloud, virtualised estate, colocation). Showing costs back to consumers counts as much as formally charging them.",
@@ -5599,7 +5655,7 @@
     {
       "id": "ADP-67",
       "section": "Cost Governance & Investment",
-      "prompt": "How far does your organization track technology cost per unit of business output, such as per transaction, per employee or per revenue unit?",
+      "prompt": "How far does your organisation track technology cost per unit of business output, such as per transaction, per employee or per revenue unit?",
       "intent": "Assess whether technology cost is related to what the business produces, so that a rising bill can be told apart from rising volume.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches current practice. A unit of business output is whatever the business counts: transactions, customers, orders, employees or revenue.",
@@ -5853,12 +5909,12 @@
           "label": "We do not know how many AI seats we pay for across the organisation."
         },
         {
-          "id": "NOT_APPLICABLE",
-          "label": "We do not pay for AI assistant seats."
-        },
-        {
           "id": "UNKNOWN",
           "label": "We do not know."
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "We do not pay for AI assistant seats."
         }
       ],
       "scoring": "see scoring.json",
@@ -5902,12 +5958,12 @@
           "label": "Cost is not tracked; use is spread across teams' own accounts or cards."
         },
         {
-          "id": "NOT_APPLICABLE",
-          "label": "We do not pay for metered AI model use."
-        },
-        {
           "id": "UNKNOWN",
           "label": "We do not know."
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "We do not pay for metered AI model use."
         }
       ],
       "scoring": "see scoring.json",
@@ -6193,12 +6249,12 @@
           "label": "Teams create compute and storage freely, and nobody owns the total."
         },
         {
-          "id": "NOT_APPLICABLE",
-          "label": "We do not use consumption-priced data platforms."
-        },
-        {
           "id": "UNKNOWN",
           "label": "We do not know."
+        },
+        {
+          "id": "NOT_APPLICABLE",
+          "label": "We do not use consumption-priced data platforms."
         }
       ],
       "scoring": "see scoring.json",
@@ -7013,7 +7069,7 @@
         },
         {
           "id": "UNKNOWN",
-          "label": "Support status is not visible enough to say"
+          "label": "We do not know."
         }
       ],
       "scoring": "see scoring.json",
