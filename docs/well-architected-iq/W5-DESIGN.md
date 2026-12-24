@@ -1,6 +1,6 @@
 # Well-Architected IQ: W5 design — first overlay (BFSI)
 
-**Date:** 23 Dec 2026. **Status:** draft for the owner. Decisions T1–T12 (section 10) await the owner.
+**Date:** 23 Dec 2026. **Status:** decisions T1–T12 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026). Build W5a–W5d in progress.
 
 W5 applies the first industry and regional overlay: banking, financial services and insurance (BFSI), in the US, EU, UK, Saudi Arabia, the UAE and Qatar (PROPOSAL section 6, W-D16). Until now, Well-Architected IQ has recorded the industry and regions but not used them, and the report says so ("Recorded but not applied"). W5 is the first phase in which the choice of industry and region changes targets, findings and the report.
 
@@ -122,6 +122,8 @@ Each has maturity anchors 0–4 in LTM's words, workshop and executive questions
 - the question page data changes only by the setup questions.
 
 ## 10. Decisions for the owner
+
+**Owner, 23 Dec 2026:** all twelve accepted with the recommended default (a).
 
 | # | Decision | Options | Recommended default |
 |---|---|---|---|
