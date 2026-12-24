@@ -147,3 +147,38 @@ Each has maturity anchors 0–4 in LTM's words, workshop and executive questions
 - **W4 report:** the compliance view section is rebuilt; the "Recorded but not applied" text remains for industries without an overlay.
 - **Delivery library and playbook:** five records and five entries added; library 1.3.0, released by the owner after the W5 review.
 - **Sovereign IQ:** new regime entries (GCC, EBA, US interagency guidance, FFIEC, PCI DSS), reviewed by the sovereignty lead. Sovereign IQ's own applicability rules for them are a separate decision for its owner; W5 adds the records only.
+
+## 12. W5a as built (24 Dec 2026)
+
+**Read at the primary source.** 24 new claims (CLM-SOV-276 to 299), all V. Two existing NYDFS claims were re-read and raised to V: CLM-SOV-123 (500.11) and CLM-SOV-124 (500.4, previously unsourced). The NYDFS governance row in Sovereign IQ now has a sourced basis; Sovereign IQ outputs are unchanged by this.
+
+| Market | Read | Claims |
+|---|---|---|
+| Saudi Arabia | SAMA Rules on Outsourcing (2019); SAMA Cyber Security Framework (2017); SAMA BCM Framework (2017); SAMA Ethical Red Teaming Framework (2019); NCA ECC-2:2024 and CCC-2:2024 | 276–292 |
+| EU | EBA third-party risk management guidelines (non-ICT), final report 18 Sep 2026, not yet applicable | 293 |
+| US | OCC Bulletin 2023-17, interagency guidance on third-party relationships; 23 NYCRR 500.4, 500.5, 500.7, 500.11, 500.12, 500.13 | 294–298, 123, 124 |
+| Cross-market | PCI DSS v4.0.1, current version and scope (cited by number only, T5) | 299 |
+
+**Registry.** Eight records were added to the shared registry: SA_SAMA_OUTSOURCING, SA_SAMA_CSF, SA_SAMA_BCM, SA_SAMA_REDTEAM, SA_NCA_ECC, SA_NCA_CCC, EU_EBA_TPRM and US_INTERAGENCY_TPRM. Each carries `assessedBy: ["well-architected-iq"]`, a new optional field in regime.schema.json. Sovereign IQ skips such records, so its grading, its coverage statement and its "gcc not covered" behaviour are unchanged. This keeps T1 (one sourced record per regime) without giving Sovereign IQ GCC coverage it has no questions for. Whether Sovereign IQ later assesses them is its owner's decision (section 11). The schema also gained jurisdiction `sa`, market `gcc`, and two entity flags: `sa_sama_regulated` and `sa_nca_in_scope`. The report's `marketOf` maps sa, ae and qa to the GCC market.
+
+**Findings that change the design**
+
+1. **EU cloud overlay rests on DORA.** The EBA 2017 cloud recommendations are repealed. The 2019 outsourcing guidelines will be repealed by the new guidelines, which cover non-ICT services only. ICT and cloud third-party risk for EU financial entities is therefore DORA's (the existing CLM-SOV-033 to 045). EU_EBA_TPRM is graded advisory.
+2. **Saudi data localisation has moved.** CCC-2:2024 deleted the CCC-1:2020 in-Kingdom hosting subcontrols and refers entities to the National Data Management Office at SDAIA (CLM-SOV-291). The NDMO rules were not read. The binding cloud-location requirement for banks is SAMA CSF 3.4.3: cloud in Saudi Arabia in principle, with explicit SAMA approval otherwise (CLM-SOV-282).
+3. **SAMA approval gates.** These gate cloud adoption rather than configuration. A SAMA no objection is needed before material outsourcing and before any overseas outsourcing (CLM-SOV-277), and SAMA approval before using cloud services (CLM-SOV-282). The overlay should raise them as roadmap prerequisites, not as control gaps.
+
+**Not read, and why (T11: noted as unverified, not replaced by summaries)**
+
+| Source | Reason | Effect |
+|---|---|---|
+| CBUAE Rulebook (rulebook.centralbank.ae, centralbank.ae) | Site refuses automated reads (403) | UAE banking regimes not assessed in this edition |
+| QCB (www.qcb.gov.qa) | TLS handshake fails | Qatar banking regimes not assessed |
+| NCSA Qatar | Page is a script shell with no text | Not assessed |
+| CST (www.cst.gov.sa) | Times out | Saudi cloud computing regulatory framework not assessed |
+| FCA Handbook (SYSC 8, SYSC 15A) | Served only to a script-running browser | UK relies on the existing PRA SS2/21 and operational resilience claims |
+| FFIEC IT Examination Handbook | Site refuses automated reads (403) | US relies on the interagency guidance, NYDFS and the existing FFIEC BCM record in Resilience IQ |
+| Federal Register, eCFR | Bot gate | Not needed for W5 |
+
+The UAE and Qatar therefore appear in the W5 coverage statement as markets whose supervisors' rules are not assessed, even when a supervisor is named. Readers are told to obtain local advice. If the owner wants UAE and Qatar covered, the texts will need to come from a source the owner supplies, such as files from the client or counsel, recorded as such.
+
+**Hosts.** handbook.fca.org.uk, centralbank.ae, cdn.nca.gov.sa and blog.pcisecuritystandards.org were added on 24 Dec 2026, on top of the list approved for W5a.

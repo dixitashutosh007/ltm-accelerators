@@ -4556,17 +4556,17 @@
           "control": "SOV.TP.DPA",
           "basis": "23 NYCRR 500.11 third-party service provider policy [CLM-SOV-123]",
           "verification": {
-            "status": "S",
-            "checked": "2026-10-14",
+            "status": "V",
+            "checked": "2026-12-24",
             "by": "sovereignty-compliance-lead (agent)"
           }
         },
         {
           "control": "SOV.GOV.OWNER",
-          "basis": "23 NYCRR 500.4 governance (requirement pending source) [CLM-SOV-124]",
+          "basis": "23 NYCRR 500.4 governance [CLM-SOV-124]",
           "verification": {
-            "status": "UNSOURCED",
-            "checked": "2026-10-14",
+            "status": "V",
+            "checked": "2026-12-24",
             "by": "sovereignty-compliance-lead (agent)"
           }
         }
@@ -4621,7 +4621,7 @@
         "status": "S",
         "checked": "2026-10-14",
         "by": "sovereignty-compliance-lead (agent)",
-        "note": "Worst status across citation and sourced applicability claims. All 7 claims referenced by this regime: 5 S, 2 UNSOURCED."
+        "note": "Worst status across citation and sourced applicability claims. All 7 claims referenced by this regime: 2 V (500.4, 500.11, re-read 24 Dec 2026), 4 S, 1 UNSOURCED (penalty)."
       },
       "claims": [
         "CLM-SOV-119",
@@ -7313,6 +7313,671 @@
         "CLM-SOV-189",
         "CLM-SOV-190",
         "CLM-SOV-195"
+      ]
+    },
+    {
+      "id": "SA_SAMA_OUTSOURCING",
+      "name": "SAMA Rules on Outsourcing",
+      "jurisdiction": "sa",
+      "market": "gcc",
+      "assessedBy": [
+        "well-architected-iq"
+      ],
+      "citation": {
+        "text": "SAMA circular 41027017 (15 Dec 2019) [CLM-SOV-276]",
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/6269"
+      },
+      "kind": "obligation",
+      "status": "in_force",
+      "statusAsOf": "2026-12-24",
+      "dates": [
+        {
+          "label": "Rules issued",
+          "date": "2019-12-15",
+          "status": "in_force",
+          "claims": [
+            "CLM-SOV-276"
+          ]
+        }
+      ],
+      "applicability": {
+        "rules": [
+          {
+            "id": "SA_SAMA_OUTSOURCING.1",
+            "when": {
+              "fact": "ent.flags",
+              "op": "includes",
+              "value": "sa_sama_regulated"
+            },
+            "grade": "applies",
+            "reason": "You are regulated by SAMA. Its outsourcing rules apply to banks; confirm how SAMA applies them to your licence type.",
+            "basis": "Rules on Outsourcing, scope",
+            "claims": [
+              "CLM-SOV-276"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-24",
+              "by": "sovereignty-compliance-lead (agent)"
+            }
+          }
+        ],
+        "default": "not_applicable"
+      },
+      "obligations": [
+        {
+          "id": "SA_SAMA_OUTSOURCING.NOOBJ",
+          "article": "Rules 10, 23, 42",
+          "summary": "Written SAMA no objection before material outsourcing and before any outsourcing overseas.",
+          "claims": [
+            "CLM-SOV-277"
+          ]
+        },
+        {
+          "id": "SA_SAMA_OUTSOURCING.REG",
+          "article": "Rule 40",
+          "summary": "Register of all outsourcing arrangements.",
+          "claims": [
+            "CLM-SOV-278"
+          ]
+        },
+        {
+          "id": "SA_SAMA_OUTSOURCING.EXIT",
+          "article": "Rules 31-32, 37",
+          "summary": "Contingency plan per material outsourcing; alternative providers in the BCP; notify SAMA on termination.",
+          "claims": [
+            "CLM-SOV-279"
+          ]
+        },
+        {
+          "id": "SA_SAMA_OUTSOURCING.ACCESS",
+          "article": "Rules 33-34",
+          "summary": "SAMA access to records and data, including at the provider.",
+          "claims": [
+            "CLM-SOV-280"
+          ]
+        }
+      ],
+      "penalty": {
+        "model": "not_quantified",
+        "note": "Penalty not quantified in this edition."
+      },
+      "volatile": false,
+      "reviewDays": 180,
+      "verification": {
+        "status": "V",
+        "checked": "2026-12-24",
+        "by": "sovereignty-compliance-lead (agent)",
+        "note": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay. Not evaluated by Sovereign IQ (assessedBy). "
+      },
+      "claims": [
+        "CLM-SOV-276",
+        "CLM-SOV-277",
+        "CLM-SOV-278",
+        "CLM-SOV-279",
+        "CLM-SOV-280"
+      ]
+    },
+    {
+      "id": "SA_SAMA_CSF",
+      "name": "SAMA Cyber Security Framework",
+      "jurisdiction": "sa",
+      "market": "gcc",
+      "assessedBy": [
+        "well-architected-iq"
+      ],
+      "citation": {
+        "text": "SAMA circular 381000091275 (24 May 2017) [CLM-SOV-281]",
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2"
+      },
+      "kind": "obligation",
+      "status": "in_force",
+      "statusAsOf": "2026-12-24",
+      "dates": [
+        {
+          "label": "Framework issued",
+          "date": "2017-05-24",
+          "status": "in_force",
+          "claims": [
+            "CLM-SOV-281"
+          ]
+        }
+      ],
+      "applicability": {
+        "rules": [
+          {
+            "id": "SA_SAMA_CSF.1",
+            "when": {
+              "fact": "ent.flags",
+              "op": "includes",
+              "value": "sa_sama_regulated"
+            },
+            "grade": "applies",
+            "reason": "You are a SAMA-regulated financial institution within the framework's scope.",
+            "basis": "CSF 1.4 Applicability",
+            "claims": [
+              "CLM-SOV-281"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-24",
+              "by": "sovereignty-compliance-lead (agent)"
+            }
+          }
+        ],
+        "default": "not_applicable"
+      },
+      "obligations": [
+        {
+          "id": "SA_SAMA_CSF.CLOUD",
+          "article": "3.4.3",
+          "summary": "SAMA approval before using cloud services; cloud in Saudi Arabia in principle, otherwise explicit SAMA approval; data segregation; audit rights.",
+          "claims": [
+            "CLM-SOV-282"
+          ]
+        },
+        {
+          "id": "SA_SAMA_CSF.OUTSRC",
+          "article": "3.4.2",
+          "summary": "SAMA approval before material outsourcing.",
+          "claims": [
+            "CLM-SOV-283"
+          ]
+        },
+        {
+          "id": "SA_SAMA_CSF.IAM",
+          "article": "3.3.5",
+          "summary": "MFA for remote access and, by risk, privileged access to critical systems; periodic access reviews.",
+          "claims": [
+            "CLM-SOV-284"
+          ]
+        },
+        {
+          "id": "SA_SAMA_CSF.CRYPTO",
+          "article": "3.3.9",
+          "summary": "Cryptographic standard with key lifecycle management.",
+          "claims": [
+            "CLM-SOV-285"
+          ]
+        },
+        {
+          "id": "SA_SAMA_CSF.INCIDENT",
+          "article": "3.3.15",
+          "summary": "Inform SAMA immediately of medium or high incidents; formal report after recovery.",
+          "claims": [
+            "CLM-SOV-286"
+          ]
+        },
+        {
+          "id": "SA_SAMA_CSF.MATURITY",
+          "article": "2.4",
+          "summary": "Maturity levels 0-5 by self-assessment; level 3 is defined, approved and implemented.",
+          "claims": [
+            "CLM-SOV-287"
+          ]
+        }
+      ],
+      "penalty": {
+        "model": "not_quantified",
+        "note": "Penalty not quantified in this edition."
+      },
+      "volatile": false,
+      "reviewDays": 180,
+      "verification": {
+        "status": "V",
+        "checked": "2026-12-24",
+        "by": "sovereignty-compliance-lead (agent)",
+        "note": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay. Not evaluated by Sovereign IQ (assessedBy). "
+      },
+      "claims": [
+        "CLM-SOV-281",
+        "CLM-SOV-282",
+        "CLM-SOV-283",
+        "CLM-SOV-284",
+        "CLM-SOV-285",
+        "CLM-SOV-286",
+        "CLM-SOV-287"
+      ]
+    },
+    {
+      "id": "SA_SAMA_BCM",
+      "name": "SAMA Business Continuity Management Framework",
+      "jurisdiction": "sa",
+      "market": "gcc",
+      "assessedBy": [
+        "well-architected-iq"
+      ],
+      "citation": {
+        "text": "SAMA circular 381000058504 (27 Feb 2017) [CLM-SOV-288]",
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/3709"
+      },
+      "kind": "obligation",
+      "status": "in_force",
+      "statusAsOf": "2026-12-24",
+      "dates": [
+        {
+          "label": "Framework issued",
+          "date": "2017-02-27",
+          "status": "in_force",
+          "claims": [
+            "CLM-SOV-288"
+          ]
+        }
+      ],
+      "applicability": {
+        "rules": [
+          {
+            "id": "SA_SAMA_BCM.1",
+            "when": {
+              "fact": "ent.flags",
+              "op": "includes",
+              "value": "sa_sama_regulated"
+            },
+            "grade": "applies",
+            "reason": "You are a SAMA-regulated financial institution.",
+            "basis": "BCM Framework, applicability",
+            "claims": [
+              "CLM-SOV-288"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-24",
+              "by": "sovereignty-compliance-lead (agent)"
+            }
+          }
+        ],
+        "default": "not_applicable"
+      },
+      "obligations": [
+        {
+          "id": "SA_SAMA_BCM.OBJ",
+          "article": "2.4",
+          "summary": "RTO, RPO and maximum acceptable outage for critical activities; BIA updated annually.",
+          "claims": [
+            "CLM-SOV-288"
+          ]
+        },
+        {
+          "id": "SA_SAMA_BCM.TEST",
+          "article": "2.9",
+          "summary": "BCP tested at least yearly; DR test combined with the BCP at least yearly; key providers' BCPs tested.",
+          "claims": [
+            "CLM-SOV-288"
+          ]
+        }
+      ],
+      "penalty": {
+        "model": "not_quantified",
+        "note": "Penalty not quantified in this edition."
+      },
+      "volatile": false,
+      "reviewDays": 180,
+      "verification": {
+        "status": "V",
+        "checked": "2026-12-24",
+        "by": "sovereignty-compliance-lead (agent)",
+        "note": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay. Not evaluated by Sovereign IQ (assessedBy). "
+      },
+      "claims": [
+        "CLM-SOV-288"
+      ]
+    },
+    {
+      "id": "SA_SAMA_REDTEAM",
+      "name": "SAMA Financial Entities Ethical Red Teaming Framework",
+      "jurisdiction": "sa",
+      "market": "gcc",
+      "assessedBy": [
+        "well-architected-iq"
+      ],
+      "citation": {
+        "text": "SAMA circular 562240000067 (13 May 2019) [CLM-SOV-289]",
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/2898"
+      },
+      "kind": "framework",
+      "status": "in_force",
+      "statusAsOf": "2026-12-24",
+      "dates": [
+        {
+          "label": "Framework issued",
+          "date": "2019-05-13",
+          "status": "in_force",
+          "claims": [
+            "CLM-SOV-289"
+          ]
+        }
+      ],
+      "applicability": {
+        "rules": [
+          {
+            "id": "SA_SAMA_REDTEAM.1",
+            "when": {
+              "fact": "ent.flags",
+              "op": "includes",
+              "value": "sa_sama_regulated"
+            },
+            "grade": "likely_confirm",
+            "reason": "SAMA-regulated member organisations are tested under the framework at least every three years; SAMA selects and schedules the tests.",
+            "basis": "Framework 1.3",
+            "claims": [
+              "CLM-SOV-289"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-24",
+              "by": "sovereignty-compliance-lead (agent)"
+            }
+          }
+        ],
+        "default": "not_applicable"
+      },
+      "obligations": [
+        {
+          "id": "SA_SAMA_REDTEAM.CYCLE",
+          "article": "1.3",
+          "summary": "Red team test by a certified external provider at least once every three years.",
+          "claims": [
+            "CLM-SOV-289"
+          ]
+        }
+      ],
+      "penalty": {
+        "model": "not_quantified",
+        "note": "Penalty not quantified in this edition."
+      },
+      "volatile": false,
+      "reviewDays": 180,
+      "verification": {
+        "status": "V",
+        "checked": "2026-12-24",
+        "by": "sovereignty-compliance-lead (agent)",
+        "note": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay. Not evaluated by Sovereign IQ (assessedBy). "
+      },
+      "claims": [
+        "CLM-SOV-289"
+      ]
+    },
+    {
+      "id": "SA_NCA_ECC",
+      "name": "NCA Essential Cybersecurity Controls (ECC-2:2024)",
+      "jurisdiction": "sa",
+      "market": "gcc",
+      "assessedBy": [
+        "well-architected-iq"
+      ],
+      "citation": {
+        "text": "NCA ECC-2:2024 [CLM-SOV-292]",
+        "url": "https://cdn.nca.gov.sa/api/files/public/upload/86e09090-44e4-481f-bc28-355673607654_ECC--2024-EN.pdf"
+      },
+      "kind": "obligation",
+      "status": "in_force",
+      "statusAsOf": "2026-12-24",
+      "applicability": {
+        "rules": [
+          {
+            "id": "SA_NCA_ECC.1",
+            "when": {
+              "fact": "ent.flags",
+              "op": "includes",
+              "value": "sa_nca_in_scope"
+            },
+            "grade": "applies",
+            "reason": "You are a Saudi government entity or a private-sector entity owning, operating or hosting critical national infrastructure.",
+            "basis": "ECC scope of work",
+            "claims": [
+              "CLM-SOV-292"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-24",
+              "by": "sovereignty-compliance-lead (agent)"
+            }
+          }
+        ],
+        "default": "not_applicable"
+      },
+      "obligations": [
+        {
+          "id": "SA_NCA_ECC.BASE",
+          "article": "Main domains",
+          "summary": "Minimum cybersecurity controls across governance, defence, resilience and third-party and cloud security.",
+          "claims": [
+            "CLM-SOV-292"
+          ]
+        }
+      ],
+      "penalty": {
+        "model": "not_quantified",
+        "note": "Penalty not quantified in this edition."
+      },
+      "volatile": false,
+      "reviewDays": 180,
+      "verification": {
+        "status": "V",
+        "checked": "2026-12-24",
+        "by": "sovereignty-compliance-lead (agent)",
+        "note": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay. Not evaluated by Sovereign IQ (assessedBy). "
+      },
+      "claims": [
+        "CLM-SOV-292"
+      ]
+    },
+    {
+      "id": "SA_NCA_CCC",
+      "name": "NCA Cloud Cybersecurity Controls (CCC-2:2024)",
+      "jurisdiction": "sa",
+      "market": "gcc",
+      "assessedBy": [
+        "well-architected-iq"
+      ],
+      "citation": {
+        "text": "NCA CCC-2:2024 [CLM-SOV-290]",
+        "url": "https://cdn.nca.gov.sa/api/files/public/upload/6d5408a3-d8e6-4e96-963b-2c7198e5b7c2_CCC-2-2024-EN-.pdf"
+      },
+      "kind": "obligation",
+      "status": "in_force",
+      "statusAsOf": "2026-12-24",
+      "applicability": {
+        "rules": [
+          {
+            "id": "SA_NCA_CCC.1",
+            "when": {
+              "fact": "ent.flags",
+              "op": "includes",
+              "value": "sa_nca_in_scope"
+            },
+            "grade": "applies",
+            "reason": "You are an in-scope cloud tenant (a Saudi government entity or a private-sector CNI entity) using or planning to use cloud services.",
+            "basis": "CCC scope of work",
+            "claims": [
+              "CLM-SOV-290"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-24",
+              "by": "sovereignty-compliance-lead (agent)"
+            }
+          }
+        ],
+        "default": "not_applicable"
+      },
+      "obligations": [
+        {
+          "id": "SA_NCA_CCC.TENANT",
+          "article": "Tenant controls",
+          "summary": "Cloud cybersecurity controls for tenants, in addition to the ECC.",
+          "claims": [
+            "CLM-SOV-290"
+          ]
+        },
+        {
+          "id": "SA_NCA_CCC.LOCAL",
+          "article": "Annex D",
+          "summary": "Data localisation moved out of the CCC to the National Data Management Office (SDAIA); consult it before acting on localisation.",
+          "claims": [
+            "CLM-SOV-291"
+          ]
+        }
+      ],
+      "penalty": {
+        "model": "not_quantified",
+        "note": "Penalty not quantified in this edition."
+      },
+      "volatile": false,
+      "reviewDays": 180,
+      "verification": {
+        "status": "V",
+        "checked": "2026-12-24",
+        "by": "sovereignty-compliance-lead (agent)",
+        "note": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay. Not evaluated by Sovereign IQ (assessedBy). Data localisation is no longer in the CCC (Annex D); the NDMO rules were not read in this edition."
+      },
+      "claims": [
+        "CLM-SOV-290",
+        "CLM-SOV-291"
+      ]
+    },
+    {
+      "id": "EU_EBA_TPRM",
+      "name": "EBA Guidelines on third-party risk management (non-ICT services)",
+      "jurisdiction": "eu",
+      "market": "eu_uk",
+      "assessedBy": [
+        "well-architected-iq"
+      ],
+      "citation": {
+        "text": "EBA final report, 18 Sep 2026 [CLM-SOV-293]",
+        "url": "https://www.eba.europa.eu/activities/single-rulebook/regulatory-activities/internal-governance/guidelines-third-party-risk-management"
+      },
+      "kind": "framework",
+      "status": "in_force",
+      "statusAsOf": "2026-12-24",
+      "applicability": {
+        "rules": [
+          {
+            "id": "EU_EBA_TPRM.1",
+            "when": {
+              "fact": "ent.flags",
+              "op": "includes_any",
+              "value": [
+                "eu_credit_institution",
+                "eu_investment_firm",
+                "eu_payment_emi"
+              ]
+            },
+            "grade": "advisory",
+            "reason": "The new guidelines cover non-ICT third parties and are not yet applicable. Cloud and other ICT services fall under DORA, which this overlay applies instead.",
+            "basis": "Final report, status",
+            "claims": [
+              "CLM-SOV-293"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-24",
+              "by": "sovereignty-compliance-lead (agent)"
+            }
+          }
+        ],
+        "default": "not_applicable"
+      },
+      "obligations": [
+        {
+          "id": "EU_EBA_TPRM.SCOPE",
+          "article": "Status",
+          "summary": "Replace the 2019 outsourcing guidelines once applicable; non-ICT only.",
+          "claims": [
+            "CLM-SOV-293"
+          ]
+        }
+      ],
+      "penalty": {
+        "model": "not_quantified",
+        "note": "Penalty not quantified in this edition."
+      },
+      "volatile": true,
+      "reviewDays": 90,
+      "verification": {
+        "status": "V",
+        "checked": "2026-12-24",
+        "by": "sovereignty-compliance-lead (agent)",
+        "note": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay. Not evaluated by Sovereign IQ (assessedBy). Status volatile until the guidelines apply."
+      },
+      "claims": [
+        "CLM-SOV-293"
+      ]
+    },
+    {
+      "id": "US_INTERAGENCY_TPRM",
+      "name": "Interagency Guidance on Third-Party Relationships: Risk Management",
+      "jurisdiction": "us",
+      "market": "us",
+      "assessedBy": [
+        "well-architected-iq"
+      ],
+      "citation": {
+        "text": "OCC Bulletin 2023-17 (6 Jun 2023) [CLM-SOV-294]",
+        "url": "https://www.occ.gov/news-issuances/bulletins/2023/bulletin-2023-17.html"
+      },
+      "kind": "framework",
+      "status": "in_force",
+      "statusAsOf": "2026-12-24",
+      "dates": [
+        {
+          "label": "Guidance issued",
+          "date": "2023-06-06",
+          "status": "in_force",
+          "claims": [
+            "CLM-SOV-294"
+          ]
+        }
+      ],
+      "applicability": {
+        "rules": [
+          {
+            "id": "US_INTERAGENCY_TPRM.1",
+            "when": {
+              "fact": "ent.flags",
+              "op": "includes",
+              "value": "us_glba_fi"
+            },
+            "grade": "likely_confirm",
+            "reason": "The guidance applies to banks supervised by the OCC, the Federal Reserve or the FDIC; confirm that you are one.",
+            "basis": "Bulletin 2023-17, summary",
+            "claims": [
+              "CLM-SOV-294"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-24",
+              "by": "sovereignty-compliance-lead (agent)"
+            }
+          }
+        ],
+        "default": "not_applicable"
+      },
+      "obligations": [
+        {
+          "id": "US_INTERAGENCY_TPRM.LIFE",
+          "article": "Life cycle",
+          "summary": "Risk management across planning, due diligence, contracting, ongoing monitoring and termination, scaled to criticality.",
+          "claims": [
+            "CLM-SOV-294"
+          ]
+        }
+      ],
+      "penalty": {
+        "model": "not_quantified",
+        "note": "Penalty not quantified in this edition."
+      },
+      "volatile": false,
+      "reviewDays": 180,
+      "verification": {
+        "status": "V",
+        "checked": "2026-12-24",
+        "by": "sovereignty-compliance-lead (agent)",
+        "note": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay. Not evaluated by Sovereign IQ (assessedBy). "
+      },
+      "claims": [
+        "CLM-SOV-294"
       ]
     }
   ]

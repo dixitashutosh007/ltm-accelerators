@@ -46,7 +46,9 @@ export interface SovereignIqV4Input {
 
 export const QUESTIONS: any[] = (bank as any).questions;
 export const CONTROLS: any[] = (catalogue as any).controls;
-export const REGIMES: any[] = (registry as any).regimes;
+/** Regimes Sovereign IQ assesses. The registry is shared (W5-DESIGN T1): a record whose `assessedBy` omits sovereign-iq
+ *  (the Well-Architected IQ BFSI overlay's GCC and supervisory-guidance records) is not graded here and does not widen coverage. */
+export const REGIMES: any[] = ((registry as any).regimes as any[]).filter(r => !r.assessedBy || r.assessedBy.includes('sovereign-iq'));
 const PREDICATES = (registry as any).predicates as Record<string, Condition>;
 const WEIGHT: Record<string, number> = (catalogue as any).weights;
 const CONTROL = new Map<string, any>(CONTROLS.map(c => [c.id, c]));

@@ -34,6 +34,7 @@ export function marketOf(code: string): MarketId | undefined {
   const c = code.toLowerCase();
   if (c === 'fr' || c === 'de' || c === 'eu') return 'eu';
   if (c.startsWith('us')) return 'us';
+  if (c === 'sa' || c === 'ae' || c === 'qa') return 'gcc';
   return (MARKETS as readonly { id: string }[]).some(m => m.id === c) ? (c as MarketId) : undefined;
 }
 

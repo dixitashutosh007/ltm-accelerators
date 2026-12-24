@@ -2738,7 +2738,8 @@
     {
       "id": "CLM-SOV-119",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "threshold",
       "jurisdiction": "US-NY",
@@ -2759,7 +2760,8 @@
     {
       "id": "CLM-SOV-120",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "US-NY",
@@ -2808,7 +2810,8 @@
     {
       "id": "CLM-SOV-122",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "US-NY",
@@ -2832,39 +2835,46 @@
     {
       "id": "CLM-SOV-123",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "US-NY",
       "statement": "23 NYCRR 500.11: written third-party service provider security policies covering identification and risk assessment of providers, minimum cybersecurity practices, due diligence and periodic assessment, with guidance on access controls, multi-factor authentication, encryption and incident notice in contracts.",
       "source": {
-        "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.11",
-        "title": "23 NYCRR 500.11",
-        "article": "500.11(a)-(b)"
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.11 Third-party service provider security policy"
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-24",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Re-read at the primary source (DFS consolidated text of 23 NYCRR Part 500, as amended) on 24 Dec 2026 for the Well-Architected IQ BFSI overlay; key terms checked against the text. Paraphrased; counsel review pending before external use (T10). Terms: identification and risk assessment; minimum cybersecurity practices; due diligence; periodic assessment."
     },
     {
       "id": "CLM-SOV-124",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "US-NY",
-      "statement": "23 NYCRR 500.4: cybersecurity governance, including a CISO who reports at least annually to the senior governing body.",
-      "verification": "UNSOURCED",
-      "checkedOn": "2026-10-14",
-      "clientVisible": false,
+      "statement": "23 NYCRR 500.4: each covered entity designates a CISO, who reports in writing at least annually to the senior governing body; the senior governing body exercises oversight of cybersecurity risk management.",
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "basisNote": "Not retrieved in S2. Settle: 23 NYCRR 500.4 as amended (DFS or LII text). Until then the SOV.GOV.OWNER row for NYDFS does not score."
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "source": {
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.4 Cybersecurity governance"
+      },
+      "notes": "Re-read at the primary source (DFS consolidated text of 23 NYCRR Part 500, as amended) on 24 Dec 2026 for the Well-Architected IQ BFSI overlay; key terms checked against the text. Paraphrased; counsel review pending before external use (T10). Terms: shall designate a CISO; at least annually to the senior governing body."
     },
     {
       "id": "CLM-SOV-125",
@@ -24196,6 +24206,536 @@
         "found": [],
         "outcome": "none"
       }
+    },
+    {
+      "id": "CLM-SOV-276",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Rules on Outsourcing were issued under circular 41027017 of 15 December 2019 (18/4/1441H), are in force, and replace the 2008 SAMA rules on outsourcing.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/6269",
+        "title": "SAMA Rules on Outsourcing (circular 41027017, 15 Dec 2019)",
+        "article": "Rules 1-2; status"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: 41027017; 15/12/2019; In-Force; supersede. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-277",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Rules on Outsourcing: banks need a written SAMA no objection for material outsourcing, applied for in writing at least 15 business days (domestic banks) or 30 days (foreign banks) before the arrangement starts, and for any outsourcing to a third-party service provider located overseas.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/6269",
+        "title": "SAMA Rules on Outsourcing",
+        "article": "Rules 10, 23 and 42"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: no objection; 15 business days; 30 days; located overseas. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-278",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Rules on Outsourcing, rule 40: banks keep a register of all outsourcing arrangements, with additional information for material outsourcing.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/6269",
+        "title": "SAMA Rules on Outsourcing",
+        "article": "Rule 40"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: keep a register of all their outsourcing arrangements. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-279",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Rules on Outsourcing: for each material outsourcing a bank keeps a separate contingency plan, records alternative providers or the time to select one in its business continuity plans, and notifies SAMA immediately when a material outsourcing agreement is terminated, with the transition arrangements.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/6269",
+        "title": "SAMA Rules on Outsourcing",
+        "article": "Rules 31-32 and 37"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: separate contingency plan; alternate third-party service providers; notify SAMA immediately. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-280",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Rules on Outsourcing, rules 33-34: for all outsourcing arrangements SAMA has unrestricted and timely access to records and data, including data held at the service provider.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/6269",
+        "title": "SAMA Rules on Outsourcing",
+        "article": "Rules 33-34"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: unrestricted and timely access; unrestricted access to data. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-281",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "framework",
+      "jurisdiction": "SA",
+      "statement": "The SAMA Cyber Security Framework (circular 381000091275, 24 May 2017, in force) applies to the financial institutions SAMA regulates: banks, insurance and reinsurance companies, financing companies and credit bureaus operating in Saudi Arabia, and financial market infrastructure; all domains apply to banks.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework (381000091275, 24 May 2017)",
+        "article": "1.4 Applicability"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: 381000091275; 24/5/2017; All Banks operating in Saudi Arabia; Insurance and/or Reinsurance; All domains are applicable for the banking sector. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-282",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 3.4.3 (hybrid and public cloud): obtain SAMA approval before using cloud services or signing with the cloud provider; in principle use only cloud services located in Saudi Arabia, with explicit SAMA approval for services outside it; keep the institution's data logically segregated; meet business continuity requirements; and keep the right to perform cyber security reviews and audits at the provider.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "3.4.3 Cloud Computing"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: obtain SAMA approval prior to using cloud services; located in Saudi Arabia; explicit approval from SAMA; logically segregated; right to perform a cyber security audit. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-283",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 3.4.2: the outsourcing process includes approval from SAMA before material outsourcing, involvement of the cyber security function and compliance with the SAMA circular on outsourcing.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "3.4.2 Outsourcing"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: the approval from SAMA prior to material outsourcing. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-284",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 3.3.5: multi-factor authentication for sensitive and critical systems, for all remote access and, based on risk assessment, for privileged access to critical systems; user access rights and privileged accounts are reviewed periodically.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "3.3.5 Identity and Access Management"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: multi-factor authentication should be used for all remote access; privilege access on critical systems; periodic review of users with privileged. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-285",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 3.3.9: a cryptographic security standard is defined and implemented, including the management of encryption keys through their lifecycle, archiving and recovery.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "3.3.9 Cryptography"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: cryptographic security standard; management of encryption keys. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-286",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 3.3.15: inform SAMA IT Risk Supervision immediately when a medium or high classified security incident has occurred and been identified, and submit a formal incident report after resuming operations.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "3.3.15 Cyber Security Incident Management"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: inform ‘SAMA IT Risk Supervision' immediately; medium or high classified security incident; formal incident report. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-287",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "framework",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 2.4: maturity is measured on six levels (0 to 5) through periodic self-assessment; level 3 means controls are defined, approved and implemented, with compliance monitored.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "2.4 Maturity model"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: 6 maturity levels; Maturity Level 3; define, approve and implement cyber security controls. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-288",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Business Continuity Management Framework (circular 381000058504, 27 February 2017, in force): institutions define recovery time and recovery point objectives and maximum acceptable outage for critical activities, update the business impact analysis annually, test business continuity plans at least once a year and run a disaster recovery test combined with the BCP at least once a year, and ensure key service providers have tested business continuity plans.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/3709",
+        "title": "SAMA Business Continuity Management Framework (381000058504, 27 Feb 2017)",
+        "article": "2.4, 2.9"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: 381000058504; 27/2/2017; RPOs; Maximum Acceptable Outage; updated annually; at least once a year; key service providers. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-289",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "framework",
+      "jurisdiction": "SA",
+      "statement": "SAMA Financial Entities Ethical Red Teaming Framework (circular 562240000067, 13 May 2019): each SAMA-regulated member organisation in the financial sector should be tested under the framework at least once every three years, by a certified external red teaming provider, with SAMA acting as the Green Team.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/2898",
+        "title": "SAMA Financial Entities Ethical Red Teaming Framework (562240000067, 13 May 2019)",
+        "article": "1.3 Applicability"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: 562240000067; once every three (3) years; Green Team; external certified party. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-290",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "NCA Cloud Cybersecurity Controls (CCC-2:2024) apply to cloud service providers serving in-scope tenants, and to tenants that are Saudi government agencies or private-sector entities owning, operating or hosting critical national infrastructure; NCA encourages other entities to use them.",
+      "source": {
+        "url": "https://cdn.nca.gov.sa/api/files/public/upload/6d5408a3-d8e6-4e96-963b-2c7198e5b7c2_CCC-2-2024-EN-.pdf",
+        "title": "NCA Cloud Cybersecurity Controls (CCC-2:2024)",
+        "article": "Scope of work and applicability"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: CCC – 2 : 2024; Critical National Infrastructures; strongly encourages. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-291",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "CCC-2:2024 deleted the CCC-1:2020 subcontrols requiring cloud services, including storage, processing, disaster recovery, monitoring and support, to be provided from within the Kingdom; data localisation was transferred to the National Data Management Office at the Saudi Data and Artificial Intelligence Authority, which entities must consult before acting on it.",
+      "source": {
+        "url": "https://cdn.nca.gov.sa/api/files/public/upload/6d5408a3-d8e6-4e96-963b-2c7198e5b7c2_CCC-2-2024-EN-.pdf",
+        "title": "NCA Cloud Cybersecurity Controls (CCC-2:2024)",
+        "article": "Annex D, list of updates"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: 2-3-p-1-10; National Data; Management Office; localization before. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-292",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "NCA Essential Cybersecurity Controls (ECC-2:2024) apply to Saudi government agencies and to private-sector entities owning, operating or hosting critical national infrastructure.",
+      "source": {
+        "url": "https://cdn.nca.gov.sa/api/files/public/upload/86e09090-44e4-481f-bc28-355673607654_ECC--2024-EN.pdf",
+        "title": "NCA Essential Cybersecurity Controls (ECC-2:2024)",
+        "article": "Scope of work and applicability"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: ECC Scope of Work; Critical National Infrastructures. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-293",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "framework",
+      "jurisdiction": "EU",
+      "statement": "The EBA published final Guidelines on the sound management of third-party risk related to non-ICT services on 18 September 2026; they are not yet applicable and, once applicable, repeal the 2019 Guidelines on outsourcing arrangements. The EBA 2017 recommendations on outsourcing to cloud service providers are repealed. ICT services, cloud included, fall under DORA.",
+      "source": {
+        "url": "https://www.eba.europa.eu/activities/single-rulebook/regulatory-activities/internal-governance/guidelines-third-party-risk-management",
+        "title": "EBA Guidelines on third-party risk management (final report, 18 September 2026)",
+        "article": "Status"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-03-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: non-ICT services; Not yet applicable; will repeal the Guidelines on outsourcing arrangements; outsourcing to cloud service providers (repealed); 18 September 2026. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-294",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "framework",
+      "jurisdiction": "US",
+      "statement": "The OCC, the Federal Reserve Board and the FDIC issued the Interagency Guidance on Third-Party Relationships: Risk Management on 6 June 2023 (OCC Bulletin 2023-17). It applies to all banks with third-party relationships, sets out a risk management life cycle, and scales expectations to the criticality of the activity the third party supports.",
+      "source": {
+        "url": "https://www.occ.gov/news-issuances/bulletins/2023/bulletin-2023-17.html",
+        "title": "OCC Bulletin 2023-17: Interagency Guidance on Third-Party Relationships: Risk Management (6 June 2023)",
+        "article": "Summary"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: June 6, 2023; Interagency Guidance on Third-Party Relationships; applies to all banks; life cycle; criticality. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-295",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US-NY",
+      "statement": "23 NYCRR 500.5: covered entities conduct penetration testing of their information systems from inside and outside their boundaries by a qualified party at least annually, run automated vulnerability scans at a risk-based frequency and after material changes, and remediate vulnerabilities by risk.",
+      "source": {
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.5 Vulnerability management"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: penetration testing; at least; annually; automated scans. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-296",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US-NY",
+      "statement": "23 NYCRR 500.7: limit user and privileged access to what each job needs, use privileged accounts only when needed, review all user access at least annually and remove what is no longer needed; Class A companies also monitor privileged access activity and use a privileged access management solution.",
+      "source": {
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.7 Access privileges and management"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: limit the number of privileged accounts; at a minimum annually, review all user access; privileged access management solution. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-297",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US-NY",
+      "statement": "23 NYCRR 500.12: multi-factor authentication for any individual accessing any of the covered entity's information systems, including remote access to cloud-based third-party applications holding nonpublic information; entities with the 500.19(a) limited exemption need it for remote access and privileged accounts.",
+      "source": {
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.12 Multi-factor authentication"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: Multi-factor authentication shall be utilized for any individual; cloud based; all privileged accounts. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-298",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US-NY",
+      "statement": "23 NYCRR 500.13: a complete, accurate and documented asset inventory of information systems that records, as applicable, each asset's owner, location, classification, support expiration date and recovery time objectives.",
+      "source": {
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.13 Asset management"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-12-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: asset inventory; owner;; location;; recovery time objectives. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-299",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "framework",
+      "jurisdiction": "global",
+      "statement": "PCI DSS v4.0.1 is the current version of the Payment Card Industry Data Security Standard in the PCI SSC document library; it applies to entities that store, process or transmit cardholder data or sensitive authentication data, or could affect the security of the cardholder data environment.",
+      "source": {
+        "url": "https://www.pcisecuritystandards.org/document_library/",
+        "title": "PCI Security Standards Council: PCI DSS v4.0.1",
+        "article": "Document library; standard overview"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-24",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-24",
+      "nextReview": "2027-03-24",
+      "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: PCI DSS v4.0.1. Paraphrased; counsel review pending before external use (T10)."
     }
   ]
 }
