@@ -2841,60 +2841,6 @@
       "reviewStatus": "Reviewed v6.5"
     },
     {
-      "id": "CORE-44",
-      "section": "Technology Value",
-      "prompt": "For major technology investments, how consistently does the organisation measure whether the expected business outcome was actually achieved?",
-      "intent": "Assess benefits realization discipline so technology investment can be evaluated on outcomes rather than delivery activity alone.",
-      "interaction": "single-select",
-      "answerDesign": "Choose the description that best matches normal practice for significant technology investments.",
-      "required": true,
-      "adaptiveTrigger": "Weak benefits discipline activates benefits realization and investment governance deep dive",
-      "costDimension": null,
-      "valueDimension": "Benefits Realization",
-      "evidenceImplication": "Validate using business cases, baselines, target KPIs, post-implementation reviews, benefits owners and realized-outcome reporting.",
-      "findingImplication": "Weak outcome measurement may indicate that transformation or investment value is not consistently realized.",
-      "opportunityImplication": "Can activate benefits governance, post-implementation review and investment portfolio value improvement.",
-      "confidenceImpact": "Medium; claimed benefits should be validated against business evidence.",
-      "options": [
-        {
-          "id": "QUANTIFIED",
-          "label": "A quantified baseline and target are defined before approval, then outcome performance is checked after delivery."
-        },
-        {
-          "id": "KPI_REVIEW",
-          "label": "Business KPIs are defined and reviewed after implementation for major investments."
-        },
-        {
-          "id": "ACTIVITY_ONLY",
-          "label": "We track delivery, adoption, usage or service metrics, but not consistently the business outcome."
-        },
-        {
-          "id": "INCONSISTENT",
-          "label": "Measurement varies by investment and depends heavily on the sponsor or delivery team."
-        },
-        {
-          "id": "NOT_MEASURED",
-          "label": "We do not consistently measure whether expected business benefits were achieved."
-        },
-        {
-          "id": "UNKNOWN",
-          "label": "We do not know."
-        }
-      ],
-      "scoring": "see scoring.json",
-      "active": true,
-      "version": 2,
-      "findingIds": [
-        "F-018"
-      ],
-      "recommendationIds": [
-        "R-009"
-      ],
-      "answerGuidance": "Answer for material investments, not only projects where benefits management is especially mature.",
-      "questionDesignVersion": "6.5",
-      "reviewStatus": "Reviewed v6.5"
-    },
-    {
       "id": "CORE-45",
       "section": "Technology Value",
       "prompt": "Assume leadership needs to redirect approximately 10% of current technology spend. Which areas would you reduce first, and where would you reinvest the released capacity?",
@@ -3709,56 +3655,6 @@
       "answerGuidance": "Choose the option that best reflects the current enterprise reality; do not answer based on intended future state."
     },
     {
-      "id": "ADP-23",
-      "section": "Applications",
-      "prompt": "How effectively are application lifecycle decisions linked to business value and total cost?",
-      "intent": "Adaptive deep-dive triggered by Applications=Yes. Quantify or qualify the lifecycle governance issue.",
-      "interaction": "single-select",
-      "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
-      "required": false,
-      "adaptiveTrigger": "Applications=Yes",
-      "costDimension": null,
-      "valueDimension": "Application Economics",
-      "evidenceImplication": "Validate with targeted evidence before quantifying any opportunity.",
-      "findingImplication": "L6 Portfolio Leakage / Lifecycle governance",
-      "options": [
-        {
-          "id": "MANAGED",
-          "label": "Lifecycle decisions use business value, usage, risk and total cost together."
-        },
-        {
-          "id": "PERIODIC",
-          "label": "Portfolio reviews drive lifecycle decisions periodically."
-        },
-        {
-          "id": "PROJECT",
-          "label": "Lifecycle decisions are mainly triggered by projects or technology events."
-        },
-        {
-          "id": "LIMITED",
-          "label": "Ownership exists but value and cost are not consistently compared."
-        },
-        {
-          "id": "NONE",
-          "label": "Applications have no consistent lifecycle governance."
-        },
-        {
-          "id": "UNKNOWN",
-          "label": "We do not know."
-        }
-      ],
-      "scoring": "see scoring.json",
-      "active": true,
-      "version": 2,
-      "leakageSignal": "L6 Portfolio Leakage",
-      "opportunityTheme": "Lifecycle governance",
-      "weightClass": "High",
-      "findingIds": [],
-      "recommendationIds": [],
-      "answerGuidance": "Select the operating state that most closely matches the current enterprise reality.",
-      "questionDesignVersion": "6.0"
-    },
-    {
       "id": "ADP-24",
       "section": "Data",
       "prompt": "Which data-cost issues are most material today?",
@@ -3980,10 +3876,10 @@
       "answerGuidance": "Choose the option that best reflects the current enterprise reality; do not answer based on intended future state."
     },
     {
-      "id": "ADP-29",
+      "id": "ADP-108",
       "section": "Transformation",
-      "prompt": "Approximately how much transformation spend is currently committed without a clearly measurable business outcome?",
-      "intent": "Quantify potential transformation-value leakage.",
+      "prompt": "Approximately what share of committed transformation spend has a measurable business outcome defined?",
+      "intent": "Quantify how much transformation spend is tied to a measurable outcome. Replaces ADP-29, which asked the same thing the other way round.",
       "interaction": "slider",
       "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
       "required": false,
@@ -3999,16 +3895,18 @@
         "min": 0,
         "max": 100,
         "step": 5,
-        "leftLabel": "0% — outcomes defined",
-        "rightLabel": "100% — outcomes unclear",
+        "leftLabel": "0% — outcomes unclear",
+        "rightLabel": "100% — outcomes defined",
         "unknown": true
       },
       "leakageSignal": "L7 Value Leakage",
       "opportunityTheme": "Transformation value",
       "weightClass": "High",
-      "findingIds": [],
+      "findingIds": [
+        "F-018"
+      ],
       "recommendationIds": [],
-      "questionDesignVersion": "6.0",
+      "questionDesignVersion": "9.7",
       "answerGuidance": "Choose the option that best reflects the current enterprise reality; do not answer based on intended future state."
     },
     {
@@ -4380,58 +4278,6 @@
           "ON_PREM",
           "PRIVATE_CLOUD",
           "COLO"
-        ]
-      }
-    },
-    {
-      "id": "ADP-38",
-      "section": "Disaster Recovery",
-      "prompt": "Which DR/BCP technology capacity looks potentially excessive relative to demonstrated business requirements?",
-      "intent": "Identify resilience cost that may exceed justified business requirements.",
-      "interaction": "single-select",
-      "answerDesign": "Answer based on the current operating reality; use the closest evidence-backed description available.",
-      "required": false,
-      "adaptiveTrigger": "DR=Yes",
-      "costDimension": "Infrastructure Economics",
-      "valueDimension": null,
-      "evidenceImplication": "Validate with targeted evidence before quantifying any opportunity.",
-      "findingImplication": "L2 Consumption Leakage / DR optimization",
-      "options": [
-        {
-          "id": "NONE",
-          "label": "Capacity appears proportionate to current requirements and risk appetite."
-        },
-        {
-          "id": "SOME",
-          "label": "Selected components appear larger than required and should be validated."
-        },
-        {
-          "id": "SIGNIFICANT",
-          "label": "A material portion appears to exceed demonstrated requirements."
-        },
-        {
-          "id": "UNKNOWN",
-          "label": "Requirements and recovery objectives are not clear enough to judge."
-        }
-      ],
-      "scoring": "see scoring.json",
-      "active": true,
-      "version": 1,
-      "leakageSignal": "L2 Consumption Leakage",
-      "opportunityTheme": "DR optimization",
-      "weightClass": "Medium",
-      "findingIds": [],
-      "recommendationIds": [],
-      "questionDesignVersion": "6.0",
-      "answerGuidance": "Choose the option that best reflects the current enterprise reality; do not answer based on intended future state.",
-      "applicableWhen": {
-        "questionId": "CORE-01",
-        "anyOf": [
-          "ON_PREM",
-          "PRIVATE_CLOUD",
-          "VMWARE",
-          "COLO",
-          "PUBLIC_CLOUD"
         ]
       }
     },
@@ -7682,7 +7528,7 @@
       "id": "ADP-105",
       "section": "Disaster Recovery",
       "prompt": "How closely is disaster recovery and high-availability design matched to how critical each service is?",
-      "intent": "A uniform standard over-protects low-value services and can under-protect critical ones. Complements ADP-38 (excess DR capacity).",
+      "intent": "A uniform standard over-protects low-value services and can under-protect critical ones.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches how this works today, not the intended future state.",
       "required": false,
@@ -7891,6 +7737,114 @@
       "recommendationIds": [],
       "questionDesignVersion": "8.0",
       "answerGuidance": "Answer for the estate in scope as it is run today."
+    },
+    {
+      "id": "ADP-109",
+      "section": "Cloud & SaaS Economics",
+      "prompt": "What share of cloud spend can be assigned to an owning team, product or service through tags, accounts or projects, and how is spend that cannot be assigned handled?",
+      "intent": "Cloud cost that cannot be assigned to an owner cannot be managed or charged back. Closes the Allocation gap of the coverage review.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Cloud Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the tagging or account policy, the share of spend assigned in the latest month, and how unassigned spend is reported.",
+      "findingImplication": "Cloud cost allocation",
+      "options": [
+        {
+          "id": "GT90",
+          "label": "More than 90% is assigned; unassigned spend is reported and fixed each month."
+        },
+        {
+          "id": "70_90",
+          "label": "70% to 90% is assigned; unassigned spend is reported but not always fixed."
+        },
+        {
+          "id": "40_70",
+          "label": "40% to 70% is assigned; the rest sits in shared or untagged spend."
+        },
+        {
+          "id": "LT40",
+          "label": "Under 40% is assigned; most cloud spend is seen only by account or invoice."
+        },
+        {
+          "id": "NOT_MEASURED",
+          "label": "The share that can be assigned is not measured."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": "see scoring.json",
+      "active": true,
+      "version": 1,
+      "findingIds": [],
+      "recommendationIds": [],
+      "questionDesignVersion": "9.7",
+      "answerGuidance": "Answer for the public cloud estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "PUBLIC_CLOUD"
+        ]
+      },
+      "shownWith": "area"
+    },
+    {
+      "id": "ADP-110",
+      "section": "Cloud & SaaS Economics",
+      "prompt": "How are unexpected rises in cloud cost found and handled?",
+      "intent": "Late detection lets an unexpected rise run for weeks. Closes the Anomaly Management gap of the coverage review.",
+      "interaction": "single-select",
+      "answerDesign": "Select the description that matches how this works today, not the intended future state.",
+      "required": false,
+      "adaptiveTrigger": null,
+      "costDimension": "Cloud Economics",
+      "valueDimension": null,
+      "evidenceImplication": "Validate with: the alerting set-up, recent alerts and how each was resolved.",
+      "findingImplication": "Cloud cost anomalies",
+      "options": [
+        {
+          "id": "AUTOMATED",
+          "label": "Automated alerts by service or team flag unexpected rises within a day or two; owners investigate and record the cause."
+        },
+        {
+          "id": "REVIEWED",
+          "label": "Spend is reviewed weekly or monthly against forecast, and unusual rises are investigated."
+        },
+        {
+          "id": "INVOICE",
+          "label": "Unexpected rises are usually found when the monthly invoice arrives."
+        },
+        {
+          "id": "LATE",
+          "label": "Rises are often found only at quarter end or in the budget review."
+        },
+        {
+          "id": "NONE",
+          "label": "There is no routine check for unexpected rises."
+        },
+        {
+          "id": "UNKNOWN",
+          "label": "We do not know."
+        }
+      ],
+      "scoring": "see scoring.json",
+      "active": true,
+      "version": 1,
+      "findingIds": [],
+      "recommendationIds": [],
+      "questionDesignVersion": "9.7",
+      "answerGuidance": "Answer for the public cloud estate in scope as it is run today.",
+      "applicableWhen": {
+        "questionId": "CORE-01",
+        "anyOf": [
+          "PUBLIC_CLOUD"
+        ]
+      },
+      "shownWith": "area"
     }
   ]
 }

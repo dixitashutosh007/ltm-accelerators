@@ -1,23 +1,23 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.8.0-PREVIEW",
-  "status": "APPROVED",
+  "releaseId": "COSTIQ-2.9.0-PREVIEW",
+  "status": "DRAFT_PENDING_PRACTICE_LEAD",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "9.6.0",
-    "findingCalibrationVersion": "7.5.0",
+    "masterVersion": "9.7.0",
+    "findingCalibrationVersion": "7.6.0",
     "opportunityGateVersion": "7.1.0"
   },
   "baseline": {
     "dimensions": 18,
     "findings": 40,
     "recommendations": 20,
-    "questions": 143
+    "questions": 142
   },
   "deployment": {
     "platform": "AWS Amplify Gen 2",
@@ -32,9 +32,7 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "approvedBy": "Product owner",
-    "approvedOn": "2026-12-23",
-    "decision": "APPROVED",
-    "note": "Sales Preview: approved by the product owner on 23 Dec 2026 for consultant-led use only. Methodology 9.6.0 is a wording release from the coverage review (British spelling, \"We do not know\" on every scored question, a visibility gap as its own answer, clearer prompts) with finding calibration 7.5.0; no weight, tier or curve changes, and an answer saved under 9.5.0 scores the same. No practice-lead validation of methodology 9.6.0, its methods, question or profile weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
+    "decision": "PENDING",
+    "note": "Draft: methodology 9.7.0 is the coverage release of 23 Dec 2026 (COVERAGE-PROPOSAL-9.7.0.md): Platform & Data becomes a default focus area; ADP-62, ADP-59, ADP-45, ADP-102, ADP-67 and ADP-82 become critical, on the critical curve, so every dimension has a critical question; two cloud questions are added (ADP-109 cost allocation, ADP-110 unexpected cost rises); ADP-23, CORE-44, ADP-38 and ADP-29 are retired, ADP-108 replaces ADP-29, and ADP-06 and ADP-11 raise findings without scoring. Finding calibration 7.6.0 moves the retired triggers. Scores change; an assessment saved under 9.6.0 keeps its released result. Until the manifest records the product owner's release decision, production serves this release only to pilot users (COST_IQ_DRAFT_RELEASE_USERS). The previous release, COSTIQ-2.8.0-PREVIEW (methodology 9.6.0), was approved by the product owner on 23 Dec 2026."
   }
 }

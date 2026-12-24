@@ -1,6 +1,6 @@
 # Cost IQ methodology 9.7.0: coverage proposal and before-and-after
 
-**Status:** proposal, 23 Dec 2026. Nothing here is built. This is LTM-internal analysis, not practice-lead validation. The question wording and answer scores in C2 and C3 are drafts for the product owner to accept, change or reject.
+**Status:** decided by the product owner on 23 Dec 2026: C1a add Platform & Data; C2 **full curve** (not the gentle option this proposal recommended); C3 add both questions as drafted; C4 remove all. Built as methodology 9.7.0, release 2.9.0 draft; see `methodology-9.7.0-change-record.md`, which also records one departure (the CORE-44 trigger of F-018 is removed, not moved to CORE-20). This is LTM-internal analysis, not practice-lead validation.
 
 **Basis:** `COVERAGE-REVIEW-9.5.md`, decisions C1a, C2, C3 and C4, plus ADP-29 and ADP-38 held over from 9.6.0. The simulations ran the released engine (11.5.0) on a modified copy of the 9.6.0 bank, under Gravitas, with no evidence supplied.
 

@@ -13,9 +13,9 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.6.0",
-    "releaseId": "COSTIQ-2.8.0-PREVIEW",
-    "releaseStatus": "approved",
+    "masterVersion": "9.7.0",
+    "releaseId": "COSTIQ-2.9.0-PREVIEW",
+    "releaseStatus": "draft",
     "lastUpdated": "2026-12-23",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
@@ -1521,7 +1521,8 @@
       ],
       "defaultAreas": [
         "Infrastructure",
-        "Applications"
+        "Applications",
+        "Platform & Data"
       ],
       "areas": {
         "Cloud Economics": [
@@ -1616,19 +1617,23 @@
           "ADP-35",
           "ADP-44",
           "ADP-49",
-          "ADP-50"
+          "ADP-50",
+          "ADP-23",
+          "CORE-44",
+          "ADP-38",
+          "ADP-29"
         ],
         "areas": [
           "M&A"
         ],
-        "note": "Retired in methodology 8.0.0 (18 Dec 2026). The input contract refuses answers to these questions and these focus areas with retired_question and retired_area, never silently. The page removes them from a saved draft when it is reopened and tells the consultant which were removed. Stored assessments and their calculations keep them unchanged."
+        "note": "Retired in methodology 8.0.0 (18 Dec 2026). The input contract refuses answers to these questions and these focus areas with retired_question and retired_area, never silently. The page removes them from a saved draft when it is reopened and tells the consultant which were removed. Stored assessments and their calculations keep them unchanged. Methodology 9.7.0 (23 Dec 2026) retired ADP-23, CORE-44 and ADP-38, which repeated CORE-41, CORE-20 and ADP-105, and ADP-29, replaced by ADP-108, which asks the same share the right way round; they are refused and removed in the same way."
       }
     }
   },
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.6.0 (23 Dec 2026): wording release from the coverage review (COVERAGE-REVIEW-9.5.md). British spelling in prompts, answers and guidance; \"We do not know\" added to ADP-07, ADP-13 and ADP-14; where \"We do not know\" was worded as a visibility gap (CORE-26, ADP-09, ADP-25, ADP-27, ADP-31, ADP-32, ADP-39, ADP-41, ADP-48, ADP-51, ADP-60) the gap is its own answer, NO_VISIBILITY, scored as UNKNOWN was; ADP-06 and ADP-93 relabelled; \"not applicable\" placed last; prompts of ADP-10, ADP-30, ADP-37, ADP-42, ADP-45, ADP-60 and ADP-66 and one CORE-31 answer reworded. No weight, tier, curve or option ID removed; an answer saved under 9.5.0 scores the same.",
+    "lastChange": "9.7.0 (23 Dec 2026, coverage): Platform & Data is a default focus area; ADP-62, ADP-59, ADP-45, ADP-102, ADP-67 and ADP-82 are critical, on the critical curve, so every dimension has a critical question; ADP-109 (cloud cost allocation) and ADP-110 (unexpected cloud cost rises) added; ADP-23, CORE-44, ADP-38 and ADP-29 retired, ADP-108 replaces ADP-29, and ADP-06 and ADP-11 raise findings without scoring. Decided by the product owner from COVERAGE-PROPOSAL-9.7.0.md.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",

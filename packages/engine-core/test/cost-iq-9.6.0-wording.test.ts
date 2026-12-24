@@ -6,7 +6,8 @@ const adapter = require('../src/accelerators/cost-iq/evaluate.cjs');
 const canon = require('../src/accelerators/cost-iq/canon/costiq-engine-v10.cjs');
 const calibration = require('../src/accelerators/cost-iq/canon/config/finding-activation-calibration-v7.1.1.json');
 const opportunityGates = require('../src/accelerators/cost-iq/canon/config/opportunity-recommendation-gates-v7.1.0.json');
-const cfg = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
+// The approved 9.6.0 bank, as archived: 9.7.0 (coverage) changes the live bank on purpose; this file keeps proving what 9.6.0 was.
+const cfg = adapter.ARCHIVED_BANKS['9.6.0'].bank;
 const goldens = require('../../../docs/cio-readiness/cost-iq/goldens.json');
 const prev = adapter.ARCHIVED_BANKS['9.5.0'].bank;
 const byId = (b: any) => new Map(b.questions.map((q: any) => [q.id, q]));
@@ -36,8 +37,16 @@ describe('Cost IQ 9.6.0: a wording release that scores every 9.5.0 answer the sa
     const run = (bank: any, answers: any, m: string, selectedAreas: string[] | null) => canon.evaluate(bank, { calibration, opportunityGates, answers, selectedAreas, options: { evidence: {}, feasibilityEvidence: {}, scoringMethod: m } });
     const all = Object.keys(cfg.settings.selection.areas);
     let n = 0;
+    // An answer that could be saved under 9.5.0: the reference clients are re-recorded on the live bank (9.7.0 onwards), so an answer
+    // to a question or option 9.5.0 did not have is dropped first.
+    const saved = (answers: any) => Object.fromEntries(Object.entries(answers).filter(([id, v]) => {
+      const q: any = OLD.get(id) ?? (/^(CORE|ADP|CTX)-/.test(id) ? null : {});
+      if (!q) return false;
+      const ids = (q.options || []).map((o: any) => o.id);
+      return !ids.length || (Array.isArray(v) ? v : [v]).every(x => ids.includes(x));
+    }));
     for (const c of goldens.clients) for (const m of ['gravitas', 'amplitude']) for (const areas of [null, all]) {
-      const now = run(cfg, c.answers, m, areas), was = run(prev, c.answers, m, areas), tag = `${c.id} ${m} ${areas ? 'all' : 'default'}`;
+      const a = saved(c.answers), now = run(cfg, a, m, areas), was = run(prev, a, m, areas), tag = `${c.id} ${m} ${areas ? 'all' : 'default'}`;
       expect(now.headlines, tag).toEqual(was.headlines);
       expect(now.dimensions.map((d: any) => [d.id, d.score, d.answered]), tag).toEqual(was.dimensions.map((d: any) => [d.id, d.score, d.answered]));
       expect(now.findings.map((f: any) => f.id).sort(), tag).toEqual(was.findings.map((f: any) => f.id).sort());
@@ -64,7 +73,7 @@ describe('Cost IQ 9.6.0: a wording release that scores every 9.5.0 answer the sa
 
   it('scores a visibility gap as a weak answer, where "We do not know" is left out on a question that is not critical', () => {
     const base = goldens.clients.find((x: any) => x.id === 'profile: mixed').answers;
-    const dim = (answers: any) => adapter.evaluateCostIq({ answers }).dimensions.find((d: any) => d.id === 'COST-08');
+    const dim = (answers: any) => canon.evaluate(cfg, { calibration, opportunityGates, answers, selectedAreas: null, options: { evidence: {}, feasibilityEvidence: {} } }).dimensions.find((d: any) => d.id === 'COST-08');
     const unknown = dim({ ...base, 'ADP-39': 'UNKNOWN' }), gap = dim({ ...base, 'ADP-39': 'NO_VISIBILITY' }), value = dim({ ...base, 'ADP-39': 'VALUE' });
     // "We do not know" on ADP-39 is left out, which leaves Operations below the minimum weight to score; the gap counts as a weak answer.
     expect(unknown.score).toBeNull();
@@ -76,7 +85,7 @@ describe('Cost IQ 9.6.0: a wording release that scores every 9.5.0 answer the sa
     const cal = require('../src/accelerators/cost-iq/canon/config/finding-activation-calibration-v7.1.1.json');
     const triggers = (q: string) => Object.values(cal.findingActivation).flat().filter((t: any) => t.questionId === q);
     for (const q of ['CORE-26', 'ADP-31', 'ADP-32']) for (const t of triggers(q) as any[]) if (t.triggerOptions.includes('UNKNOWN')) expect(t.triggerOptions, q).toContain('NO_VISIBILITY');
-    expect(cal.version).toBe('7.5.0');
+    expect(cal.version).toMatch(/^7\.([5-9]|\d\d)\./);
   });
 
   it('uses British spelling in prompts, answers and guidance, and puts "not applicable" after "We do not know"', () => {
