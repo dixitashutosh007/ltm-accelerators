@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ltm:industry-posture:engagement",
+  "title": "Engagement record",
+  "description": "One record per client engagement (V-D6, V4; DESIGN.md section 7). FinOps IQ, Sovereign IQ, Cost IQ and Resilience IQ assessments reference it by engagementId. It holds context facts only (sector, jurisdictions, entity flags): nothing in it is scored. Access follows the existing per-owner rule (owner or Admin); retention follows WS-S6 (24 months after the last change, then deleted by DynamoDB time to live). Draft for owner approval (V0).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["engagementId", "clientName", "ownerEmail", "status", "sector", "jurisdictions", "createdAt", "updatedAt", "expiresAt"],
+  "properties": {
+    "engagementId": { "type": "string", "format": "uuid", "description": "Server-generated; the DynamoDB identifier." },
+    "clientName": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Display name, as today's assessments hold it. Not a join key." },
+    "ownerEmail": { "type": "string", "format": "email", "description": "The consultant who owns the engagement, taken from the caller's token on create (same rule as respondentEmail on the assessment models). The only personal data on the record." },
+    "status": { "enum": ["active", "archived"] },
+    "sector": {
+      "type": "object", "additionalProperties": false,
+      "required": ["vertical", "sector", "confirmedAt"],
+      "properties": {
+        "vertical": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "sector": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9_]*$", "description": "Shared taxonomy sector; null only while the consultant has not settled a source_broader mapping." },
+        "confirmedAt": { "type": "string", "format": "date-time" },
+        "derivedFrom": {
+          "type": "object", "additionalProperties": false,
+          "description": "The accelerator answer that pre-filled it, if any (crosswalk row).",
+          "properties": { "vocabulary": { "enum": ["sovereign_iq_a3", "finops_iq_sc07", "cost_iq_core02", "cloud_iq_sector"] }, "sourceOptionId": { "type": "string" }, "assessmentId": { "type": "string" } }
+        }
+      }
+    },
+    "jurisdictions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hq", "entities"],
+      "description": "Uses Sovereign IQ's zone codes so the regulation index can be read without translation.",
+      "properties": {
+        "hq": { "$ref": "#/$defs/zone" },
+        "entities": { "type": "array", "items": { "$ref": "#/$defs/zone" }, "uniqueItems": true },
+        "peopleIn": { "type": "array", "items": { "$ref": "#/$defs/zone" }, "uniqueItems": true, "description": "Where the client holds personal data of people (Sovereign IQ A2 'people')." },
+        "eeaMemberStates": { "type": "array", "items": { "type": "string", "pattern": "^([A-Z]{2}|unknown)$" }, "uniqueItems": true },
+        "usStates": { "type": "array", "items": { "enum": ["CA", "NY", "other_comprehensive", "none", "unknown"] }, "uniqueItems": true }
+      }
+    },
+    "entityFlags": {
+      "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+      "description": "Sovereign IQ B1 values (plus any Resilience IQ REG-02 values such as us_federal_banking_supervised), so the industry page can show typical-entity regimes before Sovereign IQ is run. A Sovereign IQ run's own answers take precedence; a conflict is shown to the consultant, never silently merged."
+    },
+    "ciRegimes": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" } },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "Client currency (G4)." },
+    "reportLocale": { "enum": ["en-GB", "en-US"], "description": "Report spelling (portfolio review 3.4)." },
+    "dataProvidedBy": { "type": "string", "maxLength": 120, "description": "Organisation (not a person) named on the report as providing the inputs." },
+    "consultantNotes": { "type": "string", "maxLength": 4000, "description": "Consultant-only; never in a client edition." },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "archivedAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": "integer", "minimum": 0, "description": "Epoch seconds 24 months after the last change to the engagement OR any linked assessment (the later), set by the server on every write; DynamoDB time to live deletes the record then." },
+    "deletedAt": { "type": "string", "format": "date-time" },
+    "deletedBy": { "type": "string" },
+    "deletionReason": { "type": "string", "maxLength": 500 }
+  },
+  "$defs": {
+    "zone": { "enum": ["eea", "uk", "ch", "us", "ca", "in", "sg", "au", "nz", "jp", "hk", "kr", "cn", "other", "unknown"] }
+  }
+}

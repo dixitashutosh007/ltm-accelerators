@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ltm:industry-posture:industry-brief",
+  "title": "Industry brief content model",
+  "description": "The content of one pre-engagement industry brief: one vertical, filtered to the jurisdictions chosen (DESIGN.md section 3). Built on the server from the regulation index, the registries, the claims register and the offerings catalogue, then rendered to a ReportDocument with layout 'brief' (packages/engine-core/src/report/model.ts). Holds no client data and computes no score. Draft for owner approval (V0).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["briefId", "vertical", "jurisdictions", "version", "date", "sources", "situation", "applies", "risks", "assessedBy", "marketData", "help", "coverage", "notices"],
+  "properties": {
+    "briefId": { "type": "string", "pattern": "^BRF\\.[A-Z_]+\\.[A-Z_]+$", "description": "BRF.<VERTICAL>.<JURISDICTION SET>, e.g. BRF.BFSI.EU_UK." },
+    "vertical": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "sectors": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }, "uniqueItems": true, "description": "Shared sectors the brief covers; empty means all sectors of the vertical." },
+    "jurisdictions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["eu", "uk", "us", "sg", "au", "in", "hk", "jp", "kr", "nz", "cn"] } },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "date": { "type": "string", "format": "date", "description": "Review date: obligations dated later show as 'applies from'." },
+    "sources": {
+      "type": "object", "additionalProperties": false,
+      "required": ["regulationIndex", "sovereignRegistry", "resilienceRegistry", "claimsRegister", "offerings"],
+      "properties": { "regulationIndex": { "type": "string" }, "sovereignRegistry": { "type": "string" }, "resilienceRegistry": { "type": "string" }, "claimsRegister": { "type": "string" }, "offerings": { "type": "string" } }
+    },
+    "situation": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/statement" }, "description": "Executive summary: situation, issue, recommendation; each sentence cites claims." },
+    "applies": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["jurisdiction", "regime", "registry", "grade", "condition", "why", "dates", "claims", "verification"],
+        "properties": {
+          "jurisdiction": { "type": "string" },
+          "regime": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "registry": { "enum": ["sovereign_iq", "resilience_iq"] },
+          "grade": { "enum": ["applies", "likely_confirm", "advisory"] },
+          "condition": { "type": "string", "description": "The entity condition in words, from the typical-entity profile, e.g. 'if you are a PRA-regulated bank'. Empty when the sector alone settles it." },
+          "why": { "type": "string", "description": "The registry rule's reason, quoted." },
+          "dates": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["label", "date", "state"], "properties": { "label": { "type": "string" }, "date": { "type": "string", "format": "date" }, "state": { "enum": ["applies", "later"] } } } },
+          "claims": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^CLM-[A-Z]+-[0-9]+$" } },
+          "verification": { "enum": ["V", "S", "P"], "description": "UNSOURCED entries never reach a brief; S and P entries appear only in the consultant edition until the claims check passes." }
+        }
+      }
+    },
+    "horizontal": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }, "description": "Regimes that apply whatever the sector (GDPR, PDPA ...), listed once and not described as industry obligations." },
+    "risks": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "$ref": "#/$defs/statement" }, "description": "The main risks the regulations target, in business terms, each tied to the regimes that target it." },
+    "assessedBy": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["regime", "accelerators"],
+        "properties": {
+          "regime": { "type": "string" },
+          "accelerators": { "type": "array", "items": { "enum": ["sovereign_iq", "resilience_iq", "finops_iq", "cost_iq"] }, "uniqueItems": true },
+          "notAssessed": { "type": "string", "description": "What no accelerator assesses for this regime, in words." }
+        }
+      }
+    },
+    "marketData": {
+      "type": "array", "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["statement", "source", "year", "sample", "url", "claimId", "region"],
+        "properties": {
+          "statement": { "type": "string" },
+          "source": { "type": "string" },
+          "year": { "type": "string", "pattern": "^[0-9]{4}$" },
+          "sample": { "type": "string", "minLength": 1, "description": "Sample size and population as the publisher states it." },
+          "url": { "type": "string", "format": "uri" },
+          "claimId": { "type": "string", "pattern": "^CLM-[A-Z]+-[0-9]+$" },
+          "region": { "type": "string", "description": "Region of the published sample (GLOBAL-COVERAGE benchmark rule)." }
+        }
+      },
+      "description": "Published sector data only (V-D8); never labelled as an LTM peer benchmark."
+    },
+    "help": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["offeringId", "type", "why"],
+        "properties": {
+          "offeringId": { "type": "string", "pattern": "^(OFF\\.[A-Z]+\\.[A-Z_]+|REF\\.[A-Z_]+)$" },
+          "type": { "enum": ["Advisory", "Implementation", "Transformation (run)", "Advisory, then transformation", "Route"] },
+          "why": { "type": "string", "description": "Which applying regimes or risks it serves." },
+          "regimes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["covered", "notCovered", "gapIds"],
+      "properties": {
+        "covered": { "type": "array", "items": { "type": "string" } },
+        "notCovered": { "type": "array", "items": { "type": "string" }, "description": "Markets and sectors not covered (G3), and obligations known to be missing from the registries." },
+        "gapIds": { "type": "array", "items": { "type": "string", "pattern": "^G-[A-Z]+-[0-9]+$" } }
+      }
+    },
+    "cioQuestions": { "type": "array", "maxItems": 10, "items": { "type": "object", "additionalProperties": false, "required": ["question", "answeredIn"], "properties": { "question": { "type": "string" }, "answeredIn": { "type": "string", "description": "Section id that answers it." } } }, "description": "Consultant edition only: the CIO challenge test (area 13(g))." },
+    "notices": { "type": "array", "minItems": 2, "items": { "type": "string" }, "description": "Not legal advice; counsel status; data provided by; version and registry dates." }
+  },
+  "$defs": {
+    "statement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["text", "claims"],
+      "properties": { "text": { "type": "string", "minLength": 1 }, "claims": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(CLM|ASM)-[A-Z]+-[0-9]+$" } }, "regimes": { "type": "array", "items": { "type": "string" } } }
+    }
+  }
+}

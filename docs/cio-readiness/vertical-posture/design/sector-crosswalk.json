@@ -1,0 +1,1338 @@
+{
+  "crosswalkVersion": "0.1.0",
+  "statusAsOf": "2026-12-25",
+  "rule": "Resolve the client sector once, on the Engagement (DESIGN.md 5.4): the consultant confirms it. A row with precision exact or source_narrower pre-fills it; source_broader or partial offers its candidates; none asks. Regulations are never selected from this crosswalk when Sovereign IQ has been run: they come from Sovereign IQ's own A3 answer and its applicability rules. Nothing here changes any score.",
+  "taxonomy": {
+    "taxonomyVersion": "0.1.0",
+    "statusAsOf": "2026-12-25",
+    "verticals": [
+      {
+        "id": "bfsi",
+        "label": "Banking, financial services and insurance (BFSI)",
+        "coverage": "in_scope"
+      },
+      {
+        "id": "hls",
+        "label": "Healthcare and life sciences",
+        "coverage": "in_scope"
+      },
+      {
+        "id": "public_sector",
+        "label": "Public sector",
+        "coverage": "in_scope",
+        "note": "Includes public education and research bodies (owner question VQ-3)."
+      },
+      {
+        "id": "tem",
+        "label": "Telecom, energy and manufacturing",
+        "coverage": "in_scope",
+        "note": "Also holds the utilities, chemicals, food and space sectors that share critical-infrastructure regulation (owner question VQ-3)."
+      },
+      {
+        "id": "retail_consumer",
+        "label": "Retail and consumer",
+        "coverage": "not_covered"
+      },
+      {
+        "id": "technology_media",
+        "label": "Technology, digital services and media",
+        "coverage": "not_covered",
+        "note": "Cloud, data-centre and managed-service providers are regulated as digital infrastructure; their own posture is outside this edition."
+      },
+      {
+        "id": "professional_services",
+        "label": "Professional services",
+        "coverage": "not_covered"
+      },
+      {
+        "id": "transport_logistics",
+        "label": "Transport, logistics and postal",
+        "coverage": "not_covered",
+        "note": "NIS2 Annex I sector; candidate for the next vertical (owner question VQ-3)."
+      },
+      {
+        "id": "other",
+        "label": "Other or not stated",
+        "coverage": "not_covered"
+      }
+    ],
+    "sectors": [
+      {
+        "id": "banking",
+        "label": "Banking",
+        "vertical": "bfsi",
+        "definition": "Credit institutions: deposit-taking and lending banks, building societies.",
+        "basis": "NIS2 Annex I sector 3; CRR Art. 4(1)(1)",
+        "status": "current"
+      },
+      {
+        "id": "capital_markets",
+        "label": "Capital markets and market infrastructure",
+        "vertical": "bfsi",
+        "definition": "Investment firms, asset managers, trading venues, central counterparties and depositories.",
+        "basis": "NIS2 Annex I sector 4; DORA Art. 2(1)",
+        "status": "current"
+      },
+      {
+        "id": "insurance",
+        "label": "Insurance and pensions",
+        "vertical": "bfsi",
+        "definition": "Insurers, reinsurers, intermediaries and occupational pension funds.",
+        "basis": "DORA Art. 2(1)",
+        "status": "current"
+      },
+      {
+        "id": "payments_fintech",
+        "label": "Payments, e-money, crypto-assets and other financial services",
+        "vertical": "bfsi",
+        "definition": "Payment and e-money institutions, crypto-asset service providers, credit-rating agencies and other financial entities.",
+        "basis": "DORA Art. 2(1)",
+        "status": "current"
+      },
+      {
+        "id": "healthcare_provider",
+        "label": "Healthcare providers and payers",
+        "vertical": "hls",
+        "definition": "Hospitals, clinics, care providers, health insurers acting as payers, and EU reference laboratories.",
+        "basis": "NIS2 Annex I sector 5 (healthcare providers)",
+        "status": "current"
+      },
+      {
+        "id": "life_sciences",
+        "label": "Pharmaceuticals, biotechnology and medical devices",
+        "vertical": "hls",
+        "definition": "Research, manufacture and distribution of medicines, biologics, medical devices and in-vitro diagnostics, including software as a medical device.",
+        "basis": "NIS2 Annex I sector 5 and Annex II sector 5(a)",
+        "status": "current"
+      },
+      {
+        "id": "public_administration",
+        "label": "Public administration",
+        "vertical": "public_sector",
+        "definition": "Central, regional and local government bodies, agencies and public-service delivery bodies.",
+        "basis": "NIS2 Annex I sector 10",
+        "status": "current"
+      },
+      {
+        "id": "education_research",
+        "label": "Education and research",
+        "vertical": "public_sector",
+        "definition": "Universities, schools and research organisations, public or private.",
+        "basis": "NIS2 Annex II sector 7 (research organisations)",
+        "status": "current"
+      },
+      {
+        "id": "telecom",
+        "label": "Telecommunications",
+        "vertical": "tem",
+        "definition": "Public electronic communications networks and services: fixed, mobile, satellite and wholesale operators.",
+        "basis": "NIS2 Annex I sector 8 (providers of public electronic communications networks or services)",
+        "status": "current"
+      },
+      {
+        "id": "energy",
+        "label": "Energy",
+        "vertical": "tem",
+        "definition": "Electricity, oil, gas, district heating and hydrogen: generation, transmission, distribution and supply.",
+        "basis": "NIS2 Annex I sector 1",
+        "status": "current"
+      },
+      {
+        "id": "water_waste",
+        "label": "Water and waste",
+        "vertical": "tem",
+        "definition": "Drinking water, waste water and waste management.",
+        "basis": "NIS2 Annex I sectors 6 and 7; Annex II sector 2",
+        "status": "current"
+      },
+      {
+        "id": "manufacturing",
+        "label": "Manufacturing",
+        "vertical": "tem",
+        "definition": "Manufacture of machinery, vehicles, electronics, electrical equipment and other industrial products, including operational technology.",
+        "basis": "NIS2 Annex II sector 5",
+        "status": "current"
+      },
+      {
+        "id": "chemicals",
+        "label": "Chemicals",
+        "vertical": "tem",
+        "definition": "Manufacture, production and distribution of chemicals.",
+        "basis": "NIS2 Annex II sector 3",
+        "status": "current"
+      },
+      {
+        "id": "food_agri",
+        "label": "Food production and distribution",
+        "vertical": "tem",
+        "definition": "Production, processing and distribution of food.",
+        "basis": "NIS2 Annex II sector 4",
+        "status": "current"
+      },
+      {
+        "id": "natural_resources",
+        "label": "Natural resources, mining and metals",
+        "vertical": "tem",
+        "definition": "Extraction and primary processing of minerals and metals.",
+        "status": "current"
+      },
+      {
+        "id": "space",
+        "label": "Space",
+        "vertical": "tem",
+        "definition": "Operators of ground-based infrastructure supporting space-based services.",
+        "basis": "NIS2 Annex I sector 11",
+        "status": "current"
+      },
+      {
+        "id": "retail_consumer",
+        "label": "Retail and consumer",
+        "vertical": "retail_consumer",
+        "definition": "Retail, consumer goods, hospitality and leisure.",
+        "status": "current"
+      },
+      {
+        "id": "digital_infrastructure_cloud",
+        "label": "Cloud, data-centre and digital-infrastructure providers",
+        "vertical": "technology_media",
+        "definition": "Cloud computing, data centres, CDNs, DNS, TLD registries, IXPs and trust services (telecoms excluded: see telecom).",
+        "basis": "NIS2 Annex I sector 8",
+        "status": "current"
+      },
+      {
+        "id": "ict_managed_services",
+        "label": "Managed IT and managed security services",
+        "vertical": "technology_media",
+        "definition": "Managed service providers and managed security service providers serving other businesses.",
+        "basis": "NIS2 Annex I sector 9",
+        "status": "current"
+      },
+      {
+        "id": "software_saas",
+        "label": "Software and technology products",
+        "vertical": "technology_media",
+        "definition": "Software, SaaS and technology product companies not in the two sectors above.",
+        "status": "current"
+      },
+      {
+        "id": "digital_platforms",
+        "label": "Online marketplaces, search engines and social networks",
+        "vertical": "technology_media",
+        "definition": "Digital providers listed in NIS2 Annex II.",
+        "basis": "NIS2 Annex II sector 6",
+        "status": "current"
+      },
+      {
+        "id": "media_entertainment",
+        "label": "Media and entertainment",
+        "vertical": "technology_media",
+        "definition": "Broadcasting, publishing, gaming, film and music.",
+        "status": "current"
+      },
+      {
+        "id": "professional_services",
+        "label": "Professional services",
+        "vertical": "professional_services",
+        "definition": "Consulting, legal, accounting and IT services that are not managed services.",
+        "status": "current"
+      },
+      {
+        "id": "transport",
+        "label": "Transport and travel",
+        "vertical": "transport_logistics",
+        "definition": "Air, rail, water and road transport, and travel.",
+        "basis": "NIS2 Annex I sector 2",
+        "status": "current"
+      },
+      {
+        "id": "postal_courier",
+        "label": "Postal and courier",
+        "vertical": "transport_logistics",
+        "definition": "Postal and courier services.",
+        "basis": "NIS2 Annex II sector 1",
+        "status": "current"
+      }
+    ]
+  },
+  "vocabularies": [
+    {
+      "id": "sovereign_iq_a3",
+      "accelerator": "Sovereign IQ 4.9.0",
+      "question": "A3 org.sector",
+      "source": "packages/engine-core/src/accelerators/sovereign-iq/v4/question-bank.json",
+      "optionCount": 23,
+      "note": "Read by the regime registry (predicates nis2_annex_i, nis2_annex_ii, financial_sector and rules on org.sector)."
+    },
+    {
+      "id": "finops_iq_sc07",
+      "accelerator": "FinOps IQ 3.6.3",
+      "question": "SC-07 sector (facts.org.sector)",
+      "source": "packages/engine-core/src/accelerators/finops-iq/v3/contract.ts (SECTORS); labels in v3/public-schema.ts",
+      "optionCount": 12,
+      "note": "Context only; not read by any score."
+    },
+    {
+      "id": "cost_iq_core02",
+      "accelerator": "Cost IQ 11.5.0",
+      "question": "CORE-02 industry",
+      "source": "packages/engine-core/src/accelerators/cost-iq/canon/config/source/questions.json",
+      "optionCount": 15,
+      "note": "Activates industry hooks; no Unknown option (the question is required)."
+    },
+    {
+      "id": "cloud_iq_sector",
+      "accelerator": "Cloud IQ",
+      "question": "Industry sector (benchmark key)",
+      "source": "packages/engine-core/src/accelerators/cloud-iq/knowledge-base.json (benchmarks)",
+      "optionCount": 8,
+      "note": "Labels double as stored values."
+    }
+  ],
+  "rows": [
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "banking",
+      "sourceLabel": "Banking (credit institutions)",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": "banking"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:financial_sector",
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "resilience:SG_MAS_BCM.2",
+        "resilience:US_FFIEC_BCM.2",
+        "sovereign:AU_APRA_CPS230.2",
+        "sovereign:AU_APRA_CPS234.2",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_DORA.4",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.7",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "sovereign:SG_MAS_TRM.2",
+        "sovereign:UK_OPRES.3",
+        "sovereign:US_GLBA.2",
+        "trigger:B2",
+        "trigger:B3"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "financial_market_infra",
+      "sourceLabel": "Financial market infrastructure (trading venues, central counterparties)",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": "capital_markets"
+      },
+      "precision": "source_narrower",
+      "regulatoryUse": [
+        "predicate:financial_sector",
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "resilience:SG_MAS_BCM.2",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_DORA.4",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.7",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "sovereign:SG_MAS_TRM.2",
+        "sovereign:UK_OPRES.3",
+        "sovereign:US_GLBA.2",
+        "trigger:B2",
+        "trigger:B3"
+      ],
+      "note": "Market infrastructure only; investment firms and asset managers sit under other_financial in A3."
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "insurance",
+      "sourceLabel": "Insurance and pensions",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": "insurance"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:financial_sector",
+        "resilience:SG_MAS_BCM.2",
+        "sovereign:AU_APRA_CPS230.2",
+        "sovereign:AU_APRA_CPS234.2",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_DORA.4",
+        "sovereign:SG_MAS_TRM.2",
+        "sovereign:UK_OPRES.3",
+        "sovereign:US_GLBA.2",
+        "trigger:B3"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "other_financial",
+      "sourceLabel": "Payments, e-money, investment, crypto-assets and other financial services",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": "payments_fintech"
+      },
+      "precision": "partial",
+      "candidates": [
+        "capital_markets"
+      ],
+      "regulatoryUse": [
+        "predicate:financial_sector",
+        "resilience:SG_MAS_BCM.2",
+        "sovereign:AU_APRA_CPS230.2",
+        "sovereign:AU_APRA_CPS234.2",
+        "sovereign:EU_DORA.4",
+        "sovereign:IN_RBI_PAYMENT.2",
+        "sovereign:SG_MAS_TRM.2",
+        "sovereign:UK_OPRES.3",
+        "sovereign:US_GLBA.2"
+      ],
+      "note": "A3 groups investment firms with payments and crypto; an investment firm maps to capital_markets."
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "energy",
+      "sourceLabel": "Energy",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "energy"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "sovereign:UK_NIS.2",
+        "trigger:B2",
+        "trigger:B3"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "transport",
+      "sourceLabel": "Transport",
+      "status": "current",
+      "target": {
+        "vertical": "transport_logistics",
+        "sector": "transport"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "sovereign:UK_NIS.2",
+        "trigger:B2",
+        "trigger:B3"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "health",
+      "sourceLabel": "Healthcare providers, pharmaceutical and medical-device manufacturing",
+      "status": "current",
+      "target": {
+        "vertical": "hls",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "healthcare_provider",
+        "life_sciences"
+      ],
+      "regulatoryUse": [
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "sovereign:AU_PRIVACY.1",
+        "sovereign:AU_SOCI.2",
+        "sovereign:DE_C5.1",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "sovereign:FR_SECNUMCLOUD.2",
+        "sovereign:UK_NIS.2",
+        "sovereign:US_HIPAA.2",
+        "trigger:B2",
+        "trigger:B3"
+      ],
+      "note": "A3 has one health option for providers, pharmaceutical and medical-device makers; the consultant picks the shared sector on the Engagement."
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "water",
+      "sourceLabel": "Drinking water and waste water",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "water_waste"
+      },
+      "precision": "source_narrower",
+      "regulatoryUse": [
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "sovereign:UK_NIS.2",
+        "trigger:B2",
+        "trigger:B3"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "digital_infrastructure",
+      "sourceLabel": "Digital infrastructure (cloud, data centres, CDN, DNS, trust services, telecoms)",
+      "status": "current",
+      "target": {
+        "vertical": "technology_media",
+        "sector": "digital_infrastructure_cloud"
+      },
+      "precision": "partial",
+      "candidates": [
+        "telecom"
+      ],
+      "regulatoryUse": [
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_NIS2.1",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "sovereign:UK_CSR_BILL.1",
+        "sovereign:UK_NIS.2",
+        "trigger:B2",
+        "trigger:B3"
+      ],
+      "note": "Its label includes telecoms. Until the proposed telecom option exists, a telecoms operator answering this maps to telecom on the Engagement; see regulation-index-preview.md R1 (UK NIS false positive)."
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "ict_service_management_b2b",
+      "sourceLabel": "Managed IT or managed security services for other businesses",
+      "status": "current",
+      "target": {
+        "vertical": "technology_media",
+        "sector": "ict_managed_services"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "sovereign:EU_NIS2.1",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "sovereign:UK_CSR_BILL.1",
+        "trigger:B2"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "public_administration",
+      "sourceLabel": "Public administration",
+      "status": "current",
+      "target": {
+        "vertical": "public_sector",
+        "sector": "public_administration"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.6",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "space",
+      "sourceLabel": "Space",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "space"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_i",
+        "predicate:nis2_sector",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2",
+        "trigger:B3"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "postal",
+      "sourceLabel": "Postal and courier",
+      "status": "current",
+      "target": {
+        "vertical": "transport_logistics",
+        "sector": "postal_courier"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_ii",
+        "predicate:nis2_sector",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "waste_management",
+      "sourceLabel": "Waste management",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "water_waste"
+      },
+      "precision": "source_narrower",
+      "regulatoryUse": [
+        "predicate:nis2_annex_ii",
+        "predicate:nis2_sector",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "chemicals",
+      "sourceLabel": "Chemicals",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "chemicals"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_ii",
+        "predicate:nis2_sector",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "food",
+      "sourceLabel": "Food production and distribution",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "food_agri"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_ii",
+        "predicate:nis2_sector",
+        "sovereign:AU_SOCI.2",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2",
+        "trigger:B3"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "manufacturing_critical",
+      "sourceLabel": "Manufacturing of medical devices, electronics, electrical equipment, machinery or vehicles",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "manufacturing"
+      },
+      "precision": "partial",
+      "candidates": [
+        "life_sciences"
+      ],
+      "regulatoryUse": [
+        "predicate:nis2_annex_ii",
+        "predicate:nis2_sector",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2"
+      ],
+      "note": "Its label includes medical devices, which map to life_sciences."
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "digital_providers",
+      "sourceLabel": "Online marketplaces, search engines or social networks",
+      "status": "current",
+      "target": {
+        "vertical": "technology_media",
+        "sector": "digital_platforms"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_ii",
+        "predicate:nis2_sector",
+        "sovereign:EU_NIS2.1",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "research",
+      "sourceLabel": "Research organisations",
+      "status": "current",
+      "target": {
+        "vertical": "public_sector",
+        "sector": "education_research"
+      },
+      "precision": "source_narrower",
+      "regulatoryUse": [
+        "predicate:nis2_annex_ii",
+        "predicate:nis2_sector",
+        "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.8",
+        "sovereign:EU_NIS2.9",
+        "trigger:B2"
+      ]
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "professional_services",
+      "sourceLabel": "Professional, consulting or IT services that are not managed IT services",
+      "status": "current",
+      "target": {
+        "vertical": "professional_services",
+        "sector": "professional_services"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "retail_consumer",
+      "sourceLabel": "Retail and consumer",
+      "status": "current",
+      "target": {
+        "vertical": "retail_consumer",
+        "sector": "retail_consumer"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "other",
+      "sourceLabel": "Other",
+      "status": "current",
+      "target": {
+        "vertical": "other",
+        "sector": null
+      },
+      "precision": "none",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "unknown",
+      "sourceLabel": "Not sure",
+      "status": "current",
+      "target": {
+        "vertical": "other",
+        "sector": null
+      },
+      "precision": "none",
+      "regulatoryUse": [],
+      "note": "Unknown is risk in Sovereign IQ (EU_NIS2.11 advisory); the page asks the consultant to settle the sector."
+    },
+    {
+      "vocabulary": "sovereign_iq_a3",
+      "sourceOptionId": "telecom",
+      "sourceLabel": "Telecommunications (fixed, mobile and satellite networks and services)",
+      "status": "proposed",
+      "target": {
+        "vertical": "tem",
+        "sector": "telecom"
+      },
+      "precision": "exact",
+      "regulatoryUse": [
+        "predicate:nis2_annex_i (proposed)",
+        "sovereign:AU_SOCI.2 (proposed)",
+        "trigger:B3 (proposed)"
+      ],
+      "note": "Proposed by V-D3 (context only, no score change). V1 adds it to the nis2_annex_i predicate, AU_SOCI.2, the B3 trigger and UK_CSR_BILL review, and not to UK_NIS.2; digital_infrastructure then loses telecoms from its label."
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "banking",
+      "sourceLabel": "Banking",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": "banking"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "insurance",
+      "sourceLabel": "Insurance",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": "insurance"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "capital_markets",
+      "sourceLabel": "Capital markets",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": "capital_markets"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "public_sector",
+      "sourceLabel": "Public sector",
+      "status": "current",
+      "target": {
+        "vertical": "public_sector",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "public_administration",
+        "education_research"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "healthcare",
+      "sourceLabel": "Healthcare",
+      "status": "current",
+      "target": {
+        "vertical": "hls",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "healthcare_provider",
+        "life_sciences"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "retail",
+      "sourceLabel": "Retail",
+      "status": "current",
+      "target": {
+        "vertical": "retail_consumer",
+        "sector": "retail_consumer"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "manufacturing",
+      "sourceLabel": "Manufacturing",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "manufacturing",
+        "chemicals",
+        "food_agri",
+        "life_sciences"
+      ],
+      "regulatoryUse": [],
+      "note": "FinOps IQ has one manufacturing option; pharmaceutical manufacturing maps to life_sciences."
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "telecom_media",
+      "sourceLabel": "Telecoms and media",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "telecom"
+      },
+      "precision": "partial",
+      "candidates": [
+        "media_entertainment"
+      ],
+      "regulatoryUse": [],
+      "note": "Spans two verticals. V-D3 asks for a telecom option on SC-07: see owner question VQ-2 (split into telecom and media_entertainment)."
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "technology_saas",
+      "sourceLabel": "Technology and SaaS",
+      "status": "current",
+      "target": {
+        "vertical": "technology_media",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "software_saas",
+        "digital_infrastructure_cloud",
+        "ict_managed_services",
+        "digital_platforms"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "energy_utilities",
+      "sourceLabel": "Energy and utilities",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "energy",
+        "water_waste"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "professional_services",
+      "sourceLabel": "Professional services",
+      "status": "current",
+      "target": {
+        "vertical": "professional_services",
+        "sector": "professional_services"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "other",
+      "sourceLabel": "Other",
+      "status": "current",
+      "target": {
+        "vertical": "other",
+        "sector": null
+      },
+      "precision": "none",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "telecom",
+      "sourceLabel": "Telecoms",
+      "status": "proposed",
+      "target": {
+        "vertical": "tem",
+        "sector": "telecom"
+      },
+      "precision": "exact",
+      "regulatoryUse": [],
+      "note": "Proposed (VQ-2 option A): added with media_entertainment; telecom_media stays valid for saved assessments and is no longer offered."
+    },
+    {
+      "vocabulary": "finops_iq_sc07",
+      "sourceOptionId": "media_entertainment",
+      "sourceLabel": "Media and entertainment",
+      "status": "proposed",
+      "target": {
+        "vertical": "technology_media",
+        "sector": "media_entertainment"
+      },
+      "precision": "exact",
+      "regulatoryUse": [],
+      "note": "Proposed with telecom (VQ-2 option A)."
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "BANKING_FINANCIAL_SERVICES",
+      "sourceLabel": "Banking / Financial Services",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "banking",
+        "capital_markets",
+        "payments_fintech"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "INSURANCE",
+      "sourceLabel": "Insurance",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": "insurance"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "HEALTHCARE_LIFE_SCIENCES",
+      "sourceLabel": "Healthcare / Life Sciences",
+      "status": "current",
+      "target": {
+        "vertical": "hls",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "healthcare_provider",
+        "life_sciences"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "MANUFACTURING",
+      "sourceLabel": "Manufacturing",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "manufacturing",
+        "chemicals",
+        "food_agri",
+        "life_sciences"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "RETAIL_CONSUMER",
+      "sourceLabel": "Retail / Consumer",
+      "status": "current",
+      "target": {
+        "vertical": "retail_consumer",
+        "sector": "retail_consumer"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "ENERGY_UTILITIES",
+      "sourceLabel": "Energy / Utilities",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "energy",
+        "water_waste"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "TELECOM",
+      "sourceLabel": "Telecommunications",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "telecom"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "TECHNOLOGY",
+      "sourceLabel": "Technology",
+      "status": "current",
+      "target": {
+        "vertical": "technology_media",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "software_saas",
+        "digital_infrastructure_cloud",
+        "ict_managed_services",
+        "digital_platforms"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "TRAVEL_TRANSPORTATION",
+      "sourceLabel": "Travel / Transportation",
+      "status": "current",
+      "target": {
+        "vertical": "transport_logistics",
+        "sector": "transport"
+      },
+      "precision": "partial",
+      "candidates": [
+        "retail_consumer"
+      ],
+      "regulatoryUse": [],
+      "note": "Travel and hospitality businesses that do not operate transport map to retail_consumer."
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "PUBLIC_SECTOR",
+      "sourceLabel": "Public Sector",
+      "status": "current",
+      "target": {
+        "vertical": "public_sector",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "public_administration",
+        "education_research"
+      ],
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "PROFESSIONAL_SERVICES",
+      "sourceLabel": "Professional Services",
+      "status": "current",
+      "target": {
+        "vertical": "professional_services",
+        "sector": "professional_services"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "EDUCATION",
+      "sourceLabel": "Education",
+      "status": "current",
+      "target": {
+        "vertical": "public_sector",
+        "sector": "education_research"
+      },
+      "precision": "source_narrower",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "MEDIA_ENTERTAINMENT",
+      "sourceLabel": "Media / Entertainment",
+      "status": "current",
+      "target": {
+        "vertical": "technology_media",
+        "sector": "media_entertainment"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "NATURAL_RESOURCES",
+      "sourceLabel": "Natural Resources / Mining and Metals",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "natural_resources"
+      },
+      "precision": "exact",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cost_iq_core02",
+      "sourceOptionId": "OTHER",
+      "sourceLabel": "Other",
+      "status": "current",
+      "target": {
+        "vertical": "other",
+        "sector": null
+      },
+      "precision": "none",
+      "regulatoryUse": []
+    },
+    {
+      "vocabulary": "cloud_iq_sector",
+      "sourceOptionId": "BFSI (Banking & Financial Services)",
+      "sourceLabel": "BFSI (Banking & Financial Services)",
+      "status": "current",
+      "target": {
+        "vertical": "bfsi",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "banking",
+        "capital_markets",
+        "insurance",
+        "payments_fintech"
+      ],
+      "regulatoryUse": [],
+      "note": "Cloud IQ stores the label, so the label is the option ID. Its sector medians are unsourced and are not used (PLAN rule 4)."
+    },
+    {
+      "vocabulary": "cloud_iq_sector",
+      "sourceOptionId": "Public Sector & Government",
+      "sourceLabel": "Public Sector & Government",
+      "status": "current",
+      "target": {
+        "vertical": "public_sector",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "public_administration",
+        "education_research"
+      ],
+      "regulatoryUse": [],
+      "note": "Cloud IQ stores the label, so the label is the option ID. Its sector medians are unsourced and are not used (PLAN rule 4)."
+    },
+    {
+      "vocabulary": "cloud_iq_sector",
+      "sourceOptionId": "Healthcare & Life Sciences",
+      "sourceLabel": "Healthcare & Life Sciences",
+      "status": "current",
+      "target": {
+        "vertical": "hls",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "healthcare_provider",
+        "life_sciences"
+      ],
+      "regulatoryUse": [],
+      "note": "Cloud IQ stores the label, so the label is the option ID. Its sector medians are unsourced and are not used (PLAN rule 4)."
+    },
+    {
+      "vocabulary": "cloud_iq_sector",
+      "sourceOptionId": "Retail & Consumer Goods",
+      "sourceLabel": "Retail & Consumer Goods",
+      "status": "current",
+      "target": {
+        "vertical": "retail_consumer",
+        "sector": "retail_consumer"
+      },
+      "precision": "exact",
+      "regulatoryUse": [],
+      "note": "Cloud IQ stores the label, so the label is the option ID. Its sector medians are unsourced and are not used (PLAN rule 4)."
+    },
+    {
+      "vocabulary": "cloud_iq_sector",
+      "sourceOptionId": "Manufacturing & Industrial",
+      "sourceLabel": "Manufacturing & Industrial",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "manufacturing",
+        "chemicals",
+        "food_agri",
+        "natural_resources"
+      ],
+      "regulatoryUse": [],
+      "note": "Cloud IQ stores the label, so the label is the option ID. Its sector medians are unsourced and are not used (PLAN rule 4)."
+    },
+    {
+      "vocabulary": "cloud_iq_sector",
+      "sourceOptionId": "Telecom & Media",
+      "sourceLabel": "Telecom & Media",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": "telecom"
+      },
+      "precision": "partial",
+      "candidates": [
+        "media_entertainment"
+      ],
+      "regulatoryUse": [],
+      "note": "Cloud IQ stores the label, so the label is the option ID. Its sector medians are unsourced and are not used (PLAN rule 4)."
+    },
+    {
+      "vocabulary": "cloud_iq_sector",
+      "sourceOptionId": "Energy & Utilities",
+      "sourceLabel": "Energy & Utilities",
+      "status": "current",
+      "target": {
+        "vertical": "tem",
+        "sector": null
+      },
+      "precision": "source_broader",
+      "candidates": [
+        "energy",
+        "water_waste"
+      ],
+      "regulatoryUse": [],
+      "note": "Cloud IQ stores the label, so the label is the option ID. Its sector medians are unsourced and are not used (PLAN rule 4)."
+    },
+    {
+      "vocabulary": "cloud_iq_sector",
+      "sourceOptionId": "Other",
+      "sourceLabel": "Other",
+      "status": "current",
+      "target": {
+        "vertical": "other",
+        "sector": null
+      },
+      "precision": "none",
+      "regulatoryUse": [],
+      "note": "Cloud IQ stores the label, so the label is the option ID. Its sector medians are unsourced and are not used (PLAN rule 4)."
+    }
+  ]
+}
