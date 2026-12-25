@@ -58,8 +58,8 @@ It draws on the accelerators LTM already runs. It does not ask a new questionnai
 **V1 review round (25 Dec 2026).** Two practice-lead reviews ([sovereignty](design/V1-review-sovereignty.md): changes required; [industry](design/V1-review-industry.md): approve with changes). Applied: sovereignty H1, H2, M1 to M4, L1, L2, L4, L5; industry H1 to H4, H6 and H7 (IRDAI likely, confirm; HKMA through sovereignty H1); new claims CLM-SOV-276 to -279; profiles 1.1.0 (`ps.university` added); `notCovered` from operator profiles only (16 pairs). Details and golden diffs: [design/V1-golden-diffs.md](design/V1-golden-diffs.md) section 5.
 
 **V1 gate items:**
-- **S4 calibration engine patch (owner approval, its own PR):** sovereignty review H3 option A, Sovereign IQ engine 4.9.1. A per-assessment single-answer swing guard replaces the count-only `MIN_SCORED_CONTROLS` guard, and ASM-SOV-004 is restated. Until then the 20-point swing tests run on the frozen S4 calibration corpus only.
-- VQ-7 sign-off of profiles 1.1.0 (industry review R-1, option B).
+- **S4 calibration engine patch: approved by the owner on 25 Dec 2026; built as a separate commit in this change.** sovereignty review H3 option A, Sovereign IQ engine 4.9.1. A per-assessment single-answer swing guard replaces the count-only `MIN_SCORED_CONTROLS` guard, and ASM-SOV-004 is restated. Until then the 20-point swing tests run on the frozen S4 calibration corpus only.
+- VQ-7: the owner signed off profiles 1.1.0 on 25 Dec 2026 (industry review R-1, option B).
 
 **V2 inputs from the reviews (not V1 blockers):**
 - Industry H5: `US_CCPA` and `SG_PDPA` must not apply to public bodies. It needs claims for the CCPA government exclusion and PDPA s.4(1)(c) first.
