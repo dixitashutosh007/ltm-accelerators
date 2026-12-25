@@ -17,6 +17,7 @@ import {
   type WaiqInput, type WaiqSetup, type AnswerCore, type Cloud
 } from './evaluate';
 import { checkBundle, readCloudData, type Bundle } from './collector';
+import { BFSI, UNKNOWN_SUPERVISOR } from './overlay';
 
 export type WaiqParseResult = { ok: true; value: WaiqInput } | { ok: false; errors: string[] };
 
@@ -35,7 +36,7 @@ function checkKeys(o: Record<string, any>, allowed: string[], path: string, erro
 function checkSetup(s: unknown, errors: string[]): s is WaiqSetup {
   if (!isObject(s)) { errors.push('setup: expected an object with mode, scope, clouds and aiUse'); return false; }
   const before = errors.length;
-  checkKeys(s, ['mode', 'scope', 'clouds', 'cloudShares', 'aiUse', 'industry', 'regions'], 'setup', errors);
+  checkKeys(s, ['mode', 'scope', 'clouds', 'cloudShares', 'aiUse', 'industry', 'regions', 'bfsi'], 'setup', errors);
   if (!MODES.includes(s.mode)) errors.push(`setup.mode: expected one of ${list(MODES)}`);
   if (!SCOPES.includes(s.scope)) errors.push(`setup.scope: expected one of ${list(SCOPES)}`);
   if (!AI_USES.includes(s.aiUse)) errors.push(`setup.aiUse: expected one of ${list(AI_USES)}`);
@@ -54,7 +55,25 @@ function checkSetup(s: unknown, errors: string[]): s is WaiqSetup {
   if (s.regions !== undefined && !(Array.isArray(s.regions) && s.regions.every((r: any) => (REGIONS as readonly string[]).includes(r)) && new Set(s.regions).size === s.regions.length)) {
     errors.push(`setup.regions: expected a list without repeats from ${list(REGIONS)}`);
   }
+  if (s.bfsi !== undefined) checkOverlaySetup(s, errors);
   return errors.length === before;
+}
+
+/** The BFSI overlay's set-up answers (W5-DESIGN section 5): asked only for the industry, never scored. */
+function checkOverlaySetup(s: Record<string, any>, errors: string[]) {
+  const b = s.bfsi;
+  if (s.industry !== BFSI.industry) { errors.push('setup.bfsi: given only when industry is bfsi'); return; }
+  if (!isObject(b)) { errors.push('setup.bfsi: expected an object with entityTypes, supervisors and cardData'); return; }
+  checkKeys(b, ['entityTypes', 'supervisors', 'cardData'], 'setup.bfsi', errors);
+  const ids = (xs: Array<{ id: string }>) => xs.map(x => x.id);
+  const listOf = (v: unknown, allowed: string[], path: string) => {
+    if (v === undefined) return;
+    if (!(Array.isArray(v) && v.length > 0 && v.every(x => allowed.includes(x)) && new Set(v).size === v.length)) errors.push(`${path}: expected one or more of ${list(allowed)}, without repeats`);
+  };
+  listOf(b.entityTypes, ids(BFSI.setup.entityTypes), 'setup.bfsi.entityTypes');
+  listOf(b.supervisors, [...ids(BFSI.setup.supervisors), UNKNOWN_SUPERVISOR], 'setup.bfsi.supervisors');
+  if (Array.isArray(b.supervisors) && b.supervisors.includes(UNKNOWN_SUPERVISOR) && b.supervisors.length > 1) errors.push(`setup.bfsi.supervisors: '${UNKNOWN_SUPERVISOR}' stands alone`);
+  if (b.cardData !== undefined && !ids(BFSI.setup.cardData).includes(b.cardData)) errors.push(`setup.bfsi.cardData: expected one of ${list(ids(BFSI.setup.cardData))}`);
 }
 
 function checkCore(q: any, a: unknown, path: string, errors: string[], allowFollowUps: boolean, allowByCloud: boolean) {

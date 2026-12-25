@@ -165,6 +165,15 @@ function byControl(c: Ctx): Array<{ item: PlanItem; items: PlanItem[]; findings:
 
 const overlayNames = (r: WaiqResult) => r.coverage.overlaysNotApplied.map(o => (o.kind === 'industry' ? INDUSTRY_LABELS[o.value as keyof typeof INDUSTRY_LABELS] ?? o.value : REGION_LABELS[o.value as keyof typeof REGION_LABELS] ?? o.value));
 const notice = (r: WaiqResult, id: string) => r.notices.find(n => n.id === id)?.text ?? '';
+/** W5: an overlay was applied, so regulatory coverage is stated by the overlay notices, not as "not assessed". */
+const overlayApplied = (r: WaiqResult) => !!r.overlay?.applied;
+/** What was recorded but not applied, as one sentence. With an overlay applied, scores still never change (T2). */
+const notAppliedText = (r: WaiqResult) => overlayApplied(r)
+  ? `Recorded but not applied: ${overlayNames(r).join('; ')}. No overlay requirement is applied for these.`
+  : `Recorded but not applied: ${overlayNames(r).join('; ')}. Scores, targets and findings are the same for every industry and region.`;
+/** The overlay notices in reading order: applied, assumed, not assessed (W5-DESIGN section 8). */
+const overlayNotices = (r: WaiqResult) => ['overlay-applied', 'overlay-assumed', 'overlay-not-assessed'].map(id => notice(r, id)).filter(Boolean);
+const COVERAGE_NOTICES = ['coverage', 'gcc-not-covered', 'overlays-not-applied', 'overlay-applied', 'overlay-assumed', 'overlay-not-assessed'];
 
 /* ----------------------------------- gates ---------------------------------- */
 
@@ -250,8 +259,9 @@ function summary(c: Ctx): ReportSection {
       return [cite(eng(c, d.decision).replace(/\.?$/, '.'), [ESTIMATE_CLAIM]), ...(i ? [` ${i.ownerRole}; `, ...quarter(i).map(q => (typeof q === 'string' ? q.toLowerCase() : q)), '.'] : [])]; }) }
     : { kind: 'paragraph', segs: ['No decisions are needed: no control is below its target.'] });
   // One box on page 1 for coverage and the verdict (C3, B8).
-  if (r.coverage.overlaysNotApplied.length) blocks.push({ kind: 'callout', tone: 'warn', title: 'Coverage: not a compliance verdict', segs: [
-    `Recorded but not applied: ${overlayNames(r).join('; ')}. Scores, targets and findings are the same for every industry and region. `, notice(r, 'coverage'), ...(notice(r, 'gcc-not-covered') ? [' ', notice(r, 'gcc-not-covered')] : []),
+  if (r.coverage.overlaysNotApplied.length || overlayApplied(r)) blocks.push({ kind: 'callout', tone: 'warn', title: 'Coverage: not a compliance verdict', segs: [
+    ...overlayNotices(r).flatMap(t => [t, ' ']),
+    ...(r.coverage.overlaysNotApplied.length ? [`${notAppliedText(r)} `] : []), notice(r, 'coverage'), ...(notice(r, 'gcc-not-covered') ? [' ', notice(r, 'gcc-not-covered')] : []),
     ' ', eng(c, notice(r, 'not-a-compliance-verdict')), ...(c.brief ? [' ', PUBLIC_CLOUD] : [])
   ] });
   else blocks.push({ kind: 'callout', tone: 'warn', title: 'Not a compliance verdict', segs: [eng(c, notice(r, 'not-a-compliance-verdict')), ...(c.brief ? [' ', PUBLIC_CLOUD] : [])] });
@@ -260,7 +270,8 @@ function summary(c: Ctx): ReportSection {
 
 /** A tie, stated as the facts are (W4c re-check E4): which findings sit lower, and why the score does not move. */
 function tieText(c: Ctx, pillar: string, score: number): Seg[] {
-  const lower = byControl(c).filter(g => !g.item.discovery && g.findings.some(f => f.clouds.some(cl => { const l = c.r.controls.find(x => x.id === f.control)?.byCloud[cl]?.level; return l != null && l < score; })));
+  // Overlay controls are not scored (T2), so they never explain why a score sits where it does.
+  const lower = byControl(c).filter(g => !g.item.discovery && !c.r.controls.find(x => x.id === g.item.control)?.overlay && g.findings.some(f => f.clouds.some(cl => { const l = c.r.controls.find(x => x.id === f.control)?.byCloud[cl]?.level; return l != null && l < score; })));
   const head: Seg[] = ['Every rated pillar scores ', maturity(`pillars[${pillar}].score`, score), '. '];
   if (!lower.length) return [...head, 'The answers sit at one level throughout; confirm the levels in a workshop.'];
   const refs = lower.map(g => g.item.ref);
@@ -363,9 +374,9 @@ function coverage(c: Ctx): ReportSection {
   const blocks: Block[] = [{ kind: 'paragraph', segs: ['Each finding is shown next to the provider framework items it relates to, for reference, in the appendix "Framework alignment". A finding is not a failed framework item, and an item not listed has not been assessed. The providers do not set a pass mark: AWS describes a Well-Architected review as "a constructive conversation … not an audit mechanism".'] }];
   blocks.push({ kind: 'subheading', text: 'Coverage statement' });
   const items: Seg[][] = [];
-  items.push([r.coverage.overlaysNotApplied.length
-    ? `Recorded but not applied: ${overlayNames(r).join('; ')}. Scores, targets and findings are the same for every industry and region.`
-    : 'No industry or regional overlay was recorded.']);
+  for (const t of overlayNotices(r)) items.push([t]);
+  if (r.coverage.overlaysNotApplied.length) items.push([notAppliedText(r)]);
+  else if (!overlayApplied(r)) items.push(['No industry or regional overlay was recorded.']);
   items.push([notice(r, 'coverage')]);
   if (notice(r, 'gcc-not-covered')) items.push([notice(r, 'gcc-not-covered')]);
   items.push([PUBLIC_CLOUD]);
@@ -606,7 +617,7 @@ function methodology(c: Ctx, used: Set<string>): ReportSection {
     { kind: 'subheading', text: 'Notices' },
     { kind: 'list', small: true, items: [
       ...r.notices.filter(n => n.id !== 'not-a-compliance-verdict' && (n.id !== 'complete-before-issue' || !c.client)
-        && !(r.coverage.overlaysNotApplied.length && ['coverage', 'gcc-not-covered', 'overlays-not-applied'].includes(n.id))
+        && !((r.coverage.overlaysNotApplied.length || overlayApplied(r)) && COVERAGE_NOTICES.includes(n.id))
         && !(c.brief && ['indicative', 'insufficient-information'].includes(n.id))
         && !(!c.brief && n.id === 'coverage')).map(n => [eng(c, n.text)]),
       [N.dataHandling]

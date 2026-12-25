@@ -1,6 +1,6 @@
 # Well-Architected IQ: W5 design — first overlay (BFSI)
 
-**Date:** 23 Dec 2026. **Status:** decisions T1–T12 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026). Build W5a–W5d in progress.
+**Date:** 23 Dec 2026. **Status:** decisions T1–T12 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026). W5a and W5b built (sections 12 and 13); W5c and W5d to follow.
 
 W5 applies the first industry and regional overlay: banking, financial services and insurance (BFSI), in the US, EU, UK, Saudi Arabia, the UAE and Qatar (PROPOSAL section 6, W-D16). Until now, Well-Architected IQ has recorded the industry and regions but not used them, and the report says so ("Recorded but not applied"). W5 is the first phase in which the choice of industry and region changes targets, findings and the report.
 
@@ -182,3 +182,55 @@ Each has maturity anchors 0–4 in LTM's words, workshop and executive questions
 The UAE and Qatar therefore appear in the W5 coverage statement as markets whose supervisors' rules are not assessed, even when a supervisor is named. Readers are told to obtain local advice. If the owner wants UAE and Qatar covered, the texts will need to come from a source the owner supplies, such as files from the client or counsel, recorded as such.
 
 **Hosts.** handbook.fca.org.uk, centralbank.ae, cdn.nca.gov.sa and blog.pcisecuritystandards.org were added on 24 Dec 2026, on top of the list approved for W5a.
+
+## 13. W5b as built (25 Dec 2026)
+
+**Built**
+- `overlays/bfsi.json` (version 0.1.0, status draft) holds:
+  - the three set-up answers (entity type, supervisors, card data);
+  - 15 regimes: 14 records in the shared registry, plus PCI DSS held in the overlay;
+  - 60 clause mappings and 3 raised targets;
+  - the five controls BFSI-01 to BFSI-05, each with its question, maturity anchors and delivery record;
+  - the not-assessed list and four notices.
+- `overlay.ts` loads the file, checks it with `validateOverlay` and resolves which regimes a set-up brings into scope. The engine has no BFSI-specific code (principle 1).
+- The claims check language-checks the overlay and resolves its claim ids. A mapping, target or regime cannot cite an unsourced claim.
+- The engine (0.6.0, rules 0.5.0):
+  - raises targets;
+  - tags findings with the clauses in scope;
+  - applies T8;
+  - asks the overlay controls;
+  - replaces the "not applied" and coverage notices when the overlay applies;
+  - returns an `overlay` section saying what was applied and on what basis.
+- The contract accepts `setup.bfsi`, and only for industry bfsi. The client view removes claim ids.
+- The page asks the BFSI set-up questions, adds the overlay questions to the plan, and sends `setup.bfsi`.
+- The report states coverage from the overlay notices. The full compliance view is W5c.
+- Five playbook entries (one per control, `platform: any`).
+
+**Where the design left a choice, and what was built.** These are for the W5d review.
+
+| # | Question | Built |
+|---|---|---|
+| B1 | Section 6 says the overlay controls are "scored like any other"; T2 and section 9 say scores are identical with and without the overlay | Overlay controls are asked, get findings, severity and a place in the plan, but count in no pillar score, AI readiness or missing-answer share. A test runs eight scenarios with and without the overlay and finds every score, confidence, cap and coverage share identical |
+| B2 | Section 11 puts the five delivery records in library 1.3.0 | They sit in the overlay file and are released with it (T10), so library 1.2.0 keeps its release and no report gains a library blocker |
+| B3 | Section 7 lists eleven controls whose target rises "to level 3 at least" | Level 3 is already every control's target, so only two rise: REL-04 to 4 (DORA Art. 11(6); SYSC 15A.5.3R) and REL-10 to 4 (DORA Art. 28(8)). The other nine are tagged with their clauses but keep target 3. Each raised target cites its clause and claim |
+| B4 | T8 "one band up" against the existing rule that only capping controls reach Critical | Built as T8 says: High rises to Critical for any control. Otherwise the rule never fires, because every binding gap at level 1 or below is already High or Critical. An Unknown is find-out work and is not raised. PCI DSS and the supervisory guidance (EBA, PRA SS2/21, the US interagency guidance, the SAMA red-team framework) are not binding, so they never raise severity |
+| B5 | T6 when a supervisor is named for one market but not another | The other market is treated as not known: its regimes apply, marked assumed |
+| B6 | PCI DSS when the card-data question is not answered | Applied and marked assumed, as for "not known" |
+| B7 | NIS2 for EU financial entities | Not applied, because DORA is the more specific law; listed as not assessed |
+| B8 | UK critical third parties regime | Not applied: it binds the designated providers, not the firm (CLM-SOV-092); listed as not assessed |
+
+**Effect on existing scenarios.** WS4, WS14 and WS17 record a BFSI client, so the overlay now applies to them. Their scores are unchanged.
+- **WS14 (EU and UK):** REL-04 now targets level 4 and gains a Medium finding.
+- **All three:** the BFSI controls asked in executive mode (BFSI-01, 02 and 04) appear as findings or as working well.
+- **Notices:** "overlay applied", "assumed", "draft" and "not assessed" replace "recorded but not applied" for the markets the overlay covers.
+
+No other scenario changed beyond the engine and rules version numbers.
+
+**Not yet built (W5c)**
+- The compliance view tables (regime, clause, control, level against target);
+- the report's per-finding regulatory references;
+- the CSV "Regulatory reference" column;
+- the executive short version;
+- the reference scenarios with their own golden files (EU bank, UK insurer, US NYDFS firm, Saudi bank, UAE bank). The W5b tests already run these five as fixtures.
+
+Counsel's review of every client-visible regulatory statement remains the release gate (T10).

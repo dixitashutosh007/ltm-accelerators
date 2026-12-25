@@ -8,6 +8,7 @@ import offeringData from '../../offerings/well-architected-iq.json' with { type:
 import playbookData from '../../playbook/well-architected-iq.json' with { type: 'json' };
 import type { OfferingCatalogue } from '../../offerings/catalogue';
 import type { PlaybookCatalogue } from '../../playbook/catalogue';
+import { OVERLAYS } from './overlay';
 
 export type Effort = 'S' | 'M' | 'L';
 export type WaveId = 'now' | 'next' | 'later';
@@ -55,7 +56,8 @@ export const WAIQ_PLAYBOOK = playbookData as unknown as PlaybookCatalogue;
 /** Playbook controls carry the accelerator prefix (PB.WAF.<control>...). */
 export const playbookControl = (control: string) => `WAF.${control}`;
 
-const DELIVERY = new Map(WAIQ_DELIVERY.records.map(r => [r.control, r]));
+/** Overlay controls carry their own delivery records, released with the overlay (W5, T10), so the library keeps its release. */
+const DELIVERY = new Map([...WAIQ_DELIVERY.records, ...OVERLAYS.flatMap(o => o.controls.map(c => c.delivery))].map(r => [r.control, r]));
 export const deliveryOf = (control: string): DeliveryRecord | undefined => DELIVERY.get(control);
 
 /**

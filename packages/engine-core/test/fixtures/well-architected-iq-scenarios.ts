@@ -2,10 +2,11 @@
  * Well-Architected IQ reference scenarios WS1-WS24 (W2 design, calibration and scenario review), shared by the engine
  * tests (golden outputs) and the W4 report tests.
  */
-import { catalogue, questionPlan, type Answer, type WaiqInput, type WaiqSetup } from '../../src/accelerators/well-architected-iq';
+import { QUESTION, questionPlan, type Answer, type WaiqInput, type WaiqSetup } from '../../src/accelerators/well-architected-iq';
 
 export const DATE = '2026-12-21';
-export const Q = new Map(catalogue.questions.map(q => [q.id, q]));
+/** Catalogue and overlay questions (W5). */
+export const Q = QUESTION;
 
 /** An answer at a level (0-4) for any question type, with optional evidence. */
 export function at(qid: string, level: number, evidence: 'stated' | 'document' = 'stated'): Answer {

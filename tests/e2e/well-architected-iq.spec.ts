@@ -109,6 +109,36 @@ test('executive, estate: every question asked renders and can be answered; score
   expect(world.pageErrors).toEqual([]);
 });
 
+test('W5b BFSI overlay: the set-up asks entity type, supervisors and card data; the overlay questions are asked and the overlay applied on the server', async ({ page, world }) => {
+  test.setTimeout(90_000);
+  await page.goto('/well-architected-iq');
+  await page.getByLabel('Client organisation').fill('Example Bank');
+  await page.getByRole('radio', { name: 'Executive' }).check();
+  await page.getByRole('checkbox', { name: 'AWS' }).check();
+  await expect(page.locator('#bfsi-setup')).toBeHidden();
+  await page.getByLabel('Industry').selectOption('bfsi');
+  await expect(page.locator('#bfsi-setup')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'European Union' }).check();
+  await page.getByRole('checkbox', { name: 'Bank or credit institution' }).check();
+  await page.getByRole('checkbox', { name: 'ECB or a national competent authority' }).check();
+  await page.locator('#bfsi-setup').getByRole('radio', { name: 'No', exact: true }).check();
+  await axe(page, 'set-up with BFSI');
+  await page.getByRole('button', { name: 'Start assessment' }).click();
+  await expect(page.locator('#step-h')).toBeFocused();
+  await answerAll(page);
+  await score(page);
+  const sent = scored.at(-1)!;
+  expect(sent.status).toBe(200);
+  expect(sent.body.setup).toMatchObject({ industry: 'bfsi', regions: ['eu'], bfsi: { entityTypes: ['bank'], supervisors: ['ecb_nca'], cardData: 'no' } });
+  const plan = questionPlan(sent.body.setup).questions.map(q => q.id);
+  expect(plan).toEqual(expect.arrayContaining(['BFSI-01-Q1', 'BFSI-02-Q1', 'BFSI-04-Q1']));
+  expect(Object.keys(sent.body.answers).sort()).toEqual([...plan].sort());
+  expect(sent.data.overlay).toMatchObject({ id: 'bfsi', applied: true, markets: ['eu'] });
+  await expect(page.getByText(/Overlay applied: Digital Operational Resilience Act/)).toBeVisible();
+  await axe(page, 'result with BFSI');
+  expect(world.pageErrors).toEqual([]);
+});
+
 test('workshop: the REL-04 follow-up appears after option o2 and raises the recovery capability gap', async ({ page }) => {
   test.setTimeout(60_000);
   await setUp(page, { mode: 'workshop', clouds: ['AWS'] });

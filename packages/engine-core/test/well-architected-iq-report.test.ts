@@ -189,7 +189,8 @@ describe('Well-Architected IQ report: rules', () => {
   it('routes to FinOps IQ, Resilience IQ, Sovereign IQ and Modernization IQ only when their conditions hold (C4, C6, J12)', () => {
     for (const r of Object.values(RESULTS)) {
       const cost = r.pillars.find(p => p.id === 'COST')!;
-      const ov = r.coverage.overlaysNotApplied;
+      // Recorded overlays, applied (W5) or not.
+      const ov = [...r.coverage.overlaysNotApplied, ...(r.overlay?.applied ? [{ kind: 'industry' as const, value: r.overlay.id }] : [])];
       expect(r.delivery.routes.some(x => x.id === 'REF.FINOPS_IQ')).toBe(!!(cost.rated && cost.score !== null && cost.score < 2));
       expect(r.delivery.routes.some(x => x.id === 'REF.RESILIENCE_IQ')).toBe(r.findings.some(f => ['REL-01', 'REL-03', 'REL-04', 'REL-10', 'REL-11', 'REL-12'].includes(f.control)));
       expect(r.delivery.routes.some(x => x.id === 'REF.SOVEREIGN_IQ')).toBe(ov.some(o => o.kind === 'region' || ['bfsi', 'healthcare', 'public-sector'].includes(o.value)));
@@ -300,7 +301,7 @@ describe('Well-Architected IQ report: W4c re-check fixes (M1-M5)', () => {
     const W: any = (RULES as any).weakestLink;
     for (const [name, r] of Object.entries(RESULTS)) {
       for (const p of r.pillars.filter(x => x.rated && x.score != null && x.id !== 'AIR')) {
-        const ctls = r.controls.filter(c => c.pillar === p.id);
+        const ctls = r.controls.filter(c => c.pillar === p.id && !c.overlay);   // overlay controls are not scored (W5, T2)
         const per = new Map<string, { raw: number; cap: number | null }>();
         for (const cl of r.clouds) {
           const pc = p.byCloud[cl];

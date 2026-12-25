@@ -1,7 +1,7 @@
 {
   "catalogueVersion": "0.5.1",
   "catalogueStatus": "released",
-  "engineVersion": "0.5.0",
+  "engineVersion": "0.6.0",
   "optionRule": "Choose the highest option where every part is true for the scope being assessed. If no option is fully true, choose the first option.",
   "industries": [
     "bfsi",
@@ -3089,5 +3089,319 @@
         "AIR-09-Q1"
       ]
     }
-  }
+  },
+  "overlays": [
+    {
+      "industry": "bfsi",
+      "status": "draft",
+      "assessedRegions": [
+        "eu",
+        "uk",
+        "us",
+        "sa"
+      ],
+      "setup": {
+        "entityTypes": [
+          {
+            "id": "bank",
+            "label": "Bank or credit institution"
+          },
+          {
+            "id": "insurer",
+            "label": "Insurer or reinsurer"
+          },
+          {
+            "id": "investment",
+            "label": "Investment firm or asset manager"
+          },
+          {
+            "id": "payment",
+            "label": "Payment or e-money institution"
+          },
+          {
+            "id": "fmi",
+            "label": "Market infrastructure"
+          },
+          {
+            "id": "other",
+            "label": "Other financial entity"
+          }
+        ],
+        "supervisors": [
+          {
+            "id": "ecb_nca",
+            "label": "ECB or a national competent authority",
+            "market": "eu"
+          },
+          {
+            "id": "pra",
+            "label": "Prudential Regulation Authority",
+            "market": "uk"
+          },
+          {
+            "id": "fca",
+            "label": "Financial Conduct Authority",
+            "market": "uk"
+          },
+          {
+            "id": "nydfs",
+            "label": "New York Department of Financial Services",
+            "market": "us"
+          },
+          {
+            "id": "us_banking",
+            "label": "OCC, Federal Reserve or FDIC",
+            "market": "us"
+          },
+          {
+            "id": "sec",
+            "label": "Securities and Exchange Commission",
+            "market": "us"
+          },
+          {
+            "id": "ftc",
+            "label": "Federal Trade Commission (non-bank financial institutions)",
+            "market": "us"
+          },
+          {
+            "id": "sama",
+            "label": "Saudi Central Bank (SAMA)",
+            "market": "sa"
+          },
+          {
+            "id": "nca_cni",
+            "label": "NCA scope: Saudi government entity or critical national infrastructure",
+            "market": "sa"
+          },
+          {
+            "id": "cbuae",
+            "label": "Central Bank of the UAE",
+            "market": "ae"
+          },
+          {
+            "id": "qcb",
+            "label": "Qatar Central Bank",
+            "market": "qa"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known",
+            "market": "all"
+          }
+        ],
+        "cardData": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "BFSI-01",
+          "pillar": "OPS",
+          "area": "Third-party risk",
+          "title": "A register of ICT third-party arrangements, cloud included, is kept and reported",
+          "statement": "Every arrangement with an ICT third party, each cloud provider included, is recorded with the services and functions it supports, its criticality, its subcontractors, data locations and exit plan, and the register can be given to the supervisor."
+        },
+        {
+          "id": "BFSI-02",
+          "pillar": "REL",
+          "area": "Operational resilience",
+          "title": "Important business services have impact tolerances, are mapped to their cloud resources, and are tested against severe but plausible scenarios",
+          "statement": "The firm's important business services or critical functions each have an impact tolerance, are mapped to the cloud accounts, regions and providers they depend on, and are tested against severe but plausible scenarios."
+        },
+        {
+          "id": "BFSI-03",
+          "pillar": "SEC",
+          "area": "Testing",
+          "title": "Threat-led penetration testing covers critical functions running in the cloud",
+          "statement": "Critical functions running in the cloud are covered by penetration testing at least yearly and, where the supervisor requires it, by threat-led testing in production in the form the supervisor sets."
+        },
+        {
+          "id": "BFSI-04",
+          "pillar": "OPS",
+          "area": "Third-party risk",
+          "title": "Material cloud outsourcing is notified to or approved by the supervisor before go-live",
+          "statement": "A documented test of materiality decides which cloud arrangements need notice to or approval from the supervisor, and the notice or approval is obtained before material workloads go live."
+        },
+        {
+          "id": "BFSI-05",
+          "pillar": "SEC",
+          "area": "Incident reporting",
+          "title": "Major ICT incidents are classified and reported to supervisors within the regulatory deadlines",
+          "statement": "The incident process classifies ICT incidents against each supervisor's criteria, with a named decision-maker, and reports major incidents, cloud provider incidents included, within the regulatory deadlines."
+        }
+      ],
+      "questions": [
+        {
+          "id": "BFSI-01-Q1",
+          "control": "BFSI-01",
+          "type": "objective",
+          "text": "How complete is your register of ICT third-party arrangements, cloud providers included?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "No register of third-party ICT arrangements is kept"
+            },
+            {
+              "id": "o1",
+              "label": "A list of major cloud and ICT contracts exists, kept by procurement, without the services each supports"
+            },
+            {
+              "id": "o2",
+              "label": "A register records every ICT third-party arrangement, cloud included, with the provider, the services and functions it supports and its criticality"
+            },
+            {
+              "id": "o3",
+              "label": "Plus subcontractors of critical arrangements, data locations and exit plans recorded, kept current through procurement and change, and in the format the supervisor asks for"
+            },
+            {
+              "id": "o4",
+              "label": "Plus reconciled at least yearly with the cloud bills and accounts actually in use, and reported to the board and the supervisor on request without rework"
+            }
+          ]
+        },
+        {
+          "id": "BFSI-02-Q1",
+          "control": "BFSI-02",
+          "type": "objective",
+          "text": "How far are your important business services or critical functions mapped to the cloud and tested against their impact tolerances?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "Important business services or critical functions are not identified"
+            },
+            {
+              "id": "o1",
+              "label": "Important business services or critical functions are named, without impact tolerances or mapping to systems"
+            },
+            {
+              "id": "o2",
+              "label": "Each has an impact tolerance and is mapped to the applications that support it"
+            },
+            {
+              "id": "o3",
+              "label": "Plus mapped down to the cloud accounts, regions and providers it depends on, with the recovery objectives of those resources set within the tolerance"
+            },
+            {
+              "id": "o4",
+              "label": "Plus tested at least yearly against severe but plausible scenarios, including a cloud region or provider outage, with the results and remediation reported to the board"
+            }
+          ]
+        },
+        {
+          "id": "BFSI-03-Q1",
+          "control": "BFSI-03",
+          "type": "objective",
+          "text": "How are critical functions running in the cloud penetration tested?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "No penetration testing of cloud-hosted critical functions"
+            },
+            {
+              "id": "o1",
+              "label": "Ad hoc penetration tests of individual applications"
+            },
+            {
+              "id": "o2",
+              "label": "Penetration tests of internet-facing and critical cloud workloads by a qualified party at least yearly, with findings tracked to closure"
+            },
+            {
+              "id": "o3",
+              "label": "Plus tests informed by threat intelligence on the critical functions in production, cloud control planes and identities in scope, and the provider's rules of engagement followed"
+            },
+            {
+              "id": "o4",
+              "label": "Plus a threat-led red-team test of critical functions in production on the cycle and in the form the supervisor sets (such as TIBER-EU, CBEST or the SAMA framework), with remediation verified"
+            }
+          ]
+        },
+        {
+          "id": "BFSI-04-Q1",
+          "control": "BFSI-04",
+          "type": "objective",
+          "text": "How do you decide whether a cloud arrangement must be notified to or approved by your supervisor, and when?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "Supervisor notification or approval of cloud outsourcing is not considered"
+            },
+            {
+              "id": "o1",
+              "label": "Considered case by case, after contracts are signed"
+            },
+            {
+              "id": "o2",
+              "label": "A documented test of materiality decides which cloud arrangements need notice to or approval from the supervisor, applied before contracts are signed"
+            },
+            {
+              "id": "o3",
+              "label": "Plus the notice or approval obtained before material workloads go live, with the decision and its evidence kept, and changes to material arrangements notified"
+            },
+            {
+              "id": "o4",
+              "label": "Plus the material arrangements reconciled with the register at least yearly, and supervisor questions answered from the record without rework"
+            }
+          ]
+        },
+        {
+          "id": "BFSI-05-Q1",
+          "control": "BFSI-05",
+          "type": "objective",
+          "text": "How are ICT incidents classified and reported to your supervisors?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "ICT incidents are not classified against regulatory criteria"
+            },
+            {
+              "id": "o1",
+              "label": "Incidents are classified by internal severity only"
+            },
+            {
+              "id": "o2",
+              "label": "Regulatory classification criteria and reporting deadlines for each supervisor are written into the incident process"
+            },
+            {
+              "id": "o3",
+              "label": "Plus a named decision-maker classifies each major incident within the deadline, and report templates for each supervisor are ready"
+            },
+            {
+              "id": "o4",
+              "label": "Plus classification and reporting exercised at least yearly against the deadlines, including cloud provider incidents, with the timings measured and lessons applied"
+            }
+          ]
+        }
+      ],
+      "plans": {
+        "executive/estate": [
+          "BFSI-01-Q1",
+          "BFSI-02-Q1",
+          "BFSI-04-Q1"
+        ],
+        "executive/workload": [],
+        "workshop/estate": [
+          "BFSI-01-Q1",
+          "BFSI-02-Q1",
+          "BFSI-03-Q1",
+          "BFSI-04-Q1",
+          "BFSI-05-Q1"
+        ],
+        "workshop/workload": [
+          "BFSI-02-Q1",
+          "BFSI-03-Q1"
+        ]
+      }
+    }
+  ]
 }

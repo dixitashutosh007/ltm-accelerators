@@ -6,6 +6,7 @@
  */
 import { catalogue, OPTION_RULE } from './catalogue';
 import { AI_USES, INDUSTRIES, REGIONS, questionPlan, ENGINE_VERSION, type Mode, type Scope } from './evaluate';
+import { OVERLAYS, UNKNOWN_SUPERVISOR, assessedRegions } from './overlay';
 
 const CONTROL = new Map(catalogue.controls.map(c => [c.id, c]));
 
@@ -38,6 +39,20 @@ export function pageSchema() {
         }))
       } : {})
     })),
-    plans
+    plans,
+    // W5: an overlay's set-up answers are asked only for its industry; its questions join the plan when it applies
+    // (the industry, and at least one region it assesses). Same rules as the catalogue: scope, then mode.
+    overlays: OVERLAYS.map(o => ({
+      industry: o.industry, status: o.status, assessedRegions: assessedRegions(o),
+      setup: {
+        entityTypes: o.setup.entityTypes,
+        supervisors: [...o.setup.supervisors, { id: UNKNOWN_SUPERVISOR, label: 'Not known', market: 'all' }],
+        cardData: o.setup.cardData
+      },
+      controls: o.controls.map(({ control: c }) => ({ id: c.id, pillar: c.pillar, area: c.area, title: c.title, statement: c.statement })),
+      questions: o.controls.map(({ question: q }) => ({ id: q.id, control: q.control, type: q.type, text: q.text, options: q.type === 'objective' ? q.options.map(x => ({ id: x.id, label: x.label })) : [] })),
+      plans: Object.fromEntries((['executive', 'workshop'] as Mode[]).flatMap(mode => (['estate', 'workload'] as Scope[]).map(scope => [`${mode}/${scope}`,
+        o.controls.filter(({ control: c }) => (c.scope === 'both' || c.scope === scope) && (mode === 'workshop' || c.executive.includes(scope))).map(x => x.question.id)])))
+    }))
   };
 }

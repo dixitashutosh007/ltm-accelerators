@@ -14,7 +14,8 @@ import { catalogue, CLOUDS, type WaiqControl, type WaiqQuestion } from './catalo
 import { COLLECTOR_RULES, readCloudData, type Bundle, type BundleView, type CloudRange, type SignalView } from './collector';
 
 import { deliveryPlan, type DeliveryPlan } from './plan';
-export const ENGINE_VERSION = '0.5.0';
+import { OVERLAYS, resolveOverlay, type OverlaySetup, type ResolvedOverlay, type Fit, type RegimeInScope } from './overlay';
+export const ENGINE_VERSION = '0.6.0';
 export const RULES = rules;
 
 export type Mode = 'executive' | 'workshop';
@@ -22,7 +23,7 @@ export type Scope = 'estate' | 'workload';
 export type Cloud = typeof CLOUDS[number];
 export type AiUse = 'none' | 'pilots' | 'production' | 'unknown';
 export type Evidence = 'stated' | 'document' | 'automated';
-/** Recorded for the coverage statement; the overlays that use them arrive in W5. */
+/** Industry and regions. An industry with an overlay (W5: bfsi) applies it in the regions the overlay covers; the rest are recorded for the coverage statement. */
 export const INDUSTRIES = ['bfsi', 'healthcare', 'fmcg-rcg', 'media-entertainment', 'manufacturing', 'public-sector', 'other'] as const;
 export const REGIONS = ['us', 'eu', 'uk', 'sa', 'ae', 'qa', 'mea-other'] as const;
 export const AI_USES: readonly AiUse[] = ['none', 'pilots', 'production', 'unknown'];
@@ -52,6 +53,8 @@ export interface WaiqSetup {
   aiUse: AiUse;
   industry?: Industry;
   regions?: Region[];
+  /** The BFSI overlay's set-up answers (W5-DESIGN section 5); allowed only when industry is bfsi. */
+  bfsi?: OverlaySetup;
 }
 export interface WaiqInput {
   setup: WaiqSetup;
@@ -131,7 +134,13 @@ export interface ControlResult {
   question: string;
   byCloud: Partial<Record<Cloud, CloudControl>>;
   followUps: FollowUpAnswer[];
+  /** An overlay control (W5): planned and reported, never part of a pillar score (T2). */
+  overlay?: string;
+  /** The overlay targets that raised this control's target above the catalogue's (W5, T2). */
+  targetRaisedBy?: Array<{ regime: string; clause: string; reason: string }>;
 }
+/** A clause the control helps meet, in a regime the overlay brings into scope. Never a verdict (principle 3). */
+export interface RegulatoryRef { regime: string; name: string; market: string; clause: string; helps: string; fit: Fit; binding: boolean; claims: string[] }
 export interface FollowUpAnswer { id: string; text: string; answer: string; flag?: string }
 export interface Finding {
   control: string;
@@ -156,6 +165,12 @@ export interface Finding {
   spendShare: number | null;
   /** Consultant view: the cloud data allows a lower level than the one stated (W3, E4). */
   cloudData?: string;
+  /** W5: the clauses in scope that the control helps meet. */
+  regulatory?: RegulatoryRef[];
+  /** W5 (T8): severity rose one band because a binding clause applies and the control is at level 1 or below. */
+  severityRaised?: { from: Severity; regimes: string[] };
+  /** An overlay control's finding (W5). */
+  overlay?: string;
 }
 export interface WorksWell { control: string; pillar: string; title: string; clouds: Cloud[]; level: number; evidence: Evidence; note?: string; cloudData?: string }
 /** A level the cloud data fixes, offered to the consultant (E3). value: the option id or rating to use. */
@@ -179,7 +194,7 @@ export interface CloudDataResult {
   notes: string[];
 }
 export interface ToComplete { control: string; pillar: string; title: string; question: string; clouds: Cloud[] }
-export interface Notice { id: 'not-a-compliance-verdict' | 'overlays-not-applied' | 'indicative' | 'insufficient-information' | 'ai-readiness-insufficient' | 'complete-before-issue' | 'coverage' | 'gcc-not-covered'; text: string }
+export interface Notice { id: 'not-a-compliance-verdict' | 'overlays-not-applied' | 'overlay-applied' | 'overlay-assumed' | 'overlay-not-assessed' | 'overlay-draft' | 'indicative' | 'insufficient-information' | 'ai-readiness-insufficient' | 'complete-before-issue' | 'coverage' | 'gcc-not-covered'; text: string }
 export interface WaiqResult {
   engineVersion: string;
   rulesVersion: string;
@@ -250,16 +265,37 @@ export interface WaiqResult {
   cloudData: CloudDataResult | null;
   /** The delivery plan (W4): wave, start month, owner role, effort and offering per finding. Never changes a score. */
   delivery: DeliveryPlan;
+  /** The industry overlay (W5): what it applied and on what basis. Null when the industry has no overlay. */
+  overlay: OverlayResult | null;
+}
+export interface OverlayResult {
+  id: string;
+  version: string;
+  status: string;
+  applied: boolean;
+  /** Regions where the overlay applied regimes. */
+  markets: string[];
+  regimes: RegimeInScope[];
+  /** Raised targets, by control. */
+  targets: Array<{ control: string; from: number; to: number; by: Array<{ regime: string; clause: string; reason: string }> }>;
+  /** Overlay controls asked in this review. */
+  controls: string[];
+  setup: OverlaySetup;
+  notAssessed: Array<{ market: string; what: string; reason: string }>;
 }
 
 /* ----------------------------- catalogue views ----------------------------- */
 
-const CONTROL = new Map(catalogue.controls.map(c => [c.id, c]));
-const QUESTION_OF = new Map(catalogue.questions.map(q => [q.control, q]));
-export const QUESTION = new Map(catalogue.questions.map(q => [q.id, q]));
+/** Overlay controls (W5) sit beside the catalogue's: same shape, kept out of pillar scores. */
+const OVERLAY_CONTROLS = OVERLAYS.flatMap(o => o.controls.map(c => ({ ...c, overlay: o.industry })));
+export const OVERLAY_OF = new Map(OVERLAY_CONTROLS.map(c => [c.control.id, c.overlay]));
+const CONTROL = new Map([...catalogue.controls, ...OVERLAY_CONTROLS.map(c => c.control)].map(c => [c.id, c]));
+const QUESTION_OF = new Map([...catalogue.questions, ...OVERLAY_CONTROLS.map(c => c.question)].map(q => [q.control, q]));
+export const QUESTION = new Map([...catalogue.questions, ...OVERLAY_CONTROLS.map(c => c.question)].map(q => [q.id, q]));
+const isOverlay = (id: string) => OVERLAY_OF.has(id);
 const R: any = rules;
 const PILLAR_ORDER = new Map<string, number>(catalogue.pillars.map((p, i) => [p.id, i]));
-const CONTROL_ORDER = new Map(catalogue.pillars.flatMap(p => p.controls).map((id, i) => [id, i]));
+const CONTROL_ORDER = new Map([...catalogue.pillars.flatMap(p => p.controls), ...OVERLAY_CONTROLS.map(c => c.control.id)].map((id, i) => [id, i]));
 /** The target level of a control: 3, except where the rules name another (CLM-WAF-006). */
 export const targetOf = (id: string): number => R.targetLevel.byControl?.[id] ?? R.targetLevel.value;
 const TARGET: number = R.targetLevel.value;
@@ -277,7 +313,7 @@ export function proposalOf(q: WaiqQuestion, range: CloudRange | null): { level: 
 }
 
 /** Which controls the set-up asks, and why the others are not asked. Shared by the engine, contract and page asset. */
-export function questionPlan(setup: Pick<WaiqSetup, 'mode' | 'scope' | 'aiUse'>) {
+export function questionPlan(setup: Pick<WaiqSetup, 'mode' | 'scope' | 'aiUse'> & Partial<Pick<WaiqSetup, 'industry' | 'regions' | 'bfsi'>>) {
   const asked: WaiqControl[] = [];
   const notInScope: string[] = [];
   const notInMode: string[] = [];
@@ -295,6 +331,14 @@ export function questionPlan(setup: Pick<WaiqSetup, 'mode' | 'scope' | 'aiUse'>)
       if (Array.isArray(profile) && !profile.includes(id)) { adviceOnly.push(id); continue; }
       asked.push(c);
     }
+  }
+  // Overlay controls (W5, T7): asked only when the overlay applies, under the same scope and mode rules.
+  const ov = resolveOverlay(setup);
+  if (ov?.applied) for (const oc of ov.overlay.controls) {
+    const c = oc.control;
+    if (c.scope !== 'both' && c.scope !== setup.scope) { notInScope.push(c.id); continue; }
+    if (setup.mode === 'executive' && !c.executive.includes(setup.scope)) { notInMode.push(c.id); continue; }
+    asked.push(c);
   }
   return { asked, questions: asked.map(c => QUESTION_OF.get(c.id)!), notInScope, notInMode, adviceOnly, notAssessed };
 }
@@ -344,6 +388,8 @@ function severityOf(priority: number, capsPillar: boolean, flags: string[]): Sev
   if (flags.some(f => R.severity.raiseOneBandWithFlag.includes(f))) i = Math.min(i + 1, top);
   return BANDS[i];
 }
+/** One band up (T8: Medium to High, High to Critical), for any control: a binding gap barely started is urgent. */
+function raiseOne(s: Severity): Severity { return BANDS[Math.min(BANDS.indexOf(s) + 1, BANDS.length - 1)]; }
 const missing = (cc: CloudControl) => cc.answer === 'unknown' || cc.answer === 'blank';
 const isCapping = (c: Pick<WaiqControl, 'capsPillar'>) => c.capsPillar === true;
 
@@ -434,14 +480,17 @@ export const REGION_LABELS: Record<Region, string> = {
 };
 
 /** Notice text lives in engine-rules.json, where it is language-checked and pinned by the golden file (V8). */
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 const pct = (x: number) => Math.round(x * 100);
 const N = R.notices;
 const NOTICE = {
   verdict: N.verdict as string,
   coverage: N.coverage as string,
+  coverageOverlay: N.coverageOverlay as string,
   gccNotCovered: N.gccNotCovered as string,
   overlays: (names: string[]) => fill(N.overlays, { overlays: names.join('; ') }),
+  overlaysPartial: (names: string[]) => fill(N.overlaysPartial, { overlays: names.join('; ') }),
   indicative: (coreQuestions: number, share: number, aiQuestions: number) => fill(N.indicative, {
     coreQuestions, coverage: pct(share), aiQuestions: aiQuestions ? fill(N.indicativeAi, { n: aiQuestions, s: aiQuestions === 1 ? '' : 's' }) : ''
   }),
@@ -459,6 +508,11 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   const clouds = CLOUDS.filter(c => setup.clouds.includes(c));
   const plan = questionPlan(setup);
   const full = setup.mode === 'executive' ? questionPlan({ ...setup, mode: 'workshop' }) : plan;
+  // W5: the overlay raises targets where a cited clause requires more; it never changes a weight or a score (T2).
+  const ov: ResolvedOverlay | null = resolveOverlay(setup);
+  const tgt = (id: string): number => Math.max(targetOf(id), ov?.applied ? ov.targets.get(id)?.level ?? 0 : 0);
+  /** Controls that count towards pillar scores: overlay controls never do (T2). */
+  const scored = (c: WaiqControl) => !isOverlay(c.id);
   const shares = sharesFor(clouds, setup.cloudShares);
   /** The flags a control's follow-up answers raise (workshop mode only). */
   const flagsOf = (id: string): string[] => {
@@ -514,7 +568,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     }
     for (const c of plan.asked) {
       const cc = m.get(c.id)!;
-      cc.gap = cc.answer === 'na' ? null : Math.max(0, targetOf(c.id) - cc.scoredLevel!);
+      cc.gap = cc.answer === 'na' ? null : Math.max(0, tgt(c.id) - cc.scoredLevel!);
     }
     res.set(cloud, m);
   }
@@ -522,9 +576,9 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   // Pillars.
   type Internal = PillarResult & { _raw?: number; _rawByCloud?: Map<Cloud, number> };
   const pillars: Internal[] = catalogue.pillars.map(p => {
-    const controls = plan.asked.filter(c => c.pillar === p.id);
+    const controls = plan.asked.filter(c => c.pillar === p.id && scored(c));
     const weightOf = (cs: WaiqControl[]) => cs.reduce((t, c) => t + c.weight, 0);
-    const fullWeight = weightOf(full.asked.filter(c => c.pillar === p.id));
+    const fullWeight = weightOf(full.asked.filter(c => c.pillar === p.id && scored(c)));
     const coverageShare = fullWeight ? round2(weightOf(controls) / fullWeight) : 0;
     const empty = { weakestCloud: null, belowTarget: false, selfReported: false, coverageShare, cap: null, score: null, confidence: null };
     if (!controls.length) {
@@ -599,7 +653,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     for (const cl of clouds) {
       let w = 0, miss = 0;
       for (const c of plan.asked) {
-        if (!inScope(c)) continue;
+        if (!inScope(c) || !scored(c)) continue;
         const cc = res.get(cl)!.get(c.id)!;
         if (cc.answer === 'na') continue;
         w += c.weight; if (missing(cc)) miss += c.weight;
@@ -614,7 +668,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   const missingShare = round2(coreMissing);
   const aiMissingShare = round2(aiMissing);
   const insufficient = (share: number) => share > R.rollup.insufficientWhenMissingShareAbove + 1e-12;
-  const coreWeight = (pl: ReturnType<typeof questionPlan>) => pl.asked.filter(c => !HEADLINE_EXCLUDES.includes(c.pillar)).reduce((t, c) => t + c.weight, 0);
+  const coreWeight = (pl: ReturnType<typeof questionPlan>) => pl.asked.filter(c => scored(c) && !HEADLINE_EXCLUDES.includes(c.pillar)).reduce((t, c) => t + c.weight, 0);
   const overallCoverage = coreWeight(full) ? round2(coreWeight(plan) / coreWeight(full)) : 0;
   // Compared on displayed scores, so a tie names every tied pillar (V10).
   const lowestScore = core.length ? Math.min(...core.map(p => p.score!)) : null;
@@ -641,7 +695,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   };
   const aiReadiness: WaiqResult['aiReadiness'] = {
     profile: setup.aiUse, assessed: air.assessed, rated: air.rated, score: air.score, confidence: air.confidence,
-    controlsScored: plan.asked.filter(c => c.pillar === air.id).map(c => c.id),
+    controlsScored: plan.asked.filter(c => c.pillar === air.id && scored(c)).map(c => c.id),
     sufficient: !air.assessed || !insufficient(aiMissing),
     missingShare: air.assessed ? aiMissingShare : 0,
     indicative: air.assessed && setup.mode === 'executive',
@@ -660,8 +714,10 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
       return { id: f.id, text: f.text, answer: o.label, ...(o.flag ? { flag: o.flag } : {}) };
     });
     return {
-      id: c.id, pillar: c.pillar, title: c.title, weight: c.weight, capsPillar: isCapping(c), target: targetOf(c.id), question: q.id,
-      byCloud: Object.fromEntries(clouds.map(cl => [cl, res.get(cl)!.get(c.id)!])), followUps
+      id: c.id, pillar: c.pillar, title: c.title, weight: c.weight, capsPillar: isCapping(c), target: tgt(c.id), question: q.id,
+      byCloud: Object.fromEntries(clouds.map(cl => [cl, res.get(cl)!.get(c.id)!])), followUps,
+      ...(isOverlay(c.id) ? { overlay: OVERLAY_OF.get(c.id)! } : {}),
+      ...(tgt(c.id) > targetOf(c.id) ? { targetRaisedBy: ov!.targets.get(c.id)!.by.map(b => ({ regime: b.regime, clause: b.clause, reason: b.reason })) } : {})
     };
   });
   const controlResult = new Map(controls.map(c => [c.id, c]));
@@ -688,7 +744,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
       const cc = m.get(c.id)!;
       const rule = cc.appliedRules.find(r => r.trigger);
       // Only when the stated level meets the target: the rule is the whole gap.
-      if (!rule || !cc.gap || cc.level! < targetOf(c.id) || !raisesFinding(m.get(rule.trigger!))) continue;
+      if (!rule || !cc.gap || cc.level! < tgt(c.id) || !raisesFinding(m.get(rule.trigger!))) continue;
       fold(c.id, rule.trigger!, cl);
     }
   }
@@ -710,9 +766,21 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
       const flags = [...new Set(cr.followUps.flatMap(f => (f.flag ? [f.flag] : [])))];
       const alsoCovers = [...new Set(cs.flatMap(cl => [...(foldsInto.get(`${c.id}|${cl}`) ?? [])]))].sort(byCatalogue);
       const rule = cc.appliedRules[0];
+      // W5: the clauses in scope this control helps meet; T8 raises severity one band for a binding clause and a stated
+      // level of 1 or below (Unknown is find-out work, not a barely started control).
+      const regulatory: RegulatoryRef[] = (ov?.applied ? ov.mappings.get(c.id) ?? [] : []).map(m => {
+        const r = ov!.regimes.find(x => x.regime === m.regime)!;
+        return { regime: m.regime, name: r.name, market: r.market, clause: m.clause, helps: m.helps, fit: m.fit, binding: r.binding, claims: m.claims };
+      });
+      const base = severityOf(priority, isCapping(c), flags);
+      const binding = [...new Set(regulatory.filter(x => x.binding).map(x => x.regime))];
+      const raised = binding.length && cc.answer === 'level' && cc.scoredLevel! <= R.overlay.severityRaiseAtOrBelow ? raiseOne(base) : base;
       return {
-        control: c.id, pillar: c.pillar, title: c.title, clouds: cs, answer: cc.answer as Finding['answer'], level: cc.scoredLevel!, target: targetOf(c.id),
-        gap: cc.gap!, weight: c.weight, capsPillar: isCapping(c), priority, severity: severityOf(priority, isCapping(c), flags),
+        control: c.id, pillar: c.pillar, title: c.title, clouds: cs, answer: cc.answer as Finding['answer'], level: cc.scoredLevel!, target: tgt(c.id),
+        gap: cc.gap!, weight: c.weight, capsPillar: isCapping(c), priority, severity: raised,
+        ...(regulatory.length ? { regulatory } : {}),
+        ...(raised !== base ? { severityRaised: { from: base, regimes: binding } } : {}),
+        ...(isOverlay(c.id) ? { overlay: OVERLAY_OF.get(c.id)! } : {}),
         today: cc.answer === 'unknown' ? 'Unknown: the client could not say'
           : rule ? `Stated: ${anchor(c, cc.level!).replace(/\.$/, "")}. Counted at level ${cc.scoredLevel}: ${rule.reason}` : anchor(c, cc.level!),
         nextStep: rule ? rule.nextStep
@@ -756,7 +824,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   // passing DR test proves is listed as reported, not yet evidenced, with its label (V12).
   const strong = plan.asked.flatMap(c => groupClouds(clouds, cl => {
     const cc = res.get(cl)!.get(c.id)!;
-    return cc.answer === 'level' && cc.scoredLevel! >= targetOf(c.id) ? `${cc.scoredLevel}|${cc.evidence}|${cc.evidenceDiscount ?? ''}` : null;
+    return cc.answer === 'level' && cc.scoredLevel! >= tgt(c.id) ? `${cc.scoredLevel}|${cc.evidence}|${cc.evidenceDiscount ?? ''}` : null;
   }, cs => {
     const cc = res.get(cs[0])!.get(c.id)!;
     return {
@@ -794,14 +862,29 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     ...(setup.industry ? [{ kind: 'industry' as const, value: setup.industry }] : []),
     ...(setup.regions ?? []).map(r => ({ kind: 'region' as const, value: r }))
   ];
+  // W5: an applied overlay covers its industry and the regions where it applied regimes; the rest stay recorded, not applied.
+  const applied = ov?.applied ? ov : null;
+  const notApplied = overlays.filter(o => !applied || (o.kind === 'industry' ? false : !applied.markets.includes(o.value)));
   const notices: Notice[] = [{ id: 'not-a-compliance-verdict', text: NOTICE.verdict }];
-  if (overlays.length) notices.push({ id: 'overlays-not-applied', text: NOTICE.overlays(overlays.map(o => (o.kind === 'industry' ? INDUSTRY_LABELS[o.value as Industry] : REGION_LABELS[o.value as Region]))) });
-  notices.push({ id: 'coverage', text: NOTICE.coverage });
-  // Sovereign IQ has no regime for these markets yet (W4c C1), so the verdict notice's pointer to it does not reach them.
-  if (overlays.some(o => o.kind === 'region' && ['sa', 'ae', 'qa', 'mea-other'].includes(o.value))) notices.push({ id: 'gcc-not-covered', text: NOTICE.gccNotCovered });
+  if (applied) {
+    const o = applied.overlay;
+    notices.push({ id: 'overlay-applied', text: fill(o.notices.applied, {
+      markets: andList(applied.markets.map(m => REGION_LABELS[m as Region])),
+      controls: plan.asked.filter(c => isOverlay(c.id)).length
+    }) });
+    const assumed = applied.regimes.filter(r => r.basis === 'assumed');
+    if (assumed.length) notices.push({ id: 'overlay-assumed', text: fill(o.notices.assumed, { regimes: assumed.map(r => r.name).join('; ') }) });
+    if (o.status !== 'released') notices.push({ id: 'overlay-draft', text: o.notices.draft });
+  }
+  if (notApplied.length) notices.push({ id: 'overlays-not-applied', text: (applied ? NOTICE.overlaysPartial : NOTICE.overlays)(notApplied.map(o => (o.kind === 'industry' ? INDUSTRY_LABELS[o.value as Industry] : REGION_LABELS[o.value as Region]))) });
+  if (ov && ov.notAssessed.length) notices.push({ id: 'overlay-not-assessed', text: fill(ov.overlay.notices.notAssessed, { items: ov.notAssessed.map(n => n.what).join('; ') }) });
+  notices.push({ id: 'coverage', text: applied ? NOTICE.coverageOverlay : NOTICE.coverage });
+  // Sovereign IQ has no regime for these markets (W4c C1); with the overlay applied, Saudi Arabia is covered here (W5).
+  const gccOpen = overlays.filter(o => o.kind === 'region' && ['sa', 'ae', 'qa', 'mea-other'].includes(o.value) && !applied?.markets.includes(o.value));
+  if (gccOpen.length) notices.push({ id: 'gcc-not-covered', text: NOTICE.gccNotCovered });
   if (setup.mode === 'executive') {
     const aiAsked = plan.asked.filter(c => c.pillar === air.id).length;
-    notices.push({ id: 'indicative', text: NOTICE.indicative(plan.asked.length - aiAsked, overallCoverage, aiAsked) });
+    notices.push({ id: 'indicative', text: NOTICE.indicative(plan.asked.filter(scored).length - aiAsked, overallCoverage, aiAsked) });
   }
   if (!overall.sufficient) notices.push({ id: 'insufficient-information', text: NOTICE.insufficient(missingShare) });
   if (!aiReadiness.sufficient) notices.push({ id: 'ai-readiness-insufficient', text: NOTICE.aiInsufficient(aiMissingShare, setup.aiUse === 'unknown') });
@@ -836,8 +919,8 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     worksWell,
     reportedNotEvidenced,
     advice: plan.adviceOnly.map(id => { const c = CONTROL.get(id)!; return { control: id, title: c.title, statement: c.statement }; }),
-    // No overlay is applied before W5: every recorded overlay is passed to the plan, which routes regulated industries and markets.
-    delivery: deliveryPlan(findings, pillars, { overlays }),
+    // The plan routes regulated industries and markets to Sovereign IQ; it learns which overlay was applied (W5).
+    delivery: deliveryPlan(findings, pillars, { overlays, overlayApplied: !!applied }),
     readyForClient: toComplete.length === 0 && !unexplained,
     clientBlockers: [
       ...(toComplete.length ? [NOTICE.complete(new Set(toComplete.map(t => t.control)).size)] : []),
@@ -860,10 +943,18 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
       })),
       pillarsNotRated: pillars.filter(p => p.assessed && p.notRatedClouds.length).map(p => ({ pillar: p.id, clouds: p.notRatedClouds })),
       adviceOnly: plan.adviceOnly,
-      overlaysNotApplied: overlays,
+      overlaysNotApplied: notApplied,
       heuristics
     },
-    cloudData
+    cloudData,
+    overlay: ov ? {
+      id: ov.overlay.industry, version: ov.overlay.overlayVersion, status: ov.overlay.status, applied: ov.applied, markets: ov.markets,
+      regimes: ov.regimes,
+      targets: [...ov.targets].filter(([id]) => plan.asked.some(c => c.id === id)).map(([control, t]) => ({ control, from: targetOf(control), to: t.level, by: t.by.map(b => ({ regime: b.regime, clause: b.clause, reason: b.reason })) })),
+      controls: plan.asked.filter(c => isOverlay(c.id)).map(c => c.id),
+      setup: setup.bfsi ?? {},
+      notAssessed: ov.notAssessed
+    } : null
   };
 }
 

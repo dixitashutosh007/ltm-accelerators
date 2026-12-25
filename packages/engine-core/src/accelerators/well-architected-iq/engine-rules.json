@@ -1,5 +1,5 @@
 {
-  "rulesVersion": "0.4.0",
+  "rulesVersion": "0.5.0",
   "statusAsOf": "2026-12-22",
   "rule": "Well-Architected IQ scoring constants. 0.1.0: W2 design (docs/well-architected-iq/W2-DESIGN.md, owner decisions D1-D7). 0.2.0: W2 calibration (docs/well-architected-iq/W2-CALIBRATION.md, owner decisions K1-K12 accepted 21 Dec 2026). 0.3.0: W2 scenario review (docs/well-architected-iq/W2-SCENARIO-REVIEW.md, owner decisions V1-V21 accepted 22 Dec 2026). Every constant is an LTM heuristic and cites its claim in the claims register. Controls, weights, scopes, options and which controls cap a pillar (capsPillar) come from the catalogue, not from here.",
   "targetLevel": {
@@ -85,6 +85,13 @@
     ],
     "lowWhenCappingUnknown": true,
     "lowNote": "Confidence is Low when a control that caps the pillar is Unknown or not answered (V11)."
+  },
+  "overlay": {
+    "severityRaiseAtOrBelow": 1,
+    "note": "W5 (decision T8): a finding on a control mapped to a binding clause of a regime the overlay brings into scope rises one severity band when the control is stated at level 1 or below. Guidance and industry standards never raise severity. As decided in T8, High rises to Critical for any control, so the rule that keeps Critical for capping controls does not limit it. An Unknown answer is find-out work and is not raised. Raised targets sit in the overlay file, each citing its clause.",
+    "claimIds": [
+      "CLM-WAF-009"
+    ]
   },
   "severity": {
     "unknownGapFromLevel": 0,
@@ -246,7 +253,8 @@
     "counselReview": "pending",
     "verdict": "This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
     "overlays": "Industry and regional overlays are recorded but not yet applied ({overlays}): scores, targets and findings are the same for every industry and region.",
-    "indicative": "Executive mode: an indicative view from {coreQuestions} core-posture questions covering {coverage}% of the control weight a workshop would assess{aiQuestions}. Confidence cannot exceed Medium.",
+    "overlaysPartial": "Recorded but not applied ({overlays}): no overlay requirement is applied for these.",
+  "indicative": "Executive mode: an indicative view from {coreQuestions} core-posture questions covering {coverage}% of the control weight a workshop would assess{aiQuestions}. Confidence cannot exceed Medium.",
     "indicativeAi": "; AI readiness: {n} question{s}",
     "insufficient": "Insufficient information to score: {share}% of the asked core-posture control weight is Unknown or not answered. The client report gives no scores until more is known.",
     "aiInsufficient": "Insufficient information to score AI readiness: {share}% of its asked control weight is Unknown or not answered.",
@@ -256,7 +264,8 @@
       "many": "{n} asked questions are not answered. Complete them before a report is issued; until then they score level 0."
     },
     "coverage": "Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
-    "gccNotCovered": "Sovereign IQ does not yet cover Saudi Arabia, the United Arab Emirates, Qatar or other Middle East and Africa jurisdictions. For these markets, take local legal advice.",
+    "coverageOverlay": "Regulatory and industry requirements are assessed only where an overlay is applied, and only for the regimes and markets the coverage statement names; elsewhere they are not assessed. Oman, Bahrain and Kuwait are not covered by this module.",
+  "gccNotCovered": "Sovereign IQ does not yet cover Saudi Arabia, the United Arab Emirates, Qatar or other Middle East and Africa jurisdictions. For these markets, take local legal advice.",
     "dataHandling": "LTM is responsible for the information in this assessment. To score it and build this report, the consultant sends the answers, any read-only cloud data collected and your organisation's name to LTM's service in Amazon Web Services, Mumbai region (India). If you are in the EU or UK, this is a transfer to India, which the EU and the UK have not recognised as giving adequate data protection. The service does not store the assessment; the consultant keeps the assessment file. Access logs, which record the consultant's email and network address, are kept for one year. The assessment needs no personal details about individuals, so please do not enter any, including in notes. LTM's privacy notice explains your data protection rights and how to contact LTM's data protection team."
   }
 }

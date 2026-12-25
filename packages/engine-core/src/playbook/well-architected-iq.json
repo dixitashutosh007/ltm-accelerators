@@ -7921,6 +7921,162 @@
       "owner": "Practice-lead review W4d (cloud, resilience, FinOps and strategy leads, 23 Dec 2026); fixes accepted by the product owner (\"Accept all defaults\", 23 Dec 2026)",
       "lastReviewed": "2026-12-23",
       "nextReview": "2027-03-23"
+    },
+    {
+      "id": "PB.WAF.BFSI-01.any.platform",
+      "control": "WAF.BFSI-01",
+      "platform": "any",
+      "level": "platform",
+      "action": "Stand up an ICT third-party register as a maintained record, fed by procurement and reconciled with the cloud accounts in use",
+      "approach": "Start from contracts and cloud bills, record each arrangement with the functions it supports, its criticality, subcontractors, data locations and exit plan, and make an entry a condition of contract signature",
+      "options": [
+        {
+          "name": "ICT third-party register in the format the supervisor sets (for example the DORA register of information)",
+          "kind": "practice"
+        },
+        {
+          "name": "Reconciliation of the register with cloud bills and accounts",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every cloud account and contract in use appears in the register with its functions and criticality, and the register can be produced for the supervisor",
+      "effort": "M",
+      "ownerRole": "Head of third-party risk",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-038",
+        "CLM-SOV-089",
+        "CLM-SOV-278"
+      ],
+      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); practice-lead review in W5d",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25"
+    },
+    {
+      "id": "PB.WAF.BFSI-02.any.platform",
+      "control": "WAF.BFSI-02",
+      "platform": "any",
+      "level": "platform",
+      "action": "Map each important business service to the cloud resources it depends on and test it against its impact tolerance",
+      "approach": "Agree the services and tolerances with the board, map each to accounts, regions, providers and shared services such as identity, and run scenario tests that include a cloud region or provider outage",
+      "options": [
+        {
+          "name": "Service mapping down to cloud accounts, regions and shared services",
+          "kind": "practice"
+        },
+        {
+          "name": "Severe but plausible scenario testing, including a cloud region or provider outage",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Each important business service has a current mapping and a scenario test in the last 12 months showing whether it stayed within tolerance",
+      "effort": "L",
+      "ownerRole": "Head of operational resilience",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-085",
+        "CLM-RES-056",
+        "CLM-RES-061",
+        "CLM-RES-062"
+      ],
+      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); practice-lead review in W5d",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25"
+    },
+    {
+      "id": "PB.WAF.BFSI-03.any.platform",
+      "control": "WAF.BFSI-03",
+      "platform": "any",
+      "level": "platform",
+      "action": "Commission yearly penetration tests of critical cloud functions, identities and control planes, and prepare for supervisor-led threat-led testing",
+      "approach": "Scope tests on critical functions in production, include cloud identities and management planes, follow each provider's rules of engagement, and track findings to closure",
+      "options": [
+        {
+          "name": "Penetration test by a qualified internal or external party, at least yearly",
+          "kind": "practice"
+        },
+        {
+          "name": "Threat-led red-team testing in the supervisor's framework where the firm is called for it",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every critical cloud function has a test report from the last 12 months and its findings are closed or accepted",
+      "effort": "M",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-037",
+        "CLM-SOV-295",
+        "CLM-SOV-289"
+      ],
+      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); practice-lead review in W5d",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25"
+    },
+    {
+      "id": "PB.WAF.BFSI-04.any.platform",
+      "control": "WAF.BFSI-04",
+      "platform": "any",
+      "level": "platform",
+      "action": "Write the test of materiality and the supervisor notice or approval into the cloud onboarding gate",
+      "approach": "Assess materiality before contract signature, record the decision, and hold go-live of material workloads until the notice is given or approval received",
+      "options": [
+        {
+          "name": "Materiality assessment template linked to the third-party register",
+          "kind": "practice"
+        },
+        {
+          "name": "Go-live gate that checks the supervisor notice or approval",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Each material cloud arrangement has a recorded materiality decision and the supervisor notice or approval dated before go-live",
+      "effort": "S",
+      "ownerRole": "Head of third-party risk",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-089",
+        "CLM-SOV-277",
+        "CLM-SOV-282"
+      ],
+      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); practice-lead review in W5d",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25"
+    },
+    {
+      "id": "PB.WAF.BFSI-05.any.platform",
+      "control": "WAF.BFSI-05",
+      "platform": "any",
+      "level": "platform",
+      "action": "Put each supervisor's incident classification criteria and deadlines into the incident process and exercise them",
+      "approach": "Map the criteria and deadlines for each supervisor, name the classifying decision-maker, prepare report templates, and exercise a cloud provider incident yearly",
+      "options": [
+        {
+          "name": "Regulatory incident classification matrix per supervisor",
+          "kind": "practice"
+        },
+        {
+          "name": "Yearly reporting exercise including a cloud provider incident",
+          "kind": "practice"
+        }
+      ],
+      "verification": "The last exercise classified a major incident and produced each supervisor report within its deadline",
+      "effort": "S",
+      "ownerRole": "Chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-036",
+        "CLM-SOV-121",
+        "CLM-SOV-286"
+      ],
+      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); practice-lead review in W5d",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25"
     }
   ]
 }

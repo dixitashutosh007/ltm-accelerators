@@ -1376,7 +1376,9 @@
       "Medium 3 SEC-02 [aws,azure] level 2",
       "Medium 3 SEC-12 [aws,azure] level 2",
       "Medium 3 REL-01 [aws,azure] level 2",
+      "Medium 3 BFSI-02 [aws,azure] level 2",
       "Medium 2 OPS-01 [aws,azure] level 2",
+      "Medium 2 BFSI-01 [aws,azure] level 2",
       "Medium 2 SEC-01 [aws,azure] level 2",
       "Medium 2 PERF-01 [aws,azure] level 2",
       "Medium 2 AIR-02 [aws,azure] level 2",
@@ -1390,7 +1392,8 @@
       "REL-03 [aws,azure] 3 document",
       "AUTO-01 [aws,azure] 3 stated",
       "AUTO-08 [aws,azure] 2 stated",
-      "AIR-03 [aws,azure] 3 document"
+      "AIR-03 [aws,azure] 3 document",
+      "BFSI-04 [aws,azure] 3 stated"
     ],
     "reportedNotEvidenced": [
       "SEC-07 [aws,azure] 3",
@@ -1400,14 +1403,18 @@
     "readyForClient": true,
     "notices": [
       "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
-      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia; United Arab Emirates): scores, targets and findings are the same for every industry and region.",
-      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
+      "overlay-applied: The banking, financial services and insurance overlay is applied for Saudi Arabia. It raises targets where a cited clause requires more, marks findings with the clauses they relate to, and adds 3 controls. Scores are not changed. A control that helps meet a clause does not by itself meet it.",
+      "overlay-assumed: Some regimes are applied because the entity type or supervisor was not given: SAMA Cyber Security Framework; SAMA Business Continuity Management Framework; SAMA Rules on Outsourcing; SAMA Financial Entities Ethical Red Teaming Framework; NCA Essential Cybersecurity Controls (ECC-2:2024); NCA Cloud Cybersecurity Controls (CCC-2:2024); PCI DSS v4.0.1. Confirm the entity type and supervisors to narrow the list.",
+      "overlay-draft: The banking, financial services and insurance overlay is a draft awaiting review of its regulatory text; client editions are internal pilots until it is released.",
+      "overlays-not-applied: Recorded but not applied (United Arab Emirates): no overlay requirement is applied for these.",
+      "overlay-not-assessed: Not assessed in this edition: Central Bank of the UAE rules (outsourcing, business continuity, technology risk) and the UAE Information Assurance Regulation; CST Cloud Computing Regulatory Framework, and the National Data Management Office's data localisation rules; Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses; Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA). Take local advice for these.",
+      "coverage: Regulatory and industry requirements are assessed only where an overlay is applied, and only for the regimes and markets the coverage statement names; elsewhere they are not assessed. Oman, Bahrain and Kuwait are not covered by this module.",
       "gcc-not-covered: Sovereign IQ does not yet cover Saudi Arabia, the United Arab Emirates, Qatar or other Middle East and Africa jurisdictions. For these markets, take local legal advice.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
-      "asked": 23,
-      "answered": 23,
+      "asked": 26,
+      "answered": 26,
       "notInScope": [
         "OPS-06",
         "REL-05",
@@ -1460,7 +1467,9 @@
         "AIR-05",
         "AIR-06",
         "AIR-08",
-        "AIR-09"
+        "AIR-09",
+        "BFSI-03",
+        "BFSI-05"
       ],
       "notApplicable": [],
       "unknown": [],
@@ -1469,14 +1478,6 @@
       "pillarsNotRated": [],
       "adviceOnly": [],
       "overlaysNotApplied": [
-        {
-          "kind": "industry",
-          "value": "bfsi"
-        },
-        {
-          "kind": "region",
-          "value": "sa"
-        },
         {
           "kind": "region",
           "value": "ae"
@@ -4657,7 +4658,10 @@
       "Critical 9 SEC-07 [aws] unknown",
       "Medium 3 SEC-12 [aws] level 2",
       "Medium 3 REL-03 [aws] level 2",
+      "Medium 3 REL-04 [aws] level 3",
       "Medium 2 OPS-02 [aws] level 2",
+      "Medium 2 BFSI-01 [aws] level 2",
+      "Medium 2 BFSI-04 [aws] level 2",
       "Medium 2 SEC-01 [aws] level 2",
       "Medium 2 PERF-01 [aws] level 2",
       "Medium 2 COST-01 [aws] level 2",
@@ -4671,27 +4675,30 @@
       "OPS-07 [aws] 3 document",
       "SEC-09 [aws] 3 document",
       "REL-01 [aws] 3 document",
-      "REL-04 [aws] 3 document",
       "PERF-03 [aws] 3 document",
       "COST-03 [aws] 3 document",
       "SUS-05 [aws] 3 document",
       "AUTO-03 [aws] 3 document",
       "AUTO-08 [aws] 2 stated",
       "AIR-02 [aws] 3 document",
-      "AIR-07 [aws] 3 document"
+      "AIR-07 [aws] 3 document",
+      "BFSI-02 [aws] 3 document"
     ],
     "reportedNotEvidenced": [],
     "advice": [],
     "readyForClient": true,
     "notices": [
       "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
-      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; European Union; United Kingdom): scores, targets and findings are the same for every industry and region.",
-      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
+      "overlay-applied: The banking, financial services and insurance overlay is applied for European Union and United Kingdom. It raises targets where a cited clause requires more, marks findings with the clauses they relate to, and adds 3 controls. Scores are not changed. A control that helps meet a clause does not by itself meet it.",
+      "overlay-assumed: Some regimes are applied because the entity type or supervisor was not given: EBA Guidelines on third-party risk management (non-ICT services); UK operational resilience (PRA SS1/21, FCA PS21/3 / SYSC 15A); PRA SS2/21 Outsourcing and third party risk management; PCI DSS v4.0.1. Confirm the entity type and supervisors to narrow the list.",
+      "overlay-draft: The banking, financial services and insurance overlay is a draft awaiting review of its regulatory text; client editions are internal pilots until it is released.",
+      "overlay-not-assessed: Not assessed in this edition: FCA SYSC 8 outsourcing rules, and the critical third parties regime (which binds the designated providers, not the firm); NIS2 for financial entities (DORA applies as the more specific law); Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses; Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA). Take local advice for these.",
+      "coverage: Regulatory and industry requirements are assessed only where an overlay is applied, and only for the regimes and markets the coverage statement names; elsewhere they are not assessed. Oman, Bahrain and Kuwait are not covered by this module.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
-      "asked": 23,
-      "answered": 23,
+      "asked": 26,
+      "answered": 26,
       "notInScope": [
         "OPS-06",
         "REL-05",
@@ -4744,7 +4751,9 @@
         "AIR-05",
         "AIR-06",
         "AIR-08",
-        "AIR-09"
+        "AIR-09",
+        "BFSI-03",
+        "BFSI-05"
       ],
       "notApplicable": [],
       "unknown": [
@@ -4754,20 +4763,7 @@
       "pillarsNotAssessed": [],
       "pillarsNotRated": [],
       "adviceOnly": [],
-      "overlaysNotApplied": [
-        {
-          "kind": "industry",
-          "value": "bfsi"
-        },
-        {
-          "kind": "region",
-          "value": "eu"
-        },
-        {
-          "kind": "region",
-          "value": "uk"
-        }
-      ],
+      "overlaysNotApplied": [],
       "heuristics": [
         "CLM-WAF-002",
         "CLM-WAF-003",
@@ -5640,7 +5636,10 @@
       "AUTO-01 [aws] 3 stated",
       "AUTO-03 [aws] 3 stated",
       "AUTO-08 [aws] 3 stated",
-      "AIR-02 [aws] 3 stated"
+      "AIR-02 [aws] 3 stated",
+      "BFSI-01 [aws] 3 stated",
+      "BFSI-02 [aws] 3 stated",
+      "BFSI-04 [aws] 3 stated"
     ],
     "reportedNotEvidenced": [
       "OPS-07 [aws] 3",
@@ -5659,14 +5658,16 @@
     "readyForClient": true,
     "notices": [
       "not-a-compliance-verdict: This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
-      "overlays-not-applied: Industry and regional overlays are recorded but not yet applied (Banking, financial services and insurance; Saudi Arabia): scores, targets and findings are the same for every industry and region.",
-      "coverage: Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
-      "gcc-not-covered: Sovereign IQ does not yet cover Saudi Arabia, the United Arab Emirates, Qatar or other Middle East and Africa jurisdictions. For these markets, take local legal advice.",
+      "overlay-applied: The banking, financial services and insurance overlay is applied for Saudi Arabia. It raises targets where a cited clause requires more, marks findings with the clauses they relate to, and adds 3 controls. Scores are not changed. A control that helps meet a clause does not by itself meet it.",
+      "overlay-assumed: Some regimes are applied because the entity type or supervisor was not given: SAMA Cyber Security Framework; SAMA Business Continuity Management Framework; SAMA Rules on Outsourcing; SAMA Financial Entities Ethical Red Teaming Framework; NCA Essential Cybersecurity Controls (ECC-2:2024); NCA Cloud Cybersecurity Controls (CCC-2:2024); PCI DSS v4.0.1. Confirm the entity type and supervisors to narrow the list.",
+      "overlay-draft: The banking, financial services and insurance overlay is a draft awaiting review of its regulatory text; client editions are internal pilots until it is released.",
+      "overlay-not-assessed: Not assessed in this edition: CST Cloud Computing Regulatory Framework, and the National Data Management Office's data localisation rules; Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses; Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA). Take local advice for these.",
+      "coverage: Regulatory and industry requirements are assessed only where an overlay is applied, and only for the regimes and markets the coverage statement names; elsewhere they are not assessed. Oman, Bahrain and Kuwait are not covered by this module.",
       "indicative: Executive mode: an indicative view from 20 core-posture questions covering 45% of the control weight a workshop would assess; AI readiness: 3 questions. Confidence cannot exceed Medium."
     ],
     "coverage": {
-      "asked": 23,
-      "answered": 23,
+      "asked": 26,
+      "answered": 26,
       "notInScope": [
         "OPS-06",
         "REL-05",
@@ -5719,7 +5720,9 @@
         "AIR-05",
         "AIR-06",
         "AIR-08",
-        "AIR-09"
+        "AIR-09",
+        "BFSI-03",
+        "BFSI-05"
       ],
       "notApplicable": [
         {
@@ -5742,16 +5745,7 @@
         }
       ],
       "adviceOnly": [],
-      "overlaysNotApplied": [
-        {
-          "kind": "industry",
-          "value": "bfsi"
-        },
-        {
-          "kind": "region",
-          "value": "sa"
-        }
-      ],
+      "overlaysNotApplied": [],
       "heuristics": [
         "CLM-WAF-002",
         "CLM-WAF-003",

@@ -136,12 +136,17 @@ export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqRe
   const appendices = brief ? [] : ['findings', 'alignment', 'execution', 'calculation', 'assumptions', 'sources'];
   const overlays = result.coverage.overlaysNotApplied.length > 0;
   const gcc = result.notices.some(n => n.id === 'gcc-not-covered');
+  // W5: with an overlay applied, coverage is stated by the overlay notices instead of "not assessed".
+  const applied = !!result.overlay?.applied;
+  const notAssessed = result.notices.some(n => n.id === 'overlay-not-assessed');
   const closed = view === 'client' && clientIssueBlockers(result).length > 0;
   const items = result.delivery.items;
   return runReportChecks(doc, view, {
     requiredSections: [...body, ...appendices, ...(view === 'consultant' ? ['sow', 'consultant'] : [])],
     requiredNotices: [
-      'not a compliance verdict', 'LTM planning estimates', 'Regulatory and industry requirements are not assessed', 'Oman, Bahrain and Kuwait are not covered by this module',
+      'not a compliance verdict', 'LTM planning estimates', 'Oman, Bahrain and Kuwait are not covered by this module',
+      ...(applied ? ['Regulatory and industry requirements are assessed only where an overlay is applied', 'overlay is applied for', 'Scores are not changed'] : ['Regulatory and industry requirements are not assessed']),
+      ...(notAssessed ? ['Not assessed in this edition'] : []),
       'Public cloud only', 'data protection rights',
       ...(brief ? ['Indicative view'] : []), ...(overlays ? ['Recorded but not applied'] : []), ...(gcc ? ['take local legal advice'] : []),
       ...(items.some(i => i.beyondHorizon) ? ['Beyond month 18'] : []), ...(closed ? [PILOT_MARK] : [])

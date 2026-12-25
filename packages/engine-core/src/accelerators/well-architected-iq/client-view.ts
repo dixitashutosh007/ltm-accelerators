@@ -9,6 +9,7 @@
  * insufficient, each control's levels and gap are withheld too (R10); the W4 PDF follows the same rule.
  * W3a: cloud data is for the consultant (E3, E4, E8), so the client view carries none of it: no cloudData section and
  * no cloud-data notes on findings.
+ * W5: the claim ids behind overlay clauses and regimes are removed (consultant edition only).
  */
 import type { WaiqResult, Finding } from './evaluate';
 
@@ -36,6 +37,9 @@ export function clientView(result: WaiqResult): WaiqClientResult {
   const out = strip(result);
   const aiId = 'AIR';
   out.findings = out.findings.map((f: any) => Object.fromEntries(Object.entries(f).filter(([k]) => !(CLIENT_REMOVED_FINDING_FIELDS as readonly string[]).includes(k))));
+  // W5 (W5-DESIGN section 8): claim ids behind each clause are for the consultant edition.
+  out.findings = out.findings.map((f: any) => (f.regulatory ? { ...f, regulatory: f.regulatory.map(({ claims, ...r }: any) => r) } : f));
+  if (out.overlay) out.overlay = { ...out.overlay, regimes: out.overlay.regimes.map(({ claims, ...r }: any) => r) };
   if (!result.overall.sufficient) {
     out.overall = {
       ...out.overall, score: null, confidence: null, lowestPillars: null, belowTarget: [], capped: [],

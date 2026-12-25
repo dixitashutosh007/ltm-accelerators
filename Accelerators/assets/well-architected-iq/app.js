@@ -79,7 +79,17 @@
 
   /* ------------------------------ question plan ----------------------------- */
 
-  function asked() { return schema.plans[state.setup.mode + '/' + state.setup.scope][state.setup.aiUse]; }
+  /** The industry overlay that applies (W5): its industry, and at least one region it assesses. */
+  function overlayOf(setup) {
+    return (schema.overlays || []).filter(function (o) {
+      return o.industry === setup.industry && (setup.regions || []).some(function (r) { return o.assessedRegions.indexOf(r) >= 0; });
+    })[0] || null;
+  }
+  function asked() {
+    var key = state.setup.mode + '/' + state.setup.scope;
+    var o = overlayOf(state.setup);
+    return schema.plans[key][state.setup.aiUse].concat(o ? o.plans[key] : []);
+  }
   function pillarsAsked() {
     var ids = asked();
     return schema.pillars.filter(function (p) { return ids.some(function (q) { return C[Q[q].control].pillar === p.id; }); });
@@ -128,6 +138,7 @@
     if (state.setup.cloudShares) setup.cloudShares = state.setup.cloudShares;
     if (state.setup.industry) setup.industry = state.setup.industry;
     if (state.setup.regions && state.setup.regions.length) setup.regions = state.setup.regions.slice();
+    if (state.setup.bfsi && state.setup.industry === 'bfsi') setup.bfsi = state.setup.bfsi;
     var body = { setup: setup, answers: out };
     var bundles = Object.keys(state.bundles || {}).filter(function (c) { return state.setup.clouds.indexOf(c) >= 0; }).map(function (c) { return state.bundles[c]; });
     if (bundles.length) body.bundles = bundles;
@@ -282,6 +293,19 @@
         return h('label', null, h('input', { type: 'radio', name: name, value: k, checked: k === checked }), typeof map[k] === 'string' ? map[k] : map[k].label);
       }));
     };
+    /** The BFSI overlay's set-up answers (W5): asked only for that industry, never scored. */
+    var bfsiSetup = function () {
+      var o = (schema.overlays || []).filter(function (x) { return x.industry === 'bfsi'; })[0];
+      if (!o) return null;
+      var map = function (xs) { var m = {}; xs.forEach(function (x) { m[x.id] = x.label; }); return m; };
+      return h('fieldset', { id: 'bfsi-setup', hidden: true }, h('legend', null, 'Banking, financial services and insurance'),
+        h('p', { class: 'hint small' }, 'Used to choose the regimes. Leave a question blank, or choose Not known, and every regime for the market is applied and marked as assumed.'),
+        h('p', { class: 'small' }, 'Entity type'), checks('bfsiEntity', map(o.setup.entityTypes)),
+        h('p', { class: 'small' }, 'Supervisors'), checks('bfsiSupervisor', map(o.setup.supervisors)),
+        h('p', { class: 'small' }, 'Card data in the cloud'), h('div', { class: 'choice-row' }, [{ id: '', label: 'Not answered' }].concat(o.setup.cardData).map(function (x) {
+          return h('label', null, h('input', { type: 'radio', name: 'bfsiCard', value: x.id, checked: x.id === '' }), x.label);
+        })));
+    };
     var checks = function (name, map) {
       return h('div', { class: 'choice-row' }, Object.keys(map).map(function (k) { return h('label', null, h('input', { type: 'checkbox', name: name, value: k }), map[k]); }));
     };
@@ -303,9 +327,12 @@
         h('div', { class: 'choice-row' }, schema.aiProfile.options.concat([{ id: 'unknown', label: 'Not known', effect: schema.aiProfile.unknownEffect }]).map(function (o) {
           return h('label', { title: o.effect }, h('input', { type: 'radio', name: 'aiUse', value: o.id, checked: o.id === 'production' }), o.label);
         }))),
-      h('div', { class: 'field' }, h('label', { for: 'industry' }, 'Industry (recorded; overlays arrive later)'),
-        h('select', { id: 'industry', name: 'industry' }, h('option', { value: '' }, 'Not recorded'), Object.keys(INDUSTRY).map(function (k) { return h('option', { value: k }, INDUSTRY[k]); }))),
-      h('fieldset', null, h('legend', null, 'Markets (recorded; overlays arrive later)'), checks('regions', REGION)),
+      h('div', { class: 'field' }, h('label', { for: 'industry' }, 'Industry'),
+        h('p', { class: 'hint' }, 'Banking, financial services and insurance applies an overlay in the EU, the UK, the US and Saudi Arabia (draft). Other industries are recorded only.'),
+        h('select', { id: 'industry', name: 'industry', onchange: function (e) { var b = document.getElementById('bfsi-setup'); if (b) b.hidden = e.target.value !== 'bfsi'; } },
+          h('option', { value: '' }, 'Not recorded'), Object.keys(INDUSTRY).map(function (k) { return h('option', { value: k }, INDUSTRY[k]); }))),
+      h('fieldset', null, h('legend', null, 'Markets'), checks('regions', REGION)),
+      bfsiSetup(),
       h('div', { id: 'setup-errors' }),
       h('div', { class: 'actions' },
         h('button', { type: 'submit', class: 'btn primary' }, 'Start assessment'),
@@ -347,12 +374,24 @@
       preparedBy: String(fd.get('preparedBy') || '').trim(),
       reviewedBy: String(fd.get('reviewedBy') || '').trim(),
       logo: null,
-      setup: { mode: fd.get('mode'), scope: fd.get('scope'), clouds: clouds, aiUse: fd.get('aiUse'), cloudShares: shares, industry: fd.get('industry') || null, regions: fd.getAll('regions') },
+      setup: { mode: fd.get('mode'), scope: fd.get('scope'), clouds: clouds, aiUse: fd.get('aiUse'), cloudShares: shares, industry: fd.get('industry') || null, regions: fd.getAll('regions'), bfsi: bfsiOf(fd) },
       answers: {}, step: null, result: null, view: 'consultant', errors: null
     };
     state.step = pillarsAsked()[0].id;
     render('step-h');
     announce('Assessment started: ' + asked().length + ' questions.');
+  }
+
+  /** The BFSI set-up answers from the form; empty answers are left out (the server applies every regime and says so). */
+  function bfsiOf(fd) {
+    if (fd.get('industry') !== 'bfsi') return null;
+    var sup = fd.getAll('bfsiSupervisor');
+    if (sup.indexOf('unknown') >= 0) sup = ['unknown'];
+    var b = {};
+    if (fd.getAll('bfsiEntity').length) b.entityTypes = fd.getAll('bfsiEntity');
+    if (sup.length) b.supervisors = sup;
+    if (fd.get('bfsiCard')) b.cardData = fd.get('bfsiCard');
+    return b;
   }
 
   function errorList(title, items) {
@@ -772,7 +811,8 @@
           r.coverage.notInScope.length ? h('li', null, 'Not in ' + r.scope + ' scope: ' + r.coverage.notInScope.join(', ') + '.') : null,
           r.coverage.notApplicable.map(function (n) { return h('li', null, 'Not applicable: ' + controlName(n.control) + (n.rationale ? ' (' + n.rationale + ')' : '') + '.'); }),
           r.coverage.pillarsNotAssessed.map(function (p) { return h('li', null, p.pillar + ' not assessed: ' + p.reason + '.'); }),
-          r.coverage.overlaysNotApplied.length ? h('li', null, 'Recorded but not yet applied (industry and market overlays arrive in a later phase): ' + r.coverage.overlaysNotApplied.map(function (o) { return o.kind === 'industry' ? INDUSTRY[o.value] : REGION[o.value]; }).join(', ') + '.') : null,
+          r.overlay && r.overlay.applied ? h('li', null, 'Overlay applied: ' + r.overlay.regimes.map(function (g) { return g.name + (g.basis === 'assumed' ? ' (assumed)' : ''); }).join('; ') + '. Scores are not changed.') : null,
+          r.coverage.overlaysNotApplied.length ? h('li', null, 'Recorded but not applied: ' + r.coverage.overlaysNotApplied.map(function (o) { return o.kind === 'industry' ? INDUSTRY[o.value] : REGION[o.value]; }).join(', ') + '.') : null,
           h('li', null, 'Scores are on a 0 to 4 maturity scale; Unknown and unanswered controls count as 0. A weak critical control holds its pillar down. Confidence reflects how the answers are known. Scoring constants are LTM heuristics (' + r.coverage.heuristics.join(', ') + ').')))
     ]);
   }
@@ -819,6 +859,7 @@
       schema = await res.json();
       schema.questions.forEach(function (q) { Q[q.id] = q; });
       schema.controls.forEach(function (c) { C[c.id] = c; });
+      (schema.overlays || []).forEach(function (o) { o.questions.forEach(function (q) { Q[q.id] = q; }); o.controls.forEach(function (c) { C[c.id] = c; }); });
     } catch (e) {
       clear(app); app.appendChild(h('p', { class: 'notice error' }, 'Well-Architected IQ could not load its questions. Reload the page to try again.'));
       return;

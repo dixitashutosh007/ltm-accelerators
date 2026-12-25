@@ -93,16 +93,18 @@ describe('Well-Architected IQ reference scenarios (golden outputs)', () => {
     expect(r.coverage.asked).toBe(57 - 8);
   });
 
-  it('WS4 asks the 23 executive questions, lists the rest and records the overlay as not applied', () => {
+  it('WS4 asks the 23 executive questions, lists the rest, applies the BFSI overlay for Saudi Arabia and records the UAE as not applied', () => {
     const input = SCENARIOS['WS4 executive mode, estate, GCC bank'];
     const r = evaluateWellArchitectedIq(input);
     expect(questionPlan({ mode: 'executive', scope: 'estate', aiUse: 'production' }).asked).toHaveLength(23);
-    expect(r.notices.map(n => n.id)).toEqual(['not-a-compliance-verdict', 'overlays-not-applied', 'coverage', 'gcc-not-covered', 'indicative']);
+    expect(r.notices.map(n => n.id)).toEqual(['not-a-compliance-verdict', 'overlay-applied', 'overlay-assumed', 'overlay-draft', 'overlays-not-applied', 'overlay-not-assessed', 'coverage', 'gcc-not-covered', 'indicative']);
     expect(r.overall.indicative).toBe(true);
     expect(r.overall.coverageShare).toBeLessThan(0.5);
-    expect(r.coverage.notInMode.length + r.coverage.asked + r.coverage.adviceOnly.length).toBe(64);
+    // 64 catalogue controls plus the five BFSI overlay controls (W5): three asked in executive estate mode, two not in mode.
+    expect(r.coverage.notInMode.length + r.coverage.asked + r.coverage.adviceOnly.length).toBe(69);
+    expect(r.overlay).toMatchObject({ id: 'bfsi', applied: true, markets: ['sa'], controls: ['BFSI-01', 'BFSI-02', 'BFSI-04'] });
     expect(r.pillars.every(p => p.weakestCloud === null), 'equal clouds name no weakest cloud').toBe(true);
-    expect(r.coverage.overlaysNotApplied).toEqual([{ kind: 'industry', value: 'bfsi' }, { kind: 'region', value: 'sa' }, { kind: 'region', value: 'ae' }]);
+    expect(r.coverage.overlaysNotApplied).toEqual([{ kind: 'region', value: 'ae' }]);
   });
 
   it('WS5 all Unknown: every pillar at 0 with Low confidence, and the headline reads insufficient information', () => {
@@ -591,7 +593,8 @@ describe('Well-Architected IQ scenario review decisions', () => {
     const code = /\b(CAL|SCN)-[A-Z]{3}-\d+|\b(STL|CML|RES|FIN|SCL)-\d+|\b[KDV]\d{1,2}\b/;
     for (const [name, r] of all()) {
       const { coverage, ...rest } = r;   // coverage.heuristics lists claim ids, which are not review codes
-      expect(JSON.stringify(rest), name).not.toMatch(code);
+      // Claim ids (CLM-RES-040) cite overlay clauses (W5); they are not review codes either.
+      expect(JSON.stringify(rest).replace(/CLM-[A-Z]+-\d+/g, ''), name).not.toMatch(code);
     }
     const ws19 = evaluateWellArchitectedIq(SCENARIOS['WS19 the client cannot say whether AI is in use']);
     expect(ws19.findings[0].nextStep).toMatch(/^Establish which AI services and tools are in use/);
@@ -640,7 +643,9 @@ describe('Well-Architected IQ scenario review decisions', () => {
   it('V8: notice text comes from the rules file, and the overlay notice names industries and regions in full', () => {
     const r = evaluateWellArchitectedIq(SCENARIOS['WS4 executive mode, estate, GCC bank']);
     expect(r.notices[0].text).toBe((RULES as any).notices.verdict);
-    expect(r.notices.find(n => n.id === 'overlays-not-applied')!.text).toMatch(/\(Banking, financial services and insurance; Saudi Arabia; United Arab Emirates\)/);
+    // W5: the BFSI overlay applies in Saudi Arabia; the UAE stays recorded, not applied.
+    expect(r.notices.find(n => n.id === 'overlays-not-applied')!.text).toBe('Recorded but not applied (United Arab Emirates): no overlay requirement is applied for these.');
+    expect(r.notices.find(n => n.id === 'overlay-applied')!.text).toMatch(/^The banking, financial services and insurance overlay is applied for Saudi Arabia\. .* adds 3 controls\. Scores are not changed\./);
     expect(r.notices.find(n => n.id === 'indicative')!.text).toMatch(/^Executive mode: an indicative view from 20 core-posture questions covering \d+% .*; AI readiness: 3 questions\./);
     for (const [name, x] of all()) expect(JSON.stringify(x.notices), name).not.toMatch(/\{\w+\}|undefined/);
   });

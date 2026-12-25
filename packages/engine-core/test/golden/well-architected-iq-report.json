@@ -498,8 +498,10 @@
         "OPS-01@aws+azure",
         "PERF-01@aws+azure",
         "SEC-02@aws+azure",
+        "BFSI-01@aws+azure",
         "SEC-01@aws+azure",
-        "AIR-02@aws+azure"
+        "AIR-02@aws+azure",
+        "BFSI-02@aws+azure"
       ],
       "later": [
         "PERF-03@aws+azure",
@@ -519,11 +521,13 @@
       "F-09 OPS-01@aws+azure S m4",
       "F-10 PERF-01@aws+azure S m4",
       "F-11 SEC-02@aws+azure M m4",
-      "F-12 SEC-01@aws+azure M m4",
-      "F-13 AIR-02@aws+azure M m4",
-      "F-14 PERF-03@aws+azure S m10",
-      "F-15 SUS-01@aws+azure S m10",
-      "F-16 SUS-05@aws+azure S m10"
+      "F-12 BFSI-01@aws+azure M m4",
+      "F-13 SEC-01@aws+azure M m4",
+      "F-14 AIR-02@aws+azure M m4",
+      "F-15 BFSI-02@aws+azure L m4 after REL-01@aws+azure",
+      "F-16 PERF-03@aws+azure S m10",
+      "F-17 SUS-01@aws+azure S m10",
+      "F-18 SUS-05@aws+azure S m10"
     ],
     "capacity": [],
     "executionGaps": [],
@@ -538,9 +542,9 @@
       "REF.RESILIENCE_IQ",
       "REF.SOVEREIGN_IQ"
     ],
-    "backlogRows": 32,
+    "backlogRows": 36,
     "clientReady": true,
-    "summary": "Example Client's cloud estate on AWS and Microsoft Azure was assessed in executive mode on 2026-12-21: 23 of 23 asked controls answered with a level; 16 findings."
+    "summary": "Example Client's cloud estate on AWS and Microsoft Azure was assessed in executive mode on 2026-12-21: 26 of 26 asked controls answered with a level; 18 findings."
   },
   "WS5 every answer Unknown": {
     "sections": [
@@ -1160,9 +1164,12 @@
       ],
       "next": [
         "SEC-12@aws",
+        "BFSI-04@aws",
         "PERF-01@aws",
         "REL-03@aws",
+        "REL-04@aws",
         "OPS-02@aws",
+        "BFSI-01@aws",
         "SEC-01@aws",
         "COST-01@aws",
         "AIR-03@aws",
@@ -1176,14 +1183,17 @@
       "F-01 SEC-07@aws find out m1",
       "F-02 SEC-02@aws M m1",
       "F-03 SEC-12@aws S m4",
-      "F-04 PERF-01@aws S m4",
-      "F-05 REL-03@aws M m4",
-      "F-06 OPS-02@aws M m4",
-      "F-07 SEC-01@aws M m4",
-      "F-08 COST-01@aws M m4",
-      "F-09 AIR-03@aws M m4",
-      "F-10 AUTO-01@aws L m4",
-      "F-11 SUS-01@aws S m10"
+      "F-04 BFSI-04@aws S m6 after BFSI-01@aws",
+      "F-05 PERF-01@aws S m4",
+      "F-06 REL-03@aws M m4",
+      "F-07 REL-04@aws M m4",
+      "F-08 OPS-02@aws M m4",
+      "F-09 BFSI-01@aws M m4",
+      "F-10 SEC-01@aws M m4",
+      "F-11 COST-01@aws M m4",
+      "F-12 AIR-03@aws M m4",
+      "F-13 AUTO-01@aws L m4",
+      "F-14 SUS-01@aws S m10"
     ],
     "capacity": [],
     "executionGaps": [],
@@ -1191,16 +1201,16 @@
       "Find out how encryption keys are managed for sensitive data",
       "Require central sign-in with phishing-resistant MFA for everyone in the cloud",
       "Block public access to storage by default everywhere",
-      "Set performance targets for every critical user journey",
-      "Fund isolated, retention-locked backups with yearly restore tests"
+      "Make the supervisor's notice or approval a gate before any material workload moves to the cloud",
+      "Set performance targets for every critical user journey"
     ],
     "routes": [
       "REF.RESILIENCE_IQ",
       "REF.SOVEREIGN_IQ"
     ],
-    "backlogRows": 11,
+    "backlogRows": 14,
     "clientReady": true,
-    "summary": "Example Client's cloud estate on AWS was assessed in executive mode on 2026-12-21: 22 of 23 asked controls answered with a level, 1 Unknown; 11 findings."
+    "summary": "Example Client's cloud estate on AWS was assessed in executive mode on 2026-12-21: 25 of 26 asked controls answered with a level, 1 Unknown; 14 findings."
   },
   "WS15 untested recovery: restores and DR at level 1, the rest strong with documents": {
     "sections": [
@@ -1448,7 +1458,7 @@
     ],
     "backlogRows": 0,
     "clientReady": true,
-    "summary": "Example Client's cloud estate on AWS was assessed in executive mode on 2026-12-21: 23 of 23 asked controls answered with a level; 0 findings."
+    "summary": "Example Client's cloud estate on AWS was assessed in executive mode on 2026-12-21: 26 of 26 asked controls answered with a level; 0 findings."
   },
   "WS18 AI in production without an AI inventory or governance": {
     "sections": [

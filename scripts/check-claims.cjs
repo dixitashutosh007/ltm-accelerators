@@ -38,6 +38,8 @@ const RESILIENCE_REGISTRY = ['obligations.json', 'question-basis.json', 'assumpt
 const WAIQ_CATALOGUE = ['pillars.json', 'controls.json', 'questions.json', 'mappings.json', 'delivery.json'].map(f => `packages/engine-core/src/accelerators/well-architected-iq/catalogue/${f}`);
 // Well-Architected IQ scoring rules: their reasons, next steps and notice text reach the result (scenario review V8).
 const WAIQ_RULES = 'packages/engine-core/src/accelerators/well-architected-iq/engine-rules.json';
+// Well-Architected IQ W5 overlays: regimes, clause mappings, controls and notices reach the result and the report.
+const WAIQ_OVERLAYS = ['bfsi.json'].map(f => `packages/engine-core/src/accelerators/well-architected-iq/overlays/${f}`);
 // Extra phrases banned in Well-Architected IQ text only: its scores are not a compliance verdict (V8). Other accelerators
 // may say "non-compliant" of a resource, so these are not in the shared list.
 const WAIQ_BANNED = [/\bnon-?compliant\b/i, /\bmeets the requirements of\b/i, /\bcompliant\b/i];
@@ -48,6 +50,7 @@ const REFERENCING_FILES = [
   ...SHARED_CATALOGUES,
   ...RESILIENCE_REGISTRY,
   ...WAIQ_CATALOGUE,
+  ...WAIQ_OVERLAYS,
   'docs/cio-readiness/resilience-iq/design/decision-matrix.json'
 ];
 // Client-facing files checked for banned phrases (decision D8 / plan S2 item 7). Add pages as they are rebuilt.
@@ -58,6 +61,7 @@ const LANGUAGE_CHECKED = [
   ...SHARED_CATALOGUES,
   ...RESILIENCE_REGISTRY,
   ...WAIQ_CATALOGUE,
+  ...WAIQ_OVERLAYS,
   WAIQ_RULES
 ];
 // One list, shared with the report checks at report time (packages/engine-core/src/report-checks, R5).
@@ -109,7 +113,7 @@ function checkClaims({ today = new Date().toISOString().slice(0, 10), register: 
     if (text === null) continue;
     for (const re of BANNED) { const m = text.match(re); if (m) fail('language', `${f}: banned phrase "${m[0]}"`); }
   }
-  for (const f of [...WAIQ_CATALOGUE, WAIQ_RULES]) {
+  for (const f of [...WAIQ_CATALOGUE, ...WAIQ_OVERLAYS, WAIQ_RULES]) {
     const text = fileText(f);
     if (text === null) continue;
     for (const re of WAIQ_BANNED) { const m = text.match(re); if (m) fail('language', `${f}: banned phrase "${m[0]}"`); }
