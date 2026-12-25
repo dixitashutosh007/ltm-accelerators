@@ -2164,25 +2164,26 @@
       ],
       "kind": "regulation",
       "jurisdiction": "UK",
-      "statement": "The Cyber Security and Resilience (Network and Information Systems) Bill (Bill 4035) completed its Lords stages on 2 November 2026 (third reading). The Commons considered the Lords amendments on 24 November 2026 and disagreed with some of them; on 7 December 2026 the Lords considered the Commons reasons and the Bill returned to the Commons with a Lords non-insistence and amendment in lieu (printed as Bill 201, 8 December 2026). The Commons has not yet considered it (no sitting date on 10 December 2026). A carry-over motion of 4 November 2026 means the Bill lapses at the end of 29 April 2027 if not passed. It had not received Royal Assent as of 10 December 2026.",
+      "statement": "The Cyber Security and Resilience (Network and Information Systems) Bill (Bill 4035) completed its Lords stages on 2 November 2026 (third reading). After exchanges between the Houses (Commons consideration of Lords amendments on 24 November 2026, Lords non-insistence and amendment in lieu on 7 December 2026, printed as Bill 201), the Commons agreed Lords Amendment 107B on 14 December 2026 (reported), so both Houses have agreed the text. No Royal Assent had been found as of 25 December 2026, so the Bill is not yet an Act; it becomes law on Royal Assent, and most duties start on dates set later by regulations.",
       "source": {
         "url": "https://bills.parliament.uk/bills/4035",
         "title": "UK Parliament: Cyber Security and Resilience (Network and Information Systems) Bill, stages and news (Bills API)",
         "article": "Bill 4035; stages 1R to Commons consideration of Lords amendments",
         "secondaryUrls": [
           "https://bills-api.parliament.uk/api/v1/Bills/4035/Stages",
-          "https://bills-api.parliament.uk/api/v1/Bills/4035/NewsArticles",
-          "https://www.parliament.uk/business/news/2026/august-2026/cyber-security-and-resilience-bill-house-of-lords-committee-stage/"
+          "https://www.parliament.uk/business/news/2026/december-2026/cyber-security-and-resilience-network-and-information-systems-bill-returns-to-the-lords/",
+          "https://commonslibrary.parliament.uk/research-briefings/cbp-10442/",
+          "https://www.cliffordchance.com/briefings/2026/12/the-uks-expanded-cyber-resilience-regime-takes-its-final-shape-are-you-ready.html"
         ]
       },
-      "verification": "V",
-      "checkedOn": "2026-12-10",
+      "verification": "S",
+      "checkedOn": "2026-12-25",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-12-10",
-      "nextReview": "2026-12-24",
-      "notes": "Re-read 10 Dec 2026 from the UK Parliament Bills API: Bill record isAct false, isDefeated false, billWithdrawn null, currentHouse Commons, current stage \"Consideration of Lords amendments\" (no sittings), lastUpdate 8 Dec 2026; Stages lists Commons programme motion and consideration of Lords amendments 24 Nov 2026 and Lords \"Consideration of Commons amendments and / or reasons\" 7 Dec 2026; Publications list \"HL Bill 68 Commons Disagreement and Reasons\" (25 Nov 2026) and \"Bill 201 2026-27 Lords Non-Insistence and Amendment in Lieu\" (8 Dec 2026). The amended text sits on publications.parliament.uk, which was not read. Next review 24 Dec 2026 (Commons consideration and possible Royal Assent). Earlier note (6 Nov 2026): Volatile (D8). Read 6 Nov 2026 from the UK Parliament Bills API (bills-api.parliament.uk, the data behind bills.parliament.uk, which returns 403 to scripted fetches): Stages lists Lords 1st reading 17 Jun, 2nd reading 14 Jul, committee 1, 3 and 7 Sep, report stage 26 Oct, 3rd reading 2 Nov, Commons carry-over motion 4 Nov 2026 and 'Consideration of Lords amendments' with no sitting; Bill record: isAct false, isDefeated false, billWithdrawn null, currentHouse Commons, last update 5 Nov 2026. The News item quotes the carry-over motion (lapse date 29 April 2027 instead of 11 November 2026). Lords amendments are printed as Bill 175 (3 Nov 2026) but publications.parliament.uk is behind a bot challenge, so the amended text was not read. Corrects the 23 Oct statement, which gave report stage as scheduled. Next review 20 Nov 2026 (Commons consideration and possible Royal Assent). Check legislation.gov.uk for a 2026 Act before any quotation."
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-01-08",
+      "notes": "Re-checked 25 Dec 2026. bills.parliament.uk and bills-api.parliament.uk are blocked from this session (proxy 403 / DNS failure), so the Bill record could not be re-read and verification moves from V to S. Search results (25 Dec 2026) consistently report that the Commons agreed Lords Amendment 107B without a division on 14 December 2026, ending ping-pong (qncnews.com and wisevoter.com, 15 Dec 2026; theintelligent.co.uk), and a Clifford Chance briefing (Dec 2026) says the reforms have taken their final legislative shape and Royal Assent is imminent. No source found reports Royal Assent (one service page claiming it does not stand up). The 4 Nov 2026 carry-over lapse date (end of 29 April 2027) is dropped from the statement: once both Houses agreed the text it no longer governs the outcome. Stages up to 7 Dec 2026 remain as read from the Bills API on 10 Dec 2026. To restore V: read the Bills API Stages and Bill record (isAct, Royal Assent date) or legislation.gov.uk for the Act and its chapter number. Next review 8 Jan 2027 (Royal Assent expected). Earlier note (10 Dec 2026): Re-read 10 Dec 2026 from the UK Parliament Bills API: Bill record isAct false, isDefeated false, billWithdrawn null, currentHouse Commons, current stage \"Consideration of Lords amendments\" (no sittings), lastUpdate 8 Dec 2026; Stages lists Commons programme motion and consideration of Lords amendments 24 Nov 2026 and Lords \"Consideration of Commons amendments and / or reasons\" 7 Dec 2026; Publications list \"HL Bill 68 Commons Disagreement and Reasons\" (25 Nov 2026) and \"Bill 201 2026-27 Lords Non-Insistence and Amendment in Lieu\" (8 Dec 2026). The amended text sits on publications.parliament.uk, which was not read. Next review 24 Dec 2026 (Commons consideration and possible Royal Assent). Earlier note (6 Nov 2026): Volatile (D8). Read 6 Nov 2026 from the UK Parliament Bills API (bills-api.parliament.uk, the data behind bills.parliament.uk, which returns 403 to scripted fetches): Stages lists Lords 1st reading 17 Jun, 2nd reading 14 Jul, committee 1, 3 and 7 Sep, report stage 26 Oct, 3rd reading 2 Nov, Commons carry-over motion 4 Nov 2026 and 'Consideration of Lords amendments' with no sitting; Bill record: isAct false, isDefeated false, billWithdrawn null, currentHouse Commons, last update 5 Nov 2026. The News item quotes the carry-over motion (lapse date 29 April 2027 instead of 11 November 2026). Lords amendments are printed as Bill 175 (3 Nov 2026) but publications.parliament.uk is behind a bot challenge, so the amended text was not read. Corrects the 23 Oct statement, which gave report stage as scheduled. Next review 20 Nov 2026 (Commons consideration and possible Royal Assent). Check legislation.gov.uk for a 2026 Act before any quotation."
     },
     {
       "id": "CLM-SOV-097",
@@ -2191,24 +2192,26 @@
       ],
       "kind": "regulation",
       "jurisdiction": "UK",
-      "statement": "As introduced (Bill 329, 12 November 2025), the Bill would bring data centres and medium and large managed service providers into the NIS regime and raise the maximum penalty to the higher of GBP 17 million or 4% of annual turnover; most duties are expected to apply through secondary legislation. The Bill has since been amended in the Lords (Bill 175, 3 November 2026) and is in exchanges between the Houses (Lords amendment in lieu, Bill 201, 8 December 2026); the final scope and penalties have not been confirmed here and may differ.",
+      "statement": "As introduced (Bill 329, 12 November 2025), the Bill would bring data centres and medium and large managed service providers into the NIS regime and raise the maximum penalty to the higher of GBP 17 million or 4% of annual turnover; most duties are expected to apply through secondary legislation. The Bill was amended in the Lords (Bill 175, 3 November 2026), and both Houses agreed the final text on 14 December 2026 (reported), including Lords Amendment 107B, which requires the Secretary of State to lay a statement within 12 months listing the activities specified for the purposes of section 24(3) (reported). It had not received Royal Assent as of 25 December 2026. The final scope and penalty provisions have not been confirmed here and may differ from the Bill as introduced.",
       "source": {
         "url": "https://bills.parliament.uk/bills/4035",
         "title": "Cyber Security and Resilience (NIS) Bill",
         "article": "Clauses on scope and clause 21 (penalties)",
         "secondaryUrls": [
           "https://www.theyworkforyou.com/pbc/2024-26/Cyber_Security_and_Resilience_%28Network_and_Information_Systems%29_Bill/05-0_2026-02-10a.170.4",
-          "https://gowlingwlg.com/en-fr/insights-resources/articles/2026/cyber-security-and-resilience-bill-whats-the-latest-and-what-should-businesses-do-now"
+          "https://gowlingwlg.com/en-fr/insights-resources/articles/2026/cyber-security-and-resilience-bill-whats-the-latest-and-what-should-businesses-do-now",
+          "https://commonslibrary.parliament.uk/research-briefings/cbp-10442/",
+          "https://www.pinsentmasons.com/en-gb/out-law/news/uk-nis-updated-new-cyber-law-finalised"
         ]
       },
       "verification": "S",
-      "checkedOn": "2026-12-10",
+      "checkedOn": "2026-12-25",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-12-10",
-      "nextReview": "2026-12-24",
-      "notes": "Re-checked 10 Dec 2026 against the Bills API (see CLM-SOV-096): still not an Act. The amended texts (Bill 175, Bill 201) are on publications.parliament.uk and were not read, so the statement stays limited to the Bill as introduced and verification stays S. Next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8). 6 Nov 2026: the Bills API shows the Bill passed the Lords on 2 Nov 2026 with amendments (Bill 175, Lords amendments, and its explanatory notes, published 3 Nov 2026); isAct false. Bill 175 and its notes sit on publications.parliament.uk, which returns a bot challenge to scripted fetches, so the amended scope and penalty clauses were not read. A secondary report (VinciWorks, search result) says the Government lost two Lords votes on the scope of the Bill; this is unconfirmed. The statement is limited to the Bill as introduced, which remains accurate, and now flags that the Lords changed it. Next review 20 Nov 2026: read Bill 175 or the Commons Library briefing, then restate scope and penalty."
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-01-08",
+      "notes": "Re-checked 25 Dec 2026 through search results only (bills.parliament.uk, the Bills API and publications.parliament.uk are unreachable from this session). Reported: Commons agreed Lords Amendment 107B on 14 Dec 2026, replacing the Lords' wider review and foreign-powers register proposal with a 12-month statement duty (wisevoter.com 15 Dec 2026; theintelligent.co.uk). Pinsent Masons (Out-Law, 'UK NIS updated: new cyber law finalised') and Clifford Chance (Dec 2026) describe the text as final, but the search snippets did not give the final scope or penalty figures, so the statement stays limited to the Bill as introduced plus the reported final step. Verification stays S. To settle: read the Act on legislation.gov.uk (or the Bill as agreed) for the scope and penalty sections. Next review 8 Jan 2027. Earlier note (10 Dec 2026): Re-checked 10 Dec 2026 against the Bills API (see CLM-SOV-096): still not an Act. The amended texts (Bill 175, Bill 201) are on publications.parliament.uk and were not read, so the statement stays limited to the Bill as introduced and verification stays S. Next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8). 6 Nov 2026: the Bills API shows the Bill passed the Lords on 2 Nov 2026 with amendments (Bill 175, Lords amendments, and its explanatory notes, published 3 Nov 2026); isAct false. Bill 175 and its notes sit on publications.parliament.uk, which returns a bot challenge to scripted fetches, so the amended scope and penalty clauses were not read. A secondary report (VinciWorks, search result) says the Government lost two Lords votes on the scope of the Bill; this is unconfirmed. The statement is limited to the Bill as introduced, which remains accurate, and now flags that the Lords changed it. Next review 20 Nov 2026: read Bill 175 or the Commons Library briefing, then restate scope and penalty."
     },
     {
       "id": "CLM-SOV-098",
@@ -2337,7 +2340,7 @@
       ],
       "kind": "date",
       "jurisdiction": "US",
-      "statement": "The statutory authority for FISA Section 702 lapsed on 12 June 2026: Public Law 119-87 (30 April 2026) was the last extension of the Title VII repeal date and Congress had enacted no reauthorisation as of 10 December 2026. Orders, authorisations and directives issued before the repeal continue until they expire, so collection continues for now under existing certifications.",
+      "statement": "The statutory authority for FISA Section 702 lapsed on 12 June 2026: Public Law 119-87 (30 April 2026) was the last enacted extension of the Title VII repeal date. Orders, authorisations and directives issued before the repeal continue until they expire. Congress passed a conditional extension in December 2026 (see CLM-SOV-104), but no enactment had been confirmed as of 25 December 2026.",
       "source": {
         "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ87/html/PLAW-119publ87.htm",
         "title": "Public Law 119-87 (S. 4465), approved 30 April 2026: Title VII repeal date moved to 12 June 2026",
@@ -2345,17 +2348,17 @@
         "secondaryUrls": [
           "https://www.congress.gov/crs-product/LSB11444",
           "https://www.everycrsreport.com/reports/LSB11444.html",
-          "https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page"
+          "https://www.zwillgen.com/law-enforcement/fisa-section-702-reauthorization-extension-through-june-2027/"
         ]
       },
-      "verification": "V",
-      "checkedOn": "2026-12-10",
+      "verification": "S",
+      "checkedOn": "2026-12-25",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-12-10",
-      "nextReview": "2026-12-24",
-      "notes": "Re-checked 10 Dec 2026 at the primary law list: the govinfo.gov public and private laws feed (https://www.govinfo.gov/rss/plaw.xml), read 10 Dec 2026, lists laws of the 119th Congress up to Public Law 119-151 (posted 9 Dec 2026); none after Public Law 119-87 concerns FISA or Section 702. CRS LSB11444 (EveryCRSReport mirror) re-read: unchanged. Congress is actively considering reauthorisation (see CLM-SOV-104), so next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8). Closes S11 D7(c): the news source (NPR, 12 Jun 2026) is replaced by primary sources. Read 6 Nov 2026: (1) Public Law 119-87 on govinfo.gov: Sec. 1(a) replaces 'April 30, 2026' with 'June 12, 2026' in s.403(b)(1) and (2) of the FISA Amendments Act of 2008; (2) CRS Legal Sidebar LSB11444, 'The Impact of FISA Section 702's Repeal', 22 Jun 2026 (congress.gov returns 403 to scripted fetches, so read through the EveryCRSReport.com mirror, whose publisher field is CRS): 'automatically repealed on June 12, 2026, pursuant to the FISA Amendment Act of 2008, as amended by Public Law 119-87'; transition procedures keep orders and directives in effect until they expire; lawmakers say the FISC authorised surveillance for one year in March 2026; (3) api.congress.gov law list for the 119th Congress, read 6 Nov 2026, runs to Public Law 119-138 (3 Nov 2026), the 140 laws listed include no FISA law after PL 119-87 (PL 119-84 and 119-87 are the extensions). Not found: any later law. Next review 4 Dec 2026 (action reportedly sought before the certifications end in March 2027)."
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-01-08",
+      "notes": "Re-checked 25 Dec 2026. www.govinfo.gov (public law feed and PL 119-87) is unreachable from this session (DNS failure), so the law list could not be re-read and verification moves from V to S. The lapse on 12 June 2026 and PL 119-87 are unchanged facts (read on govinfo.gov 6 Nov and 10 Dec 2026). What changed: search results (25 Dec 2026) report that the House (333-88) and the Senate (73-25, 20 Dec 2026) passed a conditional extension to 17 June 2027 and sent it to the President; none found confirms a signature or a public law number (ZwillGen; misryoum.com, which says the White House had not signalled timing). The statement now says Congress passed an extension but enactment is unconfirmed, instead of 'no reauthorisation'. To restore V: govinfo.gov public law list or congress.gov bill status showing the enrolled bill's signing. Next review 8 Jan 2027 (signature and the 45-day conditions). Earlier note (10 Dec 2026): Re-checked 10 Dec 2026 at the primary law list: the govinfo.gov public and private laws feed (https://www.govinfo.gov/rss/plaw.xml), read 10 Dec 2026, lists laws of the 119th Congress up to Public Law 119-151 (posted 9 Dec 2026); none after Public Law 119-87 concerns FISA or Section 702. CRS LSB11444 (EveryCRSReport mirror) re-read: unchanged. Congress is actively considering reauthorisation (see CLM-SOV-104), so next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8). Closes S11 D7(c): the news source (NPR, 12 Jun 2026) is replaced by primary sources. Read 6 Nov 2026: (1) Public Law 119-87 on govinfo.gov: Sec. 1(a) replaces 'April 30, 2026' with 'June 12, 2026' in s.403(b)(1) and (2) of the FISA Amendments Act of 2008; (2) CRS Legal Sidebar LSB11444, 'The Impact of FISA Section 702's Repeal', 22 Jun 2026 (congress.gov returns 403 to scripted fetches, so read through the EveryCRSReport.com mirror, whose publisher field is CRS): 'automatically repealed on June 12, 2026, pursuant to the FISA Amendment Act of 2008, as amended by Public Law 119-87'; transition procedures keep orders and directives in effect until they expire; lawmakers say the FISC authorised surveillance for one year in March 2026; (3) api.congress.gov law list for the 119th Congress, read 6 Nov 2026, runs to Public Law 119-138 (3 Nov 2026), the 140 laws listed include no FISA law after PL 119-87 (PL 119-84 and 119-87 are the extensions). Not found: any later law. Next review 4 Dec 2026 (action reportedly sought before the certifications end in March 2027)."
     },
     {
       "id": "CLM-SOV-104",
@@ -2364,26 +2367,28 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US",
-      "statement": "As of 10 December 2026 no Section 702 reauthorisation had been enacted: the House passed a three-year reauthorisation on 29 April 2026 (press reports), the Senate failed a procedural vote on 5 June 2026 (reported), and Title VII was repealed on 12 June 2026. In December 2026 reauthorisation was being pursued through year-end legislation, including a proposal to renew Section 702 in the National Defense Authorization Act (reported). Existing orders continue until they expire; certifications approved in March 2026 are reported to run to 17 March 2027, after which Title I of FISA would govern.",
+      "statement": "Title VII of FISA, including Section 702, was repealed on 12 June 2026 after the House passed a three-year reauthorisation on 29 April 2026 and the Senate failed a procedural vote on 5 June 2026 (reported). In December 2026 the Senate's NDAA, which carried a three-year renewal, failed a procedural vote (reported). Congress then passed a standalone extension of Section 702 to 17 June 2027: the House by 333-88 under suspension of the rules and the Senate by 73-25 on 20 December 2026, sending it to the President (reported). As of 25 December 2026 no signature or public law number had been confirmed. Reports say the extension takes effect only after the administration meets two disclosure conditions within 45 days of enactment (including release of a March 2026 FISA Court opinion) and the DNI certifies compliance, and that certifications still in effect on 17 June 2027 expire on that date. Until then, collection continues under existing certifications, reported to run to 17 March 2027.",
       "source": {
         "url": "https://www.congress.gov/crs-product/LSB11444",
         "title": "Congressional Research Service LSB11444: The Impact of FISA Section 702's Repeal (22 Jun 2026)",
         "article": "Effects of repeal; transition procedures",
         "secondaryUrls": [
+          "https://www.zwillgen.com/law-enforcement/fisa-section-702-reauthorization-extension-through-june-2027/",
           "https://www.govinfo.gov/content/pkg/PLAW-119publ87/html/PLAW-119publ87.htm",
           "https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page",
           "https://rollcall.com/2026/04/29/house-sends-spy-reauthorization-bill-to-uncertain-senate-fate/",
-          "https://www.brennancenter.org/media/16217/download/bcj-702-march-2027-deadline-one-pager-9.22.26.pdf"
+          "https://www.brennancenter.org/media/16217/download/bcj-702-march-2027-deadline-one-pager-9.22.26.pdf",
+          "https://www.techtimes.com/articles/332739/20261218/house-passes-six-month-section-702-extension-new-spy-orders-could-run-2028-without-warrants.htm"
         ]
       },
       "verification": "S",
-      "checkedOn": "2026-12-10",
+      "checkedOn": "2026-12-25",
       "volatile": true,
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-12-10",
-      "nextReview": "2026-12-24",
-      "notes": "Re-checked 10 Dec 2026: \"none enacted\" rests on the govinfo.gov law list (see CLM-SOV-103). The Brennan Center Section 702 page (advocacy, updated 9 Dec 2026) lists \"Section 702 Renewal in NDAA Would Preserve Warrantless Access ... for Three Years\" (9 Dec 2026) and \"Section 702 Surveillance Will Not Lapse if Reauthorized by March 17, 2027\" (16 Nov 2026). The bill numbers and congressional actions were not read at congress.gov (403 to the scripted fetch; api.congress.gov rate-limited), so verification stays S. Next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8), 90-day review. 6 Nov 2026: 'none enacted' rests on the primary law list (see CLM-SOV-103). The House vote and the 5 June Senate vote rest on press and advocacy pages (Roll Call 29 Apr 2026; Brennan Center resource page, updated 27 Oct 2026, whose latest congressional item is the 5 Jun Senate vote); the House-passed bill's number was not identified and api.congress.gov was rate-limited, so its latest congressional action date could not be read: UNSOURCED beyond 'no law enacted'. Removed from the statement: the 14 Oct claim that the intelligence community asked Congress to act by late November 2026 (S11 could not confirm it; the Brennan one-pager of 22 Sep 2026 says reauthorisation in November is not required). The certification expiry ('about March 2027') is from CRS (one year from March 2026) and the Brennan Center (17 Mar 2027, advocacy). Verification stays S. To settle: congress.gov bill status for the House-passed bill and ODNI/FISC statements."
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-01-08",
+      "notes": "Re-checked 25 Dec 2026 through search results only (govinfo.gov, congress.gov and news sites do not resolve from this session). Corrected: the 10 Dec statement said reauthorisation was being pursued through the NDAA; reports now say the Senate NDAA failed cloture 56-42 and a standalone six-month extension passed instead (House 333-88 under suspension, Tech Times 18 Dec 2026; Senate 73-25 on 20 Dec 2026, Daily Signal and CBS News via search results). Conditions and the 17 June 2027 hard sunset are from ZwillGen (law firm analysis): two disclosure requirements within 45 days of enactment under Section 2 of the bill, DNI certification, and all certifications in effect on 17 June 2027 expire then. One report (thedefensenews.com) says the extension applies retroactively as if enacted on 11 June 2026 once the conditions are met; ZwillGen calls the effective timing uncertain; not in the statement until the text is read. Bill number not found. Signature not confirmed (Gizmodo: Trump expected to sign). Verification stays S. To settle: congress.gov bill status and text, govinfo.gov public law, ODNI statement on the conditions. Next review 8 Jan 2027. Earlier note (10 Dec 2026): Re-checked 10 Dec 2026: \"none enacted\" rests on the govinfo.gov law list (see CLM-SOV-103). The Brennan Center Section 702 page (advocacy, updated 9 Dec 2026) lists \"Section 702 Renewal in NDAA Would Preserve Warrantless Access ... for Three Years\" (9 Dec 2026) and \"Section 702 Surveillance Will Not Lapse if Reauthorized by March 17, 2027\" (16 Nov 2026). The bill numbers and congressional actions were not read at congress.gov (403 to the scripted fetch; api.congress.gov rate-limited), so verification stays S. Next review 24 Dec 2026. Earlier note (6 Nov 2026): Volatile (D8), 90-day review. 6 Nov 2026: 'none enacted' rests on the primary law list (see CLM-SOV-103). The House vote and the 5 June Senate vote rest on press and advocacy pages (Roll Call 29 Apr 2026; Brennan Center resource page, updated 27 Oct 2026, whose latest congressional item is the 5 Jun Senate vote); the House-passed bill's number was not identified and api.congress.gov was rate-limited, so its latest congressional action date could not be read: UNSOURCED beyond 'no law enacted'. Removed from the statement: the 14 Oct claim that the intelligence community asked Congress to act by late November 2026 (S11 could not confirm it; the Brennan one-pager of 22 Sep 2026 says reauthorisation in November is not required). The certification expiry ('about March 2027') is from CRS (one year from March 2026) and the Brennan Center (17 Mar 2027, advocacy). Verification stays S. To settle: congress.gov bill status for the House-passed bill and ODNI/FISC statements."
     },
     {
       "id": "CLM-SOV-105",
