@@ -42,7 +42,7 @@
         { "value": "health", "label": "Healthcare providers, pharmaceutical and medical-device manufacturing" },
         { "value": "water", "label": "Drinking water and waste water" },
         { "value": "digital_infrastructure", "label": "Digital infrastructure (cloud, data centres, CDN, DNS, trust services)" },
-        { "value": "telecom", "label": "Telecommunications (fixed, mobile and satellite networks and services)" },
+        { "value": "telecom", "label": "Telecommunications: public fixed, mobile or satellite networks and services" },
         { "value": "ict_service_management_b2b", "label": "Managed IT or managed security services for other businesses" },
         { "value": "public_administration", "label": "Public administration" }, { "value": "space", "label": "Space" },
         { "value": "postal", "label": "Postal and courier" }, { "value": "waste_management", "label": "Waste management" },
@@ -53,7 +53,7 @@
         { "value": "professional_services", "label": "Professional, consulting or IT services that are not managed IT services" },
         { "value": "retail_consumer", "label": "Retail and consumer" }, { "value": "other", "label": "Other" }, { "value": "unknown", "label": "Not sure" }
       ],
-      "help": "A SaaS or cloud provider choosing digital infrastructure is treated as a cloud computing service provider under NIS2. A provider of public electronic communications networks or services chooses telecommunications.",
+      "help": "A SaaS or cloud provider choosing digital infrastructure is treated as a cloud computing service provider under NIS2. A provider of public electronic communications networks or services chooses telecommunications. A private network for your own use is not telecommunications here.",
       "feeds": { "facts": ["org.sector"] },
       "basis": [{ "citation": "NIS2 Annexes I and II; NIS2 Art. 6(30) and recital 33 (SaaS as a cloud computing service)", "status": "S" }],
       "replaces": ["Q1.1"]
@@ -146,7 +146,7 @@
         { "value": "none", "label": "None of these" }, { "value": "unknown", "label": "Not sure" }
       ],
       "feeds": { "facts": ["ent.flags"] },
-      "basis": [{ "citation": "DORA Art. 2; PRA SS1/21 and FCA PS21/3; FSMA 2000 ss.312L-312Z (critical third parties); MAS, APRA, HKMA, RBI; 23 NYCRR 500; SEC Form 8-K; 45 CFR 160.103; FFIEC BCM booklet as applied by the Federal Reserve (SR 19-13), FDIC (FIL-71-2019) and OCC (Bulletin 2019-57); Data Act Ch. VI; CRA", "status": "S" }],
+      "basis": [{ "citation": "DORA Art. 2; PRA SS1/21 and FCA PS21/3; FSMA 2000 ss.312L-312Z (critical third parties); MAS, APRA, HKMA, RBI; 23 NYCRR 500; SEC Form 8-K; 45 CFR 160.103; FFIEC IT Examination Handbook, Business Continuity Management booklet (Nov 2019), adopted by the Federal Reserve (SR 19-13), OCC (Bulletin 2019-57) and FDIC (FIL-71-2019, since listed inactive); Data Act Ch. VI; CRA", "status": "S" }],
       "replaces": ["A1", "A2"]
     },
     {

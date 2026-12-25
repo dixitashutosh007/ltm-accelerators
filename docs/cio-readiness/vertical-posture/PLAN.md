@@ -55,6 +55,25 @@ It draws on the accelerators LTM already runs. It does not ask a new questionnai
 
 **V1 status (25 Dec 2026): built, awaiting practice-lead review.** `packages/engine-core/src/industry-posture/` holds the taxonomy (25 sectors, 9 verticals), the crosswalk (61 rows; every option of Sovereign IQ A3, FinOps IQ SC-07, Cost IQ CORE-02 and the Cloud IQ labels maps once), the profile set (25 profiles × 8 jurisdictions × 2 tiers plus a neutral baseline; VQ-7: domain leads review the typical-entity answers, the owner approves) and `buildRegulationIndex()`, which runs Sovereign IQ and the shared condition evaluator with no hand tags. `test/industry-posture.test.ts` checks crosswalk completeness and sync, schemas, coverage, dead sector rules, drift against `test/golden/industry-posture-index.json` (792 entries) and expected membership per vertical. Owner-approved logic fixes (VQ-8) applied as rule data: R1 (A3 `telecom`), R3, R4, R5, R7 and R14 (B1 `us_federal_banking_supervised`); Sovereign IQ registry 1.2.0, questions 4.4.0. FinOps IQ SC-07 split `telecom_media` into `telecom` and `media_entertainment` (VQ-2; `telecom_media` retired but valid; engine 3.6.4). Golden changes and their reasons: [design/V1-golden-diffs.md](design/V1-golden-diffs.md). Open items for `sovereignty-compliance-lead` are listed there.
 
+**V1 review round (25 Dec 2026).** Two practice-lead reviews ([sovereignty](design/V1-review-sovereignty.md): changes required; [industry](design/V1-review-industry.md): approve with changes). Applied: sovereignty H1, H2, M1 to M4, L1, L2, L4, L5; industry H1 to H4, H6 and H7 (IRDAI likely, confirm; HKMA through sovereignty H1); new claims CLM-SOV-276 to -279; profiles 1.1.0 (`ps.university` added); `notCovered` from operator profiles only (16 pairs). Details and golden diffs: [design/V1-golden-diffs.md](design/V1-golden-diffs.md) section 5.
+
+**V1 gate items:**
+- **S4 calibration engine patch (owner approval, its own PR):** sovereignty review H3 option A, Sovereign IQ engine 4.9.1. A per-assessment single-answer swing guard replaces the count-only `MIN_SCORED_CONTROLS` guard, and ASM-SOV-004 is restated. Until then the 20-point swing tests run on the frozen S4 calibration corpus only.
+- VQ-7 sign-off of profiles 1.1.0 (industry review R-1, option B).
+
+**V2 inputs from the reviews (not V1 blockers):**
+- Industry H5: `US_CCPA` and `SG_PDPA` must not apply to public bodies. It needs claims for the CCPA government exclusion and PDPA s.4(1)(c) first.
+- Industry M1: health payers. Remove "payers" from `healthcare_provider`; add a `bfsi.health_insurer` profile with HIPAA; `DE_C5.1` and German statutory insurers.
+- Industry M2: NYDFS Part 500 and national banks. Make the conditional reason, and the NYDFS flag on `bfsi.payments`, one rule.
+- Industry M3: `bfsi.market_infra` entries for UK, US, AU, HK and JP; SEC Regulation SCI as gap G-BFSI-5.
+- Industry M4: `bfsi.payments` AU entry; `AU_APRA_CPS230.2` and `CPS234.2` for `other_financial` lowered to advisory.
+- Industry M5: split A3 `health` into provider and pharma or medtech; restrict `UK_NIS.2`, `DE_C5.1`, `FR_SECNUMCLOUD.2` and `AU_PRIVACY.1` to providers.
+- Industry M6: `SG_CYBERSECURITY_ACT.2` sector-only rule.
+- Industry M7: verification and claims per tier in the index; client-visible counts per pair; VQ-5 client editions wait for V on DORA and NIS2.
+- Industry M8: proposed gaps G-TEM-7 (HK Cap. 653, High), G-TEM-8, G-PS-7, G-PS-8, G-BFSI-5 to -8, G-TEM-9, G-TEM-10.
+- Industry L2 to L7: the `natural_resources` basis; aligning the Cloud IQ manufacturing candidates; `verticalPrefills: false` for cross-vertical partial rows; leaving UNSOURCED rules out of the sector-driven counts and `notCovered`; explicit blank profile cells with reasons; `ps.body` government level.
+- Sovereignty: SA-2 mapped to `HK_HKMA` required controls (G-BFSI-3); A3 `research` added to `AU_SOCI.2`; the CRA flag split into "manufacture products with digital elements"; the SS2/21 March 2026 update in the next status sweep; an A3 education option; `DE_C5.2` narrowed to federal bodies once CLM-SOV-075 is sourced.
+
 V1 and V3 can ship before V4: the industry briefs are useful in pre-sales without any client data.
 
 ## Owner decisions (approved 25 Dec 2026, all recommended defaults)

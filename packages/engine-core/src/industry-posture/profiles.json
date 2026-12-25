@@ -1,5 +1,5 @@
 {
-  "profilesVersion": "1.0.0",
+  "profilesVersion": "1.1.0",
   "statusAsOf": "2026-12-25",
   "assessmentDate": "2026-12-25",
   "signOff": "Drafted by industry-verticals-lead (agent) on 25 Dec 2026 from the V0 preview profiles; domain leads (sovereignty-compliance-lead, resilience-lead) review the typical-entity answers; the owner approves at the V1 gate (VQ-7).",
@@ -120,9 +120,9 @@
         },
         "in": {
           "flags": [
-            "none"
+            "in_rbi_payment_operator"
           ],
-          "reason": "B1 has no option for an RBI-regulated bank (gap G-BFSI-1, flag in_rbi_regulated_entity proposed for V2)."
+          "reason": "RBI's FAQ on the 6 Apr 2018 payment-data storage directive applies it to all banks operating in India as operators of, or participants in, payment systems (RTGS, NEFT, NPCI, card schemes); the B1 option covers a participant in the payment ecosystem. B1 still has no option for an RBI-regulated bank (gap G-BFSI-1)."
         },
         "jp": {
           "flags": [
@@ -330,15 +330,15 @@
       "typicalEntity": {
         "eu": {
           "flags": [
-            "digital_product_vendor_eu"
+            "none"
           ],
-          "reason": "Device makers with software or connected devices place products with digital elements on the EU market."
+          "reason": "Medical devices and in vitro diagnostics are excluded from the CRA (Art. 2(2), MDR and IVDR), and a pharmaceutical maker typically places no product with digital elements on the market. GxP and MDR obligations are gaps G-HLS-2 and G-HLS-8."
         },
         "us": {
           "flags": [
-            "us_hipaa_covered_or_ba"
+            "none"
           ],
-          "reason": "A typical maker handles patient data as a business associate (patient-support programmes)."
+          "reason": "A manufacturer is not a HIPAA covered entity, and business-associate status depends on the contract, so a typical maker states no flag; the sector rule US_HIPAA.2 asks it to confirm."
         }
       }
     },
@@ -411,14 +411,48 @@
       "vertical": "public_sector",
       "sector": "education_research",
       "role": "operator",
-      "label": "University or research organisation",
+      "label": "Commercial research organisation (NIS2 Art. 6(41))",
       "sovereignSector": "research",
       "dataClasses": [
         "personal",
         "proprietary"
       ],
-      "reason": "A university or research organisation (A3 research).",
+      "reason": "An organisation whose primary goal is applied research or experimental development for commercial exploitation (A3 research). NIS2 Art. 6(41) excludes educational institutions from this definition, so universities are profiled separately (ps.university).",
       "typicalEntity": {}
+    },
+    {
+      "id": "ps.university",
+      "vertical": "public_sector",
+      "sector": "education_research",
+      "role": "operator",
+      "label": "Public university",
+      "sovereignSector": "other",
+      "dataClasses": [
+        "personal",
+        "special",
+        "proprietary"
+      ],
+      "reason": "A public university. NIS2 Art. 6(41) excludes educational institutions from \"research organisation\" (member states may bring them in, Art. 2(5)(b)), and A3 has no education option, so the profile answers other; sector rules show \"not assessed\".",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A public university in the EU is a public-sector body (for example under public procurement law)."
+        },
+        "uk": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "UK universities are treated as public bodies for many purposes (for example the Freedom of Information Act 2000)."
+        },
+        "au": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "Australian public universities are established by state or territory statute."
+        }
+      }
     },
     {
       "id": "ps.supplier",
@@ -720,14 +754,14 @@
       "vertical": "tem",
       "sector": "manufacturing",
       "role": "operator",
-      "label": "Manufacturer (machinery, electronics, vehicles)",
+      "label": "Manufacturer (machinery, electronics, electrical equipment)",
       "sovereignSector": "manufacturing_critical",
       "dataClasses": [
         "personal",
         "proprietary",
         "ot_ci"
       ],
-      "reason": "A manufacturer of machinery, electronics, electrical equipment or vehicles.",
+      "reason": "A manufacturer of machinery, electronics or electrical equipment. Vehicle makers are not profiled here: type-approved motor vehicles are outside the CRA (Art. 2(2)).",
       "typicalEntity": {
         "eu": {
           "flags": [

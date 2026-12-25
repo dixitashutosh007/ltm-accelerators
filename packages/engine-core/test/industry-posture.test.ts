@@ -244,7 +244,10 @@ describe('Industry Posture regulation index: coverage and dead sector rules (DES
   const FOOTPRINT_ONLY: Record<string, string> = {
     'EU_NIS2.1': 'needs no EU establishment (a provider serving the EU from outside)',
     'EU_NIS2.9': 'needs an uncertain EU size class',
-    'EU_NIS2.10': 'needs a small or micro enterprise (grade not applicable)'
+    'EU_NIS2.10': 'needs a small or micro enterprise (grade not applicable)',
+    'EU_NIS2.12': 'needs a small or micro telecoms operator with B2 unanswered',
+    'EU_NIS2.13': 'needs a small or micro digital infrastructure provider with B2 unanswered',
+    'EU_NIS2.14': 'needs a telecoms provider with no EU establishment serving EU customers'
   };
 
   it('every rule and predicate that reads org.sector is reached by a profile, and every graded one fires for some profile', () => {
@@ -261,10 +264,32 @@ describe('Industry Posture regulation index: coverage and dead sector rules (DES
     for (const id of Object.keys(FOOTPRINT_ONLY)) expect(rules.some(r => r.id === `sovereign:${id}`), id).toBe(true);
   });
 
-  it('lists the in-scope vertical and jurisdiction pairs with no sector-driven regime as not covered', () => {
-    for (const { vertical, jurisdiction } of INDEX.notCovered) expect(regimesFor(INDEX, vertical, jurisdiction, { sectorDrivenOnly: true })).toEqual([]);
-    expect(INDEX.notCovered).toContainEqual({ vertical: 'bfsi', jurisdiction: 'jp' });
-    expect(INDEX.notCovered).not.toContainEqual({ vertical: 'bfsi', jurisdiction: 'hk' });
+  const operator = (id: string) => (PROFILES.profiles.find(p => p.id === id)!.role ?? 'operator') === 'operator';
+
+  it('lists exactly the 16 in-scope vertical and jurisdiction pairs where no operator profile has a sector-driven regime (review proposal 1)', () => {
+    for (const { vertical, jurisdiction } of INDEX.notCovered) {
+      expect(regimesFor(INDEX, vertical, jurisdiction, { sectorDrivenOnly: true }).filter(e => operator(e.profile)), `${vertical} ${jurisdiction}`).toEqual([]);
+    }
+    const key = (x: { vertical: string; jurisdiction: string }) => `${x.vertical}:${x.jurisdiction}`;
+    expect(INDEX.notCovered.map(key).sort()).toEqual([
+      'bfsi:jp',
+      'hls:hk', 'hls:in', 'hls:jp', 'hls:sg',
+      'public_sector:au', 'public_sector:hk', 'public_sector:in', 'public_sector:jp', 'public_sector:sg', 'public_sector:uk', 'public_sector:us',
+      'tem:hk', 'tem:in', 'tem:jp', 'tem:us'
+    ]);
+  });
+
+  it('supplier rows never create coverage (review proposal 10)', () => {
+    const suppliers = PROFILES.profiles.filter(p => p.role === 'supplier').map(p => p.id);
+    expect(suppliers).toEqual(['ps.supplier']);
+    // The supplier's own sector-driven pairs are all in notCovered unless an operator covers them too.
+    for (const e of INDEX.entries.filter(e => suppliers.includes(e.profile) && e.sectorDriven)) {
+      const byOperator = INDEX.entries.some(x => operator(x.profile) && x.vertical === e.vertical && x.jurisdiction === e.jurisdiction && x.sectorDriven);
+      expect(INDEX.notCovered.some(n => n.vertical === e.vertical && n.jurisdiction === e.jurisdiction), `${e.vertical} ${e.jurisdiction}`).toBe(!byOperator);
+    }
+    // Designation-only regimes (UK CTP, DORA CTPP) are never applies for an in-scope operator profile's typical tier.
+    for (const e of INDEX.entries.filter(e => operator(e.profile) && ['UK_CTP'].includes(e.regime))) expect(e.typical.grade, e.profile).not.toBe('applies');
+    for (const p of PROFILES.profiles) for (const t of Object.values(p.typicalEntity)) expect(t!.flags ?? [], p.id).not.toContain('dora_ctpp_designated');
   });
 
   it('every entry\'s claims are the claims of the rules it shows', () => {
@@ -300,7 +325,8 @@ describe('Industry Posture regulation index: expected membership', () => {
 
   it('BFSI: a Hong Kong bank gets HKMA from sector alone (R4); a US federally supervised bank gets FFIEC BCM (R14)', () => {
     expect(grade('bfsi.bank', 'hk', 'HK_HKMA', 'sectorOnly')).toBe('likely_confirm');
-    expect(grade('bfsi.bank', 'hk', 'HK_HKMA')).toBe('advisory');
+    // V1 review H1: a stated HKMA authorisation applies; it used to be advisory, below the sector-only grade.
+    expect(grade('bfsi.bank', 'hk', 'HK_HKMA')).toBe('applies');
     expect(grade('bfsi.bank', 'us', 'US_FFIEC_BCM', 'typical', 'resilience_iq')).toBe('applies');
     expect(grade('bfsi.bank', 'us', 'US_FFIEC_BCM', 'sectorOnly', 'resilience_iq')).toBe('likely_confirm');
     expect(QUESTIONS.find(q => q.id === 'B1').options.map((o: any) => o.value)).toContain('us_federal_banking_supervised');
@@ -342,11 +368,90 @@ describe('Industry Posture regulation index: expected membership', () => {
     expect(grade('tem.energy', 'uk', 'UK_NIS')).toBe('applies');
     expect(grade('tem.water', 'uk', 'UK_NIS')).toBe('applies');
     expect(grade('tem.manufacturing', 'eu', 'EU_CRA')).toBe('likely_confirm');
-    expect(grade('hls.lifesci', 'eu', 'EU_CRA')).toBe('likely_confirm');
+    // Medical devices and IVDs are outside the CRA (Art. 2(2)): the life-sciences profile holds no CRA flag (industry H1).
+    expect(grade('hls.lifesci', 'eu', 'EU_CRA')).toBe('not_applicable');
   });
 
-  it('a supplier to government in the US sees FedRAMP; Japan has no sector-driven regime in any vertical', () => {
+  it('a supplier to government in the US sees FedRAMP (Japan\'s empty pairs are asserted in the exact notCovered list)', () => {
     expect(grade('ps.supplier', 'us', 'US_FEDRAMP')).toBe('advisory');
-    expect(INDEX.entries.filter(e => e.jurisdiction === 'jp' && e.sectorDriven)).toEqual([]);
+  });
+
+  const entry = (profile: string, j: Jurisdiction, regime: string, registry = 'sovereign_iq') =>
+    INDEX.entries.find(e => e.profile === profile && e.jurisdiction === j && e.regime === regime && e.registry === registry);
+  const sectorDrivenSet = (profile: string, j: Jurisdiction) =>
+    INDEX.entries.filter(e => e.profile === profile && e.jurisdiction === j && e.sectorDriven).map(e => (e.registry === 'resilience_iq' ? 'res:' : '') + e.regime).sort();
+
+  it('exact sector-driven set for the bank, per jurisdiction (review proposal 2)', () => {
+    const want: Partial<Record<Jurisdiction, string[]>> = {
+      eu: ['EU_DORA', 'EU_NIS2', 'res:EU_DORA'],
+      uk: ['UK_CTP', 'UK_OPRES', 'UK_PRA_SS2_21', 'res:UK_OPRES'],
+      us: ['US_GLBA', 'US_NYDFS_500', 'US_SEC_CYBER', 'res:US_FFIEC_BCM', 'res:US_NYDFS_500'],
+      sg: ['SG_MAS_TRM', 'res:SG_MAS_BCM', 'res:SG_MAS_TRM'],
+      au: ['AU_APRA_CPS230', 'AU_APRA_CPS234', 'AU_SOCI', 'res:AU_APRA_CPS230'],
+      in: ['IN_RBI_PAYMENT'],
+      hk: ['HK_HKMA'],
+      jp: []
+    };
+    for (const [j, set] of Object.entries(want)) expect(sectorDrivenSet('bfsi.bank', j as Jurisdiction), j).toEqual([...set!].sort());
+  });
+
+  it('DORA applies across EU BFSI; NIS2 is advisory for the bank and market infrastructure, not applicable for insurers and payments (review proposal 3)', () => {
+    for (const p of ['bfsi.bank', 'bfsi.insurer', 'bfsi.market_infra', 'bfsi.payments']) {
+      expect(grade(p, 'eu', 'EU_DORA'), p).toBe('applies');
+      expect(grade(p, 'eu', 'EU_DORA', 'typical', 'resilience_iq'), p).toBe('applies');
+    }
+    for (const p of ['bfsi.bank', 'bfsi.market_infra']) expect(entry(p, 'eu', 'EU_NIS2')!.typical, p).toEqual({ grade: 'advisory', rule: 'EU_NIS2.7' });
+    for (const p of ['bfsi.insurer', 'bfsi.payments']) expect(grade(p, 'eu', 'EU_NIS2'), p).toBe('not_applicable');
+  });
+
+  it('telecom NIS2 path by rule ID; a UK telecoms operator never gets UK NIS, the UK Bill or EU_NIS2.1 (review proposal 4)', () => {
+    expect(entry('tem.telecom', 'eu', 'EU_NIS2')!.typical.rule).toBe('EU_NIS2.5');
+    expect(entry('tem.telecom', 'eu', 'EU_NIS2')!.sectorOnly.rule).toBe('EU_NIS2.8');
+    for (const r of ['UK_NIS', 'UK_CSR_BILL']) expect(entry('tem.telecom', 'uk', r), r).toBeUndefined();
+    expect(INDEX.entries.filter(e => e.profile === 'tem.telecom').flatMap(e => [e.typical.rule, e.sectorOnly.rule])).not.toContain('EU_NIS2.1');
+  });
+
+  it('life sciences: no CRA, and HIPAA only as "confirm" (US_HIPAA.2); a provider gets HIPAA from its flag (review proposal 5)', () => {
+    for (const tier of ['typical', 'sectorOnly'] as const) expect(grade('hls.lifesci', 'eu', 'EU_CRA', tier)).toBe('not_applicable');
+    expect(entry('hls.lifesci', 'us', 'US_HIPAA')!.typical).toEqual({ grade: 'likely_confirm', rule: 'US_HIPAA.2' });
+    expect(entry('hls.provider', 'us', 'US_HIPAA')!.typical.rule).toBe('US_HIPAA.1');
+  });
+
+  it('a university is not an NIS2 research organisation (Art. 6(41)); a commercial research organisation is (review proposal 6)', () => {
+    expect(grade('ps.university', 'eu', 'EU_NIS2')).toBe('not_applicable');
+    expect(grade('ps.university', 'eu', 'EU_NIS2', 'sectorOnly')).toBe('not_applicable');
+    expect(entry('ps.research', 'eu', 'EU_NIS2')!.typical).toEqual({ grade: 'applies', rule: 'EU_NIS2.8' });
+  });
+
+  it('no jurisdiction leak: every graded regime belongs to the profile\'s jurisdiction, its member states or states, or is provider-driven (review proposal 7)', () => {
+    const own = new Map<string, string>(REGIMES.map((g: any) => [g.id, g.jurisdiction]));
+    const PROVIDER_DRIVEN = new Set(['US_CLOUD_ACT', 'US_FISA_702']);
+    const allowed: Record<string, string[]> = { eu: ['eu', 'de', 'fr'], us: ['us', 'us_ca', 'us_ny'] };
+    for (const e of INDEX.entries) {
+      if (e.typical.grade === 'not_applicable' && e.sectorOnly.grade === 'not_applicable') continue;
+      if (e.registry === 'sovereign_iq' && PROVIDER_DRIVEN.has(e.regime)) continue;
+      const j = e.registry === 'sovereign_iq' ? own.get(e.regime)! : e.regime.split('_')[0].toLowerCase();
+      expect(allowed[e.jurisdiction] ?? [e.jurisdiction], `${e.profile} ${e.jurisdiction} ${e.regime}`).toContain(j);
+    }
+  });
+
+  it('horizontal regimes are never sector-driven (review proposal 8)', () => {
+    const HORIZONTAL = ['EU_GDPR', 'UK_GDPR', 'EU_AI_ACT', 'US_CCPA', 'SG_PDPA', 'AU_PRIVACY', 'IN_DPDP', 'IN_CERT_IN', 'HK_PDPO', 'JP_APPI', 'US_CLOUD_ACT', 'US_FISA_702'];
+    for (const e of INDEX.entries.filter(e => e.registry === 'sovereign_iq' && HORIZONTAL.includes(e.regime))) expect(e.sectorDriven, `${e.profile} ${e.jurisdiction} ${e.regime}`).toBe(false);
+    // Not yet true: US_CCPA and SG_PDPA still grade a public body (industry review H5; a V2 registry item: no claim in the
+    // register yet states the CCPA government exclusion or PDPA s.4(1)(c)).
+    expect(grade('ps.body', 'us', 'US_CCPA')).not.toBe('not_applicable');
+  });
+
+  it('Singapore CII: the Cybersecurity Act applies to designated energy, telecoms and water operators, and to no profile outside SG (review proposal 9)', () => {
+    for (const p of ['tem.energy', 'tem.telecom', 'tem.water']) expect(grade(p, 'sg', 'SG_CYBERSECURITY_ACT'), p).toBe('applies');
+    expect(INDEX.entries.filter(e => e.regime === 'SG_CYBERSECURITY_ACT' && e.jurisdiction !== 'sg')).toEqual([]);
+    // After industry review M6 (V2), sector-only would read likely_confirm for hls.provider and ps.body in SG.
+    expect(grade('hls.provider', 'sg', 'SG_CYBERSECURITY_ACT', 'sectorOnly')).toBe('not_applicable');
+  });
+
+  it('an Indian bank shows RBI payment-data storage as a payment-system participant (industry H6); a licensed IRDAI insurer is likely, confirm (H7)', () => {
+    expect(entry('bfsi.bank', 'in', 'IN_RBI_PAYMENT')!.typical.grade).toBe('applies');
+    expect(grade('bfsi.insurer', 'in', 'IN_SEBI_IRDAI')).toBe('likely_confirm');
   });
 });

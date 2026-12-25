@@ -245,9 +245,11 @@ export function buildRegulationIndex(): RegulationIndex {
       });
     }
   }
+  // Coverage counts operator profiles only: what a vertical's suppliers face never makes the vertical covered (V1 review H4).
+  const operators = new Set(PROFILES.profiles.filter(p => (p.role ?? 'operator') === 'operator').map(p => p.id));
   const notCovered: RegulationIndex['notCovered'] = [];
   for (const v of TAXONOMY.verticals.filter(v => v.coverage === 'in_scope')) for (const { id: j } of PROFILES.jurisdictions) {
-    if (!entries.some(e => e.vertical === v.id && e.jurisdiction === j && e.sectorDriven)) notCovered.push({ vertical: v.id, jurisdiction: j });
+    if (!entries.some(e => operators.has(e.profile) && e.vertical === v.id && e.jurisdiction === j && e.sectorDriven)) notCovered.push({ vertical: v.id, jurisdiction: j });
   }
   return {
     indexVersion: INDEX_VERSION,

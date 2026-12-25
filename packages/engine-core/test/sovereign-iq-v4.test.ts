@@ -143,7 +143,7 @@ function satisfy(c: any, facts: Record<string, any>, want = true): void {
 
 describe('Sovereign IQ v4 applicability: every rule fires when its condition holds and not otherwise', () => {
   const rules = REGIMES.flatMap(r => r.applicability.rules.map((rule: any) => ({ regime: r.id, rule })));
-  it('covers all 96 rules of the registry', () => expect(rules).toHaveLength(96));
+  it('covers all 99 rules of the registry', () => expect(rules).toHaveLength(99));
   it.each(rules.map(x => [x.rule.id, x]))('%s', (_, x: any) => {
     const ctx = (facts: any) => ({ facts, predicates: PREDICATES });
     const yes: Record<string, any> = {};
@@ -260,17 +260,15 @@ const ZONES = ['eea', 'uk', 'ch', 'us', 'ca', 'in', 'sg', 'au', 'nz', 'jp', 'hk'
 const optionValues = (x: any): string[] => (x.options ? x.options.map((o: any) => o.value) : x.optionsFrom ? optionValues(QUESTIONS.find(q => q.id === x.optionsFrom)) : []);
 /**
  * Options added after the S4 calibration (questions 4.4.0, Industry Posture V1: A3 telecom, B1
- * us_federal_banking_supervised). The random corpus leaves them out so that adding an option does not reshuffle the
- * 300 approved questionnaires; the new values are tested directly (below and in industry-posture.test.ts).
- * See docs/cio-readiness/vertical-posture/design/V1-golden-diffs.md for why the corpus is kept stable.
+ * us_federal_banking_supervised). Only the frozen S4 calibration corpus leaves them out (see S4_CALIBRATION_CORPUS).
  */
 const ADDED_AFTER_S4 = new Set(['telecom', 'us_federal_banking_supervised']);
-const corpusValues = (x: any): string[] => optionValues(x).filter(v => !ADDED_AFTER_S4.has(v));
+const bankOptionValues = optionValues;
 
 /** A random but well-formed questionnaire: every question answered, sometimes left blank. */
-function randomAnswers(seed: number): Record<string, unknown> {
+function randomAnswers(seed: number, { frozenS4 = false } = {}): Record<string, unknown> {
   const r = rng(seed);
-  const optionValues = corpusValues;
+  const optionValues = (x: any): string[] => bankOptionValues(x).filter(v => !frozenS4 || !ADDED_AFTER_S4.has(v));
   const pick = <T,>(xs: T[]) => xs[Math.floor(r() * xs.length)];
   const some = <T,>(xs: T[], n = 3) => [...new Set(Array.from({ length: 1 + Math.floor(r() * n) }, () => pick(xs)))];
   const a: Record<string, unknown> = {};
@@ -288,7 +286,16 @@ function randomAnswers(seed: number): Record<string, unknown> {
   return a;
 }
 
+/** The invariant corpus: every option of the current question bank, so new options are exercised. */
 const SAMPLES = Array.from({ length: 300 }, (_, i) => randomAnswers(i + 1));
+/**
+ * The S4 calibration corpus, frozen at questions 4.3.0 (options added later are left out, so the 300 questionnaires
+ * do not reshuffle). Used ONLY by the two 20-point single-answer swing tests. That bound holds for this corpus but is not
+ * guaranteed by the engine's count-based guard (MIN_SCORED_CONTROLS): on the full corpus sample 140 moves workshop
+ * maturity by 25 points. The engine fix (a per-assessment swing guard, engine 4.9.1) awaits owner approval as a V1 gate
+ * item (docs/cio-readiness/vertical-posture/design/V1-review-sovereignty.md H3).
+ */
+const S4_CALIBRATION_CORPUS = Array.from({ length: 300 }, (_, i) => randomAnswers(i + 1, { frozenS4: true }));
 const maturityQuestions = QUESTIONS.filter(q => q.kind === 'maturity' && q.type === 'single' && q.options.some((o: any) => typeof o.state === 'number'));
 
 describe('Sovereign IQ v4 invariants (300 random questionnaires)', () => {
@@ -490,7 +497,7 @@ describe('Sovereign IQ v4 S4 decisions (25 Oct 2026)', () => {
   // T2 is the one answer with two effects by design (owner decision 25 Oct 2026): it records the transfer assessment
   // and caps contractual clauses as a transfer basis, so it can move a small executive set by up to about 28 points.
   it('with at least 5 executive controls, no single answer except T2 moves maturity by more than 20 points', () => {
-    for (const a of SAMPLES.slice(0, 150)) {
+    for (const a of S4_CALIBRATION_CORPUS.slice(0, 150)) {
       const base = run(a, 'executive');
       if (base.maturity.score == null) continue;
       for (const q of maturityQuestions.filter(q => base.asked.includes(q.id) && q.id !== 'T2')) {
@@ -502,7 +509,7 @@ describe('Sovereign IQ v4 S4 decisions (25 Oct 2026)', () => {
   });
 
   it('workshop, over at least 5 required controls: no single answer except T2 moves maturity by more than 20 points; T2 stays under 30', () => {
-    for (const a of SAMPLES.slice(0, 150)) {
+    for (const a of S4_CALIBRATION_CORPUS.slice(0, 150)) {
       const base = run(a);
       if (base.maturity.controlsAssessed < 5) continue;
       for (const q of maturityQuestions.filter(q => base.asked.includes(q.id))) {
@@ -533,4 +540,86 @@ describe('Sovereign IQ v4 page data', () => {
     const themes = STEPS.flatMap(s => s.themes as readonly string[]);
     for (const q of QUESTIONS) expect(themes.filter(t => t === q.theme), q.id).toHaveLength(1);
   });
+});
+
+/* ------------------- Industry Posture V1 rule changes (registry 1.2.0, questions 4.4.0) ------------------- */
+
+describe('Sovereign IQ v4: Industry Posture V1 rule changes', () => {
+  const ORDER = ['not_applicable', 'advisory', 'likely_confirm', 'applies'];
+  const zone = (z: string, extra: Record<string, unknown> = {}) => ({
+    A1: z, A2: { entity: [z], people: [z] }, A4: { staff_band: '250plus', turnover_band_eur: '1bn_10bn' },
+    A5: { balance_sheet_band_eur: 'gt43m' }, D1: ['personal'], P1: ['aws'], ...extra
+  });
+  const small = { A4: { staff_band: 'lt50', turnover_band_eur: 'lt10m' }, A5: { balance_sheet_band_eur: 'le10m' } };
+  const regime = (answers: any, id: string, mode: 'executive' | 'workshop' = 'workshop') => {
+    const x = run(answers, mode).regimes.find(r => r.regime === id)!;
+    return `${x.grade} ${x.rule}`;
+  };
+
+  it('a small EU telecoms operator is not graded out of NIS2 when B2 is not answered (EU_NIS2.12); B2 "none" still is; a large one applies', () => {
+    const t = zone('eea', { A3: 'telecom', ...small });
+    expect(regime(t, 'EU_NIS2', 'executive')).toBe('likely_confirm EU_NIS2.12');
+    expect(regime(t, 'EU_NIS2')).toBe('likely_confirm EU_NIS2.12');
+    expect(regime({ ...t, B2: { self_class: 'not_assessed', special_type: 'none' } }, 'EU_NIS2')).toBe('not_applicable EU_NIS2.10');
+    expect(regime({ ...t, B2: { self_class: 'not_assessed', special_type: 'public_ecomms' } }, 'EU_NIS2')).toBe('applies EU_NIS2.5');
+    expect(regime(zone('eea', { A3: 'telecom' }), 'EU_NIS2')).toBe('applies EU_NIS2.8');
+    expect(regime(zone('eea', { A3: 'digital_infrastructure', ...small }), 'EU_NIS2', 'executive')).toBe('likely_confirm EU_NIS2.13');
+  });
+
+  it('a telecoms provider outside the EU serving EU customers is asked to confirm (EU_NIS2.14, consultant-only)', () => {
+    const r = run(zone('us', { A3: 'telecom', A2: { entity: ['us'], people: ['us', 'eea'] } }));
+    const x = r.regimes.find(y => y.regime === 'EU_NIS2')!;
+    expect(`${x.grade} ${x.rule}`).toBe('likely_confirm EU_NIS2.14');
+    expect(x.consultantOnly).toBe(true);
+  });
+
+  it('a UK telecoms operator gets neither UK NIS nor the UK Bill; an Australian one with B3 blank gets SOCI likely (AU_SOCI.2)', () => {
+    expect(regime(zone('uk', { A3: 'telecom' }), 'UK_NIS')).toBe('not_applicable null');
+    expect(regime(zone('uk', { A3: 'telecom' }), 'UK_CSR_BILL')).toBe('not_applicable null');
+    expect(regime(zone('au', { A3: 'telecom' }), 'AU_SOCI')).toBe('likely_confirm AU_SOCI.2');
+    expect(run(zone('au', { A3: 'telecom' })).asked).toContain('B3');
+  });
+
+  it('HKMA: a stated authorisation applies, and grades no lower than sector alone (H1)', () => {
+    expect(regime(zone('hk', { A3: 'banking' }), 'HK_HKMA')).toBe('likely_confirm HK_HKMA.2');
+    expect(regime(zone('hk', { A3: 'banking', B1: ['hk_hkma_authorised'] }), 'HK_HKMA')).toBe('applies HK_HKMA.1');
+  });
+
+  it('PRA SS2/21 from sector alone, but not for a firm that says it is FCA solo-regulated (M2)', () => {
+    expect(regime(zone('uk', { A3: 'insurance' }), 'UK_PRA_SS2_21')).toBe('likely_confirm UK_PRA_SS2_21.2');
+    expect(regime(zone('uk', { A3: 'insurance', B1: ['uk_fca_solo_regulated'] }), 'UK_PRA_SS2_21')).toBe('not_applicable null');
+  });
+
+  it('B1 us_federal_banking_supervised is accepted by the contract', () => {
+    expect(parseSovereignIqV4Input({ mode: 'workshop', assessmentDate: DATE, answers: zone('us', { A3: 'banking', B1: ['us_federal_banking_supervised'] }) }).ok).toBe(true);
+  });
+
+  /**
+   * Where a stated flag lowers a grade on purpose: each is an exclusion the law or the question design sets.
+   * - EU_NIS2 by an EU financial-entity flag: DORA is the sector-specific act (NIS2 Art. 4; EU_NIS2.7, CLM-SOV-027).
+   * - UK_PRA_SS2_21 by uk_fca_solo_regulated: an FCA solo-regulated firm is not PRA-authorised (CLM-SOV-276).
+   * - UK_NIS and AU_SOCI by any B3 answer: their sector-only rules ask the respondent to confirm while B3 is
+   *   unanswered; a B3 answer states the regimes the firm is under, so the rule that applies is the stated one.
+   */
+  const INTENDED_EXCLUSION = (regime: string, q: string, flag: string) =>
+    (regime === 'EU_NIS2' && q === 'B1' && /^eu_(credit_institution|investment_firm|insurer|payment_emi|casp|other_financial)$/.test(flag)) ||
+    (regime === 'UK_PRA_SS2_21' && q === 'B1' && flag === 'uk_fca_solo_regulated') ||
+    ((regime === 'UK_NIS' || regime === 'AU_SOCI') && q === 'B3');
+
+  it('adding a B1 or B3 flag never lowers any regime\'s grade, except the listed exclusions (stating a licence never makes a regime look less relevant)', () => {
+    const b1 = optionValues(QUESTIONS.find(q => q.id === 'B1')).filter(v => v !== 'none' && v !== 'unknown');
+    const b3 = optionValues(QUESTIONS.find(q => q.id === 'B3')).filter(v => v !== 'none' && v !== 'unknown');
+    const sectors = optionValues(QUESTIONS.find(q => q.id === 'A3')).filter(v => v !== 'unknown');
+    const bad: string[] = [];
+    for (const z of ['eea', 'uk', 'us', 'sg', 'au', 'in', 'hk', 'jp', 'cn']) for (const A3 of sectors) {
+      const base = zone(z, { A3, ...(z === 'us' ? { A7: ['CA', 'NY'] } : {}), ...(z === 'eea' ? { A6: ['DE', 'FR'] } : {}) });
+      const before = new Map(run(base).regimes.map(r => [r.regime, ORDER.indexOf(r.grade)]));
+      for (const [q, flags] of [['B1', b1], ['B3', b3]] as const) for (const f of flags) {
+        for (const r of run({ ...base, [q]: [f] }).regimes) {
+          if (ORDER.indexOf(r.grade) < before.get(r.regime)! && !INTENDED_EXCLUSION(r.regime, q, f)) bad.push(`${z} ${A3} ${q}=${f}: ${r.regime} ${r.grade} (${r.rule})`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  }, 120_000);
 });

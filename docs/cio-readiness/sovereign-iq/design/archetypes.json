@@ -1214,9 +1214,9 @@
           },
           {
             "regime": "HK_HKMA",
-            "grade": "advisory",
+            "grade": "applies",
             "rule": "HK_HKMA.1",
-            "why": "HKMA-authorised; SPM modules to be sourced"
+            "why": "HKMA-authorised: the SPM modules apply (registry 1.2.0, V1 review H1: advisory raised to applies to remove the inversion with the sector-only rule HK_HKMA.2); modules still to be mapped to controls"
           },
           {
             "regime": "US_CLOUD_ACT",

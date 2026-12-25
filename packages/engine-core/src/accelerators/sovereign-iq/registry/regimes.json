@@ -517,6 +517,42 @@
             }
           },
           {
+            "id": "EU_NIS2.14",
+            "when": {
+              "all": [
+                {
+                  "not": {
+                    "fact": "org.establishments",
+                    "op": "includes",
+                    "value": "eea"
+                  }
+                },
+                {
+                  "fact": "org.sector",
+                  "op": "eq",
+                  "value": "telecom"
+                },
+                {
+                  "fact": "data.subject_regions",
+                  "op": "includes",
+                  "value": "eea"
+                }
+              ]
+            },
+            "grade": "likely_confirm",
+            "reason": "Providers of public electronic communications networks or services fall under each member state where they provide them (Art. 26(1)(a)), whatever their size. Confirm whether you provide such services in the EU.",
+            "basis": "Art. 26(1)(a)",
+            "claims": [
+              "CLM-SOV-279"
+            ],
+            "verification": {
+              "status": "UNSOURCED",
+              "checked": "2026-12-25",
+              "by": "sovereignty-compliance-lead (agent)",
+              "note": "V1 review L1: requirement pending source (no claim yet reads Art. 26(1)(a)); consultant mode only, hidden in client mode (design Q7)."
+            }
+          },
+          {
             "id": "EU_NIS2.2",
             "when": {
               "not": {
@@ -728,6 +764,72 @@
             }
           },
           {
+            "id": "EU_NIS2.12",
+            "when": {
+              "all": [
+                {
+                  "fact": "org.sector",
+                  "op": "eq",
+                  "value": "telecom"
+                },
+                {
+                  "fact": "derived.size_class_eu",
+                  "op": "eq",
+                  "value": "small_or_micro"
+                },
+                {
+                  "fact": "ent.nis2_special_type",
+                  "op": "is_unknown"
+                }
+              ]
+            },
+            "grade": "likely_confirm",
+            "reason": "Providers of public electronic communications networks or publicly available electronic communications services are in NIS2 scope whatever their size; below medium size they are important entities. Confirm that your networks or services are offered to the public.",
+            "basis": "Art. 2(2)(a), 3(1)(c), 3(2)",
+            "claims": [
+              "CLM-SOV-023"
+            ],
+            "verification": {
+              "status": "S",
+              "checked": "2026-12-25",
+              "by": "sovereignty-compliance-lead (agent)",
+              "note": "V1 review: size-independent scope for public e-comms when B2 is not answered (always in executive mode)."
+            }
+          },
+          {
+            "id": "EU_NIS2.13",
+            "when": {
+              "all": [
+                {
+                  "fact": "org.sector",
+                  "op": "eq",
+                  "value": "digital_infrastructure"
+                },
+                {
+                  "fact": "derived.size_class_eu",
+                  "op": "eq",
+                  "value": "small_or_micro"
+                },
+                {
+                  "fact": "ent.nis2_special_type",
+                  "op": "is_unknown"
+                }
+              ]
+            },
+            "grade": "likely_confirm",
+            "reason": "Small digital infrastructure providers are outside NIS2 unless they are a DNS service provider, a top-level domain registry or a trust service provider; these are in scope whatever their size. Confirm whether you are one of these.",
+            "basis": "Art. 2(2)(a), 3(1)(b)-(c)",
+            "claims": [
+              "CLM-SOV-023"
+            ],
+            "verification": {
+              "status": "S",
+              "checked": "2026-12-25",
+              "by": "sovereignty-compliance-lead (agent)",
+              "note": "V1 review: size-independent special types when B2 is not answered."
+            }
+          },
+          {
             "id": "EU_NIS2.10",
             "when": {
               "all": [
@@ -923,7 +1025,8 @@
         "CLM-SOV-030",
         "CLM-SOV-031",
         "CLM-SOV-032",
-        "CLM-SOV-046"
+        "CLM-SOV-046",
+        "CLM-SOV-279"
       ]
     },
     {
@@ -2041,17 +2144,18 @@
               "value": "digital_product_vendor_eu"
             },
             "grade": "likely_confirm",
-            "reason": "You place products with digital elements on the EU market. As of 25 Dec 2026, manufacturers' reporting of actively exploited vulnerabilities and severe incidents (Art. 14) has applied since 11 Sep 2026, also for products placed on the market before then; the full Act applies from 11 Dec 2027. Confirm that your products are in scope. Product security is outside Sovereign IQ's controls.",
-            "basis": "Art. 14, 71",
+            "reason": "You sell software or connected products in the EU. If you manufacture products with digital elements in scope, reporting of actively exploited vulnerabilities and severe incidents (Art. 14) has applied since 11 Sep 2026, including for products already on the market (Art. 69(3)); the rest of the Act applies from 11 Dec 2027. Medical and in vitro diagnostic devices and type-approved motor vehicles are outside the Act (Art. 2(2)), and the reporting duty falls on manufacturers, not distributors. Confirm. Product security is outside Sovereign IQ's controls.",
+            "basis": "Art. 2(2), 14, 69(3), 71(2)",
             "claims": [
               "CLM-SOV-064",
-              "CLM-SOV-065"
+              "CLM-SOV-065",
+              "CLM-SOV-278"
             ],
             "verification": {
               "status": "S",
               "checked": "2026-12-25",
-              "by": "industry-verticals-lead (agent), V1 logic fix; review: sovereignty-compliance-lead",
-              "note": "V1 grade change (Industry Posture R7, owner VQ-8, 25 Dec 2026): advisory to likely_confirm, because Art. 14 reporting has applied since 11 Sep 2026 (CLM-SOV-064); likely_confirm rather than applies because the B1 flag does not prove the products are in scope."
+              "by": "sovereignty-compliance-lead (agent), V1 review",
+              "note": "V1 grade change (Industry Posture R7, owner VQ-8, 25 Dec 2026): advisory to likely_confirm, because Art. 14 reporting has applied since 11 Sep 2026 (CLM-SOV-064); likely_confirm rather than applies because the B1 flag does not prove the products are in scope. V1 review M1: Act exclusions and Art. 69(3) added (CLM-SOV-278); the reason no longer carries a fixed date."
             }
           }
         ],
@@ -2124,7 +2228,8 @@
       "claims": [
         "CLM-SOV-064",
         "CLM-SOV-065",
-        "CLM-SOV-066"
+        "CLM-SOV-066",
+        "CLM-SOV-278"
       ]
     },
     {
@@ -2518,7 +2623,7 @@
               "status": "UNSOURCED",
               "checked": "2026-10-14",
               "by": "sovereignty-compliance-lead (agent)",
-              "note": "Requirement pending source: consultant mode only, hidden in client mode (design Q7). V1 logic fix (Industry Posture R3, owner VQ-8, 25 Dec 2026): also fires from A3 public_administration; grade unchanged."
+              "note": "Requirement pending source: consultant mode only, hidden in client mode (design Q7). V1 logic fix (Industry Posture R3, owner VQ-8, 25 Dec 2026): also fires from A3 public_administration; grade unchanged. V1 review L4: path to source CLM-SOV-075 is the BSI minimum standard on external cloud services under the BSIG, which binds federal bodies (Stellen des Bundes) only (S); once sourced, narrow the reason to federal bodies. The V3 brief must drop UNSOURCED entries in client mode."
             }
           }
         ],
@@ -2957,7 +3062,8 @@
             "reason": "You said you are a PRA-regulated firm. The PRA's outsourcing and third-party risk management expectations (SS2/21) apply to firms in scope; confirm your firm is in scope.",
             "basis": "PRA SS2/21",
             "claims": [
-              "CLM-SOV-088"
+              "CLM-SOV-088",
+              "CLM-SOV-276"
             ],
             "verification": {
               "status": "V",
@@ -2981,6 +3087,13 @@
                     "banking",
                     "insurance"
                   ]
+                },
+                {
+                  "not": {
+                    "fact": "ent.flags",
+                    "op": "includes",
+                    "value": "uk_fca_solo_regulated"
+                  }
                 }
               ]
             },
@@ -2988,13 +3101,14 @@
             "reason": "You provide banking or insurance services in the UK but have not stated that you are PRA-regulated. If you are, the PRA's outsourcing and third-party risk management expectations (SS2/21) apply. Confirm.",
             "basis": "PRA SS2/21",
             "claims": [
-              "CLM-SOV-088"
+              "CLM-SOV-088",
+              "CLM-SOV-276"
             ],
             "verification": {
-              "status": "V",
+              "status": "S",
               "checked": "2026-12-25",
-              "by": "industry-verticals-lead (agent), V1 logic fix; review: sovereignty-compliance-lead",
-              "note": "New in V1 (Industry Posture R5, owner VQ-8, 25 Dec 2026): sector-only rule, consistent with UK_OPRES.3."
+              "by": "sovereignty-compliance-lead (agent), V1 review",
+              "note": "New in V1 (Industry Posture R5, owner VQ-8, 25 Dec 2026): sector-only rule, consistent with UK_OPRES.3. V1 review M2: not for a firm that says it is FCA solo-regulated; status S because scope (firm types) is not stated in CLM-SOV-088 and rests on CLM-SOV-276 (S)."
             }
           }
         ],
@@ -3074,7 +3188,8 @@
       "claims": [
         "CLM-SOV-087",
         "CLM-SOV-088",
-        "CLM-SOV-089"
+        "CLM-SOV-089",
+        "CLM-SOV-276"
       ]
     },
     {
@@ -5918,13 +6033,14 @@
             "reason": "Your Australian sector has critical infrastructure assets under SOCI. Confirm whether you are a responsible entity.",
             "basis": "SOCI Act",
             "claims": [
-              "CLM-SOV-155"
+              "CLM-SOV-155",
+              "CLM-SOV-277"
             ],
             "verification": {
-              "status": "V",
+              "status": "S",
               "checked": "2026-10-14",
-              "by": "sovereignty-compliance-lead (agent)",
-              "note": "V1 logic fix (Industry Posture R1, owner VQ-8, 25 Dec 2026): A3 telecom added (SOCI covers the communications sector). CLM-SOV-155 does not itself list the SOCI sectors; a sector-list claim is left to V2."
+              "by": "sovereignty-compliance-lead (agent), V1 review",
+              "note": "V1 logic fix (Industry Posture R1, owner VQ-8, 25 Dec 2026): A3 telecom added (SOCI covers the communications sector). V1 review M3: status S; the sector list rests on CLM-SOV-277 (s.8D, S), as CLM-SOV-155 states only the reporting duty."
             }
           }
         ],
@@ -5973,7 +6089,8 @@
       },
       "claims": [
         "CLM-SOV-155",
-        "CLM-SOV-156"
+        "CLM-SOV-156",
+        "CLM-SOV-277"
       ]
     },
     {
@@ -6664,7 +6781,7 @@
               "op": "includes",
               "value": "in_sebi_irdai_regulated"
             },
-            "grade": "advisory",
+            "grade": "likely_confirm",
             "reason": "SEBI's 2023 cloud framework requires regulated entities to keep data, logs and DC/DR copies in India and use MeitY-empanelled providers; the CSCRF localisation standard is in abeyance; IRDAI's 2023 guidelines apply to insurers. Confirm which rules bind you and whether data must stay in India.",
             "basis": "SEBI cloud framework 2023; CSCRF 2024; IRDAI ICS Guidelines 2023",
             "claims": [
@@ -6675,7 +6792,8 @@
             "verification": {
               "status": "S",
               "checked": "2026-10-14",
-              "by": "sovereignty-compliance-lead (agent)"
+              "by": "sovereignty-compliance-lead (agent)",
+              "note": "V1 review (industry H7, 25 Dec 2026): advisory → likely_confirm; a stated SEBI or IRDAI licence brings frameworks that CLM-SOV-172 and -174 say apply to regulated entities and insurers. Which rules bind the firm is still to confirm, so not applies."
             }
           }
         ],
@@ -6966,16 +7084,17 @@
               "op": "includes",
               "value": "hk_hkma_authorised"
             },
-            "grade": "advisory",
-            "reason": "As an HKMA-authorised institution, HKMA expects cloud and outsourcing risk management under SPM TM-G-1, SA-2 and OR-2 and its 2022 cloud guidance. This assessment does not yet map these modules to specific controls; confirm the expectations with your HKMA case team.",
+            "grade": "applies",
+            "reason": "You said you are an HKMA-authorised institution. HKMA's Supervisory Policy Manual modules TM-G-1 (technology risk management), SA-2 (outsourcing) and OR-2 (operational resilience), read with its circular on cloud computing of 31 Aug 2022, set the supervisory expectations for your cloud and outsourcing arrangements. This assessment does not yet map these modules to specific controls; confirm the expectations with your HKMA case team.",
             "basis": "SPM TM-G-1, SA-2, OR-2",
             "claims": [
               "CLM-SOV-180"
             ],
             "verification": {
               "status": "S",
-              "checked": "2026-10-14",
-              "by": "sovereignty-compliance-lead (agent)"
+              "checked": "2026-12-25",
+              "by": "sovereignty-compliance-lead (agent), V1 review",
+              "note": "V1 review: advisory → applies to remove the inversion with HK_HKMA.2."
             }
           },
           {

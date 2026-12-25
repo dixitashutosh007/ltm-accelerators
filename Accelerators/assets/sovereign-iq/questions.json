@@ -236,7 +236,7 @@
       "mode": "executive",
       "type": "single",
       "text": "Which sector best describes your main business?",
-      "help": "A SaaS or cloud provider choosing digital infrastructure is treated as a cloud computing service provider under NIS2. A provider of public electronic communications networks or services chooses telecommunications.",
+      "help": "A SaaS or cloud provider choosing digital infrastructure is treated as a cloud computing service provider under NIS2. A provider of public electronic communications networks or services chooses telecommunications. A private network for your own use is not telecommunications here.",
       "options": [
         {
           "value": "banking",
@@ -276,7 +276,7 @@
         },
         {
           "value": "telecom",
-          "label": "Telecommunications (fixed, mobile and satellite networks and services)"
+          "label": "Telecommunications: public fixed, mobile or satellite networks and services"
         },
         {
           "value": "ict_service_management_b2b",
@@ -770,7 +770,7 @@
         }
       ],
       "basis": [
-        "DORA Art. 2; PRA SS1/21 and FCA PS21/3; FSMA 2000 ss.312L-312Z (critical third parties); MAS, APRA, HKMA, RBI; 23 NYCRR 500; SEC Form 8-K; 45 CFR 160.103; FFIEC BCM booklet as applied by the Federal Reserve (SR 19-13), FDIC (FIL-71-2019) and OCC (Bulletin 2019-57); Data Act Ch. VI; CRA"
+        "DORA Art. 2; PRA SS1/21 and FCA PS21/3; FSMA 2000 ss.312L-312Z (critical third parties); MAS, APRA, HKMA, RBI; 23 NYCRR 500; SEC Form 8-K; 45 CFR 160.103; FFIEC IT Examination Handbook, Business Continuity Management booklet (Nov 2019), adopted by the Federal Reserve (SR 19-13), OCC (Bulletin 2019-57) and FDIC (FIL-71-2019, since listed inactive); Data Act Ch. VI; CRA"
       ]
     },
     {

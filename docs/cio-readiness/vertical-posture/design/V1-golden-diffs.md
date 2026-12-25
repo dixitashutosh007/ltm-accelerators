@@ -30,7 +30,7 @@ Also updated: `docs/cio-readiness/sovereign-iq/design/facts.schema.json` (the `s
 - `test/sovereign-iq-v4.test.ts`: the rule count is 96 (was 94: `HK_HKMA.2` and `UK_PRA_SS2_21.2`). The random corpus of 300 questionnaires now leaves out the two options added after the S4 calibration (`telecom`, `us_federal_banking_supervised`), so adding an option does not reshuffle the approved corpus. Without this, the corpus shifts and sample 140 (A3 `food`, B1 `dora_ctpp_designated`, `uk_pra_regulated`, `ict_provider_to_eu_fs`) fails the S4 invariant "no single workshop answer moves maturity by more than 20 points over at least 5 controls": B5, X1 and G2 each move it by 25. That sample meets none of the V1 rule changes. Its five required controls weigh 2, 1, 2, 1, 2, so one weight-2 control is a quarter of the score. **The invariant holds for the approved corpus but is not a general property of the engine**; see item 4 in section 4.
 - New `test/industry-posture.test.ts` (37 tests, DESIGN 6.2): taxonomy; crosswalk completeness, labels, targets and `regulatoryUse` sync; FinOps IQ VQ-2; schemas (ajv 2020 as the other engine tests use it); drift; index derivation and versions; coverage; dead sector rules; claims; expected membership per vertical.
 
-## 3. The index (typical entity or sector only, sector-driven regimes only)
+## 3. The index as first built (before the review round; the current results are in section 5.4)
 
 Sector-driven regimes per in-scope vertical (count of distinct regimes, Resilience IQ records counted separately):
 
@@ -49,7 +49,7 @@ Sector-driven regimes per in-scope vertical (count of distinct regimes, Resilien
 
 **What V1 changed against the V0 preview:** UK telecoms no longer get UK NIS or the UK Bill (R1); Australian telecoms keep SOCI; EU public bodies get SEAL, SecNumCloud and C5 from sector alone (R3); a Hong Kong bank shows HKMA "likely, confirm" from sector alone (R4); UK banks and insurers show PRA SS2/21 from sector alone (R5); EU device and machinery makers show CRA "likely, confirm" (R7); a US federally supervised bank's FFIEC BCM now comes from a Sovereign IQ answer (R14). The profile set grew from 9 to 25 so that every A3 sector value and every in-scope shared sector is exercised (DESIGN 6.2 coverage).
 
-## 4. Left for `sovereignty-compliance-lead` (and `resilience-lead` where marked)
+## 4. Left for `sovereignty-compliance-lead` (and `resilience-lead` where marked), as first built (status after the review in section 5.5)
 
 1. **Review every change in section 1.** In particular R7: whether `EU_CRA.1` should stay `likely_confirm` or become `applies` for the reporting duty, and whether `HK_HKMA.1` (authorised institution) should rise above `advisory` (R4 left it as is).
 2. **SOCI sector list (R1):** `AU_SOCI.2` cites CLM-SOV-155, which states the incident-reporting duty but not the list of SOCI sectors. Adding `telecom` follows the design's reading (S) that SOCI covers communications; a claim for the SOCI sector and asset-class list is a V2 content item.
@@ -57,3 +57,80 @@ Sector-driven regimes per in-scope vertical (count of distinct regimes, Resilien
 4. **S4 calibration invariant:** with at least 5 required controls, one weight-2 control can move workshop maturity by 25 points (section 2). The test keeps the approved corpus, so it no longer reshuffles when options are added, but the "20 points" bound is not guaranteed by the engine. Decide whether to raise `MIN_SCORED_CONTROLS`, cap the weight share, or restate the invariant.
 5. **Typical-entity profiles (VQ-7):** `packages/engine-core/src/industry-posture/profiles.json` was drafted by industry-verticals-lead. The domain leads review the B1, B2 and B3 answers and their reasons; the owner approves at the V1 gate.
 6. **Resilience IQ (resilience-lead):** `us_federal_banking_supervised` is now a Sovereign IQ B1 option. The Resilience IQ question REG-02 can still set it, so one fact has two questions until the Engagement carries entity flags (V4, DESIGN 7.2).
+
+## 5. Review round (25 Dec 2026): fixes from V1-review-sovereignty.md and V1-review-industry.md
+
+Registry stays 1.2.0 and questions 4.4.0: both are unreleased, and the review fixes ship in the same V1 change. Profiles go to 1.1.0. Engine unchanged (4.9.0; FinOps IQ 3.6.4).
+
+### 5.1 Sovereign IQ rule and question changes
+
+| Item | Change | Claims |
+|---|---|---|
+| Sovereignty H1 | `HK_HKMA.1` advisory → **applies**, reason as the review specifies; this removes the inversion where stating the authorisation graded lower than sector alone (`HK_HKMA.2`, likely_confirm). CLM-SOV-180's primary source is now the HKMA circular, with SA-2 on hkma.gov.hk; the law-firm page is secondary | CLM-SOV-180 |
+| Sovereignty H2 | New `EU_NIS2.12` (telecom) and `EU_NIS2.13` (digital_infrastructure), likely_confirm, between `EU_NIS2.9` and `EU_NIS2.10`, exactly as the review gives them: small public e-comms, DNS, TLD and trust-service providers are no longer graded out of NIS2 when B2 is unanswered (always in executive mode). A3 `telecom` relabelled "Telecommunications: public fixed, mobile or satellite networks and services"; help adds "A private network for your own use is not telecommunications here." | CLM-SOV-023 |
+| Sovereignty L1 | New `EU_NIS2.14` before `EU_NIS2.2`: a telecoms provider with no EU establishment serving EU people → likely_confirm (Art. 26(1)(a)). **UNSOURCED, consultant-only** | **new** CLM-SOV-279 (UNSOURCED, clientVisible false, basisNote says what settles it) |
+| Sovereignty M1 | `EU_CRA.1` reason and basis (`Art. 2(2), 14, 69(3), 71(2)`) as the review specifies: the Act's MDR, IVDR and vehicle exclusions, Art. 69(3), manufacturers only, and **no fixed date** (L3). Grade stays likely_confirm | CLM-SOV-064, -065, **new** CLM-SOV-278 (S, CRA Art. 2(2) and 69(3)) |
+| Sovereignty M2 | `UK_PRA_SS2_21.2` gains `not ent.flags includes uk_fca_solo_regulated`; status V → **S** | **new** CLM-SOV-276 (S, SS2/21 scope; PRA Rulebook chapter 2), also cited by `UK_PRA_SS2_21.1` |
+| Sovereignty M3 | `AU_SOCI.2` status V → **S** | **new** CLM-SOV-277 (S, SOCI s.8D sector list as seen: communications, data storage or processing, energy, transport; Part 2B for carriers' critical telecommunications assets; the rest of s.8D unconfirmed) |
+| Sovereignty L2 | B1 basis leads with the FFIEC IT Examination Handbook BCM booklet (Nov 2019); the three letters are adoption evidence, FIL-71-2019 noted as inactive | — |
+| Sovereignty L4 | `DE_C5.2` note: path to source CLM-SOV-075 (BSI minimum standard binds federal bodies only); the V3 brief must drop UNSOURCED entries in client mode | — |
+| Sovereignty L5 | Sovereign IQ page (`Accelerators/assets/sovereign-iq/app.js`): an unfinished assessment started before 25 Dec 2026 whose A3 is `digital_infrastructure` shows "Please re-confirm the sector" until A3 changes | — |
+| Industry H7 | `IN_SEBI_IRDAI.1` advisory → **likely_confirm**: a stated SEBI or IRDAI licence brings frameworks the existing claims say apply to regulated entities and insurers; which rules bind is still to confirm. HK part is sovereignty H1 | CLM-SOV-172, -174 (unchanged) |
+| Industry H5 | **Not applied (V2).** No claim in the register states the CCPA's government exclusion or PDPA s.4(1)(c), so the fix is not a clear rule-logic change on existing claims. The test records the current state so the V2 fix updates it on purpose | — |
+
+New claims CLM-SOV-276 to -279 are in `packages/engine-core/src/claims/claims-register.json` (register `updated` 2026-12-25; version unchanged so result stamps do not move). The test `archetypes.json` expectation for ARC4 `HK_HKMA` is now applies, with the reason.
+
+### 5.2 Profiles 1.1.0 and the index code
+
+- Industry H1 / sovereignty M1: `hls.lifesci` EU flag `digital_product_vendor_eu` removed (MDR and IVDR products are outside the CRA).
+- Industry H2: `hls.lifesci` US flag `us_hipaa_covered_or_ba` removed (a manufacturer is not a covered entity; `US_HIPAA.2` asks it to confirm).
+- Industry H3: `ps.research` relabelled "Commercial research organisation (NIS2 Art. 6(41))"; new `ps.university` (A3 `other`, `public_sector_body` in EU, UK, AU). Taxonomy `education_research` basis and the crosswalk `research` row carry the Art. 6(41) exclusion.
+- Industry H6: `bfsi.bank` IN flag `in_rbi_payment_operator`, quoting the RBI storage FAQ.
+- Sovereignty M1 / industry L1: `tem.manufacturing` label drops "vehicles".
+- Industry H4: `notCovered` counts operator profiles only (`index.ts`); 16 pairs.
+
+### 5.3 Golden diffs and reasons
+
+| Golden | What changed | Why |
+|---|---|---|
+| `test/golden/sovereign-iq-v4.json` | ARC4 (both modes): `HK_HKMA` advisory → applies; summary "8 (9) regimes apply … 3 for awareness" → "9 (10) … 2 for awareness". Nothing else | Sovereignty H1. No archetype is a small NIS2 provider, a UK FCA-solo bank or insurer, an EU telecoms provider abroad, a CRA flag holder or an IRDAI licensee, so H2, L1, M1, M2 and H7 move no archetype |
+| `test/golden/finops-iq-v3.json` | No change in this round | — |
+| `test/golden/industry-posture-index.json` | 792 → 822 entries (+30 for `ps.university`), 123 sector-driven; `notCovered` 14 → 16 pairs (adds public_sector UK and US) | Per entry, below |
+
+Index entry changes (typical | sector-only):
+- `bfsi.bank` HK `HK_HKMA`: advisory → **applies** (HK_HKMA.1) | likely_confirm (sovereignty H1).
+- `bfsi.bank` IN `IN_RBI_PAYMENT`: new, **applies** (IN_RBI_PAYMENT.1) | not applicable (industry H6).
+- `bfsi.insurer` and `bfsi.market_infra` IN `IN_SEBI_IRDAI`: advisory → **likely_confirm** (industry H7).
+- `bfsi.bank` and `bfsi.insurer` UK `UK_PRA_SS2_21`: grades unchanged; verification V → S, claims add CLM-SOV-276 (M2).
+- Every AU `AU_SOCI` entry (bank, insurer, market infrastructure, provider, life sciences, energy, telecom, water, food, space, digital infrastructure, transport): grades unchanged; verification V → S, claims add CLM-SOV-277 (M3).
+- `hls.lifesci` EU `EU_CRA`: likely_confirm → removed (both tiers not applicable) (industry H1).
+- `hls.lifesci` US `US_HIPAA`: applies (US_HIPAA.1) → **likely_confirm (US_HIPAA.2)** (industry H2).
+- `tem.manufacturing` EU `EU_CRA`: grade unchanged; claims add CLM-SOV-278 (M1).
+- `ps.university` (new): EU SEAL, SecNumCloud and C5 advisory from the public-body flag; **no NIS2**; nothing sector-driven elsewhere.
+- No profile is small or established outside its jurisdiction, so `EU_NIS2.12` to `.14` fire for none (listed as footprint-only rules in the dead-rule test and tested directly in `sovereign-iq-v4.test.ts`).
+
+### 5.4 Index after the review (operator profiles; supplier-only regimes in brackets)
+
+| Vertical | EU | UK | US | SG | AU | IN | HK | JP |
+|---|---|---|---|---|---|---|---|---|
+| BFSI | 3 | 4 | 5 | 3 | 4 | 2 | 1 | 0 |
+| Healthcare and life sciences | 3 | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| Public sector | 4 (+1 supplier) | 0 (+1 supplier) | 0 (+1 supplier) | 0 | 0 | 0 | 0 | 0 |
+| Telecom, energy and manufacturing | 3 | 2 | 0 | 1 | 1 | 0 | 0 | 0 |
+
+- BFSI: EU DORA, NIS2, RES:DORA; UK OPRES, PRA SS2/21, CTP, RES:OPRES; US GLBA, NYDFS 500, SEC Cyber, RES:NYDFS 500, RES:FFIEC BCM; SG MAS TRM, RES:MAS BCM, RES:MAS TRM; AU CPS 230, CPS 234, SOCI, RES:CPS 230; IN RBI payment (now for banks too), SEBI/IRDAI (likely, confirm); HK HKMA (now applies for an authorised bank).
+- Healthcare and life sciences: EU NIS2, SecNumCloud, C5 (CRA gone); UK NIS; US HIPAA; AU SOCI.
+- Public sector: EU NIS2, SEAL, SecNumCloud, C5 (bodies); Data Act (EU), UK Bill and FedRAMP (US) are supplier-only and no longer count as coverage.
+- Telecom, energy and manufacturing: EU NIS2, SecNumCloud, CRA; UK NIS (not telecoms), UK Bill; SG Cybersecurity Act; AU SOCI.
+- Not covered (16): BFSI JP; HLS SG, IN, HK, JP; public sector UK, US, SG, AU, IN, HK, JP; TEM US, IN, HK, JP.
+
+### 5.5 Tests
+
+- `sovereign-iq-v4.test.ts`: rule count 99. The invariant corpus `SAMPLES` now uses every current option (all invariants pass on it); the frozen `S4_CALIBRATION_CORPUS` is used only by the two 20-point swing tests and is labelled as such. New tests: small EU telecom in executive and workshop mode (`EU_NIS2.12`), B2 `none` (`EU_NIS2.10`), B2 `public_ecomms` (`EU_NIS2.5`), large telecom (`EU_NIS2.8`), small digital infrastructure (`EU_NIS2.13`), non-EU telecom (`EU_NIS2.14`, consultant-only), UK telecom (no UK NIS or UK Bill), AU telecom with B3 blank (`AU_SOCI.2`, B3 asked), HKMA, PRA with FCA-solo, the B1 option in the contract, and **adding a B1 or B3 flag never lowers a regime's grade** except three listed exclusions (EU financial-entity flags under NIS2 Art. 4; FCA-solo for SS2/21; any B3 answer ends the UK NIS and SOCI sector-only "confirm" rules).
+- `industry-posture.test.ts` (47 tests): assertions at the old lines 303 (HKMA now applies, with a comment), 345 (life-sciences CRA now not applicable) and 350 (Japan moved into the exact `notCovered` list) fixed; the review's 10 proposed assertions added. Proposal 8's H5 part and proposal 9's M6 part assert today's state with a comment, so the V2 fixes update them on purpose.
+
+### 5.6 Still open
+
+- **V1 gate item (owner approval, own PR):** the S4 calibration engine patch (sovereignty review H3 option A, engine 4.9.1): a per-assessment single-answer swing guard and ASM-SOV-004 restated. Not applied here.
+- V2 registry items: industry H5 (CCPA and SG PDPA for public bodies), industry M4 to M6 and the M8 gaps; sovereignty V2 notes (HK_HKMA required controls for SA-2; SOCI `research`; split of the CRA flag; SS2/21 March 2026 update in the next status sweep).
+- Profile items for VQ-7 sign-off: industry M1 to M3, M7 and L2 to L7 (listed in PLAN.md V1 status).

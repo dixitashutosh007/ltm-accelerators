@@ -84,7 +84,7 @@
     },
     "notCovered": {
       "type": "array",
-      "description": "Vertical and jurisdiction pairs with no sector-driven regime: the brief states 'not assessed', never 'nothing applies'.",
+      "description": "In-scope vertical and jurisdiction pairs where no operator profile (role operator) has a sector-driven regime; supplier profiles never make a pair covered. The brief states 'not assessed', never 'nothing applies'.",
       "items": {
         "type": "object",
         "additionalProperties": false,

@@ -263,6 +263,7 @@
         "sovereign:AU_SOCI.2",
         "sovereign:EU_NIS2.1",
         "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.13",
         "sovereign:EU_NIS2.8",
         "sovereign:EU_NIS2.9",
         "sovereign:UK_CSR_BILL.1",
@@ -270,7 +271,7 @@
         "trigger:B2",
         "trigger:B3"
       ],
-      "note": "Telecoms left this option in questions 4.4.0 (Industry Posture V1, R1). An assessment saved earlier by a telecoms operator should be re-answered as telecom."
+      "note": "Telecoms left this option in questions 4.4.0 (Industry Posture V1, R1). An assessment saved earlier by a telecoms operator should be re-answered as telecom. Sovereign IQ does not yet prompt re-confirmation of A3 on resume (V1 review L5; see V1-golden-diffs.md)."
     },
     {
       "vocabulary": "sovereign_iq_a3",
@@ -475,7 +476,8 @@
         "sovereign:EU_NIS2.8",
         "sovereign:EU_NIS2.9",
         "trigger:B2"
-      ]
+      ],
+      "note": "NIS2 Art. 6(41): a research organisation pursues applied research or experimental development for commercial exploitation and does not include educational institutions (member states may add them, Art. 2(5)(b)). A university answers A3 other; see profile ps.university."
     },
     {
       "vocabulary": "sovereign_iq_a3",
@@ -529,7 +531,7 @@
     {
       "vocabulary": "sovereign_iq_a3",
       "sourceOptionId": "telecom",
-      "sourceLabel": "Telecommunications (fixed, mobile and satellite networks and services)",
+      "sourceLabel": "Telecommunications: public fixed, mobile or satellite networks and services",
       "status": "current",
       "target": {
         "vertical": "tem",
@@ -541,6 +543,8 @@
         "predicate:nis2_sector",
         "sovereign:AU_SOCI.2",
         "sovereign:EU_NIS2.10",
+        "sovereign:EU_NIS2.12",
+        "sovereign:EU_NIS2.14",
         "sovereign:EU_NIS2.8",
         "sovereign:EU_NIS2.9",
         "trigger:B2",

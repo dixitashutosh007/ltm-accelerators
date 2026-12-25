@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "updated": "2026-12-10",
+  "updated": "2026-12-25",
   "claims": [
     {
       "id": "CLM-SOV-001",
@@ -1611,7 +1611,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "notes": "Settle: Légifrance text of Law 2024-449 Art. 31 and its decree. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Settle: L\u00e9gifrance text of Law 2024-449 Art. 31 and its decree. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
     },
     {
       "id": "CLM-SOV-071",
@@ -1656,7 +1656,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "notes": "Single secondary source; the exact population bound (State bodies only, or wider health sector) was not confirmed. Settle: circular text on Légifrance or circulaires.legifrance.gouv.fr. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Single secondary source; the exact population bound (State bodies only, or wider health sector) was not confirmed. Settle: circular text on L\u00e9gifrance or circulaires.legifrance.gouv.fr. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
     },
     {
       "id": "CLM-SOV-073",
@@ -1672,7 +1672,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "basisNote": "No source found in S2. Settle: Code de la défense (OIV provisions), ANSSI guidance or sector orders on Légifrance. Until then the FR_SECNUMCLOUD rule for critical-infrastructure operators is consultant-only."
+      "basisNote": "No source found in S2. Settle: Code de la d\u00e9fense (OIV provisions), ANSSI guidance or sector orders on L\u00e9gifrance. Until then the FR_SECNUMCLOUD rule for critical-infrastructure operators is consultant-only."
     },
     {
       "id": "CLM-SOV-074",
@@ -1681,11 +1681,11 @@
       ],
       "kind": "regulation",
       "jurisdiction": "DE",
-      "statement": "Germany, SGB V § 393: healthcare providers under Chapter 4 SGB V, statutory health and long-term care insurers and their processors may process health and social data in cloud services only with a current BSI C5 attestation for the cloud systems used (with the customer criteria implemented); a C5 Type 1 attestation counted as current until 30 June 2025, a Type 2 attestation is required from 1 July 2025.",
+      "statement": "Germany, SGB V \u00a7 393: healthcare providers under Chapter 4 SGB V, statutory health and long-term care insurers and their processors may process health and social data in cloud services only with a current BSI C5 attestation for the cloud systems used (with the customer criteria implemented); a C5 Type 1 attestation counted as current until 30 June 2025, a Type 2 attestation is required from 1 July 2025.",
       "source": {
         "url": "https://www.gesetze-im-internet.de/sgb_5/__393.html",
-        "title": "SGB V § 393 Cloud-Einsatz im Gesundheitswesen",
-        "article": "§ 393(3)-(4)",
+        "title": "SGB V \u00a7 393 Cloud-Einsatz im Gesundheitswesen",
+        "article": "\u00a7 393(3)-(4)",
         "secondaryUrls": [
           "https://www.roedl.com/insights/c5-testatpflicht-nach-paragraph-393-sgb-v/",
           "https://www.srd-rechtsanwaelte.de/blog/cloud-nutzung-im-gesundheitswesen-393-sgb-v-und-c5-testat",
@@ -1714,7 +1714,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "basisNote": "No legal trigger found in S2. Settle: BSI minimum standards for the federal administration (BSIG § 44) and federal procurement rules. Until then the DE_C5 public-sector rule is consultant-only."
+      "basisNote": "No legal trigger found in S2. Settle: BSI minimum standards for the federal administration (BSIG \u00a7 44) and federal procurement rules. Until then the DE_C5 public-sector rule is consultant-only."
     },
     {
       "id": "CLM-SOV-076",
@@ -1726,7 +1726,7 @@
       "statement": "BSI published a revised C5 criteria catalogue (C5:2026) replacing C5:2020, with C5:2020 attestations accepted during a transition reported to end in June 2027.",
       "source": {
         "url": "https://www.roedl.com/insights/der-neue-c5-katalog-ist-da-was-sie-jetzt-beachten-muessen/",
-        "title": "Rödl & Partner: the new C5 catalogue (29 Apr 2026)",
+        "title": "R\u00f6dl & Partner: the new C5 catalogue (29 Apr 2026)",
         "article": "C5:2026"
       },
       "verification": "S",
@@ -2217,11 +2217,11 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US",
-      "statement": "18 U.S.C. § 2713 (CLOUD Act): a provider of electronic communication service or remote computing service must preserve, back up or disclose data in its possession, custody or control under US legal process, regardless of whether the data is located inside or outside the United States.",
+      "statement": "18 U.S.C. \u00a7 2713 (CLOUD Act): a provider of electronic communication service or remote computing service must preserve, back up or disclose data in its possession, custody or control under US legal process, regardless of whether the data is located inside or outside the United States.",
       "source": {
         "url": "https://www.law.cornell.edu/uscode/text/18/2713",
-        "title": "18 U.S.C. § 2713",
-        "article": "§ 2713",
+        "title": "18 U.S.C. \u00a7 2713",
+        "article": "\u00a7 2713",
         "secondaryUrls": [
           "https://www.justice.gov/criminal/criminal-oia/cloud-act"
         ]
@@ -2241,11 +2241,11 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US",
-      "statement": "18 U.S.C. § 2703(h): a provider may move to quash or modify legal process for content of a non-US person not residing in the US where disclosure would create a material risk of violating the laws of a qualifying foreign government (one with a CLOUD Act executive agreement).",
+      "statement": "18 U.S.C. \u00a7 2703(h): a provider may move to quash or modify legal process for content of a non-US person not residing in the US where disclosure would create a material risk of violating the laws of a qualifying foreign government (one with a CLOUD Act executive agreement).",
       "source": {
         "url": "https://www.law.cornell.edu/uscode/text/18/2703",
-        "title": "18 U.S.C. § 2703(h)",
-        "article": "§ 2703(h)(2)",
+        "title": "18 U.S.C. \u00a7 2703(h)",
+        "article": "\u00a7 2703(h)(2)",
         "secondaryUrls": [
           "https://www.justice.gov/criminal/criminal-oia/cloud-act"
         ]
@@ -2256,7 +2256,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "notes": "Corrects \"§ 2713(h)\" (VALIDATION.md row 49). Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Corrects \"\u00a7 2713(h)\" (VALIDATION.md row 49). Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
     },
     {
       "id": "CLM-SOV-100",
@@ -2265,11 +2265,11 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US",
-      "statement": "CLOUD Act executive agreements under 18 U.S.C. § 2523 exist with the United Kingdom (signed 3 October 2019, in force 3 October 2022) and Australia (signed 15 December 2021, in force 31 January 2024).",
+      "statement": "CLOUD Act executive agreements under 18 U.S.C. \u00a7 2523 exist with the United Kingdom (signed 3 October 2019, in force 3 October 2022) and Australia (signed 15 December 2021, in force 31 January 2024).",
       "source": {
         "url": "https://www.justice.gov/criminal/criminal-oia/cloud-act",
         "title": "US DOJ: CLOUD Act resources",
-        "article": "§ 2523 agreements",
+        "article": "\u00a7 2523 agreements",
         "secondaryUrls": [
           "https://www.crossborderdataforum.org/new-developments-for-the-u-k-and-australian-executive-agreements-with-the-u-s-under-the-cloud-act-2/",
           "https://www.covingtonblogs.com/2021/12/17/u-s-and-australia-sign-cloud-act-agreement/"
@@ -2293,8 +2293,8 @@
       "statement": "Customer-held encryption keys outside the provider's control limit what a US provider can technically produce under a CLOUD Act order; they do not remove the provider's legal obligation. Sovereign IQ never describes a foreign order as legally ineffective.",
       "source": {
         "url": "https://www.law.cornell.edu/uscode/text/18/2713",
-        "title": "18 U.S.C. § 2713",
-        "article": "§ 2713"
+        "title": "18 U.S.C. \u00a7 2713",
+        "article": "\u00a7 2713"
       },
       "verification": "S",
       "checkedOn": "2026-10-14",
@@ -2302,7 +2302,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "basisNote": "LTM reading of § 2713 (obligation attaches to data in possession, custody or control; encrypted data without keys is still subject to the order but unreadable). Corrects VALIDATION.md row 36.",
+      "basisNote": "LTM reading of \u00a7 2713 (obligation attaches to data in possession, custody or control; encrypted data without keys is still subject to the order but unreadable). Corrects VALIDATION.md row 36.",
       "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
     },
     {
@@ -2312,11 +2312,11 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US",
-      "statement": "FISA Section 702 (50 U.S.C. § 1881a) authorises targeting of non-US persons reasonably believed to be outside the United States to acquire foreign intelligence information, with the compelled assistance of electronic communication service providers.",
+      "statement": "FISA Section 702 (50 U.S.C. \u00a7 1881a) authorises targeting of non-US persons reasonably believed to be outside the United States to acquire foreign intelligence information, with the compelled assistance of electronic communication service providers.",
       "source": {
         "url": "https://www.govinfo.gov/link/uscode/50/1881a",
-        "title": "50 U.S.C. § 1881a (govinfo)",
-        "article": "§ 1881a(a)-(b)",
+        "title": "50 U.S.C. \u00a7 1881a (govinfo)",
+        "article": "\u00a7 1881a(a)-(b)",
         "secondaryUrls": [
           "https://www.govinfo.gov/content/pkg/PLAW-110publ261/html/PLAW-110publ261.htm",
           "https://www.law.cornell.edu/uscode/text/50/1881a"
@@ -2328,7 +2328,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "notes": "Statutory text of § 1881a(a)-(b) quoted in search results, 14 Oct 2026. Subsection lettering for court orders differs between Code editions ((i)(3) vs (j)(3)). Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Statutory text of \u00a7 1881a(a)-(b) quoted in search results, 14 Oct 2026. Subsection lettering for court orders differs between Code editions ((i)(3) vs (j)(3)). Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
     },
     {
       "id": "CLM-SOV-103",
@@ -2466,7 +2466,7 @@
       ],
       "kind": "penalty",
       "jurisdiction": "US",
-      "statement": "28 CFR 202.1301 (IEEPA, 50 U.S.C. § 1705): civil penalty up to the greater of USD 368,136 (inflation-adjusted) or twice the amount of the transaction; for wilful violations, criminal fines up to USD 1,000,000 and, for natural persons, up to 20 years' imprisonment.",
+      "statement": "28 CFR 202.1301 (IEEPA, 50 U.S.C. \u00a7 1705): civil penalty up to the greater of USD 368,136 (inflation-adjusted) or twice the amount of the transaction; for wilful violations, criminal fines up to USD 1,000,000 and, for natural persons, up to 20 years' imprisonment.",
       "source": {
         "url": "https://www.law.cornell.edu/cfr/text/28/202.1301",
         "title": "28 CFR 202.1301",
@@ -2495,7 +2495,7 @@
       "source": {
         "url": "https://www.cppa.ca.gov/regulations/cpi_adjustment.html",
         "title": "California Privacy Protection Agency: CPI adjustments",
-        "article": "Cal. Civ. Code § 1798.140(d)",
+        "article": "Cal. Civ. Code \u00a7 1798.140(d)",
         "secondaryUrls": [
           "https://cppa.ca.gov/announcements/2024/20241217.html"
         ]
@@ -2519,7 +2519,7 @@
       "source": {
         "url": "https://www.cppa.ca.gov/regulations/cpi_adjustment.html",
         "title": "California Privacy Protection Agency: CPI adjustments",
-        "article": "Cal. Civ. Code § 1798.155, § 1798.199.90",
+        "article": "Cal. Civ. Code \u00a7 1798.155, \u00a7 1798.199.90",
         "secondaryUrls": [
           "https://infobytes.orrick.com/2024-12-20/california-privacy-protection-agency-increases-fines-and-penalties-for-2025/"
         ]
@@ -2539,11 +2539,11 @@
       ],
       "kind": "obligation",
       "jurisdiction": "US-CA",
-      "statement": "Cal. Civ. Code § 1798.100(d): a business that sells or shares personal information with a third party, or discloses it to a service provider or contractor, must have an agreement limiting use to specified purposes, requiring compliance with the CCPA and requiring notice if the recipient can no longer meet its obligations.",
+      "statement": "Cal. Civ. Code \u00a7 1798.100(d): a business that sells or shares personal information with a third party, or discloses it to a service provider or contractor, must have an agreement limiting use to specified purposes, requiring compliance with the CCPA and requiring notice if the recipient can no longer meet its obligations.",
       "source": {
         "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=1798.100.&lawCode=CIV",
-        "title": "Cal. Civ. Code § 1798.100",
-        "article": "§ 1798.100(d)",
+        "title": "Cal. Civ. Code \u00a7 1798.100",
+        "article": "\u00a7 1798.100(d)",
         "secondaryUrls": [
           "https://lxgesetze.de/cpra/SEC.-4.",
           "https://www.casemine.com/act/us/6437affc8777fa6d01c66d0e"
@@ -2564,11 +2564,11 @@
       ],
       "kind": "obligation",
       "jurisdiction": "US-CA",
-      "statement": "Cal. Civ. Code § 1798.100(e): a business must implement reasonable security procedures and practices appropriate to the nature of the personal information (by reference to § 1798.81.5); § 1798.150 gives consumers a private right of action where non-encrypted, non-redacted personal information is breached through a failure to maintain reasonable security, with statutory damages of USD 107 to 799 per consumer per incident (as CPI-adjusted by the CPPA from 1 January 2025; USD 100 to 750 in the statute text) or actual damages if greater.",
+      "statement": "Cal. Civ. Code \u00a7 1798.100(e): a business must implement reasonable security procedures and practices appropriate to the nature of the personal information (by reference to \u00a7 1798.81.5); \u00a7 1798.150 gives consumers a private right of action where non-encrypted, non-redacted personal information is breached through a failure to maintain reasonable security, with statutory damages of USD 107 to 799 per consumer per incident (as CPI-adjusted by the CPPA from 1 January 2025; USD 100 to 750 in the statute text) or actual damages if greater.",
       "source": {
         "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=1798.150.&lawCode=CIV",
-        "title": "Cal. Civ. Code § 1798.150",
-        "article": "§ 1798.100(e); § 1798.150(a)",
+        "title": "Cal. Civ. Code \u00a7 1798.150",
+        "article": "\u00a7 1798.100(e); \u00a7 1798.150(a)",
         "secondaryUrls": [
           "https://www.cppa.ca.gov/regulations/cpi_adjustment.html",
           "https://codes.findlaw.com/ca/civil-code/civ-sect-1798-150/",
@@ -2685,11 +2685,11 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US",
-      "statement": "The Gramm-Leach-Bliley Act (15 U.S.C. § 6801 ff.) requires financial institutions to safeguard customer information; for non-bank financial institutions under FTC jurisdiction the FTC Safeguards Rule (16 CFR Part 314) sets the requirements, while banks follow the banking agencies' guidelines.",
+      "statement": "The Gramm-Leach-Bliley Act (15 U.S.C. \u00a7 6801 ff.) requires financial institutions to safeguard customer information; for non-bank financial institutions under FTC jurisdiction the FTC Safeguards Rule (16 CFR Part 314) sets the requirements, while banks follow the banking agencies' guidelines.",
       "source": {
         "url": "https://www.law.cornell.edu/uscode/text/15/6801",
-        "title": "15 U.S.C. § 6801",
-        "article": "§ 6801(b)",
+        "title": "15 U.S.C. \u00a7 6801",
+        "article": "\u00a7 6801(b)",
         "secondaryUrls": [
           "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314"
         ]
@@ -2864,14 +2864,14 @@
       ],
       "kind": "penalty",
       "jurisdiction": "US-NY",
-      "statement": "NYDFS penalties for Part 500 violations are imposed under the New York Banking, Insurance and Financial Services Laws (e.g. Banking Law § 44).",
+      "statement": "NYDFS penalties for Part 500 violations are imposed under the New York Banking, Insurance and Financial Services Laws (e.g. Banking Law \u00a7 44).",
       "verification": "UNSOURCED",
       "checkedOn": "2026-10-14",
       "clientVisible": false,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "basisNote": "Settle: New York Banking Law § 44 and Financial Services Law § 408 texts. Until then the penalty is not quantified."
+      "basisNote": "Settle: New York Banking Law \u00a7 44 and Financial Services Law \u00a7 408 texts. Until then the penalty is not quantified."
     },
     {
       "id": "CLM-SOV-126",
@@ -2926,11 +2926,11 @@
       ],
       "kind": "framework",
       "jurisdiction": "US",
-      "statement": "FedRAMP is established in statute by the FedRAMP Authorization Act (FY2023 NDAA), codified at 44 U.S.C. §§ 3607-3616, as the government-wide approach to security assessment and authorisation of cloud services used by federal agencies; OMB Memorandum M-24-15 (July 2024) sets current policy, and FedRAMP 20x adds an automation-based path.",
+      "statement": "FedRAMP is established in statute by the FedRAMP Authorization Act (FY2023 NDAA), codified at 44 U.S.C. \u00a7\u00a7 3607-3616, as the government-wide approach to security assessment and authorisation of cloud services used by federal agencies; OMB Memorandum M-24-15 (July 2024) sets current policy, and FedRAMP 20x adds an automation-based path.",
       "source": {
         "url": "https://www.fedramp.gov/",
         "title": "FedRAMP (fedramp.gov)",
-        "article": "44 U.S.C. §§ 3607-3616",
+        "article": "44 U.S.C. \u00a7\u00a7 3607-3616",
         "secondaryUrls": [
           "https://www.law.cornell.edu/uscode/text/44/3607",
           "https://fedramp.gov/20x/timeline/",
@@ -4113,11 +4113,12 @@
       "jurisdiction": "HK",
       "statement": "HKMA expectations for authorised institutions' technology and third-party risk sit in Supervisory Policy Manual modules TM-G-1 (technology risk management), SA-2 (outsourcing) and OR-2 (operational resilience), read with the HKMA circular \"Guidance on Cloud Computing\" of 31 August 2022. TM-E-1 covers e-banking, not cloud.",
       "source": {
-        "url": "https://resourcehub.bakermckenzie.com/en/resources/cloud-compliance-center/apac/hong-kong/topics/rules-for-cloud-outsourcing",
-        "title": "Baker McKenzie: Hong Kong rules for cloud outsourcing",
+        "url": "https://brdr.hkma.gov.hk/chi/doc-ldg/docId/getPdf/20220831-1-TC/20220831-1-TC.pdf",
+        "title": "HKMA circular: Guidance on Cloud Computing (31 Aug 2022)",
         "article": "SPM TM-G-1, SA-2, OR-2; circular 31 Aug 2022",
         "secondaryUrls": [
-          "https://brdr.hkma.gov.hk/chi/doc-ldg/docId/getPdf/20220831-1-TC/20220831-1-TC.pdf"
+          "https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2001/SA-2.pdf",
+          "https://resourcehub.bakermckenzie.com/en/resources/cloud-compliance-center/apac/hong-kong/topics/rules-for-cloud-outsourcing"
         ]
       },
       "verification": "S",
@@ -4126,7 +4127,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "notes": "Corrects \"TM-E-1 (Cloud Computing)\" (VALIDATION.md row 67). Settle module texts on the HKMA SPM index. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Corrects \"TM-E-1 (Cloud Computing)\" (VALIDATION.md row 67). Settle module texts on the HKMA SPM index. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. V1 review (25 Dec 2026): primary source moved to the HKMA circular, with SA-2 on hkma.gov.hk; the law-firm page is now secondary. Neither HKMA document was opened in this session."
     },
     {
       "id": "CLM-SOV-181",
@@ -10776,7 +10777,7 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-25",
       "nextReview": "2027-04-25",
-      "notes": "Law-firm summaries; LégisQuébec text not read. Engine effect: \"Canada restricts nothing\" is right for federal PIPEDA (accountability, no transfer prohibition) but not for Quebec; qualify the Canada entry."
+      "notes": "Law-firm summaries; L\u00e9gisQu\u00e9bec text not read. Engine effect: \"Canada restricts nothing\" is right for federal PIPEDA (accountability, no transfer prohibition) but not for Quebec; qualify the Canada entry."
     },
     {
       "id": "CLM-SOV-220",
@@ -15452,6 +15453,101 @@
       "lastReviewed": "2026-11-06",
       "nextReview": "2027-05-06",
       "notes": "Closes S11 D8 (RTS part). Read in full 6 Nov 2026 from the EUR-Lex text (https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj/eng): Art. 6 'Encryption and cryptographic controls' (1)-(3); Art. 7 'Cryptographic key management' (1)-(5); Art. 21 'Access control' (a)-(f), incl. (e)(iv) access rights updated at least once a year, and at least every 6 months for ICT systems supporting critical or important functions. The Regulation also has a simplified framework for entities under DORA Art. 16 (not read here). The last sentence of the statement is the practice lead's reading (judgement). Counsel review before external use."
+    },
+    {
+      "id": "CLM-SOV-276",
+      "accelerators": [
+        "sovereign-iq"
+      ],
+      "kind": "regulation",
+      "jurisdiction": "UK",
+      "statement": "PRA SS2/21 applies to UK banks and building societies, PRA-designated investment firms, insurers and reinsurers in scope of Solvency II, and UK branches of overseas banks and insurers. FCA solo-regulated firms are not PRA-authorised and are outside it.",
+      "source": {
+        "url": "https://www.prarulebook.co.uk/guidance/supervisory-statements/ss02-21-outsourcing-and-third-party-risk-management/2-definitions-and-scope/31-03-2022",
+        "title": "PRA SS2/21, chapter 2 Definitions and scope",
+        "article": "SS2/21 chapter 2",
+        "secondaryUrls": [
+          "https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/outsourcing-and-third-party-risk-management-ss"
+        ]
+      },
+      "verification": "S",
+      "checkedOn": "2026-12-25",
+      "volatile": false,
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25",
+      "notes": "Added in the Industry Posture V1 review (V1-review-sovereignty.md, 25 Dec 2026). Seen only in search results: direct fetches of the official site failed in this session. Counsel review before external use. A March 2026 update of SS2/21 is shown as effective from 18 Mar 2027 (S); schedule it in the next registry status sweep."
+    },
+    {
+      "id": "CLM-SOV-277",
+      "accelerators": [
+        "sovereign-iq"
+      ],
+      "kind": "regulation",
+      "jurisdiction": "AU",
+      "statement": "The Security of Critical Infrastructure Act 2018 s.8D lists the critical infrastructure sectors, including the communications, data storage or processing, energy and transport sectors. A 2025 instrument applies Parts 2 (asset register) and 2B (mandatory cyber incident reporting) to critical telecommunications assets owned or operated by carriers.",
+      "source": {
+        "url": "https://www.cisc.gov.au/information-for-your-industry/communications/legislation-regulation-and-compliance/soci-act-2018",
+        "title": "Cyber and Infrastructure Security Centre: communications sector and the SOCI Act 2018",
+        "article": "SOCI Act s.8D; Parts 2 and 2B",
+        "secondaryUrls": [
+          "https://www.legislation.gov.au/C2018A00029/latest",
+          "https://aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd2425/25bd29",
+          "https://legislation.gov.au/F2025L00324/asmade/2025-03-13/es/original/pdf"
+        ]
+      },
+      "verification": "S",
+      "checkedOn": "2026-12-25",
+      "volatile": false,
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25",
+      "notes": "Added in the Industry Posture V1 review (V1-review-sovereignty.md, 25 Dec 2026). Seen only in search results: direct fetches of the official site failed in this session. Counsel review before external use. Only the four sectors named in the statement were seen; the rest of the s.8D list is unconfirmed until s.8D is read on legislation.gov.au. Commencement of Part 2D (telecommunications security moved into SOCI) by proclamation is unsourced."
+    },
+    {
+      "id": "CLM-SOV-278",
+      "accelerators": [
+        "sovereign-iq"
+      ],
+      "kind": "regulation",
+      "jurisdiction": "EU",
+      "statement": "The Cyber Resilience Act does not apply to products with digital elements covered by the Medical Devices Regulation (EU) 2017/745 or the In Vitro Diagnostic Medical Devices Regulation (EU) 2017/746, or to vehicles type-approved under Regulation (EU) 2019/2144 (Art. 2(2)). The Art. 14 reporting obligations fall on manufacturers and, under Art. 69(3), also cover products placed on the market before 11 December 2027.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
+        "title": "Regulation (EU) 2024/2847 (Cyber Resilience Act)",
+        "article": "Art. 2(2), 14, 69(3)",
+        "secondaryUrls": [
+          "https://ncsc.gov.ie/cra/",
+          "https://www.hoganlovells.com/en/publications/eu-cyber-resilience-act-preparing-for-vulnerability-and-incident-reporting",
+          "https://www.mondaq.com/security/1674432/exclusions-and-transitional-scope-under-the-eu-cyber-resilience-act"
+        ]
+      },
+      "verification": "S",
+      "checkedOn": "2026-12-25",
+      "volatile": false,
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25",
+      "notes": "Added in the Industry Posture V1 review (V1-review-sovereignty.md, 25 Dec 2026). Seen only in search results: direct fetches of the official site failed in this session. Counsel review before external use. Confirm the paragraph numbers against the Official Journal."
+    },
+    {
+      "id": "CLM-SOV-279",
+      "accelerators": [
+        "sovereign-iq"
+      ],
+      "kind": "regulation",
+      "jurisdiction": "EU",
+      "statement": "Under NIS2 Art. 26(1)(a), providers of public electronic communications networks or publicly available electronic communications services fall under the jurisdiction of each member state in which they provide their services, wherever they are established.",
+      "verification": "UNSOURCED",
+      "checkedOn": "2026-12-25",
+      "clientVisible": false,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-06-25",
+      "basisNote": "Seen only in secondary commentary (https://advisera.com/nis2/jurisdiction-and-territoriality/). Settle: read NIS2 Art. 26(1)(a) on EUR-Lex (https://eur-lex.europa.eu/eli/dir/2022/2555/oj). Until then the EU_NIS2.14 rule is consultant-only."
     }
   ]
 }

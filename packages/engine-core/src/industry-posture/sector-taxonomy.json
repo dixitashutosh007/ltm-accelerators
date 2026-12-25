@@ -114,7 +114,7 @@
       "label": "Education and research",
       "vertical": "public_sector",
       "definition": "Universities, schools and research organisations, public or private.",
-      "basis": "NIS2 Annex II sector 7 (research organisations)",
+      "basis": "NIS2 Annex II sector 7 (research organisations). NIS2 Art. 6(41) excludes educational institutions from \"research organisation\"; member states may bring them in (Art. 2(5)(b)).",
       "status": "current"
     },
     {

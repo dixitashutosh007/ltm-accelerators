@@ -240,6 +240,15 @@
     if (!isFinal()) evaluate(true);
   }
 
+  /**
+   * Questions 4.4.0 (Industry Posture V1, 25 Dec 2026) moved telecoms out of A3 digital_infrastructure into its own
+   * option. An assessment started earlier that still holds digital_infrastructure is asked to re-confirm A3 (V1 review L5).
+   */
+  var A3_TELECOM_SINCE = '2026-12-25';
+  function needsSectorReconfirm() {
+    return !isFinal() && state.answers.A3 === 'digital_infrastructure' && typeof state.startedAt === 'string' && state.startedAt.slice(0, 10) < A3_TELECOM_SINCE;
+  }
+
   function closeAssessment() { state = null; history.replaceState(null, '', location.pathname); render(); }
   function setUrl() {
     var p = new URLSearchParams();
@@ -423,6 +432,8 @@
       h('p', { class: 'muted small' }, MODE_INFO[state.mode].label + ' mode · ' + MODE_INFO[state.mode].duration + ' · ' + statusLabel(state.status) + (state.completedAt ? ' ' + when(state.completedAt) : ''))));
     var body = h('div', { class: 'step-body' + (isFinal() ? ' read-only' : '') });
     if (state.saveError) body.appendChild(h('div', { class: 'notice error', role: 'alert' }, h('strong', null, 'Not saved. '), h('ul', null, state.saveError.slice(0, 6).map(function (e) { return h('li', null, e); }))));
+    if (needsSectorReconfirm()) body.appendChild(h('div', { class: 'notice warn', role: 'note', id: 'sector-reconfirm' }, h('strong', null, 'Please re-confirm the sector. '),
+      'This assessment was started before telecommunications had its own sector option, and its sector is digital infrastructure. If you provide public fixed, mobile or satellite networks or services, change the sector to telecommunications.'));
     if (current.id === 'results') renderResults(body);
     else if (current.id === 'review') renderReview(body);
     else {
