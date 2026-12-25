@@ -1,6 +1,6 @@
 # Industry Vertical Posture: phased plan
 
-**Date:** 25 Dec 2026  **Status:** approved 25 Dec 2026: the owner accepted every recommended default (V-D1 to V-D8). V0 design pack drafted ([design/DESIGN.md](design/DESIGN.md)); awaiting owner approval of VQ-1 to VQ-10.
+**Date:** 25 Dec 2026  **Status:** approved 25 Dec 2026: the owner accepted every recommended default (V-D1 to V-D8). V0 design pack approved 25 Dec 2026 ([design/DESIGN.md](design/DESIGN.md)): the owner accepted every recommended default for VQ-1 to VQ-10. V1 in progress.
 **Owner request:** "Create a Vertical posture for LTM Vantage" (an industry vertical view across accelerators).
 **Verticals in scope (owner, this request):** BFSI; Healthcare & life sciences; Public sector; Telecom, energy & manufacturing.
 

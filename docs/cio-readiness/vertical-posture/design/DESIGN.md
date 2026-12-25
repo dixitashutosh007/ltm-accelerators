@@ -604,6 +604,8 @@ Each brief shows the vertical's row, filtered to offerings whose regimes apply i
 
 ## 12. Open questions for the owner
 
+**Decided 25 Dec 2026:** the owner accepted every recommended default below (VQ-1 to VQ-10).
+
 | # | Question | Options | Recommended default |
 |---|---|---|---|
 | VQ-1 | Accept the withdrawal of "EU EECC Art. 40" from PLAN.md's gap list (NIS2 Art. 43 deleted it), and the three added healthcare gaps (HDS, §393 SGB V, My Health Records s.77)? | A accept; B keep PLAN.md as is | **A.** Correct PLAN.md at V1 |
