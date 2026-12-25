@@ -16,7 +16,15 @@ const CAPABILITY_IDS = new Set<string>((capabilityModel as any).capabilities.map
 
 export const PROVIDERS = ['aws', 'azure', 'gcp', 'oci', 'ibm', 'alibaba', 'other_public'];
 export const SCOPES = ['public_cloud', 'private_cloud', 'data_centre', 'colocation', 'kubernetes', 'ai_api', 'ai_platform_gpu', 'saas', 'licensing', 'data_cloud_platform'];
-export const SECTORS = ['banking', 'insurance', 'capital_markets', 'public_sector', 'healthcare', 'retail', 'manufacturing', 'telecom_media', 'technology_saas', 'energy_utilities', 'professional_services', 'other'];
+/**
+ * Sector values the contract accepts (SC-07; context only, never scored). Industry Posture VQ-2 (25 Dec 2026) split
+ * telecom_media into telecom and media_entertainment: telecom_media is retired (no longer offered on the page) but
+ * stays valid so saved assessments still load and evaluate.
+ */
+export const RETIRED_SECTORS = ['telecom_media'];
+export const SECTORS = ['banking', 'insurance', 'capital_markets', 'public_sector', 'healthcare', 'retail', 'manufacturing', 'telecom', 'media_entertainment', 'telecom_media', 'technology_saas', 'energy_utilities', 'professional_services', 'other'];
+/** The sector options the page offers: every accepted value except the retired ones. */
+export const OFFERED_SECTORS = SECTORS.filter(s => !RETIRED_SECTORS.includes(s));
 export const MARKETS = ['eu', 'uk', 'us', 'apac', 'other'];
 export const UNITS = ['1', '2-4', '5-19', '20+', 'unknown'];
 export const MIXES = ['on_premises_only', 'mostly_dc', 'balanced_hybrid', 'mostly_cloud', 'cloud_native', 'unknown'];

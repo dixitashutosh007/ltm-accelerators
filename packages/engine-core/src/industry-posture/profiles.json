@@ -1,0 +1,991 @@
+{
+  "profilesVersion": "1.0.0",
+  "statusAsOf": "2026-12-25",
+  "assessmentDate": "2026-12-25",
+  "signOff": "Drafted by industry-verticals-lead (agent) on 25 Dec 2026 from the V0 preview profiles; domain leads (sovereignty-compliance-lead, resilience-lead) review the typical-entity answers; the owner approves at the V1 gate (VQ-7).",
+  "jurisdictions": [
+    {
+      "id": "eu",
+      "zone": "eea",
+      "memberStates": [
+        "DE",
+        "FR"
+      ]
+    },
+    {
+      "id": "uk",
+      "zone": "uk"
+    },
+    {
+      "id": "us",
+      "zone": "us",
+      "states": [
+        "CA",
+        "NY"
+      ]
+    },
+    {
+      "id": "sg",
+      "zone": "sg"
+    },
+    {
+      "id": "au",
+      "zone": "au"
+    },
+    {
+      "id": "in",
+      "zone": "in"
+    },
+    {
+      "id": "hk",
+      "zone": "hk"
+    },
+    {
+      "id": "jp",
+      "zone": "jp"
+    }
+  ],
+  "footprint": {
+    "staffBand": "250plus",
+    "turnoverBandEur": "1bn_10bn",
+    "balanceSheetBandEur": "gt43m",
+    "platforms": [
+      "aws",
+      "azure"
+    ],
+    "aiUse": [
+      "deployer_internal"
+    ],
+    "reason": "Every profile is a large group (250 or more staff, EUR 1bn to 10bn turnover, balance sheet over EUR 43m) headquartered in the jurisdiction, with an entity there and personal data of people there, on AWS and Azure, using AI internally. EU profiles have entities in Germany and France so the national schemes can show; US profiles are in California and New York."
+  },
+  "baseline": {
+    "sovereignSector": "other",
+    "dataClasses": [
+      "personal"
+    ],
+    "reason": "Same footprint with sector other and B1 none: what any large organisation gets, so a regime graded higher for a profile is sector-driven."
+  },
+  "profiles": [
+    {
+      "id": "bfsi.bank",
+      "vertical": "bfsi",
+      "sector": "banking",
+      "role": "operator",
+      "label": "Bank",
+      "sovereignSector": "banking",
+      "dataClasses": [
+        "personal",
+        "financial"
+      ],
+      "reason": "A licensed deposit-taking bank, the core BFSI buyer.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "eu_credit_institution"
+          ],
+          "reason": "An EU bank is a credit institution under CRR and a DORA financial entity."
+        },
+        "uk": {
+          "flags": [
+            "uk_pra_regulated"
+          ],
+          "reason": "UK banks and building societies are PRA-authorised."
+        },
+        "us": {
+          "flags": [
+            "us_glba_fi",
+            "us_nydfs_licensed",
+            "us_sec_registrant",
+            "us_federal_banking_supervised"
+          ],
+          "reason": "A large US bank is a GLBA financial institution, supervised by the Federal Reserve, FDIC or OCC; the typical profile is New York-licensed and SEC-listed (footprint in California and New York)."
+        },
+        "sg": {
+          "flags": [
+            "sg_mas_licensed"
+          ],
+          "reason": "Banks in Singapore are licensed by MAS."
+        },
+        "au": {
+          "flags": [
+            "au_apra_regulated"
+          ],
+          "reason": "Authorised deposit-taking institutions are APRA-regulated."
+        },
+        "hk": {
+          "flags": [
+            "hk_hkma_authorised"
+          ],
+          "reason": "Banks in Hong Kong are HKMA-authorised institutions."
+        },
+        "in": {
+          "flags": [
+            "none"
+          ],
+          "reason": "B1 has no option for an RBI-regulated bank (gap G-BFSI-1, flag in_rbi_regulated_entity proposed for V2)."
+        },
+        "jp": {
+          "flags": [
+            "none"
+          ],
+          "reason": "B1 has no option for a Japanese bank (gap G-BFSI-4)."
+        }
+      }
+    },
+    {
+      "id": "bfsi.insurer",
+      "vertical": "bfsi",
+      "sector": "insurance",
+      "role": "operator",
+      "label": "Insurer",
+      "sovereignSector": "insurance",
+      "dataClasses": [
+        "personal",
+        "special",
+        "financial"
+      ],
+      "reason": "A licensed insurer; holds health data (special category) for life and health lines.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "eu_insurer"
+          ],
+          "reason": "An EU insurer is a DORA financial entity."
+        },
+        "uk": {
+          "flags": [
+            "uk_pra_regulated"
+          ],
+          "reason": "UK insurers are PRA-authorised."
+        },
+        "us": {
+          "flags": [
+            "us_glba_fi",
+            "us_nydfs_licensed"
+          ],
+          "reason": "Insurers are financial institutions under GLBA; the typical profile writes business in New York."
+        },
+        "sg": {
+          "flags": [
+            "sg_mas_licensed"
+          ],
+          "reason": "Insurers in Singapore are licensed by MAS."
+        },
+        "au": {
+          "flags": [
+            "au_apra_regulated"
+          ],
+          "reason": "Australian insurers are APRA-regulated."
+        },
+        "in": {
+          "flags": [
+            "in_sebi_irdai_regulated"
+          ],
+          "reason": "Indian insurers are IRDAI-regulated."
+        },
+        "hk": {
+          "flags": [
+            "none"
+          ],
+          "reason": "Hong Kong insurers are regulated by the Insurance Authority; B1 has no option for it."
+        },
+        "jp": {
+          "flags": [
+            "none"
+          ],
+          "reason": "B1 has no option for a Japanese insurer."
+        }
+      }
+    },
+    {
+      "id": "bfsi.market_infra",
+      "vertical": "bfsi",
+      "sector": "capital_markets",
+      "role": "operator",
+      "label": "Trading venue or central counterparty",
+      "sovereignSector": "financial_market_infra",
+      "dataClasses": [
+        "personal",
+        "financial"
+      ],
+      "reason": "Financial market infrastructure, the part of capital markets Sovereign IQ A3 names separately.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "eu_investment_firm"
+          ],
+          "reason": "B1 groups trading venues with EU investment firms under DORA."
+        },
+        "sg": {
+          "flags": [
+            "sg_mas_licensed"
+          ],
+          "reason": "Approved exchanges and clearing houses are regulated by MAS."
+        },
+        "in": {
+          "flags": [
+            "in_sebi_irdai_regulated"
+          ],
+          "reason": "Indian exchanges and clearing corporations are SEBI-regulated."
+        }
+      }
+    },
+    {
+      "id": "bfsi.payments",
+      "vertical": "bfsi",
+      "sector": "payments_fintech",
+      "role": "operator",
+      "label": "Payment or e-money institution",
+      "sovereignSector": "other_financial",
+      "dataClasses": [
+        "personal",
+        "financial"
+      ],
+      "reason": "A payment or e-money institution, the typical fintech under A3 other_financial.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "eu_payment_emi"
+          ],
+          "reason": "EU payment and e-money institutions are DORA financial entities."
+        },
+        "uk": {
+          "flags": [
+            "uk_fca_solo_regulated"
+          ],
+          "reason": "UK payment and e-money institutions are FCA solo-regulated."
+        },
+        "us": {
+          "flags": [
+            "us_glba_fi"
+          ],
+          "reason": "Money transmitters are financial institutions under GLBA."
+        },
+        "sg": {
+          "flags": [
+            "sg_mas_licensed"
+          ],
+          "reason": "Payment service providers are licensed by MAS under the Payment Services Act."
+        },
+        "in": {
+          "flags": [
+            "in_rbi_payment_operator"
+          ],
+          "reason": "Indian payment system operators are authorised by RBI."
+        }
+      }
+    },
+    {
+      "id": "hls.provider",
+      "vertical": "hls",
+      "sector": "healthcare_provider",
+      "role": "operator",
+      "label": "Healthcare provider",
+      "sovereignSector": "health",
+      "dataClasses": [
+        "personal",
+        "special"
+      ],
+      "reason": "A hospital group or care provider (A3 health).",
+      "typicalEntity": {
+        "us": {
+          "flags": [
+            "us_hipaa_covered_or_ba"
+          ],
+          "reason": "A US healthcare provider that bills electronically is a HIPAA covered entity."
+        },
+        "uk": {
+          "flags": [
+            "none"
+          ],
+          "ciRegimes": [
+            "unknown"
+          ],
+          "reason": "Whether a UK provider is a designated NIS operator of essential services varies; left unknown."
+        },
+        "au": {
+          "flags": [
+            "none"
+          ],
+          "ciRegimes": [
+            "unknown"
+          ],
+          "reason": "Whether an Australian hospital is a SOCI responsible entity varies; left unknown."
+        }
+      }
+    },
+    {
+      "id": "hls.lifesci",
+      "vertical": "hls",
+      "sector": "life_sciences",
+      "role": "operator",
+      "label": "Pharmaceutical or medical-device maker",
+      "sovereignSector": "health",
+      "dataClasses": [
+        "personal",
+        "special",
+        "proprietary"
+      ],
+      "reason": "A pharmaceutical or medical-device manufacturer (A3 health).",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "digital_product_vendor_eu"
+          ],
+          "reason": "Device makers with software or connected devices place products with digital elements on the EU market."
+        },
+        "us": {
+          "flags": [
+            "us_hipaa_covered_or_ba"
+          ],
+          "reason": "A typical maker handles patient data as a business associate (patient-support programmes)."
+        }
+      }
+    },
+    {
+      "id": "ps.body",
+      "vertical": "public_sector",
+      "sector": "public_administration",
+      "role": "operator",
+      "label": "Public-sector body",
+      "sovereignSector": "public_administration",
+      "dataClasses": [
+        "personal",
+        "special",
+        "government"
+      ],
+      "reason": "A central, regional or local government body.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A government body is a public-sector body."
+        },
+        "uk": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A government body is a public-sector body."
+        },
+        "us": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A government body is a public-sector body."
+        },
+        "sg": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A government body is a public-sector body."
+        },
+        "au": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A government body is a public-sector body."
+        },
+        "in": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A government body is a public-sector body."
+        },
+        "hk": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A government body is a public-sector body."
+        },
+        "jp": {
+          "flags": [
+            "public_sector_body"
+          ],
+          "reason": "A government body is a public-sector body."
+        }
+      }
+    },
+    {
+      "id": "ps.research",
+      "vertical": "public_sector",
+      "sector": "education_research",
+      "role": "operator",
+      "label": "University or research organisation",
+      "sovereignSector": "research",
+      "dataClasses": [
+        "personal",
+        "proprietary"
+      ],
+      "reason": "A university or research organisation (A3 research).",
+      "typicalEntity": {}
+    },
+    {
+      "id": "ps.supplier",
+      "vertical": "public_sector",
+      "sector": "ict_managed_services",
+      "role": "supplier",
+      "label": "Cloud or IT supplier to government",
+      "sovereignSector": "ict_service_management_b2b",
+      "dataClasses": [
+        "personal",
+        "government"
+      ],
+      "reason": "A managed IT or cloud supplier to public bodies: the public sector brief shows what its suppliers face.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A supplier of managed IT or cloud services provides data processing to customers."
+        },
+        "uk": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A supplier of managed IT or cloud services provides data processing to customers."
+        },
+        "us": {
+          "flags": [
+            "us_federal_cloud_supplier",
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "The typical US supplier to government sells cloud services to federal agencies."
+        },
+        "sg": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A supplier of managed IT or cloud services provides data processing to customers."
+        },
+        "au": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A supplier of managed IT or cloud services provides data processing to customers."
+        },
+        "in": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A supplier of managed IT or cloud services provides data processing to customers."
+        },
+        "hk": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A supplier of managed IT or cloud services provides data processing to customers."
+        },
+        "jp": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A supplier of managed IT or cloud services provides data processing to customers."
+        }
+      }
+    },
+    {
+      "id": "tem.energy",
+      "vertical": "tem",
+      "sector": "energy",
+      "role": "operator",
+      "label": "Energy utility",
+      "sovereignSector": "energy",
+      "dataClasses": [
+        "personal",
+        "ot_ci"
+      ],
+      "reason": "An electricity or gas network, generator or supplier.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "An energy network or generation operator is a critical infrastructure operator."
+        },
+        "uk": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "An energy network or generation operator is a critical infrastructure operator. In the UK it is a designated NIS operator of essential services.",
+          "ciRegimes": [
+            "uk_nis_oes"
+          ]
+        },
+        "us": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "An energy network or generation operator is a critical infrastructure operator."
+        },
+        "sg": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "An energy network or generation operator is a critical infrastructure operator. In Singapore it owns designated critical information infrastructure.",
+          "ciRegimes": [
+            "sg_cii_owner"
+          ]
+        },
+        "au": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "An energy network or generation operator is a critical infrastructure operator. In Australia it is a SOCI responsible entity.",
+          "ciRegimes": [
+            "au_soci_responsible_entity"
+          ]
+        },
+        "in": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "An energy network or generation operator is a critical infrastructure operator."
+        },
+        "hk": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "An energy network or generation operator is a critical infrastructure operator."
+        },
+        "jp": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "An energy network or generation operator is a critical infrastructure operator."
+        }
+      }
+    },
+    {
+      "id": "tem.telecom",
+      "vertical": "tem",
+      "sector": "telecom",
+      "role": "operator",
+      "label": "Telecoms operator",
+      "sovereignSector": "telecom",
+      "dataClasses": [
+        "personal",
+        "ot_ci"
+      ],
+      "reason": "A fixed, mobile or satellite network operator (A3 telecom, added in V1).",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A national telecoms operator is a critical infrastructure operator. In the EU it provides public electronic communications networks or services (NIS2 special type).",
+          "nis2SpecialType": "public_ecomms"
+        },
+        "uk": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A national telecoms operator is a critical infrastructure operator. UK telecoms providers are outside the NIS Regulations (Communications Act 2003 ss.105A-105C).",
+          "ciRegimes": [
+            "none"
+          ]
+        },
+        "us": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A national telecoms operator is a critical infrastructure operator."
+        },
+        "sg": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A national telecoms operator is a critical infrastructure operator. In Singapore it owns designated critical information infrastructure.",
+          "ciRegimes": [
+            "sg_cii_owner"
+          ]
+        },
+        "au": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A national telecoms operator is a critical infrastructure operator. In Australia it is a SOCI responsible entity.",
+          "ciRegimes": [
+            "au_soci_responsible_entity"
+          ]
+        },
+        "in": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A national telecoms operator is a critical infrastructure operator."
+        },
+        "hk": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A national telecoms operator is a critical infrastructure operator."
+        },
+        "jp": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A national telecoms operator is a critical infrastructure operator."
+        }
+      }
+    },
+    {
+      "id": "tem.water",
+      "vertical": "tem",
+      "sector": "water_waste",
+      "role": "operator",
+      "label": "Water utility",
+      "sovereignSector": "water",
+      "dataClasses": [
+        "personal",
+        "ot_ci"
+      ],
+      "reason": "A drinking-water or waste-water utility.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A drinking-water or waste-water utility is a critical infrastructure operator."
+        },
+        "uk": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A drinking-water or waste-water utility is a critical infrastructure operator. In the UK it is a designated NIS operator of essential services.",
+          "ciRegimes": [
+            "uk_nis_oes"
+          ]
+        },
+        "us": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A drinking-water or waste-water utility is a critical infrastructure operator."
+        },
+        "sg": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A drinking-water or waste-water utility is a critical infrastructure operator. In Singapore it owns designated critical information infrastructure.",
+          "ciRegimes": [
+            "sg_cii_owner"
+          ]
+        },
+        "au": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A drinking-water or waste-water utility is a critical infrastructure operator. In Australia it is a SOCI responsible entity.",
+          "ciRegimes": [
+            "au_soci_responsible_entity"
+          ]
+        },
+        "in": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A drinking-water or waste-water utility is a critical infrastructure operator."
+        },
+        "hk": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A drinking-water or waste-water utility is a critical infrastructure operator."
+        },
+        "jp": {
+          "flags": [
+            "critical_infrastructure_operator"
+          ],
+          "reason": "A drinking-water or waste-water utility is a critical infrastructure operator."
+        }
+      }
+    },
+    {
+      "id": "tem.waste",
+      "vertical": "tem",
+      "sector": "water_waste",
+      "role": "operator",
+      "label": "Waste management company",
+      "sovereignSector": "waste_management",
+      "dataClasses": [
+        "personal",
+        "ot_ci"
+      ],
+      "reason": "A waste collection and treatment company (A3 waste_management).",
+      "typicalEntity": {}
+    },
+    {
+      "id": "tem.manufacturing",
+      "vertical": "tem",
+      "sector": "manufacturing",
+      "role": "operator",
+      "label": "Manufacturer (machinery, electronics, vehicles)",
+      "sovereignSector": "manufacturing_critical",
+      "dataClasses": [
+        "personal",
+        "proprietary",
+        "ot_ci"
+      ],
+      "reason": "A manufacturer of machinery, electronics, electrical equipment or vehicles.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "digital_product_vendor_eu"
+          ],
+          "reason": "A typical manufacturer sells connected products on the EU market."
+        }
+      }
+    },
+    {
+      "id": "tem.chemicals",
+      "vertical": "tem",
+      "sector": "chemicals",
+      "role": "operator",
+      "label": "Chemicals manufacturer",
+      "sovereignSector": "chemicals",
+      "dataClasses": [
+        "personal",
+        "proprietary",
+        "ot_ci"
+      ],
+      "reason": "A chemicals producer or distributor.",
+      "typicalEntity": {}
+    },
+    {
+      "id": "tem.food",
+      "vertical": "tem",
+      "sector": "food_agri",
+      "role": "operator",
+      "label": "Food producer or distributor",
+      "sovereignSector": "food",
+      "dataClasses": [
+        "personal",
+        "ot_ci"
+      ],
+      "reason": "A food producer, processor or distributor.",
+      "typicalEntity": {}
+    },
+    {
+      "id": "tem.natural_resources",
+      "vertical": "tem",
+      "sector": "natural_resources",
+      "role": "operator",
+      "label": "Mining or metals company",
+      "sovereignSector": "other",
+      "dataClasses": [
+        "personal",
+        "proprietary",
+        "ot_ci"
+      ],
+      "reason": "A mining or metals company. Sovereign IQ A3 has no mining option, so the profile answers other and nothing sector-driven can show until A3 or the registry covers it.",
+      "typicalEntity": {}
+    },
+    {
+      "id": "tem.space",
+      "vertical": "tem",
+      "sector": "space",
+      "role": "operator",
+      "label": "Space ground-infrastructure operator",
+      "sovereignSector": "space",
+      "dataClasses": [
+        "personal",
+        "ot_ci"
+      ],
+      "reason": "An operator of ground infrastructure for space-based services.",
+      "typicalEntity": {}
+    },
+    {
+      "id": "tech.digital_infra",
+      "vertical": "technology_media",
+      "sector": "digital_infrastructure_cloud",
+      "role": "operator",
+      "label": "Cloud or data-centre provider",
+      "sovereignSector": "digital_infrastructure",
+      "dataClasses": [
+        "personal"
+      ],
+      "reason": "A cloud, data-centre or DNS provider. Not an in-scope vertical; profiled so every A3 sector value is exercised.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A cloud provider provides data processing to customers."
+        },
+        "uk": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A cloud provider provides data processing to customers."
+        },
+        "us": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A cloud provider provides data processing to customers."
+        },
+        "sg": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A cloud provider provides data processing to customers."
+        },
+        "au": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A cloud provider provides data processing to customers."
+        },
+        "in": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A cloud provider provides data processing to customers."
+        },
+        "hk": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A cloud provider provides data processing to customers."
+        },
+        "jp": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A cloud provider provides data processing to customers."
+        }
+      }
+    },
+    {
+      "id": "tech.msp",
+      "vertical": "technology_media",
+      "sector": "ict_managed_services",
+      "role": "operator",
+      "label": "Managed IT or security service provider",
+      "sovereignSector": "ict_service_management_b2b",
+      "dataClasses": [
+        "personal"
+      ],
+      "reason": "A managed service provider serving businesses. Not an in-scope vertical.",
+      "typicalEntity": {
+        "eu": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A managed service provider processes data for customers."
+        },
+        "uk": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A managed service provider processes data for customers."
+        },
+        "us": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A managed service provider processes data for customers."
+        },
+        "sg": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A managed service provider processes data for customers."
+        },
+        "au": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A managed service provider processes data for customers."
+        },
+        "in": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A managed service provider processes data for customers."
+        },
+        "hk": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A managed service provider processes data for customers."
+        },
+        "jp": {
+          "flags": [
+            "cloud_or_data_processing_provider"
+          ],
+          "reason": "A managed service provider processes data for customers."
+        }
+      }
+    },
+    {
+      "id": "tech.platforms",
+      "vertical": "technology_media",
+      "sector": "digital_platforms",
+      "role": "operator",
+      "label": "Online marketplace, search engine or social network",
+      "sovereignSector": "digital_providers",
+      "dataClasses": [
+        "personal"
+      ],
+      "reason": "A digital provider listed in NIS2 Annex II. Not an in-scope vertical.",
+      "typicalEntity": {}
+    },
+    {
+      "id": "transport.operator",
+      "vertical": "transport_logistics",
+      "sector": "transport",
+      "role": "operator",
+      "label": "Transport operator",
+      "sovereignSector": "transport",
+      "dataClasses": [
+        "personal",
+        "ot_ci"
+      ],
+      "reason": "An air, rail, sea or road transport operator. Not an in-scope vertical (VQ-3: next in line).",
+      "typicalEntity": {}
+    },
+    {
+      "id": "transport.postal",
+      "vertical": "transport_logistics",
+      "sector": "postal_courier",
+      "role": "operator",
+      "label": "Postal or courier company",
+      "sovereignSector": "postal",
+      "dataClasses": [
+        "personal"
+      ],
+      "reason": "A postal or courier company. Not an in-scope vertical.",
+      "typicalEntity": {}
+    },
+    {
+      "id": "retail.retailer",
+      "vertical": "retail_consumer",
+      "sector": "retail_consumer",
+      "role": "operator",
+      "label": "Retailer",
+      "sovereignSector": "retail_consumer",
+      "dataClasses": [
+        "personal",
+        "financial"
+      ],
+      "reason": "A retailer or consumer-goods company. Not an in-scope vertical.",
+      "typicalEntity": {}
+    },
+    {
+      "id": "prof.services",
+      "vertical": "professional_services",
+      "sector": "professional_services",
+      "role": "operator",
+      "label": "Professional services firm",
+      "sovereignSector": "professional_services",
+      "dataClasses": [
+        "personal",
+        "proprietary"
+      ],
+      "reason": "A consulting, legal or accounting firm. Not an in-scope vertical.",
+      "typicalEntity": {}
+    }
+  ]
+}

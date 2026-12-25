@@ -2,6 +2,8 @@
 
 **Date:** 25 Dec 2026  **Author:** `industry-verticals-lead` (AI practice-lead agent). I advise; I do not sign off. Internal consultant use only. This file is design evidence, not legal advice; counsel reviews every regulatory statement before external use.
 
+**Superseded by V1 (25 Dec 2026).** The built index is `packages/engine-core/test/golden/industry-posture-index.json`, produced by `buildRegulationIndex()` in `packages/engine-core/src/industry-posture/` over 25 profiles, after the logic fixes R1, R3, R4, R5, R7 and R14. What changed is in [V1-golden-diffs.md](V1-golden-diffs.md). This preview is kept as the V0 record.
+
 **What this is.** The index the V1 build will produce, computed now by running the engine's own applicability evaluator over a set of sector and jurisdiction profiles. Nothing here is hand-tagged. Sovereign IQ grades come from `evaluateSovereignIqV4` (engine 4.9.0; registry 1.1.0, status 25 Oct 2026). Resilience IQ grades (obligations registry 1.0.0, status 28 Oct 2026) come from the Sovereign IQ grade where the record says `source: sovereign_registry`. Where it says `resilience_record`, its own rules are run through the exported `evaluateCondition` over the same facts and registry predicates, first match wins, which is what `test/resilience-iq-content.test.ts` does.
 
 **How it was run.** The throwaway script is `/tmp/claude-0/s/223686591026/scratchpad/index.ts`. It loads TypeScript through a resolve hook (`register.mjs`, `hooks.mjs` in the same folder), with no new dependency. The raw output is `index-out.json` in the same folder: 314 rows, each with profile, jurisdiction, regime, grade and the rule that fired. V1 turns the script into `scripts/build-regulation-index.ts` plus a CI drift test (DESIGN.md section 6).

@@ -143,7 +143,7 @@ function satisfy(c: any, facts: Record<string, any>, want = true): void {
 
 describe('Sovereign IQ v4 applicability: every rule fires when its condition holds and not otherwise', () => {
   const rules = REGIMES.flatMap(r => r.applicability.rules.map((rule: any) => ({ regime: r.id, rule })));
-  it('covers all 94 rules of the registry', () => expect(rules).toHaveLength(94));
+  it('covers all 96 rules of the registry', () => expect(rules).toHaveLength(96));
   it.each(rules.map(x => [x.rule.id, x]))('%s', (_, x: any) => {
     const ctx = (facts: any) => ({ facts, predicates: PREDICATES });
     const yes: Record<string, any> = {};
@@ -258,10 +258,19 @@ function rng(seed: number) {
 
 const ZONES = ['eea', 'uk', 'ch', 'us', 'ca', 'in', 'sg', 'au', 'nz', 'jp', 'hk', 'kr', 'cn', 'other'];
 const optionValues = (x: any): string[] => (x.options ? x.options.map((o: any) => o.value) : x.optionsFrom ? optionValues(QUESTIONS.find(q => q.id === x.optionsFrom)) : []);
+/**
+ * Options added after the S4 calibration (questions 4.4.0, Industry Posture V1: A3 telecom, B1
+ * us_federal_banking_supervised). The random corpus leaves them out so that adding an option does not reshuffle the
+ * 300 approved questionnaires; the new values are tested directly (below and in industry-posture.test.ts).
+ * See docs/cio-readiness/vertical-posture/design/V1-golden-diffs.md for why the corpus is kept stable.
+ */
+const ADDED_AFTER_S4 = new Set(['telecom', 'us_federal_banking_supervised']);
+const corpusValues = (x: any): string[] => optionValues(x).filter(v => !ADDED_AFTER_S4.has(v));
 
 /** A random but well-formed questionnaire: every question answered, sometimes left blank. */
 function randomAnswers(seed: number): Record<string, unknown> {
   const r = rng(seed);
+  const optionValues = corpusValues;
   const pick = <T,>(xs: T[]) => xs[Math.floor(r() * xs.length)];
   const some = <T,>(xs: T[], n = 3) => [...new Set(Array.from({ length: 1 + Math.floor(r() * n) }, () => pick(xs)))];
   const a: Record<string, unknown> = {};

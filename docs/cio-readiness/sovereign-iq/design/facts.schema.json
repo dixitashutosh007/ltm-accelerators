@@ -63,7 +63,7 @@
       "enum": ["onprem", "colo", "aws", "azure", "gcp", "oci", "ibm", "hyperscaler_sovereign_offering", "partner_operated_cloud", "eu_sovereign_provider", "apac_national_cloud", "cn_cloud", "saas_major", "ai_api_provider", "other", "unknown"]
     },
     "sector": {
-      "enum": ["banking", "financial_market_infra", "insurance", "other_financial", "energy", "transport", "health", "water", "digital_infrastructure", "ict_service_management_b2b", "public_administration", "space", "postal", "waste_management", "chemicals", "food", "manufacturing_critical", "digital_providers", "research", "professional_services", "retail_consumer", "other", "unknown"]
+      "enum": ["banking", "financial_market_infra", "insurance", "other_financial", "energy", "transport", "health", "water", "digital_infrastructure", "telecom", "ict_service_management_b2b", "public_administration", "space", "postal", "waste_management", "chemicals", "food", "manufacturing_critical", "digital_providers", "research", "professional_services", "retail_consumer", "other", "unknown"]
     },
     "staffBand": {
       "enum": ["lt50", "50_249", "250plus", "unknown"],
@@ -91,7 +91,7 @@
       }
     },
     "entFlag": {
-      "enum": ["eu_credit_institution", "eu_investment_firm", "eu_insurer", "eu_payment_emi", "eu_casp", "eu_other_financial", "ict_provider_to_eu_fs", "dora_ctpp_designated", "uk_pra_regulated", "uk_fca_solo_regulated", "uk_ctp_designated", "sg_mas_licensed", "au_apra_regulated", "hk_hkma_authorised", "in_rbi_payment_operator", "in_sebi_irdai_regulated", "us_nydfs_licensed", "us_sec_registrant", "us_hipaa_covered_or_ba", "us_glba_fi", "us_federal_cloud_supplier", "critical_infrastructure_operator", "cloud_or_data_processing_provider", "digital_product_vendor_eu", "public_sector_body", "none", "unknown"]
+      "enum": ["eu_credit_institution", "eu_investment_firm", "eu_insurer", "eu_payment_emi", "eu_casp", "eu_other_financial", "ict_provider_to_eu_fs", "dora_ctpp_designated", "uk_pra_regulated", "uk_fca_solo_regulated", "uk_ctp_designated", "sg_mas_licensed", "au_apra_regulated", "hk_hkma_authorised", "in_rbi_payment_operator", "in_sebi_irdai_regulated", "us_nydfs_licensed", "us_sec_registrant", "us_hipaa_covered_or_ba", "us_glba_fi", "us_federal_banking_supervised", "us_federal_cloud_supplier", "critical_infrastructure_operator", "cloud_or_data_processing_provider", "digital_product_vendor_eu", "public_sector_body", "none", "unknown"]
     },
     "controlId": {
       "enum": ["SOV.GOV.OWNER", "SOV.DATA.MAP", "SOV.RES.LOCATION", "SOV.RES.REGION_LOCK", "SOV.BACKUP.LOCATION", "SOV.XFER.BASIS", "SOV.XFER.TIA", "SOV.XFER.US_BULK", "SOV.KEY.CUSTODY", "SOV.KEY.REVOCATION", "SOV.ENC.BASELINE", "SOV.OPS.ADMIN_ACCESS", "SOV.OPS.PERSONNEL_ZONE", "SOV.OPS.OOB_MGMT", "SOV.CC.DATA_IN_USE", "SOV.TP.DPA", "SOV.SAAS.SUBPROCESSOR", "SOV.TP.VISIBILITY", "SOV.TP.REGISTER", "SOV.TP.AUDIT", "SOV.EXIT.PLAN", "SOV.CONC.PROVIDER", "SOV.CERT.ASSURANCE", "SOV.JUR.IMMUNITY", "SOV.AI.DATA_LOCATION", "SOV.AI.GOVERNANCE", "SOV.IR.REPORTING", "SOV.HW.PROVENANCE"]

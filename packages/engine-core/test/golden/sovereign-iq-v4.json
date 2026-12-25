@@ -2,9 +2,9 @@
   "ARC1_EU_BANK_DORA executive": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -475,9 +475,9 @@
   "ARC1_EU_BANK_DORA workshop": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -1154,9 +1154,9 @@
   "ARC2_UK_INSURER_OPRES_CTP executive": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -1618,9 +1618,9 @@
   "ARC2_UK_INSURER_OPRES_CTP workshop": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -2129,9 +2129,9 @@
   "ARC3_US_HEALTHTECH_EU_CUSTOMERS executive": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -2611,9 +2611,9 @@
   "ARC3_US_HEALTHTECH_EU_CUSTOMERS workshop": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -3307,9 +3307,9 @@
   "ARC4_SG_AU_FINANCIAL_GROUP executive": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -3804,9 +3804,9 @@
   "ARC4_SG_AU_FINANCIAL_GROUP workshop": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -4408,9 +4408,9 @@
   "ARC5_IN_SERVICES_EU_CLIENTS executive": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },
@@ -4985,9 +4985,9 @@
   "ARC5_IN_SERVICES_EU_CLIENTS workshop": {
     "versions": {
       "engine": "4.9.0",
-      "questionSet": "4.3.0",
+      "questionSet": "4.4.0",
       "controls": "4.0.0",
-      "registry": "1.1.0",
+      "registry": "1.2.0",
       "registryStatusAsOf": "2026-10-25",
       "claimsRegister": "0.1.0"
     },

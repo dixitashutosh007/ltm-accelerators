@@ -1,0 +1,252 @@
+{
+  "taxonomyVersion": "1.0.0",
+  "statusAsOf": "2026-12-25",
+  "verticals": [
+    {
+      "id": "bfsi",
+      "label": "Banking, financial services and insurance (BFSI)",
+      "coverage": "in_scope"
+    },
+    {
+      "id": "hls",
+      "label": "Healthcare and life sciences",
+      "coverage": "in_scope"
+    },
+    {
+      "id": "public_sector",
+      "label": "Public sector",
+      "coverage": "in_scope",
+      "note": "Includes public education and research bodies (owner question VQ-3)."
+    },
+    {
+      "id": "tem",
+      "label": "Telecom, energy and manufacturing",
+      "coverage": "in_scope",
+      "note": "Also holds the utilities, chemicals, food and space sectors that share critical-infrastructure regulation (owner question VQ-3)."
+    },
+    {
+      "id": "retail_consumer",
+      "label": "Retail and consumer",
+      "coverage": "not_covered"
+    },
+    {
+      "id": "technology_media",
+      "label": "Technology, digital services and media",
+      "coverage": "not_covered",
+      "note": "Cloud, data-centre and managed-service providers are regulated as digital infrastructure; their own posture is outside this edition."
+    },
+    {
+      "id": "professional_services",
+      "label": "Professional services",
+      "coverage": "not_covered"
+    },
+    {
+      "id": "transport_logistics",
+      "label": "Transport, logistics and postal",
+      "coverage": "not_covered",
+      "note": "NIS2 Annex I sector; candidate for the next vertical (owner question VQ-3)."
+    },
+    {
+      "id": "other",
+      "label": "Other or not stated",
+      "coverage": "not_covered"
+    }
+  ],
+  "sectors": [
+    {
+      "id": "banking",
+      "label": "Banking",
+      "vertical": "bfsi",
+      "definition": "Credit institutions: deposit-taking and lending banks, building societies.",
+      "basis": "NIS2 Annex I sector 3; CRR Art. 4(1)(1)",
+      "status": "current"
+    },
+    {
+      "id": "capital_markets",
+      "label": "Capital markets and market infrastructure",
+      "vertical": "bfsi",
+      "definition": "Investment firms, asset managers, trading venues, central counterparties and depositories.",
+      "basis": "NIS2 Annex I sector 4; DORA Art. 2(1)",
+      "status": "current"
+    },
+    {
+      "id": "insurance",
+      "label": "Insurance and pensions",
+      "vertical": "bfsi",
+      "definition": "Insurers, reinsurers, intermediaries and occupational pension funds.",
+      "basis": "DORA Art. 2(1)",
+      "status": "current"
+    },
+    {
+      "id": "payments_fintech",
+      "label": "Payments, e-money, crypto-assets and other financial services",
+      "vertical": "bfsi",
+      "definition": "Payment and e-money institutions, crypto-asset service providers, credit-rating agencies and other financial entities.",
+      "basis": "DORA Art. 2(1)",
+      "status": "current"
+    },
+    {
+      "id": "healthcare_provider",
+      "label": "Healthcare providers and payers",
+      "vertical": "hls",
+      "definition": "Hospitals, clinics, care providers, health insurers acting as payers, and EU reference laboratories.",
+      "basis": "NIS2 Annex I sector 5 (healthcare providers)",
+      "status": "current"
+    },
+    {
+      "id": "life_sciences",
+      "label": "Pharmaceuticals, biotechnology and medical devices",
+      "vertical": "hls",
+      "definition": "Research, manufacture and distribution of medicines, biologics, medical devices and in-vitro diagnostics, including software as a medical device.",
+      "basis": "NIS2 Annex I sector 5 and Annex II sector 5(a)",
+      "status": "current"
+    },
+    {
+      "id": "public_administration",
+      "label": "Public administration",
+      "vertical": "public_sector",
+      "definition": "Central, regional and local government bodies, agencies and public-service delivery bodies.",
+      "basis": "NIS2 Annex I sector 10",
+      "status": "current"
+    },
+    {
+      "id": "education_research",
+      "label": "Education and research",
+      "vertical": "public_sector",
+      "definition": "Universities, schools and research organisations, public or private.",
+      "basis": "NIS2 Annex II sector 7 (research organisations)",
+      "status": "current"
+    },
+    {
+      "id": "telecom",
+      "label": "Telecommunications",
+      "vertical": "tem",
+      "definition": "Public electronic communications networks and services: fixed, mobile, satellite and wholesale operators.",
+      "basis": "NIS2 Annex I sector 8 (providers of public electronic communications networks or services)",
+      "status": "current"
+    },
+    {
+      "id": "energy",
+      "label": "Energy",
+      "vertical": "tem",
+      "definition": "Electricity, oil, gas, district heating and hydrogen: generation, transmission, distribution and supply.",
+      "basis": "NIS2 Annex I sector 1",
+      "status": "current"
+    },
+    {
+      "id": "water_waste",
+      "label": "Water and waste",
+      "vertical": "tem",
+      "definition": "Drinking water, waste water and waste management.",
+      "basis": "NIS2 Annex I sectors 6 and 7; Annex II sector 2",
+      "status": "current"
+    },
+    {
+      "id": "manufacturing",
+      "label": "Manufacturing",
+      "vertical": "tem",
+      "definition": "Manufacture of machinery, vehicles, electronics, electrical equipment and other industrial products, including operational technology.",
+      "basis": "NIS2 Annex II sector 5",
+      "status": "current"
+    },
+    {
+      "id": "chemicals",
+      "label": "Chemicals",
+      "vertical": "tem",
+      "definition": "Manufacture, production and distribution of chemicals.",
+      "basis": "NIS2 Annex II sector 3",
+      "status": "current"
+    },
+    {
+      "id": "food_agri",
+      "label": "Food production and distribution",
+      "vertical": "tem",
+      "definition": "Production, processing and distribution of food.",
+      "basis": "NIS2 Annex II sector 4",
+      "status": "current"
+    },
+    {
+      "id": "natural_resources",
+      "label": "Natural resources, mining and metals",
+      "vertical": "tem",
+      "definition": "Extraction and primary processing of minerals and metals.",
+      "status": "current"
+    },
+    {
+      "id": "space",
+      "label": "Space",
+      "vertical": "tem",
+      "definition": "Operators of ground-based infrastructure supporting space-based services.",
+      "basis": "NIS2 Annex I sector 11",
+      "status": "current"
+    },
+    {
+      "id": "retail_consumer",
+      "label": "Retail and consumer",
+      "vertical": "retail_consumer",
+      "definition": "Retail, consumer goods, hospitality and leisure.",
+      "status": "current"
+    },
+    {
+      "id": "digital_infrastructure_cloud",
+      "label": "Cloud, data-centre and digital-infrastructure providers",
+      "vertical": "technology_media",
+      "definition": "Cloud computing, data centres, CDNs, DNS, TLD registries, IXPs and trust services (telecoms excluded: see telecom).",
+      "basis": "NIS2 Annex I sector 8",
+      "status": "current"
+    },
+    {
+      "id": "ict_managed_services",
+      "label": "Managed IT and managed security services",
+      "vertical": "technology_media",
+      "definition": "Managed service providers and managed security service providers serving other businesses.",
+      "basis": "NIS2 Annex I sector 9",
+      "status": "current"
+    },
+    {
+      "id": "software_saas",
+      "label": "Software and technology products",
+      "vertical": "technology_media",
+      "definition": "Software, SaaS and technology product companies not in the two sectors above.",
+      "status": "current"
+    },
+    {
+      "id": "digital_platforms",
+      "label": "Online marketplaces, search engines and social networks",
+      "vertical": "technology_media",
+      "definition": "Digital providers listed in NIS2 Annex II.",
+      "basis": "NIS2 Annex II sector 6",
+      "status": "current"
+    },
+    {
+      "id": "media_entertainment",
+      "label": "Media and entertainment",
+      "vertical": "technology_media",
+      "definition": "Broadcasting, publishing, gaming, film and music.",
+      "status": "current"
+    },
+    {
+      "id": "professional_services",
+      "label": "Professional services",
+      "vertical": "professional_services",
+      "definition": "Consulting, legal, accounting and IT services that are not managed services.",
+      "status": "current"
+    },
+    {
+      "id": "transport",
+      "label": "Transport and travel",
+      "vertical": "transport_logistics",
+      "definition": "Air, rail, water and road transport, and travel.",
+      "basis": "NIS2 Annex I sector 2",
+      "status": "current"
+    },
+    {
+      "id": "postal_courier",
+      "label": "Postal and courier",
+      "vertical": "transport_logistics",
+      "definition": "Postal and courier services.",
+      "basis": "NIS2 Annex II sector 1",
+      "status": "current"
+    }
+  ]
+}

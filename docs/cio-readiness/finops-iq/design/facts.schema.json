@@ -155,7 +155,7 @@
       "description": "FinOps IQ scopes. Mapping to the Cost IQ overlay technologyCategories: public_cloud=PUBLIC_CLOUD, private_cloud=PRIVATE_CLOUD, data_centre=DATA_CENTER, colocation=COLOCATION, kubernetes=(PUBLIC_CLOUD or PRIVATE_CLOUD platform), ai_api and ai_platform_gpu=AI, saas=SAAS, licensing=LICENSES, data_cloud_platform=DATA_CLOUD_PLATFORM.",
       "enum": ["public_cloud", "private_cloud", "data_centre", "colocation", "kubernetes", "ai_api", "ai_platform_gpu", "saas", "licensing", "data_cloud_platform"]
     },
-    "sector": { "enum": ["banking", "insurance", "capital_markets", "public_sector", "healthcare", "retail", "manufacturing", "telecom_media", "technology_saas", "energy_utilities", "professional_services", "other"] },
+    "sector": { "enum": ["banking", "insurance", "capital_markets", "public_sector", "healthcare", "retail", "manufacturing", "telecom", "media_entertainment", "telecom_media", "technology_saas", "energy_utilities", "professional_services", "other"] },
     "amount": {
       "description": "An exact figure, a band, or unknown. Bands are evaluated at their midpoint (expected) and at their corners (conservative and upper), DESIGN.md 10.1 item 4.",
       "oneOf": [

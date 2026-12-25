@@ -4,7 +4,7 @@
 
 | Source | Version |
 |---|---|
-| FinOps IQ engine | 3.6.3 |
+| FinOps IQ engine | 3.6.4 |
 | Question set | 3.2.0 |
 | Capability model | 3.0.0 |
 | Lever library | 1.2.0 |

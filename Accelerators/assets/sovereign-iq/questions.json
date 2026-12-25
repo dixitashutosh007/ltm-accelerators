@@ -236,7 +236,7 @@
       "mode": "executive",
       "type": "single",
       "text": "Which sector best describes your main business?",
-      "help": "A SaaS or cloud provider choosing digital infrastructure is treated as a cloud computing service provider under NIS2.",
+      "help": "A SaaS or cloud provider choosing digital infrastructure is treated as a cloud computing service provider under NIS2. A provider of public electronic communications networks or services chooses telecommunications.",
       "options": [
         {
           "value": "banking",
@@ -272,7 +272,11 @@
         },
         {
           "value": "digital_infrastructure",
-          "label": "Digital infrastructure (cloud, data centres, CDN, DNS, trust services, telecoms)"
+          "label": "Digital infrastructure (cloud, data centres, CDN, DNS, trust services)"
+        },
+        {
+          "value": "telecom",
+          "label": "Telecommunications (fixed, mobile and satellite networks and services)"
         },
         {
           "value": "ict_service_management_b2b",
@@ -727,6 +731,11 @@
           "group": "US"
         },
         {
+          "value": "us_federal_banking_supervised",
+          "label": "Bank supervised by the Federal Reserve, FDIC or OCC",
+          "group": "US"
+        },
+        {
           "value": "us_federal_cloud_supplier",
           "label": "Cloud supplier to US federal agencies",
           "group": "US"
@@ -761,7 +770,7 @@
         }
       ],
       "basis": [
-        "DORA Art. 2; PRA SS1/21 and FCA PS21/3; FSMA 2000 ss.312L-312Z (critical third parties); MAS, APRA, HKMA, RBI; 23 NYCRR 500; SEC Form 8-K; 45 CFR 160.103; Data Act Ch. VI; CRA"
+        "DORA Art. 2; PRA SS1/21 and FCA PS21/3; FSMA 2000 ss.312L-312Z (critical third parties); MAS, APRA, HKMA, RBI; 23 NYCRR 500; SEC Form 8-K; 45 CFR 160.103; FFIEC BCM booklet as applied by the Federal Reserve (SR 19-13), FDIC (FIL-71-2019) and OCC (Bulletin 2019-57); Data Act Ch. VI; CRA"
       ]
     },
     {

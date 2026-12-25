@@ -8,7 +8,7 @@
 import bank from './question-bank.json' with { type: 'json' };
 import capabilityModel from '../registry/capabilities.json' with { type: 'json' };
 import register from '../../../claims/claims-register.json' with { type: 'json' };
-import { INSTRUMENTS, MARKETS, MIGRATION_STAGES, PROVIDERS, SCOPES, SECTORS } from './contract';
+import { INSTRUMENTS, MARKETS, MIGRATION_STAGES, OFFERED_SECTORS, PROVIDERS, RETIRED_SECTORS, SCOPES } from './contract';
 import valueRules from './value-rules.json' with { type: 'json' };
 import { RETENTION_MONTHS } from './retention';
 import { PLATFORMS } from '../../../playbook/catalogue';
@@ -18,7 +18,8 @@ const CLAIM = new Map<string, any>((register as any).claims.map((c: any) => [c.i
 
 const SECTOR_LABELS: Record<string, string> = {
   banking: 'Banking', insurance: 'Insurance', capital_markets: 'Capital markets', public_sector: 'Public sector',
-  healthcare: 'Healthcare', retail: 'Retail', manufacturing: 'Manufacturing', telecom_media: 'Telecoms and media',
+  healthcare: 'Healthcare', retail: 'Retail', manufacturing: 'Manufacturing', telecom: 'Telecoms',
+  media_entertainment: 'Media and entertainment', telecom_media: 'Telecoms and media',
   technology_saas: 'Technology and SaaS', energy_utilities: 'Energy and utilities', professional_services: 'Professional services', other: 'Other'
 };
 const MARKET_LABELS: Record<string, string> = { eu: 'European Union', uk: 'United Kingdom', us: 'United States', apac: 'Asia-Pacific', other: 'Other' };
@@ -94,7 +95,9 @@ export function publicQuestionSchema() {
       providers: PROVIDERS.map(v => ({ value: v, label: providerLabels[v] ?? v })),
       scopes: SCOPES.map(v => ({ value: v, label: scopeLabels[v] ?? v })),
       platforms: PLATFORMS.map(v => ({ value: v, label: PLATFORM_LABELS[v] ?? providerLabels[v] ?? v })),
-      sectors: SECTORS.map(v => ({ value: v, label: SECTOR_LABELS[v] ?? v })),
+      sectors: OFFERED_SECTORS.map(v => ({ value: v, label: SECTOR_LABELS[v] ?? v })),
+      // Retired values (VQ-2): not offered, but a saved assessment that holds one still shows its label.
+      retiredSectors: RETIRED_SECTORS.map(v => ({ value: v, label: SECTOR_LABELS[v] ?? v })),
       markets: MARKETS.map(v => ({ value: v, label: MARKET_LABELS[v] ?? v })),
       migrationStages: MIGRATION_STAGES,
       currencies: CURRENCIES,

@@ -18,8 +18,8 @@
 - open questions for the owner, each with a recommended default (section 12).
 
 **Companion files (same folder):**
-- JSON Schema draft 2020-12: `sector-taxonomy.schema.json`, `crosswalk.schema.json`, `regulation-index.schema.json`, `engagement.schema.json` and `industry-brief.schema.json`.
-- `sector-crosswalk.json`: the taxonomy and 61 crosswalk rows. It was generated from the four source files, so labels are exact, and validated against its schema with ajv 8 (2020-12 dialect, strict mode), plus referential checks.
+- JSON Schema draft 2020-12: `engagement.schema.json` and `industry-brief.schema.json`.
+- *Moved in V1 (25 Dec 2026)* to [`packages/engine-core/src/industry-posture/`](../../../../packages/engine-core/src/industry-posture/), where the V1 build and its tests use them: the V0 `sector-crosswalk.json` (now `sector-taxonomy.json` and `crosswalk.json`) and the schemas `sector-taxonomy.schema.json`, `crosswalk.schema.json` and `regulation-index.schema.json` (under `schemas/`, with a new `profiles.schema.json`). The V0 versions are in git history at commit f06837d.
 - `regulation-index-preview.md`: the index computed by running the engine's own applicability evaluator over 9 profiles × 8 jurisdictions × 2 tiers, with the surprises it found.
 
 **Owner decisions applied:** V-D1 to V-D8 (PLAN.md, all recommended defaults, approved 25 Dec 2026). In particular:
@@ -223,7 +223,7 @@ In every case the page shows **which accelerators were run, when, and on which e
 | Transport, logistics and postal (`transport_logistics`) | not covered | `transport`, `postal_courier` |
 | Other or not stated (`other`) | not covered | — |
 
-Full definitions and the legal basis of each boundary are in `sector-crosswalk.json` (`taxonomy.sectors[].definition`, `basis`).
+Full definitions and the legal basis of each boundary are in `packages/engine-core/src/industry-posture/sector-taxonomy.json` (`sectors[].definition`, `basis`).
 
 **Placement choices for the owner (VQ-3):**
 - education and research are under public sector;
@@ -233,7 +233,7 @@ Full definitions and the legal basis of each boundary are in `sector-crosswalk.j
 
 ### 5.3 Crosswalk (61 rows: 58 current, 3 proposed)
 
-Generated from the source files (`sector-crosswalk.json`). Each row's `sourceOptionId` is the value the accelerator stores. For Sovereign IQ A3, `regulatoryUse` in the JSON lists every predicate, applicability rule and question trigger that reads the value; V1 regenerates it and the test fails on drift.
+Generated from the source files (V0 `sector-crosswalk.json`; since V1 `packages/engine-core/src/industry-posture/crosswalk.json`, where the `proposed` rows below are `current` and FinOps IQ `telecom_media` is `retired`). Each row's `sourceOptionId` is the value the accelerator stores. For Sovereign IQ A3, `regulatoryUse` in the JSON lists every predicate, applicability rule and question trigger that reads the value; V1 regenerates it and the test fails on drift.
 
 
 **Sovereign IQ A3 `org.sector`** (23 current options; `packages/engine-core/src/accelerators/sovereign-iq/v4/question-bank.json`)

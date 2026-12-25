@@ -229,7 +229,7 @@ Facts are the client's footprint. They are never scored. They switch capabilitie
 
 | Fact | Values | From |
 |---|---|---|
-| `org.sector` | banking, insurance, capital_markets, public_sector, healthcare, retail, manufacturing, telecom_media, technology_saas, energy_utilities, professional_services, other | `SC-07` (was FinOps IQ client metadata) |
+| `org.sector` | banking, insurance, capital_markets, public_sector, healthcare, retail, manufacturing, telecom, media_entertainment, technology_saas, energy_utilities, professional_services, other (telecom_media retired 25 Dec 2026 by Industry Posture VQ-2: still valid for saved assessments, no longer offered) | `SC-07` (was FinOps IQ client metadata) |
 | `org.markets` | eu, uk, us, apac, other (multi) | `SC-07` |
 | `org.consumingUnits` | band: 1, 2–4, 5–19, 20+ business units or products consuming cloud | `SC-07` |
 | `org.currency` | ISO 4217 code; all amounts in this currency (D9) | `SC-04` |

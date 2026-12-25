@@ -1,5 +1,5 @@
 {
-  "registryVersion": "1.1.0",
+  "registryVersion": "1.2.0",
   "statusAsOf": "2026-10-25",
   "predicates": {
     "eu_financial_entity": {
@@ -25,6 +25,7 @@
         "health",
         "water",
         "digital_infrastructure",
+        "telecom",
         "ict_service_management_b2b",
         "public_administration",
         "space"
@@ -2039,8 +2040,8 @@
               "op": "includes",
               "value": "digital_product_vendor_eu"
             },
-            "grade": "advisory",
-            "reason": "You place products with digital elements on the EU market: reporting of actively exploited vulnerabilities and severe incidents applies from 11 Sep 2026 and the full Act from 11 Dec 2027. Product security is outside Sovereign IQ's controls.",
+            "grade": "likely_confirm",
+            "reason": "You place products with digital elements on the EU market. As of 25 Dec 2026, manufacturers' reporting of actively exploited vulnerabilities and severe incidents (Art. 14) has applied since 11 Sep 2026, also for products placed on the market before then; the full Act applies from 11 Dec 2027. Confirm that your products are in scope. Product security is outside Sovereign IQ's controls.",
             "basis": "Art. 14, 71",
             "claims": [
               "CLM-SOV-064",
@@ -2048,8 +2049,9 @@
             ],
             "verification": {
               "status": "S",
-              "checked": "2026-10-14",
-              "by": "sovereignty-compliance-lead (agent)"
+              "checked": "2026-12-25",
+              "by": "industry-verticals-lead (agent), V1 logic fix; review: sovereignty-compliance-lead",
+              "note": "V1 grade change (Industry Posture R7, owner VQ-8, 25 Dec 2026): advisory to likely_confirm, because Art. 14 reporting has applied since 11 Sep 2026 (CLM-SOV-064); likely_confirm rather than applies because the B1 flag does not prove the products are in scope."
             }
           }
         ],
@@ -2144,9 +2146,18 @@
             "when": {
               "all": [
                 {
-                  "fact": "ent.flags",
-                  "op": "includes",
-                  "value": "public_sector_body"
+                  "any": [
+                    {
+                      "fact": "ent.flags",
+                      "op": "includes",
+                      "value": "public_sector_body"
+                    },
+                    {
+                      "fact": "org.sector",
+                      "op": "eq",
+                      "value": "public_administration"
+                    }
+                  ]
                 },
                 {
                   "fact": "org.establishments",
@@ -2164,7 +2175,8 @@
             "verification": {
               "status": "S",
               "checked": "2026-10-14",
-              "by": "sovereignty-compliance-lead (agent)"
+              "by": "sovereignty-compliance-lead (agent)",
+              "note": "V1 logic fix (Industry Posture R3, owner VQ-8, 25 Dec 2026): also fires from A3 public_administration, not only the B1 public_sector_body flag. Grade and reason unchanged."
             }
           }
         ],
@@ -2249,9 +2261,18 @@
                   ]
                 },
                 {
-                  "fact": "ent.flags",
-                  "op": "includes",
-                  "value": "public_sector_body"
+                  "any": [
+                    {
+                      "fact": "ent.flags",
+                      "op": "includes",
+                      "value": "public_sector_body"
+                    },
+                    {
+                      "fact": "org.sector",
+                      "op": "eq",
+                      "value": "public_administration"
+                    }
+                  ]
                 }
               ]
             },
@@ -2265,7 +2286,8 @@
             "verification": {
               "status": "S",
               "checked": "2026-10-14",
-              "by": "sovereignty-compliance-lead (agent)"
+              "by": "sovereignty-compliance-lead (agent)",
+              "note": "V1 logic fix (Industry Posture R3, owner VQ-8, 25 Dec 2026): also fires from A3 public_administration, not only the B1 public_sector_body flag. Grade and reason unchanged."
             }
           },
           {
@@ -2471,9 +2493,18 @@
                   ]
                 },
                 {
-                  "fact": "ent.flags",
-                  "op": "includes",
-                  "value": "public_sector_body"
+                  "any": [
+                    {
+                      "fact": "ent.flags",
+                      "op": "includes",
+                      "value": "public_sector_body"
+                    },
+                    {
+                      "fact": "org.sector",
+                      "op": "eq",
+                      "value": "public_administration"
+                    }
+                  ]
                 }
               ]
             },
@@ -2487,7 +2518,7 @@
               "status": "UNSOURCED",
               "checked": "2026-10-14",
               "by": "sovereignty-compliance-lead (agent)",
-              "note": "Requirement pending source: consultant mode only, hidden in client mode (design Q7)."
+              "note": "Requirement pending source: consultant mode only, hidden in client mode (design Q7). V1 logic fix (Industry Posture R3, owner VQ-8, 25 Dec 2026): also fires from A3 public_administration; grade unchanged."
             }
           }
         ],
@@ -2932,6 +2963,38 @@
               "status": "V",
               "checked": "2026-10-14",
               "by": "sovereignty-compliance-lead (agent)"
+            }
+          },
+          {
+            "id": "UK_PRA_SS2_21.2",
+            "when": {
+              "all": [
+                {
+                  "fact": "org.establishments",
+                  "op": "includes",
+                  "value": "uk"
+                },
+                {
+                  "fact": "org.sector",
+                  "op": "in",
+                  "value": [
+                    "banking",
+                    "insurance"
+                  ]
+                }
+              ]
+            },
+            "grade": "likely_confirm",
+            "reason": "You provide banking or insurance services in the UK but have not stated that you are PRA-regulated. If you are, the PRA's outsourcing and third-party risk management expectations (SS2/21) apply. Confirm.",
+            "basis": "PRA SS2/21",
+            "claims": [
+              "CLM-SOV-088"
+            ],
+            "verification": {
+              "status": "V",
+              "checked": "2026-12-25",
+              "by": "industry-verticals-lead (agent), V1 logic fix; review: sovereignty-compliance-lead",
+              "note": "New in V1 (Industry Posture R5, owner VQ-8, 25 Dec 2026): sector-only rule, consistent with UK_OPRES.3."
             }
           }
         ],
@@ -5837,6 +5900,7 @@
                     "water",
                     "health",
                     "digital_infrastructure",
+                    "telecom",
                     "banking",
                     "financial_market_infra",
                     "insurance",
@@ -5859,7 +5923,8 @@
             "verification": {
               "status": "V",
               "checked": "2026-10-14",
-              "by": "sovereignty-compliance-lead (agent)"
+              "by": "sovereignty-compliance-lead (agent)",
+              "note": "V1 logic fix (Industry Posture R1, owner VQ-8, 25 Dec 2026): A3 telecom added (SOCI covers the communications sector). CLM-SOV-155 does not itself list the SOCI sectors; a sector-list claim is left to V2."
             }
           }
         ],
@@ -6911,6 +6976,37 @@
               "status": "S",
               "checked": "2026-10-14",
               "by": "sovereignty-compliance-lead (agent)"
+            }
+          },
+          {
+            "id": "HK_HKMA.2",
+            "when": {
+              "all": [
+                {
+                  "fact": "org.establishments",
+                  "op": "includes",
+                  "value": "hk"
+                },
+                {
+                  "fact": "org.sector",
+                  "op": "in",
+                  "value": [
+                    "banking"
+                  ]
+                }
+              ]
+            },
+            "grade": "likely_confirm",
+            "reason": "You provide banking services in Hong Kong but have not stated that you are an HKMA-authorised institution. If you are, HKMA expects cloud and outsourcing risk management under SPM TM-G-1, SA-2 and OR-2 and its 2022 cloud guidance. Confirm your authorisation.",
+            "basis": "SPM TM-G-1, SA-2, OR-2",
+            "claims": [
+              "CLM-SOV-180"
+            ],
+            "verification": {
+              "status": "S",
+              "checked": "2026-12-25",
+              "by": "industry-verticals-lead (agent), V1 logic fix; review: sovereignty-compliance-lead",
+              "note": "New in V1 (Industry Posture R4, owner VQ-8, 25 Dec 2026): sector-only rule, in line with UK_OPRES.3, US_GLBA.2, SG_MAS_TRM.2 and AU_APRA_CPS230.2. HK_HKMA.1 (authorised institution) stays advisory for sovereignty-compliance-lead to reconsider."
             }
           }
         ],

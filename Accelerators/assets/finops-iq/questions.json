@@ -219,8 +219,12 @@
         "label": "Manufacturing"
       },
       {
-        "value": "telecom_media",
-        "label": "Telecoms and media"
+        "value": "telecom",
+        "label": "Telecoms"
+      },
+      {
+        "value": "media_entertainment",
+        "label": "Media and entertainment"
       },
       {
         "value": "technology_saas",
@@ -237,6 +241,12 @@
       {
         "value": "other",
         "label": "Other"
+      }
+    ],
+    "retiredSectors": [
+      {
+        "value": "telecom_media",
+        "label": "Telecoms and media"
       }
     ],
     "markets": [

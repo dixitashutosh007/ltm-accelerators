@@ -1,6 +1,6 @@
 # Industry Vertical Posture: phased plan
 
-**Date:** 25 Dec 2026  **Status:** approved 25 Dec 2026: the owner accepted every recommended default (V-D1 to V-D8). V0 design pack approved 25 Dec 2026 ([design/DESIGN.md](design/DESIGN.md)): the owner accepted every recommended default for VQ-1 to VQ-10. V1 in progress.
+**Date:** 25 Dec 2026  **Status:** approved 25 Dec 2026: the owner accepted every recommended default (V-D1 to V-D8). V0 design pack approved 25 Dec 2026 ([design/DESIGN.md](design/DESIGN.md)): the owner accepted every recommended default for VQ-1 to VQ-10. V1 built 25 Dec 2026, awaiting practice-lead review (status note under Phases).
 **Owner request:** "Create a Vertical posture for LTM Vantage" (an industry vertical view across accelerators).
 **Verticals in scope (owner, this request):** BFSI; Healthcare & life sciences; Public sector; Telecom, energy & manufacturing.
 
@@ -12,9 +12,9 @@ It draws on the accelerators LTM already runs. It does not ask a new questionnai
 
 | Source | What it contributes to the vertical view |
 |---|---|
-| Sovereign IQ (engine 4.9.0) | The sector-specific regulations that apply (DORA, PRA SS2/21, NYDFS 500, MAS TRM, APRA CPS 230/234, HIPAA, FedRAMP, SecNumCloud, NIS2, SOCI, UK NIS and others), and the client's exposure and gaps against them |
+| Sovereign IQ (engine 4.9.0; registry 1.2.0 and questions 4.4.0 since V1) | The sector-specific regulations that apply (DORA, PRA SS2/21, NYDFS 500, MAS TRM, APRA CPS 230/234, HIPAA, FedRAMP, SecNumCloud, NIS2, SOCI, UK NIS and others), and the client's exposure and gaps against them |
 | Resilience IQ | Operational-resilience obligations (today 7 regimes, all financial sector) and the client's resilience posture |
-| FinOps IQ (engine 3.6.3) and Cost IQ (engine 11.5.0) | Cost and value position, and where a sector obligation raises cost (for example a sovereignty or residency requirement) |
+| FinOps IQ (engine 3.6.4) and Cost IQ (engine 11.5.0) | Cost and value position, and where a sector obligation raises cost (for example a sovereignty or residency requirement) |
 | Cloud IQ, Strategy IQ | Context only until their CIO-readiness phases land |
 | Offerings catalogue (WS-S5) and platform playbook (WS-S3) | "How LTM can help" for that industry, typed advisory, implementation or transformation |
 
@@ -34,9 +34,9 @@ It draws on the accelerators LTM already runs. It does not ask a new questionnai
 | Sector taxonomy | Four different vocabularies: Sovereign IQ `org.sector` (23 values), FinOps IQ `SECTORS` (12), Cost IQ CORE-02 (15), Cloud IQ labels (8). No crosswalk |
 | Regulations by sector | In Sovereign IQ's 42 regimes, sector lives only inside applicability rules (`org.sector`, `ent.flags`, `ent.ci_regimes`, predicates such as `financial_sector`, `nis2_annex_i`). No sector index |
 | BFSI | Strong: 13 sector regimes in Sovereign IQ; all 7 Resilience IQ regimes |
-| Healthcare & life sciences | Thin: HIPAA plus health branches of SecNumCloud, C5 and AU Privacy. Missing: EHDS, UK DSPT/NHS, GxP (EU Annex 11, FDA 21 CFR Part 11), EU MDR for software |
+| Healthcare & life sciences | Thin: HIPAA plus health branches of SecNumCloud, C5 and AU Privacy. Missing: EHDS, UK DSPT/NHS, GxP (EU Annex 11, FDA 21 CFR Part 11), EU MDR for software; added by V0 (VQ-1): France HDS certification, Germany §393 SGB V, Australia My Health Records Act s.77 |
 | Public sector | Moderate: EU CSF SEAL, SecNumCloud, C5, FedRAMP. Missing: UK government security classifications and G-Cloud/Cyber Essentials, US StateRAMP, AU IRAP/PSPF |
-| Telecom, energy & manufacturing | Moderate via NIS2, UK NIS, UK Cyber Security and Resilience Bill, SOCI, SG Cybersecurity Act. Missing: a telecom sector option; UK Telecommunications (Security) Act 2021 and Code of Practice; EU EECC Art. 40; NERC CIP; IEC 62443 (OT); EU CER Directive |
+| Telecom, energy & manufacturing | Moderate via NIS2, UK NIS, UK Cyber Security and Resilience Bill, SOCI, SG Cybersecurity Act. Missing: UK Telecommunications (Security) Act 2021 and Code of Practice; NERC CIP; IEC 62443 (OT); EU CER Directive. A telecom sector option was added in V1. EU EECC Art. 40 is withdrawn (VQ-1): NIS2 Art. 43 deleted it from 18 Oct 2024 and NIS2 is in the registry |
 | Resilience obligations outside finance | None |
 | Client or engagement entity | None. Assessments are joined only by free-text client name (one link: Cost IQ to FinOps IQ) |
 | Practice lead for industries | None (five domain leads exist) |
@@ -52,6 +52,8 @@ It draws on the accelerators LTM already runs. It does not ask a new questionnai
 | V4 | Engagement link | An `Engagement` record (client, sector, jurisdictions, owner) that FinOps IQ, Sovereign IQ, Cost IQ and Resilience IQ assessments reference by ID. Retention and access rules as the existing models (WS-S6) | `check:backend`; data-protection review |
 | V5 | Client vertical posture page | One page per engagement: sector obligations that apply, each accelerator's headline and top findings mapped to those obligations, cross-domain dependencies (for example a residency requirement and its cloud-cost effect from FinOps/Cost IQ), sequenced roadmap, How LTM can help. Executive PDF and backlog CSV | Trace test; reconciliation with each accelerator's own report; browser tests |
 | V6 | Re-score | Scored against all 13 areas | All Pass, or Partials accepted in writing |
+
+**V1 status (25 Dec 2026): built, awaiting practice-lead review.** `packages/engine-core/src/industry-posture/` holds the taxonomy (25 sectors, 9 verticals), the crosswalk (61 rows; every option of Sovereign IQ A3, FinOps IQ SC-07, Cost IQ CORE-02 and the Cloud IQ labels maps once), the profile set (25 profiles × 8 jurisdictions × 2 tiers plus a neutral baseline; VQ-7: domain leads review the typical-entity answers, the owner approves) and `buildRegulationIndex()`, which runs Sovereign IQ and the shared condition evaluator with no hand tags. `test/industry-posture.test.ts` checks crosswalk completeness and sync, schemas, coverage, dead sector rules, drift against `test/golden/industry-posture-index.json` (792 entries) and expected membership per vertical. Owner-approved logic fixes (VQ-8) applied as rule data: R1 (A3 `telecom`), R3, R4, R5, R7 and R14 (B1 `us_federal_banking_supervised`); Sovereign IQ registry 1.2.0, questions 4.4.0. FinOps IQ SC-07 split `telecom_media` into `telecom` and `media_entertainment` (VQ-2; `telecom_media` retired but valid; engine 3.6.4). Golden changes and their reasons: [design/V1-golden-diffs.md](design/V1-golden-diffs.md). Open items for `sovereignty-compliance-lead` are listed there.
 
 V1 and V3 can ship before V4: the industry briefs are useful in pre-sales without any client data.
 

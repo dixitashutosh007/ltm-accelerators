@@ -910,8 +910,13 @@
 
   function selectWidget(path, fd) {
     var id = 'f-' + path;
-    var opts = fd.options || (path === 'org.sector' ? schema.enums.sectors : []);
     var current = get(state.facts, path);
+    var opts = fd.options || (path === 'org.sector' ? schema.enums.sectors : []);
+    // A retired sector (telecom_media, VQ-2) is not offered, but an assessment saved with it still shows it selected.
+    if (path === 'org.sector' && !fd.options) {
+      var retired = (schema.enums.retiredSectors || []).filter(function (o) { return o.value === current; });
+      if (retired.length) opts = opts.concat(retired.map(function (o) { return { value: o.value, label: o.label + ' (no longer offered)' }; }));
+    }
     // An option may set a different stored value (SC-07: "5-19" is stored for option u5_19).
     var valueOf = function (o) { return o.sets ? o.sets[path] : o.value; };
     var list = [h('option', { value: '' }, 'Not answered')].concat(opts.map(function (o) { return h('option', { value: o.value, selected: valueOf(o) === current }, o.label); }));
