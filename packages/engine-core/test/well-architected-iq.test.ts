@@ -479,7 +479,9 @@ describe('Well-Architected IQ calibration decisions', () => {
     const f = evaluateWellArchitectedIq(i).findings.find(x => x.control === 'AUTO-01')!;
     expect(f).toMatchObject({ weight: 2, priority: 6, capsPillar: false, severity: 'High' });
     for (const name of Object.keys(SCENARIOS)) {
-      for (const g of evaluateWellArchitectedIq(SCENARIOS[name]).findings.filter(x => x.severity === 'Critical')) expect(g.capsPillar, `${name} ${g.control}`).toBe(true);
+      // A binding overlay clause raises a High finding at level 1 or below to Critical for any control (T8; W5b decision B4).
+      for (const g of evaluateWellArchitectedIq(SCENARIOS[name]).findings.filter(x => x.severity === 'Critical'))
+        expect(g.capsPillar || (g.severityRaised?.from === 'High' && g.regulatory!.some(r => r.binding)), `${name} ${g.control}`).toBe(true);
     }
   });
 

@@ -62,9 +62,16 @@ export interface OverlaySetup { entityTypes?: string[]; supervisors?: string[]; 
 export const BFSI: Overlay = bfsiData as unknown as Overlay;
 export const OVERLAYS: Overlay[] = [BFSI];
 export const UNKNOWN_SUPERVISOR = 'unknown';
+/** The overlay for an industry, if there is one. */
+export const overlayFor = (industry: string | undefined): Overlay | undefined => OVERLAYS.find(o => o.industry === industry);
 
 const REGISTRY = new Map<string, any>(((registry as any).regimes as any[]).map(r => [r.id, r]));
 const CLAIMS = new Map<string, any>(((claimsRegister as any).claims as any[]).map(c => [c.id, c]));
+/** Sovereign IQ assesses this regime (T1): a shared-registry record not held for Well-Architected IQ only. */
+export function sovereignAssesses(regime: string): boolean {
+  const r = REGISTRY.get(regime);
+  return !!r && (!r.assessedBy || r.assessedBy.includes('sovereign-iq'));
+}
 /** Registry markets for the overlay's regions. */
 const REGISTRY_MARKET: Record<string, string> = { eu: 'eu_uk', uk: 'eu_uk', us: 'us', sa: 'gcc', ae: 'gcc', qa: 'gcc' };
 /** Words that turn a posture view into a verdict (principle 3). */

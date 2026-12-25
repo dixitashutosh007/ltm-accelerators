@@ -101,7 +101,8 @@ describe('Well-Architected IQ report: rules', () => {
   it('uses the brief layout for executive mode and the full report for workshops (H2)', () => {
     const ex = build(RESULTS['WS4 executive mode, estate, GCC bank'], 'consultant');
     expect(ex.meta.layout).toBe('brief');
-    expect(ex.sections.map(s => s.id)).toEqual(['summary', 'posture', 'priorities', 'roadmap', 'help', 'methodology', 'sow', 'consultant']);
+    // WS4 records a BFSI client in Saudi Arabia, so the brief carries the regulatory overlay's short version (W5c).
+    expect(ex.sections.map(s => s.id)).toEqual(['summary', 'posture', 'priorities', 'overlay', 'roadmap', 'help', 'methodology', 'sow', 'consultant']);
     const ws = build(RESULTS['WS10 realistic mid-maturity estate, one cloud'], 'consultant');
     expect(ws.meta.layout).toBeUndefined();
     // The priority list is merged into the roadmap in workshop mode (M2).
@@ -199,7 +200,8 @@ describe('Well-Architected IQ report: rules', () => {
     }
     const ws4 = RESULTS['WS4 executive mode, estate, GCC bank'];
     expect(ws4.delivery.routes.map(x => x.id)).toContain('REF.SOVEREIGN_IQ');
-    expect(docText(build(ws4, 'client'))).toMatch(/Sovereign IQ does not yet cover Saudi Arabia/);
+    // Saudi Arabia is covered by the overlay (W5b); the UAE is not, so the notice names only the UAE (W5c).
+    expect(docText(build(ws4, 'client'))).toMatch(/Sovereign IQ does not yet cover the United Arab Emirates\. For these markets/);
     expect(RESULTS['WS16 crawl FinOps estate split 90/10'].delivery.routes.map(x => x.id)).toContain('REF.FINOPS_IQ');
   });
 

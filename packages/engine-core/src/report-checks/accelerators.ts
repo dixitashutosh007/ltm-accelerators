@@ -199,7 +199,7 @@ export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqRe
 const WAIQ_VERDICT = [/(?<!non-)\bcompliant\b/i, /\bnon-compliant\b/i, /meets the requirements of/i];
 /** Text the client edition, the backlog and the SOW never carry (W4c H1, D1). */
 const WAIQ_FORBIDDEN = [/\b(?:AWS|AZ|GCP|OCI)-[A-Z]+-\d{2}\b/, /\bdisagreement/i, /indicative scope/i, /(?<!non-)\bcompliant\b/i, /\bnon-compliant\b/i, /meets the requirements of/i];
-const WAIQ_IDS = /\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b|\((?:[KVRDEHJ]\d{1,2}|W-D\d+)\)|\b[A-Z]{2,5}-\d{2}@/;
+const WAIQ_IDS = /\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR|BFSI)-\d{2}\b|\((?:[KVRDEHJ]\d{1,2}|W-D\d+)\)|\b[A-Z]{2,5}-\d{2}@/;
 
 /** The backlog file: its notice line, the language checks and, in the client file, no control IDs (D1). */
 export function checkWellArchitectedIqBacklog(b: Backlog & { preface?: string }, view: View, today: string, opts: { pilot?: boolean } = {}): CheckResult {

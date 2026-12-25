@@ -1,5 +1,5 @@
 /**
- * Well-Architected IQ reference scenarios WS1-WS24 (W2 design, calibration and scenario review), shared by the engine
+ * Well-Architected IQ reference scenarios WS1-WS29 (WS25-WS29: the BFSI overlay, W5c) (W2 design, calibration and scenario review), shared by the engine
  * tests (golden outputs) and the W4 report tests.
  */
 import { QUESTION, questionPlan, type Answer, type WaiqInput, type WaiqSetup } from '../../src/accelerators/well-architected-iq';
@@ -22,6 +22,18 @@ export function build(setup: WaiqSetup, pick: (qid: string, i: number) => Answer
   questionPlan(setup).questions.forEach((q, i) => { const a = pick(q.id, i); if (a) answers[q.id] = a; });
   return { setup, answers, assessedOn: DATE };
 }
+
+/** Every asked question at a level, cycling through 0-4 so findings, raised targets and severity raises all occur (W5). */
+export const cycle = (setup: WaiqSetup, levels = [1, 2, 3, 4, 0, 2]) => build(setup, (qid, i) => at(qid, levels[i % levels.length]));
+const BANK: WaiqSetup = { mode: 'workshop', scope: 'estate', clouds: ['aws'], aiUse: 'production' };
+/** W5c reference scenarios for the BFSI overlay (W5-DESIGN section 9): one per market, including one it does not assess. */
+export const BFSI_SCENARIOS: Record<string, WaiqInput> = {
+  'WS25 EU bank, card data in the cloud': cycle({ ...BANK, industry: 'bfsi', regions: ['eu'], bfsi: { entityTypes: ['bank'], supervisors: ['ecb_nca'], cardData: 'yes' } }),
+  'WS26 UK insurer, PRA supervised, card data not answered': cycle({ ...BANK, industry: 'bfsi', regions: ['uk'], bfsi: { entityTypes: ['insurer'], supervisors: ['pra'] } }),
+  'WS27 US bank, NYDFS supervised, AWS and Azure': cycle({ ...BANK, clouds: ['aws', 'azure'], industry: 'bfsi', regions: ['us'], bfsi: { entityTypes: ['bank'], supervisors: ['nydfs'], cardData: 'no' } }),
+  'WS28 Saudi bank, SAMA supervised, executive brief': cycle({ ...BANK, mode: 'executive', industry: 'bfsi', regions: ['sa'], bfsi: { entityTypes: ['bank'], supervisors: ['sama'] } }),
+  'WS29 UAE bank, a market the overlay does not assess': cycle({ ...BANK, industry: 'bfsi', regions: ['ae'], bfsi: { entityTypes: ['bank'], supervisors: ['cbuae'] } })
+};
 
 export const MIXED = [2, 3, 1, 4, 0, 2, 3, 2];
 export const mixed = (qid: string, i: number): Answer | undefined =>
@@ -103,6 +115,7 @@ export const SCENARIOS: Record<string, WaiqInput> = {
       'COST-01-Q1': at(qid, 0), 'COST-02-Q1': at(qid, 1), 'COST-03-Q1': { ...at(qid, 2), byCloud: { azure: at(qid, 0) } }, 'COST-04-Q1': at(qid, 1),
       'COST-05-Q1': at(qid, 0), 'COST-06-Q1': at(qid, 1), 'COST-07-Q1': at(qid, 3), 'COST-08-Q1': at(qid, 1), 'COST-09-Q1': at(qid, 1),
       'SUS-01-Q1': at(qid, 0), 'SUS-02-Q1': at(qid, 1), 'SUS-03-Q1': at(qid, 1), 'SUS-04-Q1': at(qid, 0), 'SUS-05-Q1': at(qid, 0), 'AIR-08-Q1': at(qid, 0)
-    } as Record<string, Answer>)[qid] ?? at(qid, 2)))
+    } as Record<string, Answer>)[qid] ?? at(qid, 2))),
+  ...BFSI_SCENARIOS
 };
 

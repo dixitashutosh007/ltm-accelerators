@@ -3,6 +3,7 @@
  * The overlay file against its checks; scores identical with and without it (T2); targets rise only where a clause is
  * cited; overlay controls only when it applies (T7); "not known" applies every regime, marked assumed (T6); the severity
  * rule (T8); no verdict wording (principle 3); the contract, client view and page data.
+ * W5c: the compliance view, the executive short version, the backlog column, the draft gate, route and GCC wording.
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -10,15 +11,16 @@ import {
   REGIONS, WAIQ_OFFERINGS, WAIQ_PLAYBOOK, playbookControl, type WaiqInput, type WaiqSetup, type WaiqResult
 } from '../src/accelerators/well-architected-iq';
 import { selectActions } from '../src/playbook/catalogue';
+import { wellArchitectedIqReport, wellArchitectedIqBacklog, clientIssueBlockers, reportText } from '../src/accelerators/well-architected-iq/report';
+import { checkWellArchitectedIqReport, checkWellArchitectedIqBacklog } from '../src/report-checks/accelerators';
+import type { Block, ReportDocument, ReportSection } from '../src/report/model';
 import { BFSI, validateOverlay, resolveOverlay, overlayControlIds, VERDICT_WORDS } from '../src/accelerators/well-architected-iq/overlay';
 import registry from '../src/accelerators/sovereign-iq/registry/regimes.json' with { type: 'json' };
-import { SCENARIOS, build, at } from './fixtures/well-architected-iq-scenarios';
+import { SCENARIOS, BFSI_SCENARIOS, build, at, cycle } from './fixtures/well-architected-iq-scenarios';
 
 const DATE = '2026-12-25';
 const OVERLAY_IDS = overlayControlIds(BFSI);
 const base = (extra: Partial<WaiqSetup>): WaiqSetup => ({ mode: 'workshop', scope: 'estate', clouds: ['aws'], aiUse: 'production', ...extra });
-/** Every asked question at a level, cycling through 0-4 so findings, severities and raised targets all occur. */
-const cycle = (setup: WaiqSetup, levels = [1, 2, 3, 4, 0, 2]) => build(setup, (qid, i) => at(qid, levels[i % levels.length]));
 const without = (i: WaiqInput): WaiqInput => {
   const { industry, bfsi, ...rest } = i.setup;
   return { ...i, setup: rest as WaiqSetup, answers: Object.fromEntries(Object.entries(i.answers).filter(([q]) => !OVERLAY_IDS.some(id => q.startsWith(`${id}-`)))) };
@@ -28,11 +30,8 @@ const scores = (r: WaiqResult) => ({
   coverage: r.overall.coverageShare, pillars: r.pillars.map(p => [p.id, p.score, p.confidence?.value ?? null, p.cap?.value ?? null, p.coverageShare])
 });
 
-const EU_BANK = cycle(base({ industry: 'bfsi', regions: ['eu'], bfsi: { entityTypes: ['bank'], supervisors: ['ecb_nca'], cardData: 'yes' } }));
-const UK_INSURER = cycle(base({ industry: 'bfsi', regions: ['uk'], bfsi: { entityTypes: ['insurer'], supervisors: ['pra'] } }));
-const US_NYDFS = cycle(base({ industry: 'bfsi', regions: ['us'], bfsi: { entityTypes: ['bank'], supervisors: ['nydfs'], cardData: 'no' } }));
-const SA_BANK = cycle(base({ industry: 'bfsi', regions: ['sa'], bfsi: { entityTypes: ['bank'], supervisors: ['sama'] } }));
-const UAE_BANK = cycle(base({ industry: 'bfsi', regions: ['ae'], bfsi: { entityTypes: ['bank'], supervisors: ['cbuae'] } }));
+const S = (prefix: string) => Object.entries(BFSI_SCENARIOS).find(([k]) => k.startsWith(prefix))![1];
+const EU_BANK = S('WS25'), UK_INSURER = S('WS26'), US_NYDFS = S('WS27'), SA_BANK = S('WS28'), UAE_BANK = S('WS29');
 const NEW: Record<string, WaiqInput> = { EU_BANK, UK_INSURER, US_NYDFS, SA_BANK, UAE_BANK };
 const run = (i: WaiqInput) => evaluateWellArchitectedIq({ ...i, assessedOn: DATE });
 
@@ -225,5 +224,105 @@ describe('W5b contract, client view and page data', () => {
       const server = questionPlan(base({ mode, scope, industry: 'bfsi', regions: ['eu'] })).questions.map(q => q.id).filter(id => id.startsWith('BFSI'));
       expect(o.plans[`${mode}/${scope}`], `${mode}/${scope}`).toEqual(server);
     }
+  });
+});
+
+/* --------------------------------- W5c report -------------------------------- */
+
+describe('W5c report: compliance view, executive version, backlog column, gates', () => {
+  const opts = { client: 'Example Bank', preparedBy: 'A Consultant', reviewedBy: 'A Reviewer', dataProvidedBy: 'Example Bank' };
+  const doc = (i: WaiqInput, view: 'client' | 'consultant') => { const r = run(i); return { r, d: wellArchitectedIqReport(r, { ...opts, view }) }; };
+  const section = (d: ReportDocument, id: string) => d.sections.find(s => s.id === id);
+  const tables = (s: ReportSection | undefined) => (s?.blocks ?? []).filter((b): b is Extract<Block, { kind: 'table' }> => b.kind === 'table');
+  const textOf = (s: ReportSection | undefined) => (s ? reportText({ meta: {} as any, sections: [s] }) : '');
+
+  it('the workshop report has one clause table per regime in scope, and every mapped asked control appears', () => {
+    const { r, d } = doc(EU_BANK, 'consultant');
+    const s = section(d, 'compliance')!;
+    expect(s.title).toBe('Regulatory overlay, framework alignment and coverage');
+    const heads = s.blocks.filter(b => b.kind === 'subheading').map(b => (b as any).text);
+    expect(heads).toEqual(expect.arrayContaining(['Regimes in scope', 'European Union: Digital Operational Resilience Act', 'All markets: PCI DSS v4.0.1', 'Coverage statement']));
+    const rows = tables(s).flatMap(t => t.rows);
+    const inScope = new Set(r.overlay!.regimes.map(g => g.regime));
+    expect(rows).toHaveLength(BFSI.mappings.filter(m => inScope.has(m.regime) && r.controls.some(c => c.id === m.control)).length);
+    expect(tables(s)[0].head).toEqual(['Clause: what the control helps meet', 'Control', 'Level against target', 'Fit', 'Claims']);
+    expect(textOf(s)).toMatch(/does not by itself meet it/);
+    expect(textOf(s)).toMatch(/CLM-SOV-038 \(V\)/);
+    expect(textOf(s)).toMatch(/2 of 4/); // REL-04 at level 2 against its raised target of 4
+    expect(textOf(s)).not.toMatch(VERDICT_WORDS);
+  });
+
+  it('the client edition keeps the compliance view but drops control ids and the claims column', () => {
+    const { d } = doc(EU_BANK, 'client');
+    const s = section(d, 'compliance')!;
+    expect(tables(s)[0].head).toEqual(['Clause: what the control helps meet', 'Control', 'Level against target', 'Fit']);
+    expect(textOf(s)).not.toMatch(/\b(?:BFSI|REL|SEC|OPS)-\d{2}\b|CLM-SOV-\d{3} \(/);
+    expect(reportText(d)).not.toMatch(/\bBFSI-\d{2}\b/);
+  });
+
+  it('every edition of every BFSI scenario passes the report and backlog checks', () => {
+    for (const [name, i] of Object.entries(NEW)) for (const view of ['consultant', 'client'] as const) {
+      const r = run(i);
+      const res = checkWellArchitectedIqReport(wellArchitectedIqReport(r, { ...opts, view, pilot: view === 'client' }), r, view, DATE);
+      expect(res.failures, `${name} ${view}`).toEqual([]);
+      expect(checkWellArchitectedIqBacklog(wellArchitectedIqBacklog(r, view, { pilot: view === 'client' }), view, DATE, { pilot: view === 'client' }).failures, `${name} ${view} backlog`).toEqual([]);
+    }
+  });
+
+  it('the executive brief carries the five regimes most relevant to the findings, ranked by severity, and the coverage statement', () => {
+    const { r, d } = doc(SA_BANK, 'client');
+    expect(d.meta.layout).toBe('brief');
+    const s = section(d, 'overlay')!;
+    const list = s.blocks.find(b => b.kind === 'list') as any;
+    expect(list.items.length).toBeGreaterThan(0);
+    expect(list.items.length).toBeLessThanOrEqual(5);
+    const pts: Record<string, number> = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+    const score = (regime: string) => r.findings.filter(f => f.regulatory?.some(x => x.regime === regime)).reduce((a, f) => a + pts[f.severity], 0);
+    const ranked = list.items.map((it: any[]) => r.overlay!.regimes.find(g => g.name === it[0].text)!.regime).map(score);
+    expect(ranked).toEqual([...ranked].sort((a: number, b: number) => b - a));
+    expect(textOf(s)).toMatch(/Not assessed in this edition/);
+    expect(section(doc(UAE_BANK, 'client').d, 'overlay')).toBeUndefined();
+    expect(section(doc(EU_BANK, 'client').d, 'overlay')).toBeUndefined(); // workshop: the full view instead
+  });
+
+  it('the backlog gains a Regulatory reference column only when an overlay applies, holding the clauses of each finding', () => {
+    const r = run(US_NYDFS);
+    for (const view of ['consultant', 'client'] as const) {
+      const b = wellArchitectedIqBacklog(r, view);
+      const col = b.header.indexOf('Regulatory reference');
+      expect(col, view).toBeGreaterThan(0);
+      r.delivery.items.forEach(item => {
+        const f = r.findings.find(x => `${x.control}@${x.clouds.join('+')}` === item.id);
+        const want = [...new Set((f?.regulatory ?? []).map(x => x.clause))].join('; ');
+        for (const row of b.rows.filter(x => x[1] === item.ref)) expect(row[col], `${view} ${item.id}`).toBe(want);
+      });
+    }
+    expect(wellArchitectedIqBacklog(run(UAE_BANK)).header).not.toContain('Regulatory reference');
+  });
+
+  it('adds a regulatory reference column to the all-findings appendix when an overlay applies', () => {
+    const { d } = doc(UK_INSURER, 'client');
+    expect(tables(section(d, 'findings'))[0].head.at(-1)).toBe('Regulatory reference');
+    expect(tables(section(doc(UAE_BANK, 'client').d, 'findings'))[0].head.at(-1)).toBe('Today');
+  });
+
+  it('holds the client edition while the overlay is a draft (T10), and says so to the consultant', () => {
+    const b = clientIssueBlockers(run(EU_BANK));
+    expect(b.some(x => /overlay \(0\.1\.0\) is a draft; counsel reviews its regulatory text/.test(x))).toBe(true);
+    expect(clientIssueBlockers(run(UAE_BANK)).some(x => /overlay/.test(x))).toBe(false);
+  });
+
+  it('names in the Sovereign IQ route only the regimes Sovereign IQ assesses', () => {
+    const reason = (i: WaiqInput) => run(i).delivery.routes.find(x => x.id === 'REF.SOVEREIGN_IQ')!.reason;
+    expect(reason(EU_BANK)).toBe('Sovereign IQ assesses data sovereignty and, in depth beyond the clauses mapped here, these regimes: Digital Operational Resilience Act.');
+    expect(reason(SA_BANK)).toMatch(/the regimes applied here are not among them/);
+    expect(reason(SA_BANK)).not.toMatch(/SAMA/);
+  });
+
+  it('names in the GCC notice only the markets neither Sovereign IQ nor the overlay covers', () => {
+    const gcc = (regions: WaiqSetup['regions'] & {}) => run(cycle(base({ industry: 'bfsi', regions }))).notices.find(n => n.id === 'gcc-not-covered')?.text;
+    expect(gcc(['sa', 'ae', 'qa', 'mea-other'])).toBe('Sovereign IQ does not yet cover the United Arab Emirates, Qatar and other Middle East and Africa jurisdictions. For these markets, take local legal advice.');
+    expect(gcc(['sa'])).toBeUndefined();
+    expect(run(cycle(base({ industry: 'healthcare', regions: ['sa'] }))).notices.find(n => n.id === 'gcc-not-covered')!.text).toMatch(/^Sovereign IQ does not yet cover Saudi Arabia\./);
   });
 });

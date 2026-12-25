@@ -14,7 +14,7 @@ import { catalogue, CLOUDS, type WaiqControl, type WaiqQuestion } from './catalo
 import { COLLECTOR_RULES, readCloudData, type Bundle, type BundleView, type CloudRange, type SignalView } from './collector';
 
 import { deliveryPlan, type DeliveryPlan } from './plan';
-import { OVERLAYS, resolveOverlay, type OverlaySetup, type ResolvedOverlay, type Fit, type RegimeInScope } from './overlay';
+import { OVERLAYS, resolveOverlay, type OverlaySetup, type ResolvedOverlay, type Fit, type RegimeInScope , sovereignAssesses } from './overlay';
 export const ENGINE_VERSION = '0.6.0';
 export const RULES = rules;
 
@@ -881,7 +881,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   notices.push({ id: 'coverage', text: applied ? NOTICE.coverageOverlay : NOTICE.coverage });
   // Sovereign IQ has no regime for these markets (W4c C1); with the overlay applied, Saudi Arabia is covered here (W5).
   const gccOpen = overlays.filter(o => o.kind === 'region' && ['sa', 'ae', 'qa', 'mea-other'].includes(o.value) && !applied?.markets.includes(o.value));
-  if (gccOpen.length) notices.push({ id: 'gcc-not-covered', text: NOTICE.gccNotCovered });
+  if (gccOpen.length) notices.push({ id: 'gcc-not-covered', text: fill(NOTICE.gccNotCovered, { markets: andList(gccOpen.map(o => GCC_PHRASE[o.value])) }) });
   if (setup.mode === 'executive') {
     const aiAsked = plan.asked.filter(c => c.pillar === air.id).length;
     notices.push({ id: 'indicative', text: NOTICE.indicative(plan.asked.filter(scored).length - aiAsked, overallCoverage, aiAsked) });
@@ -920,7 +920,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     reportedNotEvidenced,
     advice: plan.adviceOnly.map(id => { const c = CONTROL.get(id)!; return { control: id, title: c.title, statement: c.statement }; }),
     // The plan routes regulated industries and markets to Sovereign IQ; it learns which overlay was applied (W5).
-    delivery: deliveryPlan(findings, pillars, { overlays, overlayApplied: !!applied }),
+    delivery: deliveryPlan(findings, pillars, { overlays, overlayApplied: !!applied, sovereignRegimes: applied ? applied.regimes.filter(g => sovereignAssesses(g.regime)).map(g => g.name) : [] }),
     readyForClient: toComplete.length === 0 && !unexplained,
     clientBlockers: [
       ...(toComplete.length ? [NOTICE.complete(new Set(toComplete.map(t => t.control)).size)] : []),
@@ -957,6 +957,9 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     } : null
   };
 }
+
+/** Markets in the GCC notice, as they read in a sentence. */
+const GCC_PHRASE: Record<string, string> = { sa: 'Saudi Arabia', ae: 'the United Arab Emirates', qa: 'Qatar', 'mea-other': 'other Middle East and Africa jurisdictions' };
 
 export const CLOUD_LABELS: Record<Cloud, string> = { aws: 'AWS', azure: 'Microsoft Azure', gcp: 'Google Cloud', oci: 'Oracle Cloud' };
 

@@ -1,6 +1,6 @@
 # Well-Architected IQ: W5 design — first overlay (BFSI)
 
-**Date:** 23 Dec 2026. **Status:** decisions T1–T12 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026). W5a and W5b built (sections 12 and 13); W5c and W5d to follow.
+**Date:** 23 Dec 2026. **Status:** decisions T1–T12 accepted by the owner with the recommended defaults ("Accept all defaults", 23 Dec 2026). W5a, W5b and W5c built (sections 12 to 14); W5d (review and counsel) to follow.
 
 W5 applies the first industry and regional overlay: banking, financial services and insurance (BFSI), in the US, EU, UK, Saudi Arabia, the UAE and Qatar (PROPOSAL section 6, W-D16). Until now, Well-Architected IQ has recorded the industry and regions but not used them, and the report says so ("Recorded but not applied"). W5 is the first phase in which the choice of industry and region changes targets, findings and the report.
 
@@ -234,3 +234,42 @@ No other scenario changed beyond the engine and rules version numbers.
 - the reference scenarios with their own golden files (EU bank, UK insurer, US NYDFS firm, Saudi bank, UAE bank). The W5b tests already run these five as fixtures.
 
 Counsel's review of every client-visible regulatory statement remains the release gate (T10).
+
+## 14. W5c as built (25 Dec 2026)
+
+**Built**
+- **Workshop report, section 4** ("Regulatory overlay, framework alignment and coverage"):
+  - the regimes in scope, each saying why it applies (selected by the set-up answers, applying to the whole sector in that market, or assumed and why);
+  - the set-up answers and the raised targets with their clauses;
+  - one table per regime, grouped by market, showing the clause and what the control helps meet, the control, its lowest known level across the clouds against its target, and full or partial fit;
+  - the coverage statement.
+- **Editions:**
+  - the consultant edition adds a Claims column with each claim id and its verification status (V, P, S or COUNSEL);
+  - the client edition has no control ids and no claim ids, and the clause cells cite their claims in Sources.
+- **All-findings appendix:** gains a "Regulatory reference" column when an overlay applies.
+- **Executive brief:** a "Regulatory overlay" section after the priorities. It lists up to five regimes that relate to the findings, ranked by the severity of those findings, then the count of regimes in scope and the not-assessed statement. The brief stays at five pages for the Saudi scenario.
+- **Backlog CSV:** gains a "Regulatory reference" column, holding the clauses of each finding, in both editions. The column appears only when an overlay applies, so other clients' files keep their columns.
+- **Client-issue gate:** while an applied overlay is a draft, the client edition is held. The consultant sees "The banking, financial services and insurance overlay (0.1.0) is a draft; counsel reviews its regulatory text and the owner releases it before a client edition is issued." This puts T10 into effect; in W5b only the notice said so.
+- **Sovereign IQ route:** names the regimes applied here that Sovereign IQ also assesses. When none are, as for SAMA and NCA, it says that instead of implying Sovereign IQ covers them.
+- **GCC notice:** names only the markets that neither Sovereign IQ nor the overlay covers, for example "the United Arab Emirates" for a Saudi and UAE review.
+- **Consultant page:** each finding shows the clauses it helps meet, and says when a binding clause raised its severity.
+- **Report checks:** the client ID check now also catches BFSI control ids.
+- **Reference scenarios WS25 to WS29**, with entries in both golden files:
+  - WS25: EU bank;
+  - WS26: UK insurer, card data not answered;
+  - WS27: US NYDFS bank on AWS and Azure;
+  - WS28: Saudi bank, executive mode;
+  - WS29: UAE bank, a market the overlay does not assess.
+
+  Every edition of each scenario passes the report and backlog checks.
+- **Test K5** ("Critical only for capping controls") now allows a T8 raise, as decided in B4.
+
+**Golden changes.**
+- Engine golden: WS25 to WS29 added; WS4's GCC notice now names only the United Arab Emirates.
+- Report golden: WS25 to WS29 added; WS4, WS14 and WS17 gain the overlay sections.
+- No other scenario changed.
+
+**For the W5d review**
+- **C1. Secondary-only claims.** The compliance view shows each claim's verification status, so counsel can see which mappings rest on less than a verified primary text. In WS25, DORA Art. 30 (CLM-SOV-041) is S, secondary only. Counsel's review (T10) should cover every mapping not marked V or COUNSEL.
+- **C2. Level shown.** "Level against target" shows the lowest known level across the clouds. A per-cloud breakdown is in the assessment section and the backlog.
+- **C3. Ranking in the brief.** Regimes are ranked by the severity points of related findings (Critical 4, High 3, Medium 2, Low 1); ties keep the overlay's order.

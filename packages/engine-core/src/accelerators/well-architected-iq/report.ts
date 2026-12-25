@@ -24,6 +24,7 @@ import { clientView } from './client-view';
 import { catalogue } from './catalogue';
 import { WAIQ_OFFERINGS, WAIQ_PLAYBOOK, WAIQ_DELIVERY, playbookControl } from './delivery';
 import { planId, fullFixStart, type PlanItem } from './plan';
+import { overlayFor, type OverlayMapping } from './overlay';
 
 /** The working name in one place, so a rename is one change (H12). */
 export const PRODUCT = 'Well-Architected IQ';
@@ -37,6 +38,8 @@ const OFFERING_CLAIM = 'CLM-WAF-015';
 /** The internal-pilot marking (J9): on the cover and in the body of a client edition issued before the gates open. */
 export const PILOT_MARK = 'Internal pilot – not for issue';
 const N: any = (RULES as any).notices;
+/** Overlay controls (W5), named like catalogue controls in the report. */
+const OVERLAY_CATALOGUE = ['bfsi'].flatMap(i => overlayFor(i)?.controls.map(c => c.control) ?? []);
 
 export interface WaiqReportOptions {
   client: string;
@@ -63,12 +66,12 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const uniq = <T>(xs: T[]) => [...new Set(xs)];
 /** Engine text in the client edition loses internal codes: control IDs and design-decision references in brackets. */
 const CODES = /\s*\((?:(?:[A-Z]{2,4}-\d{2}|[A-Z]{1,2}\d{1,2}|W-D\d+)(?:,\s*|\s+and\s+)?)+\)/g;
-const CONTROL = new Map(catalogue.controls.map(x => [x.id, x]));
+const CONTROL = new Map([...catalogue.controls, ...OVERLAY_CATALOGUE].map(x => [x.id, x]));
 /** A title as part of a sentence: the first letter lower case, unless the word is an acronym ("AI systems"). */
 const inSentence = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
-const TITLE = new Map(catalogue.controls.map(x => [x.id, inSentence(x.title)]));
+const TITLE = new Map([...catalogue.controls, ...OVERLAY_CATALOGUE].map(x => [x.id, inSentence(x.title)]));
 /** Client text: bracketed codes go; a bare control ID that is part of the sentence becomes the control's name. */
-const clientText = (t: string) => String(t ?? '').replace(CODES, '').replace(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR)-\d{2}\b/g, id => TITLE.get(id) ?? 'another control');
+const clientText = (t: string) => String(t ?? '').replace(CODES, '').replace(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR|BFSI)-\d{2}\b/g, id => TITLE.get(id) ?? 'another control');
 const eng = (c: Ctx, t: string) => (c.client ? clientText(t) : String(t ?? ''));
 /** A control's name for works-well lines and appendices: the catalogue title. */
 const label = (c: Ctx, f: { control?: string; id?: string; title: string }) => (c.client ? f.title : `${f.title} (${f.control ?? f.id})`);
@@ -175,6 +178,95 @@ const notAppliedText = (r: WaiqResult) => overlayApplied(r)
 const overlayNotices = (r: WaiqResult) => ['overlay-applied', 'overlay-assumed', 'overlay-not-assessed'].map(id => notice(r, id)).filter(Boolean);
 const COVERAGE_NOTICES = ['coverage', 'gcc-not-covered', 'overlays-not-applied', 'overlay-applied', 'overlay-assumed', 'overlay-not-assessed'];
 
+/* ------------------------------ compliance view ----------------------------- */
+
+const OVERLAY_NAME = (id: string) => (id === 'bfsi' ? 'banking, financial services and insurance' : id);
+const SEVERITY_POINTS: Record<string, number> = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+const marketName = (m: string) => (m === 'all' ? 'all markets' : REGION_LABELS[m as keyof typeof REGION_LABELS] ?? m);
+const MarketName = (m: string) => inSentenceCap(marketName(m));
+/** The clause mappings in scope (W5-DESIGN section 8): regimes the set-up applied, controls asked in this review. */
+function overlayRows(r: WaiqResult): OverlayMapping[] {
+  const o = r.overlay?.applied ? overlayFor(r.overlay.id) : undefined;
+  if (!o) return [];
+  const regimes = new Set(r.overlay!.regimes.map(g => g.regime));
+  const asked = new Set(r.controls.map(x => x.id));
+  return o.mappings.filter(m => regimes.has(m.regime) && asked.has(m.control));
+}
+/** The clauses a finding relates to, as one cell or CSV field. */
+const regulatoryText = (f: Finding | undefined) => uniq((f?.regulatory ?? []).map(x => x.clause)).join('; ');
+/** Regimes ranked by the findings that relate to them, severity first (the executive short version). */
+function regimesByFindings(r: WaiqResult): Array<{ name: string; market: string; basis: string; points: number; findings: number; clauses: string[] }> {
+  if (!r.overlay?.applied) return [];
+  return r.overlay.regimes.map((g, n) => {
+    const fs = r.findings.filter(f => f.regulatory?.some(x => x.regime === g.regime));
+    return { n, name: g.name, market: g.market, basis: g.basis, findings: fs.length, points: fs.reduce((s, f) => s + SEVERITY_POINTS[f.severity], 0),
+      clauses: uniq(fs.flatMap(f => f.regulatory!.filter(x => x.regime === g.regime).map(x => x.clause))) };
+  }).filter(x => x.findings > 0).sort((a, b) => b.points - a.points || a.n - b.n);
+}
+/** The lowest level across the clouds, against the target, for one control. */
+function levelAgainstTarget(c: Ctx, control: string): Seg[] {
+  const x = c.r.controls.find(y => y.id === control);
+  if (!x) return ['—'];
+  const clouds = c.r.clouds.filter(cl => x.byCloud[cl]);
+  const known = clouds.filter(cl => x.byCloud[cl]!.level != null);
+  const low = known.sort((a, b) => x.byCloud[a]!.level! - x.byCloud[b]!.level!)[0] ?? clouds[0];
+  return low ? [levelSeg(c, control, low), ` of ${x.target}`, ...(clouds.length > 1 && known.length ? [` (lowest: ${cloudName(low)})`] : [])] : ['—'];
+}
+
+function overlayBlocks(c: Ctx): Block[] {
+  const { r } = c, ov = r.overlay;
+  if (!ov?.applied) return [];
+  const o = overlayFor(ov.id)!;
+  const blocks: Block[] = [{ kind: 'paragraph', segs: [
+    `The ${OVERLAY_NAME(ov.id)} overlay maps the controls asked in this review to the clauses they help meet. A control that helps meet a clause does not by itself meet it, and a level at or above target is not a finding of compliance. Scores are not changed by the overlay; targets rise only where a cited binding clause asks for more.`
+  ] }];
+  blocks.push({ kind: 'subheading', text: 'Regimes in scope' });
+  blocks.push({ kind: 'list', small: true, items: ov.regimes.map(g => [strong(g.name), ` (${marketName(g.market)}${g.binding ? '' : '; guidance or industry standard'}): `,
+    g.basis === 'assumed' ? `applied and marked assumed because the ${g.assumedBecause.join(' and ')}.`
+      : Object.keys(o.regimes.find(x => x.regime === g.regime)?.appliesWhen ?? {}).length ? 'selected by the set-up answers.' : `applies to the sector in this market. ${g.reason}`] ) });
+  const setupText = [
+    ov.setup.entityTypes?.length ? `entity type ${ov.setup.entityTypes.map(e => o.setup.entityTypes.find(x => x.id === e)?.label ?? e).join(', ')}` : 'entity type not given',
+    ov.setup.supervisors?.length ? `supervisors ${ov.setup.supervisors.map(s => (s === 'unknown' ? 'not known' : o.setup.supervisors.find(x => x.id === s)?.label ?? s)).join(', ')}` : 'supervisors not given',
+    `card data in the cloud ${({ yes: 'yes', no: 'no', unknown: 'not known' } as Record<string, string>)[ov.setup.cardData ?? ''] ?? 'not given'}`
+  ];
+  blocks.push({ kind: 'paragraph', style: 'small', segs: [`Set-up answers: ${setupText.join('; ')}.`] });
+  if (ov.targets.length) blocks.push({ kind: 'paragraph', style: 'small', segs: ['Raised targets: ', ov.targets.map(t => `${c.client ? TITLE.get(t.control) : `${TITLE.get(t.control)} (${t.control})`} from ${t.from} to ${t.to} (${uniq(t.by.map(b => b.clause)).join('; ')})`).join('; '), '.'] });
+  const rows = overlayRows(r);
+  const name = new Map(ov.regimes.map(g => [g.regime, g.name]));
+  const markets = uniq(ov.regimes.map(g => g.market)).filter(m => rows.some(x => ov.regimes.find(g => g.regime === x.regime)!.market === m));
+  for (const m of markets) for (const g of ov.regimes.filter(y => y.market === m)) {
+    const inRegime = rows.filter(x => x.regime === g.regime);
+    if (!inRegime.length) continue;
+    blocks.push({ kind: 'subheading', text: `${MarketName(m)}: ${name.get(g.regime) ?? g.regime}` });
+    blocks.push({ kind: 'table', small: true,
+      head: ['Clause: what the control helps meet', 'Control', 'Level against target', 'Fit', ...(c.client ? [] : ['Claims'])],
+      widths: c.client ? ['*', 130, 60, 35] : ['*', 110, 55, 30, 75],
+      rows: inRegime.map(x => [
+        [cite(`${x.clause}: ${x.helps}`, x.claims)],
+        [c.client ? inSentenceCap(TITLE.get(x.control) ?? x.control) : `${inSentenceCap(TITLE.get(x.control) ?? x.control)} (${x.control})`],
+        levelAgainstTarget(c, x.control), [x.fit === 'full' ? 'Full' : 'Partial'],
+        ...(c.client ? [] : [[x.claims.map(id => `${id} (${CLAIM.get(id)?.verification ?? 'missing'})`).join(', ')]])
+      ]) });
+  }
+  if (!c.client && rows.length) blocks.push({ kind: 'paragraph', style: 'small', segs: ['Claims: V verified against the official text; P primary source given, article not re-read; S secondary source only; COUNSEL reviewed by counsel. Level against target is the lowest known level across the clouds.'] });
+  return blocks;
+}
+const inSentenceCap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** The executive short version (W5-DESIGN section 8): the five regimes most relevant to the findings, and coverage. */
+function overlayBrief(c: Ctx): ReportSection | null {
+  const { r } = c;
+  if (!r.overlay?.applied) return null;
+  const top = regimesByFindings(r).slice(0, 5);
+  const blocks: Block[] = [{ kind: 'paragraph', segs: [`The ${OVERLAY_NAME(r.overlay.id)} overlay was applied for ${uniq(r.overlay.markets.map(marketName)).join(', ')}. The regimes below relate most to the findings, ranked by the severity of the findings that relate to them. A control that helps meet a clause does not by itself meet it.`] }];
+  blocks.push(top.length
+    ? { kind: 'list', items: top.map(x => [strong(x.name), ` (${marketName(x.market)}${x.basis === 'assumed' ? '; assumed' : ''}): `, `${x.findings} ${plural(x.findings, 'finding relates', 'findings relate')} to it, through ${x.clauses.join('; ')}.`]) }
+    : { kind: 'paragraph', segs: ['No finding relates to a clause in the regimes applied.'] });
+  const na = notice(r, 'overlay-not-assessed');
+  blocks.push({ kind: 'paragraph', style: 'small', segs: [`${r.overlay.regimes.length} ${plural(r.overlay.regimes.length, 'regime is', 'regimes are')} in scope in all. `, ...(na ? [na] : []), ' The workshop report maps each clause to its control.'] });
+  return { id: 'overlay', title: 'Regulatory overlay', blocks };
+}
+
 /* ----------------------------------- gates ---------------------------------- */
 
 /** Critical and high findings with a confirmed gap and no technical execution for one of their clouds (J8). */
@@ -195,6 +287,8 @@ export function clientIssueBlockers(result: WaiqResult): string[] {
   const out: string[] = [];
   if (N.counselReview !== 'approved') out.push('Counsel has not yet approved the notice text.');
   if (WAIQ_DELIVERY.status !== 'released' || WAIQ_DELIVERY.signOff?.version !== WAIQ_DELIVERY.catalogueVersion) out.push(`The delivery library (${WAIQ_DELIVERY.catalogueVersion}) is a draft; the owner releases it before a client edition is issued.`);
+  const ov = result.overlay;
+  if (ov?.applied && ov.status !== 'released') out.push(`The ${OVERLAY_NAME(ov.id)} overlay (${ov.version}) is a draft; counsel reviews its regulatory text and the owner releases it before a client edition is issued.`);
   if (result.mode === 'workshop') {
     const gaps = executionGaps(result);
     if (gaps.length) out.push(`Technical execution is not yet written for ${gaps.length} critical or high ${plural(gaps.length, 'finding', 'findings')}: ${gaps.join(', ')}.`);
@@ -372,6 +466,7 @@ function assessment(c: Ctx): ReportSection {
 function coverage(c: Ctx): ReportSection {
   const { r } = c;
   const blocks: Block[] = [{ kind: 'paragraph', segs: ['Each finding is shown next to the provider framework items it relates to, for reference, in the appendix "Framework alignment". A finding is not a failed framework item, and an item not listed has not been assessed. The providers do not set a pass mark: AWS describes a Well-Architected review as "a constructive conversation … not an audit mechanism".'] }];
+  blocks.unshift(...overlayBlocks(c));
   blocks.push({ kind: 'subheading', text: 'Coverage statement' });
   const items: Seg[][] = [];
   for (const t of overlayNotices(r)) items.push([t]);
@@ -381,7 +476,7 @@ function coverage(c: Ctx): ReportSection {
   if (notice(r, 'gcc-not-covered')) items.push([notice(r, 'gcc-not-covered')]);
   items.push([PUBLIC_CLOUD]);
   blocks.push({ kind: 'list', items });
-  return { id: 'compliance', title: 'Framework alignment and coverage', blocks };
+  return { id: 'compliance', title: overlayApplied(r) ? 'Regulatory overlay, framework alignment and coverage' : 'Framework alignment and coverage', blocks };
 }
 
 function priorities(c: Ctx): ReportSection {
@@ -637,10 +732,15 @@ function allFindings(c: Ctx): ReportSection {
   const fs = new Map<string, Finding>(c.r.findings.map(f => [planId(f), f]));
   return { id: 'findings', title: 'All findings', appendix: true, blocks: [
     { kind: 'paragraph', style: 'small', segs: ['Every finding, one row for each group of clouds that share the same answer, in priority order. The backlog file has one row per cloud.'] },
-    { kind: 'table', small: true, head: ['Ref', 'Finding', 'Clouds', 'Severity', 'Today'], widths: [30, 130, 65, 45, '*'], rows: c.items.map(i => {
-      const f = fs.get(i.id);
-      return [[ref(i.ref)], [gapName(c, i)], [cloudList(i.clouds)], [i.severity], [f ? eng(c, todayText(f)) : '']];
-    }) }
+    overlayApplied(c.r)
+      ? { kind: 'table', small: true, head: ['Ref', 'Finding', 'Clouds', 'Severity', 'Today', 'Regulatory reference'], widths: [28, 115, 55, 40, '*', 85], rows: c.items.map(i => {
+        const f = fs.get(i.id);
+        return [[ref(i.ref)], [gapName(c, i)], [cloudList(i.clouds)], [i.severity], [f ? eng(c, todayText(f)) : ''], [regulatoryText(f) || '—']];
+      }) }
+      : { kind: 'table', small: true, head: ['Ref', 'Finding', 'Clouds', 'Severity', 'Today'], widths: [30, 130, 65, 45, '*'], rows: c.items.map(i => {
+        const f = fs.get(i.id);
+        return [[ref(i.ref)], [gapName(c, i)], [cloudList(i.clouds)], [i.severity], [f ? eng(c, todayText(f)) : '']];
+      }) }
   ] };
 }
 
@@ -846,7 +946,7 @@ export function wellArchitectedIqReport(result: WaiqResult, opts: WaiqReportOpti
   const used = new Set<string>();
   const pilot = client && !!opts.pilot && clientIssueBlockers(result).length > 0;
   const body: ReportSection[] = brief
-    ? [summary(c), posture(c), priorities(c), roadmap(c), help(c)]
+    ? [summary(c), posture(c), priorities(c), ...[overlayBrief(c)].filter((s): s is ReportSection => !!s), roadmap(c), help(c)]
     : [summary(c), posture(c), assessment(c), coverage(c), roadmap(c), help(c)];
   if (brief) body[1].newPage = true;
   const doc: ReportDocument = {
@@ -936,8 +1036,10 @@ export function wellArchitectedIqBacklog(result: WaiqResult, view: 'client' | 'c
   const entries = new Map(selectActions(WAIQ_PLAYBOOK, r.delivery.items.map(i => playbookControl(i.control)), r.clouds).map(s => [s.control, s.entries]));
   const offering = new Map(WAIQ_OFFERINGS.offerings.map(o => [o.id, o.name]));
   const consultantCols = view === 'consultant';
+  // W5c: findings carry the clauses they relate to when an overlay applied (W5-DESIGN section 8).
+  const regCol = overlayApplied(r);
   const refOf = (id: string) => r.delivery.items.find(y => y.id === id)?.ref ?? '';
-  const header = ['Priority', 'Ref', 'Wave', 'Severity', ...(consultantCols ? ['Control'] : []), 'Finding', 'Cloud', 'Action', 'First step now', 'Technical action', 'Options', 'Verification', 'Owner', 'Effort', 'Start quarter', 'Duration (months)', 'Depends on', 'Milestone', 'KPI', 'Offering', 'Quick win', ...(consultantCols ? ['Cloud data'] : [])];
+  const header = ['Priority', 'Ref', 'Wave', 'Severity', ...(consultantCols ? ['Control'] : []), 'Finding', 'Cloud', 'Action', 'First step now', 'Technical action', 'Options', 'Verification', 'Owner', 'Effort', 'Start quarter', 'Duration (months)', 'Depends on', 'Milestone', 'KPI', 'Offering', 'Quick win', ...(regCol ? ['Regulatory reference'] : []), ...(consultantCols ? ['Cloud data'] : [])];
   const rows: Array<Array<string | number>> = [];
   const text = (t: string) => (view === 'client' ? clientText(t) : t);
   r.delivery.items.forEach((i, n) => {
@@ -949,6 +1051,7 @@ export function wellArchitectedIqBacklog(result: WaiqResult, view: 'client' | 'c
         text(i.action), i.interim ? text(i.interim.action) : '', i.discovery ? 'Find out first' : e?.action ?? 'To be confirmed in discovery', e ? e.options.map(o => o.name).join('; ') : '', e ? verification(result, e.verification) : i.kpi,
         i.ownerRole, i.discovery ? 'Find out' : EFFORT_WORD[i.effort], i.discovery ? findOutWeeks(i) : i.startQuarter, i.discovery ? '1–2 weeks' : `${i.durationMonths[0]}–${i.durationMonths[1]}`, uniq(i.after.map(refOf)).join('; '), i.milestone, i.kpi,
         offering.get(i.offering) ?? i.offering, i.quickWin ? 'Yes' : '',
+        ...(regCol ? [regulatoryText(findings.get(i.id))] : []),
         ...(consultantCols ? [findings.get(i.id)?.cloudData ?? ''] : [])
       ]);
     }

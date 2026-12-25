@@ -695,6 +695,7 @@
               f.spendShare !== null && SPEND_PILLARS.indexOf(f.pillar) >= 0 ? h('div', { class: 'small' }, 'Affects ' + shareText(f.spendShare) + ' of cloud spend') : null,
               f.alsoCovers.length ? h('div', { class: 'small' }, 'Also covers ' + controlNames(f.alsoCovers)) : null,
               f.flags.length ? h('div', { class: 'small text-error' }, f.flags.map(function (x) { return x === 'recovery-capability-gap' ? 'Recovery capability gap' : x; }).join(', ')) : null,
+              f.regulatory && f.regulatory.length ? h('div', { class: 'small' }, 'Helps meet: ' + f.regulatory.map(function (x) { return x.clause; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).join('; ') + (f.severityRaised ? ' (severity raised: binding clause)' : '')) : null,
               f.cloudData ? h('div', { class: 'small cloud-note' }, f.cloudData) : null),
             h('td', { class: 'small' }, f.today,
               f.followUps.map(function (x) { return h('div', { class: 'muted' }, x.text + ' ' + x.answer); })),

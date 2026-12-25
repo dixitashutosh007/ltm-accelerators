@@ -135,6 +135,7 @@ test('W5b BFSI overlay: the set-up asks entity type, supervisors and card data; 
   expect(Object.keys(sent.body.answers).sort()).toEqual([...plan].sort());
   expect(sent.data.overlay).toMatchObject({ id: 'bfsi', applied: true, markets: ['eu'] });
   await expect(page.getByText(/Overlay applied: Digital Operational Resilience Act/)).toBeVisible();
+  await expect(page.getByText(/^Helps meet: DORA Art\./).first()).toBeVisible();
   await axe(page, 'result with BFSI');
   expect(world.pageErrors).toEqual([]);
 });

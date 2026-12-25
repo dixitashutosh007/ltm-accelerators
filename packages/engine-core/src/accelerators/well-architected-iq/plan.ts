@@ -74,6 +74,8 @@ export interface PlanContext {
   overlays: Array<{ kind: 'industry' | 'region'; value: string }>;
   /** An industry overlay was applied (W5): the Sovereign IQ route then points to depth, not to something left unassessed. */
   overlayApplied?: boolean;
+  /** Regimes applied here that Sovereign IQ also assesses (W5c): named in its route. */
+  sovereignRegimes?: string[];
 }
 
 const SEVERITY_ORDER: Record<Severity, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 };
@@ -174,9 +176,11 @@ export function deliveryPlan(findings: Finding[], pillars: PillarResult[], ctx: 
   const regulated = ctx.overlays.filter(o => o.kind === 'industry' && REGULATED.includes(o.value));
   const regions = ctx.overlays.filter(o => o.kind === 'region');
   if (regulated.length || regions.length)
-    routes.push({ id: 'REF.SOVEREIGN_IQ', controls: [], reason: ctx.overlayApplied
-      ? 'Regulatory exposure and data sovereignty are assessed in depth beyond the clauses mapped here.'
-      : 'An industry or regional requirement was recorded but is not assessed here.' });
+    routes.push({ id: 'REF.SOVEREIGN_IQ', controls: [], reason: !ctx.overlayApplied
+      ? 'An industry or regional requirement was recorded but is not assessed here.'
+      : ctx.sovereignRegimes?.length
+        ? `Sovereign IQ assesses data sovereignty and, in depth beyond the clauses mapped here, these regimes: ${ctx.sovereignRegimes.join('; ')}.`
+        : 'Data sovereignty and residency are assessed in the jurisdictions Sovereign IQ covers; the regimes applied here are not among them.' });
   const mod = uniq(confirmed.filter(i => MODERNIZATION_CONTROLS.includes(i.control)).map(i => i.control));
   if (mod.length) routes.push({ id: 'REF.MODERNIZATION_IQ', controls: mod, reason: 'Architecture choices, hardware generations or legacy applications hold findings back.' });
 
