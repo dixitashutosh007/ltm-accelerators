@@ -1,6 +1,6 @@
 # Industry Vertical Posture: phased plan
 
-**Date:** 25 Dec 2026  **Status:** proposed; owner decisions V-D1 to V-D8 below are open.
+**Date:** 25 Dec 2026  **Status:** approved 25 Dec 2026: the owner accepted every recommended default (V-D1 to V-D8). V0 in progress.
 **Owner request:** "Create a Vertical posture for LTM Vantage" (an industry vertical view across accelerators).
 **Verticals in scope (owner, this request):** BFSI; Healthcare & life sciences; Public sector; Telecom, energy & manufacturing.
 
@@ -55,7 +55,7 @@ It draws on the accelerators LTM already runs. It does not ask a new questionnai
 
 V1 and V3 can ship before V4: the industry briefs are useful in pre-sales without any client data.
 
-## Owner decisions
+## Owner decisions (approved 25 Dec 2026, all recommended defaults)
 
 | # | Decision | Recommended default |
 |---|---|---|
