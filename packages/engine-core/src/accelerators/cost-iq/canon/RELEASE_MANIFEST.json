@@ -2,7 +2,7 @@
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
   "releaseId": "COSTIQ-2.9.0-PREVIEW",
-  "status": "DRAFT_PENDING_PRACTICE_LEAD",
+  "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
     "branch": "costiq-v10-phase-e",
@@ -32,7 +32,9 @@
     "failClosedBeforeApprovedBundle": true
   },
   "approval": {
-    "decision": "PENDING",
-    "note": "Draft: methodology 9.7.0 is the coverage release of 23 Dec 2026 (COVERAGE-PROPOSAL-9.7.0.md): Platform & Data becomes a default focus area; ADP-62, ADP-59, ADP-45, ADP-102, ADP-67 and ADP-82 become critical, on the critical curve, so every dimension has a critical question; two cloud questions are added (ADP-109 cost allocation, ADP-110 unexpected cost rises); ADP-23, CORE-44, ADP-38 and ADP-29 are retired, ADP-108 replaces ADP-29, and ADP-06 and ADP-11 raise findings without scoring. Finding calibration 7.6.0 moves the retired triggers. Scores change; an assessment saved under 9.6.0 keeps its released result. Until the manifest records the product owner's release decision, production serves this release only to pilot users (COST_IQ_DRAFT_RELEASE_USERS). The previous release, COSTIQ-2.8.0-PREVIEW (methodology 9.6.0), was approved by the product owner on 23 Dec 2026."
+    "approvedBy": "Product owner",
+    "approvedOn": "2026-12-25",
+    "decision": "APPROVED",
+    "note": "Sales Preview: approved by the product owner on 25 Dec 2026 for consultant-led use only. Methodology 9.7.0 is the coverage release (COVERAGE-PROPOSAL-9.7.0.md): Platform & Data is a default focus area, every dimension has a critical question on the critical curve, two cloud questions are added and four overlapping questions are retired, with finding calibration 7.6.0. Scores change; an assessment completed under 9.6.0 keeps its released result. The product owner approved it knowing that the cloud-heavy reference client no longer raises F-013 and that the CORE-44 trigger of F-018 was removed rather than moved. No practice-lead validation of methodology 9.7.0, its methods, question or profile weights or the 142-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }

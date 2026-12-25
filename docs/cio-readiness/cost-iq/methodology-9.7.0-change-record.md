@@ -3,12 +3,12 @@
 **Date:** 23 Dec 2026. **Decided by:** the product owner, from `COVERAGE-PROPOSAL-9.7.0.md` ("Start 9.7.0 coverage", with the choices recorded there). This is LTM-internal work; no practice-lead validation is recorded.
 
 ## 1. Release status
-**Release:** `COSTIQ-2.9.0-PREVIEW`, status `DRAFT_PENDING_PRACTICE_LEAD`, pending the product owner's release decision.
+**Release:** `COSTIQ-2.9.0-PREVIEW`, status `APPROVED` (product owner, 25 Dec 2026).
 
-**Draft.** Until the product owner records a release decision in the manifest, production serves this release only to pilot users (`COST_IQ_DRAFT_RELEASE_USERS`). No approval identity or date is filled in. As a governed change, it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
+**Approved by the product owner on 25 Dec 2026** ("Approve release 2.9.0"): status `APPROVED`, Sales Preview, consultant-led use, as for 2.0.0 to 2.8.0. The manifest records the approver as "Product owner"; no individual is named. The owner approved it as built, with the F-018 departure and without adding an F-013 trigger (section 5). No practice-lead validation is recorded, and the owner accepted that risk (`RELEASE-DECISION.md`). The approved 9.7.0 bank was archived by the build (`archive/master-9.7.0.json`, sha256 pinned in `cost-iq-bank-archive.test.ts`). As a governed change, it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
 
 ## 2. Versions
-| Component | 2.8.0 release | 2.9.0 draft |
+| Component | 2.8.0 release | 2.9.0 release |
 |---|---|---|
 | Methodology (bank) | 9.6.0 | **9.7.0** |
 | Finding calibration | 7.5.0 | **7.6.0** |
