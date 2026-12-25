@@ -22,12 +22,25 @@ import { sealView, tenderLevel, type SealView } from './seal';
 import { howLtmCanHelp, type HelpItem } from './help';
 import { DATA_CLASSES, DATA_CLASS_LABELS, LEVELS, PEOPLE_CLASSES, personalOutsideSubjects, personalTransfer, platformParents, scopeFacts, type Answers, type DataClass, type Facts, type Level } from './facts';
 
-export const ENGINE_VERSION = '4.9.0';
+export const ENGINE_VERSION = '4.9.1';
 /**
- * S4 calibration: the smallest required set over which one answer moves maturity by at most 20 points (T2 aside).
- * Below it no maturity number is shown, in either mode (owner decisions, 25 and 26 Oct 2026).
+ * S4 calibration floor: below this many required controls no maturity number is shown, in either mode (owner
+ * decisions, 25 and 26 Oct 2026). Kept as a floor; since 4.9.1 the swing guard below decides above it.
  */
 export const MIN_SCORED_CONTROLS = 5;
+/**
+ * S4 calibration patch (engine 4.9.1; V1 review H3 option A, owner-approved 25 Dec 2026): the most one maturity answer
+ * (T2 aside) may move the shown number, in points. The engine checks it for each assessment (maxSingleAnswerSwing);
+ * a count of controls alone does not bound it, because controls are weighted 3, 2 or 1 (ASM-SOV-003, ASM-SOV-004).
+ */
+export const MAX_SINGLE_ANSWER_SWING = 20;
+/**
+ * Why no maturity number is shown (maturity.withheldReason; null when a number is shown or nothing is required):
+ * - too_few_controls: fewer than MIN_SCORED_CONTROLS controls are required (or, in executive mode, measured);
+ * - single_answer_swing: at least MIN_SCORED_CONTROLS, but one maturity answer other than T2 could move the number by
+ *   more than MAX_SINGLE_ANSWER_SWING points (maturity.maxSingleAnswerSwing says by how much).
+ */
+export type WithheldReason = 'too_few_controls' | 'single_answer_swing';
 
 export type Mode = 'executive' | 'workshop';
 export type Grade = 'applies' | 'likely_confirm' | 'advisory' | 'not_applicable';
@@ -165,6 +178,13 @@ export interface SovereignIqV4Result {
   requirements: ClassRequirement[];
   maturity: {
     score: number | null; band: string | null; wording: string; withheld: boolean;
+    /** Why the number is withheld (see WithheldReason); null when it is shown or nothing is required. */
+    withheldReason: WithheldReason | null;
+    /**
+     * The most one maturity answer other than T2 can move maturity over these controls and weights, in points (one
+     * decimal): the answer's control weight share × its full scale (S4 patch, engine 4.9.1). 0 when nothing is required.
+     */
+    maxSingleAnswerSwing: number;
     controlsAssessed: number; requiredControls: number; coverage: number; provisional: boolean;
     unconfirmed: string[]; notAnswered: string[]; label: string | null;
     /** Maturity by control area (controls.json domains); empty when no headline number is shown. */
@@ -317,6 +337,29 @@ function answerState(qid: string, answers: Answers, asked: Set<string>): State |
   const opt = (q.options ?? []).find((o: any) => o.value === v);
   if (!opt || opt.state === undefined) return 'not_answered';
   return opt.state as State | 'ignored';
+}
+
+/**
+ * S4 swing guard (engine 4.9.1): the most one maturity answer other than T2 can move maturity over these required
+ * controls, in points, unrounded. Maturity is a fixed-weight mean, so an answer moves it by the weight share of the
+ * controls it feeds times the part of the 0-3 scale its options span; its lowest reachable state is always 0 (a blank
+ * or "Unknown" scores 0). Only single-choice maturity questions the mode asked count, as in the S4 swing tests. T2 is
+ * aside by owner decision (26 Oct 2026 (a)); T1, a multi-select list of transfer routes, is outside too: it sets the
+ * transfer basis jointly with T2. Every other control has one feeding question, so the figure is exact, except
+ * SOV.CONC.PROVIDER (the lower of X2 and B6), where it is an upper bound; that control is Supporting (1), so its share
+ * cannot exceed 20 points over MIN_SCORED_CONTROLS or more controls. Arithmetic only: nothing is re-run.
+ */
+function singleAnswerSwing(results: ControlResult[], asked: Set<string>): number {
+  const wSum = results.reduce((a, r) => a + r.weight, 0);
+  if (!wSum) return 0;
+  let max = 0;
+  for (const q of QUESTIONS) {
+    if (q.kind !== 'maturity' || q.type !== 'single' || q.id === 'T2' || !asked.has(q.id)) continue;
+    const top = Math.max(0, ...(q.options ?? []).map((o: any) => (typeof o.state === 'number' ? o.state : 0)));
+    const fed = results.filter(r => r.scope !== 'class' && (CONTROL.get(r.control)?.questions ?? []).includes(q.id)).reduce((a, r) => a + r.weight, 0);
+    max = Math.max(max, (100 * fed * top) / (3 * wSum));
+  }
+  return max;
 }
 
 /** Location of a class against its allowed zone: any zone outside 0; otherwise any unknown cell unknown; all inside 3. */
@@ -580,14 +623,24 @@ export function evaluateSovereignIqV4(input: SovereignIqV4Input): SovereignIqV4R
   // Maturity (DESIGN 7.1): weighted mean of control scores; coverage below 60% makes the headline provisional.
   const wSum = results.reduce((a, r) => a + r.weight, 0);
   const answeredWeight = results.reduce((a, r) => a + (r.notAnswered && r.state === 'not_answered' ? 0 : r.weight), 0);
-  // A number only over at least MIN_SCORED_CONTROLS controls: below that, one answer can move it by more than the
-  // agreed 20 points (S4 calibration).
-  const withheld = results.length > 0 && results.length < MIN_SCORED_CONTROLS;
+  // A number only when no single maturity answer (T2 aside) can move it by more than MAX_SINGLE_ANSWER_SWING points,
+  // checked for this assessment's controls and weights, and never over fewer than MIN_SCORED_CONTROLS (S4 calibration;
+  // swing guard since 4.9.1).
+  const swing = singleAnswerSwing(results, askedSet);
+  const withheldReason: WithheldReason | null = !results.length ? null
+    : results.length < MIN_SCORED_CONTROLS ? 'too_few_controls'
+    : swing > MAX_SINGLE_ANSWER_SWING ? 'single_answer_swing' : null;
+  const withheld = withheldReason !== null;
   const score = wSum && !withheld ? Math.round((100 * results.reduce((a, r) => a + r.weight * r.score, 0)) / wSum) : null;
   let band = score == null ? null : score >= 80 ? 'Sovereign-ready' : score >= 60 ? 'Managed' : score >= 40 ? 'Developing' : 'Exposed';
-  let wording = withheld ? (mode === 'executive'
+  const swingShown = Math.round(swing);
+  let wording = withheldReason === 'too_few_controls' ? (mode === 'executive'
     ? `Too few required controls are measured in executive mode for a reliable score (${results.length}); the workshop gives the score`
-    : `Too few controls are required at the level you set for a reliable score (${results.length}); each control's state is shown instead`) : score == null ? 'Nothing required at the level you set' : {
+    : `Too few controls are required at the level you set for a reliable score (${results.length}); each control's state is shown instead`)
+    : withheldReason === 'single_answer_swing' ? (mode === 'executive'
+    ? `No reliable score from the ${results.length} controls measured in executive mode: one answer could move it by up to ${swingShown} points, more than the ${MAX_SINGLE_ANSWER_SWING} allowed; the workshop gives the score`
+    : `No reliable score from the ${results.length} controls required at the level you set: one answer could move it by up to ${swingShown} points, more than the ${MAX_SINGLE_ANSWER_SWING} allowed; each control's state is shown instead`)
+    : score == null ? 'Nothing required at the level you set' : {
     'Sovereign-ready': 'Controls meet the level your data requires', Managed: 'Most required controls in place; gaps are specific',
     Developing: 'Some required controls in place; material gaps remain', Exposed: 'Controls do not yet meet the level your data requires'
   }[band!]!;
@@ -784,7 +837,7 @@ export function evaluateSovereignIqV4(input: SovereignIqV4Input): SovereignIqV4R
     },
     asked, ignoredAnswers, facts, regimes, requirements: reqs,
     maturity: {
-      score, band, wording, withheld, controlsAssessed: results.length, requiredControls: totalRequiredControls, coverage: Math.round(coverage * 100) / 100,
+      score, band, wording, withheld, withheldReason, maxSingleAnswerSwing: Math.round(swing * 10) / 10, controlsAssessed: results.length, requiredControls: totalRequiredControls, coverage: Math.round(coverage * 100) / 100,
       provisional: coverage < 0.6, unconfirmed: results.filter(r => r.unconfirmed).map(r => r.control), notAnswered: results.filter(r => r.notAnswered).map(r => r.control),
       label: mode === 'executive' ? `Executive maturity, ${results.length} of ${totalRequiredControls} required controls assessed` : null,
       byDomain

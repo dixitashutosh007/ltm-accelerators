@@ -413,7 +413,7 @@ export const ADAPTERS: Adapter[] = [
       { name: 'Regimes graded "applies" (count)', scale: [0, 60], higherIsBetter: null, get: r => r.regimes.filter((g: any) => g.grade === 'applies').length },
       { name: 'Largest statutory cap (EUR)', scale: [0, Infinity], higherIsBetter: null, get: r => Math.max(0, ...r.exposure.regimes.map((e: any) => (e.cap ? e.cap.eur : 0))) }
     ],
-    band: { get: r => r.maturity.band ?? 'Withheld (too few controls answered)', all: ['Exposed', 'Developing', 'Managed', 'Sovereign-ready', 'Withheld (too few controls answered)'] },
+    band: { get: r => r.maturity.band ?? 'Withheld (too few controls, or one answer could move it over 20 points)', all: ['Exposed', 'Developing', 'Managed', 'Sovereign-ready', 'Withheld (too few controls, or one answer could move it over 20 points)'] },
     extremes: { best: () => sovExtreme(true), worst: () => sovExtreme(false) }
   }
 ];

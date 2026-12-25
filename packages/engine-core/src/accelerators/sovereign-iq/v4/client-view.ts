@@ -44,6 +44,7 @@ export function clientView(result: SovereignIqV4Result) {
     })),
     maturity: {
       score: r.maturity.score, band: r.maturity.band, wording: r.maturity.wording, withheld: r.maturity.withheld,
+      withheldReason: r.maturity.withheldReason, maxSingleAnswerSwing: r.maturity.maxSingleAnswerSwing,
       controlsAssessed: r.maturity.controlsAssessed, requiredControls: r.maturity.requiredControls,
       coverage: r.maturity.coverage, provisional: r.maturity.provisional, label: r.maturity.label,
       unconfirmed: r.maturity.unconfirmed.length, notAnswered: r.maturity.notAnswered.length, byDomain: r.maturity.byDomain

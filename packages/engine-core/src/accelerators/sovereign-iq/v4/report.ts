@@ -17,7 +17,7 @@ import deliveryData from './delivery.json' with { type: 'json' };
 import fx from './exchange-rates.json' with { type: 'json' };
 import catalogue from './controls.json' with { type: 'json' };
 import registerData from '../../../claims/claims-register.json' with { type: 'json' };
-import { CONTROLS, REGIMES, type Finding, type SovereignIqV4Result, type State } from './evaluate';
+import { CONTROLS, REGIMES, MAX_SINGLE_ANSWER_SWING, type Finding, type SovereignIqV4Result, type State } from './evaluate';
 const ASM: any[] = (assumptionData as any).assumptions;
 const ASM_BASIS: Record<string, string> = (assumptionData as any).basisValues;
 const EFFORT: Record<string, string> = (deliveryData as any).effortBands;
@@ -116,7 +116,7 @@ function summary(c: Ctx): ReportSection {
     ' Two headlines are reported and never blended: how well your controls meet the sovereignty level your data needs, and how exposed you are under each regulation.'
   ].flat() });
   blocks.push({ kind: 'kpis', items: [
-    { label: 'Control maturity', value: m.score != null ? [traced('maturity.score', m.score, 'index', []), ' / 100'] : ['No score'], note: [m.score != null ? `${m.band!}${bandWithheld(c) ? ' (top band withheld)' : ''}` : 'Too few controls required for a reliable number'] },
+    { label: 'Control maturity', value: m.score != null ? [traced('maturity.score', m.score, 'index', []), ' / 100'] : ['No score'], note: [m.score != null ? `${m.band!}${bandWithheld(c) ? ' (top band withheld)' : ''}` : m.withheldReason === 'single_answer_swing' ? 'One answer could move it too far for a reliable number' : 'Too few controls required for a reliable number'] },
     r.jurisdictions.none
       ? { label: 'Regulations in scope', value: ['Not assessed'], note: ['Outside this assessment: ', andList(gap)] }
       : { label: 'Regulations in scope', value: [count('regimes[in_scope]', n('applies') + n('likely_confirm') + n('advisory'))], note: [count('regimes[applies]', n('applies')), ' apply · ', count('regimes[likely_confirm]', n('likely_confirm')), ' to confirm', ...(gap.length ? ['; not assessed: ', andList(gap)] : [])] },
@@ -262,7 +262,7 @@ function maturity(c: Ctx): ReportSection {
   const { r } = c, m = r.maturity;
   const blocks: Block[] = [];
   blocks.push({ kind: 'paragraph', segs: m.score != null
-    ? [count('maturity.controlsAssessed', m.controlsAssessed), ' controls are required. Together they score ', traced('maturity.score', m.score, 'index', []), ' out of 100: ', m.wording.toLowerCase(), '.', m.provisional ? ' Provisional: fewer than three in five required controls were answered.' : '',
+    ? [count('maturity.controlsAssessed', m.controlsAssessed), ' controls are required. Together they score ', traced('maturity.score', m.score, 'index', []), ' out of 100: ', m.wording.toLowerCase(), '.', ` One answer other than the transfer impact assessment can move it by at most ${Math.round(m.maxSingleAnswerSwing)} points.`, m.provisional ? ' Provisional: fewer than three in five required controls were answered.' : '',
        m.unconfirmed.length ? [' ', count('maturity.unconfirmed', m.unconfirmed.length), ' ', plural(m.unconfirmed.length, 'is', 'are'), ' unconfirmed (answered "Unknown") and count as not in place.'] as any : '']
     : [m.wording, '.'] });
   if (m.byDomain.length) {
@@ -461,7 +461,7 @@ function methodology(c: Ctx): ReportSection {
   const v = c.r.versions;
   return { id: 'methodology', title: 'Methodology', blocks: [
     { kind: 'paragraph', segs: ['Scope answers (footprint, entities, data, platforms) are read against rules held as data in a sourced regulation registry: the first rule that matches places each regulation in one of four groups: applies on your answers, may apply – confirm, for awareness, or does not apply on your answers. The groups are LTM\'s reading of each law\'s scope test against your answers, not a legal opinion. Scope answers are never scored.'] },
-    { kind: 'paragraph', segs: ['Each kind of data gets a required level, L0 to L4: the higher of any legal localisation minimum and the board\'s choice. Every control that level needs, plus every control a regulation in scope requires, is rated from the maturity answers. Maturity is the weighted share of those controls in place, shown only when at least five controls are required. "Unknown" counts as not in place; an unanswered control counts as not in place and is listed as not answered. Provider nationality matters only at L4.'] },
+    { kind: 'paragraph', segs: [`Each kind of data gets a required level, L0 to L4: the higher of any legal localisation minimum and the board's choice. Every control that level needs, plus every control a regulation in scope requires, is rated from the maturity answers. Maturity is the weighted share of those controls in place, shown only when at least five controls are required and no single answer other than the transfer impact assessment can move it by more than ${MAX_SINGLE_ANSWER_SWING} points (checked for each assessment, because controls carry different weights). "Unknown" counts as not in place; an unanswered control counts as not in place and is listed as not answered. Provider nationality matters only at L4.`] },
     { kind: 'paragraph', segs: ['Statutory maximums come from the cited articles: computed from the worldwide turnover given, as a range from the turnover band otherwise, or not quantified without it. Currency conversions use the dated ECB reference rates in the claims register. Caps are never added together.'] },
     { kind: 'paragraph', segs: ['The cost to fix is an estimate: each control gap\'s effort band, as a range of FTE-months, times a blended rate per FTE-month, the client\'s own when given and LTM\'s default otherwise. It prices the work whoever does it; it is not an LTM price or quotation.'] },
     { kind: 'callout', tone: 'info', title: 'Scope and limitations', segs: [scopeAndLimitations(c)] },

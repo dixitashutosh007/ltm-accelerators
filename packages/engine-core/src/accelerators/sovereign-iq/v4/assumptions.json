@@ -37,11 +37,11 @@
     },
     {
       "id": "ASM-SOV-004",
-      "title": "Smallest scored set",
-      "value": "A maturity number is shown only when at least 5 controls are required",
+      "title": "Single-answer swing limit",
+      "value": "A maturity number is shown only when no single answer (T2 aside) can move it by more than 20 points; the engine checks this for each assessment, and never shows a number over fewer than 5 required controls",
       "basis": "design_decision",
       "confidence": "High",
-      "sensitivity": "Below 5, one answer could move the score by more than 20 points, so each control's state is shown instead"
+      "sensitivity": "Controls are weighted 3, 2 or 1, so a count of controls alone does not bound the swing: over 5 controls one answer can move the score by 25 to 43 points. Where one answer could move it by more than 20, each control's state is shown instead (engine 4.9.1)"
     },
     {
       "id": "ASM-SOV-005",

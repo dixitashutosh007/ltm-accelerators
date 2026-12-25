@@ -23,7 +23,7 @@ describe('Sovereign IQ in the scoring audit', () => {
   it('every headline stays on its scale and is finite over 300 random questionnaires', () => {
     for (const { i, res } of results) for (const h of a.headlines) {
       const v = h.get(res, i);
-      if (v === null) { expect(h.name).toBe('Control maturity (0-100)'); continue; }   // withheld when too few controls are answered
+      if (v === null) { expect(h.name).toBe('Control maturity (0-100)'); continue; }   // withheld: too few controls, or one answer could move it over 20 points (4.9.1)
       expect(Number.isFinite(v), h.name).toBe(true);
       expect(v >= h.scale[0] && v <= h.scale[1], `${h.name} ${v}`).toBe(true);
     }

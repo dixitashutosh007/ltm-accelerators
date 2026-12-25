@@ -1,7 +1,7 @@
 {
   "ARC1_EU_BANK_DORA executive": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -95,6 +95,8 @@
       "band": "Developing",
       "wording": "Some required controls in place; material gaps remain",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 13.6,
       "controlsAssessed": 9,
       "requiredControls": 20,
       "coverage": 1,
@@ -474,7 +476,7 @@
   },
   "ARC1_EU_BANK_DORA workshop": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -596,6 +598,8 @@
       "band": "Developing",
       "wording": "Some required controls in place; material gaps remain",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 6.4,
       "controlsAssessed": 24,
       "requiredControls": 24,
       "coverage": 1,
@@ -1153,7 +1157,7 @@
   },
   "ARC2_UK_INSURER_OPRES_CTP executive": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -1242,6 +1246,8 @@
       "band": "Managed",
       "wording": "Most required controls in place; gaps are specific",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 13.6,
       "controlsAssessed": 9,
       "requiredControls": 19,
       "coverage": 1,
@@ -1617,7 +1623,7 @@
   },
   "ARC2_UK_INSURER_OPRES_CTP workshop": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -1729,6 +1735,8 @@
       "band": "Managed",
       "wording": "Most required controls in place, but a regulation in scope has major control gaps",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 7.7,
       "controlsAssessed": 19,
       "requiredControls": 19,
       "coverage": 1,
@@ -2128,7 +2136,7 @@
   },
   "ARC3_US_HEALTHTECH_EU_CUSTOMERS executive": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -2262,6 +2270,8 @@
       "band": "Developing",
       "wording": "Some required controls in place; material gaps remain",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 14.3,
       "controlsAssessed": 6,
       "requiredControls": 14,
       "coverage": 1,
@@ -2610,7 +2620,7 @@
   },
   "ARC3_US_HEALTHTECH_EU_CUSTOMERS workshop": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -2761,6 +2771,8 @@
       "band": "Exposed",
       "wording": "Controls do not yet meet the level your data requires",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 8.3,
       "controlsAssessed": 17,
       "requiredControls": 17,
       "coverage": 1,
@@ -3306,7 +3318,7 @@
   },
   "ARC4_SG_AU_FINANCIAL_GROUP executive": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -3433,6 +3445,8 @@
       "band": "Managed",
       "wording": "Most required controls in place, but a critical gap remains",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 15,
       "controlsAssessed": 8,
       "requiredControls": 17,
       "coverage": 1,
@@ -3803,7 +3817,7 @@
   },
   "ARC4_SG_AU_FINANCIAL_GROUP workshop": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -3952,6 +3966,8 @@
       "band": "Managed",
       "wording": "Most required controls in place, but a critical gap remains",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 7.3,
       "controlsAssessed": 21,
       "requiredControls": 21,
       "coverage": 1,
@@ -4407,7 +4423,7 @@
   },
   "ARC5_IN_SERVICES_EU_CLIENTS executive": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -4562,6 +4578,8 @@
       "band": "Developing",
       "wording": "Some required controls in place; material gaps remain",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 14.3,
       "controlsAssessed": 6,
       "requiredControls": 14,
       "coverage": 1,
@@ -4984,7 +5002,7 @@
   },
   "ARC5_IN_SERVICES_EU_CLIENTS workshop": {
     "versions": {
-      "engine": "4.9.0",
+      "engine": "4.9.1",
       "questionSet": "4.4.0",
       "controls": "4.0.0",
       "registry": "1.2.0",
@@ -5151,6 +5169,8 @@
       "band": "Developing",
       "wording": "Some required controls in place; material gaps remain",
       "withheld": false,
+      "withheldReason": null,
+      "maxSingleAnswerSwing": 8.3,
       "controlsAssessed": 17,
       "requiredControls": 17,
       "coverage": 1,

@@ -4,7 +4,7 @@
  * rules stay on the server. Which follow-up questions to show comes from the engine's `asked` list.
  * Written to Accelerators/assets/sovereign-iq/questions.json by `npm run build:sovereign-iq-questions`.
  */
-import { CONTROLS, QUESTIONS, REGIMES, ENGINE_VERSION, MIN_SCORED_CONTROLS } from './evaluate';
+import { CONTROLS, QUESTIONS, REGIMES, ENGINE_VERSION, MIN_SCORED_CONTROLS, MAX_SINGLE_ANSWER_SWING } from './evaluate';
 import { DATA_CLASSES, DATA_CLASS_LABELS } from './facts';
 import { LADDER } from './advisory';
 import { SEAL } from './seal';
@@ -65,6 +65,7 @@ export function publicQuestionSchema() {
   return {
     engineVersion: ENGINE_VERSION,
     minScoredControls: MIN_SCORED_CONTROLS,
+    maxSingleAnswerSwing: MAX_SINGLE_ANSWER_SWING,
     steps: STEPS.map(s => ({ ...s, questions: QUESTIONS.filter(q => (s.themes as readonly string[]).includes(q.theme)).map(q => q.id) })),
     questions: QUESTIONS.map(q => ({
       id: q.id, theme: q.theme, kind: q.kind, mode: q.mode, type: q.type, text: q.text, ...(q.help ? { help: q.help } : {}),

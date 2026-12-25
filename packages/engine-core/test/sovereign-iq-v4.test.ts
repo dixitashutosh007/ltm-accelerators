@@ -12,10 +12,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import {
-  evaluateSovereignIqV4, parseSovereignIqV4Input, evaluateCondition, QUESTIONS, CONTROLS, REGIMES, ENGINE_VERSION,
+  evaluateSovereignIqV4, parseSovereignIqV4Input, evaluateCondition, QUESTIONS, CONTROLS, REGIMES, ENGINE_VERSION, MAX_SINGLE_ANSWER_SWING, MIN_SCORED_CONTROLS,
   type Condition, type SovereignIqV4Result
 } from '../src/accelerators/sovereign-iq/v4';
 import bank from '../src/accelerators/sovereign-iq/v4/question-bank.json' with { type: 'json' };
+import { checkSovereignIqReport } from '../src/report-checks/accelerators';
 import registry from '../src/accelerators/sovereign-iq/registry/regimes.json' with { type: 'json' };
 
 const require = createRequire(import.meta.url);
@@ -290,12 +291,17 @@ function randomAnswers(seed: number, { frozenS4 = false } = {}): Record<string, 
 const SAMPLES = Array.from({ length: 300 }, (_, i) => randomAnswers(i + 1));
 /**
  * The S4 calibration corpus, frozen at questions 4.3.0 (options added later are left out, so the 300 questionnaires
- * do not reshuffle). Used ONLY by the two 20-point single-answer swing tests. That bound holds for this corpus but is not
- * guaranteed by the engine's count-based guard (MIN_SCORED_CONTROLS): on the full corpus sample 140 moves workshop
- * maturity by 25 points. The engine fix (a per-assessment swing guard, engine 4.9.1) awaits owner approval as a V1 gate
- * item (docs/cio-readiness/vertical-posture/design/V1-review-sovereignty.md H3).
+ * do not reshuffle): a regression corpus for the 20-point single-answer swing tests. Since engine 4.9.1 the bound is
+ * the engine's own per-assessment guard (maturity.maxSingleAnswerSwing, V1 review H3 option A, owner-approved 25 Dec
+ * 2026), so the swing tests also run on SWING_CORPUS_CURRENT.
  */
 const S4_CALIBRATION_CORPUS = Array.from({ length: 300 }, (_, i) => randomAnswers(i + 1, { frozenS4: true }));
+/**
+ * A second, un-frozen corpus with every current option (A3 telecom, B1 us_federal_banking_supervised included). The
+ * seeds are spread by a multiplicative hash: consecutive seeds of this generator start almost alike (seeds 1000-1099
+ * reach only 7 of the 24 sectors).
+ */
+const SWING_CORPUS_CURRENT = Array.from({ length: 100 }, (_, i) => randomAnswers(Math.imul(1000 + i, 2654435761) >>> 0));
 const maturityQuestions = QUESTIONS.filter(q => q.kind === 'maturity' && q.type === 'single' && q.options.some((o: any) => typeof o.state === 'number'));
 
 describe('Sovereign IQ v4 invariants (300 random questionnaires)', () => {
@@ -486,43 +492,135 @@ describe('Sovereign IQ v4 S4 decisions (25 Oct 2026)', () => {
           seen = true;
           expect(r.maturity.score, mode).toBeNull();
           expect(r.maturity.withheld).toBe(true);
+          expect(r.maturity.withheldReason).toBe('too_few_controls');
           expect(r.maturity.wording).toMatch(mode === 'executive' ? /workshop gives the score/ : /each control's state is shown/);
           expect(r.controls.length).toBe(r.maturity.controlsAssessed);
-        } else expect(r.maturity.withheld).toBe(false);
+        } else if (r.maturity.maxSingleAnswerSwing > MAX_SINGLE_ANSWER_SWING) expect(r.maturity.withheldReason).toBe('single_answer_swing');
+        else expect(r.maturity.withheld).toBe(false);
+        // The reason code and the flag always agree; nothing required is not a withheld number.
+        expect(r.maturity.withheld).toBe(r.maturity.withheldReason !== null);
+        if (!r.controls.length) expect([r.maturity.withheldReason, r.maturity.maxSingleAnswerSwing]).toEqual([null, 0]);
       }
       expect(seen, mode).toBe(true);
     }
   });
 
-  // T2 is the one answer with two effects by design (owner decision 25 Oct 2026): it records the transfer assessment
-  // and caps contractual clauses as a transfer basis, so it can move a small executive set by up to about 28 points.
-  it('with at least 5 executive controls, no single answer except T2 moves maturity by more than 20 points', () => {
-    for (const a of S4_CALIBRATION_CORPUS.slice(0, 150)) {
-      const base = run(a, 'executive');
+  // The S4 swing property, as the engine now guards it (4.9.1): whenever a number is shown, no single maturity answer
+  // except T2 moves it by more than 20 points, and none moves it by more than the engine's own maxSingleAnswerSwing
+  // (rounding of the shown score aside). T2 is the one answer with two effects by design (owner decision 26 Oct 2026):
+  // it records the transfer assessment and caps contractual clauses as a transfer basis, so it can move a small set by
+  // up to about 28 points.
+  const swingOf = (a: Record<string, unknown>, mode: 'executive' | 'workshop', q: any) => {
+    const vals = q.options.filter((o: any) => typeof o.state === 'number' && (mode === 'workshop' || o.value !== 'risks_open')).map((o: any) => o.value);
+    const scores = vals.map((v: string) => run({ ...a, [q.id]: v }, mode).maturity.score);
+    expect(scores.every((x: number | null) => x != null), `${q.id}: the guard does not depend on maturity answers`).toBe(true);
+    return Math.max(...scores) - Math.min(...scores);
+  };
+  const swingProperty = (corpus: Array<Record<string, unknown>>, mode: 'executive' | 'workshop') => {
+    let shown = 0;
+    for (const a of corpus) {
+      const base = run(a, mode);
       if (base.maturity.score == null) continue;
-      for (const q of maturityQuestions.filter(q => base.asked.includes(q.id) && q.id !== 'T2')) {
-        const st = q.options.filter((o: any) => typeof o.state === 'number' && o.value !== 'risks_open').sort((x: any, y: any) => x.state - y.state);
-        const lo = run({ ...a, [q.id]: st[0].value }, 'executive').maturity.score, hi = run({ ...a, [q.id]: st[st.length - 1].value }, 'executive').maturity.score;
-        if (lo != null && hi != null) expect(hi - lo, q.id).toBeLessThanOrEqual(20);
+      shown++;
+      expect(base.maturity.maxSingleAnswerSwing).toBeLessThanOrEqual(MAX_SINGLE_ANSWER_SWING);
+      for (const q of maturityQuestions.filter(q => base.asked.includes(q.id))) {
+        const d = swingOf(a, mode, q);
+        if (q.id === 'T2') { expect(d, q.id).toBeLessThanOrEqual(30); continue; }
+        expect(d, q.id).toBeLessThanOrEqual(MAX_SINGLE_ANSWER_SWING);
+        expect(d, q.id).toBeLessThanOrEqual(Math.ceil(base.maturity.maxSingleAnswerSwing + 0.05));
       }
     }
+    return shown;
+  };
+
+  it('executive, S4 corpus (all 300): whenever a number is shown, no single answer except T2 moves it by more than 20 points', () => {
+    expect(swingProperty(S4_CALIBRATION_CORPUS, 'executive')).toBeGreaterThan(150);
+  }, 60_000);
+
+  it('workshop, S4 corpus (all 300): whenever a number is shown, no single answer except T2 moves it by more than 20 points; T2 stays under 30', () => {
+    expect(swingProperty(S4_CALIBRATION_CORPUS, 'workshop')).toBeGreaterThan(250);
+  }, 60_000);
+
+  it('the un-frozen corpus exercises every current option, including A3 telecom and B1 us_federal_banking_supervised', () => {
+    const sectors = new Set(SWING_CORPUS_CURRENT.map(a => a.A3));
+    const flags = new Set(SWING_CORPUS_CURRENT.flatMap(a => (a.B1 as string[] | undefined) ?? []));
+    for (const v of bankOptionValues(QUESTIONS.find(q => q.id === 'A3'))) expect(sectors.has(v), `A3 ${v}`).toBe(true);
+    for (const v of bankOptionValues(QUESTIONS.find(q => q.id === 'B1')).filter(v => v !== 'unknown' && v !== 'none')) expect(flags.has(v), `B1 ${v}`).toBe(true);
+    for (const v of ADDED_AFTER_S4) expect(sectors.has(v) || flags.has(v), v).toBe(true);
   });
 
-  it('workshop, over at least 5 required controls: no single answer except T2 moves maturity by more than 20 points; T2 stays under 30', () => {
-    for (const a of S4_CALIBRATION_CORPUS.slice(0, 150)) {
-      const base = run(a);
-      if (base.maturity.controlsAssessed < 5) continue;
-      for (const q of maturityQuestions.filter(q => base.asked.includes(q.id))) {
-        const vals = q.options.filter((o: any) => typeof o.state === 'number').map((o: any) => o.value);
-        const scores = vals.map((v: string) => run({ ...a, [q.id]: v }).maturity.score ?? 0);
-        expect(Math.max(...scores) - Math.min(...scores), q.id).toBeLessThanOrEqual(q.id === 'T2' ? 30 : 20);
-      }
-    }
-  }, 30_000);
+  for (const mode of ['executive', 'workshop'] as const) {
+    it(`${mode}, un-frozen corpus (100, every current option): the 20-point swing property holds whenever a number is shown`, () => {
+      expect(swingProperty(SWING_CORPUS_CURRENT, mode)).toBeGreaterThan(50);
+    }, 60_000);
+  }
 
   it('the critical-infrastructure question is asked wherever Australia\'s SOCI Act can be graded likely (S4REF06)', () => {
     const r = run(S4.find(s => s.id === 'S4REF06_AU_INSURER_CPS230_OFFSHORE')!.answers);
     if (r.regimes.find(x => x.regime === 'AU_SOCI')!.rule === 'AU_SOCI.2') expect(r.asked).toContain('B3');
+  });
+});
+
+describe('Sovereign IQ v4 single-answer swing guard (S4 patch, engine 4.9.1)', () => {
+  const weights = (r: SovereignIqV4Result) => r.controls.map(c => c.weight);
+
+  it('five controls weighted 2/1/2/1/2: one answer could move maturity 25 points, so the number is withheld', () => {
+    // Sample 140 of the current corpus, workshop (V1 review H3): UK PRA SS2/21 and incident reporting only.
+    const a = SAMPLES[139];
+    const r = run(a);
+    expect(weights(r)).toEqual([2, 1, 2, 1, 2]);
+    expect(r.maturity.controlsAssessed).toBe(MIN_SCORED_CONTROLS);
+    expect(r.maturity).toMatchObject({ score: null, band: null, withheld: true, withheldReason: 'single_answer_swing', maxSingleAnswerSwing: 25, byDomain: [] });
+    expect(r.maturity.wording).toMatch(/one answer could move it by up to 25 points, more than the 20 allowed; each control's state is shown instead/);
+    expect(r.controls).toHaveLength(5);
+    // The figure is what the answer really does: B5 (third-party register, weight 2 of 8) moves the unguarded mean 25 points.
+    const b5 = r.controls.find(c => c.control === 'SOV.TP.REGISTER')!;
+    expect(b5.weight / r.controls.reduce((x, c) => x + c.weight, 0)).toBe(0.25);
+  });
+
+  it('the same guard in executive mode points to the workshop', () => {
+    const a = SAMPLES.find(x => run(x, 'executive').maturity.withheldReason === 'single_answer_swing');
+    expect(a).toBeDefined();
+    const m = run(a!, 'executive').maturity;
+    expect(m.score).toBeNull();
+    expect(m.maxSingleAnswerSwing).toBeGreaterThan(MAX_SINGLE_ANSWER_SWING);
+    expect(m.wording).toMatch(/controls measured in executive mode: one answer could move it by up to \d+ points, more than the 20 allowed; the workshop gives the score/);
+  });
+
+  it('a well-spread set is shown, with the largest swing it allows', () => {
+    // ARC3 executive: six controls weighted 3/2/2/3/2/2 (C 3 is a location control no single maturity answer sets); R1 moves 2/14.
+    const r = run(ARCHETYPES.find(x => x.id === 'ARC3_US_HEALTHTECH_EU_CUSTOMERS').answers, 'executive');
+    expect(r.maturity.controlsAssessed).toBe(6);
+    expect(r.maturity).toMatchObject({ withheld: false, withheldReason: null, maxSingleAnswerSwing: 14.3 });
+    expect(r.maturity.score).not.toBeNull();
+    for (const x of ARCHETYPES) for (const mode of ['executive', 'workshop'] as const) {
+      const m = run(x.answers, mode).maturity;
+      expect(m.withheldReason, `${x.id} ${mode}`).toBeNull();
+      expect(m.maxSingleAnswerSwing, `${x.id} ${mode}`).toBeLessThanOrEqual(15);
+    }
+  });
+
+  it('exactly 20 points is allowed; the guard withholds only above it', () => {
+    // Any shown result whose largest share is exactly 20 (for example 2 of 10) keeps its number.
+    const exact = [...SAMPLES, ...S4_CALIBRATION_CORPUS].flatMap(a => (['executive', 'workshop'] as const).map(mode => run(a, mode)))
+      .filter(r => r.maturity.maxSingleAnswerSwing === 20 && r.maturity.controlsAssessed >= MIN_SCORED_CONTROLS);
+    expect(exact.length).toBeGreaterThan(0);
+    for (const r of exact) expect([r.maturity.withheldReason, r.maturity.score == null]).toEqual([null, false]);
+  });
+
+  it('the client view and both report editions carry the reason', async () => {
+    const { clientView, sovereignIqReport } = await import('../src/accelerators/sovereign-iq/v4');
+    const r = run(SAMPLES[139]);
+    expect(clientView(r).maturity).toMatchObject({ score: null, withheld: true, withheldReason: 'single_answer_swing', maxSingleAnswerSwing: 25 });
+    for (const edition of ['consultant', 'client'] as const) {
+      const doc = sovereignIqReport(r, { client: 'Swing guard test', preparedBy: 'LTM', dataProvidedBy: 'Client', view: edition });
+      const check = checkSovereignIqReport(doc, r, edition, DATE);
+      expect(check.failures, edition).toEqual([]);
+      const text = JSON.stringify(doc);
+      expect(text, edition).toContain('One answer could move it too far for a reliable number');
+      expect(text, edition).toContain('one answer could move it by up to 25 points');
+      expect(text, edition).not.toContain('Too few controls required for a reliable number');
+    }
   });
 });
 
