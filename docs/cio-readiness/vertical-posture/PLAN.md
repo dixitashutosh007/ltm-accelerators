@@ -1,0 +1,76 @@
+# Industry Vertical Posture: phased plan
+
+**Date:** 25 Dec 2026  **Status:** proposed; owner decisions V-D1 to V-D8 below are open.
+**Owner request:** "Create a Vertical posture for LTM Vantage" (an industry vertical view across accelerators).
+**Verticals in scope (owner, this request):** BFSI; Healthcare & life sciences; Public sector; Telecom, energy & manufacturing.
+
+## What it is
+
+One page per client, and one brief per industry, that answers the CIO question: **"Given my industry and where I operate, what applies to me, where do I stand, and what should I do first?"**
+
+It draws on the accelerators LTM already runs. It does not ask a new questionnaire or compute a new score:
+
+| Source | What it contributes to the vertical view |
+|---|---|
+| Sovereign IQ (engine 4.9.0) | The sector-specific regulations that apply (DORA, PRA SS2/21, NYDFS 500, MAS TRM, APRA CPS 230/234, HIPAA, FedRAMP, SecNumCloud, NIS2, SOCI, UK NIS and others), and the client's exposure and gaps against them |
+| Resilience IQ | Operational-resilience obligations (today 7 regimes, all financial sector) and the client's resilience posture |
+| FinOps IQ (engine 3.6.3) and Cost IQ (engine 11.5.0) | Cost and value position, and where a sector obligation raises cost (for example a sovereignty or residency requirement) |
+| Cloud IQ, Strategy IQ | Context only until their CIO-readiness phases land |
+| Offerings catalogue (WS-S5) and platform playbook (WS-S3) | "How LTM can help" for that industry, typed advisory, implementation or transformation |
+
+## Rules it must keep
+
+1. **Sector is a context fact** (GLOBAL-COVERAGE rule). It selects regulations, wording, published data and offerings. It is never scored and never re-weights a score.
+2. **No new score.** The page shows each accelerator's own results side by side, plus the obligations the sector brings. Any combined headline is a count or a list, not an index.
+3. **Every statement has a claim ID** (WS-S2), the same register and checks as the accelerators. Unsourced items are consultant-only.
+4. **No sector benchmark without a published source** (Cloud IQ's current sector medians are unsourced and are not used).
+5. **Coverage statement** (G3): markets and sectors not covered are named.
+6. Scorecard area 13 applies to the client page and the industry brief: every number traces; assumptions are registered; nothing reads as a commitment.
+
+## What exists and what is missing (discovery, 25 Dec 2026)
+
+| Item | State |
+|---|---|
+| Sector taxonomy | Four different vocabularies: Sovereign IQ `org.sector` (23 values), FinOps IQ `SECTORS` (12), Cost IQ CORE-02 (15), Cloud IQ labels (8). No crosswalk |
+| Regulations by sector | In Sovereign IQ's 42 regimes, sector lives only inside applicability rules (`org.sector`, `ent.flags`, `ent.ci_regimes`, predicates such as `financial_sector`, `nis2_annex_i`). No sector index |
+| BFSI | Strong: 13 sector regimes in Sovereign IQ; all 7 Resilience IQ regimes |
+| Healthcare & life sciences | Thin: HIPAA plus health branches of SecNumCloud, C5 and AU Privacy. Missing: EHDS, UK DSPT/NHS, GxP (EU Annex 11, FDA 21 CFR Part 11), EU MDR for software |
+| Public sector | Moderate: EU CSF SEAL, SecNumCloud, C5, FedRAMP. Missing: UK government security classifications and G-Cloud/Cyber Essentials, US StateRAMP, AU IRAP/PSPF |
+| Telecom, energy & manufacturing | Moderate via NIS2, UK NIS, UK Cyber Security and Resilience Bill, SOCI, SG Cybersecurity Act. Missing: a telecom sector option; UK Telecommunications (Security) Act 2021 and Code of Practice; EU EECC Art. 40; NERC CIP; IEC 62443 (OT); EU CER Directive |
+| Resilience obligations outside finance | None |
+| Client or engagement entity | None. Assessments are joined only by free-text client name (one link: Cost IQ to FinOps IQ) |
+| Practice lead for industries | None (five domain leads exist) |
+
+## Phases
+
+| Phase | Name | Delivers | Gate |
+|---|---|---|---|
+| V0 | Design pack | Decision, buyer, edge; the client page and industry brief layouts; data model; sector crosswalk design; list of content gaps per vertical with sources to obtain | Owner approves |
+| V1 | Sector taxonomy and regulation index | One shared sector list with a crosswalk from all four vocabularies (adds a telecom option); a derived, tested index of which Sovereign IQ and Resilience IQ regimes apply to each vertical and jurisdiction, computed from the existing applicability rules (no hand tags); CI test that the index cannot drift from the registries | Tests in CI; practice-lead review |
+| V2 | Content gaps | Sourced registry entries for the missing regulations above, through the owning accelerator's registry (Sovereign IQ or Resilience IQ), with CLM IDs and counsel flag. Resilience obligations for healthcare, public sector and critical infrastructure | Claims check passes; practice-lead review; counsel flag set |
+| V3 | Industry briefs | A pre-engagement brief per vertical, by jurisdiction: what applies and why, the main risks the regulations target, which LTM accelerator assesses each, published market data with source/year/sample, and How LTM can help. Server-rendered PDF (WS-S4) | Area 13 audit; CIO challenge test (ten hardest questions) |
+| V4 | Engagement link | An `Engagement` record (client, sector, jurisdictions, owner) that FinOps IQ, Sovereign IQ, Cost IQ and Resilience IQ assessments reference by ID. Retention and access rules as the existing models (WS-S6) | `check:backend`; data-protection review |
+| V5 | Client vertical posture page | One page per engagement: sector obligations that apply, each accelerator's headline and top findings mapped to those obligations, cross-domain dependencies (for example a residency requirement and its cloud-cost effect from FinOps/Cost IQ), sequenced roadmap, How LTM can help. Executive PDF and backlog CSV | Trace test; reconciliation with each accelerator's own report; browser tests |
+| V6 | Re-score | Scored against all 13 areas | All Pass, or Partials accepted in writing |
+
+V1 and V3 can ship before V4: the industry briefs are useful in pre-sales without any client data.
+
+## Owner decisions
+
+| # | Decision | Recommended default |
+|---|---|---|
+| V-D1 | Shape | A read-only aggregation with no new score (rules 1 and 2). An industry brief (pre-engagement) and a client page (in engagement) |
+| V-D2 | Name | "Industry Posture" inside LTM Vantage (not a new IQ accelerator, since it scores nothing) |
+| V-D3 | Sector taxonomy | One shared list with a crosswalk; keep each accelerator's existing question and map it. Add a telecom option to Sovereign IQ A3 and FinOps IQ SC-07 (context only, no score change) |
+| V-D4 | Regulation index | Derived from existing applicability rules, not hand-tagged; a `sectors` field is added only where a rule cannot express it |
+| V-D5 | Practice lead | One new agent, `industry-verticals-lead`, for briefs and cross-domain mapping; regulatory content still goes through `sovereignty-compliance-lead` and `resilience-lead` |
+| V-D6 | Client linkage | Add an `Engagement` record (V4). Without it, the client page can only match by typed client name, which is not reliable |
+| V-D7 | Order | V0, V1, V3 first (briefs usable in pre-sales), then V2 gaps, then V4 to V6 |
+| V-D8 | Market data | Published sector data only, with source, year and sample; none shown as LTM peer benchmarks |
+
+## Dependencies and risks
+
+- Counsel review (area 9) still blocks external use of any regulatory statement, as for every accelerator.
+- The portfolio review's platform blockers (hosting account, transfer instrument, pilots) apply here too.
+- This overlaps the portfolio review's Phase 3.2 "integrated CIO view" and its owner decision 4. Recommended: treat this plan as that phase, with the industry lens.
+- Resilience IQ v2 is not built; its contribution to V5 is the current engine until RQ3 onward lands.
