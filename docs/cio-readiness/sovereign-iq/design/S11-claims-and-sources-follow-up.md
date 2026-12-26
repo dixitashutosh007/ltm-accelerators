@@ -81,3 +81,31 @@ Sources read 10 Dec 2026:
 - Brennan Center Section 702 page (advocacy, updated 9 Dec 2026): https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page
 - Commission AI Act page (last update 27 Nov 2026): https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 - PIB, DPDP Rules 2025 explainer: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf
+
+## 8. Review of 26 December 2026 (overdue claims that failed CI)
+
+Four volatile claims passed their review date on 24 Dec 2026. That failed `check:repo`, the two claims tests, and the Sovereign IQ report test and its browser test, because the report checks refuse overdue claims. The failures blocked every pull request. Each claim was re-checked at the sources below; none was renewed without a fresh read. This was done at the product owner's request ("Review Sovereign claims").
+
+| Claim | Outcome | Verification | Next review |
+|---|---|---|---|
+| CLM-SOV-096 | Restated. The Commons agreed to Lords amendment 107B on 14 Dec 2026, so both Houses have agreed the text. It awaits Royal Assent and is not an Act: the Bills API shows isAct false and Royal Assent with no sitting, and no Act is on legislation.gov.uk (feed updated 23 Dec 2026). | V (Bills API) | 2027-01-08 |
+| CLM-SOV-097 | Restated to say the text is agreed and awaits Royal Assent. The agreed text has not been read, so the statement stays limited to the Bill as introduced. | S (unchanged) | 2027-01-08 |
+| CLM-SOV-103 | No reauthorisation enacted. The Congress.gov API lists public laws up to 119-164 (17 Dec 2026), and 119-165 does not exist. Laws 119-144 and 119-152 to 119-164 were read by title. The enrolled text of 119-163, a continuing appropriations and extensions act, has no FISA or Title VII provision. Now dated "as of 26 December 2026". | V (unchanged) | 2027-01-08 |
+| CLM-SOV-104 | Restated as of 26 Dec 2026. Reauthorisation was pursued in December (an NDAA vehicle, and the Lee-Wyden-Durbin amendment reported on 19 Dec 2026); none became law. Congressional actions were not read at congress.gov. | S (unchanged) | 2027-01-08 |
+
+Registry (`regimes.json`):
+- `UK_CSR_BILL` gains the 14 Dec 2026 stage, and its reason now reads "not yet law as of 26 Dec 2026; both Houses agreed its text on 14 Dec 2026 and it awaits Royal Assent".
+- The `US_FISA_702` reason is dated 26 Dec 2026.
+- `statusAsOf` and the verification `checked` dates are 2026-12-26.
+
+Still open:
+- On Royal Assent, cite the Act on legislation.gov.uk and restate the scope and penalties (CLM-SOV-097).
+- Read the 702 bills and votes on congress.gov.
+- Counsel review before external use is still required.
+
+Sources read 26 Dec 2026:
+- UK Parliament Bills API for Bill 4035: https://bills-api.parliament.uk/api/v1/Bills/4035 (also /Stages, /NewsArticles, /Publications)
+- legislation.gov.uk, UK Public General Acts 2026: https://www.legislation.gov.uk/ukpga/2026/data.feed
+- Congress.gov API, public laws of the 119th Congress: https://api.congress.gov/v3/law/119/pub/{number}
+- govinfo.gov public laws feed and law texts: https://www.govinfo.gov/rss/plaw.xml and https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm
+- Brennan Center Section 702 page (advocacy, updated 19 Dec 2026): https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page
