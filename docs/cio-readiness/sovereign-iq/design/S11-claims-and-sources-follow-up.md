@@ -81,3 +81,41 @@ Sources read 10 Dec 2026:
 - Brennan Center Section 702 page (advocacy, updated 9 Dec 2026): https://www.brennancenter.org/our-work/research-reports/section-702-foreign-intelligence-surveillance-act-fisa-2026-resource-page
 - Commission AI Act page (last update 27 Nov 2026): https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 - PIB, DPDP Rules 2025 explainer: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf
+
+## 8. Review of 26 December 2026 (overdue claims that failed CI)
+
+Four volatile claims passed their review date of 24 Dec 2026. They failed `check:repo`, the two claims tests and the Sovereign IQ report test, which returned 422 because report check R4 refuses CLM-SOV-103 and CLM-SOV-104 as overdue. The sovereignty-compliance-lead agent re-checked each claim at the sources below, and the Bills API stage list and the govinfo law feed were read again separately on the same day. No date was moved without a fresh read.
+
+| Claim | Outcome | Verification | Next review |
+|---|---|---|---|
+| CLM-SOV-096 | Corrected. On 14 Dec 2026 the Commons considered the Lords message and agreed Lords amendment 107B, so both Houses have agreed the final text. The Bill awaits Royal Assent and is not an Act (Bills API: `isAct` false, current stage "Royal Assent"; no Act on legislation.gov.uk, where the highest 2026 chapter is 31). The carry-over lapse date has been removed from the statement. | V (Bills API) | 2027-01-15 |
+| CLM-SOV-097 | Restated to say the final text has been agreed and awaits Royal Assent. The agreed text is still not read (publications.parliament.uk returns 403), so the statement stays limited to the Bill as introduced. | S (unchanged) | 2027-01-15 |
+| CLM-SOV-103 | Still accurate. No reauthorisation appears in the law lists: the govinfo feed (built 22 Dec 2026) runs to Public Law 119-162 and api.congress.gov to Public Law 119-164 (17 Dec 2026). The enrolled text of PL 119-163 (Extensions Act, 2027) has no FISA provision. The date is now "as of 26 December 2026", and the statement mentions the reported extension that awaits signature. | V (unchanged) | 2027-01-08 |
+| CLM-SOV-104 | Corrected. The FY2027 NDAA (H.R. 11244) failed a House suspension vote on 16 Dec 2026 (205-216, api.congress.gov), so the NDAA vehicle in the 10 Dec text did not pass. A six-month extension to 17 Jun 2027 is reported to have passed the House (333-88, 16 Dec) and the Senate (73-25, 20 Dec) and been sent to the President. Its bill number, text and signature are not confirmed from a primary source. | S (unchanged) | 2027-01-08 |
+
+Registry (`regimes.json`):
+- `UK_CSR_BILL`: gains the 14 Dec 2026 stage. Its citation, reason and penalty note now say the Bill has passed both Houses and awaits Royal Assent.
+- `US_FISA_702`: reason dated 26 Dec 2026, and it notes the reported extension.
+- `statusAsOf` and the verification dates of re-checked items are set to 2026-12-26. The FISA penalty line rests on CLM-SOV-102, which was not re-checked, so it keeps 2026-12-10.
+
+No control, scoring rule, golden or engine code changed.
+
+Still open:
+- Read the Royal Assent notification and the enacted Act on legislation.gov.uk, then restate CLM-SOV-097 from the enacted scope and penalty sections.
+- Read the Section 702 extension as a public law on govinfo.gov (bill number, new sunset, the 45-day DNI condition), then restate CLM-SOV-103, whose "lapsed" may become wrong at short notice, and CLM-SOV-104.
+- Get counsel review before external use.
+
+Not reachable from this environment:
+- hansard-api.parliament.uk and api.govinfo.gov: not allowed by the network policy.
+- congress.gov: returns 403.
+- publications.parliament.uk: bot challenge.
+- api.congress.gov: rate-limited at times on the demo key.
+
+Sources read 26 Dec 2026:
+- UK Parliament Bills API for Bill 4035: https://bills-api.parliament.uk/api/v1/Bills/4035 (also /Stages, /Publications, /NewsArticles), and Bill 4065 for comparison
+- legislation.gov.uk: https://www.legislation.gov.uk/ukpga/2026/data.feed and https://www.legislation.gov.uk/new/ukpga/data.feed
+- govinfo.gov public laws feed: https://www.govinfo.gov/rss/plaw.xml
+- Public Law 119-163 enrolled text: https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm
+- api.congress.gov: https://api.congress.gov/v3/law/119, https://api.congress.gov/v3/bill/119/hr/11244, https://api.congress.gov/v3/bill/119/hr/11245
+- CRS LSB11444 (mirror, still the 22 Jun 2026 version): https://www.everycrsreport.com/reports/LSB11444.html
+- News search results only, not opened, the basis for the "reported" items in CLM-SOV-104: ITV (17 Dec 2026), Daily Caller (20 Dec 2026), Fox News, The Record, ZwillGen
