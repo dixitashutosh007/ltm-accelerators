@@ -1,17 +1,29 @@
 # Counsel pack: Well-Architected IQ BFSI overlay
-Generated 2026-12-26 from commit 011af76 by `npm run build:well-architected-iq-counsel-pack`. Overlay 0.1.0, status **draft**. Engine notice review: **pending**.
+
+Generated 2026-12-26 from commit 6496f53 by `npm run build:well-architected-iq-counsel-pack`. Overlay 0.1.0, status **draft**. Engine notice review: **pending**.
+
 **Confidential: LTM internal and counsel only. Draft for legal review, not for clients.**
 
 ## How to use this pack
+
 **What it is.** Well-Architected IQ reviews a client's cloud estate across AWS, Azure, Google Cloud and OCI. For banks, insurers and other financial firms, a regulatory overlay maps the controls we assess to the regulatory clauses they help meet, in the EU, the UK, the US and Saudi Arabia. The UAE and Qatar are recorded but not assessed. The overlay never says a client complies: it says a control *helps meet* a clause, and every edition carries a "not a compliance verdict, not legal advice" notice.
+
 **Decision rules counsel is reviewing (owner decisions T1–T12 and X1–X16):**
+
 - *Raised target.* Where a binding clause asks for more than our default target of level 3, the target rises (to 4).
+
 - *Raised severity (T8, narrowed by X5).* A finding moves up one band (High can become Critical) only when the control is at level 1 or below and the mapped clause (a) belongs to a regime the client's set-up answers select, (b) binds without a condition we do not ask about, and (c) has a full fit or is marked as the control's core clause.
+
 - *Assumed regime (T6).* When a set-up answer is missing, every regime that might apply is shown and marked "assumed". An assumed regime never raises severity.
+
 - *Fit.* "Most of it" (full): the control's level-3 anchor addresses every element of the clause, within the cloud estate assessed. "Part of it" (partial): other measures are needed too.
+
 - *Scores.* The overlay never changes a pillar score; its own five controls (BFSI-01 to 05) are kept out of pillar scores.
+
 **What we ask.** For each item, reply with its id and one of: *Approve*, *Change* (with wording), or *Remove*. Section 1 holds the judgement calls; sections 2 to 7 hold the client-visible text; section 8 shows rendered client text; the annex lists every claim with its source.
+
 **Claim status codes.** V: verified against the official text. P: primary source given, article not re-read. S: secondary source only. COUNSEL: reviewed by counsel.
+
 **Release.** When counsel approves, the owner releases overlay 1.0.0 and sets the notice review to approved. Until then client editions are held as internal pilots.
 
 ## 1. Questions for counsel (judgement calls)
@@ -35,6 +47,7 @@ Generated 2026-12-26 from commit 011af76 by `npm run build:well-architected-iq-c
 | Q15 | Wording style | Are "helps meet", "Most of it / Part of it" and "Closing this helps meet:" acceptable formulations? |
 
 ## 2. Notices and framing text
+
 Shown in both editions unless stated. Text in braces is filled in at report time.
 
 | Id | Key | Where shown | Text |
@@ -56,6 +69,7 @@ Shown in both editions unless stated. Text in braces is filled in at report time
 | A15 | report.methodology | Methodology | A regulatory overlay raises targets and, for a binding clause the set-up answers select, severity; its own controls are planned like any other but kept out of the pillar scores, so scores stay comparable across industries. |
 
 ## 3. Regimes
+
 One row per regime the overlay can apply. "Applies when" uses the set-up answers; a missing answer applies the regime as assumed.
 
 | Id | Regime | Market | Grade | Applies when | Reason shown | Citation | Claims |
@@ -78,6 +92,7 @@ One row per regime the overlay can apply. "Applies when" uses the set-up answers
 | R-PCI_DSS | PCI DSS v4.0.1 | All markets | guidance or standard | cardData: yes | PCI DSS applies where cardholder data is stored, processed or transmitted. It is an industry standard, not a law: it binds through the card schemes' contracts. | PCI DSS v4.0.1 [CLM-SOV-299] | CLM-SOV-299 (V) |
 
 ## 4. Clause mappings
+
 Each row says the control *helps meet* the clause. "Raises" shows whether the row can raise severity under the X5 rule when its regime is answered. "Left out when" names set-up answers that remove the row.
 
 ### European Union: Digital Operational Resilience Act
@@ -261,6 +276,7 @@ Each row says the control *helps meet* the clause. "Raises" shows whether the ro
 | D3 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | OPS-07 The cloud estate sits in a governed landing zone | SAMA Cyber Security Framework; SAMA Rules on Outsourcing; SAMA Business Continuity Management Framework; PRA SS2/21 Outsourcing and third party risk management; Digital Operational Resilience Act | A landing zone for material workloads, in or outside the market, can need the supervisor's notice or approval first (SAMA CSF 3.4.3) |
 
 ## 6. Not assessed
+
 Listed in the coverage statement of every edition for the markets recorded.
 
 | Id | Market | What | Reason shown |
@@ -280,6 +296,7 @@ Listed in the coverage statement of every edition for the markets recorded.
 | N13 | Other Middle East and Africa | Other Middle East and Africa jurisdictions | No overlay for these markets |
 
 ## 7. Overlay controls (BFSI-01 to 05)
+
 Client-visible: title, statement, why it matters, the five maturity anchors (also the question options), and the gap and action in the roadmap.
 
 ### BFSI-01 A register of ICT third-party arrangements, cloud included, is kept and reported
@@ -378,9 +395,11 @@ Client-visible: title, statement, why it matters, the five maturity anchors (als
 | Claims | CLM-SOV-315 (V), CLM-SOV-036 (V), CLM-SOV-121 (V), CLM-SOV-286 (V), CLM-SOV-311 (V), CLM-SOV-312 (V) |
 
 ## 8. Rendered client text
+
 The text the client edition prints for reference scenarios, block by block; line breaks inside a cell are shown as " — ". Answers cycle through levels 0 to 4, so these are not real clients.
 
 ### WS25 EU bank: compliance view
+
 The banking, financial services and insurance overlay maps the controls asked in this review to the clauses they help meet. A control that helps meet a clause does not by itself meet it, and a level at or above target is not a finding of compliance. Scores are not changed by the overlay; targets rise only where a cited binding clause asks for more. The overlay's own controls are planned like any other but kept out of the pillar scores, so scores stay comparable across industries.
 
 **Regimes in scope**
@@ -452,6 +471,7 @@ Each finding is shown next to the provider framework items it relates to, for re
 - Public cloud only: on-premises, private cloud and hybrid estates are out of scope. Cloud IQ assesses those estates; Sovereign IQ assesses where data and workloads may run, in the jurisdictions it covers.
 
 ### WS27 US bank (NYDFS): compliance view
+
 The banking, financial services and insurance overlay maps the controls asked in this review to the clauses they help meet. A control that helps meet a clause does not by itself meet it, and a level at or above target is not a finding of compliance. Scores are not changed by the overlay; targets rise only where a cited binding clause asks for more. The overlay's own controls are planned like any other but kept out of the pillar scores, so scores stay comparable across industries.
 
 **Regimes in scope**
@@ -499,6 +519,7 @@ Each finding is shown next to the provider framework items it relates to, for re
 - Public cloud only: on-premises, private cloud and hybrid estates are out of scope. Cloud IQ assesses those estates; Sovereign IQ assesses where data and workloads may run, in the jurisdictions it covers.
 
 ### WS28 Saudi bank: executive brief, regulatory overlay section
+
 The banking, financial services and insurance overlay was applied for Saudi Arabia. The regimes below relate most to the findings: binding regimes selected by the set-up answers first, then guidance, standards and assumed regimes, each ranked by the severity of the findings that relate to them. A control that helps meet a clause does not by itself meet it.
 
 - SAMA Cyber Security Framework (Saudi Arabia): 6 findings relate to it, through SAMA CSF 3.3.5; SAMA CSF 3.3.14; SAMA CSF 3.3.7; SAMA CSF 3.3.9; SAMA CSF 3.4.3, 3.4.2. Most severe: Not everyone signs in centrally with phishing-resistant MFA, or long-lived user keys remain (critical).
@@ -509,6 +530,7 @@ The banking, financial services and insurance overlay was applied for Saudi Arab
 5 regimes are in scope in all. Not assessed in this edition: Data protection law: GDPR, UK GDPR, the Saudi Personal Data Protection Law, UAE Federal Decree-Law 45/2021 and Qatar Law 13/2016; CST Cloud Computing Regulatory Framework, and the National Data Management Office's data localisation rules; the SAMA IT Governance Framework; and SAMA's outsourcing rules for insurers and finance companies (the outsourcing rules applied here are for banks); Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses; Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA). Take local advice for these. The workshop report maps each clause to its control.
 
 ### WS29 UAE bank (not assessed): coverage
+
 Each finding is shown next to the provider framework items it relates to, for reference, in the appendix "Framework alignment". A finding is not a failed framework item, and an item not listed has not been assessed. The providers do not set a pass mark: AWS describes a Well-Architected review as "a constructive conversation … not an audit mechanism".
 
 **Coverage statement**
@@ -520,6 +542,7 @@ Each finding is shown next to the provider framework items it relates to, for re
 - Public cloud only: on-premises, private cloud and hybrid estates are out of scope. Cloud IQ assesses those estates; Sovereign IQ assesses where data and workloads may run, in the jurisdictions it covers.
 
 ## Annex: claims cited by the overlay
+
 Every claim the overlay cites, with the source counsel can check. Rows below V are listed first.
 
 | Claim | Status | Statement | Source | Article | Checked |

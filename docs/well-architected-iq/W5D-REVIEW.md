@@ -90,7 +90,7 @@ Recommended options are in bold. "Fix" means W5d-2 builds the change with tests;
    - E: applicability and binding judgements;
    - F: the disclaimer.
 
-   It is refreshed after W5d-2, so counsel reviews the corrected text. The pack for counsel is [counsel/W5-COUNSEL-PACK.md](counsel/W5-COUNSEL-PACK.md), generated from the overlay, notices, rendered reports and claims register by `npm run build:well-architected-iq-counsel-pack`; rebuild it after any change counsel asks for.
+   It is refreshed after W5d-2, so counsel reviews the corrected text. The pack for counsel is [counsel/W5-COUNSEL-PACK.md](counsel/W5-COUNSEL-PACK.md), generated from the overlay, notices, rendered reports and claims register by `npm run build:well-architected-iq-counsel-pack`, with a Word copy for sending ([W5-COUNSEL-PACK.docx](counsel/W5-COUNSEL-PACK.docx), `npm run build:well-architected-iq-counsel-docx`, needs pandoc); rebuild both after any change counsel asks for.
 3. **Release.** The owner releases overlay 1.0.0 once counsel approves. The draft gate then opens and client editions can be issued.
 
 ## 4. W5d-2 as built (26 Dec 2026)

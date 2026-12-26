@@ -35,7 +35,7 @@ const when = (w: Record<string, string[] | undefined>) => Object.entries(w).map(
 
 const N: Record<string, string> = (rules as any).notices;
 const L: string[] = [];
-const p = (...xs: string[]) => L.push(...xs, '');
+const p = (...xs: string[]) => xs.forEach(x => L.push(x, ''));
 
 p('# Counsel pack: Well-Architected IQ BFSI overlay',
   `Generated ${DATE} from commit ${commit} by \`npm run build:well-architected-iq-counsel-pack\`. Overlay ${BFSI.overlayVersion}, status **${BFSI.status}**. Engine notice review: **${N.counselReview}**.`,
