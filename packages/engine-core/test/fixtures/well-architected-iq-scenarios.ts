@@ -32,7 +32,11 @@ export const BFSI_SCENARIOS: Record<string, WaiqInput> = {
   'WS26 UK insurer, PRA supervised, card data not answered': cycle({ ...BANK, industry: 'bfsi', regions: ['uk'], bfsi: { entityTypes: ['insurer'], supervisors: ['pra'] } }),
   'WS27 US bank, NYDFS supervised, AWS and Azure': cycle({ ...BANK, clouds: ['aws', 'azure'], industry: 'bfsi', regions: ['us'], bfsi: { entityTypes: ['bank'], supervisors: ['nydfs'], cardData: 'no' } }),
   'WS28 Saudi bank, SAMA supervised, executive brief': cycle({ ...BANK, mode: 'executive', industry: 'bfsi', regions: ['sa'], bfsi: { entityTypes: ['bank'], supervisors: ['sama'] } }),
-  'WS29 UAE bank, a market the overlay does not assess': cycle({ ...BANK, industry: 'bfsi', regions: ['ae'], bfsi: { entityTypes: ['bank'], supervisors: ['cbuae'] } })
+  'WS29 UAE bank, a market the overlay does not assess': cycle({ ...BANK, industry: 'bfsi', regions: ['ae'], bfsi: { entityTypes: ['bank'], supervisors: ['cbuae'] } }),
+  // W5d CL16: BFSI-03 and BFSI-05 below target for an EU bank, so the Art. 24 raise (never Art. 26) and the incident deadlines are pinned.
+  'WS30 EU bank, penetration testing and incident reporting at level 1': build(
+    { ...BANK, industry: 'bfsi', regions: ['eu'], bfsi: { entityTypes: ['bank'], supervisors: ['ecb_nca'], cardData: 'no', doraScope: 'full' } },
+    qid => at(qid, qid === 'BFSI-03-Q1' || qid === 'BFSI-05-Q1' ? 1 : 3))
 };
 
 export const MIXED = [2, 3, 1, 4, 0, 2, 3, 2];

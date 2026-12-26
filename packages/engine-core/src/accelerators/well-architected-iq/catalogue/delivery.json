@@ -382,7 +382,7 @@
       "kpi": "Share of critical workloads with agreed recovery objectives",
       "risk": "Objectives are set by IT alone and do not reflect business impact",
       "decision": "Agree recovery objectives for every critical workload with the business",
-      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "offering": "OFF.RES.ASSESS",
       "unknownAction": "Find out which workloads are critical and what recovery the business expects"
     },
     {
@@ -429,7 +429,7 @@
       "kpi": "Share of critical workloads whose last test met their objectives",
       "risk": "The test is scoped down until it no longer proves recovery",
       "decision": "Run an end-to-end disaster recovery test against the objectives every year",
-      "offering": "OFF.CLOUD.WAR_DEEP_DIVE",
+      "offering": "OFF.RES.ASSESS",
       "unknownAction": "Find out when disaster recovery was last tested and what it showed",
       "interimAction": "Run a baseline disaster recovery test of the recovery you have today, for the most critical workload, and record what it achieved"
     },

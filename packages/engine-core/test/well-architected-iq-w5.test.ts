@@ -61,7 +61,7 @@ describe('W5b overlay file', () => {
       expect(reg.has(r.regime), r.regime).toBe(true);
       if (['SA', 'EU_EBA', 'US_INTERAGENCY'].some(p => r.regime.startsWith(p))) expect(reg.get(r.regime).assessedBy, r.regime).toEqual(['well-architected-iq']);
     }
-    expect(BFSI.regimes.filter(x => x.source === 'overlay').map(x => x.regime)).toEqual(['PCI_DSS']);
+    expect(BFSI.regimes.filter(x => x.source === 'overlay').map(x => x.regime)).toEqual(['US_BANK_INCIDENT', 'PCI_DSS']);
   });
 
   it('is a draft until the W5d review and counsel (T10), and an applied overlay says so', () => {
@@ -128,7 +128,9 @@ describe('W5b targets, controls and regimes', () => {
 
   it('narrows regimes by entity type and supervisor, and applies every regime for a market when not known, marked assumed (T6)', () => {
     const names = (s: WaiqSetup) => resolveOverlay(s)!.regimes.map(r => `${r.regime}:${r.basis}`);
-    expect(names(base({ industry: 'bfsi', regions: ['uk'], bfsi: { supervisors: ['fca'] } }))).toEqual(['UK_OPRES:answered', 'PCI_DSS:assumed']);
+    // W5d S21: an FCA-only firm may sit outside SYSC 15A, so UK operational resilience is assumed until it confirms scope.
+    expect(names(base({ industry: 'bfsi', regions: ['uk'], bfsi: { supervisors: ['fca'] } }))).toEqual(['UK_OPRES:assumed', 'PCI_DSS:assumed']);
+    expect(names(base({ industry: 'bfsi', regions: ['uk'], bfsi: { supervisors: ['pra', 'fca'], cardData: 'no' } }))).toEqual(['UK_OPRES:answered', 'UK_PRA_SS2_21:answered']);
     expect(names(base({ industry: 'bfsi', regions: ['uk'], bfsi: { supervisors: ['unknown'] } }))).toEqual(['UK_OPRES:assumed', 'UK_PRA_SS2_21:assumed', 'PCI_DSS:assumed']);
     expect(names(base({ industry: 'bfsi', regions: ['eu'], bfsi: { entityTypes: ['insurer'], cardData: 'no' } }))).toEqual(['EU_DORA:answered']);
     expect(names(base({ industry: 'bfsi', regions: ['sa'], bfsi: { entityTypes: ['insurer'], supervisors: ['sama'], cardData: 'no' } })))
@@ -164,7 +166,7 @@ describe('W5b findings and severity (T8)', () => {
         if (f.severityRaised) {
           expect(f.answer, `${name} ${f.control}`).toBe('level');
           expect(f.level, `${name} ${f.control}`).toBeLessThanOrEqual(1);
-          expect(f.regulatory!.some(x => x.binding), `${name} ${f.control}`).toBe(true);
+          expect(f.regulatory!.some(x => x.raises && x.binding && x.basis === 'answered' && !x.condition), `${name} ${f.control}`).toBe(true);
           if (p && p.target === f.target) expect(f.severityRaised.from, `${name} ${f.control}`).toBe(p.severity);
         } else if (p && p.target === f.target) expect(f.severity, `${name} ${f.control}`).toBe(p.severity);
       }
@@ -174,10 +176,21 @@ describe('W5b findings and severity (T8)', () => {
     const f = g.findings.find(x => x.control === 'BFSI-01')!;
     expect(f.regulatory!.every(x => !x.binding)).toBe(true);
     expect(f.severityRaised).toBeUndefined();
-    // T8 fires: OPS-01 at level 1, mapped to NYDFS 500.13 (binding), rises from High to Critical; at level 2 it does not.
-    const ny = (lvl: number) => run(build(US_NYDFS.setup, qid => at(qid, qid === 'OPS-01-Q1' ? lvl : 3))).findings.find(x => x.control === 'OPS-01')!;
-    expect([ny(1).severity, ny(1).severityRaised]).toEqual(['Critical', { from: 'High', regimes: ['US_NYDFS_500'] }]);
-    expect([ny(2).severity, ny(2).severityRaised]).toEqual(['Medium', undefined]);
+    // W5d X5: a partial fit does not raise. OPS-01 at level 1 maps only to NYDFS 500.13 (partial), so it stays High.
+    const ny = (control: string, lvl: number, setup = US_NYDFS.setup) => run(build(setup, qid => at(qid, qid === `${control}-Q1` ? lvl : 3))).findings.find(x => x.control === control)!;
+    expect([ny('OPS-01', 1).severity, ny('OPS-01', 1).severityRaised]).toEqual(['High', undefined]);
+    // T8 fires on a full, binding, answered clause: BFSI-05 at level 1 under NYDFS 500.17(a).
+    const b5 = ny('BFSI-05', 1);
+    expect(b5.severityRaised?.regimes).toContain('US_NYDFS_500');
+    expect(b5.severity).toBe('Critical');
+    expect(ny('BFSI-05', 2).severityRaised).toBeUndefined();
+    // An assumed regime never raises: the same answer with the supervisor not known.
+    const unknownSup = { ...US_NYDFS.setup, bfsi: { ...US_NYDFS.setup.bfsi, supervisors: ['unknown'] } } as WaiqSetup;
+    expect(ny('BFSI-05', 1, unknownSup).severityRaised).toBeUndefined();
+    // DORA Art. 26 binds only entities identified for TLPT: an EU bank's BFSI-03 is raised through Art. 24, never Art. 26.
+    const tl = ny('BFSI-03', 1, EU_BANK.setup);
+    expect(tl.regulatory!.filter(x => x.raises).map(x => x.clause)).toEqual(['DORA Art. 24(4), 24(6), 25(1)']);
+    expect(tl.regulatory!.find(x => x.clause === 'DORA Art. 26')!.condition).toMatch(/identified/);
   });
 
   it('plans overlay findings with their own delivery records, and BFSI-04 waits for the register', () => {
@@ -245,7 +258,7 @@ describe('W5c report: compliance view, executive version, backlog column, gates'
     const rows = tables(s).flatMap(t => t.rows);
     const inScope = new Set(r.overlay!.regimes.map(g => g.regime));
     expect(rows).toHaveLength(BFSI.mappings.filter(m => inScope.has(m.regime) && r.controls.some(c => c.id === m.control)).length);
-    expect(tables(s)[0].head).toEqual(['Clause: what the control helps meet', 'Control', 'Level against target', 'Fit', 'Claims']);
+    expect(tables(s)[0].head).toEqual(['Clause: what the control helps meet', 'Control', 'Level against target', 'How much of the clause the control addresses', 'Claims']);
     expect(textOf(s)).toMatch(/does not by itself meet it/);
     expect(textOf(s)).toMatch(/CLM-SOV-038 \(V\)/);
     expect(textOf(s)).toMatch(/2 of 4/); // REL-04 at level 2 against its raised target of 4
@@ -255,7 +268,7 @@ describe('W5c report: compliance view, executive version, backlog column, gates'
   it('the client edition keeps the compliance view but drops control ids and the claims column', () => {
     const { d } = doc(EU_BANK, 'client');
     const s = section(d, 'compliance')!;
-    expect(tables(s)[0].head).toEqual(['Clause: what the control helps meet', 'Control', 'Level against target', 'Fit']);
+    expect(tables(s)[0].head).toEqual(['Clause: what the control helps meet', 'Control', 'Level against target', 'How much of the clause the control addresses']);
     expect(textOf(s)).not.toMatch(/\b(?:BFSI|REL|SEC|OPS)-\d{2}\b|CLM-SOV-\d{3} \(/);
     expect(reportText(d)).not.toMatch(/\bBFSI-\d{2}\b/);
   });
@@ -312,16 +325,55 @@ describe('W5c report: compliance view, executive version, backlog column, gates'
     expect(clientIssueBlockers(run(UAE_BANK)).some(x => /overlay/.test(x))).toBe(false);
   });
 
+  it('WS30: an EU bank with BFSI-03 and BFSI-05 at level 1 is raised through DORA Art. 24-25 and Art. 18-19, never Art. 26 (W5d CL16)', () => {
+    const r = run(S('WS30'));
+    const f = (id: string) => r.findings.find(x => x.control === id)!;
+    expect(f('BFSI-03').severityRaised?.regimes).toEqual(['EU_DORA']);
+    expect(f('BFSI-03').regulatory!.filter(x => x.raises).map(x => x.clause)).toEqual(['DORA Art. 24(4), 24(6), 25(1)']);
+    expect(f('BFSI-05').severityRaised?.regimes).toEqual(['EU_DORA']);
+    expect(f('BFSI-05').regulatory!.map(x => x.clause)).toContain('DORA Art. 18-19; Delegated Regulations (EU) 2024/1772 and 2025/301 Art. 5');
+  });
+
+  it('never says "recorded but is not assessed here" in any edition once an overlay applies (W5d X1)', () => {
+    for (const [name, i] of Object.entries(BFSI_SCENARIOS)) {
+      const r = run(i);
+      if (!r.overlay?.applied) continue;
+      for (const view of ['client', 'consultant'] as const) expect(reportText(wellArchitectedIqReport(r, { ...opts, view })), `${name} ${view}`).not.toMatch(/recorded but is not assessed here/);
+    }
+  });
+
+  it('leaves out DORA Art. 11-12 mappings and the REL-04 raise for the simplified framework (W5d R9)', () => {
+    const s = (doraScope: string) => run(build({ ...base({ industry: 'bfsi', regions: ['eu'] }), bfsi: { entityTypes: ['investment'], supervisors: ['ecb_nca'], cardData: 'no', doraScope } }, qid => at(qid, 2)));
+    const full = s('full'), simple = s('simplified');
+    expect(full.controls.find(c => c.id === 'REL-04')!.target).toBe(4);
+    expect(simple.controls.find(c => c.id === 'REL-04')!.target).toBe(3);
+    expect(simple.findings.flatMap(x => x.regulatory ?? []).some(x => /Art\. 1[12]\(|RTS/.test(x.clause))).toBe(false);
+  });
+
+  it('applies the FTC Safeguards Rule only for an FTC firm, and the 36-hour bank notice for a bank (W5d X4, S9)', () => {
+    const regs = (bfsi: any) => resolveOverlay(base({ industry: 'bfsi', regions: ['us'], bfsi: { cardData: 'no', secRegistrant: 'no', ...bfsi } }))!.regimes.map(g => g.regime);
+    expect(regs({ entityTypes: ['bank'], supervisors: ['us_banking'] })).toEqual(['US_INTERAGENCY_TPRM', 'US_BANK_INCIDENT']);
+    expect(regs({ entityTypes: ['other'], supervisors: ['ftc'] })).toEqual(['US_GLBA']);
+    expect(regs({ entityTypes: ['bank'], supervisors: ['us_banking'], secRegistrant: 'yes' })).toContain('US_SEC_CYBER');
+  });
+
+  it('makes REL-11 wait for the supervisor gate (BFSI-04) under SAMA (W5d X8)', () => {
+    const r = run(build(SA_BANK.setup, qid => at(qid, qid === 'BFSI-04-Q1' || qid === 'REL-11-Q1' ? 1 : 3)));
+    const i = r.delivery.items.find(x => x.control === 'REL-11');
+    if (i) expect(i.after).toContain('BFSI-04@aws');
+  });
+
   it('names in the Sovereign IQ route only the regimes Sovereign IQ assesses', () => {
     const reason = (i: WaiqInput) => run(i).delivery.routes.find(x => x.id === 'REF.SOVEREIGN_IQ')!.reason;
-    expect(reason(EU_BANK)).toBe('Sovereign IQ assesses data sovereignty and, in depth beyond the clauses mapped here, these regimes: Digital Operational Resilience Act.');
+    expect(reason(EU_BANK)).toBe('Sovereign IQ assesses data sovereignty and, in depth beyond the clauses mapped here, these regimes: DORA ICT third-party risk.');
+    expect(run(EU_BANK).delivery.routes.find(x => x.id === 'REF.RESILIENCE_IQ')!.reason).toMatch(/DORA ICT business continuity and digital operational resilience testing\.$/);
     expect(reason(SA_BANK)).toMatch(/the regimes applied here are not among them/);
     expect(reason(SA_BANK)).not.toMatch(/SAMA/);
   });
 
   it('names in the GCC notice only the markets neither Sovereign IQ nor the overlay covers', () => {
     const gcc = (regions: WaiqSetup['regions'] & {}) => run(cycle(base({ industry: 'bfsi', regions }))).notices.find(n => n.id === 'gcc-not-covered')?.text;
-    expect(gcc(['sa', 'ae', 'qa', 'mea-other'])).toBe('Sovereign IQ does not yet cover the United Arab Emirates, Qatar and other Middle East and Africa jurisdictions. For these markets, take local legal advice.');
+    expect(gcc(['sa', 'ae', 'qa', 'mea-other'])).toBe('Sovereign IQ does not yet cover the United Arab Emirates, Qatar and other Middle East and Africa jurisdictions. Take local legal advice for these markets.');
     expect(gcc(['sa'])).toBeUndefined();
     expect(run(cycle(base({ industry: 'healthcare', regions: ['sa'] }))).notices.find(n => n.id === 'gcc-not-covered')!.text).toMatch(/^Sovereign IQ does not yet cover Saudi Arabia\./);
   });

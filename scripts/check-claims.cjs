@@ -113,6 +113,16 @@ function checkClaims({ today = new Date().toISOString().slice(0, 10), register: 
     if (text === null) continue;
     for (const re of BANNED) { const m = text.match(re); if (m) fail('language', `${f}: banned phrase "${m[0]}"`); }
   }
+  // W5d X16: every claim an overlay cites is tagged for Well-Architected IQ, so its review owner sees it.
+  const byId = new Map((register.claims || []).map(c => [c.id, c]));
+  for (const f of WAIQ_OVERLAYS) {
+    const text = fileText(f);
+    if (text === null) continue;
+    for (const ref of new Set(text.match(refRe) || [])) {
+      const c = byId.get(ref);
+      if (c && !(c.accelerators || []).includes('well-architected-iq')) fail('tag', `${f} cites ${ref}, which is not tagged well-architected-iq`);
+    }
+  }
   for (const f of [...WAIQ_CATALOGUE, ...WAIQ_OVERLAYS, WAIQ_RULES]) {
     const text = fileText(f);
     if (text === null) continue;

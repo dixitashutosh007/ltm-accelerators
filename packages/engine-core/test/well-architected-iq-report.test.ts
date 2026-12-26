@@ -201,7 +201,7 @@ describe('Well-Architected IQ report: rules', () => {
     const ws4 = RESULTS['WS4 executive mode, estate, GCC bank'];
     expect(ws4.delivery.routes.map(x => x.id)).toContain('REF.SOVEREIGN_IQ');
     // Saudi Arabia is covered by the overlay (W5b); the UAE is not, so the notice names only the UAE (W5c).
-    expect(docText(build(ws4, 'client'))).toMatch(/Sovereign IQ does not yet cover the United Arab Emirates\. For these markets/);
+    expect(docText(build(ws4, 'client'))).toMatch(/Sovereign IQ does not yet cover the United Arab Emirates\. Take local legal advice for this market/);
     expect(RESULTS['WS16 crawl FinOps estate split 90/10'].delivery.routes.map(x => x.id)).toContain('REF.FINOPS_IQ');
   });
 

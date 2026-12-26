@@ -301,10 +301,19 @@
       return h('fieldset', { id: 'bfsi-setup', hidden: true }, h('legend', null, 'Banking, financial services and insurance'),
         h('p', { class: 'hint small' }, 'Used to choose the regimes. Leave a question blank, or choose Not known, and every regime for the market is applied and marked as assumed.'),
         h('p', { class: 'small' }, 'Entity type'), checks('bfsiEntity', map(o.setup.entityTypes)),
-        h('p', { class: 'small' }, 'Supervisors'), checks('bfsiSupervisor', map(o.setup.supervisors)),
-        h('p', { class: 'small' }, 'Card data in the cloud'), h('div', { class: 'choice-row' }, [{ id: '', label: 'Not answered' }].concat(o.setup.cardData).map(function (x) {
-          return h('label', null, h('input', { type: 'radio', name: 'bfsiCard', value: x.id, checked: x.id === '' }), x.label);
-        })));
+        h('p', { class: 'small' }, 'Supervisors'), h('p', { class: 'hint small' }, 'Only the supervisors of the markets ticked above are shown.'),
+        // W5d X16: each supervisor carries its market, so the list follows the markets ticked.
+        h('div', { class: 'choice-row', id: 'bfsi-supervisors' }, o.setup.supervisors.map(function (x) {
+          return h('label', { 'data-market': x.market || '' }, h('input', { type: 'checkbox', name: 'bfsiSupervisor', value: x.id }), x.label);
+        })),
+        bfsiRadios('Card data in the cloud', 'bfsiCard', o.setup.cardData),
+        o.setup.secRegistrant ? bfsiRadios('United States: is the firm an SEC registrant (listed, or files Exchange Act reports)?', 'bfsiSecRegistrant', o.setup.secRegistrant, 'us') : null,
+        o.setup.doraScope ? bfsiRadios('European Union: which DORA framework applies?', 'bfsiDoraScope', o.setup.doraScope, 'eu') : null);
+    };
+    var bfsiRadios = function (label, name, options, market) {
+      return h('div', { 'data-market': market || '' }, h('p', { class: 'small' }, label), h('div', { class: 'choice-row' }, [{ id: '', label: 'Not answered' }].concat(options).map(function (x) {
+        return h('label', null, h('input', { type: 'radio', name: name, value: x.id, checked: x.id === '' }), x.label);
+      })));
     };
     var checks = function (name, map) {
       return h('div', { class: 'choice-row' }, Object.keys(map).map(function (k) { return h('label', null, h('input', { type: 'checkbox', name: name, value: k }), map[k]); }));
@@ -331,7 +340,7 @@
         h('p', { class: 'hint' }, 'Banking, financial services and insurance applies an overlay in the EU, the UK, the US and Saudi Arabia (draft). Other industries are recorded only.'),
         h('select', { id: 'industry', name: 'industry', onchange: function (e) { var b = document.getElementById('bfsi-setup'); if (b) b.hidden = e.target.value !== 'bfsi'; } },
           h('option', { value: '' }, 'Not recorded'), Object.keys(INDUSTRY).map(function (k) { return h('option', { value: k }, INDUSTRY[k]); }))),
-      h('fieldset', null, h('legend', null, 'Markets'), checks('regions', REGION)),
+      h('fieldset', { onchange: function () { syncBfsiMarkets(form); } }, h('legend', null, 'Markets'), checks('regions', REGION)),
       bfsiSetup(),
       h('div', { id: 'setup-errors' }),
       h('div', { class: 'actions' },
@@ -339,6 +348,7 @@
         h('label', { class: 'btn', for: 'load-file' }, 'Load from file'),
         h('input', { type: 'file', id: 'load-file', accept: 'application/json,.json', class: 'visually-hidden', onchange: loadFile }))
     ]);
+    syncBfsiMarkets(form);
     append(app, [
       h('h1', { id: 'setup-h', tabindex: '-1' }, 'Well-Architected IQ'),
       h('p', { class: 'muted' }, 'Cloud posture review across AWS, Microsoft Azure, Google Cloud and Oracle Cloud: eight pillars, scored 0 to 4 with a separate confidence rating. Catalogue ' + schema.catalogueVersion + ' (' + schema.catalogueStatus + ').'),
@@ -391,7 +401,21 @@
     if (fd.getAll('bfsiEntity').length) b.entityTypes = fd.getAll('bfsiEntity');
     if (sup.length) b.supervisors = sup;
     if (fd.get('bfsiCard')) b.cardData = fd.get('bfsiCard');
+    if (fd.get('bfsiSecRegistrant')) b.secRegistrant = fd.get('bfsiSecRegistrant');
+    if (fd.get('bfsiDoraScope')) b.doraScope = fd.get('bfsiDoraScope');
     return b;
+  }
+
+  /** Shows the BFSI supervisors and questions of the ticked markets only; a hidden answer is cleared (W5d X16). */
+  function syncBfsiMarkets(form) {
+    var ticked = Array.prototype.map.call(form.querySelectorAll('input[name="regions"]:checked'), function (x) { return x.value; });
+    Array.prototype.forEach.call(form.querySelectorAll('#bfsi-setup [data-market]'), function (el) {
+      var m = el.getAttribute('data-market');
+      var show = !m || m === 'all' || ticked.indexOf(m) >= 0;
+      el.hidden = !show;
+      el.style.display = show ? '' : 'none';
+      if (!show) Array.prototype.forEach.call(el.querySelectorAll('input'), function (i) { if (i.type === 'checkbox') i.checked = false; else i.checked = i.value === ''; });
+    });
   }
 
   function errorList(title, items) {
@@ -695,7 +719,8 @@
               f.spendShare !== null && SPEND_PILLARS.indexOf(f.pillar) >= 0 ? h('div', { class: 'small' }, 'Affects ' + shareText(f.spendShare) + ' of cloud spend') : null,
               f.alsoCovers.length ? h('div', { class: 'small' }, 'Also covers ' + controlNames(f.alsoCovers)) : null,
               f.flags.length ? h('div', { class: 'small text-error' }, f.flags.map(function (x) { return x === 'recovery-capability-gap' ? 'Recovery capability gap' : x; }).join(', ')) : null,
-              f.regulatory && f.regulatory.length ? h('div', { class: 'small' }, 'Helps meet: ' + f.regulatory.map(function (x) { return x.clause; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).join('; ') + (f.severityRaised ? ' (severity raised: binding clause)' : '')) : null,
+              f.overlay ? h('div', { class: 'small muted' }, 'Regulatory overlay control, not in the pillar score') : null,
+              f.regulatory && f.regulatory.length ? h('div', { class: 'small' }, 'Closing this helps meet: ' + f.regulatory.map(function (x) { return x.clause; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).join('; ') + (f.severityRaised ? ' (severity raised: binding clause)' : '')) : null,
               f.cloudData ? h('div', { class: 'small cloud-note' }, f.cloudData) : null),
             h('td', { class: 'small' }, f.today,
               f.followUps.map(function (x) { return h('div', { class: 'muted' }, x.text + ' ' + x.answer); })),

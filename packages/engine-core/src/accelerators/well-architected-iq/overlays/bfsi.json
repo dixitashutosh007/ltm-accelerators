@@ -2,7 +2,7 @@
   "overlayVersion": "0.1.0",
   "status": "draft",
   "statusAsOf": "2026-12-25",
-  "note": "W5b (W5-DESIGN.md, decisions T1-T12 accepted 23 Dec 2026). Regimes are records in the shared Sovereign IQ registry (T1), except PCI DSS, which is an industry standard held here. Mappings say a control helps meet a clause, never that it meets it (principle 3). Draft until the W5d review and counsel's review of the regulatory text (T10).",
+  "note": "W5b, revised in W5d-2 (W5-DESIGN.md, decisions T1-T12 accepted 23 Dec 2026; W5D-REVIEW.md, decisions X1-X16 accepted 25 Dec 2026). Regimes are records in the shared Sovereign IQ registry (T1), except PCI DSS, an industry standard, and the US banking incident notice rule, which are held here. Mappings say a control helps meet a clause, never that it meets it (principle 3). A 'full' fit means the control's level-3 anchor addresses every element of the cited clause, within the cloud estate assessed (X10); 'partial' means it addresses part of it. Severity rises (T8) only for a clause that binds, binds without a condition the set-up does not ask, and has a full fit or is marked as the control's core clause ('raises'), and only when the set-up answers select the regime (X5). Draft until counsel's review of the regulatory text (T10).",
   "industry": "bfsi",
   "regions": [
     "eu",
@@ -67,7 +67,7 @@
       },
       {
         "id": "sec",
-        "label": "Securities and Exchange Commission",
+        "label": "SEC (broker-dealer, adviser or exchange)",
         "market": "us"
       },
       {
@@ -109,6 +109,38 @@
         "id": "unknown",
         "label": "Not known"
       }
+    ],
+    "secRegistrant": [
+      {
+        "id": "yes",
+        "label": "Yes: listed, or files Exchange Act reports"
+      },
+      {
+        "id": "no",
+        "label": "No"
+      },
+      {
+        "id": "unknown",
+        "label": "Not known"
+      }
+    ],
+    "doraScope": [
+      {
+        "id": "full",
+        "label": "Full DORA framework"
+      },
+      {
+        "id": "simplified",
+        "label": "Simplified framework (DORA Art. 16)"
+      },
+      {
+        "id": "micro",
+        "label": "Microenterprise"
+      },
+      {
+        "id": "unknown",
+        "label": "Not known"
+      }
     ]
   },
   "regimes": [
@@ -118,11 +150,17 @@
       "source": "registry",
       "binding": true,
       "appliesWhen": {},
-      "reason": "DORA applies to EU financial entities, including banks, insurers, investment firms, payment and e-money institutions and market infrastructures.",
+      "reason": "DORA applies to EU financial entities, including banks, insurers, investment firms, payment and e-money institutions and market infrastructures. Confirm the entity is within Art. 2(1) and not excluded by Art. 2(3), such as smaller insurers outside Solvency II.",
       "claims": [
         "CLM-SOV-033",
         "CLM-SOV-034"
-      ]
+      ],
+      "assumeIfOnly": {
+        "entityTypes": [
+          "other"
+        ],
+        "because": "the entity type 'other' may fall outside DORA Art. 2"
+      }
     },
     {
       "regime": "EU_EBA_TPRM",
@@ -136,10 +174,11 @@
           "payment"
         ]
       },
-      "reason": "EBA guidelines for non-ICT third parties of banks, investment firms and payment institutions; not yet applicable.",
+      "reason": "Not yet applicable: EBA guidelines for non-ICT third parties of banks, investment firms and payment institutions, shown for planning. Until they apply, the 2019 EBA Guidelines on outsourcing arrangements cover non-ICT outsourcing; ICT and cloud fall under DORA.",
       "claims": [
         "CLM-SOV-293"
-      ]
+      ],
+      "pending": true
     },
     {
       "regime": "UK_OPRES",
@@ -156,7 +195,13 @@
       "claims": [
         "CLM-SOV-085",
         "CLM-SOV-086"
-      ]
+      ],
+      "assumeIfOnly": {
+        "supervisors": [
+          "fca"
+        ],
+        "because": "only the FCA was named; confirm the firm is in SYSC 15A scope"
+      }
     },
     {
       "regime": "UK_PRA_SS2_21",
@@ -194,11 +239,15 @@
       "market": "us",
       "source": "registry",
       "binding": true,
-      "appliesWhen": {},
-      "reason": "GLBA applies to US financial institutions; the FTC Safeguards Rule to non-bank financial institutions.",
+      "appliesWhen": {
+        "supervisors": [
+          "ftc"
+        ]
+      },
+      "reason": "The FTC Safeguards Rule applies to non-bank financial institutions under FTC jurisdiction (16 CFR 314.1(b)); banks follow the banking agencies' information security guidelines, which are not assessed in this edition.",
       "claims": [
         "CLM-SOV-117",
-        "CLM-SOV-118"
+        "CLM-SOV-312"
       ]
     },
     {
@@ -220,16 +269,39 @@
       ]
     },
     {
+      "regime": "US_BANK_INCIDENT",
+      "market": "us",
+      "source": "overlay",
+      "binding": true,
+      "appliesWhen": {
+        "entityTypes": [
+          "bank"
+        ],
+        "supervisors": [
+          "us_banking"
+        ]
+      },
+      "reason": "The banking agencies' computer-security incident notification rule applies to banking organisations supervised by the OCC, the Federal Reserve or the FDIC.",
+      "name": "Computer-security incident notification rule (OCC, Federal Reserve, FDIC)",
+      "citation": {
+        "text": "12 CFR 53.3, 225.302 and 304.23 [CLM-SOV-311]",
+        "url": "https://www.govinfo.gov/link/cfr/12/53?link-type=pdf&sectionnum=3&year=mostrecent"
+      },
+      "claims": [
+        "CLM-SOV-311"
+      ]
+    },
+    {
       "regime": "US_SEC_CYBER",
       "market": "us",
       "source": "registry",
       "binding": true,
       "appliesWhen": {
-        "supervisors": [
-          "sec"
+        "secRegistrant": [
+          "yes"
         ]
       },
-      "reason": "SEC cybersecurity disclosure rules apply to SEC registrants.",
+      "reason": "SEC cybersecurity disclosure rules apply to SEC registrants: listed companies and others filing Exchange Act reports.",
       "claims": [
         "CLM-SOV-126"
       ]
@@ -337,7 +409,7 @@
           "yes"
         ]
       },
-      "reason": "PCI DSS applies where cardholder data is stored, processed or transmitted; it is an industry standard, not a law.",
+      "reason": "PCI DSS applies where cardholder data is stored, processed or transmitted. It is an industry standard, not a law: it binds through the card schemes' contracts.",
       "name": "PCI DSS v4.0.1",
       "citation": {
         "text": "PCI DSS v4.0.1 [CLM-SOV-299]",
@@ -350,18 +422,38 @@
   ],
   "notAssessed": [
     {
+      "market": "eu",
+      "what": "EBA Guidelines on outsourcing arrangements (2019) for non-ICT outsourcing, and the ECB Guide on outsourcing cloud services for significant institutions",
+      "reason": "The 2019 guidelines apply until the 2026 third-party risk guidelines do; ICT and cloud arrangements fall under DORA. The ECB guide was not read at the primary source in this edition"
+    },
+    {
+      "market": "eu",
+      "what": "DORA Art. 11-12 for entities under the simplified framework (Art. 16), and Art. 11(6) and 12(4) duties for microenterprises",
+      "reason": "Left out when the set-up says so; when it is not answered, the full framework is assumed"
+    },
+    {
+      "market": "uk",
+      "what": "PRA and FCA operational incident and material third-party reporting (PRA PS7/26, FCA PS26/2)",
+      "reason": "Applies from 18 March 2027; to be mapped to BFSI-04 and BFSI-05 in the next overlay version"
+    },
+    {
+      "market": "all",
+      "what": "Data protection law: GDPR, UK GDPR, the Saudi Personal Data Protection Law, UAE Federal Decree-Law 45/2021 and Qatar Law 13/2016",
+      "reason": "GDPR and UK GDPR are assessed in Sovereign IQ; the Saudi, UAE and Qatar laws are not covered in this edition"
+    },
+    {
       "market": "ae",
-      "what": "Central Bank of the UAE rules (outsourcing, business continuity, technology risk) and the UAE Information Assurance Regulation",
+      "what": "Central Bank of the UAE rules (outsourcing, business continuity, technology risk) and the UAE Information Assurance Regulation; PCI DSS is also not applied for a client recorded only in these markets",
       "reason": "The regulators' rulebooks could not be read at the primary source in this edition"
     },
     {
       "market": "qa",
-      "what": "Qatar Central Bank circulars on cloud, outsourcing and technology risk, and the National Information Assurance Standard",
+      "what": "Qatar Central Bank circulars on cloud, outsourcing and technology risk, and the National Information Assurance Standard; PCI DSS is also not applied for a client recorded only in these markets",
       "reason": "The regulators' sites could not be read at the primary source in this edition"
     },
     {
       "market": "sa",
-      "what": "CST Cloud Computing Regulatory Framework, and the National Data Management Office's data localisation rules",
+      "what": "CST Cloud Computing Regulatory Framework, and the National Data Management Office's data localisation rules; the SAMA IT Governance Framework; and SAMA's outsourcing rules for insurers and finance companies (the outsourcing rules applied here are for banks)",
       "reason": "Not read at the primary source in this edition"
     },
     {
@@ -371,13 +463,13 @@
     },
     {
       "market": "us",
-      "what": "FFIEC IT Examination Handbook",
-      "reason": "Could not be read at the primary source in this edition"
+      "what": "FFIEC IT Examination Handbook; the banking agencies' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents); and Regulation S-P as amended in 2024",
+      "reason": "Not read at the primary source in this edition; the FTC Safeguards Rule is applied to non-bank firms only"
     },
     {
       "market": "eu",
       "what": "NIS2 for financial entities (DORA applies as the more specific law)",
-      "reason": "DORA is lex specialis for financial entities in scope"
+      "reason": "DORA is lex specialis for financial entities in scope (DORA Art. 1(2) and recital 16)"
     },
     {
       "market": "all",
@@ -407,6 +499,17 @@
       ]
     },
     {
+      "control": "BFSI-04",
+      "regime": "EU_DORA",
+      "clause": "DORA Art. 28(3), last subparagraph",
+      "helps": "Informing the competent authority in a timely manner about any planned contractual arrangement for ICT services supporting critical or important functions",
+      "fit": "full",
+      "raises": true,
+      "claims": [
+        "CLM-SOV-314"
+      ]
+    },
+    {
       "control": "REL-10",
       "regime": "EU_DORA",
       "clause": "DORA Art. 28(8), Art. 29",
@@ -416,13 +519,14 @@
         "CLM-SOV-039",
         "CLM-SOV-040",
         "CLM-RES-052"
-      ]
+      ],
+      "raises": true
     },
     {
       "control": "OPS-02",
       "regime": "EU_DORA",
       "clause": "DORA Art. 30(2)-(3)",
-      "helps": "Key contractual provisions with ICT third-party providers, including access, audit and termination",
+      "helps": "Contractual provisions with ICT third-party providers: data locations, access to and return of data, and termination rights; for critical or important functions also audit rights and exit strategies",
       "fit": "partial",
       "claims": [
         "CLM-SOV-041"
@@ -433,22 +537,32 @@
       "regime": "EU_DORA",
       "clause": "DORA Art. 11(5), Art. 12(6)",
       "helps": "Business impact analysis, and recovery time and point objectives set by criticality of each function",
-      "fit": "full",
+      "fit": "partial",
       "claims": [
         "CLM-RES-039",
         "CLM-RES-047"
-      ]
+      ],
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      }
     },
     {
       "control": "REL-03",
       "regime": "EU_DORA",
       "clause": "DORA Art. 12(1)-(3)",
-      "helps": "Backup policies and restoration procedures, with restores on segregated systems",
-      "fit": "full",
+      "helps": "Backup policies and restoration procedures, with restores onto ICT systems segregated from the source",
+      "fit": "partial",
       "claims": [
         "CLM-RES-043",
         "CLM-RES-044"
-      ]
+      ],
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      }
     },
     {
       "control": "REL-11",
@@ -458,27 +572,55 @@
       "fit": "partial",
       "claims": [
         "CLM-RES-045"
-      ]
+      ],
+      "notWhen": {
+        "doraScope": [
+          "simplified",
+          "micro"
+        ]
+      }
     },
     {
       "control": "REL-04",
       "regime": "EU_DORA",
-      "clause": "DORA Art. 11(6)",
-      "helps": "Testing ICT business continuity and recovery plans at least yearly and after substantive changes, including cyber-attack and switchover scenarios",
-      "fit": "full",
+      "clause": "DORA Art. 11(6)(a)",
+      "helps": "Testing ICT business continuity and response and recovery plans at least yearly and after substantive changes; crisis communication tests (11(6)(b)) and plan, people and third-party testing go wider than a DR test",
+      "fit": "partial",
       "claims": [
         "CLM-RES-040",
         "CLM-RES-053"
-      ]
+      ],
+      "raises": true,
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      }
     },
     {
       "control": "BFSI-02",
       "regime": "EU_DORA",
-      "clause": "DORA Art. 11(5)-(6), Art. 24(6)",
-      "helps": "Identifying critical or important functions and testing the ICT systems that support them",
+      "clause": "DORA Art. 11(5)-(6)",
+      "helps": "Identifying critical or important functions through the business impact analysis, and testing ICT business continuity plans for them",
       "fit": "partial",
       "claims": [
-        "CLM-RES-039",
+        "CLM-RES-039"
+      ],
+      "raises": true,
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      }
+    },
+    {
+      "control": "BFSI-02",
+      "regime": "EU_DORA",
+      "clause": "DORA Art. 24(6)",
+      "helps": "Testing at least yearly the ICT systems and applications that support critical or important functions (other than microenterprises)",
+      "fit": "partial",
+      "raises": true,
+      "claims": [
         "CLM-RES-051"
       ]
     },
@@ -490,14 +632,38 @@
       "fit": "partial",
       "claims": [
         "CLM-SOV-037"
+      ],
+      "condition": "Only if the competent authority has identified the entity for threat-led penetration testing (DORA Art. 26(8))"
+    },
+    {
+      "control": "BFSI-03",
+      "regime": "EU_DORA",
+      "clause": "DORA Art. 24(4), 24(6), 25(1)",
+      "helps": "Testing at least yearly, by independent testers, the ICT systems and applications that support critical or important functions, with penetration testing among the tests (other than microenterprises)",
+      "fit": "partial",
+      "raises": true,
+      "claims": [
+        "CLM-RES-051",
+        "CLM-SOV-313"
       ]
     },
     {
       "control": "BFSI-05",
       "regime": "EU_DORA",
-      "clause": "DORA Art. 19; Delegated Regulation (EU) 2025/301",
-      "helps": "Classifying major ICT-related incidents and reporting them within 4 hours of classification, then at 72 hours and one month",
+      "clause": "DORA Art. 18-19; Delegated Regulations (EU) 2024/1772 and 2025/301 Art. 5",
+      "helps": "Classifying ICT-related incidents on the regulatory criteria, and reporting major ones within 4 hours of classification and no later than 24 hours from awareness, an intermediate report within 72 hours of the initial notification, and a final report within one month of the latest intermediate report",
       "fit": "full",
+      "claims": [
+        "CLM-SOV-315",
+        "CLM-SOV-036"
+      ]
+    },
+    {
+      "control": "OPS-09",
+      "regime": "EU_DORA",
+      "clause": "DORA Art. 19",
+      "helps": "Provider incidents reaching the team that classifies and reports major ICT-related incidents",
+      "fit": "partial",
       "claims": [
         "CLM-SOV-036"
       ]
@@ -523,23 +689,154 @@
       ]
     },
     {
+      "control": "SEC-03",
+      "regime": "EU_DORA",
+      "clause": "RTS (EU) 2024/1774 Art. 21",
+      "helps": "An access control policy with least privilege and periodic reviews of access rights",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-275"
+      ],
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      }
+    },
+    {
       "control": "SEC-07",
       "regime": "EU_DORA",
       "clause": "RTS (EU) 2024/1774 Art. 6-7",
       "helps": "An encryption and cryptographic key management policy",
-      "fit": "full",
+      "fit": "partial",
       "claims": [
         "CLM-SOV-275"
-      ]
+      ],
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      }
     },
     {
       "control": "SEC-09",
       "regime": "EU_DORA",
-      "clause": "RTS (EU) 2024/1774 Art. 21",
-      "helps": "Logging of events relevant to ICT security",
+      "clause": "RTS (EU) 2024/1774 Art. 12, 23",
+      "helps": "Logging the events the RTS lists, protected against tampering and kept for a set period, and analysing those logs and provider incident notices to detect anomalous activity",
       "fit": "partial",
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      },
       "claims": [
-        "CLM-SOV-275"
+        "CLM-SOV-316",
+        "CLM-SOV-317"
+      ]
+    },
+    {
+      "control": "AUTO-01",
+      "regime": "EU_DORA",
+      "clause": "RTS (EU) 2024/1774 Art. 17",
+      "helps": "ICT change management for all changes, with security checks, independent approval, controlled testing and fall-back procedures",
+      "fit": "partial",
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      },
+      "claims": [
+        "CLM-SOV-318"
+      ]
+    },
+    {
+      "control": "AUTO-02",
+      "regime": "EU_DORA",
+      "clause": "RTS (EU) 2024/1774 Art. 17",
+      "helps": "ICT change management for all changes, with security checks, independent approval, controlled testing and fall-back procedures",
+      "fit": "partial",
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      },
+      "claims": [
+        "CLM-SOV-318"
+      ]
+    },
+    {
+      "control": "AUTO-03",
+      "regime": "EU_DORA",
+      "clause": "RTS (EU) 2024/1774 Art. 17",
+      "helps": "ICT change management for all changes, with security checks, independent approval, controlled testing and fall-back procedures",
+      "fit": "partial",
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      },
+      "claims": [
+        "CLM-SOV-318"
+      ]
+    },
+    {
+      "control": "OPS-05",
+      "regime": "EU_DORA",
+      "clause": "RTS (EU) 2024/1774 Art. 17",
+      "helps": "ICT change management for all changes, with security checks, independent approval, controlled testing and fall-back procedures",
+      "fit": "partial",
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      },
+      "claims": [
+        "CLM-SOV-318"
+      ]
+    },
+    {
+      "control": "SEC-08",
+      "regime": "EU_DORA",
+      "clause": "RTS (EU) 2024/1774 Art. 10",
+      "helps": "Vulnerability management with automated scanning by asset criticality, and tracking of third-party and open-source libraries",
+      "fit": "partial",
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      },
+      "claims": [
+        "CLM-SOV-319"
+      ]
+    },
+    {
+      "control": "SEC-05",
+      "regime": "EU_DORA",
+      "clause": "RTS (EU) 2024/1774 Art. 13",
+      "helps": "Network segregation and segmentation by criticality, a separate administration network, network access controls and encrypted connections",
+      "fit": "partial",
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      },
+      "claims": [
+        "CLM-SOV-320"
+      ]
+    },
+    {
+      "control": "SEC-11",
+      "regime": "EU_DORA",
+      "clause": "RTS (EU) 2024/1774 Art. 16",
+      "helps": "Security requirements and safeguards against manipulation across the acquisition, development and maintenance of ICT systems",
+      "fit": "partial",
+      "notWhen": {
+        "doraScope": [
+          "simplified"
+        ]
+      },
+      "claims": [
+        "CLM-SOV-321"
       ]
     },
     {
@@ -555,15 +852,17 @@
     {
       "control": "BFSI-02",
       "regime": "UK_OPRES",
-      "clause": "SYSC 15A.2.1R, 15A.2.5R, 15A.4.1R, 15A.5.1R; PRA SS1/21",
-      "helps": "Identifying important business services, setting impact tolerances, mapping resources and scenario testing",
-      "fit": "full",
+      "clause": "SYSC 15A.2.1R, 15A.2.5R, 15A.4.1R, 15A.5.1R, 15A.5.3R; PRA SS1/21",
+      "helps": "Identifying important business services, setting impact tolerances approved by the board, mapping resources and scenario testing; the self-assessment and communications plans are not covered",
+      "fit": "partial",
       "claims": [
         "CLM-RES-055",
         "CLM-RES-056",
         "CLM-RES-061",
-        "CLM-RES-062"
-      ]
+        "CLM-RES-062",
+        "CLM-RES-064"
+      ],
+      "raises": true
     },
     {
       "control": "REL-01",
@@ -573,7 +872,8 @@
       "fit": "partial",
       "claims": [
         "CLM-RES-057"
-      ]
+      ],
+      "binding": false
     },
     {
       "control": "REL-04",
@@ -589,8 +889,8 @@
       "control": "BFSI-01",
       "regime": "UK_PRA_SS2_21",
       "clause": "PRA SS2/21, outsourcing register",
-      "helps": "Keeping an outsourcing register",
-      "fit": "full",
+      "helps": "Keeping an outsourcing register; SS2/21 frames the register for banks, so confirm the expectation for insurers",
+      "fit": "partial",
       "claims": [
         "CLM-SOV-089"
       ]
@@ -603,6 +903,18 @@
       "fit": "partial",
       "claims": [
         "CLM-SOV-089"
+      ]
+    },
+    {
+      "control": "BFSI-04",
+      "regime": "UK_PRA_SS2_21",
+      "clause": "PRA Rulebook, Notifications 2.3(1)(e) (SS2/21 5.14)",
+      "helps": "Notifying the PRA before entering into, or significantly changing, a material outsourcing arrangement",
+      "fit": "full",
+      "binding": true,
+      "raises": true,
+      "claims": [
+        "CLM-SOV-305"
       ]
     },
     {
@@ -630,7 +942,7 @@
       "regime": "US_NYDFS_500",
       "clause": "23 NYCRR 500.7",
       "helps": "Least privilege, limited privileged accounts and at least yearly access reviews",
-      "fit": "full",
+      "fit": "partial",
       "claims": [
         "CLM-SOV-296"
       ]
@@ -646,10 +958,20 @@
       ]
     },
     {
+      "control": "SEC-09",
+      "regime": "US_NYDFS_500",
+      "clause": "23 NYCRR 500.6",
+      "helps": "Audit trails designed to detect and respond to cybersecurity events, kept for at least three years",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-306"
+      ]
+    },
+    {
       "control": "SEC-07",
       "regime": "US_NYDFS_500",
       "clause": "23 NYCRR 500.15",
-      "helps": "Encryption of nonpublic information in transit and at rest",
+      "helps": "Encryption of nonpublic information in transit over external networks and at rest, or compensating controls approved by the CISO",
       "fit": "partial",
       "claims": [
         "CLM-SOV-122"
@@ -688,9 +1010,19 @@
     {
       "control": "BFSI-05",
       "regime": "US_NYDFS_500",
-      "clause": "23 NYCRR 500.17",
-      "helps": "Notifying the superintendent within 72 hours of determining a cybersecurity incident has occurred",
+      "clause": "23 NYCRR 500.17(a)",
+      "helps": "Notifying the superintendent within 72 hours of determining that a cybersecurity incident has occurred at the covered entity, its affiliates, or a third-party service provider",
       "fit": "full",
+      "claims": [
+        "CLM-SOV-121"
+      ]
+    },
+    {
+      "control": "OPS-09",
+      "regime": "US_NYDFS_500",
+      "clause": "23 NYCRR 500.17(a)(1)",
+      "helps": "Provider incidents reaching the team that classifies them, because the 72-hour notice runs from incidents at third-party service providers too",
+      "fit": "partial",
       "claims": [
         "CLM-SOV-121"
       ]
@@ -698,7 +1030,7 @@
     {
       "control": "SEC-10",
       "regime": "US_NYDFS_500",
-      "clause": "23 NYCRR 500.17",
+      "clause": "23 NYCRR 500.17(a)",
       "helps": "Regulator notice built into incident response",
       "fit": "partial",
       "claims": [
@@ -708,9 +1040,9 @@
     {
       "control": "REL-04",
       "regime": "US_NYDFS_500",
-      "clause": "23 NYCRR 500.16(d)",
-      "helps": "Testing business continuity and disaster recovery plans at least yearly",
-      "fit": "full",
+      "clause": "23 NYCRR 500.16(d)(1)",
+      "helps": "Testing the incident response and BCDR plans at least yearly with all staff and management critical to the response",
+      "fit": "partial",
       "claims": [
         "CLM-RES-090"
       ]
@@ -723,6 +1055,16 @@
       "fit": "full",
       "claims": [
         "CLM-RES-091"
+      ]
+    },
+    {
+      "control": "REL-03",
+      "regime": "US_NYDFS_500",
+      "clause": "23 NYCRR 500.16(d)(2)",
+      "helps": "Testing at least yearly the ability to restore critical data and systems from backups",
+      "fit": "full",
+      "claims": [
+        "CLM-RES-090"
       ]
     },
     {
@@ -746,6 +1088,16 @@
       ]
     },
     {
+      "control": "BFSI-05",
+      "regime": "US_GLBA",
+      "clause": "16 CFR 314.4(j)",
+      "helps": "Notifying the FTC within 30 days of discovering a notification event involving the information of at least 500 consumers",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-312"
+      ]
+    },
+    {
       "control": "BFSI-01",
       "regime": "US_INTERAGENCY_TPRM",
       "clause": "Interagency guidance, life cycle",
@@ -763,6 +1115,26 @@
       "fit": "partial",
       "claims": [
         "CLM-SOV-294"
+      ]
+    },
+    {
+      "control": "BFSI-05",
+      "regime": "US_BANK_INCIDENT",
+      "clause": "12 CFR 53.3, 225.302, 304.23",
+      "helps": "Notifying the primary federal regulator as soon as possible and no later than 36 hours after determining that a notification incident has occurred",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-311"
+      ]
+    },
+    {
+      "control": "SEC-10",
+      "regime": "US_BANK_INCIDENT",
+      "clause": "12 CFR 53.3, 225.302, 304.23",
+      "helps": "Regulator notice within 36 hours built into incident response",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-311"
       ]
     },
     {
@@ -837,6 +1209,16 @@
       ]
     },
     {
+      "control": "BFSI-03",
+      "regime": "SA_SAMA_CSF",
+      "clause": "SAMA CSF 3.2.4",
+      "helps": "Annual review and penetration tests of customer and internet facing services, with results followed up",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-307"
+      ]
+    },
+    {
       "control": "SEC-10",
       "regime": "SA_SAMA_CSF",
       "clause": "SAMA CSF 3.3.15",
@@ -847,11 +1229,61 @@
       ]
     },
     {
+      "control": "AUTO-01",
+      "regime": "SA_SAMA_CSF",
+      "clause": "SAMA CSF 3.3.7",
+      "helps": "A defined and approved change management process controlling all changes to information assets",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-308"
+      ]
+    },
+    {
+      "control": "AUTO-02",
+      "regime": "SA_SAMA_CSF",
+      "clause": "SAMA CSF 3.3.7",
+      "helps": "A defined and approved change management process controlling all changes to information assets",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-308"
+      ]
+    },
+    {
+      "control": "AUTO-03",
+      "regime": "SA_SAMA_CSF",
+      "clause": "SAMA CSF 3.3.7",
+      "helps": "A defined and approved change management process controlling all changes to information assets",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-308"
+      ]
+    },
+    {
+      "control": "OPS-05",
+      "regime": "SA_SAMA_CSF",
+      "clause": "SAMA CSF 3.3.7",
+      "helps": "A defined and approved change management process controlling all changes to information assets",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-308"
+      ]
+    },
+    {
+      "control": "SEC-09",
+      "regime": "SA_SAMA_CSF",
+      "clause": "SAMA CSF 3.3.14",
+      "helps": "Security event management that analyses operational and security logging and responds to security events",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-309"
+      ]
+    },
+    {
       "control": "REL-01",
       "regime": "SA_SAMA_BCM",
-      "clause": "SAMA BCM Framework",
-      "helps": "Recovery time and point objectives and maximum acceptable outage for critical activities, from a yearly business impact analysis",
-      "fit": "full",
+      "clause": "SAMA BCM Framework 2.4",
+      "helps": "Recovery time and point objectives and maximum acceptable outage for critical activities from the business impact analysis; the yearly update and the BCM committee's endorsement go beyond this control",
+      "fit": "partial",
       "claims": [
         "CLM-SOV-288"
       ]
@@ -859,9 +1291,9 @@
     {
       "control": "REL-04",
       "regime": "SA_SAMA_BCM",
-      "clause": "SAMA BCM Framework",
-      "helps": "Testing business continuity plans and disaster recovery at least yearly",
-      "fit": "full",
+      "clause": "SAMA BCM Framework 2.9.1-2.9.2",
+      "helps": "Testing business continuity plans and disaster recovery at least yearly; the combined BCP and DR test also involves the crisis management team",
+      "fit": "partial",
       "claims": [
         "CLM-SOV-288"
       ]
@@ -869,11 +1301,32 @@
     {
       "control": "BFSI-02",
       "regime": "SA_SAMA_BCM",
-      "clause": "SAMA BCM Framework",
+      "clause": "SAMA BCM Framework 2.4, 2.9",
       "helps": "Critical activities with maximum acceptable outage, tested yearly",
       "fit": "partial",
       "claims": [
         "CLM-SOV-288"
+      ],
+      "raises": true
+    },
+    {
+      "control": "REL-11",
+      "regime": "SA_SAMA_BCM",
+      "clause": "SAMA BCM Framework 2.6",
+      "helps": "An alternative data centre that does not share the main site's risks, located upon SAMA approval, with capacity commensurate with the main site",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-310"
+      ]
+    },
+    {
+      "control": "REL-03",
+      "regime": "SA_SAMA_BCM",
+      "clause": "SAMA BCM Framework 2.6",
+      "helps": "Backup and recovery procedures, with backups held offsite",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-310"
       ]
     },
     {
@@ -890,7 +1343,7 @@
       "control": "BFSI-04",
       "regime": "SA_SAMA_OUTSOURCING",
       "clause": "Rules on Outsourcing, rules 10, 23 and 42",
-      "helps": "Written SAMA no objection before material and overseas outsourcing, applied for 15 or 30 business days ahead",
+      "helps": "Written SAMA no objection before material and overseas outsourcing, applied for at least 15 business days ahead for domestic banks and 30 days for foreign banks",
       "fit": "full",
       "claims": [
         "CLM-SOV-277"
@@ -930,7 +1383,7 @@
       "control": "SEC-01",
       "regime": "SA_NCA_ECC",
       "clause": "ECC-2:2024",
-      "helps": "Minimum cybersecurity controls for in-scope entities",
+      "helps": "Applicability recorded: the NCA's minimum cybersecurity controls apply to in-scope entities; the controls are not mapped one by one in this edition",
       "fit": "partial",
       "claims": [
         "CLM-SOV-292"
@@ -940,7 +1393,7 @@
       "control": "SEC-01",
       "regime": "SA_NCA_CCC",
       "clause": "CCC-2:2024",
-      "helps": "Cloud cybersecurity controls for in-scope cloud tenants, in addition to the ECC",
+      "helps": "Applicability recorded: the NCA's cloud cybersecurity controls apply to in-scope cloud tenants, in addition to the ECC; the controls are not mapped one by one in this edition",
       "fit": "partial",
       "claims": [
         "CLM-SOV-290"
@@ -1012,28 +1465,24 @@
       "control": "REL-04",
       "level": 4,
       "regime": "EU_DORA",
-      "clause": "DORA Art. 11(6)",
+      "clause": "DORA Art. 11(6)(a)",
       "reason": "DORA requires recovery plans to be tested yearly and after substantive changes, including cyber-attack and switchover scenarios, which is level 4",
       "claims": [
         "CLM-RES-040"
-      ]
-    },
-    {
-      "control": "REL-04",
-      "level": 4,
-      "regime": "UK_OPRES",
-      "clause": "SYSC 15A.5.3R",
-      "reason": "Scenario testing against severe but plausible disruptions is required, which is level 4",
-      "claims": [
-        "CLM-RES-062"
-      ]
+      ],
+      "notWhen": {
+        "doraScope": [
+          "simplified",
+          "micro"
+        ]
+      }
     },
     {
       "control": "REL-10",
       "level": 4,
       "regime": "EU_DORA",
       "clause": "DORA Art. 28(8)",
-      "reason": "DORA requires exit plans for critical or important functions to be sufficiently tested, which is level 4",
+      "reason": "DORA requires exit plans for critical or important functions to be sufficiently tested; level 4 is the first level with tested exit plans",
       "claims": [
         "CLM-RES-052"
       ]
@@ -1147,9 +1596,9 @@
         "id": "BFSI-02",
         "pillar": "REL",
         "area": "Operational resilience",
-        "title": "Important business services have impact tolerances, are mapped to their cloud resources, and are tested against severe but plausible scenarios",
-        "statement": "The firm's important business services or critical functions each have an impact tolerance, are mapped to the cloud accounts, regions and providers they depend on, and are tested against severe but plausible scenarios.",
-        "whyItMatters": "Supervisors judge resilience by whether a firm can stay within its impact tolerances, not by system uptime; the cloud resources behind each service decide whether it can.",
+        "title": "Critical services have impact tolerances, are mapped to their cloud resources, and are scenario-tested",
+        "statement": "The firm's important business services (UK), critical or important functions (DORA) or critical activities (SAMA) each have an impact tolerance or maximum acceptable outage approved by the board, are mapped to the cloud accounts, regions, providers and shared services they depend on, and are tested against severe but plausible scenarios.",
+        "whyItMatters": "Supervisors judge resilience by whether a firm can keep its critical services within tolerance, not by system uptime; the cloud resources behind each service decide whether it can. This control covers the service level and its tolerance; workload recovery objectives and disaster recovery tests sit in REL-01 and REL-04.",
         "scope": "both",
         "weight": 3,
         "executive": [
@@ -1158,23 +1607,23 @@
         "maturity": [
           {
             "level": 0,
-            "anchor": "Important business services or critical functions are not identified"
+            "anchor": "Important business services, critical or important functions, or critical activities are not identified"
           },
           {
             "level": 1,
-            "anchor": "Important business services or critical functions are named, without impact tolerances or mapping to systems"
+            "anchor": "Identified and named, without impact tolerances or maximum acceptable outages, or mapping to systems"
           },
           {
             "level": 2,
-            "anchor": "Each has an impact tolerance and is mapped to the applications that support it"
+            "anchor": "Each has an impact tolerance or maximum acceptable outage with a time-based metric, approved by the board, and is mapped to the applications that support it"
           },
           {
             "level": 3,
-            "anchor": "Plus mapped down to the cloud accounts, regions and providers it depends on, with the recovery objectives of those resources set within the tolerance"
+            "anchor": "Plus mapped to the cloud accounts, regions, providers and shared services it depends on, with resource recovery objectives set within the tolerance, and scenario-tested (paper-based, simulation or live) against severe but plausible disruptions, with remediation planned where a service cannot stay within tolerance"
           },
           {
             "level": 4,
-            "anchor": "Plus tested at least yearly against severe but plausible scenarios, including a cloud region or provider outage, with the results and remediation reported to the board"
+            "anchor": "Plus live or simulation tests at least yearly and after material change, including loss of a cloud region or provider, with the results and the self-assessment reviewed by the board"
           }
         ],
         "evidence": {
@@ -1187,7 +1636,10 @@
           "CLM-SOV-085",
           "CLM-RES-056",
           "CLM-RES-061",
-          "CLM-RES-062"
+          "CLM-RES-062",
+          "CLM-RES-064",
+          "CLM-RES-051",
+          "CLM-SOV-288"
         ]
       },
       "question": {
@@ -1199,31 +1651,31 @@
         ],
         "scope": "both",
         "type": "objective",
-        "text": "How far are your important business services or critical functions mapped to the cloud and tested against their impact tolerances?",
+        "text": "How far are your important business services (UK), critical or important functions (DORA) or critical activities (SAMA) mapped to the cloud and tested against their impact tolerances or maximum acceptable outages?",
         "options": [
           {
             "id": "o0",
-            "label": "Important business services or critical functions are not identified",
+            "label": "Important business services, critical or important functions, or critical activities are not identified",
             "maturity": 0
           },
           {
             "id": "o1",
-            "label": "Important business services or critical functions are named, without impact tolerances or mapping to systems",
+            "label": "Identified and named, without impact tolerances or maximum acceptable outages, or mapping to systems",
             "maturity": 1
           },
           {
             "id": "o2",
-            "label": "Each has an impact tolerance and is mapped to the applications that support it",
+            "label": "Each has an impact tolerance or maximum acceptable outage with a time-based metric, approved by the board, and is mapped to the applications that support it",
             "maturity": 2
           },
           {
             "id": "o3",
-            "label": "Plus mapped down to the cloud accounts, regions and providers it depends on, with the recovery objectives of those resources set within the tolerance",
+            "label": "Plus mapped to the cloud accounts, regions, providers and shared services it depends on, with resource recovery objectives set within the tolerance, and scenario-tested (paper-based, simulation or live) against severe but plausible disruptions, with remediation planned where a service cannot stay within tolerance",
             "maturity": 3
           },
           {
             "id": "o4",
-            "label": "Plus tested at least yearly against severe but plausible scenarios, including a cloud region or provider outage, with the results and remediation reported to the board",
+            "label": "Plus live or simulation tests at least yearly and after material change, including loss of a cloud region or provider, with the results and the self-assessment reviewed by the board",
             "maturity": 4
           }
         ],
@@ -1232,20 +1684,17 @@
       },
       "delivery": {
         "control": "BFSI-02",
-        "gap": "Important business services are not mapped to their cloud resources and tested against impact tolerances",
-        "action": "Map each important business service to the cloud accounts, regions and providers it depends on, set their recovery objectives within the impact tolerance, and test the services against severe but plausible scenarios including a cloud outage",
-        "ownerRole": "Head of operational resilience",
+        "gap": "Critical services are not mapped to their cloud resources and scenario-tested against their impact tolerances",
+        "action": "Agree each critical service's impact tolerance or maximum acceptable outage with the board, map the service to the cloud accounts, regions, providers and shared services it depends on, and scenario-test it against severe but plausible disruptions, including a cloud outage",
+        "ownerRole": "Head of operational resilience (or business continuity)",
         "effort": "L",
-        "dependsOn": [
-          "REL-01"
-        ],
-        "milestone": "Every important business service is mapped to its cloud resources and has passed a scenario test",
+        "dependsOn": [],
+        "milestone": "Every critical service has a board-approved tolerance, a mapping to its cloud resources and a scenario test",
         "kpi": "Share of important business services tested within tolerance in the last 12 months",
         "risk": "Mapping stops at applications and misses shared cloud services such as identity and networking",
         "decision": "Approve the important business services, their impact tolerances and the scenario testing plan",
-        "offering": "OFF.RES.IMPLEMENT",
-        "unknownAction": "Find out which important business services and impact tolerances have been set, and whether any are mapped to cloud resources",
-        "interimAction": "Map the cloud dependencies of the most important business service while recovery objectives are being set"
+        "offering": "OFF.RES.ASSESS",
+        "unknownAction": "Find out which important business services and impact tolerances have been set, and whether any are mapped to cloud resources"
       }
     },
     {
@@ -1270,15 +1719,15 @@
           },
           {
             "level": 2,
-            "anchor": "Penetration tests of internet-facing and critical cloud workloads by a qualified party at least yearly, with findings tracked to closure"
+            "anchor": "Penetration tests of internet-facing and critical cloud workloads by a qualified, independent party at least yearly, with findings tracked to closure"
           },
           {
             "level": 3,
-            "anchor": "Plus tests informed by threat intelligence on the critical functions in production, cloud control planes and identities in scope, and the provider's rules of engagement followed"
+            "anchor": "Plus tests informed by threat intelligence, covering the firm's own cloud identities, federation, management-plane permissions and pipeline credentials, within each provider's testing policy"
           },
           {
             "level": 4,
-            "anchor": "Plus a threat-led red-team test of critical functions in production on the cycle and in the form the supervisor sets (such as TIBER-EU, CBEST or the SAMA framework), with remediation verified"
+            "anchor": "Plus a threat-led red-team test of critical functions in production on the cycle and in the form the supervisor sets (such as TIBER-EU, CBEST or the SAMA framework), with the cloud provider's participation or pooled testing where it is in scope, and remediation verified"
           }
         ],
         "evidence": {
@@ -1288,9 +1737,14 @@
           ]
         },
         "claims": [
+          "CLM-RES-051",
+          "CLM-SOV-313",
           "CLM-SOV-037",
           "CLM-SOV-295",
-          "CLM-SOV-289"
+          "CLM-SOV-307",
+          "CLM-SOV-289",
+          "CLM-WAF-313",
+          "CLM-WAF-314"
         ]
       },
       "question": {
@@ -1315,17 +1769,17 @@
           },
           {
             "id": "o2",
-            "label": "Penetration tests of internet-facing and critical cloud workloads by a qualified party at least yearly, with findings tracked to closure",
+            "label": "Penetration tests of internet-facing and critical cloud workloads by a qualified, independent party at least yearly, with findings tracked to closure",
             "maturity": 2
           },
           {
             "id": "o3",
-            "label": "Plus tests informed by threat intelligence on the critical functions in production, cloud control planes and identities in scope, and the provider's rules of engagement followed",
+            "label": "Plus tests informed by threat intelligence, covering the firm's own cloud identities, federation, management-plane permissions and pipeline credentials, within each provider's testing policy",
             "maturity": 3
           },
           {
             "id": "o4",
-            "label": "Plus a threat-led red-team test of critical functions in production on the cycle and in the form the supervisor sets (such as TIBER-EU, CBEST or the SAMA framework), with remediation verified",
+            "label": "Plus a threat-led red-team test of critical functions in production on the cycle and in the form the supervisor sets (such as TIBER-EU, CBEST or the SAMA framework), with the cloud provider's participation or pooled testing where it is in scope, and remediation verified",
             "maturity": 4
           }
         ],
@@ -1335,7 +1789,7 @@
       "delivery": {
         "control": "BFSI-03",
         "gap": "Critical functions in the cloud are not covered by penetration or threat-led testing",
-        "action": "Set up yearly penetration testing of critical cloud workloads, identities and control planes by a qualified party, and prepare for the threat-led testing the supervisor requires",
+        "action": "Commission yearly penetration tests of critical cloud workloads by an independent party, covering the firm's own cloud identities and management-plane permissions within each provider's testing policy, and prepare for the threat-led testing the supervisor requires",
         "ownerRole": "Chief information security officer",
         "effort": "M",
         "dependsOn": [],
@@ -1343,7 +1797,7 @@
         "kpi": "Share of critical cloud functions penetration tested in the last 12 months",
         "risk": "Tests are scoped to applications and leave out cloud identities and control planes",
         "decision": "Fund yearly penetration testing of critical cloud functions and name the owner of threat-led testing",
-        "offering": "OFF.SEC.POSTURE",
+        "offering": "OFF.CLOUD.DISCOVERY",
         "unknownAction": "Find out when critical cloud functions were last penetration tested, and whether the supervisor has called the firm for threat-led testing"
       }
     },
@@ -1389,9 +1843,12 @@
           ]
         },
         "claims": [
+          "CLM-SOV-314",
           "CLM-SOV-089",
+          "CLM-SOV-305",
           "CLM-SOV-277",
-          "CLM-SOV-282"
+          "CLM-SOV-282",
+          "CLM-SOV-310"
         ]
       },
       "question": {
@@ -1438,14 +1895,14 @@
         "control": "BFSI-04",
         "gap": "Material cloud arrangements are not notified to or approved by the supervisor before go-live",
         "action": "Write the test of materiality into the cloud onboarding process, and obtain the supervisor's notice or approval before material workloads go live",
-        "ownerRole": "Head of third-party risk",
+        "ownerRole": "Head of third-party risk, with Compliance for the submission",
         "effort": "S",
         "dependsOn": [
           "BFSI-01"
         ],
         "milestone": "A materiality decision and, where needed, the supervisor's notice or approval are on record for every material cloud arrangement",
         "kpi": "Share of material cloud arrangements with a recorded supervisor notice or approval before go-live",
-        "risk": "Workloads move before the approval arrives because the programme plan does not wait for it",
+        "risk": "Workloads move before the approval arrives because the programme plan does not wait for it; SAMA asks for at least 15 business days for domestic banks and 30 days for foreign banks",
         "decision": "Make the supervisor's notice or approval a gate before any material workload moves to the cloud",
         "offering": "OFF.OPS.READINESS",
         "unknownAction": "Find out which cloud arrangements have been treated as material and what the supervisor was told",
@@ -1478,11 +1935,11 @@
           },
           {
             "level": 3,
-            "anchor": "Plus a named decision-maker classifies each major incident within the deadline, and report templates for each supervisor are ready"
+            "anchor": "Plus a named decision-maker classifies each major incident in time to meet the earliest deadline, provider incidents included (provider health events reach that person), and report templates for each supervisor are ready"
           },
           {
             "level": 4,
-            "anchor": "Plus classification and reporting exercised at least yearly against the deadlines, including cloud provider incidents, with the timings measured and lessons applied"
+            "anchor": "Plus classification and reporting exercised at least yearly against the deadlines, including a cloud provider incident, with the timings measured and lessons applied"
           }
         ],
         "evidence": {
@@ -1492,9 +1949,12 @@
           ]
         },
         "claims": [
+          "CLM-SOV-315",
           "CLM-SOV-036",
           "CLM-SOV-121",
-          "CLM-SOV-286"
+          "CLM-SOV-286",
+          "CLM-SOV-311",
+          "CLM-SOV-312"
         ]
       },
       "question": {
@@ -1524,12 +1984,12 @@
           },
           {
             "id": "o3",
-            "label": "Plus a named decision-maker classifies each major incident within the deadline, and report templates for each supervisor are ready",
+            "label": "Plus a named decision-maker classifies each major incident in time to meet the earliest deadline, provider incidents included (provider health events reach that person), and report templates for each supervisor are ready",
             "maturity": 3
           },
           {
             "id": "o4",
-            "label": "Plus classification and reporting exercised at least yearly against the deadlines, including cloud provider incidents, with the timings measured and lessons applied",
+            "label": "Plus classification and reporting exercised at least yearly against the deadlines, including a cloud provider incident, with the timings measured and lessons applied",
             "maturity": 4
           }
         ],
@@ -1554,8 +2014,49 @@
   ],
   "notices": {
     "applied": "The banking, financial services and insurance overlay is applied for {markets}. It raises targets where a cited clause requires more, marks findings with the clauses they relate to, and adds {controls} controls. Scores are not changed. A control that helps meet a clause does not by itself meet it.",
-    "assumed": "Some regimes are applied because the entity type or supervisor was not given: {regimes}. Confirm the entity type and supervisors to narrow the list.",
+    "assumed": "Some regimes are applied and marked assumed because a set-up answer was not given or does not settle scope: {regimes}. Confirm the answers to narrow the list. An assumed regime never raises severity.",
     "notAssessed": "Not assessed in this edition: {items}. Take local advice for these.",
     "draft": "The banking, financial services and insurance overlay is a draft awaiting review of its regulatory text; client editions are internal pilots until it is released."
+  },
+  "dependencies": [
+    {
+      "control": "REL-11",
+      "after": "BFSI-04",
+      "regimes": [
+        "SA_SAMA_CSF",
+        "SA_SAMA_OUTSOURCING",
+        "SA_SAMA_BCM",
+        "UK_PRA_SS2_21",
+        "EU_DORA"
+      ],
+      "reason": "A recovery location or alternative provider can itself need the supervisor's approval or notice (SAMA BCM 2.6; PRA Notifications 2.3(1)(e); DORA Art. 28(3))"
+    },
+    {
+      "control": "REL-10",
+      "after": "BFSI-04",
+      "regimes": [
+        "SA_SAMA_CSF",
+        "SA_SAMA_OUTSOURCING",
+        "SA_SAMA_BCM",
+        "UK_PRA_SS2_21",
+        "EU_DORA"
+      ],
+      "reason": "An alternative provider in an exit plan can itself be a material arrangement needing notice or approval"
+    },
+    {
+      "control": "OPS-07",
+      "after": "BFSI-04",
+      "regimes": [
+        "SA_SAMA_CSF",
+        "SA_SAMA_OUTSOURCING",
+        "SA_SAMA_BCM",
+        "UK_PRA_SS2_21",
+        "EU_DORA"
+      ],
+      "reason": "A landing zone for material workloads, in or outside the market, can need the supervisor's notice or approval first (SAMA CSF 3.4.3)"
+    }
+  ],
+  "effortMultiMarket": {
+    "BFSI-05": "M"
   }
 }

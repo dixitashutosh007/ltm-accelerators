@@ -8,6 +8,7 @@ import { catalogue } from '../src/accelerators/well-architected-iq/catalogue';
 import { WAIQ_DELIVERY, WAIQ_OFFERINGS, WAIQ_PLAYBOOK, validateDelivery, deliveryOf, playbookControl } from '../src/accelerators/well-architected-iq/delivery';
 import rules from '../src/accelerators/well-architected-iq/collector-rules.json' with { type: 'json' };
 import { validateOfferings } from '../src/offerings/catalogue';
+import { BFSI, overlayControlIds } from '../src/accelerators/well-architected-iq/overlay';
 import { validateCatalogue, selectActions, type Platform } from '../src/playbook/catalogue';
 import register from '../src/claims/claims-register.json' with { type: 'json' };
 
@@ -81,7 +82,8 @@ describe('W4a offering catalogue', () => {
     for (const o of WAIQ_OFFERINGS.offerings) for (const item of o.outline) {
       if (typeof item === 'string') continue;
       for (const s of item.scopes) {
-        expect(CONTROL_IDS, `${o.id}: ${s}`).toContain(s);
+        // W5d R11: the resilience assessment offering also serves the overlay's BFSI-02, and evidence and discovery BFSI-03.
+        expect([...CONTROL_IDS, ...overlayControlIds(BFSI)], `${o.id}: ${s}`).toContain(s);
         expect(deliveryOf(s)!.offering, `${o.id} outline names ${s}, which maps elsewhere`).toBe(o.id);
       }
     }

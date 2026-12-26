@@ -7,7 +7,7 @@
 - the compliance view, the executive section and the backlog column;
 - scenarios WS25 to WS29.
 
-**Status:** awaiting the owner's decisions X1 to X16. The overlay stays a draft and client editions stay held (T10). Counsel's review follows the fixes.
+**Status:** decisions X1 to X16 accepted by the owner with the recommended defaults ("Accept all defaults", 25 Dec 2026); X15's four hosts approved on the environment card the same day. Built as W5d-2 on 26 Dec 2026 (section 4). The overlay stays a draft and client editions stay held (T10) until counsel's review.
 
 **Reviewers.** Three practice-lead agents, each on its own domain, advising the owner and not signing off. Their reports are filed in `reviews/w5d/`:
 
@@ -92,3 +92,45 @@ Recommended options are in bold. "Fix" means W5d-2 builds the change with tests;
 
    It is refreshed after W5d-2, so counsel reviews the corrected text.
 3. **Release.** The owner releases overlay 1.0.0 once counsel approves. The draft gate then opens and client editions can be issued.
+
+## 4. W5d-2 as built (26 Dec 2026)
+
+Built as decided ("Accept all defaults", 25 Dec 2026, repeated 26 Dec). No pillar score changes (T2); the scenario goldens change only where a decision says they should.
+
+**Sources read at the primary text.** Each is a new or raised V claim:
+- UK: PRA Rulebook Notifications 2.3(1)(e) (CLM-SOV-305).
+- US: NYDFS 500.6 (306), 500.17(a) and (c) (121, raised), 500.15 (122, raised); 12 CFR 53.3, 225.302 and 304.23, the 36-hour bank notice (311); 16 CFR 314.1(b) and 314.4(j), FTC scope and 30-day notice (312).
+- Saudi Arabia: SAMA CSF 3.2.4, 3.3.7 and 3.3.14 (307 to 309); SAMA BCM 2.6 (310).
+- EU, from the Official Journal copy at publications.europa.eu (added to the environment on 26 Dec): DORA Art. 25(1) (313), Art. 28(3) last subparagraph (314), Art. 18 with Delegated Regulation 2024/1772 (315); RTS 2024/1774 Art. 12, 23, 17, 10, 13 and 16 (316 to 321); CLM-SOV-034 (Art. 2(1) and 2(3)), 040 (Art. 29) and 041 (Art. 30, reworded: audit rights sit in 30(3)(e)) raised to V.
+- Providers: AWS penetration testing policy and Microsoft rules of engagement (CLM-WAF-313, 314); AWS Financial Services Industry Lens (315).
+- Not raised: CLM-SOV-120 (NYDFS phased dates, not re-read). Not read although the hosts are now allowed: SEC Regulation S-P (sec.gov), the ECB cloud outsourcing guide, and the PRA Operational Resilience Part paragraphs. They stay in the not-assessed list and on counsel's list.
+
+**Engine (overlay.ts, evaluate.ts, plan.ts).**
+- X5: a mapping raises severity only when its regime is answered (not assumed, not pending), it binds without a condition, and it has a full fit or `raises: true`. Mappings can carry `binding`, `condition`, `raises` and `notWhen`. DORA Art. 26 carries its TLPT condition and never raises; WS27's OPS-01 is High, not Critical.
+- New set-up answers: SEC registrant (US_SEC_CYBER keys to it, X13) and DORA framework (full, simplified, microenterprise; the Art. 11-12 and RTS mappings and the REL-04 raise are left out where they do not apply, R9).
+- `assumeIfOnly`: UK operational resilience is assumed for an FCA-only firm (S21); DORA for entity type "other" (S13).
+- X8: overlay dependencies make REL-11, REL-10 and OPS-07 wait for BFSI-04 when a SAMA, PRA or DORA regime applies. X12: BFSI-05 effort is M with more than one market.
+- The validator checks each "Art. n" a mapping cites against its claims (X3), conditions, `raises` on non-binding clauses, `notWhen` answers and dependencies.
+
+**Overlay data (bfsi.json, 86 mappings).**
+- X3: SEC-09 → RTS Art. 12, 23; SEC-03 → RTS Art. 21. X4: US_GLBA keys to the FTC supervisor, with the 314.4(j) notice; the bank guidelines are listed as not assessed. A held regime US_BANK_INCIDENT carries the 36-hour notice for BFSI-05 and SEC-10.
+- X6: the UK REL-04 target is removed. X7/X12: BFSI-02, 03 and 05 anchors, questions, delivery and playbook as the leads proposed; regime-neutral BFSI-02 wording; REL-10 level 4 tiered tested exit.
+- X8/X9: the mappings listed in X9, with SAMA BCM section numbers; NCA rows read "applicability recorded, controls not mapped". X10: fits downgraded as listed; "full" defined in the note. X13: EBA guidelines pending; DORA timing per 2025/301 Art. 5; UK register narrowed for insurers. X14: the UK 2027 regime and the other S13 items are on the not-assessed list.
+
+**Delivery.** New advisory offering OFF.RES.ASSESS "Operational resilience and DR assessment" for BFSI-02, REL-01 and REL-04; BFSI-03 scoping goes to OFF.CLOUD.DISCOVERY.
+
+**Report and page.**
+- X1: the help section prints each route's reason. Resilience IQ names DORA ICT business continuity and resilience testing and UK operational resilience; Sovereign IQ names DORA ICT third-party risk and the data-sovereignty regimes. Neither names SAMA BCM. The SOW line names only the markets recorded.
+- X2: new `coverage` and `overlays` notices.
+- X10: the column is "How much of the clause the control addresses" (Most of it / Part of it), with a legend in both editions, "(all clouds)" on ties, and no suffix for estate-wide controls. Conditions are printed under the clause.
+- X11: overlay controls are labelled "Regulatory overlay control, not in the pillar score" in pillar tables, the priority list and the page, with a count line and a methodology sentence.
+- X16: the brief ranks binding, answered regimes first and names the most severe finding for each. In the brief, BFSI-02 carries REL-01 and REL-04 ("Also covers"). Other changes: "Closing this helps meet:", "the European Union", supervisors and questions filtered by the ticked markets, the FSI Lens in PROPOSAL's distinctness statement, and claims the overlay cites tagged `well-architected-iq` with a check in check-claims.
+
+**Tests.** New WS30 scenario (EU bank, BFSI-03 and BFSI-05 at level 1). Tests cover the X5 raise rules, the Art. 26 condition, assumed regimes, the simplified framework, FTC and bank notice scoping, the BFSI-04 dependency and the absence of "recorded but is not assessed here". Goldens updated. Results: `npm test` 2,524 passed, claims check passed, Playwright 15 passed.
+
+**Counsel's list, refreshed.** Counsel now reviews the corrected text. Changes to the list:
+- B shrinks to the four overlay claims still below V: CLM-SOV-089 (P), 117 (P), 118 (S) and 120 (S).
+- A adds the new notices, the column legend and the condition text.
+- E adds the X5 raise rule, the `assumeIfOnly` scope calls and the binding grade of PRA Notifications 2.3(1)(e) under a guidance regime.
+- Open for counsel: SAMA's binding grades (S15), and the unread items above.
+

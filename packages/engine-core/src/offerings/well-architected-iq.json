@@ -15,18 +15,6 @@
       "outline": [
         "Architecture walk-through of each critical workload with its owners",
         {
-          "text": "Recovery objectives agreed with the business, and a recovery design that meets them",
-          "scopes": [
-            "REL-01"
-          ]
-        },
-        {
-          "text": "A disaster recovery test plan, run with your teams and measured against the objectives",
-          "scopes": [
-            "REL-04"
-          ]
-        },
-        {
           "text": "Scaling, quota and dependency mapping for each critical tier",
           "scopes": [
             "REL-05",
@@ -318,6 +306,41 @@
       "indicativeScope": "3–6 weeks"
     },
     {
+      "id": "OFF.RES.ASSESS",
+      "name": "Operational resilience and DR assessment",
+      "practice": "Resilience Engineering",
+      "type": "Advisory",
+      "purpose": "Define the critical services and their tolerances, map them to the cloud resources they depend on, and design and run the first scenario and disaster recovery tests.",
+      "outline": [
+        {
+          "text": "Critical services and their impact tolerances or maximum acceptable outages, agreed with the board",
+          "scopes": [
+            "BFSI-02"
+          ]
+        },
+        {
+          "text": "Each service mapped to the cloud accounts, regions, providers and shared services it depends on",
+          "scopes": [
+            "BFSI-02"
+          ]
+        },
+        {
+          "text": "Recovery objectives agreed with the business, within each service's tolerance where one is set, and a recovery design that meets them",
+          "scopes": [
+            "REL-01"
+          ]
+        },
+        {
+          "text": "A disaster recovery and scenario test plan, run with your teams and measured against the objectives",
+          "scopes": [
+            "REL-04",
+            "BFSI-02"
+          ]
+        }
+      ],
+      "indicativeScope": "6–10 weeks for the most critical services; the others follow in planned waves"
+    },
+    {
       "id": "OFF.RES.IMPLEMENT",
       "name": "Recovery capability build",
       "practice": "Resilience Engineering",
@@ -366,7 +389,13 @@
       "outline": [
         "Evidence requests for each question that could not be confirmed, agreed with the owners who hold the answer",
         "LTM's read-only collector run with temporary read-only access, returning aggregate counts only",
-        "A scored re-assessment and an updated roadmap"
+        "A scored re-assessment and an updated roadmap",
+        {
+          "text": "Penetration test scoping and threat-led testing readiness; an independent tester runs the test, and fixes go through security posture work",
+          "scopes": [
+            "BFSI-03"
+          ]
+        }
       ],
       "indicativeScope": "2–4 weeks"
     },

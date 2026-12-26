@@ -145,7 +145,7 @@ export function checkWellArchitectedIqReport(doc: ReportDocument, result: WaiqRe
     requiredSections: [...body, ...appendices, ...(view === 'consultant' ? ['sow', 'consultant'] : [])],
     requiredNotices: [
       'not a compliance verdict', 'LTM planning estimates', 'Oman, Bahrain and Kuwait are not covered by this module',
-      ...(applied ? ['Regulatory and industry requirements are assessed only where an overlay is applied', 'overlay is applied for', 'Scores are not changed'] : ['Regulatory and industry requirements are not assessed']),
+      ...(applied ? ['Regulatory and industry requirements are assessed only where an overlay is applied', 'overlay is applied for', 'Scores are not changed'] : ['Regulatory and industry requirements are assessed only where an overlay applies']),
       ...(notAssessed ? ['Not assessed in this edition'] : []),
       'Public cloud only', 'data protection rights',
       ...(brief ? ['Indicative view'] : []), ...(overlays ? ['Recorded but not applied'] : []), ...(gcc ? ['take local legal advice'] : []),

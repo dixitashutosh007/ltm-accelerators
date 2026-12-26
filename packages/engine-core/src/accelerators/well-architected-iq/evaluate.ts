@@ -14,7 +14,7 @@ import { catalogue, CLOUDS, type WaiqControl, type WaiqQuestion } from './catalo
 import { COLLECTOR_RULES, readCloudData, type Bundle, type BundleView, type CloudRange, type SignalView } from './collector';
 
 import { deliveryPlan, type DeliveryPlan } from './plan';
-import { OVERLAYS, resolveOverlay, type OverlaySetup, type ResolvedOverlay, type Fit, type RegimeInScope , sovereignAssesses } from './overlay';
+import { OVERLAYS, resolveOverlay, type OverlaySetup, type ResolvedOverlay, type Fit, type RegimeInScope , sovereignAssesses, mappingRaises } from './overlay';
 export const ENGINE_VERSION = '0.6.0';
 export const RULES = rules;
 
@@ -140,7 +140,7 @@ export interface ControlResult {
   targetRaisedBy?: Array<{ regime: string; clause: string; reason: string }>;
 }
 /** A clause the control helps meet, in a regime the overlay brings into scope. Never a verdict (principle 3). */
-export interface RegulatoryRef { regime: string; name: string; market: string; clause: string; helps: string; fit: Fit; binding: boolean; claims: string[] }
+export interface RegulatoryRef { regime: string; name: string; market: string; clause: string; helps: string; fit: Fit; binding: boolean; claims: string[]; condition?: string; raises: boolean; basis: 'answered' | 'assumed' }
 export interface FollowUpAnswer { id: string; text: string; answer: string; flag?: string }
 export interface Finding {
   control: string;
@@ -770,10 +770,12 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
       // level of 1 or below (Unknown is find-out work, not a barely started control).
       const regulatory: RegulatoryRef[] = (ov?.applied ? ov.mappings.get(c.id) ?? [] : []).map(m => {
         const r = ov!.regimes.find(x => x.regime === m.regime)!;
-        return { regime: m.regime, name: r.name, market: r.market, clause: m.clause, helps: m.helps, fit: m.fit, binding: r.binding, claims: m.claims };
+        return { regime: m.regime, name: r.name, market: r.market, clause: m.clause, helps: m.helps, fit: m.fit, binding: (m.binding ?? r.binding) && !r.pending, claims: m.claims,
+          ...(m.condition ? { condition: m.condition } : {}), raises: mappingRaises(m, r), basis: r.basis };
       });
       const base = severityOf(priority, isCapping(c), flags);
-      const binding = [...new Set(regulatory.filter(x => x.binding).map(x => x.regime))];
+      // T8 as narrowed by W5d X5: only clauses that raise (answered regime, binding, unconditional, full fit or marked core).
+      const binding = [...new Set(regulatory.filter(x => x.raises).map(x => x.regime))];
       const raised = binding.length && cc.answer === 'level' && cc.scoredLevel! <= R.overlay.severityRaiseAtOrBelow ? raiseOne(base) : base;
       return {
         control: c.id, pillar: c.pillar, title: c.title, clouds: cs, answer: cc.answer as Finding['answer'], level: cc.scoredLevel!, target: tgt(c.id),
@@ -869,7 +871,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   if (applied) {
     const o = applied.overlay;
     notices.push({ id: 'overlay-applied', text: fill(o.notices.applied, {
-      markets: andList(applied.markets.map(m => REGION_LABELS[m as Region])),
+      markets: andList(applied.markets.map(m => (['eu', 'uk', 'us', 'ae'].includes(m) ? 'the ' : '') + REGION_LABELS[m as Region])),
       controls: plan.asked.filter(c => isOverlay(c.id)).length
     }) });
     const assumed = applied.regimes.filter(r => r.basis === 'assumed');
@@ -881,7 +883,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
   notices.push({ id: 'coverage', text: applied ? NOTICE.coverageOverlay : NOTICE.coverage });
   // Sovereign IQ has no regime for these markets (W4c C1); with the overlay applied, Saudi Arabia is covered here (W5).
   const gccOpen = overlays.filter(o => o.kind === 'region' && ['sa', 'ae', 'qa', 'mea-other'].includes(o.value) && !applied?.markets.includes(o.value));
-  if (gccOpen.length) notices.push({ id: 'gcc-not-covered', text: fill(NOTICE.gccNotCovered, { markets: andList(gccOpen.map(o => GCC_PHRASE[o.value])) }) });
+  if (gccOpen.length) notices.push({ id: 'gcc-not-covered', text: fill(NOTICE.gccNotCovered, { markets: andList(gccOpen.map(o => GCC_PHRASE[o.value])), these: gccOpen.length > 1 ? 'these markets' : 'this market' }) });
   if (setup.mode === 'executive') {
     const aiAsked = plan.asked.filter(c => c.pillar === air.id).length;
     notices.push({ id: 'indicative', text: NOTICE.indicative(plan.asked.filter(scored).length - aiAsked, overallCoverage, aiAsked) });
@@ -920,7 +922,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     reportedNotEvidenced,
     advice: plan.adviceOnly.map(id => { const c = CONTROL.get(id)!; return { control: id, title: c.title, statement: c.statement }; }),
     // The plan routes regulated industries and markets to Sovereign IQ; it learns which overlay was applied (W5).
-    delivery: deliveryPlan(findings, pillars, { overlays, overlayApplied: !!applied, sovereignRegimes: applied ? applied.regimes.filter(g => sovereignAssesses(g.regime)).map(g => g.name) : [] }),
+    delivery: deliveryPlan(findings, pillars, { overlays, overlayApplied: !!applied, sovereignRegimes: applied ? applied.regimes.filter(g => sovereignAssesses(g.regime) && g.regime !== 'UK_OPRES').map(g => SOVEREIGN_PART[g.regime] ?? g.name) : [], resilienceRegimes: applied ? applied.regimes.filter(g => RESILIENCE_PART[g.regime]).map(g => RESILIENCE_PART[g.regime]) : [], dependsOn: applied?.dependsOn, effort: applied?.effort }),
     readyForClient: toComplete.length === 0 && !unexplained,
     clientBlockers: [
       ...(toComplete.length ? [NOTICE.complete(new Set(toComplete.map(t => t.control)).size)] : []),
@@ -957,6 +959,14 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
     } : null
   };
 }
+
+/**
+ * W5d X1: each route names the part of a regime its accelerator assesses in depth. Resilience IQ: DORA's ICT business
+ * continuity and resilience testing, and UK operational resilience. Sovereign IQ: DORA's ICT third-party risk and the
+ * data-sovereignty regimes. Neither covers SAMA's BCM Framework.
+ */
+const RESILIENCE_PART: Record<string, string> = { EU_DORA: 'DORA ICT business continuity and digital operational resilience testing', UK_OPRES: 'UK operational resilience rules (PRA and FCA)' };
+const SOVEREIGN_PART: Record<string, string> = { EU_DORA: 'DORA ICT third-party risk' };
 
 /** Markets in the GCC notice, as they read in a sentence. */
 const GCC_PHRASE: Record<string, string> = { sa: 'Saudi Arabia', ae: 'the United Arab Emirates', qa: 'Qatar', 'mea-other': 'other Middle East and Africa jurisdictions' };

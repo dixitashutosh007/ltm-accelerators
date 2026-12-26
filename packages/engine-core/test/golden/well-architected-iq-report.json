@@ -525,7 +525,7 @@
       "F-12 BFSI-01@aws+azure M m4",
       "F-13 SEC-01@aws+azure M m4",
       "F-14 AIR-02@aws+azure M m4",
-      "F-15 BFSI-02@aws+azure L m4 after REL-01@aws+azure",
+      "F-15 BFSI-02@aws+azure L m4",
       "F-16 PERF-03@aws+azure S m10",
       "F-17 SUS-01@aws+azure S m10",
       "F-18 SUS-05@aws+azure S m10"
@@ -1959,7 +1959,7 @@
       "F-09 OPS-01@aws S m1 quick win",
       "F-10 SEC-05@aws M m1",
       "F-11 SEC-11@aws M m6 after AUTO-02@aws",
-      "F-12 REL-10@aws M m4",
+      "F-12 REL-10@aws M m5 after BFSI-04@aws",
       "F-13 AUTO-03@aws M m4",
       "F-14 AIR-06@aws M m4",
       "F-15 AUTO-01@aws L m4",
@@ -1982,7 +1982,7 @@
       "F-32 AUTO-09@aws M m8 after AUTO-01@aws",
       "F-33 BFSI-02@aws L m4",
       "F-34 AIR-04@aws L m12 after AIR-01@aws",
-      "F-35 OPS-07@aws L m4",
+      "F-35 OPS-07@aws L m5 after BFSI-04@aws",
       "F-36 SEC-06@aws L m4",
       "F-37 AIR-01@aws L m8 after SEC-06@aws",
       "F-38 OPS-09@aws S m10",
@@ -2037,7 +2037,6 @@
       "now": [
         "SEC-09@aws",
         "REL-03@aws",
-        "REL-04@aws",
         "SEC-03@aws",
         "PERF-01@aws",
         "COST-03@aws",
@@ -2060,6 +2059,7 @@
         "PERF-07@aws",
         "COST-05@aws",
         "SUS-02@aws",
+        "REL-04@aws",
         "OPS-05@aws",
         "COST-09@aws",
         "OPS-02@aws",
@@ -2089,39 +2089,39 @@
     "starts": [
       "F-01 SEC-09@aws M m1",
       "F-02 REL-03@aws M m1",
-      "F-03 REL-04@aws M m1",
-      "F-04 SEC-03@aws L m1",
-      "F-05 PERF-01@aws S m1 quick win",
-      "F-06 COST-03@aws S m1 quick win",
-      "F-07 OPS-01@aws S m1 quick win",
-      "F-08 BFSI-01@aws M m4",
-      "F-09 SEC-05@aws M m1",
-      "F-10 SEC-11@aws M m6 after AUTO-02@aws",
-      "F-11 BFSI-03@aws M m4",
-      "F-12 AUTO-03@aws M m4",
-      "F-13 AIR-06@aws M m4",
-      "F-14 AUTO-01@aws L m4",
-      "F-15 SEC-12@aws S m4",
-      "F-16 BFSI-04@aws S m6 after BFSI-01@aws",
-      "F-17 SEC-10@aws S m4 after SEC-09@aws",
-      "F-18 COST-04@aws S m4",
-      "F-19 OPS-08@aws S m4",
-      "F-20 REL-06@aws S m4",
-      "F-21 PERF-07@aws S m4 after PERF-01@aws",
-      "F-22 COST-05@aws S m4 after OPS-01@aws",
-      "F-23 SUS-02@aws S m4",
+      "F-03 SEC-03@aws L m1",
+      "F-04 PERF-01@aws S m1 quick win",
+      "F-05 COST-03@aws S m1 quick win",
+      "F-06 OPS-01@aws S m1 quick win",
+      "F-07 BFSI-01@aws M m4",
+      "F-08 SEC-05@aws M m1",
+      "F-09 SEC-11@aws M m6 after AUTO-02@aws",
+      "F-10 BFSI-03@aws M m4",
+      "F-11 AUTO-03@aws M m4",
+      "F-12 AIR-06@aws M m4",
+      "F-13 AUTO-01@aws L m4",
+      "F-14 SEC-12@aws S m4",
+      "F-15 BFSI-04@aws S m6 after BFSI-01@aws",
+      "F-16 SEC-10@aws S m4 after SEC-09@aws",
+      "F-17 COST-04@aws S m4",
+      "F-18 OPS-08@aws S m4",
+      "F-19 REL-06@aws S m4",
+      "F-20 PERF-07@aws S m4 after PERF-01@aws",
+      "F-21 COST-05@aws S m4 after OPS-01@aws",
+      "F-22 SUS-02@aws S m4",
+      "F-23 REL-04@aws M m4",
       "F-24 OPS-05@aws M m6 after AUTO-02@aws",
       "F-25 COST-09@aws M m6 after AUTO-03@aws",
       "F-26 OPS-02@aws M m4",
       "F-27 SEC-04@aws M m4",
-      "F-28 REL-10@aws M m4",
+      "F-28 REL-10@aws M m7 after BFSI-04@aws",
       "F-29 AUTO-02@aws M m4",
       "F-30 AIR-07@aws M m4",
       "F-31 AUTO-07@aws M m4",
       "F-32 AUTO-09@aws M m8 after AUTO-01@aws",
       "F-33 BFSI-02@aws L m4",
       "F-34 AIR-04@aws L m12 after AIR-01@aws",
-      "F-35 OPS-07@aws L m4",
+      "F-35 OPS-07@aws L m7 after BFSI-04@aws",
       "F-36 SEC-06@aws L m4",
       "F-37 AIR-01@aws L m8 after SEC-06@aws",
       "F-38 OPS-09@aws S m10",
@@ -2134,16 +2134,15 @@
       "F-45 SUS-03@aws M m10 after SEC-06@aws"
     ],
     "capacity": [
-      "Head of engineering q2 5",
-      "Head of cloud platform q2 4"
+      "Head of engineering q2 5"
     ],
     "executionGaps": [],
     "decisions": [
       "Centralise and protect audit logs, and staff a monitored detection team",
       "Fund isolated, retention-locked backups with yearly restore tests",
-      "Run an end-to-end disaster recovery test against the objectives every year",
       "Move privileged cloud access to just-in-time grants with regular reviews",
-      "Set performance targets for every critical user journey"
+      "Set performance targets for every critical user journey",
+      "Set coverage and utilisation targets for commitment discounts"
     ],
     "routes": [
       "REF.RESILIENCE_IQ",
@@ -2174,13 +2173,13 @@
     ],
     "waves": {
       "now": [
-        "OPS-01@aws+azure",
         "SEC-09@aws+azure",
         "REL-03@aws+azure",
         "BFSI-03@aws+azure",
         "SEC-03@aws+azure",
         "PERF-01@aws+azure",
         "COST-03@aws+azure",
+        "OPS-01@aws+azure",
         "SEC-05@aws+azure"
       ],
       "next": [
@@ -2226,13 +2225,13 @@
       ]
     },
     "starts": [
-      "F-01 OPS-01@aws+azure S m1 quick win",
-      "F-02 SEC-09@aws+azure M m1",
-      "F-03 REL-03@aws+azure M m1",
-      "F-04 BFSI-03@aws+azure M m1",
-      "F-05 SEC-03@aws+azure L m1",
-      "F-06 PERF-01@aws+azure S m1 quick win",
-      "F-07 COST-03@aws+azure S m1 quick win",
+      "F-01 SEC-09@aws+azure M m1",
+      "F-02 REL-03@aws+azure M m1",
+      "F-03 BFSI-03@aws+azure M m1",
+      "F-04 SEC-03@aws+azure L m1",
+      "F-05 PERF-01@aws+azure S m1 quick win",
+      "F-06 COST-03@aws+azure S m1 quick win",
+      "F-07 OPS-01@aws+azure S m1 quick win",
       "F-08 BFSI-01@aws+azure M m4",
       "F-09 SEC-05@aws+azure M m1",
       "F-10 SEC-11@aws+azure M m6 after AUTO-02@aws+azure",
@@ -2278,11 +2277,11 @@
     ],
     "executionGaps": [],
     "decisions": [
-      "Make a named owner mandatory for every production workload and account",
       "Centralise and protect audit logs, and staff a monitored detection team",
       "Fund isolated, retention-locked backups with yearly restore tests",
       "Fund yearly penetration testing of critical cloud functions and name the owner of threat-led testing",
-      "Move privileged cloud access to just-in-time grants with regular reviews"
+      "Move privileged cloud access to just-in-time grants with regular reviews",
+      "Set performance targets for every critical user journey"
     ],
     "routes": [
       "REF.RESILIENCE_IQ",
@@ -2495,6 +2494,57 @@
     "backlogRows": 41,
     "clientReady": true,
     "summary": "Example Client's cloud estate on AWS was assessed in workshop mode on 2026-12-21: 64 of 64 asked controls answered with a level; 41 findings."
+  },
+  "WS30 EU bank, penetration testing and incident reporting at level 1": {
+    "sections": [
+      "summary",
+      "posture",
+      "assessment",
+      "compliance",
+      "roadmap",
+      "help",
+      "methodology",
+      "findings",
+      "alignment",
+      "execution",
+      "calculation",
+      "assumptions",
+      "sources",
+      "sow",
+      "consultant"
+    ],
+    "waves": {
+      "now": [
+        "BFSI-05@aws",
+        "BFSI-03@aws"
+      ],
+      "next": [
+        "REL-04@aws",
+        "REL-10@aws"
+      ],
+      "later": []
+    },
+    "starts": [
+      "F-01 BFSI-05@aws S m1 quick win",
+      "F-02 BFSI-03@aws M m1",
+      "F-03 REL-04@aws M m4",
+      "F-04 REL-10@aws M m4"
+    ],
+    "capacity": [],
+    "executionGaps": [],
+    "decisions": [
+      "Name the person who classifies major ICT incidents for regulatory reporting",
+      "Fund yearly penetration testing of critical cloud functions and name the owner of threat-led testing",
+      "Run an end-to-end disaster recovery test against the objectives every year",
+      "Assess provider and region concentration, and plan exit for critical services"
+    ],
+    "routes": [
+      "REF.RESILIENCE_IQ",
+      "REF.SOVEREIGN_IQ"
+    ],
+    "backlogRows": 4,
+    "clientReady": true,
+    "summary": "Example Client's cloud estate on AWS was assessed in workshop mode on 2026-12-21: 69 of 69 asked controls answered with a level; 4 findings."
   },
   "WS-CD WS10 answers with AWS cloud data": {
     "sections": [

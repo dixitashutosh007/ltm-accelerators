@@ -3590,7 +3590,7 @@
           "kind": "practice"
         }
       ],
-      "verification": "Every critical service has a concentration decision, and every service whose risk is not accepted has an exit plan reviewed in the last 12 months",
+      "verification": "Every critical service has a concentration decision, and every service whose risk is not accepted has an exit plan reviewed in the last 12 months; where the target is level 4, the plan was also tested in the last 12 months (at least a walkthrough)",
       "effort": "M",
       "ownerRole": "Enterprise architect",
       "confirmRegionalAvailability": false,
@@ -7958,30 +7958,56 @@
       "control": "WAF.BFSI-02",
       "platform": "any",
       "level": "platform",
-      "action": "Map each important business service to the cloud resources it depends on and test it against its impact tolerance",
-      "approach": "Agree the services and tolerances with the board, map each to accounts, regions, providers and shared services such as identity, and run scenario tests that include a cloud region or provider outage",
+      "action": "Agree tolerances for each critical service, map it to the cloud resources it depends on, and scenario-test it",
+      "approach": "Agree the services and their impact tolerances or maximum acceptable outages with the board; map each to accounts, regions, providers and shared services such as identity, working from the CMDB with the business owners; and run scenario tests, from paper-based to live, that include a cloud region or provider outage",
       "options": [
         {
-          "name": "Service mapping down to cloud accounts, regions and shared services",
+          "name": "Service mapping down to cloud accounts, regions and shared services, from the CMDB with the business owners",
           "kind": "practice"
         },
         {
-          "name": "Severe but plausible scenario testing, including a cloud region or provider outage",
+          "name": "Severe but plausible scenario testing (paper-based, simulation or live), including a cloud region or provider outage",
           "kind": "practice"
+        },
+        {
+          "name": "AWS Resilience Hub and AWS Fault Injection Service",
+          "kind": "native"
+        },
+        {
+          "name": "Azure Chaos Studio",
+          "kind": "native"
+        },
+        {
+          "name": "Google Cloud Fault Injection Testing (preview)",
+          "kind": "native",
+          "lifecycle": {
+            "status": "preview",
+            "claimId": "CLM-RES-032"
+          }
+        },
+        {
+          "name": "OCI Full Stack Disaster Recovery drill plans",
+          "kind": "native"
         }
       ],
-      "verification": "Each important business service has a current mapping and a scenario test in the last 12 months showing whether it stayed within tolerance",
+      "verification": "Each critical service has a board-approved tolerance, a current mapping to its cloud resources, and a scenario test showing whether it stayed within tolerance, with remediation planned where it did not",
       "effort": "L",
-      "ownerRole": "Head of operational resilience",
+      "ownerRole": "Head of operational resilience (or business continuity)",
       "confirmRegionalAvailability": false,
       "confidence": "Medium",
       "claimIds": [
         "CLM-SOV-085",
         "CLM-RES-056",
         "CLM-RES-061",
-        "CLM-RES-062"
+        "CLM-RES-062",
+        "CLM-RES-064",
+        "CLM-WAF-174",
+        "CLM-WAF-171",
+        "CLM-WAF-151",
+        "CLM-RES-032",
+        "CLM-WAF-290"
       ],
-      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); practice-lead review in W5d",
+      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); W5d practice-lead review fixes accepted by the product owner (\"Accept all defaults\", 25 Dec 2026)",
       "lastReviewed": "2026-12-25",
       "nextReview": "2027-06-25"
     },
@@ -7990,11 +8016,15 @@
       "control": "WAF.BFSI-03",
       "platform": "any",
       "level": "platform",
-      "action": "Commission yearly penetration tests of critical cloud functions, identities and control planes, and prepare for supervisor-led threat-led testing",
-      "approach": "Scope tests on critical functions in production, include cloud identities and management planes, follow each provider's rules of engagement, and track findings to closure",
+      "action": "Commission yearly independent penetration tests of critical cloud workloads and the firm's own cloud identities, within each provider's testing policy, and prepare for threat-led testing",
+      "approach": "Scope tests on critical functions in production, include the firm's own cloud identities, federation, management-plane permissions and pipeline credentials, check each provider's testing policy before each test, and track findings to closure; an independent tester runs the test",
       "options": [
         {
-          "name": "Penetration test by a qualified internal or external party, at least yearly",
+          "name": "Penetration test by a qualified, independent party, at least yearly",
+          "kind": "practice"
+        },
+        {
+          "name": "Provider testing policy checked before each test: AWS penetration testing policy (Simulated Events form for covert red-team or command-and-control testing); Microsoft Cloud Unified Penetration Testing Rules of Engagement; Google Cloud and Oracle testing policies (confirm per engagement); no denial-of-service testing outside the provider's own route",
           "kind": "practice"
         },
         {
@@ -8002,17 +8032,21 @@
           "kind": "practice"
         }
       ],
-      "verification": "Every critical cloud function has a test report from the last 12 months and its findings are closed or accepted",
+      "verification": "Every critical cloud function has an independent test report from the last 12 months with findings closed or accepted, and the scope document shows threat scenarios covering cloud identities and management-plane access, and the provider policy check",
       "effort": "M",
       "ownerRole": "Chief information security officer",
       "confirmRegionalAvailability": false,
       "confidence": "Medium",
       "claimIds": [
+        "CLM-RES-051",
         "CLM-SOV-037",
         "CLM-SOV-295",
-        "CLM-SOV-289"
+        "CLM-SOV-307",
+        "CLM-SOV-289",
+        "CLM-WAF-313",
+        "CLM-WAF-314"
       ],
-      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); practice-lead review in W5d",
+      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); W5d practice-lead review fixes accepted by the product owner (\"Accept all defaults\", 25 Dec 2026)",
       "lastReviewed": "2026-12-25",
       "nextReview": "2027-06-25"
     },
@@ -8035,7 +8069,7 @@
       ],
       "verification": "Each material cloud arrangement has a recorded materiality decision and the supervisor notice or approval dated before go-live",
       "effort": "S",
-      "ownerRole": "Head of third-party risk",
+      "ownerRole": "Head of third-party risk, with Compliance for the submission",
       "confirmRegionalAvailability": false,
       "confidence": "Medium",
       "claimIds": [
@@ -8053,18 +8087,22 @@
       "platform": "any",
       "level": "platform",
       "action": "Put each supervisor's incident classification criteria and deadlines into the incident process and exercise them",
-      "approach": "Map the criteria and deadlines for each supervisor, name the classifying decision-maker, prepare report templates, and exercise a cloud provider incident yearly",
+      "approach": "Map the criteria and deadlines for each supervisor, name the classifying decision-maker, route provider health events to the incident team in every cloud, prepare report templates, and exercise a cloud provider incident yearly",
       "options": [
         {
           "name": "Regulatory incident classification matrix per supervisor",
           "kind": "practice"
         },
         {
+          "name": "Provider health events routed to the incident team: AWS Health to Amazon EventBridge, Azure Service Health alerts, Google Cloud Personalized Service Health alerts, OCI announcement subscriptions",
+          "kind": "native"
+        },
+        {
           "name": "Yearly reporting exercise including a cloud provider incident",
           "kind": "practice"
         }
       ],
-      "verification": "The last exercise classified a major incident and produced each supervisor report within its deadline",
+      "verification": "The classification matrix names the decision-maker and covers each supervisor, and provider health events reach the incident team in every cloud in scope; at level 4, the last exercise met each deadline",
       "effort": "S",
       "ownerRole": "Chief information security officer",
       "confirmRegionalAvailability": false,
@@ -8072,9 +8110,14 @@
       "claimIds": [
         "CLM-SOV-036",
         "CLM-SOV-121",
-        "CLM-SOV-286"
+        "CLM-SOV-286",
+        "CLM-SOV-311",
+        "CLM-SOV-312",
+        "CLM-WAF-104",
+        "CLM-WAF-105",
+        "CLM-WAF-106"
       ],
-      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); practice-lead review in W5d",
+      "owner": "W5b BFSI overlay (draft, 25 Dec 2026); W5d practice-lead review fixes accepted by the product owner (\"Accept all defaults\", 25 Dec 2026)",
       "lastReviewed": "2026-12-25",
       "nextReview": "2027-06-25"
     }

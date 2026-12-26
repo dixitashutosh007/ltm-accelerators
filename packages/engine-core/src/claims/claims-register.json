@@ -752,7 +752,8 @@
     {
       "id": "CLM-SOV-033",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "EU",
@@ -776,26 +777,28 @@
     {
       "id": "CLM-SOV-034",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "EU",
-      "statement": "DORA Art. 2(1) lists the financial entities in scope (including credit institutions, payment and e-money institutions, investment firms, crypto-asset service providers, insurers and reinsurers, and others) and ICT third-party service providers.",
+      "statement": "DORA Art. 2(1) lists the financial entities in scope, including credit institutions, payment and e-money institutions, investment firms, crypto-asset service providers, insurers and reinsurers, and ICT third-party service providers; Art. 2(3) excludes, among others, alternative investment fund managers under Art. 3(2) AIFMD, insurers under Art. 4 of Solvency II, small occupational pension schemes and insurance intermediaries that are micro, small or medium-sized enterprises.",
       "source": {
         "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-        "title": "DORA",
-        "article": "Art. 2(1)",
+        "title": "Regulation (EU) 2022/2554 (DORA), OJ L 333, 27.12.2022",
+        "publisher": "Official Journal of the European Union",
         "secondaryUrls": [
-          "https://www.springlex.eu/en/packages/dora/dora-regulation/article-2/"
-        ]
+          "https://publications.europa.eu/resource/celex/32022R2554"
+        ],
+        "article": "Art. 2(1), 2(3)"
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-26",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
+      "lastReviewed": "2026-12-26",
       "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: this Regulation applies to the following entities; This Regulation does not apply to; Article 4 of Directive 2009/138/EC; micro-enterprises or small or medium-sized enterprises. Paraphrased; counsel review pending before external use (T10)."
     },
     {
       "id": "CLM-SOV-035",
@@ -850,7 +853,8 @@
     {
       "id": "CLM-SOV-037",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -871,7 +875,8 @@
     {
       "id": "CLM-SOV-038",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -895,7 +900,8 @@
     {
       "id": "CLM-SOV-039",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -924,44 +930,46 @@
       "statement": "DORA Art. 29: before contracting ICT services that support critical or important functions, financial entities assess ICT concentration risk, including substitutability and multiple arrangements with the same or closely connected providers, and the risks of sub-contracting chains.",
       "source": {
         "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-        "title": "DORA",
-        "article": "Art. 29",
+        "title": "Regulation (EU) 2022/2554 (DORA), OJ L 333, 27.12.2022",
+        "publisher": "Official Journal of the European Union",
         "secondaryUrls": [
-          "https://www.rescana.com/learn/frameworks/dora-third-party-risk/",
-          "https://www.afm.nl/en/sector/themas/belangrijke-europese-wet--en-regelgeving/dora/derde-aanbieders"
-        ]
+          "https://publications.europa.eu/resource/celex/32022R2554"
+        ],
+        "article": "Art. 29(1)-(2)"
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-26",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
+      "lastReviewed": "2026-12-26",
       "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: not easily substitutable; same ICT third-party service provider or with closely connected; long or complex chains of subcontracting. Paraphrased; counsel review pending before external use (T10)."
     },
     {
       "id": "CLM-SOV-041",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
-      "statement": "DORA Art. 30: ICT contracts must contain key provisions, including data location and handling, access, inspection and audit rights, sub-contracting conditions and termination rights, with additional provisions (including exit support) for ICT services supporting critical or important functions.",
+      "statement": "DORA Art. 30: every ICT contract states the services, subcontracting conditions, data processing and storage locations with advance notice of changes, data protection, access to, recovery and return of data, service levels, incident assistance, cooperation with authorities and termination rights (30(2)); for ICT services supporting critical or important functions it also sets full service levels, provider contingency plans, participation in TLPT, unrestricted rights of access, inspection and audit, and exit strategies with a mandatory transition period (30(3)).",
       "source": {
         "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-        "title": "DORA",
-        "article": "Art. 30(2)-(3)",
+        "title": "Regulation (EU) 2022/2554 (DORA), OJ L 333, 27.12.2022",
+        "publisher": "Official Journal of the European Union",
         "secondaryUrls": [
-          "https://locaterisk.com/en/know/dora-ict-third-party-risk/"
-        ]
+          "https://publications.europa.eu/resource/celex/32022R2554"
+        ],
+        "article": "Art. 30(2)-(3)"
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-26",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
+      "lastReviewed": "2026-12-26",
       "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: where data is to be processed, including the storage location; access, recovery and return; termination rights; unrestricted rights of access, inspection and audit; mandatory adequate transition period. Paraphrased; counsel review pending before external use (T10)."
     },
     {
       "id": "CLM-SOV-042",
@@ -1924,7 +1932,8 @@
     {
       "id": "CLM-SOV-085",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "UK",
@@ -1945,7 +1954,8 @@
     {
       "id": "CLM-SOV-086",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "UK",
@@ -1982,7 +1992,8 @@
     {
       "id": "CLM-SOV-088",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "UK",
@@ -2003,7 +2014,8 @@
     {
       "id": "CLM-SOV-089",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
@@ -2689,7 +2701,8 @@
     {
       "id": "CLM-SOV-117",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "US",
@@ -2708,12 +2721,13 @@
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
       "lastReviewed": "2026-10-14",
       "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. The FTC rule's scope (16 CFR 314.1(b)) was read at govinfo on 25 Dec 2026 (CLM-SOV-312)."
     },
     {
       "id": "CLM-SOV-118",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "US",
@@ -2790,22 +2804,19 @@
       ],
       "kind": "obligation",
       "jurisdiction": "US-NY",
-      "statement": "23 NYCRR 500.17: notify the superintendent within 72 hours of determining that a cybersecurity incident has occurred (including ransomware deployment in a material part of systems), and within 24 hours of an extortion payment (expanded rules effective 1 December 2023).",
+      "statement": "23 NYCRR 500.17(a): notify the superintendent electronically as promptly as possible and no later than 72 hours after determining that a cybersecurity incident has occurred at the covered entity, its affiliates, or a third-party service provider, and provide requested information and material updates; 500.17(c) adds notice within 24 hours of an extortion payment.",
       "source": {
-        "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17",
-        "title": "23 NYCRR 500.17",
-        "article": "500.17(a), (c)",
-        "secondaryUrls": [
-          "https://wilmerhale.com/en/insights/blogs/WilmerHale-Privacy-and-Cybersecurity-Law/20231128-nydfs-finalizes-amendments-to-cybersecurity-regulations"
-        ]
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.17 Notices to superintendent"
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-25",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the DFS text on 25 Dec 2026 (W5d-2, decision X16); the DFS page is the department's published text of the regulation."
     },
     {
       "id": "CLM-SOV-122",
@@ -2815,22 +2826,19 @@
       ],
       "kind": "obligation",
       "jurisdiction": "US-NY",
-      "statement": "23 NYCRR 500.15: encryption of nonpublic information in transit and at rest, with the amended requirements effective 1 November 2024.",
+      "statement": "23 NYCRR 500.15: a written policy requiring encryption that meets industry standards for nonpublic information both in transit over external networks and at rest, with effective compensating controls, approved by the CISO, where encryption at rest is infeasible.",
       "source": {
-        "url": "https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.15",
-        "title": "23 NYCRR 500.15",
-        "article": "500.15",
-        "secondaryUrls": [
-          "https://www.aoshearman.com/insights/nydfs-finalizes-significant-amendment-to-part-500-cybersecurity-regulation"
-        ]
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.15 Encryption of nonpublic information"
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-25",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the DFS text on 25 Dec 2026 (W5d-2, decision X16); the DFS page is the department's published text of the regulation."
     },
     {
       "id": "CLM-SOV-123",
@@ -13230,7 +13238,8 @@
     {
       "id": "CLM-RES-039",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13256,7 +13265,8 @@
     {
       "id": "CLM-RES-040",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13334,7 +13344,8 @@
     {
       "id": "CLM-RES-043",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13360,7 +13371,8 @@
     {
       "id": "CLM-RES-044",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13386,7 +13398,8 @@
     {
       "id": "CLM-RES-045",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13438,7 +13451,8 @@
     {
       "id": "CLM-RES-047",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13542,7 +13556,8 @@
     {
       "id": "CLM-RES-051",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13568,7 +13583,8 @@
     {
       "id": "CLM-RES-052",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13594,7 +13610,8 @@
     {
       "id": "CLM-RES-053",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "EU",
@@ -13646,7 +13663,8 @@
     {
       "id": "CLM-RES-055",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
@@ -13672,7 +13690,8 @@
     {
       "id": "CLM-RES-056",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
@@ -13698,7 +13717,8 @@
     {
       "id": "CLM-RES-057",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
@@ -13793,7 +13813,8 @@
     {
       "id": "CLM-RES-061",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
@@ -13819,7 +13840,8 @@
     {
       "id": "CLM-RES-062",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
@@ -13871,7 +13893,8 @@
     {
       "id": "CLM-RES-064",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
@@ -14489,7 +14512,8 @@
     {
       "id": "CLM-RES-090",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "US-NY",
@@ -14515,7 +14539,8 @@
     {
       "id": "CLM-RES-091",
       "accelerators": [
-        "resilience-iq"
+        "resilience-iq",
+        "well-architected-iq"
       ],
       "kind": "obligation",
       "jurisdiction": "US-NY",
@@ -15758,7 +15783,8 @@
     {
       "id": "CLM-SOV-274",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "EU",
@@ -15780,7 +15806,8 @@
     {
       "id": "CLM-SOV-275",
       "accelerators": [
-        "sovereign-iq"
+        "sovereign-iq",
+        "well-architected-iq"
       ],
       "kind": "regulation",
       "jurisdiction": "EU",
@@ -24736,6 +24763,498 @@
       "lastReviewed": "2026-12-24",
       "nextReview": "2027-03-24",
       "notes": "Read at the primary source on 24 Dec 2026 for the Well-Architected IQ BFSI overlay (W5-DESIGN, decisions T1 and T11); key terms checked against the page text: PCI DSS v4.0.1. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-305",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "UK",
+      "statement": "PRA Rulebook, Notifications 2.3(1)(e): a PRA-authorised firm must give the PRA notice of any proposed restructuring, reorganisation or business expansion which could have a significant impact on its risk profile or resources, including entering into, or significantly changing, a material outsourcing arrangement.",
+      "source": {
+        "url": "https://www.prarulebook.co.uk/pra-rules/notifications",
+        "title": "PRA Rulebook: Notifications",
+        "article": "2.3(1)(e)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Read at the primary source on 25 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3-X9); key terms checked against the page text: must give the PRA notice of; entering into, or significantly changing, a material outsourcing arrangement. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-306",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US-NY",
+      "statement": "23 NYCRR 500.6: covered entities securely maintain systems that, to the extent applicable and based on their risk assessment, include audit trails designed to detect and respond to cybersecurity events with a reasonable likelihood of materially harming normal operations, and keep those records for at least three years.",
+      "source": {
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.6 Audit trail"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Read at the primary source on 25 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3-X9); key terms checked against the page text: audit trails designed to detect and respond to cybersecurity events; not fewer than three years. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-307",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 3.2.4 (cyber security review), control consideration 2: customer and internet facing services should be subject to annual review and penetration tests; reviews are recorded, reported to the business owner and followed up.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "3.2.4 Cyber Security Review"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Read at the primary source on 25 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3-X9); key terms checked against the page text: Customer and internet facing services should be subject to annual review and penetration tests. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-308",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 3.3.7 (change management): a change management process controlling all changes to information assets should be defined, approved and implemented, with compliance monitored and its cyber security controls measured and periodically evaluated.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "3.3.7 Change Management"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Read at the primary source on 25 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3-X9); key terms checked against the page text: change management process that controls all changes to information assets. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-309",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Cyber Security Framework 3.3.14 (cyber security event management): a security event management process should be defined, approved and implemented to analyse operational and security logging and respond to security events, supported by a security event monitoring standard that sets the mandatory events to log for all information assets.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/cyber-security-framework-2",
+        "title": "SAMA Cyber Security Framework",
+        "article": "3.3.14 Cyber Security Event Management"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Read at the primary source on 25 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3-X9); key terms checked against the page text: security event management process to analyze operational and security loggings and respond to security events; security event monitoring standard. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-310",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "SAMA Business Continuity Management Framework 2.6 (IT disaster recovery plan): institutions maintain an IT DRP aligned with the business impact analysis; establish an alternative data centre that does not share the main site's risks, located upon approval from SAMA; keep configurations and capacities there commensurate with the main data centre and apply the same security controls; define a backup and recovery process with offsite backup storage; and evaluate the DRP's effectiveness at least yearly.",
+      "source": {
+        "url": "https://rulebook.sama.gov.sa/en/entiresection/3709",
+        "title": "SAMA Business Continuity Management Framework (381000058504, 27 Feb 2017)",
+        "article": "2.6 IT Disaster Recovery Plan"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Read at the primary source on 25 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3-X9); key terms checked against the page text: alternative data center; Upon approval from SAMA; commensurate; offsite location for storing backups; yearly basis as minimum. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-311",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "Computer-security incident notification rule for banking organisations: a banking organisation must notify its primary federal regulator (OCC, Federal Reserve or FDIC) of a notification incident as soon as possible and no later than 36 hours after determining that it has occurred (12 CFR 53.3, 12 CFR 225.302, 12 CFR 304.23).",
+      "source": {
+        "url": "https://www.govinfo.gov/link/cfr/12/53?link-type=pdf&sectionnum=3&year=mostrecent",
+        "title": "12 CFR 53.3 (Code of Federal Regulations, 1 Jan 2026 edition, govinfo)",
+        "article": "12 CFR 53.3; 225.302; 304.23"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Read at the primary source on 25 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3-X9); key terms checked against the page text: no later than 36 hours after the banking organization determines that a notification incident has occurred. Paraphrased; counsel review pending before external use (T10). The Federal Reserve (12 CFR 225.302) and FDIC (12 CFR 304.23) texts were read at govinfo the same day and use the same 36-hour wording."
+    },
+    {
+      "id": "CLM-SOV-312",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "FTC Safeguards Rule scope and notice: 16 CFR Part 314 applies to the handling of customer information by financial institutions over which the Federal Trade Commission has jurisdiction (314.1(b)), so not to banks; under 314.4(j) such an institution notifies the FTC as soon as possible and no later than 30 days after discovering a notification event involving the information of at least 500 consumers.",
+      "source": {
+        "url": "https://www.govinfo.gov/link/cfr/16/314?link-type=pdf&sectionnum=4&year=mostrecent",
+        "title": "16 CFR Part 314 (Code of Federal Regulations, 1 Jan 2026 edition, govinfo)",
+        "article": "314.1(b); 314.4(j)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-12-25",
+      "notes": "Read at the primary source on 25 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3-X9); key terms checked against the page text: financial institutions over which the Federal Trade Commission; no later than 30 days after discovery; at least 500 consumers. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-WAF-313",
+      "statement": "AWS lets customers penetration test their own resources on listed services without prior approval, but not AWS infrastructure or the AWS services themselves; denial-of-service testing follows a separate policy, and covert adversarial simulations or command-and-control hosting need a Simulated Events form submitted for review.",
+      "source": {
+        "url": "https://aws.amazon.com/security/penetration-testing/",
+        "title": "AWS Customer Support Policy for Penetration Testing",
+        "publisher": "AWS"
+      },
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W5d-2, \"Accept all defaults\", 25 Dec 2026)",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-03-25",
+      "notes": "Fetched from the official source on 25 Dec 2026; the statement's key terms were checked against the page text (W5d-2, CL6).",
+      "noticeCheck": {
+        "checkedOn": "2026-12-25",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-314",
+      "statement": "Microsoft's Cloud Unified Penetration Testing Rules of Engagement prohibit denial-of-service testing under all circumstances, testing tenants the tester does not own or have permission to test, and any post-compromise or post-exploit action such as lateral movement.",
+      "source": {
+        "url": "https://www.microsoft.com/en-us/msrc/pentest-rules-of-engagement",
+        "title": "Microsoft Cloud Unified Penetration Testing Rules of Engagement",
+        "publisher": "Microsoft"
+      },
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "verification": "V",
+      "checkedOn": "2026-12-25",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W5d-2, \"Accept all defaults\", 25 Dec 2026)",
+      "lastReviewed": "2026-12-25",
+      "nextReview": "2027-03-25",
+      "notes": "Fetched from the official source on 25 Dec 2026; the statement's key terms were checked against the page text (W5d-2, CL6).",
+      "noticeCheck": {
+        "checkedOn": "2026-12-25",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-SOV-313",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "DORA Art. 25(1): the digital operational resilience testing programme provides for appropriate tests, such as vulnerability assessments and scans, network security assessments, scenario-based tests, end-to-end testing and penetration testing.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+        "title": "Regulation (EU) 2022/2554 (DORA), OJ L 333, 27.12.2022",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32022R2554"
+        ],
+        "article": "Art. 25(1)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: such as vulnerability assessments and scans; scenario-based tests; penetration testing. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-314",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "DORA Art. 28(3), last subparagraph: financial entities inform the competent authority in a timely manner about any planned contractual arrangement on the use of ICT services supporting critical or important functions, and when a function has become critical or important.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+        "title": "Regulation (EU) 2022/2554 (DORA), OJ L 333, 27.12.2022",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32022R2554"
+        ],
+        "article": "Art. 28(3)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: inform the competent authority in a timely manner; planned contractual arrangement; supporting critical or important functions. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-315",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "DORA Art. 18 and Delegated Regulation (EU) 2024/1772: financial entities classify ICT-related incidents and determine their impact on criteria including clients, financial counterparts and transactions affected, duration and service downtime, geographical spread and data losses; the delegated regulation specifies how each criterion is measured.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1772/oj",
+        "title": "Commission Delegated Regulation (EU) 2024/1772 (RTS on the classification of ICT-related incidents), OJ L, 25.6.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R1772",
+          "https://publications.europa.eu/resource/celex/32022R2554"
+        ],
+        "article": "Art. 18 (DORA); Art. 1 (2024/1772)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: classify ICT-related incidents; duration of the ICT-related incident; geographical spread; data losses. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-316",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "Delegated Regulation (EU) 2024/1774 Art. 12: financial entities implement logging procedures that identify the events to log and their retention, log access control, change management, ICT operations and network traffic, protect logs against tampering and deletion, detect logging failures and synchronise clocks.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj",
+        "title": "Commission Delegated Regulation (EU) 2024/1774 (RTS on the ICT risk management framework), OJ L, 25.6.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R1774"
+        ],
+        "article": "Art. 12"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: logging procedures, protocols and tools; retention period; against tampering, deletion; synchronisation of the clocks. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-317",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "Delegated Regulation (EU) 2024/1774 Art. 23: financial entities set roles to detect and respond to ICT-related incidents, collect and analyse at least the logs kept under Art. 12, threat scenarios and incident notifications from ICT third-party service providers, and generate alerts for anomalous activity at least for assets supporting critical or important functions.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj",
+        "title": "Commission Delegated Regulation (EU) 2024/1774 (RTS on the ICT risk management framework), OJ L, 25.6.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R1774"
+        ],
+        "article": "Art. 23"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: detect and respond to ICT-related incidents; logs collected in accordance with Article 12; ICT third-party service provider; generating alerts. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-318",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "Delegated Regulation (EU) 2024/1774 Art. 17: ICT change management covers all changes to software, hardware, firmware, systems or security parameters, with a check of security requirements, independence of approval from implementation, controlled testing, documented fall-back procedures and safeguards for emergency changes.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj",
+        "title": "Commission Delegated Regulation (EU) 2024/1774 (RTS on the ICT risk management framework), OJ L, 25.6.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R1774"
+        ],
+        "article": "Art. 17"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: ICT change management; independence of the functions that approve changes; fall-back procedures; emergency changes. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-319",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "Delegated Regulation (EU) 2024/1774 Art. 10: vulnerability management procedures include automated vulnerability scanning commensurate with each asset's classification and risk, checks that ICT third-party providers handle and report vulnerabilities, and tracking of third-party and open-source libraries.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj",
+        "title": "Commission Delegated Regulation (EU) 2024/1774 (RTS on the ICT risk management framework), OJ L, 25.6.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R1774"
+        ],
+        "article": "Art. 10"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: vulnerability management procedures; automated vulnerability scanning; open-source libraries. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-320",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "Delegated Regulation (EU) 2024/1774 Art. 13: network security management includes segregation and segmentation of ICT systems and networks by criticality and risk, documentation of network connections and data flows, a separate administration network, network access controls and encryption of network connections.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj",
+        "title": "Commission Delegated Regulation (EU) 2024/1774 (RTS on the ICT risk management framework), OJ L, 25.6.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R1774"
+        ],
+        "article": "Art. 13"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: segregation and segmentation; separate and dedicated network for the administration; encryption of network connections. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-SOV-321",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "Delegated Regulation (EU) 2024/1774 Art. 16: a policy and procedure for the acquisition, development and maintenance of ICT systems sets security practices, security requirements approved by the business and asset owner, and measures against unintended alteration or manipulation during development, maintenance and deployment to production.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj",
+        "title": "Commission Delegated Regulation (EU) 2024/1774 (RTS on the ICT risk management framework), OJ L, 25.6.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R1774"
+        ],
+        "article": "Art. 16"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-12-26",
+      "notes": "Read at the Official Journal copy (publications.europa.eu, CELEX) on 26 Dec 2026 for the W5d-2 fixes to the Well-Architected IQ BFSI overlay (W5D-REVIEW decisions X3, X8, X9); key terms checked against the text: acquisition, development, and maintenance of ICT systems; ICT security requirements; intentional manipulation. Paraphrased; counsel review pending before external use (T10)."
+    },
+    {
+      "id": "CLM-WAF-315",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The AWS Well-Architected Financial Services Industry Lens (published 27 Jan 2026) is an AWS-official lens in the Well-Architected Tool's Lens Catalog; it applies the framework to financial services workloads in line with risk and control objectives that the customer defines.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/financial-services-industry-lens/financial-services-industry-lens.html",
+        "title": "Financial Services Industry Lens - AWS Well-Architected Framework",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-26",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W5d-2, \"Accept all defaults\", 25 Dec 2026)",
+      "lastReviewed": "2026-12-26",
+      "nextReview": "2027-03-26",
+      "notes": "Fetched from the official source on 26 Dec 2026; key terms checked against the page text: Publication date: January 27, 2026; risk and control objectives that you define; AWS-official lens in the Lens Catalog (W5d-2, CL18).",
+      "noticeCheck": {
+        "checkedOn": "2026-12-26",
+        "found": [],
+        "outcome": "none"
+      }
     }
   ]
 }

@@ -47,7 +47,9 @@ export function pageSchema() {
       setup: {
         entityTypes: o.setup.entityTypes,
         supervisors: [...o.setup.supervisors, { id: UNKNOWN_SUPERVISOR, label: 'Not known', market: 'all' }],
-        cardData: o.setup.cardData
+        cardData: o.setup.cardData,
+        secRegistrant: o.setup.secRegistrant,
+        doraScope: o.setup.doraScope
       },
       controls: o.controls.map(({ control: c }) => ({ id: c.id, pillar: c.pillar, area: c.area, title: c.title, statement: c.statement })),
       questions: o.controls.map(({ question: q }) => ({ id: q.id, control: q.control, type: q.type, text: q.text, options: q.type === 'objective' ? q.options.map(x => ({ id: x.id, label: x.label })) : [] })),

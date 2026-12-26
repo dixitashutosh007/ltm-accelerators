@@ -26,14 +26,31 @@ export interface OverlayRegime {
   source: 'registry' | 'overlay';
   /** A binding requirement; guidance and industry standards never raise severity (T8). */
   binding: boolean;
-  appliesWhen: { entityTypes?: string[]; supervisors?: string[]; cardData?: string[] };
+  appliesWhen: { entityTypes?: string[]; supervisors?: string[]; cardData?: string[]; secRegistrant?: string[] };
+  /** Applied but marked assumed when the only supervisors named are these (W5d S21: SYSC 15A scope for an FCA-only firm). */
+  assumeIfOnly?: { supervisors?: string[]; entityTypes?: string[]; because: string };
+  /** Shown but not yet applicable (W5d S7): never raises severity, and the reason is always printed. */
+  pending?: boolean;
   reason: string;
   name?: string;
   citation?: { text: string; url: string };
   claims: string[];
 }
-export interface OverlayMapping { control: string; regime: string; clause: string; helps: string; fit: Fit; claims: string[] }
-export interface OverlayTarget { control: string; level: number; regime: string; clause: string; reason: string; claims: string[] }
+/** Set-up answers that leave a mapping or target out (W5d R9: DORA's simplified framework and microenterprises). */
+export interface NotWhen { doraScope?: string[] }
+export interface OverlayMapping {
+  control: string; regime: string; clause: string; helps: string; fit: Fit; claims: string[];
+  /** The clause's own grade where it differs from its regime's, such as a binding rule behind guidance (W5d S8, S15). */
+  binding?: boolean;
+  /** The clause binds only on a fact the set-up does not ask (W5d S6: DORA Art. 26); it never raises severity. */
+  condition?: string;
+  /** Raises severity under T8. Default: a binding, unconditional clause with a full fit (W5d decision X5). */
+  raises?: boolean;
+  notWhen?: NotWhen;
+}
+export interface OverlayTarget { control: string; level: number; regime: string; clause: string; reason: string; claims: string[]; notWhen?: NotWhen }
+/** Extra plan dependencies while the overlay applies (W5d X8): the supervisor gate before moving or recovering workloads. */
+export interface OverlayDependency { control: string; after: string; regimes: string[]; reason: string }
 export interface OverlayControl { control: WaiqControl; question: WaiqQuestion; delivery: DeliveryRecord }
 export interface Overlay {
   overlayVersion: string;
@@ -47,7 +64,14 @@ export interface Overlay {
     entityTypes: Array<{ id: string; label: string }>;
     supervisors: Array<{ id: string; label: string; market: string }>;
     cardData: Array<{ id: string; label: string }>;
+    /** Listed, or files Exchange Act reports (W5d S10). */
+    secRegistrant: Array<{ id: string; label: string }>;
+    /** DORA's simplified framework (Art. 16) or a microenterprise (W5d R9). */
+    doraScope: Array<{ id: string; label: string }>;
   };
+  dependencies: OverlayDependency[];
+  /** Delivery effort when more than one market applies (W5d X12: BFSI-05). */
+  effortMultiMarket: Record<string, 'S' | 'M' | 'L'>;
   regimes: OverlayRegime[];
   notAssessed: Array<{ market: string; what: string; reason: string }>;
   mappings: OverlayMapping[];
@@ -57,7 +81,13 @@ export interface Overlay {
 }
 
 /** The overlay's own set-up answers, recorded in setup.<overlay id> and asked only for its industry (W5-DESIGN section 5). */
-export interface OverlaySetup { entityTypes?: string[]; supervisors?: string[]; cardData?: string }
+export interface OverlaySetup { entityTypes?: string[]; supervisors?: string[]; cardData?: string; secRegistrant?: string; doraScope?: string }
+/** The single-answer set-up questions, in order, with the clause that says why a regime was assumed. */
+export const SINGLE_ANSWERS = [
+  { key: 'cardData', because: 'card data in the cloud is not known' },
+  { key: 'secRegistrant', because: 'whether the firm is an SEC registrant is not known' },
+  { key: 'doraScope', because: '' }
+] as const;
 
 export const BFSI: Overlay = bfsiData as unknown as Overlay;
 export const OVERLAYS: Overlay[] = [BFSI];
@@ -93,6 +123,9 @@ export interface RegimeInScope {
   /** answered: the set-up answers select it. assumed: applied because an answer was not given (T6). */
   basis: 'answered' | 'assumed';
   assumedBecause: string[];
+  /** Applies to every firm in the sector in this market: no set-up answer narrows it. */
+  sectorWide: boolean;
+  pending: boolean;
   claims: string[];
 }
 export interface ResolvedOverlay {
@@ -104,6 +137,16 @@ export interface ResolvedOverlay {
   targets: Map<string, { level: number; by: OverlayTarget[] }>;
   mappings: Map<string, OverlayMapping[]>;
   notAssessed: Overlay['notAssessed'];
+  /** Extra plan dependencies in force: control → controls it waits for. */
+  dependsOn: Map<string, string[]>;
+  /** Effort overrides in force (more than one market). */
+  effort: Map<string, 'S' | 'M' | 'L'>;
+}
+/** A mapping raises severity under T8 (W5d X5): answered regime, binding unconditional clause, full fit unless marked core. */
+export function mappingRaises(m: OverlayMapping, r: Pick<RegimeInScope, 'binding' | 'basis' | 'pending'>): boolean {
+  if (r.basis !== 'answered' || r.pending || m.condition) return false;
+  const binding = m.binding ?? r.binding;
+  return binding && (m.raises ?? m.fit === 'full');
 }
 
 /** Which of the overlay's regimes the set-up brings into scope. Pure; null when the industry has no overlay. */
@@ -117,44 +160,53 @@ export function resolveOverlay(setup: { industry?: string; regions?: string[]; b
   const sups = answers.supervisors ?? [];
   const regimes: RegimeInScope[] = [];
   if (markets.length) {
-    for (const r of o.regimes) {
+    regimeLoop: for (const r of o.regimes) {
       if (r.market !== 'all' && !markets.includes(r.market)) continue;
       const assumed: string[] = [];
       const w = r.appliesWhen;
       if (w.entityTypes) {
-        if (!entity.length) assumed.push('entity type not given');
+        if (!entity.length) assumed.push('the entity type was not given');
         else if (!entity.some(e => w.entityTypes!.includes(e))) continue;
       }
       if (w.supervisors) {
         const forMarket = sups.filter(s => o.setup.supervisors.find(x => x.id === s)?.market === r.market);
-        if (sups.includes(UNKNOWN_SUPERVISOR)) assumed.push('supervisor not known');
-        else if (!forMarket.length) assumed.push('no supervisor named for this market');
+        if (sups.includes(UNKNOWN_SUPERVISOR)) assumed.push('the supervisor is not known');
+        else if (!forMarket.length) assumed.push('no supervisor was named for this market');
         else if (!forMarket.some(s => w.supervisors!.includes(s))) continue;
+        else if (r.assumeIfOnly?.supervisors && forMarket.every(s => r.assumeIfOnly!.supervisors!.includes(s))) assumed.push(r.assumeIfOnly.because);
       }
-      if (w.cardData) {
-        if (answers.cardData === undefined || answers.cardData === 'unknown') assumed.push('card data in the cloud not known');
-        else if (!w.cardData.includes(answers.cardData)) continue;
+      if (r.assumeIfOnly?.entityTypes && entity.length && entity.every(e => r.assumeIfOnly!.entityTypes!.includes(e))) assumed.push(r.assumeIfOnly.because);
+      for (const { key, because } of SINGLE_ANSWERS) {
+        const want = (w as Record<string, string[] | undefined>)[key];
+        if (!want) continue;
+        const a = (answers as Record<string, string | undefined>)[key];
+        if (a === undefined || a === 'unknown') assumed.push(because);
+        else if (!want.includes(a)) continue regimeLoop;
       }
       regimes.push({
         regime: r.regime, name: regimeName(o, r.regime), market: r.market, binding: r.binding, reason: r.reason,
-        basis: assumed.length ? 'assumed' : 'answered', assumedBecause: assumed, claims: r.claims
+        basis: assumed.length ? 'assumed' : 'answered', assumedBecause: assumed, sectorWide: !Object.keys(w).length, pending: !!r.pending, claims: r.claims
       });
     }
   }
   const inScope = new Set(regimes.map(r => r.regime));
+  const excluded = (n?: NotWhen) => !!n?.doraScope && !!answers.doraScope && n.doraScope.includes(answers.doraScope);
   const targets = new Map<string, { level: number; by: OverlayTarget[] }>();
   for (const t of o.targets) {
-    if (!inScope.has(t.regime)) continue;
+    if (!inScope.has(t.regime) || excluded(t.notWhen)) continue;
     const cur = targets.get(t.control);
     if (!cur || t.level > cur.level) targets.set(t.control, { level: t.level, by: [...(cur && cur.level === t.level ? cur.by : []), t] });
     else if (t.level === cur.level) cur.by.push(t);
   }
   const mappings = new Map<string, OverlayMapping[]>();
-  for (const m of o.mappings) if (inScope.has(m.regime)) mappings.set(m.control, [...(mappings.get(m.control) ?? []), m]);
+  for (const m of o.mappings) if (inScope.has(m.regime) && !excluded(m.notWhen)) mappings.set(m.control, [...(mappings.get(m.control) ?? []), m]);
   const recorded = new Set([...regions, 'all']);
+  const dependsOn = new Map<string, string[]>();
+  for (const d of o.dependencies ?? []) if (d.regimes.some(g => inScope.has(g))) dependsOn.set(d.control, [...new Set([...(dependsOn.get(d.control) ?? []), d.after])]);
+  const effort = new Map<string, 'S' | 'M' | 'L'>(markets.length > 1 ? Object.entries(o.effortMultiMarket ?? {}) : []);
   return {
     overlay: o, applied: regimes.length > 0, markets, regimes, targets, mappings,
-    notAssessed: o.notAssessed.filter(n => recorded.has(n.market))
+    notAssessed: o.notAssessed.filter(n => recorded.has(n.market)), dependsOn, effort
   };
 }
 
@@ -181,6 +233,9 @@ export function validateOverlay(o: Overlay, ctx: {
   for (const s of o.setup.supervisors) if (!o.regions.includes(s.market)) out.push(`setup.supervisors.${s.id}: market ${s.market} is not an overlay region`);
   const entityIds = new Set(o.setup.entityTypes.map(e => e.id));
   const cardIds = new Set(o.setup.cardData.map(e => e.id));
+  const secIds = new Set((o.setup.secRegistrant ?? []).map(e => e.id));
+  const doraIds = new Set((o.setup.doraScope ?? []).map(e => e.id));
+  const notWhenOk = (n: NotWhen | undefined, at: string) => { for (const v of n?.doraScope ?? []) if (!doraIds.has(v)) out.push(`${at}: unknown DORA scope answer ${v}`); };
 
   const regimeIds = new Set<string>();
   for (const r of o.regimes) {
@@ -204,6 +259,10 @@ export function validateOverlay(o: Overlay, ctx: {
     }
     for (const e of r.appliesWhen.entityTypes ?? []) if (!entityIds.has(e)) out.push(`${at}: unknown entity type ${e}`);
     for (const c of r.appliesWhen.cardData ?? []) if (!cardIds.has(c)) out.push(`${at}: unknown card data answer ${c}`);
+    for (const c of r.appliesWhen.secRegistrant ?? []) if (!secIds.has(c)) out.push(`${at}: unknown SEC registrant answer ${c}`);
+    for (const s of r.assumeIfOnly?.supervisors ?? []) if (!(r.appliesWhen.supervisors ?? []).includes(s)) out.push(`${at}: assumeIfOnly names ${s}, which does not select the regime`);
+    for (const e of r.assumeIfOnly?.entityTypes ?? []) if (!entityIds.has(e)) out.push(`${at}: assumeIfOnly names unknown entity type ${e}`);
+    if (r.pending && r.binding) out.push(`${at}: a regime not yet applicable cannot be binding`);
     if (!r.claims.length) out.push(`${at}: needs at least one claim`);
     for (const c of r.claims) claimOk(c, at);
     if (VERDICT_WORDS.test(r.reason)) out.push(`${at}: reason uses verdict wording`);
@@ -224,6 +283,13 @@ export function validateOverlay(o: Overlay, ctx: {
     if (VERDICT_WORDS.test(m.helps)) out.push(`${at}: uses verdict wording`);
     if (!m.claims.length) out.push(`${at}: needs at least one claim`);
     for (const c of m.claims) claimOk(c, at);
+    if (m.condition !== undefined && (!m.condition.trim() || m.raises)) out.push(`${at}: a conditional clause states its condition and never raises severity`);
+    if (m.raises && !(m.binding ?? o.regimes.find(r => r.regime === m.regime)?.binding)) out.push(`${at}: only a binding clause raises severity`);
+    notWhenOk(m.notWhen, at);
+    // The cited article must be in a claim's source or statement (W5d CL1: a wrong article number slipped through).
+    const arts = [...m.clause.matchAll(/\bArt\.\s*(\d+)/g)].map(x => x[1]);
+    for (const a of arts) if (!m.claims.some(id => { const c = CLAIMS.get(id); return c && new RegExp(`\\bArt(icle)?s?\\.?\\s*(\\d+[^;]*?)?\\b${a}\\b`).test(`${c.source?.article ?? ''} ${c.statement}`); }))
+      out.push(`${at}: Art. ${a} is not cited by any of its claims`);
   }
   for (const t of o.targets) {
     const at = `target ${t.control} (${t.regime})`;
@@ -235,7 +301,15 @@ export function validateOverlay(o: Overlay, ctx: {
     if (!o.mappings.some(m => m.control === t.control && m.regime === t.regime)) out.push(`${at}: no mapping cites the clause that raises it`);
     if (!t.claims.length) out.push(`${at}: needs a claim citing the clause (section 7)`);
     for (const c of t.claims) claimOk(c, at);
+    notWhenOk(t.notWhen, at);
   }
+  for (const d of o.dependencies ?? []) {
+    const at = `dependency ${d.control} after ${d.after}`;
+    if (!known(d.control) || !known(d.after) || d.control === d.after) out.push(`${at}: unknown control`);
+    for (const g of d.regimes) if (!regimeIds.has(g)) out.push(`${at}: regime ${g} not listed`);
+    if (!d.reason.trim()) out.push(`${at}: reason required`);
+  }
+  for (const [id, e] of Object.entries(o.effortMultiMarket ?? {})) if (!own.has(id) || !['S', 'M', 'L'].includes(e)) out.push(`effortMultiMarket ${id}: an overlay control with effort S, M or L`);
 
   for (const oc of o.controls) {
     const c = oc.control, q = oc.question, d = oc.delivery;

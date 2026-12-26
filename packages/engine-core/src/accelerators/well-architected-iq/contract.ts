@@ -63,8 +63,8 @@ function checkSetup(s: unknown, errors: string[]): s is WaiqSetup {
 function checkOverlaySetup(s: Record<string, any>, errors: string[]) {
   const b = s.bfsi;
   if (s.industry !== BFSI.industry) { errors.push('setup.bfsi: given only when industry is bfsi'); return; }
-  if (!isObject(b)) { errors.push('setup.bfsi: expected an object with entityTypes, supervisors and cardData'); return; }
-  checkKeys(b, ['entityTypes', 'supervisors', 'cardData'], 'setup.bfsi', errors);
+  if (!isObject(b)) { errors.push('setup.bfsi: expected an object with entityTypes, supervisors, cardData, secRegistrant and doraScope'); return; }
+  checkKeys(b, ['entityTypes', 'supervisors', 'cardData', 'secRegistrant', 'doraScope'], 'setup.bfsi', errors);
   const ids = (xs: Array<{ id: string }>) => xs.map(x => x.id);
   const listOf = (v: unknown, allowed: string[], path: string) => {
     if (v === undefined) return;
@@ -73,7 +73,8 @@ function checkOverlaySetup(s: Record<string, any>, errors: string[]) {
   listOf(b.entityTypes, ids(BFSI.setup.entityTypes), 'setup.bfsi.entityTypes');
   listOf(b.supervisors, [...ids(BFSI.setup.supervisors), UNKNOWN_SUPERVISOR], 'setup.bfsi.supervisors');
   if (Array.isArray(b.supervisors) && b.supervisors.includes(UNKNOWN_SUPERVISOR) && b.supervisors.length > 1) errors.push(`setup.bfsi.supervisors: '${UNKNOWN_SUPERVISOR}' stands alone`);
-  if (b.cardData !== undefined && !ids(BFSI.setup.cardData).includes(b.cardData)) errors.push(`setup.bfsi.cardData: expected one of ${list(ids(BFSI.setup.cardData))}`);
+  for (const k of ['cardData', 'secRegistrant', 'doraScope'] as const)
+    if (b[k] !== undefined && !ids(BFSI.setup[k]).includes(b[k])) errors.push(`setup.bfsi.${k}: expected one of ${list(ids(BFSI.setup[k]))}`);
 }
 
 function checkCore(q: any, a: unknown, path: string, errors: string[], allowFollowUps: boolean, allowByCloud: boolean) {

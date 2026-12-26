@@ -1315,7 +1315,7 @@
         "Known informally",
         "Assessed; no plans",
         "Assessed with decisions and exit plans for critical services",
-        "Exit plans tested; concentration reported to the board"
+        "Exit plans for critical services tested (at least a walkthrough; a partial migration or substitution rehearsal for the most critical), and concentration reported to the board"
       ]
     },
     {
@@ -3155,7 +3155,7 @@
           },
           {
             "id": "sec",
-            "label": "Securities and Exchange Commission",
+            "label": "SEC (broker-dealer, adviser or exchange)",
             "market": "us"
           },
           {
@@ -3202,6 +3202,38 @@
             "id": "unknown",
             "label": "Not known"
           }
+        ],
+        "secRegistrant": [
+          {
+            "id": "yes",
+            "label": "Yes: listed, or files Exchange Act reports"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ],
+        "doraScope": [
+          {
+            "id": "full",
+            "label": "Full DORA framework"
+          },
+          {
+            "id": "simplified",
+            "label": "Simplified framework (DORA Art. 16)"
+          },
+          {
+            "id": "micro",
+            "label": "Microenterprise"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
         ]
       },
       "controls": [
@@ -3216,8 +3248,8 @@
           "id": "BFSI-02",
           "pillar": "REL",
           "area": "Operational resilience",
-          "title": "Important business services have impact tolerances, are mapped to their cloud resources, and are tested against severe but plausible scenarios",
-          "statement": "The firm's important business services or critical functions each have an impact tolerance, are mapped to the cloud accounts, regions and providers they depend on, and are tested against severe but plausible scenarios."
+          "title": "Critical services have impact tolerances, are mapped to their cloud resources, and are scenario-tested",
+          "statement": "The firm's important business services (UK), critical or important functions (DORA) or critical activities (SAMA) each have an impact tolerance or maximum acceptable outage approved by the board, are mapped to the cloud accounts, regions, providers and shared services they depend on, and are tested against severe but plausible scenarios."
         },
         {
           "id": "BFSI-03",
@@ -3274,27 +3306,27 @@
           "id": "BFSI-02-Q1",
           "control": "BFSI-02",
           "type": "objective",
-          "text": "How far are your important business services or critical functions mapped to the cloud and tested against their impact tolerances?",
+          "text": "How far are your important business services (UK), critical or important functions (DORA) or critical activities (SAMA) mapped to the cloud and tested against their impact tolerances or maximum acceptable outages?",
           "options": [
             {
               "id": "o0",
-              "label": "Important business services or critical functions are not identified"
+              "label": "Important business services, critical or important functions, or critical activities are not identified"
             },
             {
               "id": "o1",
-              "label": "Important business services or critical functions are named, without impact tolerances or mapping to systems"
+              "label": "Identified and named, without impact tolerances or maximum acceptable outages, or mapping to systems"
             },
             {
               "id": "o2",
-              "label": "Each has an impact tolerance and is mapped to the applications that support it"
+              "label": "Each has an impact tolerance or maximum acceptable outage with a time-based metric, approved by the board, and is mapped to the applications that support it"
             },
             {
               "id": "o3",
-              "label": "Plus mapped down to the cloud accounts, regions and providers it depends on, with the recovery objectives of those resources set within the tolerance"
+              "label": "Plus mapped to the cloud accounts, regions, providers and shared services it depends on, with resource recovery objectives set within the tolerance, and scenario-tested (paper-based, simulation or live) against severe but plausible disruptions, with remediation planned where a service cannot stay within tolerance"
             },
             {
               "id": "o4",
-              "label": "Plus tested at least yearly against severe but plausible scenarios, including a cloud region or provider outage, with the results and remediation reported to the board"
+              "label": "Plus live or simulation tests at least yearly and after material change, including loss of a cloud region or provider, with the results and the self-assessment reviewed by the board"
             }
           ]
         },
@@ -3314,15 +3346,15 @@
             },
             {
               "id": "o2",
-              "label": "Penetration tests of internet-facing and critical cloud workloads by a qualified party at least yearly, with findings tracked to closure"
+              "label": "Penetration tests of internet-facing and critical cloud workloads by a qualified, independent party at least yearly, with findings tracked to closure"
             },
             {
               "id": "o3",
-              "label": "Plus tests informed by threat intelligence on the critical functions in production, cloud control planes and identities in scope, and the provider's rules of engagement followed"
+              "label": "Plus tests informed by threat intelligence, covering the firm's own cloud identities, federation, management-plane permissions and pipeline credentials, within each provider's testing policy"
             },
             {
               "id": "o4",
-              "label": "Plus a threat-led red-team test of critical functions in production on the cycle and in the form the supervisor sets (such as TIBER-EU, CBEST or the SAMA framework), with remediation verified"
+              "label": "Plus a threat-led red-team test of critical functions in production on the cycle and in the form the supervisor sets (such as TIBER-EU, CBEST or the SAMA framework), with the cloud provider's participation or pooled testing where it is in scope, and remediation verified"
             }
           ]
         },
@@ -3374,11 +3406,11 @@
             },
             {
               "id": "o3",
-              "label": "Plus a named decision-maker classifies each major incident within the deadline, and report templates for each supervisor are ready"
+              "label": "Plus a named decision-maker classifies each major incident in time to meet the earliest deadline, provider incidents included (provider health events reach that person), and report templates for each supervisor are ready"
             },
             {
               "id": "o4",
-              "label": "Plus classification and reporting exercised at least yearly against the deadlines, including cloud provider incidents, with the timings measured and lessons applied"
+              "label": "Plus classification and reporting exercised at least yearly against the deadlines, including a cloud provider incident, with the timings measured and lessons applied"
             }
           ]
         }

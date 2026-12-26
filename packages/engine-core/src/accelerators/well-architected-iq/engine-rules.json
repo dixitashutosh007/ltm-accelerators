@@ -88,7 +88,7 @@
   },
   "overlay": {
     "severityRaiseAtOrBelow": 1,
-    "note": "W5 (decision T8): a finding on a control mapped to a binding clause of a regime the overlay brings into scope rises one severity band when the control is stated at level 1 or below. Guidance and industry standards never raise severity. As decided in T8, High rises to Critical for any control, so the rule that keeps Critical for capping controls does not limit it. An Unknown answer is find-out work and is not raised. Raised targets sit in the overlay file, each citing its clause.",
+    "note": "W5 (decision T8), narrowed in W5d-2 (decision X5): a finding on a control rises one severity band when the control is stated at level 1 or below and it is mapped to a clause that raises. A clause raises when it binds, binds without a condition the set-up does not ask (such as identification for threat-led testing), has a full fit or is marked as the control's core clause, and belongs to a regime the set-up answers select; an assumed regime, guidance, a standard and a regime not yet applicable never raise severity. As decided in T8, High rises to Critical for any control, so the rule that keeps Critical for capping controls does not limit it. An Unknown answer is find-out work and is not raised. Raised targets sit in the overlay file, each citing its clause.",
     "claimIds": [
       "CLM-WAF-009"
     ]
@@ -252,7 +252,7 @@
     "note": "Client-facing notice text (V8). Language-checked by scripts/check-claims.cjs and recorded in the golden file, so any change after counsel's review shows in the diff. {placeholders} are filled by the engine. The verdict notice says \"this assessment\", not \"these scores\", because it also appears when every score is withheld (R3). W4c (owner decisions J1-J13, 23 Dec 2026): the verdict notice points to Sovereign IQ only for the jurisdictions it covers (C1); the coverage, Gulf-market and data-handling notices are new (C2, C1, H4). All of it waits for counsel's review.",
     "counselReview": "pending",
     "verdict": "This assessment describes cloud posture against LTM's control catalogue. It is not a compliance verdict, a certification or legal advice. For regulatory exposure and data sovereignty in the jurisdictions it covers, see Sovereign IQ.",
-    "overlays": "Industry and regional overlays are recorded but not yet applied ({overlays}): scores, targets and findings are the same for every industry and region.",
+    "overlays": "Recorded but not applied ({overlays}): no overlay requirement is applied for these, so scores, targets and findings here do not depend on them.",
     "overlaysPartial": "Recorded but not applied ({overlays}): no overlay requirement is applied for these.",
   "indicative": "Executive mode: an indicative view from {coreQuestions} core-posture questions covering {coverage}% of the control weight a workshop would assess{aiQuestions}. Confidence cannot exceed Medium.",
     "indicativeAi": "; AI readiness: {n} question{s}",
@@ -263,9 +263,9 @@
       "one": "1 asked question is not answered. Complete it before a report is issued; until then it scores level 0.",
       "many": "{n} asked questions are not answered. Complete them before a report is issued; until then they score level 0."
     },
-    "coverage": "Regulatory and industry requirements are not assessed for any jurisdiction or industry in this version. Saudi Arabia, the United Arab Emirates and Qatar can be recorded, but no requirement for them is applied yet. Oman, Bahrain and Kuwait are not covered by this module.",
+    "coverage": "Regulatory and industry requirements are assessed only where an overlay applies. In this review none applies, so none is assessed. Oman, Bahrain and Kuwait are not covered by this module.",
     "coverageOverlay": "Regulatory and industry requirements are assessed only where an overlay is applied, and only for the regimes and markets the coverage statement names; elsewhere they are not assessed. Oman, Bahrain and Kuwait are not covered by this module.",
-  "gccNotCovered": "Sovereign IQ does not yet cover {markets}. For these markets, take local legal advice.",
+  "gccNotCovered": "Sovereign IQ does not yet cover {markets}. Take local legal advice for {these}.",
     "dataHandling": "LTM is responsible for the information in this assessment. To score it and build this report, the consultant sends the answers, any read-only cloud data collected and your organisation's name to LTM's service in Amazon Web Services, Mumbai region (India). If you are in the EU or UK, this is a transfer to India, which the EU and the UK have not recognised as giving adequate data protection. The service does not store the assessment; the consultant keeps the assessment file. Access logs, which record the consultant's email and network address, are kept for one year. The assessment needs no personal details about individuals, so please do not enter any, including in notes. LTM's privacy notice explains your data protection rights and how to contact LTM's data protection team."
   }
 }

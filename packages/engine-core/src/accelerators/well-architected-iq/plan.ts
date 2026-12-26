@@ -76,12 +76,18 @@ export interface PlanContext {
   overlayApplied?: boolean;
   /** Regimes applied here that Sovereign IQ also assesses (W5c): named in its route. */
   sovereignRegimes?: string[];
+  /** Regimes whose resilience depth Resilience IQ owns (W5d X1): named in its route. */
+  resilienceRegimes?: string[];
+  /** Extra dependencies while an overlay applies (W5d X8): control → controls it waits for. */
+  dependsOn?: Map<string, string[]>;
+  /** Effort overrides while an overlay applies (W5d X12). */
+  effort?: Map<string, Effort>;
 }
 
 const SEVERITY_ORDER: Record<Severity, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 const EFFORT_ORDER: Record<Effort, number> = { S: 0, M: 1, L: 2 };
 /** Routed to Resilience IQ when below target; REL-10 and REL-12 added on the W4d review (decision P10). */
-const RESILIENCE_CONTROLS = ['REL-01', 'REL-03', 'REL-04', 'REL-10', 'REL-11', 'REL-12'];
+const RESILIENCE_CONTROLS = ['REL-01', 'REL-03', 'REL-04', 'REL-10', 'REL-11', 'REL-12', 'BFSI-02'];
 const MODERNIZATION_CONTROLS = ['SUS-04', 'PERF-02', 'SEC-04'];
 const REGULATED = ['bfsi', 'healthcare', 'public-sector'];
 const HORIZON = 18;
@@ -110,7 +116,8 @@ export function deliveryPlan(findings: Finding[], pillars: PillarResult[], ctx: 
   const shareCloud = (a: Finding, b: Finding) => a.clouds.some(c => b.clouds.includes(c));
   const isDiscovery = (f: Finding) => f.answer === 'unknown';
   // Prerequisites: confirmed gaps on a control this one depends on, sharing a cloud with it (A5). Find-out work waits for nothing (A3).
-  const prereqsOf = (f: Finding) => (isDiscovery(f) ? [] : findings.filter(y => !isDiscovery(y) && deliveryOf(f.control)!.dependsOn.includes(y.control) && shareCloud(f, y)));
+  const depsOf = (control: string) => [...deliveryOf(control)!.dependsOn, ...(ctx.dependsOn?.get(control) ?? [])];
+  const prereqsOf = (f: Finding) => (isDiscovery(f) ? [] : findings.filter(y => !isDiscovery(y) && depsOf(f.control).includes(y.control) && shareCloud(f, y)));
   // J2: a Critical finding's direct prerequisites are pulled into Now.
   const pulledBy = new Map<string, string[]>();
   for (const f of findings) if (f.severity === 'Critical' && !isDiscovery(f))
@@ -125,7 +132,7 @@ export function deliveryPlan(findings: Finding[], pillars: PillarResult[], ctx: 
     const d = deliveryOf(f.control)!;
     const discovery = isDiscovery(f);
     const prereqs = prereqsOf(f);
-    const effort: Effort = discovery ? 'S' : d.effort;
+    const effort: Effort = discovery ? 'S' : ctx.effort?.get(f.control) ?? d.effort;
     const durationMonths = (discovery ? [1, 1] : [...scale[effort].durationMonths]) as [number, number];
     // A prerequisite is ready at its start plus its lower duration: the milestone, not the latest finish (J2).
     // Timed from the prerequisite's full fix, not its first step (W4c re-check S3).
@@ -170,9 +177,11 @@ export function deliveryPlan(findings: Finding[], pillars: PillarResult[], ctx: 
     routes.push({ id: 'REF.FINOPS_IQ', controls: uniq(ordered.filter(i => i.pillar === 'COST').map(i => i.control)), reason: 'Cost allocation, budgets or commitments need a fuller view.' });
   const rel = uniq(ordered.filter(i => RESILIENCE_CONTROLS.includes(i.control)).map(i => i.control));
   const relConfirmed = confirmed.some(i => RESILIENCE_CONTROLS.includes(i.control));
-  if (rel.length) routes.push({ id: 'REF.RESILIENCE_IQ', controls: rel, reason: relConfirmed
+  // W5d X1: name the resilience regimes Resilience IQ assesses in depth; never SAMA BCM, which it does not cover.
+  const relRegimes = ctx.overlayApplied && ctx.resilienceRegimes?.length ? ` It also assesses, in depth beyond the clauses mapped here: ${ctx.resilienceRegimes.join('; ')}.` : '';
+  if (rel.length) routes.push({ id: 'REF.RESILIENCE_IQ', controls: rel, reason: (relConfirmed
     ? 'Recovery objectives, backups or disaster recovery testing are below target or not confirmed.'
-    : 'Recovery objectives, backups and disaster recovery testing are not yet known; Resilience IQ assesses business continuity and recovery in depth.' });
+    : 'Recovery objectives, backups and disaster recovery testing are not yet known; Resilience IQ assesses business continuity and recovery in depth.') + relRegimes });
   const regulated = ctx.overlays.filter(o => o.kind === 'industry' && REGULATED.includes(o.value));
   const regions = ctx.overlays.filter(o => o.kind === 'region');
   if (regulated.length || regions.length)
