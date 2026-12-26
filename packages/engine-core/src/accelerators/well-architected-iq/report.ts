@@ -173,7 +173,7 @@ const overlayApplied = (r: WaiqResult) => !!r.overlay?.applied;
 /** What was recorded but not applied, as one sentence. With an overlay applied, scores still never change (T2). */
 const notAppliedText = (r: WaiqResult) => overlayApplied(r)
   ? `Recorded but not applied: ${overlayNames(r).join('; ')}. No overlay requirement is applied for these.`
-  : `Recorded but not applied: ${overlayNames(r).join('; ')}. Scores, targets and findings are the same for every industry and region.`;
+  : `Recorded but not applied: ${overlayNames(r).join('; ')}. No overlay requirement is applied for these, so scores, targets and findings here do not depend on them.`;
 /** The overlay notices in reading order: applied, assumed, not assessed (W5-DESIGN section 8). */
 const overlayNotices = (r: WaiqResult) => ['overlay-applied', 'overlay-assumed', 'overlay-not-assessed'].map(id => notice(r, id)).filter(Boolean);
 const COVERAGE_NOTICES = ['coverage', 'gcc-not-covered', 'overlays-not-applied', 'overlay-applied', 'overlay-assumed', 'overlay-not-assessed'];
