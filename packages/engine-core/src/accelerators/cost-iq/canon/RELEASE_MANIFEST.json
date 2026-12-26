@@ -1,7 +1,7 @@
 {
   "schema": "costiq-amplify-release/1.0",
   "product": "Cost IQ",
-  "releaseId": "COSTIQ-2.8.0-PREVIEW",
+  "releaseId": "COSTIQ-2.9.0-PREVIEW",
   "status": "APPROVED",
   "source": {
     "repository": "dixitashutosh007/ltm-core",
@@ -9,15 +9,15 @@
     "commit": "9497614d5b2e240684484155eeedc0ea41560faf"
   },
   "methodology": {
-    "masterVersion": "9.6.0",
-    "findingCalibrationVersion": "7.5.0",
+    "masterVersion": "9.7.0",
+    "findingCalibrationVersion": "7.6.0",
     "opportunityGateVersion": "7.1.0"
   },
   "baseline": {
     "dimensions": 18,
     "findings": 40,
     "recommendations": 20,
-    "questions": 143
+    "questions": 142
   },
   "deployment": {
     "platform": "AWS Amplify Gen 2",
@@ -33,8 +33,8 @@
   },
   "approval": {
     "approvedBy": "Product owner",
-    "approvedOn": "2026-12-23",
+    "approvedOn": "2026-12-25",
     "decision": "APPROVED",
-    "note": "Sales Preview: approved by the product owner on 23 Dec 2026 for consultant-led use only. Methodology 9.6.0 is a wording release from the coverage review (British spelling, \"We do not know\" on every scored question, a visibility gap as its own answer, clearer prompts) with finding calibration 7.5.0; no weight, tier or curve changes, and an answer saved under 9.5.0 scores the same. No practice-lead validation of methodology 9.6.0, its methods, question or profile weights or the 143-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
+    "note": "Sales Preview: approved by the product owner on 25 Dec 2026 for consultant-led use only. Methodology 9.7.0 is the coverage release (COVERAGE-PROPOSAL-9.7.0.md): Platform & Data is a default focus area, every dimension has a critical question on the critical curve, two cloud questions are added and four overlapping questions are retired, with finding calibration 7.6.0. Scores change; an assessment completed under 9.6.0 keeps its released result. The product owner approved it knowing that the cloud-heavy reference client no longer raises F-013 and that the CORE-44 trigger of F-018 was removed rather than moved. No practice-lead validation of methodology 9.7.0, its methods, question or profile weights or the 142-question bank is recorded; the product owner accepted that risk. AI narrative stays off and client editions stay blocked pending counsel review. Conditions: docs/cio-readiness/cost-iq/RELEASE-DECISION.md."
   }
 }

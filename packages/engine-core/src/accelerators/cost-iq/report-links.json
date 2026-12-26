@@ -194,7 +194,6 @@
           "questions": [
             "ADP-21",
             "ADP-22",
-            "ADP-29",
             "ADP-37",
             "ADP-46",
             "CORE-03",
@@ -211,6 +210,10 @@
         {
           "id": "ADP-50",
           "why": "A waste-slider check on duplicated M&A capability. Retired in 8.0.0: new assessments never answer it, but an earlier assessment that did still gets the check when its report is rendered again, so it stays."
+        },
+        {
+          "id": "ADP-29",
+          "why": "Retired in methodology 9.7.0 and replaced by ADP-108, which asks the share the other way round. The waste check on ADP-29 stays for older saved answers and never fires on a 9.7.0 assessment."
         }
       ]
     },

@@ -101,8 +101,8 @@ describe('Cost IQ question bank', () => {
 
   it('applies batch 1: the SaaS maps score, the footprint and priority questions are context, a slider scores inverted', () => {
     const q = (id: string) => questions.find((x: any) => x.id === id);
-    expect(engine.scoreQuestion(q('ADP-06'), 'NONE', {})).toBeGreaterThan(engine.scoreQuestion(q('ADP-06'), 'GT10', {}));
-    expect(engine.scoreQuestion(q('ADP-06'), 'UNKNOWN', {})).toBe(engine.scoreQuestion(q('ADP-06'), 'GT10', {}));
+    // 9.7.0 (23 Dec 2026, coverage): ADP-06 no longer scores (CORE-27 scores what is done about SaaS overlap); it still raises F-007.
+    expect(q('ADP-06').scoring.method).toBe('signal-only');
     expect(engine.scoreQuestion(q('ADP-08'), 5, {})).toBeGreaterThan(engine.scoreQuestion(q('ADP-08'), 60, {}));
     for (const id of ['CORE-01', 'CORE-05', 'CORE-07', 'CORE-09', 'ADP-10', 'ADP-12', 'ADP-17', 'ADP-19']) expect(isContext(q(id)), id).toBe(true);
     // ADP-20 (self-rated SaaS management, stars) has been scored since 9.0.0: supporting weight, COST-07.
@@ -220,10 +220,11 @@ describe('Cost IQ question bank', () => {
     expect(score({ 'CTX-05': 'ONE', 'ADP-51': 'LOW' }, 'COST-01')).toBeNull();
   });
 
-  it('retires five questions and the M&A area in 8.0.0, lists them, and refuses answers to them by name rather than dropping them', () => {
+  it('retires five questions and the M&A area in 8.0.0, and four more questions in 9.7.0, lists them, and refuses answers to them by name rather than dropping them', () => {
     const cfg = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
     const retired = cfg.settings.selection.retired;
-    expect(retired.questions).toEqual(['ADP-16', 'ADP-35', 'ADP-44', 'ADP-49', 'ADP-50']);
+    expect(retired.questions).toEqual(['ADP-16', 'ADP-35', 'ADP-44', 'ADP-49', 'ADP-50', 'ADP-23', 'CORE-44', 'ADP-38', 'ADP-29']);
+    expect(() => adapter.evaluateCostIq({ answers: { 'ADP-29': 40 } })).toThrow(/retired_question/);
     expect(retired.areas).toEqual(['M&A']);
     for (const id of retired.questions) expect(questions.find((x: any) => x.id === id), id).toBeUndefined();
     expect(Object.keys(cfg.settings.selection.areas)).not.toContain('M&A');
@@ -317,7 +318,9 @@ describe('Cost IQ question bank', () => {
       expect(r.dimensions.filter((d: any) => d.score !== null).length, name).toBeGreaterThanOrEqual(10);
       // 72 from bank 7.0 (30 Nov 2026): six baseline questions added for the CFO view and single-question dimensions; in 2.0 the run is split across several respondents (production plan 4.2).
       // Still 72 in 8.0.0 (18 Dec 2026): the new area questions marked shownWith 'area' appear only when their area is chosen; storage, database, non-production and asset lifecycle moved to the optional 'Platform & Data' area.
-      expect(shown.size, `${name}: questions asked`).toBeLessThanOrEqual(72);
+      // 78 from 9.7.0 (23 Dec 2026): the product owner made Platform & Data a default area, so a default run scores Platform, Storage & Data
+      // Economics; it adds up to five questions (77 for the mixed estate).
+      expect(shown.size, `${name}: questions asked`).toBeLessThanOrEqual(78);
     }
   });
 
@@ -325,7 +328,9 @@ describe('Cost IQ question bank', () => {
     const ids = (answers: object) => adapter.evaluateCostIq({ answers }).findings.map((f: any) => f.id);
     expect(ids({ 'CORE-20': 'USAGE' })).toContain('F-004');
     expect(ids({ 'CORE-20': 'USAGE' })).not.toContain('F-018');
-    expect(ids({ 'CORE-44': 'NOT_MEASURED' })).toContain('F-018');
-    expect(ids({ 'CORE-44': 'NOT_MEASURED' })).not.toContain('F-004');
+    // 9.7.0 retired CORE-44; F-018 fires on ADP-108 (transformation spend with a measurable outcome) below 50%.
+    expect(ids({ 'ADP-108': 30 })).toContain('F-018');
+    expect(ids({ 'ADP-108': 30 })).not.toContain('F-004');
+    expect(ids({ 'ADP-108': 70 })).not.toContain('F-018');
   });
 });
