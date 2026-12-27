@@ -3,7 +3,11 @@ import { Stack, Duration, RemovalPolicy } from 'aws-cdk-lib';
 import { CorsHttpMethod, HttpApi, HttpMethod, CfnStage, CfnRoute } from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
-import { Effect, Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam';
+import { Effect, Policy, PolicyStatement, Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
+import { Key, KeySpec, KeyUsage } from 'aws-cdk-lib/aws-kms';
+import { Asset } from 'aws-cdk-lib/aws-s3-assets';
+import { BuildSpec, ComputeType, LinuxBuildImage, Project, Source } from 'aws-cdk-lib/aws-codebuild';
+import { fileURLToPath } from 'node:url';
 import { Function as LambdaFunction, type IFunction } from 'aws-cdk-lib/aws-lambda';
 import { Table, AttributeType, BillingMode } from 'aws-cdk-lib/aws-dynamodb';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
@@ -33,10 +37,11 @@ import { sovereignIqNarrativeFunction } from './functions/sovereign-iq-narrative
 import { costIqNarrativeFunction } from './functions/cost-iq-narrative/resource';
 import { costIqNarrativeWorkerFunction } from './functions/cost-iq-narrative-worker/resource';
 import { finopsIqReportFunction } from './functions/finops-iq-report/resource';
+import { wellArchitectedIqScanFunction } from './functions/well-architected-iq-scan/resource';
 import {
   ADMIN_GROUP, API_GATEWAY_CORS_ORIGINS, API_BURST_LIMIT, API_RATE_LIMIT, KEEP_LEGACY_API,
   REGION, REPORTS_BUCKET, SUPER_ADMIN_EMAILS, SIGNUP_ALLOWED_DOMAINS, SIGNUP_ALLOWED_EMAILS, PROTECTED_DOMAINS,
-  COST_IQ_RELEASE_ENVIRONMENT, COST_IQ_DRAFT_RELEASE_USERS, COST_IQ_CLIENT_EDITIONS
+  COST_IQ_RELEASE_ENVIRONMENT, COST_IQ_DRAFT_RELEASE_USERS, COST_IQ_CLIENT_EDITIONS, WAIQ_LIVE_SCANS
 } from './config';
 
 export const backend = defineBackend({
@@ -64,7 +69,9 @@ export const backend = defineBackend({
   sovereignIqNarrativeFunction,
   costIqNarrativeFunction,
   costIqNarrativeWorkerFunction,
-  finopsIqReportFunction
+  finopsIqReportFunction,
+  // Well-Architected IQ live scans (W6a): deployed only when switched on (LTM_WAIQ_LIVE_SCANS=enabled).
+  ...(WAIQ_LIVE_SCANS ? { wellArchitectedIqScanFunction } : {})
 });
 
 const apiStack = backend.createStack('AcceleratorsApiStack');
@@ -353,6 +360,95 @@ route('/api/evaluate/sovereign-iq/v4', [HttpMethod.POST], integrations.sovereign
 // Well-Architected IQ (W2): scoring only; the page saves assessments as files until the W3 store.
 route('/api/evaluate/well-architected-iq', [HttpMethod.POST], integrations.wellArchitected);
 route('/api/well-architected-iq/report', [HttpMethod.POST], integrations.wellArchitectedReport);
+
+/* ------------------------------------------------------------------
+ * Well-Architected IQ live scans (W6a; docs/well-architected-iq/W6-DESIGN.md section 11). Deployed only when switched on
+ * (LTM_WAIQ_LIVE_SCANS=enabled); otherwise none of this exists and the scoring service refuses connector bundles.
+ *   - A KMS key (ECC_NIST_P256, sign and verify) signs each scan's bundle digest (CLM-WAF-322). Only the scan job may sign;
+ *     scoring and reports may read the public key, to verify (CLM-WAF-323).
+ *   - The scan job: a CodeBuild project, one build per scan, 30 minutes at most, running connector-aws.py and the unchanged
+ *     collect-aws.py from an S3 asset. Its role may assume only roles named ltm-waiq-scan-* in other accounts, never one in
+ *     LTM's own (role chaining caps the session at one hour, CLM-WAF-318), sign with the key, and touch only the job, scan
+ *     and bundle items it needs. The outbound network allowlist is deferred to W6c.
+ *   - The scan table: authorisations and scan records (24 months), jobs (deleted when the job ends) and signed bundles
+ *     (deleted when collected, 24 hours at most), all expired by time to live.
+ *   - The scan API, consultants only (checked in the service): GET and POST /api/well-architected-iq/scan.
+ * ------------------------------------------------------------------ */
+if (WAIQ_LIVE_SCANS) {
+  // Present when switched on; the optional key in defineBackend loses its type, so it is given the type of any other function.
+  const scanFn = (backend as unknown as { wellArchitectedIqScanFunction: typeof backend.evaluateWellArchitectedIqFunction }).wellArchitectedIqScanFunction;
+  const scanStack = backend.createStack('WellArchitectedIqScanStack');
+  const scanAccount = Stack.of(scanStack).account;
+  const signingKey = new Key(scanStack, 'WaiqConnectorSigningKey', {
+    keySpec: KeySpec.ECC_NIST_P256,
+    keyUsage: KeyUsage.SIGN_VERIFY,
+    description: 'LTM Well-Architected IQ live connector: signs the digest of each scan bundle (W6a)',
+    removalPolicy: RemovalPolicy.RETAIN
+  });
+  const scanTable = new Table(scanStack, 'WaiqScans', {
+    partitionKey: { name: 'pk', type: AttributeType.STRING },
+    billingMode: BillingMode.PAY_PER_REQUEST,
+    timeToLiveAttribute: 'expiresAt',
+    pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
+    deletionProtection: true,
+    removalPolicy: RemovalPolicy.RETAIN
+  });
+  const scanLogs = new LogGroup(scanStack, 'WaiqScanLogs', { retention: RetentionDays.ONE_YEAR, removalPolicy: RemovalPolicy.RETAIN });
+  // The job runs the published files, unchanged: the collector the client can read, and the scan job beside it.
+  const jobSource = new Asset(scanStack, 'WaiqConnectorSource', {
+    path: fileURLToPath(new URL('../Accelerators/assets/well-architected-iq/collectors', import.meta.url)),
+    exclude: ['*', '!collect-aws.py', '!connector-aws.py']
+  });
+  const scanRole = new Role(scanStack, 'WaiqScanRole', {
+    assumedBy: new ServicePrincipal('codebuild.amazonaws.com').withConditions({ StringEquals: { 'aws:SourceAccount': scanAccount } }),
+    description: "LTM Well-Architected IQ scan job: assumes a client's ltm-waiq-scan role for one hour at most (W6a)"
+  });
+  const items = (...kinds: string[]) => ({ 'ForAllValues:StringLike': { 'dynamodb:LeadingKeys': kinds.map(k => `${k}#*`) } });
+  scanRole.addToPolicy(new PolicyStatement({ actions: ['sts:AssumeRole'], resources: ['arn:aws:iam::*:role/ltm-waiq-scan-*'] }));
+  scanRole.addToPolicy(new PolicyStatement({ effect: Effect.DENY, actions: ['sts:AssumeRole'], resources: [`arn:aws:iam::${scanAccount}:role/*`] }));
+  scanRole.addToPolicy(new PolicyStatement({
+    actions: ['kms:Sign'], resources: [signingKey.keyArn],
+    conditions: { StringEquals: { 'kms:SigningAlgorithm': 'ECDSA_SHA_256', 'kms:MessageType': 'RAW' } }
+  }));
+  scanRole.addToPolicy(new PolicyStatement({ actions: ['dynamodb:GetItem', 'dynamodb:DeleteItem'], resources: [scanTable.tableArn], conditions: items('job') }));
+  scanRole.addToPolicy(new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [scanTable.tableArn], conditions: items('scan') }));
+  scanRole.addToPolicy(new PolicyStatement({ actions: ['dynamodb:PutItem'], resources: [scanTable.tableArn], conditions: items('bundle') }));
+  const scanProject = new Project(scanStack, 'WaiqConnectorScan', {
+    description: 'LTM Well-Architected IQ live connector: one build per scan (W6a)',
+    role: scanRole,
+    source: Source.s3({ bucket: jobSource.bucket, path: jobSource.s3ObjectKey }),
+    environment: { buildImage: LinuxBuildImage.AMAZON_LINUX_2023_5, computeType: ComputeType.SMALL, privileged: false },
+    environmentVariables: { WAIQ_TABLE: { value: scanTable.tableName }, WAIQ_SIGNING_KEY_ARN: { value: signingKey.keyArn } },
+    buildSpec: BuildSpec.fromObject({ version: '0.2', phases: { build: { commands: ['python3 connector-aws.py'] } } }),
+    timeout: Duration.minutes(30),
+    queuedTimeout: Duration.minutes(30),
+    concurrentBuildLimit: 5,
+    logging: { cloudWatch: { logGroup: scanLogs } }
+  });
+
+  // The scan API: the platform's accelerator access check, then consultants only.
+  for (const [k, v] of Object.entries({
+    WAIQ_SCAN_TABLE: scanTable.tableName, WAIQ_SCAN_PROJECT: scanProject.projectName, WAIQ_SCAN_PRINCIPAL: scanRole.roleArn, WAIQ_SIGNING_KEY_ARN: signingKey.keyArn,
+    REPORTS_BUCKET, SUPER_ADMIN_EMAILS, ADMIN_GROUP, ALLOWED_DOMAINS: SIGNUP_ALLOWED_DOMAINS, ALLOWED_EMAILS: SIGNUP_ALLOWED_EMAILS, PROTECTED_DOMAINS
+  })) scanFn.addEnvironment(k, v);
+  const scanLambda = scanFn.resources.lambda;
+  scanLambda.addToRolePolicy(new PolicyStatement({
+    actions: ['s3:GetObject'],
+    resources: [`arn:aws:s3:::${REPORTS_BUCKET}/config/rbac-permissions.json`, `arn:aws:s3:::${REPORTS_BUCKET}/config/domain-rules.json`]
+  }));
+  scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['codebuild:StartBuild', 'codebuild:BatchGetBuilds'], resources: [scanProject.projectArn] }));
+  scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['dynamodb:GetItem'], resources: [scanTable.tableArn], conditions: items('auth', 'scan', 'bundle') }));
+  scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['dynamodb:PutItem'], resources: [scanTable.tableArn], conditions: items('auth', 'scan', 'job') }));
+  scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [scanTable.tableArn], conditions: items('auth', 'scan') }));
+  scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['dynamodb:DeleteItem'], resources: [scanTable.tableArn], conditions: items('job', 'bundle') }));
+
+  // Scoring and reports verify a connector bundle's signature with the public key; neither may sign.
+  for (const fn of [backend.evaluateWellArchitectedIqFunction, backend.wellArchitectedIqReportFunction]) {
+    fn.addEnvironment('WAIQ_SIGNING_KEY_ARN', signingKey.keyArn);
+    fn.resources.lambda.addToRolePolicy(new PolicyStatement({ actions: ['kms:GetPublicKey'], resources: [signingKey.keyArn] }));
+  }
+  route('/api/well-architected-iq/scan', [HttpMethod.GET, HttpMethod.POST], integrate('AdvisoryWellArchitectedIqScan', scanFn));
+}
 route('/api/sovereign-iq/assessment', [HttpMethod.GET, HttpMethod.POST], integrations.sovereignAssessment);
 route('/api/sessions', [HttpMethod.GET, HttpMethod.POST], integrations.sessions);
 route('/api/cost-iq/assessment', [HttpMethod.GET, HttpMethod.POST], integrations.costAssessment);
@@ -428,7 +524,9 @@ stage.routeSettings = {
   'POST /api/users/set-password': tight,
   'POST /api/users/permissions': tight,
   'POST /api/domain-rules': tight,
-  'POST /api/reports/delete': tight
+  'POST /api/reports/delete': tight,
+  // Each live scan starts a build (W6a).
+  ...(WAIQ_LIVE_SCANS ? { 'POST /api/well-architected-iq/scan': tight } : {})
 };
 // API Gateway rejects RouteSettings that name a route which does not exist yet, and CloudFormation
 // has no implicit ordering between the stage and the routes: make the stage wait for every route.
@@ -515,6 +613,8 @@ backend.addOutput({
     apiUrl: acceleratorsApi.url,
     // Read by scripts/generate-runtime-config.cjs (portal and the seven Advisory-API accelerators).
     advisoryApiUrl: advisoryApi.url,
-    cognito: { region: REGION, userPoolId: USER_POOL_ID, clientId: USER_POOL_CLIENT_ID }
+    cognito: { region: REGION, userPoolId: USER_POOL_ID, clientId: USER_POOL_CLIENT_ID },
+    // Read by scripts/generate-runtime-config.cjs: pages show a feature only when the backend deploys it.
+    features: { wellArchitectedIqLiveScans: WAIQ_LIVE_SCANS }
   }
 });

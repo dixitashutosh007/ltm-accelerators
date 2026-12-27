@@ -31,6 +31,8 @@ for (const key of ['region', 'userPoolId', 'clientId']) {
 const config = {
   apiBase: apiUrl.replace(/\/+$/, ''),
   cognito: { region: cognito.region, userPoolId: cognito.userPoolId, clientId: cognito.clientId },
+  // Features the backend deploys only when switched on; off unless the outputs say true.
+  features: { wellArchitectedIqLiveScans: (custom.features || {}).wellArchitectedIqLiveScans === true },
   generatedAt: new Date().toISOString()
 };
 

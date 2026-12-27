@@ -15,6 +15,7 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda
 import { randomUUID } from 'node:crypto';
 import { corsHeaders } from '../_shared/http';
 import { withAcceleratorAccess } from '../_shared/access';
+import { connectorKeysFor } from '../_shared/waiq-connector-keys';
 import { evaluateWellArchitectedIq, parseWellArchitectedIqInput, LIMITS } from '../../../packages/engine-core/src/accelerators/well-architected-iq';
 import { PILOT_MARK, clientIssueBlockers, wellArchitectedIqBacklog, wellArchitectedIqReport, wellArchitectedIqSow } from '../../../packages/engine-core/src/accelerators/well-architected-iq/report';
 import { checkWellArchitectedIqBacklog, checkWellArchitectedIqReport, checkWellArchitectedIqSow } from '../../../packages/engine-core/src/report-checks/accelerators';
@@ -71,7 +72,14 @@ const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResu
       return respond(400, { ok: false, error: `report.preparedBy and report.reviewedBy: up to ${REPORT_LIMITS.personName} characters` });
 
     const assessmentJson = JSON.stringify(assessment);
-    const parsed = parseWellArchitectedIqInput({ ...assessment, assessedOn: new Date().toISOString().slice(0, 10) }, { bodyBytes: Buffer.byteLength(assessmentJson, 'utf-8') });
+    // A bundle from LTM's live connector is checked against the connector's public key (W6a).
+    let connectorKeys;
+    try { connectorKeys = await connectorKeysFor(assessment); }
+    catch (err: any) {
+      console.error('[WellArchitectedIqReport] connector key unavailable', { requestId, error: err?.name });
+      return respond(503, { ok: false, error: 'signature_check_unavailable', message: "The live scan's signature could not be checked. Please try again." });
+    }
+    const parsed = parseWellArchitectedIqInput({ ...assessment, assessedOn: new Date().toISOString().slice(0, 10) }, { bodyBytes: Buffer.byteLength(assessmentJson, 'utf-8'), connectorKeys });
     if (!parsed.ok) return respond(400, { ok: false, error: 'Invalid assessment payload.', details: parsed.errors.slice(0, 20) });
     const result = evaluateWellArchitectedIq(parsed.value);
     if (view === 'client' && !result.readyForClient)

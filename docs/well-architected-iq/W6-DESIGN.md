@@ -155,7 +155,7 @@ Taken under W-D20 while building the AWS connector. Each provider statement is a
 - LTM's scan role may assume only roles named `ltm-waiq-scan-…`, and none in LTM's own account.
 
 **Setup and teardown.**
-- The client deploys a CloudFormation template that the page generates. It holds the read-only policy, the optional billing policy, a trust policy for LTM's scan role, and the engagement's external ID.
+- The client deploys a CloudFormation template that the scan service builds and the page downloads. It holds the read-only policy, the optional billing policy, a trust policy for LTM's scan role, and the engagement's external ID. The service builds it from the same functions that write `aws-read-policy.json`, so the policy has one source.
 - Deleting the stack removes the role and its policies (CLM-WAF-320).
 - To end a session before it expires, the client revokes the role's active sessions in IAM (CLM-WAF-319). Otherwise the session ends on its own within the hour.
 
@@ -176,3 +176,45 @@ Taken under W-D20 while building the AWS connector. Each provider statement is a
 - **Azure:** the client creates an app registration in their own tenant, with a federated identity credential that trusts LTM's AWS issuer and scan role (CLM-WAF-324, 325). No outside app needs consent in the client's tenant, and deleting the app ends access.
 - **Google Cloud:** the client's workload identity pool trusts LTM's AWS account, with an attribute condition naming the scan role (CLM-WAF-326).
 - **OCI:** L5 stands. OCI's token exchange needs a client application's credentials, which LTM would have to hold (CLM-WAF-327).
+
+## 12. W6a as built (27 Dec 2026)
+
+**Switched off by default.** Everything below is deployed only when `LTM_WAIQ_LIVE_SCANS=enabled` at deployment. Without it there is no scan stack, function or route, the page shows no live scan section, and the scoring and report services refuse connector bundles ("live scans are not switched on"). CI synthesizes the backend both ways and checks each.
+
+**What is deployed (stack `WellArchitectedIqScanStack`).**
+
+| Resource | Settings |
+|---|---|
+| Signing key | KMS, ECC_NIST_P256, sign and verify, retained if the stack is deleted |
+| Scan table | DynamoDB, one key `pk`, on demand, point-in-time recovery, deletion protection, retained, expiry on `expiresAt` |
+| Scan project | CodeBuild, Amazon Linux 2023 standard image 5.0, small, not privileged, 30-minute build and queue timeouts, at most 5 builds at once. Its source is the two scripts `collect-aws.py` and `connector-aws.py`, nothing else |
+| Scan role | Trusted by CodeBuild for LTM's account only. It may assume roles named `ltm-waiq-scan-*` in other accounts, and is denied every role in LTM's own account. It may sign with the key (ECDSA_SHA_256, raw messages only) and touch only its own item kinds in the table |
+| Scan API | `GET` and `POST /api/well-architected-iq/scan`, consultants only; `POST` is rate-limited like the other write routes. It may start and read builds of the scan project and touch only its item kinds; it holds no STS or KMS permission |
+| Scoring and report services | May read the signing key's public half, to verify connector bundles |
+| Logs | One year, as for the other services |
+
+**What the table holds.** Each kind of item is limited by IAM to the role that needs it.
+
+| Item | Holds | Kept |
+|---|---|---|
+| `auth#<id>` | The authorisation: authoriser's name and role, date, billing, the external ID and role name, the scope hash (not the account id), who recorded it, and the number of scans used | 24 months |
+| `scan#<id>` | The audit record of section 6 | 24 months |
+| `job#<id>` | What the scan job needs: the role ARN, the external ID, the engagement key, the scope hash, billing and home Region | Deleted by the job when it ends; expires after 2 hours in any case |
+| `bundle#<id>` | The signed bundle | Deleted when the page collects it; expires after 24 hours in any case |
+
+**The flow.**
+1. The consultant records the client's authorisation on the page. It is valid for 14 days including the day it was given, for one account, and allows 5 scans. The service returns the external ID (`ltm-waiq-` and 32 random hex characters), the role name (`ltm-waiq-scan-` and 8) and the setup file.
+2. The client creates a CloudFormation stack from the setup file in the authorised account and sends back the role ARN.
+3. The consultant runs the scan. The service checks the role ARN against the authorisation (account and role name), records the scan, and starts a build.
+4. The build (`connector-aws.py`) reads its job, tries the role without the external ID and stops if that works, assumes the role with it for one hour, runs `collect-aws.py --connector` with only the client's session in its environment, checks that the bundle is for the authorised account, signs it, and stores it with the audit record. It then deletes its job.
+5. The page polls the scan, loads the signed bundle as it would a collector file, and tells the service, which deletes its copy. The consultant downloads the receipt, and records teardown once the client has deleted the stack.
+
+**What is recorded about provider errors.** Only error codes, never provider messages, which can name accounts or resources.
+
+**Tests.**
+- The scan job runs end to end against a stand-in AWS CLI that records every call and the identity it was made with. The tests check the calls (900 seconds without the external ID, then one hour with it), that the collector made its calls with the client's session only and the job's own calls with LTM's role only, that nothing identifying leaks into the record, the failure paths, and that the result verifies.
+- The scan API runs with an in-memory table, and once with the real scan job between its writes and reads.
+- The page runs the whole flow in a browser test, with the real API handler behind it.
+- The backend checks assert each IAM grant above, so a wider grant fails CI.
+
+**Still to do for W6a.** The first live scan, against LTM's AWS sandbox with live scans switched on (section 10), which also completes E8.

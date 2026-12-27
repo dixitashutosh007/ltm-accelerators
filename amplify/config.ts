@@ -86,3 +86,11 @@ export const COST_IQ_DRAFT_RELEASE_USERS = env('LTM_COST_IQ_DRAFT_RELEASE_USERS'
  * other value, keeps them off. Set in the Amplify console once counsel review is recorded; not kept in the repository.
  */
 export const COST_IQ_CLIENT_EDITIONS = env('LTM_COST_IQ_CLIENT_EDITIONS', 'disabled');
+
+/**
+ * Well-Architected IQ live scans (W6a, W6-DESIGN.md section 11; owner decision W-D20). Only the exact value "enabled" deploys
+ * the live connector: its signing key, scan role, scan job, scan table and API. The default, and any other value, deploys
+ * none of them, and the scoring service then refuses a bundle labelled as the connector's. Set in the Amplify console once
+ * the first scan of LTM's own sandbox account has passed; not kept in the repository.
+ */
+export const WAIQ_LIVE_SCANS = env('LTM_WAIQ_LIVE_SCANS', 'disabled') === 'enabled';
