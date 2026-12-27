@@ -134,3 +134,39 @@ Built as decided ("Accept all defaults", 25 Dec 2026, repeated 26 Dec). No pilla
 - E adds the X5 raise rule, the `assumeIfOnly` scope calls and the binding grade of PRA Notifications 2.3(1)(e) under a guidance regime.
 - Open for counsel: SAMA's binding grades (S15), and the unread items above.
 
+## 5. W5e: remaining source reads (27 Dec 2026)
+
+Done under owner decision W-D20 (Claude decides; counsel reviews at launch).
+
+**Raised to V.**
+- CLM-SOV-089: PRA SS2/21 4.15, 5.1-5.6, chapters 6 and 8, and 10.10.
+- CLM-SOV-117: 15 U.S.C. 6801(b), read at govinfo.
+- CLM-SOV-118: 16 CFR 314.4, CFR edition of 1 January 2026. The effective date of 314.4(j) is dropped, because the CFR text does not state it.
+- CLM-SOV-120: 23 NYCRR 500.1 and 500.22. Every phased date of the second amendment had passed by 1 November 2025.
+
+Every claim the overlay cites is now V.
+
+**New claims and regimes.**
+- **SEC Regulation S-P (2024), CLM-SOV-322.** Read in the Federal Register at govinfo; sec.gov refuses automated readers that give no contact details, and we do not invent them. It is an overlay-held binding regime, US_SEC_REGSP, keyed to the SEC supervisor. It maps:
+  - SEC-10 to 248.30(a)(3), the response program;
+  - BFSI-05 to 248.30(a)(4), the 30-day customer notice;
+  - OPS-02 to 248.30(a)(5)(i), the 72-hour notice from service providers.
+
+  All three are partial, so none raises severity.
+- **ECB Guide on outsourcing cloud services (July 2025), CLM-SOV-323.** It is not binding, so it is an overlay-held guidance regime, EU_ECB_CLOUD, for banks with an ECB or national supervisor. It maps:
+  - REL-03 to 2.2.1, segregated and tested backups;
+  - REL-11 to 2.2.1-2.2.2, loss of a provider within maximum tolerable downtime;
+  - REL-10 to 2.4.2-2.4.3, exit plans tested at least by desktop review and walkthrough.
+
+  It never raises severity.
+- **PRA Rulebook Operational Resilience Part, CLM-SOV-324.** BFSI-02 maps to rules 2.1, 2.2, 4.1, 5.1 and 7.1-7.2 under UK operational resilience. The mapping carries the condition that the Part applies to CRR firms, which keeps it from raising severity; insurers have their own Part, not read.
+
+**Report.** A regime the set-up answers select now prints its scope reason, for example "Not binding" for the ECB guide and "exchanges are not covered institutions" for Regulation S-P.
+
+**Still not read.**
+- The banking agencies' Interagency Guidelines (12 CFR 30 App. B and equivalents).
+- The Solvency II firms' Operational Resilience Part.
+- The FCA Handbook, which refuses automated reads.
+
+**Checks.** All tests pass except a Cost IQ document test (`cost-iq-wp3-access.spec.ts`, rows 21 to 23). It times out at 5 seconds only when the full suite runs in parallel here, and passes alone with and without these changes. The 12 BFSI sample PDFs were re-rendered for review and are not committed.
+

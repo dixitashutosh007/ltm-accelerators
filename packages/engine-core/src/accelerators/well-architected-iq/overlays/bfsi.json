@@ -418,13 +418,56 @@
       "claims": [
         "CLM-SOV-299"
       ]
+    },
+    {
+      "regime": "US_SEC_REGSP",
+      "market": "us",
+      "source": "overlay",
+      "binding": true,
+      "appliesWhen": {
+        "supervisors": [
+          "sec"
+        ]
+      },
+      "reason": "Regulation S-P applies to SEC-registered brokers and dealers, investment companies, investment advisers and transfer agents; exchanges are not covered institutions.",
+      "name": "SEC Regulation S-P (safeguards, incident response and customer notice)",
+      "citation": {
+        "text": "17 CFR 248.30, as amended 2024 [CLM-SOV-322]",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-06-03/html/2024-11116.htm"
+      },
+      "claims": [
+        "CLM-SOV-322"
+      ]
+    },
+    {
+      "regime": "EU_ECB_CLOUD",
+      "market": "eu",
+      "source": "overlay",
+      "binding": false,
+      "appliesWhen": {
+        "entityTypes": [
+          "bank"
+        ],
+        "supervisors": [
+          "ecb_nca"
+        ]
+      },
+      "reason": "Not binding: the ECB's good practice for applying DORA to cloud outsourcing, addressed to banks it supervises directly. Banks supervised only by a national authority can use it as a reference.",
+      "name": "ECB Guide on outsourcing cloud services (July 2025)",
+      "citation": {
+        "text": "ECB Guide on outsourcing cloud services to cloud service providers [CLM-SOV-323]",
+        "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guides202507.en.pdf"
+      },
+      "claims": [
+        "CLM-SOV-323"
+      ]
     }
   ],
   "notAssessed": [
     {
       "market": "eu",
-      "what": "EBA Guidelines on outsourcing arrangements (2019) for non-ICT outsourcing, and the ECB Guide on outsourcing cloud services for significant institutions",
-      "reason": "The 2019 guidelines apply until the 2026 third-party risk guidelines do; ICT and cloud arrangements fall under DORA. The ECB guide was not read at the primary source in this edition"
+      "what": "EBA Guidelines on outsourcing arrangements (2019) for non-ICT outsourcing",
+      "reason": "They apply until the 2026 third-party risk guidelines do; ICT and cloud arrangements fall under DORA, and the ECB cloud guide is shown as guidance"
     },
     {
       "market": "eu",
@@ -463,8 +506,8 @@
     },
     {
       "market": "us",
-      "what": "FFIEC IT Examination Handbook; the banking agencies' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents); and Regulation S-P as amended in 2024",
-      "reason": "Not read at the primary source in this edition; the FTC Safeguards Rule is applied to non-bank firms only"
+      "what": "FFIEC IT Examination Handbook, and the banking agencies' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents)",
+      "reason": "Not read at the primary source in this edition; the FTC Safeguards Rule is applied to non-bank firms only, and Regulation S-P to SEC-registered firms"
     },
     {
       "market": "eu",
@@ -883,6 +926,17 @@
       "fit": "partial",
       "claims": [
         "CLM-RES-062"
+      ]
+    },
+    {
+      "control": "BFSI-02",
+      "regime": "UK_OPRES",
+      "clause": "PRA Rulebook, Operational Resilience 2.1, 2.2, 4.1, 5.1, 7.1-7.2",
+      "helps": "Important business services and impact tolerances approved by the management body, mapped to their resources and scenario-tested",
+      "fit": "partial",
+      "condition": "Applies to CRR firms (banks, building societies and PRA-designated investment firms); insurers follow the Solvency II firms' Operational Resilience Part",
+      "claims": [
+        "CLM-SOV-324"
       ]
     },
     {
@@ -1457,6 +1511,66 @@
       "fit": "partial",
       "claims": [
         "CLM-SOV-299"
+      ]
+    },
+    {
+      "control": "SEC-10",
+      "regime": "US_SEC_REGSP",
+      "clause": "17 CFR 248.30(a)(3)",
+      "helps": "A response program to detect, respond to and recover from unauthorised access to customer information, including assessing scope and containing the incident",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-322"
+      ]
+    },
+    {
+      "control": "BFSI-05",
+      "regime": "US_SEC_REGSP",
+      "clause": "17 CFR 248.30(a)(4)",
+      "helps": "Notifying affected individuals no later than 30 days after becoming aware of unauthorised access to their sensitive customer information",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-322"
+      ]
+    },
+    {
+      "control": "OPS-02",
+      "regime": "US_SEC_REGSP",
+      "clause": "17 CFR 248.30(a)(5)(i)",
+      "helps": "Overseeing service providers, which must notify the firm no later than 72 hours after becoming aware of a breach",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-322"
+      ]
+    },
+    {
+      "control": "REL-03",
+      "regime": "EU_ECB_CLOUD",
+      "clause": "ECB cloud guide 2.2.1",
+      "helps": "Backups considered for segregated storage, and backup and restoration tested periodically",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-323"
+      ]
+    },
+    {
+      "control": "REL-11",
+      "regime": "EU_ECB_CLOUD",
+      "clause": "ECB cloud guide 2.2.1-2.2.2",
+      "helps": "Continuity planning for the loss of some or all cloud services, so that losing a provider stays within maximum tolerable downtime and data loss",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-323"
+      ]
+    },
+    {
+      "control": "REL-10",
+      "regime": "EU_ECB_CLOUD",
+      "clause": "ECB cloud guide 2.4.2-2.4.3",
+      "helps": "Exit plans with milestones, skills, time and cost, reviewed and tested at least through a desktop review and walkthrough",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-323"
       ]
     }
   ],
