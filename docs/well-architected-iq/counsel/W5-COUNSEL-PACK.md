@@ -1,6 +1,6 @@
 # Counsel pack: Well-Architected IQ BFSI overlay
 
-Generated 2026-12-26 from commit 6496f53 by `npm run build:well-architected-iq-counsel-pack`. Overlay 0.1.0, status **draft**. Engine notice review: **pending**.
+Generated 2026-12-26 from commit 1b77633 by `npm run build:well-architected-iq-counsel-pack`. Overlay 0.1.0, status **draft**. Engine notice review: **pending**.
 
 **Confidential: LTM internal and counsel only. Draft for legal review, not for clients.**
 
@@ -77,9 +77,9 @@ One row per regime the overlay can apply. "Applies when" uses the set-up answers
 | R-EU_DORA | Digital Operational Resilience Act | European Union | binding | every firm in the sector in this market; assumed when the entity type 'other' may fall outside DORA Art. 2 | DORA applies to EU financial entities, including banks, insurers, investment firms, payment and e-money institutions and market infrastructures. Confirm the entity is within Art. 2(1) and not excluded by Art. 2(3), such as smaller insurers outside Solvency II. | Regulation (EU) 2022/2554 [CLM-SOV-033] | CLM-SOV-033 (V), CLM-SOV-034 (V) |
 | R-EU_EBA_TPRM | EBA Guidelines on third-party risk management (non-ICT services) | European Union | not yet applicable | entityTypes: bank, investment, payment | Not yet applicable: EBA guidelines for non-ICT third parties of banks, investment firms and payment institutions, shown for planning. Until they apply, the 2019 EBA Guidelines on outsourcing arrangements cover non-ICT outsourcing; ICT and cloud fall under DORA. | EBA final report, 18 Sep 2026 [CLM-SOV-293] | CLM-SOV-293 (V) |
 | R-UK_OPRES | UK operational resilience (PRA SS1/21, FCA PS21/3 / SYSC 15A) | United Kingdom | binding | supervisors: pra, fca; assumed when only the FCA was named; confirm the firm is in SYSC 15A scope | UK operational resilience rules apply to PRA-regulated firms and to the FCA firms in SYSC 15A scope. | PRA SS1/21; FCA SYSC 15A [CLM-SOV-085] [CLM-SOV-086] | CLM-SOV-085 (V), CLM-SOV-086 (V) |
-| R-UK_PRA_SS2_21 | PRA SS2/21 Outsourcing and third party risk management | United Kingdom | guidance or standard | supervisors: pra | PRA supervisory statement on outsourcing and third-party risk, for PRA-regulated firms. | PRA Supervisory Statement SS2/21 (Nov 2024 update) [CLM-SOV-088] | CLM-SOV-088 (V), CLM-SOV-089 (P) |
-| R-US_NYDFS_500 | NYDFS Cybersecurity Regulation (23 NYCRR Part 500) | United States | binding | supervisors: nydfs | Part 500 applies to entities licensed or authorised by NYDFS. | 23 NYCRR Part 500 [CLM-SOV-120] | CLM-SOV-120 (S) |
-| R-US_GLBA | Gramm-Leach-Bliley Act and FTC Safeguards Rule | United States | binding | supervisors: ftc | The FTC Safeguards Rule applies to non-bank financial institutions under FTC jurisdiction (16 CFR 314.1(b)); banks follow the banking agencies' information security guidelines, which are not assessed in this edition. | 15 U.S.C. § 6801 ff.; 16 CFR Part 314 [CLM-SOV-117] | CLM-SOV-117 (P), CLM-SOV-312 (V) |
+| R-UK_PRA_SS2_21 | PRA SS2/21 Outsourcing and third party risk management | United Kingdom | guidance or standard | supervisors: pra | PRA supervisory statement on outsourcing and third-party risk, for PRA-regulated firms. | PRA Supervisory Statement SS2/21 (Nov 2024 update) [CLM-SOV-088] | CLM-SOV-088 (V), CLM-SOV-089 (V) |
+| R-US_NYDFS_500 | NYDFS Cybersecurity Regulation (23 NYCRR Part 500) | United States | binding | supervisors: nydfs | Part 500 applies to entities licensed or authorised by NYDFS. | 23 NYCRR Part 500 [CLM-SOV-120] | CLM-SOV-120 (V) |
+| R-US_GLBA | Gramm-Leach-Bliley Act and FTC Safeguards Rule | United States | binding | supervisors: ftc | The FTC Safeguards Rule applies to non-bank financial institutions under FTC jurisdiction (16 CFR 314.1(b)); banks follow the banking agencies' information security guidelines, which are not assessed in this edition. | 15 U.S.C. § 6801 ff.; 16 CFR Part 314 [CLM-SOV-117] | CLM-SOV-117 (V), CLM-SOV-312 (V) |
 | R-US_INTERAGENCY_TPRM | Interagency Guidance on Third-Party Relationships: Risk Management | United States | guidance or standard | entityTypes: bank; supervisors: us_banking | Interagency guidance for banks supervised by the OCC, the Federal Reserve or the FDIC. | OCC Bulletin 2023-17 (6 Jun 2023) [CLM-SOV-294] | CLM-SOV-294 (V) |
 | R-US_BANK_INCIDENT | Computer-security incident notification rule (OCC, Federal Reserve, FDIC) | United States | binding | entityTypes: bank; supervisors: us_banking | The banking agencies' computer-security incident notification rule applies to banking organisations supervised by the OCC, the Federal Reserve or the FDIC. | 12 CFR 53.3, 225.302 and 304.23 [CLM-SOV-311] | CLM-SOV-311 (V) |
 | R-US_SEC_CYBER | SEC cybersecurity disclosure rules | United States | binding | secRegistrant: yes | SEC cybersecurity disclosure rules apply to SEC registrants: listed companies and others filing Exchange Act reports. | Form 8-K Item 1.05; Regulation S-K Item 106 [CLM-SOV-126] | CLM-SOV-126 (V) |
@@ -90,6 +90,8 @@ One row per regime the overlay can apply. "Applies when" uses the set-up answers
 | R-SA_NCA_ECC | NCA Essential Cybersecurity Controls (ECC-2:2024) | Saudi Arabia | binding | supervisors: nca_cni | NCA controls apply to Saudi government entities and private-sector critical national infrastructure. | NCA ECC-2:2024 [CLM-SOV-292] | CLM-SOV-292 (V) |
 | R-SA_NCA_CCC | NCA Cloud Cybersecurity Controls (CCC-2:2024) | Saudi Arabia | binding | supervisors: nca_cni | NCA cloud controls apply to in-scope tenants using cloud services. | NCA CCC-2:2024 [CLM-SOV-290] | CLM-SOV-290 (V) |
 | R-PCI_DSS | PCI DSS v4.0.1 | All markets | guidance or standard | cardData: yes | PCI DSS applies where cardholder data is stored, processed or transmitted. It is an industry standard, not a law: it binds through the card schemes' contracts. | PCI DSS v4.0.1 [CLM-SOV-299] | CLM-SOV-299 (V) |
+| R-US_SEC_REGSP | SEC Regulation S-P (safeguards, incident response and customer notice) | United States | binding | supervisors: sec | Regulation S-P applies to SEC-registered brokers and dealers, investment companies, investment advisers and transfer agents; exchanges are not covered institutions. | 17 CFR 248.30, as amended 2024 [CLM-SOV-322] | CLM-SOV-322 (V) |
+| R-EU_ECB_CLOUD | ECB Guide on outsourcing cloud services (July 2025) | European Union | guidance or standard | entityTypes: bank; supervisors: ecb_nca | Not binding: the ECB's good practice for applying DORA to cloud outsourcing, addressed to banks it supervises directly. Banks supervised only by a national authority can use it as a reference. | ECB Guide on outsourcing cloud services to cloud service providers [CLM-SOV-323] | CLM-SOV-323 (V) |
 
 ## 4. Clause mappings
 
@@ -139,128 +141,145 @@ Each row says the control *helps meet* the clause. "Raises" shows whether the ro
 | M28 | BFSI-02 Critical services have impact tolerances, are mapped to their cloud resources, and are scenario-tested | SYSC 15A.2.1R, 15A.2.5R, 15A.4.1R, 15A.5.1R, 15A.5.3R; PRA SS1/21 | Identifying important business services, setting impact tolerances approved by the board, mapping resources and scenario testing; the self-assessment and communications plans are not covered | Part of it | yes |  | CLM-RES-055 (V), CLM-RES-056 (V), CLM-RES-061 (V), CLM-RES-062 (V), CLM-RES-064 (V) |
 | M29 | REL-01 Recovery objectives are set for each critical workload | PRA SS1/21 3.14 | Setting recovery objectives for the resources behind a service within its impact tolerance | Part of it | no | graded guidance (regime differs) | CLM-RES-057 (V) |
 | M30 | REL-04 Disaster recovery is tested against the objectives | SYSC 15A.5.3R | Scenario testing of the ability to remain within impact tolerance in a severe but plausible disruption | Part of it | no |  | CLM-RES-062 (V) |
+| M31 | BFSI-02 Critical services have impact tolerances, are mapped to their cloud resources, and are scenario-tested | PRA Rulebook, Operational Resilience 2.1, 2.2, 4.1, 5.1, 7.1-7.2 | Important business services and impact tolerances approved by the management body, mapped to their resources and scenario-tested | Part of it | no | Applies to CRR firms (banks, building societies and PRA-designated investment firms); insurers follow the Solvency II firms' Operational Resilience Part | CLM-SOV-324 (V) |
 
 ### United Kingdom: PRA SS2/21 Outsourcing and third party risk management
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M31 | BFSI-01 A register of ICT third-party arrangements, cloud included, is kept and reported | PRA SS2/21, outsourcing register | Keeping an outsourcing register; SS2/21 frames the register for banks, so confirm the expectation for insurers | Part of it | no |  | CLM-SOV-089 (P) |
-| M32 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | PRA SS2/21, materiality | Assessing materiality of outsourcing arrangements before entering them | Part of it | no |  | CLM-SOV-089 (P) |
-| M33 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | PRA Rulebook, Notifications 2.3(1)(e) (SS2/21 5.14) | Notifying the PRA before entering into, or significantly changing, a material outsourcing arrangement | Most of it | yes | graded binding (regime differs) | CLM-SOV-305 (V) |
-| M34 | REL-10 Concentration on one provider or region is assessed and exit is planned | PRA SS2/21, exit | Exit plans for material outsourcing, and concentration risk | Part of it | no |  | CLM-SOV-089 (P) |
-| M35 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | PRA SS2/21, contracts | Access, audit and information rights in material outsourcing agreements | Part of it | no |  | CLM-SOV-089 (P) |
+| M32 | BFSI-01 A register of ICT third-party arrangements, cloud included, is kept and reported | PRA SS2/21, outsourcing register | Keeping an outsourcing register; SS2/21 frames the register for banks, so confirm the expectation for insurers | Part of it | no |  | CLM-SOV-089 (V) |
+| M33 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | PRA SS2/21, materiality | Assessing materiality of outsourcing arrangements before entering them | Part of it | no |  | CLM-SOV-089 (V) |
+| M34 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | PRA Rulebook, Notifications 2.3(1)(e) (SS2/21 5.14) | Notifying the PRA before entering into, or significantly changing, a material outsourcing arrangement | Most of it | yes | graded binding (regime differs) | CLM-SOV-305 (V) |
+| M35 | REL-10 Concentration on one provider or region is assessed and exit is planned | PRA SS2/21, exit | Exit plans for material outsourcing, and concentration risk | Part of it | no |  | CLM-SOV-089 (V) |
+| M36 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | PRA SS2/21, contracts | Access, audit and information rights in material outsourcing agreements | Part of it | no |  | CLM-SOV-089 (V) |
 
 ### United States: NYDFS Cybersecurity Regulation (23 NYCRR Part 500)
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M36 | SEC-03 Permissions follow least privilege and privileged access is time-limited | 23 NYCRR 500.7 | Least privilege, limited privileged accounts and at least yearly access reviews | Part of it | no |  | CLM-SOV-296 (V) |
-| M37 | SEC-02 People sign in through a central identity provider with strong authentication | 23 NYCRR 500.12 | Multi-factor authentication for any individual accessing information systems | Most of it | yes |  | CLM-SOV-297 (V) |
-| M38 | SEC-09 Audit logging and threat detection cover the whole estate | 23 NYCRR 500.6 | Audit trails designed to detect and respond to cybersecurity events, kept for at least three years | Part of it | no |  | CLM-SOV-306 (V) |
-| M39 | SEC-07 Data is encrypted at rest and in transit, with keys under defined control | 23 NYCRR 500.15 | Encryption of nonpublic information in transit over external networks and at rest, or compensating controls approved by the CISO | Part of it | no |  | CLM-SOV-122 (V) |
-| M40 | BFSI-03 Threat-led penetration testing covers critical functions running in the cloud | 23 NYCRR 500.5(a)(1) | Penetration testing from inside and outside the system boundaries at least yearly | Most of it | yes |  | CLM-SOV-295 (V) |
-| M41 | SEC-08 Compute is hardened, patched and scanned for vulnerabilities | 23 NYCRR 500.5(a)(2)-(c) | Automated vulnerability scans and risk-based remediation | Part of it | no |  | CLM-SOV-295 (V) |
-| M42 | OPS-01 Every workload and account has a named owner | 23 NYCRR 500.13 | An asset inventory recording owner, location, classification and recovery time objectives | Part of it | no |  | CLM-SOV-298 (V) |
-| M43 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | 23 NYCRR 500.17(a) | Notifying the superintendent within 72 hours of determining that a cybersecurity incident has occurred at the covered entity, its affiliates, or a third-party service provider | Most of it | yes |  | CLM-SOV-121 (V) |
-| M44 | OPS-09 Provider support and service health match workload criticality | 23 NYCRR 500.17(a)(1) | Provider incidents reaching the team that classifies them, because the 72-hour notice runs from incidents at third-party service providers too | Part of it | no |  | CLM-SOV-121 (V) |
-| M45 | SEC-10 Security incidents follow tested playbooks, including regulator notice | 23 NYCRR 500.17(a) | Regulator notice built into incident response | Part of it | no |  | CLM-SOV-121 (V) |
-| M46 | REL-04 Disaster recovery is tested against the objectives | 23 NYCRR 500.16(d)(1) | Testing the incident response and BCDR plans at least yearly with all staff and management critical to the response | Part of it | no |  | CLM-RES-090 (V) |
-| M47 | REL-03 Backups are automated, tested and out of reach of production administrators | 23 NYCRR 500.16(e) | Backups adequately protected from unauthorised alteration or destruction | Most of it | yes |  | CLM-RES-091 (V) |
-| M48 | REL-03 Backups are automated, tested and out of reach of production administrators | 23 NYCRR 500.16(d)(2) | Testing at least yearly the ability to restore critical data and systems from backups | Most of it | yes |  | CLM-RES-090 (V) |
-| M49 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | 23 NYCRR 500.11 | Third-party service provider security policy, due diligence and periodic assessment | Part of it | no |  | CLM-SOV-123 (V) |
+| M37 | SEC-03 Permissions follow least privilege and privileged access is time-limited | 23 NYCRR 500.7 | Least privilege, limited privileged accounts and at least yearly access reviews | Part of it | no |  | CLM-SOV-296 (V) |
+| M38 | SEC-02 People sign in through a central identity provider with strong authentication | 23 NYCRR 500.12 | Multi-factor authentication for any individual accessing information systems | Most of it | yes |  | CLM-SOV-297 (V) |
+| M39 | SEC-09 Audit logging and threat detection cover the whole estate | 23 NYCRR 500.6 | Audit trails designed to detect and respond to cybersecurity events, kept for at least three years | Part of it | no |  | CLM-SOV-306 (V) |
+| M40 | SEC-07 Data is encrypted at rest and in transit, with keys under defined control | 23 NYCRR 500.15 | Encryption of nonpublic information in transit over external networks and at rest, or compensating controls approved by the CISO | Part of it | no |  | CLM-SOV-122 (V) |
+| M41 | BFSI-03 Threat-led penetration testing covers critical functions running in the cloud | 23 NYCRR 500.5(a)(1) | Penetration testing from inside and outside the system boundaries at least yearly | Most of it | yes |  | CLM-SOV-295 (V) |
+| M42 | SEC-08 Compute is hardened, patched and scanned for vulnerabilities | 23 NYCRR 500.5(a)(2)-(c) | Automated vulnerability scans and risk-based remediation | Part of it | no |  | CLM-SOV-295 (V) |
+| M43 | OPS-01 Every workload and account has a named owner | 23 NYCRR 500.13 | An asset inventory recording owner, location, classification and recovery time objectives | Part of it | no |  | CLM-SOV-298 (V) |
+| M44 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | 23 NYCRR 500.17(a) | Notifying the superintendent within 72 hours of determining that a cybersecurity incident has occurred at the covered entity, its affiliates, or a third-party service provider | Most of it | yes |  | CLM-SOV-121 (V) |
+| M45 | OPS-09 Provider support and service health match workload criticality | 23 NYCRR 500.17(a)(1) | Provider incidents reaching the team that classifies them, because the 72-hour notice runs from incidents at third-party service providers too | Part of it | no |  | CLM-SOV-121 (V) |
+| M46 | SEC-10 Security incidents follow tested playbooks, including regulator notice | 23 NYCRR 500.17(a) | Regulator notice built into incident response | Part of it | no |  | CLM-SOV-121 (V) |
+| M47 | REL-04 Disaster recovery is tested against the objectives | 23 NYCRR 500.16(d)(1) | Testing the incident response and BCDR plans at least yearly with all staff and management critical to the response | Part of it | no |  | CLM-RES-090 (V) |
+| M48 | REL-03 Backups are automated, tested and out of reach of production administrators | 23 NYCRR 500.16(e) | Backups adequately protected from unauthorised alteration or destruction | Most of it | yes |  | CLM-RES-091 (V) |
+| M49 | REL-03 Backups are automated, tested and out of reach of production administrators | 23 NYCRR 500.16(d)(2) | Testing at least yearly the ability to restore critical data and systems from backups | Most of it | yes |  | CLM-RES-090 (V) |
+| M50 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | 23 NYCRR 500.11 | Third-party service provider security policy, due diligence and periodic assessment | Part of it | no |  | CLM-SOV-123 (V) |
 
 ### United States: Gramm-Leach-Bliley Act and FTC Safeguards Rule
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M50 | SEC-07 Data is encrypted at rest and in transit, with keys under defined control | 16 CFR 314.4(c)(3) | Encrypting customer information at rest and in transit over external networks | Most of it | yes |  | CLM-SOV-118 (S) |
-| M51 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | 16 CFR 314.4(j) | Notifying the FTC within 30 days of discovering a notification event involving the information of at least 500 consumers | Most of it | yes |  | CLM-SOV-312 (V) |
+| M51 | SEC-07 Data is encrypted at rest and in transit, with keys under defined control | 16 CFR 314.4(c)(3) | Encrypting customer information at rest and in transit over external networks | Most of it | yes |  | CLM-SOV-118 (V) |
+| M52 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | 16 CFR 314.4(j) | Notifying the FTC within 30 days of discovering a notification event involving the information of at least 500 consumers | Most of it | yes |  | CLM-SOV-312 (V) |
 
 ### United States: Interagency Guidance on Third-Party Relationships: Risk Management
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M52 | BFSI-01 A register of ICT third-party arrangements, cloud included, is kept and reported | Interagency guidance, life cycle | Knowing every third-party relationship and its criticality across the risk management life cycle | Part of it | no |  | CLM-SOV-294 (V) |
-| M53 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | Interagency guidance, contract negotiation and oversight | Defining responsibilities and oversight of third parties, scaled to criticality | Part of it | no |  | CLM-SOV-294 (V) |
+| M53 | BFSI-01 A register of ICT third-party arrangements, cloud included, is kept and reported | Interagency guidance, life cycle | Knowing every third-party relationship and its criticality across the risk management life cycle | Part of it | no |  | CLM-SOV-294 (V) |
+| M54 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | Interagency guidance, contract negotiation and oversight | Defining responsibilities and oversight of third parties, scaled to criticality | Part of it | no |  | CLM-SOV-294 (V) |
 
 ### United States: Computer-security incident notification rule (OCC, Federal Reserve, FDIC)
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M54 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | 12 CFR 53.3, 225.302, 304.23 | Notifying the primary federal regulator as soon as possible and no later than 36 hours after determining that a notification incident has occurred | Most of it | yes |  | CLM-SOV-311 (V) |
-| M55 | SEC-10 Security incidents follow tested playbooks, including regulator notice | 12 CFR 53.3, 225.302, 304.23 | Regulator notice within 36 hours built into incident response | Part of it | no |  | CLM-SOV-311 (V) |
+| M55 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | 12 CFR 53.3, 225.302, 304.23 | Notifying the primary federal regulator as soon as possible and no later than 36 hours after determining that a notification incident has occurred | Most of it | yes |  | CLM-SOV-311 (V) |
+| M56 | SEC-10 Security incidents follow tested playbooks, including regulator notice | 12 CFR 53.3, 225.302, 304.23 | Regulator notice within 36 hours built into incident response | Part of it | no |  | CLM-SOV-311 (V) |
 
 ### United States: SEC cybersecurity disclosure rules
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M56 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | Form 8-K Item 1.05 | Disclosing a material cybersecurity incident within four business days of determining materiality | Part of it | no |  | CLM-SOV-126 (V) |
+| M57 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | Form 8-K Item 1.05 | Disclosing a material cybersecurity incident within four business days of determining materiality | Part of it | no |  | CLM-SOV-126 (V) |
 
 ### Saudi Arabia: SAMA Cyber Security Framework
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M57 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | SAMA CSF 3.4.3, 3.4.2 | SAMA approval before using cloud services and before material outsourcing; cloud in Saudi Arabia unless SAMA approves otherwise | Most of it | yes |  | CLM-SOV-282 (V), CLM-SOV-283 (V) |
-| M58 | SEC-06 Data is classified, and the classification sets its controls and permitted locations | SAMA CSF 3.4.3 | Data location within Saudi Arabia in principle, and logical segregation of the institution's data | Part of it | no |  | CLM-SOV-282 (V) |
-| M59 | SEC-02 People sign in through a central identity provider with strong authentication | SAMA CSF 3.3.5 | Multi-factor authentication for remote access and, by risk, privileged access to critical systems | Most of it | yes |  | CLM-SOV-284 (V) |
-| M60 | SEC-03 Permissions follow least privilege and privileged access is time-limited | SAMA CSF 3.3.5 | Periodic review of user access rights and privileged accounts | Part of it | no |  | CLM-SOV-284 (V) |
-| M61 | SEC-07 Data is encrypted at rest and in transit, with keys under defined control | SAMA CSF 3.3.9 | A cryptographic standard with key lifecycle management | Most of it | yes |  | CLM-SOV-285 (V) |
-| M62 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | SAMA CSF 3.3.15 | Informing SAMA immediately of medium and high incidents, with a formal report after recovery | Most of it | yes |  | CLM-SOV-286 (V) |
-| M63 | BFSI-03 Threat-led penetration testing covers critical functions running in the cloud | SAMA CSF 3.2.4 | Annual review and penetration tests of customer and internet facing services, with results followed up | Part of it | no |  | CLM-SOV-307 (V) |
-| M64 | SEC-10 Security incidents follow tested playbooks, including regulator notice | SAMA CSF 3.3.15 | Regulator notice built into incident response | Part of it | no |  | CLM-SOV-286 (V) |
-| M65 | AUTO-01 Infrastructure is defined and changed through code | SAMA CSF 3.3.7 | A defined and approved change management process controlling all changes to information assets | Part of it | no |  | CLM-SOV-308 (V) |
-| M66 | AUTO-02 Applications and infrastructure ship through automated pipelines | SAMA CSF 3.3.7 | A defined and approved change management process controlling all changes to information assets | Part of it | no |  | CLM-SOV-308 (V) |
-| M67 | AUTO-03 Guardrails are enforced as policy as code | SAMA CSF 3.3.7 | A defined and approved change management process controlling all changes to information assets | Part of it | no |  | CLM-SOV-308 (V) |
-| M68 | OPS-05 Changes reach production in small, reversible steps | SAMA CSF 3.3.7 | A defined and approved change management process controlling all changes to information assets | Part of it | no |  | CLM-SOV-308 (V) |
-| M69 | SEC-09 Audit logging and threat detection cover the whole estate | SAMA CSF 3.3.14 | Security event management that analyses operational and security logging and responds to security events | Part of it | no |  | CLM-SOV-309 (V) |
+| M58 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | SAMA CSF 3.4.3, 3.4.2 | SAMA approval before using cloud services and before material outsourcing; cloud in Saudi Arabia unless SAMA approves otherwise | Most of it | yes |  | CLM-SOV-282 (V), CLM-SOV-283 (V) |
+| M59 | SEC-06 Data is classified, and the classification sets its controls and permitted locations | SAMA CSF 3.4.3 | Data location within Saudi Arabia in principle, and logical segregation of the institution's data | Part of it | no |  | CLM-SOV-282 (V) |
+| M60 | SEC-02 People sign in through a central identity provider with strong authentication | SAMA CSF 3.3.5 | Multi-factor authentication for remote access and, by risk, privileged access to critical systems | Most of it | yes |  | CLM-SOV-284 (V) |
+| M61 | SEC-03 Permissions follow least privilege and privileged access is time-limited | SAMA CSF 3.3.5 | Periodic review of user access rights and privileged accounts | Part of it | no |  | CLM-SOV-284 (V) |
+| M62 | SEC-07 Data is encrypted at rest and in transit, with keys under defined control | SAMA CSF 3.3.9 | A cryptographic standard with key lifecycle management | Most of it | yes |  | CLM-SOV-285 (V) |
+| M63 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | SAMA CSF 3.3.15 | Informing SAMA immediately of medium and high incidents, with a formal report after recovery | Most of it | yes |  | CLM-SOV-286 (V) |
+| M64 | BFSI-03 Threat-led penetration testing covers critical functions running in the cloud | SAMA CSF 3.2.4 | Annual review and penetration tests of customer and internet facing services, with results followed up | Part of it | no |  | CLM-SOV-307 (V) |
+| M65 | SEC-10 Security incidents follow tested playbooks, including regulator notice | SAMA CSF 3.3.15 | Regulator notice built into incident response | Part of it | no |  | CLM-SOV-286 (V) |
+| M66 | AUTO-01 Infrastructure is defined and changed through code | SAMA CSF 3.3.7 | A defined and approved change management process controlling all changes to information assets | Part of it | no |  | CLM-SOV-308 (V) |
+| M67 | AUTO-02 Applications and infrastructure ship through automated pipelines | SAMA CSF 3.3.7 | A defined and approved change management process controlling all changes to information assets | Part of it | no |  | CLM-SOV-308 (V) |
+| M68 | AUTO-03 Guardrails are enforced as policy as code | SAMA CSF 3.3.7 | A defined and approved change management process controlling all changes to information assets | Part of it | no |  | CLM-SOV-308 (V) |
+| M69 | OPS-05 Changes reach production in small, reversible steps | SAMA CSF 3.3.7 | A defined and approved change management process controlling all changes to information assets | Part of it | no |  | CLM-SOV-308 (V) |
+| M70 | SEC-09 Audit logging and threat detection cover the whole estate | SAMA CSF 3.3.14 | Security event management that analyses operational and security logging and responds to security events | Part of it | no |  | CLM-SOV-309 (V) |
 
 ### Saudi Arabia: SAMA Business Continuity Management Framework
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M70 | REL-01 Recovery objectives are set for each critical workload | SAMA BCM Framework 2.4 | Recovery time and point objectives and maximum acceptable outage for critical activities from the business impact analysis; the yearly update and the BCM committee's endorsement go beyond this control | Part of it | no |  | CLM-SOV-288 (V) |
-| M71 | REL-04 Disaster recovery is tested against the objectives | SAMA BCM Framework 2.9.1-2.9.2 | Testing business continuity plans and disaster recovery at least yearly; the combined BCP and DR test also involves the crisis management team | Part of it | no |  | CLM-SOV-288 (V) |
-| M72 | BFSI-02 Critical services have impact tolerances, are mapped to their cloud resources, and are scenario-tested | SAMA BCM Framework 2.4, 2.9 | Critical activities with maximum acceptable outage, tested yearly | Part of it | yes |  | CLM-SOV-288 (V) |
-| M73 | REL-11 Recovery strategy matches the objectives | SAMA BCM Framework 2.6 | An alternative data centre that does not share the main site's risks, located upon SAMA approval, with capacity commensurate with the main site | Part of it | no |  | CLM-SOV-310 (V) |
-| M74 | REL-03 Backups are automated, tested and out of reach of production administrators | SAMA BCM Framework 2.6 | Backup and recovery procedures, with backups held offsite | Part of it | no |  | CLM-SOV-310 (V) |
+| M71 | REL-01 Recovery objectives are set for each critical workload | SAMA BCM Framework 2.4 | Recovery time and point objectives and maximum acceptable outage for critical activities from the business impact analysis; the yearly update and the BCM committee's endorsement go beyond this control | Part of it | no |  | CLM-SOV-288 (V) |
+| M72 | REL-04 Disaster recovery is tested against the objectives | SAMA BCM Framework 2.9.1-2.9.2 | Testing business continuity plans and disaster recovery at least yearly; the combined BCP and DR test also involves the crisis management team | Part of it | no |  | CLM-SOV-288 (V) |
+| M73 | BFSI-02 Critical services have impact tolerances, are mapped to their cloud resources, and are scenario-tested | SAMA BCM Framework 2.4, 2.9 | Critical activities with maximum acceptable outage, tested yearly | Part of it | yes |  | CLM-SOV-288 (V) |
+| M74 | REL-11 Recovery strategy matches the objectives | SAMA BCM Framework 2.6 | An alternative data centre that does not share the main site's risks, located upon SAMA approval, with capacity commensurate with the main site | Part of it | no |  | CLM-SOV-310 (V) |
+| M75 | REL-03 Backups are automated, tested and out of reach of production administrators | SAMA BCM Framework 2.6 | Backup and recovery procedures, with backups held offsite | Part of it | no |  | CLM-SOV-310 (V) |
 
 ### Saudi Arabia: SAMA Rules on Outsourcing
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M75 | BFSI-01 A register of ICT third-party arrangements, cloud included, is kept and reported | Rules on Outsourcing, rule 40 | A register of all outsourcing arrangements | Most of it | yes |  | CLM-SOV-278 (V) |
-| M76 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | Rules on Outsourcing, rules 10, 23 and 42 | Written SAMA no objection before material and overseas outsourcing, applied for at least 15 business days ahead for domestic banks and 30 days for foreign banks | Most of it | yes |  | CLM-SOV-277 (V) |
-| M77 | REL-10 Concentration on one provider or region is assessed and exit is planned | Rules on Outsourcing, rules 31-32 | A contingency plan for each material outsourcing and alternative providers in the BCP | Part of it | no |  | CLM-SOV-279 (V) |
-| M78 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | Rules on Outsourcing, rules 33-34 | SAMA access to records and data held at the provider | Part of it | no |  | CLM-SOV-280 (V) |
+| M76 | BFSI-01 A register of ICT third-party arrangements, cloud included, is kept and reported | Rules on Outsourcing, rule 40 | A register of all outsourcing arrangements | Most of it | yes |  | CLM-SOV-278 (V) |
+| M77 | BFSI-04 Material cloud outsourcing is notified to or approved by the supervisor before go-live | Rules on Outsourcing, rules 10, 23 and 42 | Written SAMA no objection before material and overseas outsourcing, applied for at least 15 business days ahead for domestic banks and 30 days for foreign banks | Most of it | yes |  | CLM-SOV-277 (V) |
+| M78 | REL-10 Concentration on one provider or region is assessed and exit is planned | Rules on Outsourcing, rules 31-32 | A contingency plan for each material outsourcing and alternative providers in the BCP | Part of it | no |  | CLM-SOV-279 (V) |
+| M79 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | Rules on Outsourcing, rules 33-34 | SAMA access to records and data held at the provider | Part of it | no |  | CLM-SOV-280 (V) |
 
 ### Saudi Arabia: SAMA Financial Entities Ethical Red Teaming Framework
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M79 | BFSI-03 Threat-led penetration testing covers critical functions running in the cloud | Ethical Red Teaming Framework 1.3 | A red team test by a certified external provider at least every three years, scheduled by SAMA | Part of it | no |  | CLM-SOV-289 (V) |
+| M80 | BFSI-03 Threat-led penetration testing covers critical functions running in the cloud | Ethical Red Teaming Framework 1.3 | A red team test by a certified external provider at least every three years, scheduled by SAMA | Part of it | no |  | CLM-SOV-289 (V) |
 
 ### Saudi Arabia: NCA Essential Cybersecurity Controls (ECC-2:2024)
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M80 | SEC-01 A security baseline is defined and measured across all clouds | ECC-2:2024 | Applicability recorded: the NCA's minimum cybersecurity controls apply to in-scope entities; the controls are not mapped one by one in this edition | Part of it | no |  | CLM-SOV-292 (V) |
+| M81 | SEC-01 A security baseline is defined and measured across all clouds | ECC-2:2024 | Applicability recorded: the NCA's minimum cybersecurity controls apply to in-scope entities; the controls are not mapped one by one in this edition | Part of it | no |  | CLM-SOV-292 (V) |
 
 ### Saudi Arabia: NCA Cloud Cybersecurity Controls (CCC-2:2024)
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M81 | SEC-01 A security baseline is defined and measured across all clouds | CCC-2:2024 | Applicability recorded: the NCA's cloud cybersecurity controls apply to in-scope cloud tenants, in addition to the ECC; the controls are not mapped one by one in this edition | Part of it | no |  | CLM-SOV-290 (V) |
-| M82 | SEC-06 Data is classified, and the classification sets its controls and permitted locations | CCC-2:2024 Annex D | Data localisation, now set by the National Data Management Office rather than the CCC | Part of it | no |  | CLM-SOV-291 (V) |
+| M82 | SEC-01 A security baseline is defined and measured across all clouds | CCC-2:2024 | Applicability recorded: the NCA's cloud cybersecurity controls apply to in-scope cloud tenants, in addition to the ECC; the controls are not mapped one by one in this edition | Part of it | no |  | CLM-SOV-290 (V) |
+| M83 | SEC-06 Data is classified, and the classification sets its controls and permitted locations | CCC-2:2024 Annex D | Data localisation, now set by the National Data Management Office rather than the CCC | Part of it | no |  | CLM-SOV-291 (V) |
 
 ### All markets: PCI DSS v4.0.1
 
 | Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
 |---|---|---|---|---|---|---|---|
-| M83 | SEC-05 Networks are segmented and exposure to the internet is controlled | PCI DSS v4.0.1 Requirement 1 | Network security controls around the cardholder data environment | Part of it | no |  | CLM-SOV-299 (V) |
-| M84 | SEC-07 Data is encrypted at rest and in transit, with keys under defined control | PCI DSS v4.0.1 Requirements 3-4 | Protecting stored account data and encrypting it over open networks | Part of it | no |  | CLM-SOV-299 (V) |
-| M85 | SEC-08 Compute is hardened, patched and scanned for vulnerabilities | PCI DSS v4.0.1 Requirements 6 and 11 | Vulnerability management and regular security testing | Part of it | no |  | CLM-SOV-299 (V) |
-| M86 | SEC-03 Permissions follow least privilege and privileged access is time-limited | PCI DSS v4.0.1 Requirements 7-8 | Restricting access by need to know, and authenticating users | Part of it | no |  | CLM-SOV-299 (V) |
-| M87 | SEC-09 Audit logging and threat detection cover the whole estate | PCI DSS v4.0.1 Requirement 10 | Logging and monitoring access to system components and cardholder data | Part of it | no |  | CLM-SOV-299 (V) |
+| M84 | SEC-05 Networks are segmented and exposure to the internet is controlled | PCI DSS v4.0.1 Requirement 1 | Network security controls around the cardholder data environment | Part of it | no |  | CLM-SOV-299 (V) |
+| M85 | SEC-07 Data is encrypted at rest and in transit, with keys under defined control | PCI DSS v4.0.1 Requirements 3-4 | Protecting stored account data and encrypting it over open networks | Part of it | no |  | CLM-SOV-299 (V) |
+| M86 | SEC-08 Compute is hardened, patched and scanned for vulnerabilities | PCI DSS v4.0.1 Requirements 6 and 11 | Vulnerability management and regular security testing | Part of it | no |  | CLM-SOV-299 (V) |
+| M87 | SEC-03 Permissions follow least privilege and privileged access is time-limited | PCI DSS v4.0.1 Requirements 7-8 | Restricting access by need to know, and authenticating users | Part of it | no |  | CLM-SOV-299 (V) |
+| M88 | SEC-09 Audit logging and threat detection cover the whole estate | PCI DSS v4.0.1 Requirement 10 | Logging and monitoring access to system components and cardholder data | Part of it | no |  | CLM-SOV-299 (V) |
+
+### United States: SEC Regulation S-P (safeguards, incident response and customer notice)
+
+| Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
+|---|---|---|---|---|---|---|---|
+| M89 | SEC-10 Security incidents follow tested playbooks, including regulator notice | 17 CFR 248.30(a)(3) | A response program to detect, respond to and recover from unauthorised access to customer information, including assessing scope and containing the incident | Part of it | no |  | CLM-SOV-322 (V) |
+| M90 | BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines | 17 CFR 248.30(a)(4) | Notifying affected individuals no later than 30 days after becoming aware of unauthorised access to their sensitive customer information | Part of it | no |  | CLM-SOV-322 (V) |
+| M91 | OPS-02 Responsibilities for running the cloud are defined across teams, suppliers and providers | 17 CFR 248.30(a)(5)(i) | Overseeing service providers, which must notify the firm no later than 72 hours after becoming aware of a breach | Part of it | no |  | CLM-SOV-322 (V) |
+
+### European Union: ECB Guide on outsourcing cloud services (July 2025)
+
+| Id | Control | Clause | What the control helps meet | Fit | Raises | Condition / left out when | Claims |
+|---|---|---|---|---|---|---|---|
+| M92 | REL-03 Backups are automated, tested and out of reach of production administrators | ECB cloud guide 2.2.1 | Backups considered for segregated storage, and backup and restoration tested periodically | Part of it | no |  | CLM-SOV-323 (V) |
+| M93 | REL-11 Recovery strategy matches the objectives | ECB cloud guide 2.2.1-2.2.2 | Continuity planning for the loss of some or all cloud services, so that losing a provider stays within maximum tolerable downtime and data loss | Part of it | no |  | CLM-SOV-323 (V) |
+| M94 | REL-10 Concentration on one provider or region is assessed and exit is planned | ECB cloud guide 2.4.2-2.4.3 | Exit plans with milestones, skills, time and cost, reviewed and tested at least through a desktop review and walkthrough | Part of it | no |  | CLM-SOV-323 (V) |
 
 ## 5. Raised targets and plan dependencies
 
@@ -281,7 +300,7 @@ Listed in the coverage statement of every edition for the markets recorded.
 
 | Id | Market | What | Reason shown |
 |---|---|---|---|
-| N1 | European Union | EBA Guidelines on outsourcing arrangements (2019) for non-ICT outsourcing, and the ECB Guide on outsourcing cloud services for significant institutions | The 2019 guidelines apply until the 2026 third-party risk guidelines do; ICT and cloud arrangements fall under DORA. The ECB guide was not read at the primary source in this edition |
+| N1 | European Union | EBA Guidelines on outsourcing arrangements (2019) for non-ICT outsourcing | They apply until the 2026 third-party risk guidelines do; ICT and cloud arrangements fall under DORA, and the ECB cloud guide is shown as guidance |
 | N2 | European Union | DORA Art. 11-12 for entities under the simplified framework (Art. 16), and Art. 11(6) and 12(4) duties for microenterprises | Left out when the set-up says so; when it is not answered, the full framework is assumed |
 | N3 | United Kingdom | PRA and FCA operational incident and material third-party reporting (PRA PS7/26, FCA PS26/2) | Applies from 18 March 2027; to be mapped to BFSI-04 and BFSI-05 in the next overlay version |
 | N4 | All markets | Data protection law: GDPR, UK GDPR, the Saudi Personal Data Protection Law, UAE Federal Decree-Law 45/2021 and Qatar Law 13/2016 | GDPR and UK GDPR are assessed in Sovereign IQ; the Saudi, UAE and Qatar laws are not covered in this edition |
@@ -289,7 +308,7 @@ Listed in the coverage statement of every edition for the markets recorded.
 | N6 | Qatar | Qatar Central Bank circulars on cloud, outsourcing and technology risk, and the National Information Assurance Standard; PCI DSS is also not applied for a client recorded only in these markets | The regulators' sites could not be read at the primary source in this edition |
 | N7 | Saudi Arabia | CST Cloud Computing Regulatory Framework, and the National Data Management Office's data localisation rules; the SAMA IT Governance Framework; and SAMA's outsourcing rules for insurers and finance companies (the outsourcing rules applied here are for banks) | Not read at the primary source in this edition |
 | N8 | United Kingdom | FCA SYSC 8 outsourcing rules, and the critical third parties regime (which binds the designated providers, not the firm) | SYSC 8 could not be read at the primary source; the critical third parties regime places no new duty on the firm |
-| N9 | United States | FFIEC IT Examination Handbook; the banking agencies' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents); and Regulation S-P as amended in 2024 | Not read at the primary source in this edition; the FTC Safeguards Rule is applied to non-bank firms only |
+| N9 | United States | FFIEC IT Examination Handbook, and the banking agencies' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents) | Not read at the primary source in this edition; the FTC Safeguards Rule is applied to non-bank firms only, and Regulation S-P to SEC-registered firms |
 | N10 | European Union | NIS2 for financial entities (DORA applies as the more specific law) | DORA is lex specialis for financial entities in scope (DORA Art. 1(2) and recital 16) |
 | N11 | All markets | Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses | Outside the W5 scope (decision T3) |
 | N12 | All markets | Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA) | Outside the W5 scope (decision T4) |
@@ -316,7 +335,7 @@ Client-visible: title, statement, why it matters, the five maturity anchors (als
 | Decision | Name an owner for the ICT third-party register and require every cloud contract to be recorded before signature |
 | Risk | The register is built once for a supervisor request and then goes stale |
 | Owner role | Head of third-party risk |
-| Claims | CLM-SOV-038 (V), CLM-SOV-089 (P), CLM-SOV-278 (V) |
+| Claims | CLM-SOV-038 (V), CLM-SOV-089 (V), CLM-SOV-278 (V) |
 
 ### BFSI-02 Critical services have impact tolerances, are mapped to their cloud resources, and are scenario-tested
 
@@ -373,7 +392,7 @@ Client-visible: title, statement, why it matters, the five maturity anchors (als
 | Decision | Make the supervisor's notice or approval a gate before any material workload moves to the cloud |
 | Risk | Workloads move before the approval arrives because the programme plan does not wait for it; SAMA asks for at least 15 business days for domestic banks and 30 days for foreign banks |
 | Owner role | Head of third-party risk, with Compliance for the submission |
-| Claims | CLM-SOV-314 (V), CLM-SOV-089 (P), CLM-SOV-305 (V), CLM-SOV-277 (V), CLM-SOV-282 (V), CLM-SOV-310 (V) |
+| Claims | CLM-SOV-314 (V), CLM-SOV-089 (V), CLM-SOV-305 (V), CLM-SOV-277 (V), CLM-SOV-282 (V), CLM-SOV-310 (V) |
 
 ### BFSI-05 Major ICT incidents are classified and reported to supervisors within the regulatory deadlines
 
@@ -406,7 +425,8 @@ The banking, financial services and insurance overlay maps the controls asked in
 
 - Digital Operational Resilience Act (European Union): applies to the sector in this market. DORA applies to EU financial entities, including banks, insurers, investment firms, payment and e-money institutions and market infrastructures. Confirm the entity is within Art. 2(1) and not excluded by Art. 2(3), such as smaller insurers outside Solvency II.
 - EBA Guidelines on third-party risk management (non-ICT services) (European Union; not yet applicable): Not yet applicable: EBA guidelines for non-ICT third parties of banks, investment firms and payment institutions, shown for planning. Until they apply, the 2019 EBA Guidelines on outsourcing arrangements cover non-ICT outsourcing; ICT and cloud fall under DORA.
-- PCI DSS v4.0.1 (all markets; guidance or industry standard): selected by the set-up answers.
+- PCI DSS v4.0.1 (all markets; guidance or industry standard): selected by the set-up answers. PCI DSS applies where cardholder data is stored, processed or transmitted. It is an industry standard, not a law: it binds through the card schemes' contracts.
+- ECB Guide on outsourcing cloud services (July 2025) (European Union; guidance or industry standard): selected by the set-up answers. Not binding: the ECB's good practice for applying DORA to cloud outsourcing, addressed to banks it supervises directly. Banks supervised only by a national authority can use it as a reference.
 
 Set-up answers: entity type Bank or credit institution; supervisors ECB or a national competent authority; card data in the cloud yes; DORA framework not given, so the full framework is assumed.
 
@@ -449,6 +469,14 @@ Raised targets: disaster recovery is tested against the objectives from 3 to 4 (
 |---|---|---|---|
 | EBA guidelines on third-party risk management (non-ICT): Covering non-ICT third parties in the same register; ICT and cloud arrangements stay under DORA | A register of ICT third-party arrangements, cloud included, is kept and reported — Regulatory overlay control, not in the pillar score | 0 of 3 | Part of it |
 
+**European Union: ECB Guide on outsourcing cloud services (July 2025)**
+
+| Clause: what the control helps meet | Control | Level against target | How much of the clause the control addresses |
+|---|---|---|---|
+| ECB cloud guide 2.2.1: Backups considered for segregated storage, and backup and restoration tested periodically | Backups are automated, tested and out of reach of production administrators | 0 of 3 | Part of it |
+| ECB cloud guide 2.2.1-2.2.2: Continuity planning for the loss of some or all cloud services, so that losing a provider stays within maximum tolerable downtime and data loss | Recovery strategy matches the objectives | 3 of 3 | Part of it |
+| ECB cloud guide 2.4.2-2.4.3: Exit plans with milestones, skills, time and cost, reviewed and tested at least through a desktop review and walkthrough | Concentration on one provider or region is assessed and exit is planned | 2 of 4 | Part of it |
+
 **All markets: PCI DSS v4.0.1**
 
 | Clause: what the control helps meet | Control | Level against target | How much of the clause the control addresses |
@@ -466,7 +494,7 @@ Each finding is shown next to the provider framework items it relates to, for re
 **Coverage statement**
 
 - The banking, financial services and insurance overlay is applied for the European Union. It raises targets where a cited clause requires more, marks findings with the clauses they relate to, and adds 5 controls. Scores are not changed. A control that helps meet a clause does not by itself meet it.
-- Not assessed in this edition: EBA Guidelines on outsourcing arrangements (2019) for non-ICT outsourcing, and the ECB Guide on outsourcing cloud services for significant institutions; DORA Art. 11-12 for entities under the simplified framework (Art. 16), and Art. 11(6) and 12(4) duties for microenterprises; Data protection law: GDPR, UK GDPR, the Saudi Personal Data Protection Law, UAE Federal Decree-Law 45/2021 and Qatar Law 13/2016; NIS2 for financial entities (DORA applies as the more specific law); Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses; Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA). Take local advice for these.
+- Not assessed in this edition: EBA Guidelines on outsourcing arrangements (2019) for non-ICT outsourcing; DORA Art. 11-12 for entities under the simplified framework (Art. 16), and Art. 11(6) and 12(4) duties for microenterprises; Data protection law: GDPR, UK GDPR, the Saudi Personal Data Protection Law, UAE Federal Decree-Law 45/2021 and Qatar Law 13/2016; NIS2 for financial entities (DORA applies as the more specific law); Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses; Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA). Take local advice for these.
 - Regulatory and industry requirements are assessed only where an overlay is applied, and only for the regimes and markets the coverage statement names; elsewhere they are not assessed. Oman, Bahrain and Kuwait are not covered by this module.
 - Public cloud only: on-premises, private cloud and hybrid estates are out of scope. Cloud IQ assesses those estates; Sovereign IQ assesses where data and workloads may run, in the jurisdictions it covers.
 
@@ -476,7 +504,7 @@ The banking, financial services and insurance overlay maps the controls asked in
 
 **Regimes in scope**
 
-- NYDFS Cybersecurity Regulation (23 NYCRR Part 500) (United States): selected by the set-up answers.
+- NYDFS Cybersecurity Regulation (23 NYCRR Part 500) (United States): selected by the set-up answers. Part 500 applies to entities licensed or authorised by NYDFS.
 - SEC cybersecurity disclosure rules (United States): applied and marked assumed because whether the firm is an SEC registrant is not known.
 
 Set-up answers: entity type Bank or credit institution; supervisors New York Department of Financial Services; card data in the cloud no; SEC registrant not given.
@@ -514,7 +542,7 @@ Each finding is shown next to the provider framework items it relates to, for re
 
 - The banking, financial services and insurance overlay is applied for the United States. It raises targets where a cited clause requires more, marks findings with the clauses they relate to, and adds 5 controls. Scores are not changed. A control that helps meet a clause does not by itself meet it.
 - Some regimes are applied and marked assumed because a set-up answer was not given or does not settle scope: SEC cybersecurity disclosure rules. Confirm the answers to narrow the list. An assumed regime never raises severity.
-- Not assessed in this edition: Data protection law: GDPR, UK GDPR, the Saudi Personal Data Protection Law, UAE Federal Decree-Law 45/2021 and Qatar Law 13/2016; FFIEC IT Examination Handbook; the banking agencies' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents); and Regulation S-P as amended in 2024; Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses; Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA). Take local advice for these.
+- Not assessed in this edition: Data protection law: GDPR, UK GDPR, the Saudi Personal Data Protection Law, UAE Federal Decree-Law 45/2021 and Qatar Law 13/2016; FFIEC IT Examination Handbook, and the banking agencies' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents); Insurance-only regimes (Solvency II system of governance, EIOPA cloud guidelines, NAIC model laws), payments-only regimes other than PCI DSS, and the AI Act's financial-services uses; Financial free zones (DIFC and DFSA, ADGM and FSRA, QFC and QFCRA). Take local advice for these.
 - Regulatory and industry requirements are assessed only where an overlay is applied, and only for the regimes and markets the coverage statement names; elsewhere they are not assessed. Oman, Bahrain and Kuwait are not covered by this module.
 - Public cloud only: on-premises, private cloud and hybrid estates are out of scope. Cloud IQ assesses those estates; Sovereign IQ assesses where data and workloads may run, in the jurisdictions it covers.
 
@@ -547,10 +575,6 @@ Every claim the overlay cites, with the source counsel can check. Rows below V a
 
 | Claim | Status | Statement | Source | Article | Checked |
 |---|---|---|---|---|---|
-| CLM-SOV-089 | P | PRA SS2/21 expects firms to keep an outsourcing register, assess materiality and concentration risk, secure access, audit and information rights in material outsourcing agreements, and maintain exit plans for material outsourcing. | https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/supervisory-statement/2024/ss221-november-2024-update.pdf | Chapters on register, materiality, contracts, exit | 2026-10-14 |
-| CLM-SOV-117 | P | The Gramm-Leach-Bliley Act (15 U.S.C. § 6801 ff.) requires financial institutions to safeguard customer information; for non-bank financial institutions under FTC jurisdiction the FTC Safeguards Rule (16 CFR Part 314) sets the requirements, while banks follow the banking agencies' guidelines. | https://www.law.cornell.edu/uscode/text/15/6801 | § 6801(b) | 2026-10-14 |
-| CLM-SOV-118 | S | FTC Safeguards Rule 16 CFR 314.4: encrypt all customer information at rest and in transit over external networks, or use approved compensating controls (314.4(c)(3)); oversee service providers (314.4(f)); notify the FTC within 30 days of discovering a notification event involving unencrypted information of at least 500 consumers (314.4(j), effective 13 May 2024). | https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314/section-314.4 | 314.4(c)(3), (f), (j) | 2026-10-14 |
-| CLM-SOV-120 | S | 23 NYCRR Part 500 applies to entities licensed or authorised by the New York Department of Financial Services; the Second Amendment was finalised on 1 November 2023 with phased compliance dates. | https://www.dfs.ny.gov/industry_guidance/cybersecurity | Part 500 | 2026-10-14 |
 | CLM-RES-039 | V | DORA Art. 11(5): as part of the overall business continuity policy, financial entities conduct a business impact analysis of their exposures to severe business disruptions, considering the criticality of business functions, support processes, third-party dependencies and information assets, and design ICT assets and services in full alignment with it, including redundancy of all critical components. | https://eur-lex.europa.eu/eli/reg/2022/2554/oj | Art. 11(5) | 2026-10-28 |
 | CLM-RES-040 | V | DORA Art. 11(6): financial entities test the ICT business continuity plans and the ICT response and recovery plans at least yearly, and after substantive changes to ICT systems supporting critical or important functions; financial entities other than microenterprises include scenarios of cyber-attacks and switchovers between the primary ICT infrastructure and the redundant capacity, backups and redundant facilities. | https://eur-lex.europa.eu/eli/reg/2022/2554/oj | Art. 11(6) | 2026-10-28 |
 | CLM-RES-043 | V | DORA Art. 12(1)-(2): financial entities document backup policies (scope and minimum frequency by criticality) and restoration and recovery procedures, set up backup systems whose activation does not jeopardise security, and test the backup and the restoration and recovery procedures periodically. | https://eur-lex.europa.eu/eli/reg/2022/2554/oj | Art. 12(1)-(2) | 2026-10-28 |
@@ -579,6 +603,10 @@ Every claim the overlay cites, with the source counsel can check. Rows below V a
 | CLM-SOV-085 | V | PRA SS1/21 (with PS6/21) requires PRA-regulated firms to identify important business services, set impact tolerances and remain within them in severe but plausible scenarios by 31 March 2025. Firms set their own time-based tolerances; there is no prescribed 4-hour figure. | https://www.bankofengland.co.uk/prudential-regulation/publication/2021/march/operational-resilience-impact-tolerances-for-important-business-services-ss | SS1/21 | 2026-10-13 |
 | CLM-SOV-086 | V | FCA SYSC 15A (PS21/3) applies to enhanced scope SM&CR firms, banks, designated investment firms, building societies, Solvency II firms, UK recognised investment exchanges, e-money institutions, payment institutions, registered account information service providers and consolidated tape providers, with carve-outs for certain small firms and UK branches of overseas firms. | https://www.handbook.fca.org.uk/handbook/SYSC/15A/1.html | SYSC 15A.1.1R | 2026-10-14 |
 | CLM-SOV-088 | V | PRA SS2/21 Outsourcing and third party risk management has applied since 31 March 2022 (updated November 2024); the 31 March 2025 deadline belongs to SS1/21, not SS2/21. | https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/supervisory-statement/2024/ss221-november-2024-update.pdf | SS2/21 | 2026-10-13 |
+| CLM-SOV-089 | V | PRA SS2/21 expects firms to keep records of their outsourcing arrangements (4.15), determine the materiality of every outsourcing and third-party arrangement (5.1-5.6), set out outsourcing in written agreements (chapter 6), secure access, audit and information rights (chapter 8), and keep exit plans that cover stressed exits and are documented and tested as far as possible (10.10). | https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/supervisory-statement/2024/ss221-november-2024-update.pdf | 4.15; 5.1-5.6; chapters 6, 8; 10.10 | 2026-12-27 |
+| CLM-SOV-117 | V | Under 15 U.S.C. 6801(b) each federal agency or authority named in section 6805(a) sets safeguarding standards for the financial institutions under its jurisdiction; for non-bank financial institutions under FTC jurisdiction these are the FTC Safeguards Rule (16 CFR Part 314), which implements sections 501 and 505(b)(2) of the GLBA. | https://www.govinfo.gov/link/uscode/15/6801?link-type=html | 6801(b) | 2026-12-27 |
+| CLM-SOV-118 | V | FTC Safeguards Rule 16 CFR 314.4 (CFR edition of 1 January 2026): encrypt all customer information in transit over external networks and at rest, or use compensating controls approved by the Qualified Individual (314.4(c)(3)); oversee service providers (314.4(f)); notify the FTC as soon as possible and no later than 30 days after discovering a notification event involving the information of at least 500 consumers (314.4(j)). | https://www.govinfo.gov/link/cfr/16/314?link-type=xml&year=mostrecent | 314.4(c)(3), (f), (j) | 2026-12-27 |
+| CLM-SOV-120 | V | 23 NYCRR Part 500 applies to covered entities: any person operating under a license, registration, charter or similar authorisation under the New York Banking Law, Insurance Law or Financial Services Law (500.1). The second amendment took effect on 1 November 2023 and its transitional periods ran up to two years (500.22(c)-(e)), so all its requirements have applied since 1 November 2025. | https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500 | 500.1(e); 500.21(b); 500.22(c)-(e) | 2026-12-27 |
 | CLM-SOV-121 | V | 23 NYCRR 500.17(a): notify the superintendent electronically as promptly as possible and no later than 72 hours after determining that a cybersecurity incident has occurred at the covered entity, its affiliates, or a third-party service provider, and provide requested information and material updates; 500.17(c) adds notice within 24 hours of an extortion payment. | https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500 | 500.17 Notices to superintendent | 2026-12-25 |
 | CLM-SOV-122 | V | 23 NYCRR 500.15: a written policy requiring encryption that meets industry standards for nonpublic information both in transit over external networks and at rest, with effective compensating controls, approved by the CISO, where encryption at rest is infeasible. | https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500 | 500.15 Encryption of nonpublic information | 2026-12-25 |
 | CLM-SOV-123 | V | 23 NYCRR 500.11: written third-party service provider security policies covering identification and risk assessment of providers, minimum cybersecurity practices, due diligence and periodic assessment, with guidance on access controls, multi-factor authentication, encryption and incident notice in contracts. | https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500 | 500.11 Third-party service provider security policy | 2026-12-24 |
@@ -625,7 +653,10 @@ Every claim the overlay cites, with the source counsel can check. Rows below V a
 | CLM-SOV-319 | V | Delegated Regulation (EU) 2024/1774 Art. 10: vulnerability management procedures include automated vulnerability scanning commensurate with each asset's classification and risk, checks that ICT third-party providers handle and report vulnerabilities, and tracking of third-party and open-source libraries. | https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj | Art. 10 | 2026-12-26 |
 | CLM-SOV-320 | V | Delegated Regulation (EU) 2024/1774 Art. 13: network security management includes segregation and segmentation of ICT systems and networks by criticality and risk, documentation of network connections and data flows, a separate administration network, network access controls and encryption of network connections. | https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj | Art. 13 | 2026-12-26 |
 | CLM-SOV-321 | V | Delegated Regulation (EU) 2024/1774 Art. 16: a policy and procedure for the acquisition, development and maintenance of ICT systems sets security practices, security requirements approved by the business and asset owner, and measures against unintended alteration or manipulation during development, maintenance and deployment to production. | https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj | Art. 16 | 2026-12-26 |
+| CLM-SOV-322 | V | SEC Regulation S-P as amended in 2024 (17 CFR 248.30) requires covered institutions (brokers or dealers, investment companies, and investment advisers or transfer agents registered with the SEC or another appropriate regulatory agency) to keep a response program to detect, respond to and recover from unauthorised access to customer information (248.30(a)(3)); to notify affected individuals as soon as practicable and no later than 30 days after becoming aware of the incident (248.30(a)(4)(iii)); and to oversee service providers, which must notify the institution no later than 72 hours after becoming aware of a breach (248.30(a)(5)(i)). Compliance was due 18 months after publication on 3 June 2024 for larger entities and 24 months for smaller ones. | https://www.govinfo.gov/content/pkg/FR-2024-06-03/html/2024-11116.htm | 248.30(a)(3), (a)(4)(iii), (a)(5)(i); section II.F | 2026-12-27 |
+| CLM-SOV-323 | V | The ECB Guide on outsourcing cloud services to cloud service providers (July 2025) does not lay down legally binding requirements and is addressed to institutions directly supervised by ECB Banking Supervision. As good practice it expects backup data and systems to be considered for physically and logically segregated storage and restoration to be tested (2.2.1), business continuity to address an extreme scenario where some or all cloud services are unavailable (2.2.1), abrupt discontinuation of a provider's services for critical or important functions not to cause disruption beyond the maximum tolerable downtime or data loss (2.2.2), and exit plans to be reviewed and tested, at a minimum through an in-depth desktop review and a walkthrough (2.4.3). | https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guides202507.en.pdf | 1.2; 2.2.1; 2.2.2; 2.4.3 | 2026-12-27 |
+| CLM-SOV-324 | V | The PRA Rulebook Operational Resilience Part applies to every CRR firm (1.1). A firm must identify its important business services (2.1), set an impact tolerance for each (2.2), identify and document the people, processes, technology, facilities and information needed to deliver each (4.1), carry out regular scenario testing of its ability to remain within impact tolerance in a severe but plausible disruption (5.1), and have its management body approve the important business services and impact tolerances (7.1-7.2). | https://www.prarulebook.co.uk/pra-rules/operational-resilience | 1.1; 2.1; 2.2; 4.1; 5.1; 7.1; 7.2 | 2026-12-27 |
 | CLM-WAF-313 | V | AWS lets customers penetration test their own resources on listed services without prior approval, but not AWS infrastructure or the AWS services themselves; denial-of-service testing follows a separate policy, and covert adversarial simulations or command-and-control hosting need a Simulated Events form submitted for review. | https://aws.amazon.com/security/penetration-testing/ |  | 2026-12-25 |
 | CLM-WAF-314 | V | Microsoft's Cloud Unified Penetration Testing Rules of Engagement prohibit denial-of-service testing under all circumstances, testing tenants the tester does not own or have permission to test, and any post-compromise or post-exploit action such as lateral movement. | https://www.microsoft.com/en-us/msrc/pentest-rules-of-engagement |  | 2026-12-25 |
 
-**Not read at the primary source in this edition** (hosts now allowed, reads pending): SEC Regulation S-P as amended in 2024; the ECB Guide on outsourcing cloud services; the PRA Operational Resilience Part paragraphs behind SS1/21 footnotes; the banking agencies' Interagency Guidelines Establishing Information Security Standards. The FCA Handbook (SYSC 15A) could not be read automatically; the SYSC claims were read on 28 Oct 2026.
+**Not read at the primary source in this edition**: the banking agencies' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents), and the Solvency II firms' Operational Resilience Part of the PRA Rulebook. The FCA Handbook (SYSC 15A) could not be read automatically; the SYSC claims were read on 28 Oct 2026. sec.gov refuses automated readers that do not give contact details, so Regulation S-P was read in the Federal Register text at govinfo.

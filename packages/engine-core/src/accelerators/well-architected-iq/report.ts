@@ -247,7 +247,7 @@ function overlayBlocks(c: Ctx): Block[] {
   blocks.push({ kind: 'list', small: true, items: ov.regimes.map(g => [strong(g.name), ` (${marketName(g.market)}${g.pending ? '; not yet applicable' : g.binding ? '' : '; guidance or industry standard'}): `,
     g.pending ? g.reason
       : g.basis === 'assumed' ? `applied and marked assumed because ${g.assumedBecause.join(' and ')}.`
-      : !g.sectorWide ? 'selected by the set-up answers.' : `applies to the sector in this market. ${g.reason}`] ) });
+      : !g.sectorWide ? `selected by the set-up answers. ${g.reason}` : `applies to the sector in this market. ${g.reason}`] ) });
   const yesNo: Record<string, string> = { yes: 'yes', no: 'no', unknown: 'not known' };
   const setupMarkets = new Set(ov.markets);
   const setupText = [

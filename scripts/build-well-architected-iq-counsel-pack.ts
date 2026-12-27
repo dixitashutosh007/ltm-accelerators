@@ -158,7 +158,7 @@ p(table(['Claim', 'Status', 'Statement', 'Source', 'Article', 'Checked'], cited.
   const c = CLAIM.get(id) ?? {};
   return [id, status(id), c.statement, c.source?.url ?? '', c.source?.article ?? '', c.checkedOn ?? ''];
 })));
-p('**Not read at the primary source in this edition** (hosts now allowed, reads pending): SEC Regulation S-P as amended in 2024; the ECB Guide on outsourcing cloud services; the PRA Operational Resilience Part paragraphs behind SS1/21 footnotes; the banking agencies\' Interagency Guidelines Establishing Information Security Standards. The FCA Handbook (SYSC 15A) could not be read automatically; the SYSC claims were read on 28 Oct 2026.');
+p('**Not read at the primary source in this edition**: the banking agencies\' Interagency Guidelines Establishing Information Security Standards (12 CFR 30 Appendix B and equivalents), and the Solvency II firms\' Operational Resilience Part of the PRA Rulebook. The FCA Handbook (SYSC 15A) could not be read automatically; the SYSC claims were read on 28 Oct 2026. sec.gov refuses automated readers that do not give contact details, so Regulation S-P was read in the Federal Register text at govinfo.');
 
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, L.join('\n').replace(/\n{3,}/g, '\n\n'));
