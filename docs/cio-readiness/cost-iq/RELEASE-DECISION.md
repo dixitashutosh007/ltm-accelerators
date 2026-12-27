@@ -1,5 +1,24 @@
 # Cost IQ release decision
 
+## COSTIQ-2.9.0-PREVIEW (25 Dec 2026)
+**Release label:** `COSTIQ-2.9.0-PREVIEW`, status `APPROVED`. It uses methodology `9.7.0` (coverage), calibration `7.6.0`, gates `7.1.0`, consultant inputs `1.3.0` and engine `11.5.0`, and has 142 questions and 18 dimensions. It replaces `COSTIQ-2.8.0-PREVIEW` (methodology `9.6.0`).
+
+**Classification:** Sales Preview, for consultant-led use, as for 2.0.0 to 2.8.0. No new release status is added.
+
+**Authority:** the product owner, by the decision "Approve release 2.9.0" of 25 Dec 2026. The manifest records the approver as "Product owner"; no individual is named.
+
+**Approval and validation, stated separately:**
+- **Product-owner approval:** recorded (this decision).
+- **Practice-lead methodology validation:** not recorded. This covers methodology `9.7.0`, including the six new critical questions, their curves and the two new cloud questions. The coverage review and proposal are LTM-internal advice, not validation. Nothing may describe Cost IQ as validated by a practice lead.
+
+**Accepted risk:** the product owner releases methodology 9.7.0 without a recorded practice-lead methodology validation, and accepts that risk. The owner approved it knowing the two points in `methodology-9.7.0-change-record.md`: the CORE-44 trigger of F-018 was removed rather than moved, and the cloud-heavy reference client no longer raises F-013. No F-013 trigger was added.
+
+**Conditions of use:** the conditions of COSTIQ-2.0.0-PREVIEW below, with their amendments of 15, 17 and 23 Dec 2026, apply unchanged.
+
+**What changes:** the full record is `methodology-9.7.0-change-record.md`. Scores change (section 5 of the change record). An assessment completed under 9.6.0 keeps its released result. Answers to the four retired questions are refused by name, and a reopened draft removes them and says which were removed. The approved 9.7.0 bank is archived automatically.
+
+**Governance:** governed files (bank, calibration, archive, lock, manifest). The change needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
+
 ## COSTIQ-2.8.0-PREVIEW (23 Dec 2026)
 **Release label:** `COSTIQ-2.8.0-PREVIEW`, status `APPROVED`. It uses methodology `9.6.0` (question wording from the coverage review), calibration `7.5.0`, gates `7.1.0`, consultant inputs `1.3.0` and engine `11.5.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.7.0-PREVIEW` (methodology `9.5.0`).
 

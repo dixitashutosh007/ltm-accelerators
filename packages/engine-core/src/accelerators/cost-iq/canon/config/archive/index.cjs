@@ -11,5 +11,6 @@ module.exports = Object.freeze({
   '9.3.0': Object.freeze({ file: 'master-9.3.0.json', releaseId: "COSTIQ-2.5.0-PREVIEW", sha256: '0bc26decad8e659865a36af44f6a7a2786bc39997458c7d79712b86c6af76db9', bank: require('./master-9.3.0.json') }),
   '9.4.0': Object.freeze({ file: 'master-9.4.0.json', releaseId: "COSTIQ-2.6.0-PREVIEW", sha256: '08c36d91b207335d80459c14abbef0b1c60b8fab3b1d795803a12c39eb07917a', bank: require('./master-9.4.0.json') }),
   '9.5.0': Object.freeze({ file: 'master-9.5.0.json', releaseId: "COSTIQ-2.7.0-PREVIEW", sha256: '654558c4cab0cc283495d9c3356c604309d8bb5257e0dd3af63b13cf0c8325c3', bank: require('./master-9.5.0.json') }),
-  '9.6.0': Object.freeze({ file: 'master-9.6.0.json', releaseId: "COSTIQ-2.8.0-PREVIEW", sha256: 'd305582221012cbc896097c4cf81de39ded9e4ac213dd537b062a199d4fd5cea', bank: require('./master-9.6.0.json') })
+  '9.6.0': Object.freeze({ file: 'master-9.6.0.json', releaseId: "COSTIQ-2.8.0-PREVIEW", sha256: 'd305582221012cbc896097c4cf81de39ded9e4ac213dd537b062a199d4fd5cea', bank: require('./master-9.6.0.json') }),
+  '9.7.0': Object.freeze({ file: 'master-9.7.0.json', releaseId: "COSTIQ-2.9.0-PREVIEW", sha256: 'f2ac3d390b355955fab7ae1bf88a556fe710f5f41afb58953e1545519dc6a3d6', bank: require('./master-9.7.0.json') })
 });

@@ -123,7 +123,9 @@ describe('Cost IQ 9.2.0: Amplitude, the comparison method', () => {
   });
 
   it('scores the reference clients as measured in the design (20 Dec 2026), and Gravitas stays the default', () => {
-    const expected: Record<string, [number, number]> = { 'profile: on-premises-heavy': [57, 66], 'profile: cloud-heavy': [61, 59], 'profile: SaaS-heavy': [54, 52], 'profile: outsourced': [48, 56], 'profile: mixed': [57, 59], 'best possible answers': [100, 100], 'worst possible answers': [10, 11] };
+    // Re-measured for methodology 9.7.0 (23 Dec 2026, coverage): the bank changed (a new default area, six critical questions, two cloud
+    // questions, four retirements) and the reference clients were re-recorded; the method and profile rules are unchanged.
+    const expected: Record<string, [number, number]> = { 'profile: on-premises-heavy': [54, 65], 'profile: cloud-heavy': [60, 53], 'profile: SaaS-heavy': [54, 50], 'profile: outsourced': [47, 52], 'profile: mixed': [56, 58], 'best possible answers': [100, 100], 'worst possible answers': [10, 9] };
     for (const [id, [c, v]] of Object.entries(expected)) {
       expect(head(id, 'amplitude'), id).toEqual({ costIQ: c, valueIQ: v });
       expect(head(id, null), id).toEqual(head(id, 'gravitas'));
@@ -161,7 +163,9 @@ describe('Cost IQ 9.3.0: Fulcrum, the spend-weighted comparison method', () => {
   });
 
   it('scores the illustrative split as measured in the design, with Gravitas\'s dimensions and value headline', () => {
-    const expected: Record<string, [number, number]> = { 'profile: mixed': [49, 48], 'profile: outsourced': [43, 39], 'profile: cloud-heavy': [57, 58] };
+    // Re-measured for methodology 9.7.0 (23 Dec 2026, coverage): the bank changed (a new default area, six critical questions, two cloud
+    // questions, four retirements) and the reference clients were re-recorded; the method and profile rules are unchanged.
+    const expected: Record<string, [number, number]> = { 'profile: mixed': [55, 55], 'profile: outsourced': [40, 36], 'profile: cloud-heavy': [57, 58] };
     for (const [id, [gCost, fCost]] of Object.entries(expected)) {
       const g = adapter.evaluateCostIq({ answers: withSplit(id) }), f = adapter.evaluateWithMethod({ answers: withSplit(id) }, 'fulcrum');
       expect([g.headlines.costIQ, f.headlines.costIQ], id).toEqual([gCost, fCost]);
@@ -211,12 +215,14 @@ describe('Cost IQ 9.4.0: Meridians, enterprise profiles', () => {
   });
 
   it('scores the reference clients as in the approved proposal, with Gravitas\'s dimension scores', () => {
+    // Re-measured for methodology 9.7.0 (23 Dec 2026, coverage): the bank changed (a new default area, six critical questions, two cloud
+    // questions, four retirements) and the reference clients were re-recorded; the method and profile rules are unchanged.
     const expected: Record<string, Record<string, [number, number]>> = {
-      'profile: on-premises-heavy': { regulated: [58, 57], 'public-sector': [57, 60], outsourced: [56, 58], 'cloud-native': [58, 58] },
-      'profile: cloud-heavy': { regulated: [55, 63], 'public-sector': [55, 63], outsourced: [56, 63], 'cloud-native': [56, 62] },
-      'profile: SaaS-heavy': { regulated: [60, 42], 'public-sector': [60, 38], outsourced: [60, 42], 'cloud-native': [59, 43] },
-      'profile: outsourced': { regulated: [50, 62], 'public-sector': [51, 65], outsourced: [50, 63], 'cloud-native': [46, 62] },
-      'profile: mixed': { regulated: [51, 59], 'public-sector': [52, 60], outsourced: [51, 60], 'cloud-native': [50, 61] }
+      'profile: on-premises-heavy': { 'regulated': [54, 64], 'public-sector': [54, 65], 'outsourced': [53, 66], 'cloud-native': [54, 64] },
+      'profile: cloud-heavy': { 'regulated': [54, 48], 'public-sector': [54, 49], 'outsourced': [55, 46], 'cloud-native': [55, 47] },
+      'profile: SaaS-heavy': { 'regulated': [60, 50], 'public-sector': [60, 46], 'outsourced': [61, 52], 'cloud-native': [59, 50] },
+      'profile: outsourced': { 'regulated': [47, 51], 'public-sector': [48, 55], 'outsourced': [49, 50], 'cloud-native': [44, 52] },
+      'profile: mixed': { 'regulated': [55, 56], 'public-sector': [56, 56], 'outsourced': [55, 55], 'cloud-native': [55, 57] }
     };
     for (const [cid, byM] of Object.entries(expected)) {
       const g = adapter.evaluateCostIq({ answers: client(cid) });

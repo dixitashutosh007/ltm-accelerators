@@ -270,6 +270,7 @@ const COST_ENGINE = requireCjs('../src/accelerators/cost-iq/evaluate.cjs');
 const COST_CANON = requireCjs('../src/accelerators/cost-iq/canon/costiq-engine-v10.cjs');
 const COST_CFG = requireCjs('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
 const COST_AREAS: string[] = COST_CFG.settings.selection.defaultAreas;
+const COST_TRIGGERS: any[] = Object.values<any[]>(requireCjs('../src/accelerators/cost-iq/canon/config/finding-activation-calibration-v7.1.1.json').findingActivation).flat();
 const COST_FOOTPRINT = ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL', 'AI', 'VMWARE', 'COLO', 'END_USER', 'NETWORK', 'DATA'];
 const COST_BASE = { 'CORE-01': COST_FOOTPRINT, 'CORE-16': 'TRUE' };
 const COST_SHOWN: Set<string> = COST_CANON.shownQuestionIds(COST_CFG, COST_AREAS, COST_BASE);
@@ -287,7 +288,13 @@ const costExtreme = (best: boolean) => ({
     ...COST_BASE,
     ...Object.fromEntries(COST_QS.map(q => {
       const vs = costVariants(q).map(v => [v, COST_ENGINE && COST_CANON.scoreQuestion(q, v, {})] as const).filter(([, sc]) => typeof sc === 'number');
-      if (!vs.length) return [q.id, costVariants(q)[0]];
+      // A question that raises findings without scoring (9.7.0: ADP-06, ADP-11) takes the answer that raises the fewest calibrated
+      // findings for the best client and the most for the worst; any other unscored question keeps its first answer.
+      if (!vs.length) {
+        const all = costVariants(q), hits = (v: unknown) => COST_TRIGGERS.filter((t: any) => t.questionId === q.id && (t.type === 'option' ? (Array.isArray(v) ? v : [v]).some(x => (t.triggerOptions || []).includes(String(x))) : t.operator === 'lt' ? Number(v) < Number(t.value) : t.operator === 'gt' ? Number(v) > Number(t.value) : (t.triggerAnswers || []).includes(Number(v)))).length;
+        if (!all.some(v => hits(v))) return [q.id, all[0]];
+        return [q.id, all.filter(v => v !== 'UNKNOWN').reduce((x, y) => ((best ? hits(y) < hits(x) : hits(y) > hits(x)) ? y : x))];
+      }
       const pickOne = vs.reduce((a, b) => ((best ? (b[1] as number) > (a[1] as number) : (b[1] as number) < (a[1] as number)) ? b : a));
       return [q.id, pickOne[0]];
     }).filter(([, v]) => v !== undefined))
