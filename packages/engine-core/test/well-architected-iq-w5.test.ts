@@ -61,7 +61,7 @@ describe('W5b overlay file', () => {
       expect(reg.has(r.regime), r.regime).toBe(true);
       if (['SA', 'EU_EBA', 'US_INTERAGENCY'].some(p => r.regime.startsWith(p))) expect(reg.get(r.regime).assessedBy, r.regime).toEqual(['well-architected-iq']);
     }
-    expect(BFSI.regimes.filter(x => x.source === 'overlay').map(x => x.regime)).toEqual(['US_BANK_INCIDENT', 'PCI_DSS']);
+    expect(BFSI.regimes.filter(x => x.source === 'overlay').map(x => x.regime)).toEqual(['US_BANK_INCIDENT', 'PCI_DSS', 'US_SEC_REGSP', 'EU_ECB_CLOUD']);
   });
 
   it('is a draft until the W5d review and counsel (T10), and an applied overlay says so', () => {
@@ -135,6 +135,9 @@ describe('W5b targets, controls and regimes', () => {
     expect(names(base({ industry: 'bfsi', regions: ['eu'], bfsi: { entityTypes: ['insurer'], cardData: 'no' } }))).toEqual(['EU_DORA:answered']);
     expect(names(base({ industry: 'bfsi', regions: ['sa'], bfsi: { entityTypes: ['insurer'], supervisors: ['sama'], cardData: 'no' } })))
       .toEqual(['SA_SAMA_CSF:answered', 'SA_SAMA_BCM:answered', 'SA_SAMA_REDTEAM:answered']);
+    // W5e: Regulation S-P applies to SEC-registered firms; the ECB cloud guide is guidance for banks under ECB supervision.
+    expect(names(base({ industry: 'bfsi', regions: ['us'], bfsi: { entityTypes: ['investment'], supervisors: ['sec'], secRegistrant: 'no', cardData: 'no' } }))).toEqual(['US_SEC_REGSP:answered']);
+    expect(names(base({ industry: 'bfsi', regions: ['eu'], bfsi: { entityTypes: ['bank'], supervisors: ['ecb_nca'], cardData: 'no' } }))).toEqual(['EU_DORA:answered', 'EU_EBA_TPRM:answered', 'EU_ECB_CLOUD:answered']);
     // A supervisor named for one market leaves another market's supervisors unanswered, so that market is assumed.
     expect(names(base({ industry: 'bfsi', regions: ['us', 'uk'], bfsi: { entityTypes: ['bank'], supervisors: ['pra'], cardData: 'no' } })).filter(x => x.startsWith('US_NYDFS'))).toEqual(['US_NYDFS_500:assumed']);
     const r = run(cycle(base({ industry: 'bfsi', regions: ['uk'] })));
