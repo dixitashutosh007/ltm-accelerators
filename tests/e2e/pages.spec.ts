@@ -5,7 +5,7 @@ import { test, expect, makeIdToken, signedIn } from './fixtures';
 const PAGES = [
   '/', '/strategy-iq', '/modernization-iq', '/finops-iq',
   '/cloud-iq', '/sovereign-iq', '/ai-readiness-iq', '/studio',
-  '/sovereign-iq-sample-report', '/portal'
+  '/sovereign-iq-sample-report', '/portal', '/well-architected-iq'
 ];
 
 for (const path of PAGES) {

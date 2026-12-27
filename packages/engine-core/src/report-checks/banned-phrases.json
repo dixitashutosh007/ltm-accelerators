@@ -105,9 +105,9 @@
       "note": "RQ2 item 5 (same family as \"unbreakable\")."
     },
     {
-      "pattern": "(?<![.\\w])immutab(?:le|ility)\\b(?![^.]*\\b(?:lock(?:ed|ing)?|retention|WORM|write[- ]once|legal hold|offline|air[- ]gap(?:ped)?)\\b)(?<!\\b(?:lock(?:ed|ing)?|retention|WORM|write[- ]once|legal hold|offline|air[- ]gap(?:ped)?)\\b[^.]*immutab(?:le|ility))",
+      "pattern": "(?<![.\\w/\\-\\u200B])immutab(?:le|ility)\\b(?![^.]*\\b(?:lock(?:ed|ing)?|retention|WORM|write[- ]once|legal hold|offline|air[- ]gap(?:ped)?)\\b)(?<!\\b(?:lock(?:ed|ing)?|retention|WORM|write[- ]once|legal hold|offline|air[- ]gap(?:ped)?)\\b[^.]*immutab(?:le|ility))",
       "flags": "i",
-      "note": "RQ2 item 5: \"immutable\" must name its mechanism in the same sentence (retention lock, vault lock, WORM, legal hold, offline or air gap). Dotted control codes are skipped."
+      "note": "RQ2 item 5: \"immutable\" must name its mechanism in the same sentence (retention lock, vault lock, WORM, legal hold, offline or air gap). Dotted control codes and URL slugs (after a slash, hyphen or line-break hint) are skipped."
     }
   ],
   "headingPatterns": [

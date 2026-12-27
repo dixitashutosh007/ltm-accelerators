@@ -52,6 +52,9 @@ graphify-out/.graphify_*
 graphify-out/.cloud-cta-shown
 graphify-out/manifest.json
 
+# Python bytecode (Well-Architected IQ collectors)
+__pycache__/
+
 # Hydrogen virtual CIO agent: local credentials and run outputs (reports, logs)
 hydrogen/credentials.local.md
 hydrogen/runs/*

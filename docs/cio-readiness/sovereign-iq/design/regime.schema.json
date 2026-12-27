@@ -193,8 +193,13 @@
       "properties": {
         "id": { "type": "string", "pattern": "^(EU|UK|FR|DE|US|SG|AU|NZ|IN|JP|HK|KR|CN)_[A-Z0-9_]+$" },
         "name": { "type": "string" },
-        "jurisdiction": { "enum": ["eu", "uk", "fr", "de", "us", "us_ca", "us_ny", "sg", "au", "nz", "in", "jp", "hk", "kr", "cn"] },
-        "market": { "enum": ["eu_uk", "us", "apac"] },
+        "jurisdiction": { "enum": ["eu", "uk", "fr", "de", "us", "us_ca", "us_ny", "sg", "au", "nz", "in", "jp", "hk", "kr", "cn", "sa"] },
+        "market": { "enum": ["eu_uk", "us", "apac", "gcc"] },
+        "assessedBy": {
+          "description": "Which accelerators assess this regime (W5-DESIGN T1). Omitted means Sovereign IQ. A record listing only well-architected-iq is held in the shared registry but not evaluated by Sovereign IQ and does not count toward its jurisdictional coverage.",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "enum": ["sovereign-iq", "well-architected-iq"] }
+        },
         "citation": {
           "type": "object",
           "additionalProperties": false,

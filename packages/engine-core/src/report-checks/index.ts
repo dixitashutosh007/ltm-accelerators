@@ -59,7 +59,8 @@ function documentText(doc: ReportDocument): string {
       if (b.kind === 'heatmap') for (const row of b.rows) out.push(row.label, ...row.cells.flatMap(c => [c.label, c.note ?? '']));
     }
   }
-  return out.join(' \n ');
+  // Line-break hints in URLs would hide a path or host from the checks (W4c D2).
+  return out.join(' \n ').replace(/\u200B/g, '');
 }
 
 /** Runs every check on one edition of one report. `today` is the date the report is issued (YYYY-MM-DD). */
@@ -116,7 +117,7 @@ export function runReportChecks(doc: ReportDocument, view: View, rules: ReportRu
     for (const re of HEADINGS) if (re.test(h)) fail('R5', `code used as a heading: "${h}"`);
   }
   if (view === 'client') {
-    for (const re of [/\bnull\b/, /\bundefined\b/, /\bNaN\b/, /\[object Object\]/, /(?:^|[\s(])(?:packages|amplify|scripts|docs\/cio-readiness)\/[\w./-]+/, /github\.com/, ...(rules.clientForbidden ?? [])]) { const m = text.match(re); if (m) fail('R5', `internal text in the client edition: "${m[0]}"`); }
+    for (const re of [/\bnull\b/, /\bundefined\b/, /\bNaN\b/, /\[object Object\]/, /(?:^|[\s(])(?:packages|amplify|scripts|docs\/cio-readiness)\/[\w./-]+/, /github\.com\/(?!oci-landing-zones\/)/, ...(rules.clientForbidden ?? [])]) { const m = text.match(re); if (m) fail('R5', `internal text in the client edition: "${m[0]}"`); }
   }
 
   if (view === 'client' && rules.ids) {

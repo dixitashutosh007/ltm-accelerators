@@ -81,6 +81,15 @@ describe('Sovereign IQ v4 data files', () => {
     for (const q of QUESTIONS) walk(q.trigger);
     for (const n of names) expect(PREDICATES[n], n).toBeDefined();
   });
+
+  it('does not assess registry records held for Well-Architected IQ only (W5-DESIGN T1), so they do not widen its coverage', () => {
+    const all = (registry as any).regimes as any[];
+    const waiqOnly = all.filter(r => r.assessedBy && !r.assessedBy.includes('sovereign-iq'));
+    expect(waiqOnly.map(r => r.id)).toEqual(expect.arrayContaining(['SA_SAMA_CSF', 'SA_NCA_CCC', 'EU_EBA_TPRM', 'US_INTERAGENCY_TPRM']));
+    for (const r of waiqOnly) expect(REGIMES.some(x => x.id === r.id), r.id).toBe(false);
+    expect(REGIMES.length).toBe(all.length - waiqOnly.length);
+    expect(REGIMES.some(r => r.jurisdiction === 'sa' || r.market === 'gcc')).toBe(false);
+  });
 });
 
 /* -------------------------------- Contract --------------------------------- */
