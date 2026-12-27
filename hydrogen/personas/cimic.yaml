@@ -1,0 +1,35 @@
+id: cimic
+display_name: CIMIC Group
+segment: Other
+sector: Other
+sub_sector: Construction, engineering, mining services and public-private partnerships
+public:
+  hq: Sydney, Australia
+  listed: Delisted 2022; owned by HOCHTIEF, part of ACS Group (Spain)
+  revenue_usd_bn: 11
+  employees: 40000
+  footprint: Australia, New Zealand, Asia-Pacific; businesses include CPB Contractors, UGL, Sedgman, Pacific Partnerships, Leighton Asia; part-owner of Thiess
+  regions: [Asia-Pacific]
+  regulators: [SOCI Act (critical infrastructure operators as clients and assets), Australian Privacy Act, Defence and government security clearances (DISP), GDPR through parent group]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 220
+  run_change_split_pct: {run: 70, change: 30}
+  clouds_usd_m: {Azure: 18, AWS: 4}
+  cloud_change_12m_pct: 15
+  cloud_scope: [Public cloud, SaaS, Software licensing, Colocation]
+  data_centres: 1 colocation site in Sydney
+  saas_usd_m: 35
+  software_licences_usd_m: 30
+  it_fte: 700
+  outsourced_pct: 50
+  partners: [Microsoft, Managed service providers, Construction software vendors]
+  applications: 600
+  core_platforms: [SAP or Oracle ERP per business unit, Project controls and BIM tools, Microsoft 365]
+  ai: Safety analytics, project scheduling AI
+  data: Project data held for government and defence clients in Australia, some protected-level
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 2, security: 3, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: medium, investment_appetite: low, sovereignty_control: medium}
+cio_priorities: [Standardise across operating companies, Secure defence and government project data, Site connectivity]
+pain_points: [Each operating company runs its own IT, Remote site networks, Cost per project]
+answer_hints: [Sector not in list, choose Other; AUD currency]

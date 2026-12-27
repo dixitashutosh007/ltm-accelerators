@@ -1,0 +1,36 @@
+id: langan
+display_name: Langan
+segment: Other
+sector: Professional services
+sub_sector: Engineering and environmental consulting (geotechnical, site/civil, environmental, survey)
+public:   # approximate, from public company profiles up to 2025
+  hq: Parsippany, New Jersey, United States
+  listed: Not listed (privately held)
+  revenue_usd_bn: null   # not published; see estimated.revenue_usd_bn
+  employees: 2000   # public profiles give 1,800 to 2,300
+  footprint: About 50 to 58 US offices; Langan International (New York) with offices in London, Athens, Istanbul, Dubai, Abu Dhabi, Doha and Panama
+  regions: [United States, United Kingdom, European Union, Other (Middle East, Turkey, Latin America)]
+  regulators: [US state privacy laws (CCPA, New Jersey), State professional engineering licensing boards, Federal contract rules where it works for public clients (NIST SP 800-171 or CMMC on some federal work), GDPR and UK GDPR for European offices, UAE and Qatar data protection laws]
+estimated:   # Hydrogen estimates for this exercise
+  revenue_usd_bn: 0.6
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 24
+  run_change_split_pct: {run: 72, change: 28}
+  clouds_usd_m: {Azure: 2.2, AWS: 0.4}
+  cloud_change_12m_pct: 25
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing]
+  data_centres: 1 primary server room at headquarters plus a colocation recovery site; file servers in large offices
+  saas_usd_m: 3.5
+  software_licences_usd_m: 5   # engineering software (Autodesk, Bentley, ESRI, gINT) dominates
+  it_fte: 70
+  outsourced_pct: 30
+  partners: [Microsoft, Autodesk and Bentley resellers, Managed security provider]
+  applications: 180
+  core_platforms: [Deltek ERP and project accounting, Autodesk Construction Cloud and Civil 3D, Bentley OpenGround and gINT, ESRI ArcGIS, Microsoft 365, Large-file sharing for project data]
+  ai: Pilots for drafting proposals and reports, and for geospatial and subsurface data analysis
+  data: Most sensitive data is client project data (some for public infrastructure and confidential real estate deals) and employee PII; mostly US; provider-managed keys
+maturity: {finops: 1, cost_transparency: 2, vendor_management: 2, security: 3, resilience: 2, sovereignty: 2, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: medium, investment_appetite: medium, sovereignty_control: low}
+cio_priorities: [Fast large-file collaboration across offices, Control engineering software licence costs, Ransomware resilience, Standard platforms for international offices]
+pain_points: [Large CAD and GIS files over the WAN, Licence true-ups, Small team supporting 50-plus offices, Client security questionnaires]
+answer_hints: [Sector is Professional services (engineering consulting), Most revenue and data in the US; international offices are small, Use the estimated revenue and say so in the log]

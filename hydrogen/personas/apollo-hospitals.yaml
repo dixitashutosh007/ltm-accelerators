@@ -1,0 +1,35 @@
+id: apollo-hospitals
+display_name: Apollo Hospitals
+segment: Other
+sector: Healthcare
+sub_sector: Hospitals, pharmacies and digital health (Apollo 24/7)
+public:
+  hq: Chennai, India
+  listed: NSE and BSE (APOLLOHOSP)
+  revenue_usd_bn: 2.6
+  employees: 70000
+  footprint: About 70 hospitals, 6,000 pharmacies and many clinics and diagnostic centres across India
+  regions: [Asia-Pacific]
+  regulators: [India DPDP Act 2023, CERT-In directions, Ayushman Bharat Digital Mission standards, NABH accreditation, Telemedicine Practice Guidelines]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 60
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {Azure: 4, AWS: 3, Google Cloud: 1}
+  cloud_change_12m_pct: 30
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, AI APIs (tokens)]
+  data_centres: 2 in India
+  saas_usd_m: 5
+  software_licences_usd_m: 8
+  it_fte: 1200
+  outsourced_pct: 35
+  partners: [Hyperscalers, Hospital information system vendor, Indian IT services firms]
+  applications: 400
+  core_platforms: [Hospital information system, Apollo 24/7 app, Pharmacy POS and supply chain, Clinical AI tools]
+  ai: Clinical decision support and AI diagnostics
+  data: Patient health records in India; highest sensitivity
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 2, security: 3, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 4}
+board: {risk_appetite: medium, investment_appetite: high, sovereignty_control: high}
+cio_priorities: [Grow Apollo 24/7, Clinical AI, Unified patient record]
+pain_points: [Ransomware risk in hospitals, Integration of many sites]
+answer_hints: [India only; INR currency; CERT-In 6-hour reporting]

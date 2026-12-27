@@ -14,8 +14,19 @@ const { applyEvidenceGate, parseSuppliedEvidence } = require('./evidence-gate.cj
 const INPUTS = require('./consultant-inputs.json');
 const inputContract = require('./input-contract.cjs');
 
+/** Methodology 9.5.0: the scoring registry as the input contract and the page need it (ids, labels, what each needs). */
+const SCORING = (() => {
+  const sc = config.settings?.scoring || {};
+  return {
+    method: sc.method ?? null,
+    methods: Object.entries(sc.methods || {}).map(([id, m]) => ({ id, name: m.name, role: m.role, summary: m.summary, needsSpendSplit: !!m.headlineWeighting?.requiresValidSplit })),
+    meridians: Object.entries(sc.meridians || {}).map(([id, m]) => ({ id, label: m.label, summary: m.summary, methods: m.methods }))
+  };
+})();
+
 /** The input contract (WP2.1) built from the bank, findings, focus areas and consultant inputs this engine loads. */
 const contract = inputContract.create({
+  scoring: SCORING,
   questions: config.questions,
   findingIds: config.findings.map(f => f.id),
   areas: Object.keys(config.settings?.selection?.areas || {}),
@@ -65,11 +76,14 @@ function spendSplit(answers) {
   return { status: 'valid', parts, total };
 }
 
-/** Dimension weights (decision 1, 30 Nov 2026): by share of spend where a valid split is given, otherwise all 1. */
-function dimensionWeights(dimensions, split) {
+/**
+ * Dimension weights (decision 1, 30 Nov 2026): by share of spend where a valid split is given, otherwise all 1. `bounds` are those
+ * of consultant-inputs.json unless the scoring method sets its own; `null` (Fulcrum, methodology 9.3.0) means no bounds.
+ */
+function dimensionWeights(dimensions, split, bounds = INPUTS.weighting.bounds) {
   const w = Object.fromEntries(dimensions.map(d => [d.id, 1]));
   if (split.status !== 'valid') return { method: 'equal', weights: w };
-  const map = INPUTS.weighting.dimensionCategories, [lo, hi] = INPUTS.weighting.bounds;
+  const map = INPUTS.weighting.dimensionCategories, [lo, hi] = bounds || [0, Infinity];
   const share = id => (map[id] || []).reduce((t, c) => t + (split.parts[c] || 0), 0);
   const tied = dimensions.filter(d => map[d.id] && d.score !== null);
   const avg = tied.length ? tied.reduce((t, d) => t + share(d.id), 0) / tied.length : 0;
@@ -115,8 +129,49 @@ function evidenceLevels(answers) {
   return out;
 }
 
-function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibilityEvidence = {}, options = {} } = {}) {
+/**
+ * Methodology 9.4.0 (Meridians, owner-approved proposal of 22 Dec 2026): an enterprise profile the consultant chooses, never inferred from
+ * the answers. It multiplies each dimension's headline weight by its own (1 where it names none), and the combined weight is held within
+ * the bounds of decision 1 (30 Nov 2026), 0.5 to 2. Dimension scores do not change. Refused with a method that sets its own headline
+ * weighting (Fulcrum), and an unregistered Meridian is refused, never ignored.
+ */
+function meridianOf(id, method) {
+  const reg = config.settings?.scoring?.meridians || {};
+  const m = Object.prototype.hasOwnProperty.call(reg, id) ? reg[id] : null;
+  if (!m) throw new Error(`Meridian ${id} is not registered in this bank`);
+  if (method.headlineWeighting) throw new Error(`Meridian ${id} cannot be used with scoring method ${method.id}, which sets its own headline weighting`);
+  if (Array.isArray(m.methods) && !m.methods.includes(method.id)) throw new Error(`Meridian ${id} cannot be used with scoring method ${method.id}`);
+  return { ...m, id };
+}
+function withMeridian(weighting, meridian) {
+  const [lo, hi] = meridian.combinedBounds || INPUTS.weighting.bounds, w = {};
+  for (const [id, x] of Object.entries(weighting.weights)) w[id] = Math.round(Math.min(hi, Math.max(lo, x * Number(meridian.weights?.[id] ?? 1))) * 100) / 100;
+  return { ...weighting, weights: w, meridian: meridian.id };
+}
+
+/**
+ * The services' entry point. Methodology 9.5.0: scores with the method and enterprise profile the consultant chose in the answers
+ * (BASE:SCORING_METHOD, BASE:MERIDIAN), validated by the input contract; the method of record and no profile when none is chosen.
+ * Engine options stay refused.
+ */
+function evaluateCostIq(input = {}) {
+  const a = input && input.answers && typeof input.answers === 'object' ? input.answers : {};
+  const pick = k => (k && typeof a[k] === 'string' ? a[k] : null);
+  return evaluateWithMethod(input, pick(INPUTS.keys.scoringMethod), pick(INPUTS.keys.meridian));
+}
+
+/**
+ * Methodology 9.3.0: scores with a registered scoring method (null: the method of record). Not reachable from the services, which
+ * call evaluateCostIq; offering a choice of method is a separate page and API change. A method that sets `headlineWeighting`
+ * (Fulcrum) uses its bounds for the spend weighting, and one that requires a valid spend split refuses to score without one rather
+ * than falling back to equal weights.
+ */
+function evaluateWithMethod({ answers = {}, scope = null, evidence = {}, feasibilityEvidence = {}, options = {} } = {}, methodId, meridianId = null) {
   const supplied = checkEngineInput({ answers, scope, evidence, feasibilityEvidence, options });
+  const method = canon.scoringMethod(config, methodId ?? null), hw = method.headlineWeighting || null;
+  const meridian = meridianId == null ? null : meridianOf(meridianId, method);
+  const split = spendSplit(answers);
+  if (hw?.requiresValidSplit && split.status !== 'valid') throw new Error(`scoring method ${method.id} needs a valid spend split (the parts must sum to between ${INPUTS.spendSplit.minTotal} and ${INPUTS.spendSplit.maxTotal}); this assessment's split is ${split.status}`);
   const result = canon.evaluate(config, {
     calibration,
     opportunityGates,
@@ -124,19 +179,19 @@ function evaluateCostIq({ answers = {}, scope = null, evidence = {}, feasibility
     selectedAreas: Array.isArray(scope?.selectedAreas) ? scope.selectedAreas : null,
     // WP2.1: requirement evidence comes only from `evidence` (never from the answers), so `answers._evidence`, which the
     // contract refuses anyway, cannot reach the canonical engine's own fallback either.
-    options: { evidence: supplied, feasibilityEvidence: {} }
+    options: { evidence: supplied, feasibilityEvidence: {}, ...(methodId != null ? { scoringMethod: methodId } : {}) }
   });
   // Production plan Phase 2: spend-split weighting, and the consultant's evidence and feasibility per finding.
-  const split = spendSplit(answers);
-  const weighting = dimensionWeights(result.dimensions, split);
-  const headlines = weighting.method === 'equal' ? result.headlines : { costIQ: weightedHeadline(result.dimensions, weighting.weights, 'cost'), valueIQ: weightedHeadline(result.dimensions, weighting.weights, 'value') };
+  const spendWeighting = hw ? dimensionWeights(result.dimensions, split, hw.bounds) : dimensionWeights(result.dimensions, split);
+  const weighting = meridian ? withMeridian(spendWeighting, meridian) : spendWeighting;
+  const headlines = weighting.method === 'equal' && !meridian ? result.headlines : { costIQ: weightedHeadline(result.dimensions, weighting.weights, 'cost'), valueIQ: weightedHeadline(result.dimensions, weighting.weights, 'value') };
   // VM1: the evidence gate per finding. Only requirement items recorded per finding (`evidence`) open it; answer markers
   // (`EV:` keys) set confidence and are shown, but never count as a requirement supplied.
   const gated = applyEvidenceGate({ findings: result.findings.map(f => ({ ...f, consultant: findingInputs(f, answers) })), opportunities: result.opportunities }, supplied, answers);
   const findings = gated.findings;
   // What the client said about their context, priorities and hotspots, set against the findings (CQ12 slice 2). Moves no score.
   return {
-    ...result, headlines, findings, opportunities: gated.opportunities,
+    ...result, ...(meridian ? { scoring: { ...result.scoring, meridian: { id: meridian.id, name: meridian.name, label: meridian.label } } } : {}), headlines, findings, opportunities: gated.opportunities,
     weighting: { ...weighting, split: split.status, splitTotal: split.total },
     evidence: { ...result.evidence, levels: evidenceLevels(answers) },
     cio: cioContext(answers, findings)
@@ -164,7 +219,7 @@ function questions() {
     dimensions: config.dimensions,
     selection: config.settings.selection,
     // Production plan Phase 2: the consultant inputs the page records, with their labels, from one definition.
-    consultantInputs: { keys: INPUTS.keys, evidenceLevels: INPUTS.evidence.levels, feasibility: INPUTS.feasibility.labels, spendSplit: INPUTS.spendSplit, dataPlatformBilling: INPUTS.dataPlatformBilling.options }
+    consultantInputs: { keys: INPUTS.keys, evidenceLevels: INPUTS.evidence.levels, feasibility: INPUTS.feasibility.labels, spendSplit: INPUTS.spendSplit, dataPlatformBilling: INPUTS.dataPlatformBilling.options, scoring: SCORING }
   };
 }
 
@@ -188,4 +243,4 @@ function scopeCounts({ answers = {}, scope = null, methodologyVersion = null } =
   return { shown: shown.size, answered: [...shown].filter(has).length };
 }
 
-module.exports = { evaluateCostIq, metadata, questions, scopeCounts, bankForMethodology, ARCHIVED_BANKS: ARCHIVE, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS, inputContract: contract, CostIqInputError };
+module.exports = { evaluateCostIq, evaluateWithMethod, metadata, questions, scopeCounts, bankForMethodology, ARCHIVED_BANKS: ARCHIVE, spendSplit, dimensionWeights, RELEASE_MANIFEST, CONSULTANT_INPUTS: INPUTS, inputContract: contract, CostIqInputError };

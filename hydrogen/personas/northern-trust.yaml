@@ -1,0 +1,35 @@
+id: northern-trust
+display_name: Northern Trust
+segment: BFSI
+sector: Capital markets
+sub_sector: Custody, asset servicing, wealth and asset management
+public:
+  hq: Chicago, Illinois, United States
+  listed: NASDAQ (NTRS)
+  revenue_usd_bn: 8.0
+  employees: 23000
+  footprint: Offices in about 22 countries; large operations centres in Bangalore, Pune, Manila, Limerick and Tempe
+  regions: [United States, United Kingdom, European Union, Asia-Pacific]
+  regulators: [Federal Reserve, Illinois Department of Financial and Professional Regulation, PRA and FCA, Central Bank of Ireland, CSSF Luxembourg, DORA, MAS, HKMA, SEC]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 1200
+  run_change_split_pct: {run: 65, change: 35}
+  clouds_usd_m: {Azure: 50, AWS: 30, Google Cloud: 5}
+  cloud_change_12m_pct: 18
+  cloud_scope: [Public cloud, Own data centre, Colocation, SaaS, Software licensing, Kubernetes / containers, Data cloud platforms]
+  data_centres: 4 (2 US, 1 UK, 1 APAC)
+  saas_usd_m: 90
+  software_licences_usd_m: 150
+  it_fte: 6500
+  outsourced_pct: 30
+  partners: [Hyperscalers, Indian IT services firms, Market infrastructure providers]
+  applications: 1800
+  core_platforms: [Custody and accounting platforms, Matrix fund administration platform, Front Office Solutions, Mainframe]
+  ai: GenAI for client servicing and operations
+  data: Client asset data in US, UK and Luxembourg regions; customer-managed keys; strict regional processing
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 4, security: 4, resilience: 4, sovereignty: 4, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: high}
+cio_priorities: [Productivity and expense discipline, Modernise asset servicing platforms, Operational resilience across regulators]
+pain_points: [High run cost, Many overlapping regulatory regimes, Legacy custody platforms]
+answer_hints: [EU entities in Ireland and Luxembourg; DORA applies there]

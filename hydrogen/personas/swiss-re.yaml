@@ -1,0 +1,35 @@
+id: swiss-re
+display_name: Swiss Re
+segment: BFSI
+sector: Insurance
+sub_sector: Global reinsurance and corporate insurance
+public:
+  hq: Zurich, Switzerland
+  listed: SIX Swiss Exchange (SREN)
+  revenue_usd_bn: 45
+  employees: 14700
+  footprint: About 80 offices in 30 countries; hubs in Zurich, London, New York (Armonk), Bangalore, Bratislava, Singapore
+  regions: [Other (Switzerland), European Union, United Kingdom, United States, Asia-Pacific]
+  regulators: [FINMA, Swiss FADP, GDPR, UK GDPR, PRA, Lloyd's, NYDFS Part 500, MAS, Solvency II through EU entities, DORA for EU insurance entities]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 1100
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {Azure: 95, AWS: 10}
+  cloud_change_12m_pct: 10
+  cloud_scope: [Public cloud, Colocation, SaaS, Software licensing, Data cloud platforms, AI platforms or GPUs, AI APIs (tokens)]
+  data_centres: 2 colocation sites in Switzerland
+  saas_usd_m: 110
+  software_licences_usd_m: 120
+  it_fte: 3500
+  outsourced_pct: 40
+  partners: [Microsoft, Palantir, Indian IT services firms]
+  applications: 1200
+  core_platforms: [Reinsurance underwriting platforms, Risk and catastrophe models, SAP finance, Palantir Foundry]
+  ai: Advanced analytics and GenAI across underwriting and claims
+  data: Client treaty data and health data from life reinsurance; Swiss and EU regions; customer-managed keys
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 4, security: 4, resilience: 4, sovereignty: 4, architecture: 4, ai_and_data: 4}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: high}
+cio_priorities: [Cost discipline after reserve strengthening, AI-driven underwriting, Data quality for IFRS 17]
+pain_points: [Catastrophe model compute costs, Many jurisdictions with differing data rules]
+answer_hints: [HQ outside the EU; choose Other where Switzerland is not listed]

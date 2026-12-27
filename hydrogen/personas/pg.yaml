@@ -1,0 +1,35 @@
+id: pg
+display_name: Procter & Gamble
+segment: Other
+sector: Manufacturing
+sub_sector: Consumer packaged goods
+public:
+  hq: Cincinnati, Ohio, United States
+  listed: NYSE (PG)
+  revenue_usd_bn: 84
+  employees: 108000
+  footprint: Operations in about 70 countries; products sold in about 180
+  regions: [United States, European Union, United Kingdom, Asia-Pacific, Other (Latin America, Middle East, Africa)]
+  regulators: [CCPA and US state privacy laws, GDPR, UK GDPR, China PIPL, India DPDP Act, FDA for health products, EU CSRD]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 2400
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {Azure: 180, Google Cloud: 60, AWS: 20}
+  cloud_change_12m_pct: 10
+  cloud_scope: [Public cloud, Colocation, SaaS, Software licensing, Data cloud platforms, AI APIs (tokens), AI platforms or GPUs]
+  data_centres: 2 colocation sites; plant edge computing
+  saas_usd_m: 250
+  software_licences_usd_m: 250
+  it_fte: 5000
+  outsourced_pct: 55
+  partners: [Microsoft, Google, Global IT services firms]
+  applications: 3500
+  core_platforms: [SAP, Manufacturing digital platform with Microsoft, Consumer data platform, Media buying platforms]
+  ai: AI in manufacturing, supply chain and marketing at scale
+  data: Consumer data per country; product formulas are crown-jewel IP
+maturity: {finops: 4, cost_transparency: 4, vendor_management: 4, security: 4, resilience: 4, sovereignty: 3, architecture: 4, ai_and_data: 4}
+board: {risk_appetite: medium, investment_appetite: high, sovereignty_control: medium}
+cio_priorities: [Productivity savings through digitisation, Supply chain 3.0, AI in media and manufacturing]
+pain_points: [Scale of SaaS sprawl, Unit costs of data platforms]
+answer_hints: [High maturity; use the upper options where the persona level is 4]

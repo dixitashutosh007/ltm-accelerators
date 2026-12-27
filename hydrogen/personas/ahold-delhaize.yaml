@@ -1,0 +1,36 @@
+id: ahold-delhaize
+display_name: Ahold Delhaize
+segment: Other
+sector: Retail
+sub_sector: Grocery retail (Albert Heijn, Delhaize, Food Lion, Stop & Shop, Giant, Hannaford)
+public:
+  hq: Zaandam, Netherlands
+  listed: Euronext Amsterdam and Brussels (AD)
+  revenue_usd_bn: 97
+  employees: 400000
+  footprint: United States and Europe (Netherlands, Belgium, Central and South-Eastern Europe)
+  regions: [United States, European Union, Other (Serbia)]
+  regulators: [GDPR, NIS2 (food distribution), CCPA and state privacy laws, PCI DSS, US pharmacy rules (HIPAA)]
+  notes: Ahold Delhaize USA disclosed a cyber incident in November 2024 that disrupted some US systems.
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 1700
+  run_change_split_pct: {run: 65, change: 35}
+  clouds_usd_m: {Azure: 90, Google Cloud: 35, AWS: 20}
+  cloud_change_12m_pct: 15
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Data cloud platforms, Kubernetes / containers]
+  data_centres: Several in the US and Europe
+  saas_usd_m: 140
+  software_licences_usd_m: 170
+  it_fte: 8000
+  outsourced_pct: 40
+  partners: [Microsoft, Indian IT services firms, Retail software vendors]
+  applications: 2500
+  core_platforms: [SAP, Store POS, E-commerce (bol.com in the Netherlands), Pharmacy systems, Supply chain]
+  ai: Forecasting and replenishment, personalisation
+  data: Shopper and loyalty data, pharmacy health data in the US
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Cyber resilience after the 2024 incident, Unify US brand platforms, Save for Our Customers cost programme]
+pain_points: [Many brand-specific systems, Store uptime, Ransomware risk]
+answer_hints: [EU HQ with most revenue in the US]

@@ -64,6 +64,42 @@ async function listDirectory() {
   return out;
 }
 
+/**
+ * The user pool's password policy (Amplify's default: at least 8 characters with a lower-case letter, an upper-case
+ * letter, a number and a symbol). Returns what is missing, or '' when the password meets it.
+ */
+export function passwordPolicyGap(password) {
+  const p = String(password || '');
+  const missing = [];
+  if (p.length < 8) missing.push('at least 8 characters');
+  if (!/[a-z]/.test(p)) missing.push('a lower-case letter');
+  if (!/[A-Z]/.test(p)) missing.push('an upper-case letter');
+  if (!/[0-9]/.test(p)) missing.push('a number');
+  if (!/[^A-Za-z0-9]/.test(p)) missing.push('a symbol');
+  return missing.length ? `needs ${missing.join(', ')}` : '';
+}
+
+/**
+ * Cognito refusals when an administrator creates a user. They are the administrator's to fix, so they are returned as a
+ * 4xx with the reason; anything else stays the generic 500.
+ */
+export function cognitoCreateRefusal(err) {
+  const message = String(err?.message || '');
+  switch (err?.name) {
+    case 'UsernameExistsException':
+      return { status: 409, error: 'An account with this email already exists. Find it in the user list and use "Set password" or edit its permissions instead.' };
+    case 'InvalidPasswordException':
+      return { status: 400, error: `The password does not meet the user pool's policy. ${message.replace(/^Password did not conform with policy:\s*/i, '')}`.trim() };
+    case 'UserLambdaValidationException':
+      // Raised by the pre-sign-up trigger, whose message is written for people (domain-access.mjs refusalMessage).
+      return { status: 403, error: `${message.replace(/^PreSignUp failed with error\s*/i, '').trim()} To admit this address, allow its domain or the address itself in Access Control first.` };
+    case 'InvalidParameterException':
+      return { status: 400, error: `Cognito refused the request: ${message}` };
+    default:
+      return null;
+  }
+}
+
 let rulesSeeded = false;
 const DOMAIN_ERROR_STATUS = { conflict: 409, rules_unavailable: 503, not_found: 404 };
 
@@ -402,23 +438,35 @@ export const handler = async (event) => {
 
       const cleanEmail = String(email).trim().toLowerCase();
 
-      await cognitoClient.send(new AdminCreateUserCommand({
-        UserPoolId: USER_POOL_ID,
-        Username: cleanEmail,
-        UserAttributes: [
-          { Name: 'email', Value: cleanEmail },
-          { Name: 'email_verified', Value: 'true' },
-          { Name: 'name', Value: name || cleanEmail }
-        ],
-        MessageAction: 'SUPPRESS'
-      }));
+      // Check the password first: if Cognito created the account and then refused the password, the account would be
+      // left half-made (no password, no permissions) and a retry would fail with "already exists".
+      const weak = passwordPolicyGap(password);
+      if (weak) return reply(400, { ok: false, error: `Password ${weak}.` });
 
-      await cognitoClient.send(new AdminSetUserPasswordCommand({
-        UserPoolId: USER_POOL_ID,
-        Username: cleanEmail,
-        Password: password,
-        Permanent: true
-      }));
+      try {
+        await cognitoClient.send(new AdminCreateUserCommand({
+          UserPoolId: USER_POOL_ID,
+          Username: cleanEmail,
+          UserAttributes: [
+            { Name: 'email', Value: cleanEmail },
+            { Name: 'email_verified', Value: 'true' },
+            { Name: 'name', Value: name || cleanEmail }
+          ],
+          MessageAction: 'SUPPRESS'
+        }));
+
+        await cognitoClient.send(new AdminSetUserPasswordCommand({
+          UserPoolId: USER_POOL_ID,
+          Username: cleanEmail,
+          Password: password,
+          Permanent: true
+        }));
+      } catch (err) {
+        const refusal = cognitoCreateRefusal(err);
+        if (!refusal) throw err;
+        console.warn(`[ReportsService] User creation refused for ${cleanEmail}: ${err.name}`);
+        return reply(refusal.status, { ok: false, error: refusal.error });
+      }
 
       if (!permConfig.users) permConfig.users = {};
       permConfig.users[cleanEmail] = {

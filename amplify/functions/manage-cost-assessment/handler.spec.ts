@@ -339,6 +339,22 @@ describe('Cost IQ release integrity: versions and calculations (Phase 2, increme
     expect(await get()).toMatchObject({ releaseId: 'COSTIQ-1.1.0', methodologyVersion: '6.7.1' });
   });
 
+  it('9.5.0: the method and profile the consultant chose are scored at completion, stored with the result, and fixed after it', async () => {
+    const chosen = { ...ANSWERS, 'BASE:SCORING_METHOD': 'amplitude', 'BASE:MERIDIAN': 'regulated' };
+    expect((await post({ action: 'save', snapshot: snap({ answersJson: JSON.stringify({ ...ANSWERS, 'BASE:SCORING_METHOD': 'fulcrum' }) }) })).status).toBe(200);
+    const refused = await post({ action: 'complete', snapshot: snap({ answersJson: JSON.stringify({ ...ANSWERS, 'BASE:SCORING_METHOD': 'fulcrum' }) }) });
+    expect(refused.status).toBe(400);
+    expect(JSON.stringify(refused.body)).toContain('needs_spend_split');
+    expect((await post({ action: 'save', snapshot: snap({ answersJson: JSON.stringify({ ...ANSWERS, 'BASE:MERIDIAN': 'not-a-profile' }) }) })).status).toBe(400);
+    expect((await post({ action: 'complete', snapshot: snap({ answersJson: JSON.stringify(chosen) }) })).status).toBe(200);
+    const result = JSON.parse((await get()).resultJson!);
+    expect(result.scoring).toMatchObject({ method: { id: 'amplitude', name: 'Amplitude' }, meridian: { id: 'regulated', label: 'Regulated' } });
+    expect((await post({ action: 'save', snapshot: snap({ answersJson: JSON.stringify(ANSWERS) }) })).body.error).toBe('assessment_immutable');
+    const [r1] = await revisions();
+    expect(r1).toMatchObject({ revision: 1, basis: 'completion' });
+    expect((await csv()).status).toBe(200);
+  });
+
   it('D2: the page gets a list of revisions, never the stored calculations', async () => {
     await post({ action: 'save', snapshot: snap() });
     expect((await call(event('GET', { query: { assessmentId: ID } }))).body.data.calculation).toBeUndefined();

@@ -1,0 +1,35 @@
+id: voya
+display_name: Voya Financial
+segment: BFSI
+sector: Insurance
+sub_sector: Retirement, investment management and employee benefits
+public:
+  hq: New York, United States
+  listed: NYSE (VOYA)
+  revenue_usd_bn: 8.0
+  employees: 9000
+  footprint: US-wide; Voya India operations centre in Bangalore and Mumbai
+  regions: [United States, Asia-Pacific]
+  regulators: [State insurance regulators, NYDFS Part 500, SEC, FINRA, DOL ERISA, India DPDP Act for the India centre]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 480
+  run_change_split_pct: {run: 66, change: 34}
+  clouds_usd_m: {AWS: 25, Azure: 12}
+  cloud_change_12m_pct: 22
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Data cloud platforms]
+  data_centres: 2
+  saas_usd_m: 55
+  software_licences_usd_m: 60
+  it_fte: 1800
+  outsourced_pct: 35
+  partners: [Recordkeeping platform vendors, Indian IT services firms]
+  applications: 800
+  core_platforms: [Retirement recordkeeping platform, Benefits administration, Salesforce, Workday]
+  ai: Participant service automation; advice tools
+  data: Participant PII and plan data in US; offshore access from India under strict controls
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Integrate acquired recordkeeping business, Cut cost per participant, Workplace digital experience]
+pain_points: [Third-party vendor breach exposure (MOVEit incident 2023 affected a vendor), Many recordkeeping platforms]
+answer_hints: [Offshore centre in India accesses US data]

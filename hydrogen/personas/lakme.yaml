@@ -1,0 +1,36 @@
+id: lakme
+display_name: Lakme
+segment: Other
+sector: Retail
+sub_sector: Beauty and cosmetics brand, with salons (Lakme Lever)
+public:
+  hq: Mumbai, India
+  listed: Brand owned by Hindustan Unilever (NSE, HINDUNILVR); Lakme salons run by franchise partners
+  revenue_usd_bn: 0.5
+  employees: 3000
+  footprint: India-wide retail, e-commerce, and about 500 salons
+  regions: [Asia-Pacific]
+  regulators: [India DPDP Act 2023, CERT-In directions (6-hour incident reporting), RBI rules for payments, Legal Metrology and consumer protection rules]
+  notes: The brand runs inside Hindustan Unilever. This persona treats the Lakme business as its own technology unit. Revenue and every technology figure are estimates.
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 12
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {Azure: 1.2, AWS: 0.6}
+  cloud_change_12m_pct: 35
+  cloud_scope: [Public cloud, SaaS, Software licensing]
+  data_centres: None of its own; uses parent group's
+  saas_usd_m: 2.5
+  software_licences_usd_m: 1
+  it_fte: 60
+  outsourced_pct: 60
+  partners: [Parent group IT, Indian digital agencies, E-commerce marketplaces]
+  applications: 80
+  core_platforms: [Parent SAP, D2C e-commerce site, Salon booking and POS, CRM and loyalty]
+  ai: Virtual try-on and product recommendation
+  data: Consumer PII and loyalty data in India
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 2, security: 3, resilience: 2, sovereignty: 3, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: medium, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [D2C and quick-commerce growth, Personalisation, Unify salon and online customer data]
+pain_points: [Dependence on parent group IT, Many marketing SaaS tools, Consumer data consent under DPDP]
+answer_hints: [India only; INR currency; sector Retail (consumer)]

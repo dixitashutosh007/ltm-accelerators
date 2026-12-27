@@ -1,0 +1,36 @@
+id: flsmidth
+display_name: FLSmidth
+segment: Other
+sector: Manufacturing
+sub_sector: Mining technology and services (FLS Mining)
+public:
+  hq: Copenhagen, Denmark
+  listed: Nasdaq Copenhagen (FLS)
+  revenue_usd_bn: 2.9
+  employees: 8000
+  footprint: Global service centres near mines in Australia, Chile, Peru, South Africa, US, Canada, India
+  regions: [European Union, Asia-Pacific, United States, Other (Latin America, Africa, Canada)]
+  regulators: [GDPR, NIS2, EU Cyber Resilience Act for connected equipment, export controls]
+  notes: The user wrote "FLS Mining". Taken as FLSmidth, which sold its cement business and now focuses on mining.
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 90
+  run_change_split_pct: {run: 68, change: 32}
+  clouds_usd_m: {Azure: 9}
+  cloud_change_12m_pct: 15
+  cloud_scope: [Public cloud, SaaS, Software licensing]
+  data_centres: Exited own data centres
+  saas_usd_m: 12
+  software_licences_usd_m: 10
+  it_fte: 350
+  outsourced_pct: 55
+  partners: [Microsoft, Indian IT services firms]
+  applications: 400
+  core_platforms: [SAP S/4HANA, Service and parts platform, Remote equipment monitoring, PLM]
+  ai: Predictive maintenance for mining equipment
+  data: Customer mine data from connected equipment; design IP
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: medium, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Simplify after divestment, Digital services revenue, Cost reduction]
+pain_points: [Carve-out of cement systems, Remote site connectivity]
+answer_hints: [DKK currency]

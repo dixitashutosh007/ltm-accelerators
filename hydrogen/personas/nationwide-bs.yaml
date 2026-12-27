@@ -1,0 +1,35 @@
+id: nationwide-bs
+display_name: Nationwide Building Society
+segment: BFSI
+sector: Banking
+sub_sector: UK mutual building society (owner of Virgin Money UK since 2024)
+public:
+  hq: Swindon, United Kingdom
+  listed: Not listed (mutual)
+  revenue_usd_bn: 6.5
+  employees: 25000
+  members: About 17 million customers including Virgin Money
+  regions: [United Kingdom]
+  regulators: [PRA, FCA (Consumer Duty, operational resilience PS21/3), UK GDPR and ICO, UK critical third parties regime, Bank of England resolution]
+estimated:
+  infra_posture: Mostly data centre
+  it_spend_usd_m: 900
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {Azure: 40, AWS: 20}
+  cloud_change_12m_pct: 25
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Kubernetes / containers]
+  data_centres: 2 owned in England plus Virgin Money data centres
+  saas_usd_m: 60
+  software_licences_usd_m: 110
+  it_fte: 4500
+  outsourced_pct: 35
+  partners: [Mainframe vendor, UK and Indian IT services firms, Hyperscalers]
+  applications: 1800
+  core_platforms: [Mainframe mortgage and savings platform, Virgin Money core banking, Mobile app]
+  ai: Customer service and fraud detection
+  data: Member data in UK only; customer-managed keys; backups at second UK site
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 4, sovereignty: 4, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: high}
+cio_priorities: [Integrate Virgin Money technology, Branch and digital service, Mainframe modernisation]
+pain_points: [Two banking estates after acquisition, Mainframe skills, Important business service mapping]
+answer_hints: [UK only; operational resilience important business services apply]

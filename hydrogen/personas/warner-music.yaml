@@ -1,0 +1,35 @@
+id: warner-music
+display_name: Warner Music Group
+segment: Other
+sector: Telecoms and media
+sub_sector: Recorded music and music publishing
+public:
+  hq: New York, United States
+  listed: NASDAQ (WMG)
+  revenue_usd_bn: 6.4
+  employees: 5800
+  footprint: Operations in about 70 countries
+  regions: [United States, United Kingdom, European Union, Asia-Pacific, Other (Latin America)]
+  regulators: [CCPA, GDPR, UK GDPR, China PIPL, SEC]
+estimated:
+  infra_posture: Cloud-native
+  it_spend_usd_m: 200
+  run_change_split_pct: {run: 55, change: 45}
+  clouds_usd_m: {AWS: 25, Google Cloud: 8}
+  cloud_change_12m_pct: 10
+  cloud_scope: [Public cloud, SaaS, Software licensing, Data cloud platforms, AI APIs (tokens)]
+  data_centres: None
+  saas_usd_m: 30
+  software_licences_usd_m: 12
+  it_fte: 800
+  outsourced_pct: 30
+  partners: [AWS, Royalty systems vendors]
+  applications: 400
+  core_platforms: [Royalty and rights platforms, Streaming data ingestion, SAP finance, Artist portals]
+  ai: Catalogue analytics; protection against unlicensed AI training
+  data: Royalty and artist data; streaming usage data (very large)
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 3, security: 3, resilience: 3, sovereignty: 2, architecture: 4, ai_and_data: 4}
+board: {risk_appetite: medium, investment_appetite: medium, sovereignty_control: low}
+cio_priorities: [Royalty platform modernisation, Data platform cost, AI rights protection]
+pain_points: [Streaming data volume costs, Legacy royalty systems]
+answer_hints: [No owned data centres]

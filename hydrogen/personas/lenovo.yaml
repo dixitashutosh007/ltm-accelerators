@@ -1,0 +1,35 @@
+id: lenovo
+display_name: Lenovo
+segment: Other
+sector: Technology and SaaS
+sub_sector: PCs, servers, devices and IT services
+public:
+  hq: Hong Kong and Beijing, China; operational centre in Morrisville, North Carolina, United States
+  listed: HKEX (0992)
+  revenue_usd_bn: 69
+  employees: 72000
+  footprint: Sells in about 180 markets; manufacturing in China, India, Mexico, Brazil, Hungary and elsewhere
+  regions: [Asia-Pacific, United States, European Union, United Kingdom, Other (Latin America)]
+  regulators: [China PIPL, Data Security Law and Cybersecurity Law, GDPR, UK GDPR, US export controls and supply-chain scrutiny, India DPDP Act, CCPA]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 1600
+  run_change_split_pct: {run: 60, change: 40}
+  clouds_usd_m: {AWS: 70, Azure: 60, Alibaba Cloud: 30, Google Cloud: 10}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, Private cloud, Own data centre, SaaS, Software licensing, Kubernetes / containers, AI platforms or GPUs, AI APIs (tokens)]
+  data_centres: 6 owned or colocation across China, US and Europe; runs its own TruScale private cloud
+  saas_usd_m: 140
+  software_licences_usd_m: 160
+  it_fte: 7000
+  outsourced_pct: 25
+  partners: [Hyperscalers, SAP, Indian IT services firms]
+  applications: 2000
+  core_platforms: [SAP S/4HANA, Salesforce, Supply chain control tower, Own hybrid AI infrastructure]
+  ai: Hybrid AI strategy; GPU estate on own servers; AI PCs
+  data: Data split between China and the rest of the world by law; customer and device telemetry data regulated by region
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 4, security: 4, resilience: 3, sovereignty: 4, architecture: 3, ai_and_data: 4}
+board: {risk_appetite: medium, investment_appetite: high, sovereignty_control: high}
+cio_priorities: [Hybrid AI at scale, Supply chain resilience, Keep China and global data separated]
+pain_points: [Geopolitics and export controls, Duplicate stacks for China and global, GPU costs]
+answer_hints: [Group HQ in Hong Kong; choose Asia-Pacific]

@@ -1,0 +1,35 @@
+id: bureau-veritas
+display_name: Bureau Veritas
+segment: Other
+sector: Professional services
+sub_sector: Testing, inspection and certification
+public:
+  hq: Neuilly-sur-Seine, France
+  listed: Euronext Paris (BVI)
+  revenue_usd_bn: 6.8
+  employees: 84000
+  footprint: About 140 countries, 1,600 offices and laboratories
+  regions: [European Union, United Kingdom, United States, Asia-Pacific, Other (Middle East, Africa, Latin America)]
+  regulators: [GDPR, accreditation bodies (COFRAC, UKAS, ANAB), NIS2 for certain services, China PIPL, data rules in many countries]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 250
+  run_change_split_pct: {run: 70, change: 30}
+  clouds_usd_m: {Azure: 18, AWS: 7}
+  cloud_change_12m_pct: 15
+  cloud_scope: [Public cloud, SaaS, Software licensing, Colocation]
+  data_centres: 2 colocation sites in France plus regional servers in labs
+  saas_usd_m: 35
+  software_licences_usd_m: 30
+  it_fte: 1500
+  outsourced_pct: 45
+  partners: [Microsoft, Indian IT services firms, LIMS vendors]
+  applications: 1200
+  core_platforms: [Laboratory information management systems, Inspection field apps, ERP per region, Salesforce]
+  ai: Report automation and image-based inspection
+  data: Client test results and certificates; customer data stored per region
+maturity: {finops: 2, cost_transparency: 2, vendor_management: 2, security: 3, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 3}
+board: {risk_appetite: medium, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Standardise lab systems, Digital certificates, Margin improvement]
+pain_points: [Hundreds of local applications, Cyber risk across many small sites]
+answer_hints: [Truly global footprint; select all regions]

@@ -1,0 +1,35 @@
+id: aegon
+display_name: Aegon
+segment: BFSI
+sector: Insurance
+sub_sector: Life insurance, pensions and asset management (Transamerica in the US)
+public:
+  hq: The Hague, Netherlands
+  listed: Euronext Amsterdam and NYSE (AEG)
+  revenue_usd_bn: 20
+  employees: 16000
+  footprint: United States (Transamerica), United Kingdom (Aegon UK), Spain, Portugal, China, Brazil joint ventures, Aegon Asset Management
+  regions: [European Union, United States, United Kingdom, Asia-Pacific]
+  regulators: [DNB, AFM, Solvency II, DORA, GDPR, US state insurance regulators, NYDFS Part 500, FCA and PRA]
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 900
+  run_change_split_pct: {run: 66, change: 34}
+  clouds_usd_m: {AWS: 45, Azure: 25}
+  cloud_change_12m_pct: 15
+  cloud_scope: [Public cloud, Own data centre, Colocation, SaaS, Software licensing, Data cloud platforms]
+  data_centres: 3
+  saas_usd_m: 70
+  software_licences_usd_m: 100
+  it_fte: 3000
+  outsourced_pct: 50
+  partners: [Indian IT services firms, Policy administration outsourcers]
+  applications: 1300
+  core_platforms: [Transamerica policy and retirement platforms, UK platform business, SAP finance]
+  ai: Service automation; early GenAI
+  data: US data in US; UK in UK; EU in EU; mixed key control
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 2}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Grow Transamerica distribution platform, Reduce IT cost, Simplify UK platform]
+pain_points: [Large outsourced administration, Many policy systems]
+answer_hints: [EU HQ with major US operations]

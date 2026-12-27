@@ -33,12 +33,17 @@
  *   BASE:DATA_PLATFORM_SPEND        a finite number from 0 to 1e15.
  *   EV:<questionId>   one of the configured evidence levels, for a question in the bank.
  *   FEAS:<findingId>  one of the configured feasibility ratings, for a finding in the bank.
+ *   BASE:SCORING_METHOD  a scoring method registered in the bank (methodology 9.5.0). Final stage only: a method that needs a
+ *                     spend split (Fulcrum) is refused with needs_spend_split when no share is given.
+ *   BASE:MERIDIAN     an enterprise profile registered in the bank, allowed with the chosen method (or the method of record
+ *                     when none is chosen); otherwise not_allowed_with_method.
  *   selected areas    an array of distinct area names from the bank's selection settings.
  *   notes             (subjectiveJson) a plain object of question ID -> string of at most 10,000 characters.
  *
  * Errors are { path, code } with stable codes: not_object, too_many_keys, reserved_key, unknown_key, not_option,
  * not_option_list, duplicate_option, not_number, not_integer, out_of_range, not_string, too_long, share_total,
- * unknown_area, duplicate_area, not_array, unsupported_field, retired_question, retired_area. At most MAX_ERRORS are returned.
+ * unknown_area, duplicate_area, not_array, unsupported_field, retired_question, retired_area, needs_spend_split,
+ * not_allowed_with_method. At most MAX_ERRORS are returned.
  *
  * Retired (methodology 8.0.0): bank.retired lists question IDs and focus areas the methodology has retired. An answer to a
  * retired question is refused with retired_question and a retired area with retired_area, never dropped silently: the
@@ -64,7 +69,8 @@
    * Builds the contract from the bank and consultant inputs: { questions, findingIds?, areas, inputs }.
    * questions: the bank's questions (id, interaction, options, control). findingIds: the bank's finding IDs; without them
    * (the browser does not load findings) a FEAS key is checked for format only. areas: the selection area names.
-   * inputs: consultant-inputs.json (or the consultantInputs block the questions API serves).
+   * inputs: consultant-inputs.json (or the consultantInputs block the questions API serves). scoring (or inputs.scoring):
+   * { method, methods: [{ id, needsSpendSplit }], meridians: [{ id, methods }] }, the bank's scoring registry.
    */
   function create(bank) {
     var byId = {};
@@ -80,6 +86,10 @@
     var billing = Object.keys((inputs.dataPlatformBilling && (inputs.dataPlatformBilling.options || inputs.dataPlatformBilling)) || {});
     var split = inputs.spendSplit || { minTotal: 95, maxTotal: 105 };
     var shareCategories = ((byId['CORE-05'] && byId['CORE-05'].options) || []).map(function (o) { return o.id; }).filter(function (id) { return id !== 'UNKNOWN'; });
+    var scoring = bank.scoring || inputs.scoring || { method: null, methods: [], meridians: [] };
+    var methodsById = {}, meridiansById = {};
+    (scoring.methods || []).forEach(function (m) { methodsById[m.id] = m; });
+    (scoring.meridians || []).forEach(function (m) { meridiansById[m.id] = m; });
     var optionIds = function (q) { return (q.options || []).map(function (o) { return o.id; }); };
 
     function questionError(q, v) {
@@ -119,6 +129,8 @@
         return numberIn(v, 0, 100);
       }
       if (key === K.dataPlatformBilling) return typeof v === 'string' && billing.indexOf(v) >= 0 ? null : 'not_option';
+      if (K.scoringMethod && key === K.scoringMethod) return typeof v === 'string' && own(methodsById, v) ? null : 'not_option';
+      if (K.meridian && key === K.meridian) return typeof v === 'string' && own(meridiansById, v) ? null : 'not_option';
       if (key === K.dataPlatformDirectShare) return numberIn(v, 0, 100);
       if (key === K.dataPlatformSpend) return numberIn(v, 0, LIMITS.spendMax);
       if (K.evidencePrefix && key.indexOf(K.evidencePrefix) === 0) {
@@ -160,6 +172,11 @@
       if (!errors.length && stage === 'final' && shares && (shareTotal < split.minTotal || shareTotal > split.maxTotal)) {
         errors.push({ path: 'answers.' + K.sharePrefix + '*', code: 'share_total' });
       }
+      // Methodology 9.5.0: the chosen method and profile must go together, and a method that needs a spend split has one.
+      var chosen = K.scoringMethod && answers[K.scoringMethod] != null ? answers[K.scoringMethod] : scoring.method;
+      var profile = K.meridian && answers[K.meridian] != null ? meridiansById[answers[K.meridian]] : null;
+      if (!errors.length && profile && Array.isArray(profile.methods) && profile.methods.indexOf(chosen) < 0) errors.push({ path: 'answers.' + K.meridian, code: 'not_allowed_with_method' });
+      if (!errors.length && stage === 'final' && own(methodsById, chosen) && methodsById[chosen].needsSpendSplit && !shares) errors.push({ path: 'answers.' + K.scoringMethod, code: 'needs_spend_split' });
       return result(errors);
     }
 

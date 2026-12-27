@@ -1,0 +1,36 @@
+id: delta
+display_name: Delta Air Lines
+segment: Other
+sector: Other
+sub_sector: Airline
+public:
+  hq: Atlanta, Georgia, United States
+  listed: NYSE (DAL)
+  revenue_usd_bn: 61.6
+  employees: 100000
+  footprint: Hubs in Atlanta, Detroit, Minneapolis, Salt Lake City, New York, Los Angeles, Seattle, Boston; joint ventures with Air France-KLM and Virgin Atlantic
+  regions: [United States, European Union, United Kingdom, Asia-Pacific, Other (Latin America)]
+  regulators: [FAA, DOT, TSA security directives for aviation cyber, PCI DSS, CCPA, GDPR and UK GDPR for passengers, CISA]
+  notes: A faulty third-party security software update in July 2024 caused thousands of Delta cancellations over several days.
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 1800
+  run_change_split_pct: {run: 62, change: 38}
+  clouds_usd_m: {AWS: 120, Azure: 40}
+  cloud_change_12m_pct: 20
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing, Kubernetes / containers, Data cloud platforms]
+  data_centres: 2 owned in Atlanta area
+  saas_usd_m: 130
+  software_licences_usd_m: 170
+  it_fte: 6000
+  outsourced_pct: 35
+  partners: [AWS, Passenger service system vendor, Crew and operations software vendors]
+  applications: 1500
+  core_platforms: [Passenger service and reservations, Crew scheduling, Operations control, Fly Delta app, SkyMiles loyalty]
+  ai: Operations optimisation, customer service AI
+  data: Passenger PII and payment data; loyalty data; US-based with EU data rules for European passengers
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: high, sovereignty_control: medium}
+cio_priorities: [Operational resilience after the 2024 outage, Crew system recovery speed, Customer digital experience]
+pain_points: [Crew scheduling recovery under stress, Third-party software concentration, Legacy operations systems]
+answer_hints: [Transport sector not in list, choose Other; critical infrastructure (transportation)]

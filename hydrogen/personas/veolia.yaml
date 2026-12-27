@@ -1,0 +1,36 @@
+id: veolia
+display_name: Veolia
+segment: Other
+sector: Energy and utilities
+sub_sector: Water, waste and energy services
+public:
+  hq: Aubervilliers, France
+  listed: Euronext Paris (VIE)
+  revenue_usd_bn: 48
+  employees: 215000
+  footprint: Operations on five continents; large businesses in France, UK, US, Germany, Central Europe, Australia, China, Latin America
+  regions: [European Union, United Kingdom, United States, Asia-Pacific, Other (Latin America, Middle East, Africa)]
+  regulators: [NIS2 (essential entity for water, waste water and energy), French LPM (operator of vital importance), UK NIS Regulations, Ofwat, US EPA and America's Water Infrastructure Act, SOCI Act in Australia, GDPR]
+  notes: A third-party case study lists an SAP migration to AWS at Veolia.
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 1100
+  run_change_split_pct: {run: 70, change: 30}
+  clouds_usd_m: {AWS: 45, Google Cloud: 25, Azure: 20}
+  cloud_change_12m_pct: 15
+  cloud_scope: [Public cloud, Own data centre, Colocation, SaaS, Software licensing, Data cloud platforms]
+  data_centres: Several per country; OT control rooms for water and energy plants
+  saas_usd_m: 90
+  software_licences_usd_m: 120
+  it_fte: 5000
+  outsourced_pct: 45
+  partners: [AWS, Google Cloud, Indian and European IT services firms]
+  applications: 3000
+  core_platforms: [SAP on AWS, Local ERPs, SCADA and OT systems, Google Workspace]
+  ai: Hubgrade plant optimisation, GenAI with Google
+  data: Customer billing data per country; OT data must stay local; critical infrastructure data
+maturity: {finops: 3, cost_transparency: 2, vendor_management: 3, security: 3, resilience: 3, sovereignty: 4, architecture: 2, ai_and_data: 3}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: high}
+cio_priorities: [NIS2 compliance for essential services, Integrate Suez businesses, OT and IT security]
+pain_points: [Very decentralised IT, OT cyber risk, Thousands of applications]
+answer_hints: [Critical infrastructure in several regimes; answer yes to critical infrastructure questions]

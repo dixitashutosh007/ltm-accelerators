@@ -1,0 +1,35 @@
+id: manulife
+display_name: Manulife
+segment: BFSI
+sector: Insurance
+sub_sector: Life insurance, wealth and asset management (John Hancock in the US)
+public:
+  hq: Toronto, Canada
+  listed: TSX, NYSE, HKEX, PSE (MFC)
+  revenue_usd_bn: 45
+  employees: 38000
+  footprint: Canada, United States (John Hancock), Asia (Hong Kong, Japan, Singapore, Vietnam, Philippines, Indonesia, mainland China JV), global asset management
+  regions: [Other (Canada), United States, Asia-Pacific]
+  regulators: [OSFI (B-10 third-party risk, B-13 technology and cyber), PIPEDA, US state insurance regulators, NYDFS Part 500, HKIA, MAS TRM, China PIPL]
+estimated:
+  infra_posture: Mostly cloud
+  it_spend_usd_m: 2200
+  run_change_split_pct: {run: 58, change: 42}
+  clouds_usd_m: {Azure: 150, AWS: 40, Google Cloud: 10}
+  cloud_change_12m_pct: 12
+  cloud_scope: [Public cloud, Colocation, SaaS, Software licensing, Kubernetes / containers, Data cloud platforms, AI APIs (tokens)]
+  data_centres: 2 colocation sites in Canada plus regional sites in Asia
+  saas_usd_m: 150
+  software_licences_usd_m: 180
+  it_fte: 9000
+  outsourced_pct: 30
+  partners: [Microsoft, Indian IT services firms, Asian regional partners]
+  applications: 2500
+  core_platforms: [Policy administration per region, Wealth platforms, Data platforms on Azure]
+  ai: Public GenAI programme for agents and service; AI governance in place
+  data: Data held per country; Asia markets with residency rules; customer-managed keys
+maturity: {finops: 3, cost_transparency: 3, vendor_management: 4, security: 4, resilience: 4, sovereignty: 4, architecture: 4, ai_and_data: 4}
+board: {risk_appetite: low, investment_appetite: high, sovereignty_control: high}
+cio_priorities: [AI at scale, Asia growth, Cloud cost optimisation]
+pain_points: [Different residency rules in each Asian market, Cloud costs]
+answer_hints: [Canada HQ; choose Other where Canada is not listed]

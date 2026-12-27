@@ -1,0 +1,36 @@
+id: currys
+display_name: Currys
+segment: Other
+sector: Retail
+sub_sector: Consumer electronics retail and services
+public:
+  hq: London, United Kingdom
+  listed: London Stock Exchange (CURY)
+  revenue_usd_bn: 11
+  employees: 25000
+  footprint: UK and Ireland (Currys) and the Nordics (Elkjop); Greek business sold in 2024
+  regions: [United Kingdom, European Union, Other (Norway)]
+  regulators: [UK GDPR and ICO, GDPR, FCA for consumer credit, PCI DSS, NIS2 in Nordic countries for some services]
+  notes: As Dixons Carphone, the group was fined by the ICO in 2020 over a 2017-18 data breach.
+estimated:
+  infra_posture: Balanced hybrid
+  it_spend_usd_m: 220
+  run_change_split_pct: {run: 70, change: 30}
+  clouds_usd_m: {Azure: 10, Google Cloud: 6, AWS: 3}
+  cloud_change_12m_pct: 15
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing]
+  data_centres: 2 in the UK
+  saas_usd_m: 25
+  software_licences_usd_m: 25
+  it_fte: 800
+  outsourced_pct: 50
+  partners: [Indian IT services firms, Microsoft, Google]
+  applications: 700
+  core_platforms: [SAP retail, E-commerce platform, Store POS, Repair and service systems, Credit platform]
+  ai: Customer service assistants, pricing
+  data: Card data tokenised; customer data in UK and Nordics
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: medium, investment_appetite: low, sovereignty_control: medium}
+cio_priorities: [Lower cost to serve, Omnichannel and services growth, Retire legacy systems]
+pain_points: [Tight margins, Peak trading capacity, Legacy POS]
+answer_hints: [GBP currency]

@@ -1,0 +1,36 @@
+id: citizens
+display_name: Citizens Financial Group
+segment: BFSI
+sector: Banking
+sub_sector: US super-regional retail and commercial bank
+public:   # approximate, from annual reports and public information up to 2025
+  hq: Providence, Rhode Island, United States
+  listed: NYSE (CFG)
+  revenue_usd_bn: 7.8
+  employees: 17300
+  total_assets_usd_bn: 220
+  footprint: About 1,000 branches in 14 US states (New England, Mid-Atlantic, Midwest), national digital bank (Citizens Access), private bank built 2023-24
+  regions: [United States]
+  regulators: [Federal Reserve, FDIC, CFPB, SEC, NYDFS Part 500 for New York operations, state banking regulators, GLBA, PCI DSS]
+estimated:   # Hydrogen estimates for this exercise
+  infra_posture: Mostly data centre
+  it_spend_usd_m: 750
+  run_change_split_pct: {run: 68, change: 32}
+  clouds_usd_m: {AWS: 38, Azure: 22}
+  cloud_change_12m_pct: 25
+  cloud_scope: [Public cloud, Own data centre, Colocation, SaaS, Software licensing, Kubernetes / containers, Data cloud platforms]
+  data_centres: 2 owned plus 1 colocation recovery site
+  saas_usd_m: 70
+  software_licences_usd_m: 110
+  it_fte: 3800
+  outsourced_pct: 45
+  partners: [Fiserv core processing, two Indian IT services firms, IBM mainframe support]
+  applications: 1100
+  core_platforms: [Mainframe core deposits, Fiserv, Salesforce, Workday, nCino commercial lending]
+  ai: GenAI pilots in contact centre and developer productivity; model risk management under SR 11-7
+  data: Most sensitive data is customer PII and account data, kept in the US; keys customer-managed in AWS KMS; backups in second US data centre
+maturity: {finops: 2, cost_transparency: 3, vendor_management: 3, security: 4, resilience: 3, sovereignty: 3, architecture: 3, ai_and_data: 2}
+board: {risk_appetite: low, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [Simplify and retire legacy cores, Grow private bank and commercial digital, Cut cost-to-serve through automation, Raise cloud adoption to 40 percent of workloads]
+pain_points: [Mainframe MIPS cost growth, Duplicate platforms from acquisitions (HSBC branches, Investors Bancorp), Slow chargeback to business lines]
+answer_hints: [US only, so EU and UK regimes do not apply, Regulated as a Category IV large bank]

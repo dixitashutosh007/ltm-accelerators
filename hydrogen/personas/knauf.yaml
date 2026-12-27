@@ -1,0 +1,35 @@
+id: knauf
+display_name: Knauf
+segment: Other
+sector: Manufacturing
+sub_sector: Building materials (plasterboard, insulation, ceilings)
+public:
+  hq: Iphofen, Germany
+  listed: Not listed (family owned)
+  revenue_usd_bn: 16
+  employees: 41500
+  footprint: More than 300 plants in about 90 countries; exited Russia in 2024; acquired US Gypsum's (USG) business in 2019
+  regions: [European Union, United Kingdom, United States, Asia-Pacific, Other (Latin America, Middle East, Africa)]
+  regulators: [GDPR, NIS2 (manufacturing of certain products), German IT Security Act, EU CSRD sustainability reporting, US state privacy laws]
+estimated:
+  infra_posture: Mostly data centre
+  it_spend_usd_m: 300
+  run_change_split_pct: {run: 72, change: 28}
+  clouds_usd_m: {Azure: 15, AWS: 3}
+  cloud_change_12m_pct: 30
+  cloud_scope: [Public cloud, Own data centre, SaaS, Software licensing]
+  data_centres: 2 owned in Germany plus USG data centre in Chicago
+  saas_usd_m: 25
+  software_licences_usd_m: 50
+  it_fte: 1600
+  outsourced_pct: 40
+  partners: [SAP, Microsoft, European and Indian IT services firms]
+  applications: 900
+  core_platforms: [SAP ECC moving to S/4HANA, MES per plant, Microsoft 365]
+  ai: Energy and quality optimisation in plants
+  data: Commercial data in Germany; US data in US; OT data in plants
+maturity: {finops: 1, cost_transparency: 2, vendor_management: 3, security: 3, resilience: 3, sovereignty: 3, architecture: 2, ai_and_data: 2}
+board: {risk_appetite: medium, investment_appetite: medium, sovereignty_control: medium}
+cio_priorities: [S/4HANA migration before ECC end of support, OT security in plants, Decarbonisation data]
+pain_points: [Many local ERPs from acquisitions, OT cyber risk, Family-owner cost focus]
+answer_hints: [Private company; use public estimates for revenue]
