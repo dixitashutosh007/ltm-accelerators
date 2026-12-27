@@ -77,8 +77,10 @@ function table(b: Extract<Block, { kind: 'table' }>, title?: string): Content {
   const head: TableCell[] = b.head.map(h => ({ text: h, style: 'th' }));
   const rows: TableCell[][] = b.rows.map(r => r.map(c => ({ text: run(c) })));
   const heading: TableCell[][] = title ? [[{ text: title, style: 'h3', colSpan: b.head.length, margin: [-4, 0, 0, 0] }, ...b.head.slice(1).map(() => ({}))]] : [];
+  const widths = b.widths ?? b.head.map(() => '*' as const);
   return {
-    table: { headerRows: 1 + t, keepWithHeaderRows: 1, widths: b.widths ?? b.head.map(() => '*'), body: [...heading, head, ...rows], dontBreakRows: true },
+    // Rows are kept whole, unless one is taller than a page: pdfmake drops such a row rather than break it (W4c re-check R1).
+    table: { headerRows: 1 + t, keepWithHeaderRows: 1, widths, body: [...heading, head, ...rows], dontBreakRows: !b.rows.some(r => rowTooTall(r, widths, !!b.small)) },
     layout: {
       fillColor: (i: number) => (i === t ? FILL : null), hLineColor: () => LINE, vLineWidth: () => 0,
       hLineWidth: (i: number, node: any) => (i < t ? 0 : i === t || i === t + 1 || i === node.table.body.length ? 0.8 : 0.4),
@@ -233,7 +235,30 @@ function steps(b: Extract<Block, { kind: 'steps' }>): Content {
 }
 
 /** headlineLevel marks headings (1 section, 2 subheading); RUNNING marks the page header and footer text. */
+/** The text width of A4 between the page margins, in points. */
+const TEXT_WIDTH = 495;
+/** A conservative estimate of whether a row is taller than most of a page, from its text length and column widths. */
+function rowTooTall(row: Seg[][], widths: Array<number | '*' | 'auto'>, small: boolean): boolean {
+  const fixed = widths.reduce<number>((t, w) => t + (typeof w === 'number' ? w : 0), 0);
+  const stars = widths.filter(w => typeof w !== 'number').length || 1;
+  const star = Math.max(60, (TEXT_WIDTH - fixed) / stars);
+  const size = small ? 7.5 : 8.5;
+  return row.some((cell, k) => {
+    const w = typeof widths[k] === 'number' ? (widths[k] as number) : star;
+    const perLine = Math.max(8, Math.floor((w - 8) / (size * 0.5)));
+    const lines = cell.map(sg => (typeof sg === 'string' ? sg : sg.text)).join('').split('\n').reduce((t, l) => t + Math.max(1, Math.ceil(l.length / perLine)), 0);
+    return lines * size * 1.25 > 560;
+  });
+}
+
 const RUNNING = 9;
+/** Sets a block's bottom margin to zero, keeping its other margins (from its style when it has none of its own). */
+function noBottomMargin(node: any): void {
+  if (!node || typeof node !== 'object') return;
+  const STYLE_MARGIN: Record<string, number[]> = { body: [0, 0, 0, 6], small: [0, 0, 0, 6], fine: [0, 0, 0, 4], lead: [0, 0, 0, 8] };
+  const m = Array.isArray(node.margin) ? node.margin : STYLE_MARGIN[node.style] ?? [0, 0, 0, 0];
+  node.margin = [m[0] ?? 0, m[1] ?? 0, m[2] ?? 0, 0];
+}
 const BODY_BOTTOM = 842 - 56;
 /** Tables up to this many rows are kept whole on one page (a finding, a legend, a short list of figures). */
 const SHORT_TABLE_ROWS = 7;
@@ -250,14 +275,24 @@ function keepHeadingsWithContent(node: any, following: any[]): boolean {
   return !body || node.startPosition.top > BODY_BOTTOM - 72;
 }
 
-export function definition(doc: ReportDocument): TDocumentDefinitions {
+/** Rendering options a document's meta does not carry. */
+export interface RenderOptions {
+  /** A marking on every page: a diagonal watermark and the running header (an internal pilot, W4c re-check R5). */
+  mark?: string;
+}
+
+export function definition(doc: ReportDocument, opts: RenderOptions = {}): TDocumentDefinitions {
   const m = doc.meta;
   const brief = m.layout === 'brief';
   let n = 0, a = 0;
   const body: Content[] = [];
   for (const s of doc.sections) {
     const label = brief ? s.title : s.appendix ? `Appendix ${String.fromCharCode(65 + a++)}. ${s.title}` : `${++n}. ${s.title}`;
-    body.push({ text: label, style: brief ? 'h3' : 'h2', pageBreak: s.appendix || s.newPage ? 'before' : undefined, id: s.id, tocItem: !brief, headlineLevel: 1 });
+    // Before a section that starts a page, the last block loses its bottom margin: a margin that spills past a full page
+    // would otherwise leave an empty page before the break (W4c re-check).
+    const breaks = !!(s.appendix || s.newPage);
+    if (breaks && body.length) noBottomMargin(body[body.length - 1]);
+    body.push({ text: label, style: brief ? 'h3' : 'h2', pageBreak: breaks ? 'before' : undefined, id: s.id, tocItem: !brief, headlineLevel: 1 });
     body.push({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: 495, y2: 0, lineWidth: 1, lineColor: RED }], margin: [0, 0, 0, 8] });
     const skip = new Set<number>();
     s.blocks.forEach((b, i) => {
@@ -318,6 +353,7 @@ export function definition(doc: ReportDocument): TDocumentDefinitions {
     { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 495, y2: 0, lineWidth: 1.5, lineColor: RED }], margin: [0, 6, 0, 6] }
   ];
   return {
+    ...(opts.mark ? { watermark: { text: opts.mark.toUpperCase(), color: RED, opacity: 0.12, bold: true, fontSize: 40, angle: -45 } } : {}),
     pageSize: 'A4',
     pageMargins: [50, 56, 50, 56],
     info: { title: `${m.product}: ${m.title} · ${m.client}`, author: m.preparedBy, subject: m.subtitle, creator: m.platform, producer: m.platform },
@@ -330,7 +366,9 @@ export function definition(doc: ReportDocument): TDocumentDefinitions {
       columns: [
         { svg: LTM_LOGO_SVG, width: 30, margin: [0, 1, 0, 0] } as Content,
         { text: m.platform, color: MUTED, headlineLevel: RUNNING, width: '*' },
-        { text: `${m.product} · ${m.client}`, alignment: 'right', color: MUTED, headlineLevel: RUNNING, width: 'auto' }
+        opts.mark
+          ? { text: `${opts.mark} · ${m.client}`, alignment: 'right', color: RED, bold: true, headlineLevel: RUNNING, width: 'auto' }
+          : { text: `${m.product} · ${m.client}`, alignment: 'right', color: MUTED, headlineLevel: RUNNING, width: 'auto' }
       ],
       columnGap: 8, margin: [50, 22, 50, 0], fontSize: 7.5
     }),
@@ -363,8 +401,8 @@ export function definition(doc: ReportDocument): TDocumentDefinitions {
 }
 
 /** The PDF bytes. Deterministic for the same document: creation date fixed to the assessment date. */
-export function renderPdf(doc: ReportDocument): Promise<Buffer> {
-  const def = definition(doc);
+export function renderPdf(doc: ReportDocument, opts: RenderOptions = {}): Promise<Buffer> {
+  const def = definition(doc, opts);
   def.info = { ...def.info, creationDate: new Date(`${doc.meta.date}T00:00:00Z`) } as any;
   return new Promise((resolve, reject) => {
     try { (pdfMake as any).createPdf(def, undefined, FONTS, VFS).getBuffer((b: Uint8Array) => resolve(Buffer.from(b))); }

@@ -13,6 +13,7 @@ export function cell(v: string | number): string {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export function toCsv(b: Backlog): string {
-  return '﻿' + [b.header, ...b.rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+/** An optional preface is written as the first line, before the header (a notice, for example). */
+export function toCsv(b: Backlog & { preface?: string }): string {
+  return '﻿' + [...(b.preface ? [[b.preface]] : []), b.header, ...b.rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
