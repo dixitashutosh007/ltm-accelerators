@@ -27,7 +27,7 @@ describe('Cost IQ report links', () => {
 
   it('names each retired question a file still depends on, with its reason, never passing it silently', () => {
     const { retired } = links.checkLinks(master);
-    expect(retired.map((r: any) => r.id).sort()).toEqual(['ADP-35', 'ADP-44', 'ADP-50']);
+    expect(retired.map((r: any) => r.id).sort()).toEqual(['ADP-29', 'ADP-35', 'ADP-44', 'ADP-50']);
     for (const r of retired) expect(r.why.length, r.id).toBeGreaterThan(20);
   });
 

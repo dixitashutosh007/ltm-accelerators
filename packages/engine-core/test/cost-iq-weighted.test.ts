@@ -48,7 +48,10 @@ describe('Cost IQ 9.0.0: the weighted model as configured', () => {
     // (British spelling and clearer wording, so prompts are not compared), added "We do not know" to ADP-07, ADP-13 and ADP-14 and a
     // visibility-gap answer (NO_VISIBILITY) to eleven questions, and moved "not applicable" last; every other option ID is as in 8.0.0.
     const added = (id: string, o: string) => (id === 'CORE-19' && o === 'UNKNOWN') || o === 'NO_VISIBILITY' || (['ADP-07', 'ADP-13', 'ADP-14'].includes(id) && o === 'UNKNOWN');
-    const opts = (b: any) => b.questions.map((q: any) => [q.id, (q.options || []).map((o: any) => o.id).filter((o: string) => !added(q.id, o)).sort()]);
+    // 9.7.0 retired ADP-23, CORE-44, ADP-38 and ADP-29 and added ADP-108, ADP-109 and ADP-110; the questions both banks hold are compared.
+    const both = new Set(old.questions.map((q: any) => q.id).filter((id: string) => Q.has(id)));
+    expect([...both].length).toBe(old.questions.length - 4);
+    const opts = (b: any) => b.questions.filter((q: any) => both.has(q.id)).map((q: any) => [q.id, (q.options || []).map((o: any) => o.id).filter((o: string) => !added(q.id, o)).sort()]);
     expect(opts(cfg)).toEqual(opts(old));
   });
 
@@ -61,12 +64,13 @@ describe('Cost IQ 9.0.0: the weighted model as configured', () => {
       expect(m.factor, m.id).toBeLessThanOrEqual(1.5);
       for (const id of m.questions) expect(Q.get(id)?.scoring?.weightTier, `${m.id} ${id}`).toBeTruthy();
     }
-    expect(cfg.manifest).toMatchObject({ masterVersion: '9.6.0', releaseId: 'COSTIQ-2.8.0-PREVIEW' });
+    expect(cfg.manifest).toMatchObject({ masterVersion: '9.7.0', releaseId: 'COSTIQ-2.9.0-PREVIEW' });
   });
 
-  it('gives every scored question a tier, 107 in all, and nothing outside the three tiers', () => {
+  // 104 from 9.7.0: four scored questions retired, ADP-06 and ADP-11 raise findings without scoring, three questions added.
+  it('gives every scored question a tier, 104 in all, and nothing outside the three tiers', () => {
     const tiered = cfg.questions.filter((q: any) => q.scoring?.weightTier);
-    expect(tiered).toHaveLength(107);
+    expect(tiered).toHaveLength(104);
     for (const q of tiered) expect(['critical', 'important', 'supporting'], q.id).toContain(q.scoring.weightTier);
     for (const q of cfg.questions) if ((q.scoring?.dimensionIds || []).length && !q.scoring.signalOnly) expect(q.scoring.weightTier, q.id).toBeTruthy();
   });
@@ -93,7 +97,8 @@ describe('Cost IQ 9.0.0: important gaps count for more than minor ones (the prop
     expect(cost(withWorst(BEST, ['CORE-12']))).toBeLessThan(cost(withWorst(BEST, ['CORE-06', 'ADP-08', 'ADP-51'])));
   });
   it('the same recovery gaps cost a regulated bank more than an unregulated retailer', () => {
-    const drop = (base: Record<string, unknown>) => cost(base) - cost(withWorst(base, ['ADP-105', 'ADP-38']));
+    // 9.7.0 retired ADP-38, which repeated ADP-105.
+    const drop = (base: Record<string, unknown>) => cost(base) - cost(withWorst(base, ['ADP-105']));
     expect(drop({ ...BEST, 'CORE-02': 'BANKING_FINANCIAL_SERVICES' })).toBeGreaterThan(drop({ ...BEST, 'CORE-02': 'RETAIL_CONSUMER' }));
   });
   it('"Don\'t know" on a critical question scores lower than on a supporting one', () => {
