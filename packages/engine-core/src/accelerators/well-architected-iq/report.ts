@@ -14,7 +14,7 @@
  * Every engine number is a traced segment; offerings, playbook options and estimates cite their claims.
  */
 import type { Backlog, Block, ReportDocument, ReportSection, Seg, Tone } from '../../report/model';
-import { traced, walkSegments, text as plain } from '../../report/model';
+import { traced, walkSegments, text as plain, format, type Unit } from '../../report/model';
 import { clientOffering, sowDraft } from '../../offerings/catalogue';
 import { selectActions, type PlaybookEntry } from '../../playbook/catalogue';
 import registerData from '../../claims/claims-register.json' with { type: 'json' };
@@ -94,7 +94,15 @@ const cloudsAndSeverity = (items: PlanItem[]) => {
   const sevs = uniq(items.map(i => i.severity));
   return sevs.length === 1 ? `${sevs[0]}: ${cloudList(uniq(items.flatMap(i => i.clouds)))}` : severityText(items);
 };
-const maturity = (field: string, v: number, claims: string[] = ['CLM-WAF-001', 'CLM-WAF-010']): Seg => traced(field, v, 'maturity', claims);
+/**
+ * A maturity score on the 0 to 4 scale: one decimal, never rounded up ("2.4 of 4"). Formatted here rather than in the shared
+ * report model, which Cost IQ governs. In this report the trace unit 'index' always means a maturity score; no other figure
+ * uses it, so formatWaiq can recompute every traced text.
+ */
+export const formatMaturity = (v: number) => `${(Math.floor(v * 10 + 1e-9) / 10).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} of 4`;
+export const formatWaiq = (value: number, unit: Unit) => (unit === 'index' ? formatMaturity(value) : format(value, unit));
+const maturity = (field: string, v: number, claims: string[] = ['CLM-WAF-001', 'CLM-WAF-010']): Seg =>
+  ({ text: formatMaturity(v), trace: { field, value: v, unit: 'index', claimIds: [...claims], assumptionIds: [] } });
 const count = (field: string, n: number): Seg => traced(field, n, 'count', []);
 /** Three tones a reader can tell apart, plus not rated (H6). */
 const tone = (s: number | null | undefined): Tone => (s == null ? 'unknown' : s >= 3 ? 'good' : s >= 2 ? 'partial' : 'bad');

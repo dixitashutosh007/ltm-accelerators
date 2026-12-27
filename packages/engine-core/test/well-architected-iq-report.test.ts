@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { evaluateWellArchitectedIq, clientView, baseWave, fullFixStart, RULES, type WaiqResult } from '../src/accelerators/well-architected-iq';
-import { wellArchitectedIqReport, wellArchitectedIqBacklog, wellArchitectedIqSow, resolveWaiqTrace, clientIssueBlockers, executionGaps, PRODUCT, PILOT_MARK, BACKLOG_NOTICE } from '../src/accelerators/well-architected-iq/report';
+import { wellArchitectedIqReport, wellArchitectedIqBacklog, wellArchitectedIqSow, resolveWaiqTrace, clientIssueBlockers, executionGaps, PRODUCT, PILOT_MARK, BACKLOG_NOTICE, formatMaturity, formatWaiq } from '../src/accelerators/well-architected-iq/report';
 import { WAIQ_DELIVERY } from '../src/accelerators/well-architected-iq/delivery';
 import { planId } from '../src/accelerators/well-architected-iq/plan';
 import { checkWellArchitectedIqReport, checkWellArchitectedIqBacklog, checkWellArchitectedIqSow } from '../src/report-checks/accelerators';
@@ -57,10 +57,10 @@ describe('Well-Architected IQ report: every scenario, both editions', () => {
 
 describe('Well-Architected IQ report: rules', () => {
   it('prints maturity as one decimal of 4, never rounded up', () => {
-    expect(format(2.4, 'maturity')).toBe('2.4 of 4');
-    expect(format(2.49, 'maturity')).toBe('2.4 of 4');
-    expect(format(4, 'maturity')).toBe('4.0 of 4');
-    expect(format(0, 'maturity')).toBe('0.0 of 4');
+    expect(formatMaturity(2.4)).toBe('2.4 of 4');
+    expect(formatMaturity(2.49)).toBe('2.4 of 4');
+    expect(formatMaturity(4)).toBe('4.0 of 4');
+    expect(formatMaturity(0)).toBe('0.0 of 4');
   });
 
   it('never changes a score: building the report leaves the result as it was', () => {
@@ -74,7 +74,7 @@ describe('Well-Architected IQ report: rules', () => {
   it('shows every traced number as the shared formatter writes it', () => {
     for (const r of Object.values(RESULTS)) for (const view of ['client', 'consultant'] as const) walkSegments(build(r, view), s => {
       if (typeof s === 'string' || !s.trace) return;
-      expect(s.text).toBe(format(s.trace.value, s.trace.unit));
+      expect(s.text).toBe(formatWaiq(s.trace.value, s.trace.unit));
       const want = resolveWaiqTrace(r, view, s.trace.field);
       expect(want, s.trace.field).toBeDefined();
     });
@@ -94,7 +94,7 @@ describe('Well-Architected IQ report: rules', () => {
     expect(r.overall.sufficient).toBe(false);
     const d = build(r, r.readyForClient ? 'client' : 'consultant');
     if (!r.readyForClient) return;
-    walkSegments(d, s => { if (typeof s !== 'string' && s.trace) expect(s.trace.unit, s.trace.field).not.toBe('maturity'); });
+    walkSegments(d, s => { if (typeof s !== 'string' && s.trace) expect(s.trace.unit, s.trace.field).not.toBe('index'); });
     expect(docText(d)).toMatch(/Insufficient information to score/);
   });
 
