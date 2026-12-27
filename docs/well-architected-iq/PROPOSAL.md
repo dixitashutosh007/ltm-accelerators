@@ -202,3 +202,8 @@ Peer benchmarks appear only if a sourced dataset is approved (W-D8).
 ## 11. Open questions
 
 All open questions were answered on 20 Dec 2026 (W-D10 to W-D19). New questions will be added here as W1 raises them.
+
+**W-D20 (27 Dec 2026): working without counsel until launch.** The owner has no formal counsel yet. Counsel will review the whole product once it is ready, and the owner will revise from that review. Until then:
+- Claude takes product and regulatory-reading decisions on its best judgement, records each one in the phase document with its reason, and keeps every regulatory statement on a primary source (T11).
+- Counsel's review stays the **launch gate**, not a gate on building: client editions stay marked as internal pilots and the overlays stay drafts until the pre-launch review. Items for that review are collected in [counsel/W5-COUNSEL-PACK.md](counsel/W5-COUNSEL-PACK.md), which later phases extend.
+- Work merges to main through pull requests that Claude opens and merges once CI passes, so the product builds with the least intervention. The owner can stop or revert any merge.
