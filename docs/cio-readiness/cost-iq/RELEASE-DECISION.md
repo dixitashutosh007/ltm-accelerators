@@ -19,6 +19,12 @@
 
 **Governance:** governed files (bank, calibration, archive, lock, manifest). The change needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
 
+**Merge and production check (27 Dec 2026):**
+- **Merged:** pull request 176 merged on 27 Dec 2026 (merge commit `1463e7c`), after the owner's governance comments (advisory 8108194749, decision 8108199457). CI on `main` passed.
+- **Production smoke test:** run by the owner on 27 Dec 2026 on the live site, using the 10-step checklist (sign-in, start page, focus areas, cloud questions, completion, result, report download with the version line `Cost IQ 9.7.0 · release COSTIQ-2.9.0-PREVIEW`, and deleting the test assessment). The owner reported it passed. No screenshots are kept in the repository.
+- **Deployment:** Claude found the live `/cost-iq-v10` page identical to `main` at `1463e7c`. The Amplify build itself was not inspected in the AWS console.
+- **After approval:** an advisory review (`ADVISORY-REVIEW-9.7.0.md`, AI advice, not validation) found two errors in the change record, now corrected, and an open overlap with FinOps IQ for the owner to decide (change record, section 7). None of this changes the approved bank.
+
 ## COSTIQ-2.8.0-PREVIEW (23 Dec 2026)
 **Release label:** `COSTIQ-2.8.0-PREVIEW`, status `APPROVED`. It uses methodology `9.6.0` (question wording from the coverage review), calibration `7.5.0`, gates `7.1.0`, consultant inputs `1.3.0` and engine `11.5.0`, and has 143 questions and 18 dimensions. It replaces `COSTIQ-2.7.0-PREVIEW` (methodology `9.5.0`).
 
