@@ -34,7 +34,6 @@
             "name": "Regulated",
             "factor": 1.5,
             "questions": [
-              "ADP-38",
               "ADP-105",
               "ADP-94",
               "ADP-27",
@@ -191,7 +190,6 @@
             "name": "Regulated",
             "factor": 1.5,
             "questions": [
-              "ADP-38",
               "ADP-105",
               "ADP-94",
               "ADP-27",
@@ -898,40 +896,18 @@
       "direction": "direct",
       "weightTier": "supporting"
     },
-    "CORE-44": {
-      "dimensionIds": [
-        "VALUE-03"
-      ],
-      "method": "semantic-option-map",
-      "defaultMap": {
-        "QUANTIFIED": 100,
-        "KPI_REVIEW": 82,
-        "ACTIVITY_ONLY": 60,
-        "INCONSISTENT": 40,
-        "NOT_MEASURED": 20,
-        "UNKNOWN": 20
-      },
-      "weightTier": "important"
-    },
     "CORE-45": {
       "dimensionIds": [],
       "method": "tradeoff-signal",
       "note": "Do not score by position. Use as CIO hypothesis/priority signal and compare with assessment-identified opportunities."
     },
     "ADP-06": {
-      "dimensionIds": [
-        "COST-04"
+      "method": "signal-only",
+      "signals": [
+        "saas-overlap-count"
       ],
-      "defaultMap": {
-        "NONE": 100,
-        "1_2": 80,
-        "3_5": 60,
-        "6_10": 40,
-        "GT10": 20,
-        "UNKNOWN": 20
-      },
-      "basis": "A condition scale: fewer materially overlapping SaaS platforms is better. FinOps Framework Licensing and SaaS capability asks leadership to have a process so teams do not buy what already exists or offers similar functionality; the count bands are LTM heuristic and are not normalised by estate size (30 platforms versus 1,000), so the score is a screen, not a benchmark. UNKNOWN is rated equal to the worst band.",
-      "weightTier": "supporting"
+      "note": "Methodology 9.7.0 (23 Dec 2026, coverage): no longer scored, because CORE-27 scores what is done about SaaS overlap; the answer still raises findings (F-007).",
+      "basis": "Overlap pair in the coverage review (COVERAGE-REVIEW-9.5.md, C4), decided by the product owner on 23 Dec 2026."
     },
     "ADP-07": {
       "dimensionIds": [
@@ -980,18 +956,12 @@
       "basis": "A self-estimated share of the virtualised estate worth investigating. High exposure is an opportunity size, not a poor practice, and the wording tells the client not to assume every VM is a candidate. Same reasoning as CORE-36 (exposure signal, not better or worse). LTM heuristic. The page cannot show Unknown on a slider."
     },
     "ADP-11": {
-      "dimensionIds": [
-        "COST-05"
+      "method": "signal-only",
+      "signals": [
+        "data-centre-capacity-confidence"
       ],
-      "defaultMap": {
-        "1": 20,
-        "2": 40,
-        "3": 60,
-        "4": 80,
-        "5": 100
-      },
-      "basis": "Five anchored levels from \"visible excess capacity or no reliable demand data\" to \"actively optimised against demand, resilience and forecast\". Missing demand data sits in level 1, so lack of knowledge does not flatter. To keep one scale shape across COST-05 (option maps run 100 to 20), use a keyed map 1 to 5 mapped to 20 to 100 instead of the linear star method (0 to 100). A numeric answer matches the map key in scoreQuestion; do not set scaleMax or method on this question. Basis is LTM heuristic; the Data Center scope in the FinOps Framework exists but I could not read its content (the capability page returned 404). The prompt says \"How confident are you\" while the anchors describe practice; consider \"How well is\" (minor, owner optional). Needs applicability gating (ON_PREM).",
-      "weightTier": "supporting"
+      "note": "Methodology 9.7.0 (23 Dec 2026, coverage): no longer scored, because ADP-37 scores unused data-centre capacity; the answer still raises findings (F-009).",
+      "basis": "Overlap pair in the coverage review (COVERAGE-REVIEW-9.5.md, C4), decided by the product owner on 23 Dec 2026."
     },
     "ADP-12": {
       "method": "signal-only",
@@ -1087,21 +1057,6 @@
       "basis": "Share of applications with unclear ownership, unclear value or very limited usage: 0 percent best, so it scores inverted like ADP-08. This is a count of applications, not of spend, and a screen, not a benchmark. It partly overlaps CORE-39 (UNCLEAR_OWNER, LOW_USAGE); ADP-22 quantifies what CORE-39 only flags, so keep both but do not double count in the report. Three conditions are combined in one number, so the respondent cannot tell which drives it. LTM heuristic; I found no published percentage with method and sample for ownerless or unused applications and cite none. The slider cannot record Unknown (batch 1, problem 2; the master sets control.unknown but the page does not record it), so an unanswered slider is unscored, never rated good.",
       "weightTier": "important"
     },
-    "ADP-23": {
-      "dimensionIds": [
-        "COST-10"
-      ],
-      "defaultMap": {
-        "MANAGED": 100,
-        "PERIODIC": 80,
-        "PROJECT": 60,
-        "LIMITED": 40,
-        "NONE": 20,
-        "UNKNOWN": 20
-      },
-      "basis": "Ordered scale of how lifecycle decisions use value and total cost: all four factors together, periodic portfolio review, only when a project or technology event forces it, ownership without comparison, no consistent governance. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. PROJECT is placed above LIMITED because an event-driven decision at least makes a decision; this is a judgement. There is no Unknown option, so NONE is the lowest level; adding UNKNOWN at 20 is recommended (a client-visible change, owner optional). Overlaps in theme with CORE-41 (how retain, modernise, retire is decided); ADP-23 asks about the link to value and cost, so keep. No published source verified.",
-      "weightTier": "important"
-    },
     "ADP-24": {
       "method": "hypothesis-signal",
       "signals": [
@@ -1162,13 +1117,13 @@
       "note": "Feeds the addressable-spend statement in the report: spend driven by regulation is not discretionary, so optimisation figures should say they exclude it. Report layer only; does not change any score or any lever cap until the value model decides to use it. Never re-weights a score (GLOBAL-COVERAGE rule); no country or sector is used to adjust anything.",
       "basis": "A share of spend that is compliance-driven is a fact, not a better or worse condition. It is a constraint on what can be optimised. LTM heuristic. The slider cannot record Unknown (batch 1, problem 2; the master sets control.unknown but the page does not record it), so an unanswered slider is unscored, never rated good."
     },
-    "ADP-29": {
+    "ADP-108": {
       "dimensionIds": [
         "VALUE-03"
       ],
-      "normalize": "invert-0-100",
-      "basis": "Share of committed transformation spend with no clearly measurable business outcome: 0 percent best, inverted. It overlaps with CORE-44 (are benefits measured after) and CORE-19 (evidence required before funding) but is the only question that quantifies the amount; keep. The respondent must know the committed spend, which many cannot; unanswered is unscored. LTM heuristic; I found no published percentage of transformation spend lacking outcomes with a stated method and sample, and cite none. The slider cannot record Unknown (batch 1, problem 2; the master sets control.unknown but the page does not record it), so an unanswered slider is unscored, never rated good.",
-      "weightTier": "important"
+      "normalize": "direct-0-100",
+      "weightTier": "important",
+      "basis": "Share of committed transformation spend with a measurable business outcome defined: 100 percent best. Methodology 9.7.0 (23 Dec 2026, coverage): replaces ADP-29 (the same share asked the other way round) so that the slider reads higher-is-better like the rest of the bank. LTM heuristic; no published percentage with a stated method and sample is cited. An unanswered slider is unscored, never rated good."
     },
     "ADP-30": {
       "dimensionIds": [
@@ -1268,19 +1223,6 @@
       "basis": "Share of data-centre capacity that is structurally underutilised after allowing for resilience and seasonality: lower is better, so inverted. The wording already nets out legitimate headroom, which makes 0 percent a fair best case. It is a self-estimate, a screen and not a measurement. Gate on an owned or leased data-centre footprint; a cloud-only or SaaS-only client has no answer. LTM heuristic; I could not verify a published utilisation range (the FinOps Data Center scope content was not readable in batch 1). The slider cannot record Unknown (batch 1, problem 2; the master sets control.unknown but the page does not record it), so an unanswered slider is unscored, never rated good.",
       "weightTier": "important"
     },
-    "ADP-38": {
-      "dimensionIds": [
-        "COST-05"
-      ],
-      "defaultMap": {
-        "NONE": 100,
-        "SOME": 60,
-        "SIGNIFICANT": 40,
-        "UNKNOWN": 20
-      },
-      "basis": "Four ordered states: proportionate, some components larger than needed, a material portion exceeds requirement, cannot judge. Four options so the map is 100/60/40/20 (the 80 step is skipped to keep the same spacing at the low end). The answer is an opinion that capacity \"appears\" proportionate, so it is a screen. Unknown is lowest. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark. A SaaS-only client has no DR capacity to size, so gate on any non-SaaS estate. No published source verified; DR sizing depends on the recovery objectives, which this question does not ask for.",
-      "weightTier": "important"
-    },
     "ADP-39": {
       "dimensionIds": [
         "COST-08"
@@ -1340,14 +1282,15 @@
       ],
       "defaultMap": {
         "GOVERNED": 100,
-        "REVIEW": 80,
+        "REVIEW": 85,
         "RARE": 60,
-        "LOCKED": 40,
-        "NONE": 20,
-        "UNKNOWN": 20
+        "LOCKED": 30,
+        "NONE": 0,
+        "UNKNOWN": 0
       },
       "basis": "Ordered scale of how architecture standards are challenged when cost and value diverge: actively, on review of exceptions, rarely, difficult to change, no mechanism. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. LOCKED (a mechanism exists but is blocked by governance or platform constraints) is placed above NONE in the master's order; that is a judgement, and a tie at 30 would be as defensible. There is no Unknown option, so NONE is the lowest level; adding UNKNOWN at 20 is recommended (client-visible, owner optional). The prompt says 'How often' while the options describe practice, a minor mismatch. Overlaps in theme with CORE-40 and ADP-46 (all COST-09): they measure the cost of complexity, ADP-45 measures whether anyone challenges it. No published source verified.",
-      "weightTier": "supporting"
+      "weightTier": "critical",
+      "curveNote": "Methodology 9.7.0 (23 Dec 2026, coverage): control curve (critical question), chosen by the product owner so that every cost and value dimension has a critical question; the worst answer and \"We do not know\" score 0. Steps follow the bank's existing critical curves (100/85/60/30/0 for five levels, 100/70/35/0 for four); an LTM convention, not a benchmark."
     },
     "ADP-46": {
       "dimensionIds": [
@@ -1469,14 +1412,15 @@
       ],
       "defaultMap": {
         "DISCIPLINED": 100,
-        "GOVERNED": 80,
+        "GOVERNED": 85,
         "MIXED": 60,
-        "LIMITED": 40,
-        "NONE": 20,
-        "UNKNOWN": 20
+        "LIMITED": 30,
+        "NONE": 0,
+        "UNKNOWN": 0
       },
       "basis": "Ordered scale of how technology demand is prioritised against funding and capacity: continuously ranked with lower-value demand stopped, governed in periodic cycles, prioritised but with differing approaches, sponsorship-led, no mechanism. LTM heuristic: the step values (100/80/60/40/20) are an LTM convention, not a benchmark; the FinOps Framework gives three stages, not scores. MIXED sits in the middle by option position. There is no Unknown option, so NONE is the lowest level; adding UNKNOWN is optional. The master's costDimension is empty and valueDimension reads 'Operations Economics' while scoring.dimensionIds is COST-08 (the Cost dimension of that name); the engine reads dimensionIds only, so it scores into COST-08. Overlaps in theme with CORE-18 and CORE-22 (challenge of low-value spend) and CORE-10 (funding); ADP-59 asks about the demand queue, not the funding model. No published source verified.",
-      "weightTier": "important"
+      "weightTier": "critical",
+      "curveNote": "Methodology 9.7.0 (23 Dec 2026, coverage): control curve (critical question), chosen by the product owner so that every cost and value dimension has a critical question; the worst answer and \"We do not know\" score 0. Steps follow the bank's existing critical curves (100/85/60/30/0 for five levels, 100/70/35/0 for four); an LTM convention, not a benchmark."
     },
     "ADP-60": {
       "dimensionIds": [
@@ -1514,13 +1458,14 @@
       ],
       "defaultMap": {
         "LOADED_USED": 100,
-        "LOADED_REPORTED": 80,
-        "ONE_GROUP": 60,
-        "BUDGET_ONLY": 40,
-        "UNKNOWN": 20
+        "LOADED_REPORTED": 70,
+        "ONE_GROUP": 35,
+        "BUDGET_ONLY": 0,
+        "UNKNOWN": 0
       },
       "basis": "Ordered scale of how completely technology people cost is known and used, down to not known, with UNKNOWN at the lowest level. LTM heuristic: the options and the 100/80/60/40/20 steps are LTM's. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. No published scale for workforce cost visibility was found. The TBM Staffing cost pool (internal labour plus staff augmentation) and the FinOps Unit Economics reference to fully loaded costs support the construct only; the FinOps wording is about unit cost of technology resources, not workforce. Gated on WORKFORCE or EXTERNAL in CORE-01 because there is no not-applicable option. Complements ADP-18 (how the internal and contractor mix is decided) and CORE-35 (capacity alignment): this asks whether the cost basis for those decisions exists. Do not present as independent evidence with ADP-18.",
-      "weightTier": "important"
+      "weightTier": "critical",
+      "curveNote": "Methodology 9.7.0 (23 Dec 2026, coverage): control curve (critical question), chosen by the product owner so that every cost and value dimension has a critical question; the worst answer and \"We do not know\" score 0. Steps follow the bank's existing critical curves (100/85/60/30/0 for five levels, 100/70/35/0 for four); an LTM convention, not a benchmark."
     },
     "ADP-63": {
       "dimensionIds": [
@@ -1584,13 +1529,14 @@
       ],
       "defaultMap": {
         "UNIT_USED": 100,
-        "UNIT_TRACKED": 80,
-        "TOP_LEVEL": 60,
-        "NOT_TRACKED": 40,
-        "UNKNOWN": 20
+        "UNIT_TRACKED": 70,
+        "TOP_LEVEL": 35,
+        "NOT_TRACKED": 0,
+        "UNKNOWN": 0
       },
       "basis": "Ordered scale of how fully technology cost is related to business output, from used in decisions down to not known, with UNKNOWN at the lowest level. Scored on VALUE-04 only. VALUE-04 now holds CORE-34 (manual-effort share) and CORE-35 (workforce alignment), both shared with cost dimensions; this question is the first that feeds VALUE-04 from an output-based measure (COVERAGE-MATRIX section 11, Q5). The construct follows FinOps Unit Economics (business denominators per transaction, customer or case; revenue views) and Executive Strategy Alignment (unit measures such as cost per transaction or per active user); the ladder and steps are LTM's. The 100/80/60/40/20 steps are an LTM convention, not a benchmark; the FinOps Framework gives three stages (Crawl, Walk, Run), not scores. A top-level ratio such as IT spend as a share of revenue is shown as a weaker rung and no benchmark value is used. Overlaps: CORE-13 (the level at which cost is understood, top option mentions unit economics) is about cost allocation; ADP-66 asks the same idea for internal infrastructure only. Complements both; do not present as independent evidence with CORE-13.",
-      "weightTier": "important"
+      "weightTier": "critical",
+      "curveNote": "Methodology 9.7.0 (23 Dec 2026, coverage): control curve (critical question), chosen by the product owner so that every cost and value dimension has a critical question; the worst answer and \"We do not know\" score 0. Steps follow the bank's existing critical curves (100/85/60/30/0 for five levels, 100/70/35/0 for four); an LTM convention, not a benchmark."
     },
     "ADP-68": {
       "dimensionIds": [
@@ -1799,12 +1745,13 @@
       "defaultMap": {
         "SURVEYED_USED": 100,
         "SURVEYED": 70,
-        "INFORMAL": 40,
-        "NOT_GATHERED": 20,
-        "UNKNOWN": 20
+        "INFORMAL": 35,
+        "NOT_GATHERED": 0,
+        "UNKNOWN": 0
       },
       "basis": "Ordered scale, best to worst, with Don't know at the lowest level. LTM heuristic: four levels scored 100/70/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. The levels are LTM's.",
-      "weightTier": "important"
+      "weightTier": "critical",
+      "curveNote": "Methodology 9.7.0 (23 Dec 2026, coverage): control curve (critical question), chosen by the product owner so that every cost and value dimension has a critical question; the worst answer and \"We do not know\" score 0. Steps follow the bank's existing critical curves (100/85/60/30/0 for five levels, 100/70/35/0 for four); an LTM convention, not a benchmark."
     },
     "ADP-83": {
       "dimensionIds": [
@@ -2118,14 +2065,15 @@
       ],
       "defaultMap": {
         "MANAGED": 100,
-        "KNOWN": 80,
+        "KNOWN": 85,
         "TOTAL": 60,
-        "VOLUME": 40,
-        "COST_UNKNOWN": 20,
-        "UNKNOWN": 20
+        "VOLUME": 30,
+        "COST_UNKNOWN": 0,
+        "UNKNOWN": 0
       },
       "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
-      "weightTier": "important"
+      "weightTier": "critical",
+      "curveNote": "Methodology 9.7.0 (23 Dec 2026, coverage): control curve (critical question), chosen by the product owner so that every cost and value dimension has a critical question; the worst answer and \"We do not know\" score 0. Steps follow the bank's existing critical curves (100/85/60/30/0 for five levels, 100/70/35/0 for four); an LTM convention, not a benchmark."
     },
     "ADP-103": {
       "dimensionIds": [
@@ -2217,6 +2165,36 @@
       "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with Don't know at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 8.0.0 (18 Dec 2026), drafted from the coverage review and an independent reviewer's revisions.",
       "weightTier": "critical",
       "curveNote": "From 9.0.0: control curve (critical question); the worst answer and \"Don't know\" score 0."
+    },
+    "ADP-109": {
+      "dimensionIds": [
+        "COST-03"
+      ],
+      "defaultMap": {
+        "GT90": 100,
+        "70_90": 80,
+        "40_70": 60,
+        "LT40": 40,
+        "NOT_MEASURED": 20,
+        "UNKNOWN": 20
+      },
+      "weightTier": "important",
+      "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 9.7.0 (23 Dec 2026, coverage), drafted from the coverage review (COVERAGE-REVIEW-9.5.md, C3) and accepted as drafted by the product owner. The topic follows a FinOps Framework capability (Allocation); the answer levels and thresholds are LTM's and are not taken from the framework."
+    },
+    "ADP-110": {
+      "dimensionIds": [
+        "COST-03"
+      ],
+      "defaultMap": {
+        "AUTOMATED": 100,
+        "REVIEWED": 80,
+        "INVOICE": 60,
+        "LATE": 40,
+        "NONE": 20,
+        "UNKNOWN": 20
+      },
+      "weightTier": "supporting",
+      "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 9.7.0 (23 Dec 2026, coverage), drafted from the coverage review (COVERAGE-REVIEW-9.5.md, C3) and accepted as drafted by the product owner. The topic follows a FinOps Framework capability (Anomaly Management); the answer levels and thresholds are LTM's and are not taken from the framework."
     }
   }
 }

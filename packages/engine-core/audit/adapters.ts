@@ -13,6 +13,7 @@ import { resilienceKnowledge } from '../src/accelerators/resilience-iq/knowledge
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { QUESTIONS as SOV_QUESTIONS, evaluateSovereignIqV4 } from '../src/accelerators/sovereign-iq/v4/evaluate';
+import { evaluateWellArchitectedIq, questionPlan as waiqPlan, QUESTION as WAIQ_QUESTION } from '../src/accelerators/well-architected-iq';
 
 export type Rng = () => number;
 export function rng(seed: number): Rng {
@@ -270,6 +271,7 @@ const COST_ENGINE = requireCjs('../src/accelerators/cost-iq/evaluate.cjs');
 const COST_CANON = requireCjs('../src/accelerators/cost-iq/canon/costiq-engine-v10.cjs');
 const COST_CFG = requireCjs('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
 const COST_AREAS: string[] = COST_CFG.settings.selection.defaultAreas;
+const COST_TRIGGERS: any[] = Object.values<any[]>(requireCjs('../src/accelerators/cost-iq/canon/config/finding-activation-calibration-v7.1.1.json').findingActivation).flat();
 const COST_FOOTPRINT = ['ON_PREM', 'PUBLIC_CLOUD', 'SAAS', 'SOFTWARE', 'EXTERNAL', 'AI', 'VMWARE', 'COLO', 'END_USER', 'NETWORK', 'DATA'];
 const COST_BASE = { 'CORE-01': COST_FOOTPRINT, 'CORE-16': 'TRUE' };
 const COST_SHOWN: Set<string> = COST_CANON.shownQuestionIds(COST_CFG, COST_AREAS, COST_BASE);
@@ -287,7 +289,13 @@ const costExtreme = (best: boolean) => ({
     ...COST_BASE,
     ...Object.fromEntries(COST_QS.map(q => {
       const vs = costVariants(q).map(v => [v, COST_ENGINE && COST_CANON.scoreQuestion(q, v, {})] as const).filter(([, sc]) => typeof sc === 'number');
-      if (!vs.length) return [q.id, costVariants(q)[0]];
+      // A question that raises findings without scoring (9.7.0: ADP-06, ADP-11) takes the answer that raises the fewest calibrated
+      // findings for the best client and the most for the worst; any other unscored question keeps its first answer.
+      if (!vs.length) {
+        const all = costVariants(q), hits = (v: unknown) => COST_TRIGGERS.filter((t: any) => t.questionId === q.id && (t.type === 'option' ? (Array.isArray(v) ? v : [v]).some(x => (t.triggerOptions || []).includes(String(x))) : t.operator === 'lt' ? Number(v) < Number(t.value) : t.operator === 'gt' ? Number(v) > Number(t.value) : (t.triggerAnswers || []).includes(Number(v)))).length;
+        if (!all.some(v => hits(v))) return [q.id, all[0]];
+        return [q.id, all.filter(v => v !== 'UNKNOWN').reduce((x, y) => ((best ? hits(y) < hits(x) : hits(y) > hits(x)) ? y : x))];
+      }
       const pickOne = vs.reduce((a, b) => ((best ? (b[1] as number) > (a[1] as number) : (b[1] as number) < (a[1] as number)) ? b : a));
       return [q.id, pickOne[0]];
     }).filter(([, v]) => v !== undefined))
@@ -336,6 +344,40 @@ const sovExtreme = (best: boolean) => {
     answers[q.id] = (best ? states[states.length - 1] : states[0]).value;
   }
   return { answers };
+};
+
+/* --------------------------- Well-Architected IQ ---------------------------- */
+// Workshop mode, estate scope, one cloud, AI in production: all 64 estate questions are asked. Answers are the
+// contract's answer objects; a rating carries its rationale.
+const WAIQ_SETUP = { mode: 'workshop' as const, scope: 'estate' as const, clouds: ['aws' as const], aiUse: 'production' as const };
+const WAIQ_QS = waiqPlan(WAIQ_SETUP).questions;
+function waiqVariants(qid: string): unknown[] {
+  const q: any = WAIQ_QUESTION.get(qid);
+  const real = q.type === 'objective' ? q.options.map((o: any) => ({ value: o.id })) : range(5).map(v => ({ value: v, rationale: 'Audit rating' }));
+  // One cloud: a question whose Not applicable is per cloud only cannot take it.
+  return [...real, { value: 'unknown' }, ...(q.notApplicable && !q.notApplicable.perCloudOnly ? [{ value: 'na', rationale: 'Audit: does not apply' }] : [])];
+}
+const waiqAt = (qid: string, best: boolean) => { const v = waiqVariants(qid).filter((x: any) => x.value !== 'unknown' && x.value !== 'na'); return best ? v[v.length - 1] : v[0]; };
+const waiqExtreme = (best: boolean) => ({ setup: WAIQ_SETUP, assessedOn: '2026-12-21', answers: Object.fromEntries(WAIQ_QS.map(q => [q.id, waiqAt(q.id, best)])) });
+const waiqPillar = (id: string) => (r: any) => r.pillars.find((p: any) => p.id === id).score;
+const WAIQ_ADAPTER: Adapter = {
+  id: 'well-architected-iq', name: 'Well-Architected IQ (workshop, estate)',
+  questions: WAIQ_QS.map(q => ({ id: q.id, label: q.text })),
+  random: r => ({ setup: WAIQ_SETUP, assessedOn: '2026-12-21', answers: Object.fromEntries(WAIQ_QS.filter(() => r() < 0.85).map(q => [q.id, pick(r, waiqVariants(q.id))])) }),
+  variants: waiqVariants,
+  withAnswer: setAnswer, withoutAnswer: dropAnswer,
+  evaluate: i => evaluateWellArchitectedIq(i),
+  headlines: [
+    // Core posture: AI readiness is reported on its own and has its own headline below (calibration K7).
+    { name: 'Overall posture (0-4)', scale: [0, 4], higherIsBetter: true, get: r => r.overall.score },
+    // Every pillar: a weight-1 control can move its pillar without moving the overall score at one decimal place.
+    ...(['OPS', 'SEC', 'REL', 'PERF', 'COST', 'SUS', 'AUTO', 'AIR'].map(id => ({ name: `${id} pillar (0-4)`, scale: [0, 4] as [number, number], higherIsBetter: true, get: waiqPillar(id) }))),
+    { name: 'Overall confidence (0-1)', scale: [0, 1], higherIsBetter: true, get: r => r.overall.confidence?.value ?? null },
+    { name: 'Critical + high findings', scale: [0, 64], higherIsBetter: false, get: r => r.findings.filter((f: any) => f.severity === 'Critical' || f.severity === 'High').length }
+  ],
+  extremes: { best: () => waiqExtreme(true), worst: () => waiqExtreme(false) },
+  // Uniform baselines: with the weakest-link cap, one answer from a random base often moves nothing.
+  sensitivityBases: () => [1, 2, 3].map(lv => ({ setup: WAIQ_SETUP, assessedOn: '2026-12-21', answers: Object.fromEntries(WAIQ_QS.map(q => [q.id, (waiqVariants(q.id) as any[]).filter(x => x.value !== 'unknown' && x.value !== 'na')[lv]])) }))
 };
 
 export const ADAPTERS: Adapter[] = [
@@ -415,5 +457,6 @@ export const ADAPTERS: Adapter[] = [
     ],
     band: { get: r => r.maturity.band ?? 'Withheld (too few controls answered)', all: ['Exposed', 'Developing', 'Managed', 'Sovereign-ready', 'Withheld (too few controls answered)'] },
     extremes: { best: () => sovExtreme(true), worst: () => sovExtreme(false) }
-  }
+  },
+  WAIQ_ADAPTER
 ];

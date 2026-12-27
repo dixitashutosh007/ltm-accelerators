@@ -31,7 +31,15 @@ export interface PlaybookOption {
   note?: string;
   /** Shown only when this regime applies or likely applies, e.g. Data Act switching rights (S6 challenge D10). */
   requiresRegime?: string;
+  /**
+   * The provider's own status for the option where it is not generally available to new customers (Well-Architected IQ
+   * decisions P2 and P3), with the claim that records the notice. A preview option is labelled "(preview)"; a retiring
+   * or closed option is named only for existing deployments, said in its note.
+   */
+  lifecycle?: { status: typeof OPTION_LIFECYCLE[number]; date?: string; claimId: string };
 }
+
+export const OPTION_LIFECYCLE = ['preview', 'closed_to_new', 'retiring'] as const;
 
 export interface PlaybookEntry {
   /** PB.<ACCELERATOR>.<control suffix>.<platform>.<level>, e.g. PB.FIN.ALLOCATION.aws.platform. */
@@ -60,6 +68,8 @@ export interface PlaybookEntry {
   noPlatformAction?: boolean;
   /** Claims in the claims register that source the options and verification. */
   claimIds: string[];
+  /** The collector metrics the verification step's collector clause rests on (Well-Architected IQ decision P4). */
+  collectorMetrics?: string[];
   /** Who reviewed the entry (role or practice lead agent), when, and when it is next due. */
   owner: string;
   lastReviewed: string;
@@ -105,6 +115,13 @@ export function validateCatalogue(cat: PlaybookCatalogue, claimIds: Set<string>,
     else {
       if (!e.noPlatformAction && !e.options.length) out.push(`${at}: an action needs at least one option`);
       for (const o of e.options) if (!o?.name || !(OPTION_KINDS as readonly string[]).includes(o.kind)) out.push(`${at}: option needs a name and a kind (${OPTION_KINDS.join(', ')})`);
+      for (const o of e.options) {
+        const l = o?.lifecycle;
+        if (!l) continue;
+        if (!(OPTION_LIFECYCLE as readonly string[]).includes(l.status)) out.push(`${at}: option ${o.name} has unknown lifecycle ${l.status}`);
+        if (!claimIds.has(l.claimId)) out.push(`${at}: option ${o.name} lifecycle cites unknown claim ${l.claimId}`);
+        if (l.date !== undefined && !DATE.test(l.date)) out.push(`${at}: option ${o.name} lifecycle date is YYYY-MM-DD`);
+      }
     }
     if (e.level === 'application' && !e.discoveryNeeded?.trim()) out.push(`${at}: application-level entries state the discovery they need`);
     if (!Array.isArray(e.claimIds) || !e.claimIds.length) out.push(`${at}: at least one claim is required`);

@@ -73,17 +73,20 @@ test.describe('Cost IQ', () => {
     await expect(card).toContainText('ask your consultant to delete it sooner');
   });
 
-  test('the area screen names the dimensions a selection leaves unscored or on one question, and the counts come from the engine (9.6.0)', async ({ page, context }) => {
+  test('the area screen names the dimensions a selection leaves unscored or on one question, and the counts come from the engine (9.6.0, 9.7.0 defaults)', async ({ page, context }) => {
     await signedIn(context, permitted(makeIdToken('consultant@ltm.com', 3600, { 'cognito:groups': ['Consultant'] })));
     await page.goto('/cost-iq-v10');
     const thin = page.locator('#thinDims');
-    await expect(thin).toContainText('Not scored with this selection:');
-    await expect(thin).not.toContainText('Infrastructure Economics');
-    await expect(thin).toContainText('Platform, Storage & Data Economics');
+    // 9.7.0: Platform & Data is a default area, so the default selection scores every dimension; three rest on one question.
+    await expect(page.locator('label.area[data-area="Platform & Data"] input')).toBeChecked();
+    await expect(thin).not.toContainText('Not scored with this selection:');
+    await expect(thin).toContainText('One question at most:');
+    await expect(thin).toContainText('Operations Economics');
     await expect(page.locator('.stat').filter({ hasText: 'Cost & value dimensions' })).toContainText('18');
     await expect(page.locator('.stat').filter({ hasText: 'Issues Cost IQ can identify' })).toContainText('40');
-    await page.locator('label.area[data-area="Platform & Data"] input').check();
-    await expect(thin).not.toContainText('Platform, Storage & Data Economics');
+    await page.locator('label.area[data-area="Platform & Data"] input').uncheck();
+    await expect(thin).toContainText('Not scored with this selection:');
+    await expect(thin).toContainText('Platform, Storage & Data Economics');
     await page.evaluate(() => { document.querySelectorAll('label.area input').forEach((el: any) => { if (!el.checked) el.click(); }); });
     await expect(thin).toHaveText('Every dimension has at least two questions in this selection.');
   });
@@ -1041,8 +1044,9 @@ test.describe('Cost IQ', () => {
     world.on('GET', ASSESSMENT, () => ({ body: { ok: true, data: [] } }));
     await page.goto('/cost-iq-v10');
     await expect(page.getByRole('button', { name: /Start the assessment/ })).toBeVisible();
-    expect(await page.evaluate('DEFAULT_AREAS')).toEqual(['Infrastructure', 'Applications']);
-    expect(await page.evaluate('selectedAreas')).toEqual(['Infrastructure', 'Applications']);
+    // 9.7.0 (23 Dec 2026): Platform & Data joined the default areas.
+    expect(await page.evaluate('DEFAULT_AREAS')).toEqual(['Infrastructure', 'Applications', 'Platform & Data']);
+    expect(await page.evaluate('selectedAreas')).toEqual(['Infrastructure', 'Applications', 'Platform & Data']);
     const ids = (footprint: string[]) => page.evaluate(`(function(f){
       selectedAreas = DEFAULT_AREAS.slice(); answers = { 'CORE-01': f }; questions = selectQuestions(selectedAreas);
       return vq().map(q => q.id);
