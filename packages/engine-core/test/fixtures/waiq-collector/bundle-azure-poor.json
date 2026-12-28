@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "collector": {
     "name": "waiq-collect-azure",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "rulesVersion": "0.5.0"
   },
   "collectedAt": "2026-12-20T09:00:00Z",
@@ -234,7 +234,7 @@
       }
     }
   ],
-  "digest": "f3dd166337b52636c27323297c62f5926f8a38d6f25bf4e9e81463e7d788c1de",
+  "digest": "9afa9511382e35ffdfcbfad44de852a88497f2fdeeae848d5f416c942c374994",
   "log": [
     {
       "rule": "AZ-AIR-03",

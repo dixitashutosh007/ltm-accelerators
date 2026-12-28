@@ -424,6 +424,116 @@ test('W6a live scan: authorise, give the client the setup file, run the scan, lo
   }
 });
 
+test('W6b live scan of Azure: choose the cloud, authorise, give the client the setup script, run, load the signed result, teardown', async ({ page, context, world }) => {
+  test.setTimeout(120_000);
+  await context.route(/\/assets\/runtime-config\.js$/, route => route.fulfill({ contentType: 'application/javascript',
+    body: `window.LTM_CONFIG=${JSON.stringify({ apiBase: 'https://test.execute-api.ap-south-1.amazonaws.com', cognito: { region: 'ap-south-1', userPoolId: 'ap-south-1_test', clientId: 'test-client' }, features: { wellArchitectedIqLiveScans: true } })};` }));
+  await signedIn(context, { email: EMAIL, token: makeIdToken(EMAIL, 3600, { 'cognito:groups': ['Consultant'] }), role: 'super_admin', permissions: {} });
+  const KEY_ARN = 'arn:aws:kms:ap-south-1:000000000000:key/11111111-2222-3333-4444-555555555555';
+  const ISSUER = 'https://0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9.tokens.sts.global.api.aws';
+  const AZURE_ROLE = 'arn:aws:iam::000000000000:role/amplify-ltm-WaiqAzureScanRole-DEF456';
+  const TENANT = '72f988bf-86f1-41af-91ab-2d7cd011db47', APP = '3f2e1d0c-9b8a-4776-8554-433221100fed';
+  const store = memoryScanStore();
+  const started: Record<string, string[]> = { aws: [], azure: [], gcp: [] };
+  const builds = (c: string) => ({ async start(id: string) { started[c].push(id); return c + ':' + id; }, async status() { return 'IN_PROGRESS'; } });
+  setScanDeps({ store, builds: builds('aws'), now: () => new Date(), principalArn: 'arn:aws:iam::000000000000:role/amplify-ltm-WaiqScanRole-ABC123', signingKeyArn: KEY_ARN,
+    federated: { azure: { subject: AZURE_ROLE, builds: builds('azure') }, gcp: { subject: 'arn:aws:iam::000000000000:role/amplify-ltm-WaiqGcpScanRole-GHI789', builds: builds('gcp') } },
+    issuer: async () => ISSUER });
+  const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  process.env.WAIQ_SIGNING_KEY_ARN = KEY_ARN;
+  setPublicKeyReader(async keyId => ({ keyId, spki: new Uint8Array(pair.publicKey.export({ format: 'der', type: 'spki' })), keySpec: 'ECC_NIST_P256', keyUsage: 'SIGN_VERIFY', signingAlgorithms: ['ECDSA_SHA_256'] }));
+  for (const method of ['GET', 'POST']) world.on(method, '/api/well-architected-iq/scan', req => lambda(scanHandler, req));
+  try {
+    await setUp(page, { mode: 'executive', clouds: ['AWS', 'Microsoft Azure', 'Google Cloud'] });
+    await expect(page.getByRole('heading', { name: 'Live scan of AWS by LTM (optional)' })).toBeVisible();
+    const choice = page.getByLabel('Cloud to scan');
+    await expect(choice.locator('option')).toHaveText(['AWS', 'Microsoft Azure', 'Google Cloud']);
+    await choice.selectOption('azure');
+    await expect(page.getByRole('heading', { name: 'Live scan of Microsoft Azure by LTM (optional)' })).toBeFocused();
+    await page.locator('.live-scan summary', { hasText: 'Data handling statement' }).click();
+    await expect(page.locator('.live-scan')).toContainText('the app\'s federated credential trusts only tokens from LTM\'s scan job');
+    await expect(page.locator('.live-scan')).toContainText('AWS Mumbai (ap-south-1), India');
+    await axe(page, 'Azure live scan authorisation');
+    await page.getByLabel('Microsoft Entra tenant id the client authorised').fill(TENANT);
+    await page.getByLabel("Client authoriser's name").fill('Priya Shah');
+    await page.getByLabel("Client authoriser's role").fill('Head of Cloud Security');
+    await page.getByLabel('The client has seen the read-only permissions the setup script grants').check();
+    await page.getByLabel('The client has seen the data handling statement').check();
+    await page.getByRole('button', { name: 'Record authorisation' }).click();
+    await expect(page.locator('.live-scan')).toContainText('0 of 5 scans used, billing checks not included');
+    await expect(page.getByLabel('Cloud to scan')).toHaveCount(0);
+    const auth = [...store.items.values()].find(i => i.kind === 'authorisation')!;
+    expect(auth).toMatchObject({ cloud: 'azure', scopeKind: 'tenant' });
+    expect(JSON.stringify([...store.items.values()])).not.toContain(TENANT);
+    expect(await page.evaluate('window.WELL_ARCHITECTED_IQ.state().liveScan')).toEqual({ cloud: 'azure', authorisationId: auth.authorisationId });
+    // Step 2: the setup script trusts LTM's issuer and the Azure scan role.
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download setup script' }).click()]);
+    expect(file.suggestedFilename()).toBe(`ltm-waiq-setup-${auth.identityName}.sh`);
+    const script = readFileSync(await file.path(), 'utf8');
+    expect(script).toContain(`"issuer": "${ISSUER}"`);
+    expect(script).toContain(`"subject": "${AZURE_ROLE}"`);
+    const [down] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download teardown script' }).click()]);
+    expect(readFileSync(await down.path(), 'utf8')).toContain('az ad app delete');
+    // Step 3: the ids the script printed; the Azure scan job is started, not the AWS one.
+    await page.getByLabel('Tenant id the setup script printed').fill(TENANT);
+    await page.getByLabel('App (client) id the setup script printed').fill(APP);
+    await page.getByRole('button', { name: 'Run scan' }).click();
+    await expect.poll(() => started.azure.length).toBe(1);
+    expect(started.aws).toEqual([]);
+    const scanId = started.azure[0];
+    expect(store.items.get('job#' + scanId)).toMatchObject({ cloud: 'azure', tenantId: TENANT, clientId: APP });
+    const b: any = JSON.parse(readFileSync('packages/engine-core/test/fixtures/waiq-collector/bundle-azure-poor.json', 'utf8'));
+    delete b.log;
+    b.collectedBy = 'connector';
+    b.digest = bundleDigest(b);
+    b.signature = { format: 'waiq-connector-signature', version: 1, scanId, keyId: KEY_ARN, algorithm: 'ECDSA_SHA_256', value: sign('sha256', Buffer.from(connectorSigningInput(scanId, b.digest)), pair.privateKey).toString('base64') };
+    await store.update('scan#' + scanId, { status: 'complete', startedAt: '2026-12-20T09:00:05Z', finishedAt: '2026-12-20T09:10:00Z', precheck: "federated sign-in as the client's app; no secret held",
+      accessGrantedAt: '2026-12-20T09:00:40Z', accessExpiresAt: '2026-12-20T09:30:05Z', accessEndedAt: '2026-12-20T09:09:58Z', collector: 'waiq-collect-azure 0.4.0', permissions: b.permissions,
+      counts: { collected: b.signals.length, partial: 0, 'not-permitted': 0, 'not-enabled': 0, error: 0 }, rulesRun: b.signals.map((s: any) => s.rule), calls: [], digest: b.digest, bundleHeld: true });
+    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify(b), expiresAt: 1 });
+    await expect(page.locator('#live-status')).toHaveText('Scan complete.', { timeout: 20_000 });
+    await expect(page.locator('.cloud-card .bundles')).toContainText(`Microsoft Azure: collected 2026-12-20 by LTM's connector (scan ${scanId.slice(0, 8)}`);
+    expect(store.items.has('bundle#' + scanId)).toBe(false);
+    const [receipt] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download scan receipt' }).click()]);
+    const rc = JSON.parse(readFileSync(await receipt.path(), 'utf8'));
+    expect(rc).toMatchObject({ scope: { cloud: 'azure', kind: 'tenant' }, access: { method: 'federated', signIn: expect.stringContaining('no secret held') }, accessEnded: { signedOutAt: '2026-12-20T09:09:58Z' } });
+    expect(JSON.stringify(rc)).not.toContain(TENANT);
+    await page.getByRole('button', { name: 'Record that the client ran the teardown' }).click();
+    await expect(page.locator('.live-scan')).toContainText('The client confirmed the teardown script was run');
+    await axe(page, 'Azure live scan complete');
+    await answerAll(page);
+    await score(page);
+    expect(scored.at(-1)!.status).toBe(200);
+    await expect(page.locator('section', { has: page.locator('#cloud-result-h') })).toContainText(`Microsoft Azure: collected 2026-12-20 by LTM's connector, signature verified (scan ${scanId.slice(0, 8)})`);
+    expect(world.pageErrors).toEqual([]);
+  } finally {
+    setScanDeps(null);
+    setPublicKeyReader(null);
+    delete process.env.WAIQ_SIGNING_KEY_ARN;
+  }
+});
+
+test('W6b live scan: Azure and Google Cloud are not offered until outbound identity federation is on', async ({ page, context, world }) => {
+  await context.route(/\/assets\/runtime-config\.js$/, route => route.fulfill({ contentType: 'application/javascript',
+    body: `window.LTM_CONFIG=${JSON.stringify({ apiBase: 'https://test.execute-api.ap-south-1.amazonaws.com', cognito: { region: 'ap-south-1', userPoolId: 'ap-south-1_test', clientId: 'test-client' }, features: { wellArchitectedIqLiveScans: true } })};` }));
+  await signedIn(context, { email: EMAIL, token: makeIdToken(EMAIL, 3600, { 'cognito:groups': ['Consultant'] }), role: 'super_admin', permissions: {} });
+  const b = { async start() { return 'x'; }, async status() { return null; } };
+  setScanDeps({ store: memoryScanStore(), builds: b, now: () => new Date(), principalArn: 'arn:aws:iam::000000000000:role/amplify-ltm-WaiqScanRole-ABC123', signingKeyArn: 'k',
+    federated: { azure: { subject: 'arn:aws:iam::000000000000:role/a', builds: b }, gcp: { subject: 'arn:aws:iam::000000000000:role/g', builds: b } }, issuer: async () => null });
+  for (const method of ['GET', 'POST']) world.on(method, '/api/well-architected-iq/scan', req => lambda(scanHandler, req));
+  try {
+    await setUp(page, { mode: 'executive', clouds: ['Microsoft Azure', 'Google Cloud'] });
+    await expect(page.getByRole('heading', { name: 'Cloud data (optional)' })).toBeVisible();
+    await expect.poll(() => world.calls.filter(c => c.includes('/api/well-architected-iq/scan')).length).toBeGreaterThan(0);
+    await expect(page.locator('.live-scan')).toHaveCount(0);
+    await setUp(page, { mode: 'executive', clouds: ['AWS', 'Google Cloud'] });
+    await expect(page.getByRole('heading', { name: 'Live scan of AWS by LTM (optional)' })).toBeVisible();
+    await expect(page.getByLabel('Cloud to scan')).toHaveCount(0);
+  } finally {
+    setScanDeps(null);
+  }
+});
+
 test('W6a live scan: not shown where live scans are off', async ({ page, world }) => {
   await setUp(page, { mode: 'executive', clouds: ['AWS'] });
   await expect(page.getByRole('heading', { name: 'Cloud data (optional)' })).toBeVisible();

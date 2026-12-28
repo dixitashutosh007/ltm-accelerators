@@ -224,8 +224,8 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
     const stage = ofType('AWS::ApiGatewayV2::Stage').find(s => s.Properties.ApiId?.Ref === advisory?.id);
     check((stage?.Properties.RouteSettings?.['POST /api/well-architected-iq/scan']?.ThrottlingRateLimit ?? 99) <= 2, 'starting a live scan is not on the tight throttle');
     check(signingKeys.length === 1 && signingKeys[0].Properties.KeySpec === 'ECC_NIST_P256' && signingKeys[0].DeletionPolicy === 'Retain', 'expected one ECC_NIST_P256 signing key, kept if its stack goes');
-    check(projects.length === 1, `expected one scan job (CodeBuild project), found ${projects.length}`);
-    const project = projects[0];
+    check(projects.length === 3, `expected three scan jobs (CodeBuild projects: AWS, Azure, Google Cloud), found ${projects.length}`);
+    const project = projects.find(p => p.id.startsWith('WaiqConnectorScan'));
     const env = project?.Properties.Environment || {};
     check(env.Image === 'aws/codebuild/amazonlinux-x86_64-standard:5.0' && env.PrivilegedMode === false, `the scan job runs ${env.Image}${env.PrivilegedMode ? ', privileged' : ''}`);
     check(Number(project?.Properties.TimeoutInMinutes) <= 30, `the scan job may run ${project?.Properties.TimeoutInMinutes} minutes`);
@@ -241,19 +241,56 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
     check(assume.length === 1 && actionsOf(assume[0]).join() === 'sts:AssumeRole' && JSON.stringify(assume[0].Resource) === '"arn:aws:iam::*:role/ltm-waiq-scan-*"', 'the scan role may assume only roles named ltm-waiq-scan-*');
     check(jobGrants.some(st => st.Effect === 'Deny' && actionsOf(st).includes('sts:AssumeRole') && /AWS::AccountId/.test(JSON.stringify(st.Resource)) && /:role\/\*/.test(JSON.stringify(st.Resource))), "the scan role is not denied the roles in LTM's own account");
     const signers = everyGrant.filter(({ st }) => st.Effect === 'Allow' && actionsOf(st).some(a => /^kms:(Sign|\*)$/.test(a)));
-    check(signers.length === 1 && signers[0].roles.includes(scanRoleId), `only the scan job may sign; found ${signers.length} grant(s)`);
-    const cond = signers[0]?.st.Condition?.StringEquals || {};
-    check(cond['kms:SigningAlgorithm'] === 'ECDSA_SHA_256' && cond['kms:MessageType'] === 'RAW', 'the scan job may sign other than RAW messages with ECDSA_SHA_256');
+    const jobRoleIds = projects.map(p => p.Properties.ServiceRole?.['Fn::GetAtt']?.[0]);
+    check(signers.length === 3 && signers.every(s => jobRoleIds.some(id => s.roles.includes(id))), `only the scan jobs may sign; found ${signers.length} grant(s)`);
+    for (const s of signers) {
+      const cond = s.st.Condition?.StringEquals || {};
+      check(cond['kms:SigningAlgorithm'] === 'ECDSA_SHA_256' && cond['kms:MessageType'] === 'RAW', 'a scan job may sign other than RAW messages with ECDSA_SHA_256');
+    }
     check(tableGrants(jobGrants) === expect({ 'dynamodb:GetItem': ['job'], 'dynamodb:DeleteItem': ['job'], 'dynamodb:UpdateItem': ['scan'], 'dynamodb:PutItem': ['bundle'] }), `the scan job's table grants are ${tableGrants(jobGrants)}`);
+    // The Azure and Google Cloud scan jobs (W6b): each may only get an RS256 token of 30 minutes at most for its own cloud's
+    // audience, and may assume no role at all; otherwise they have the AWS job's limits.
+    const fedRoleIds = [];
+    for (const [cloud, Name, audienceOp, audience] of [
+      ['azure', 'Azure', 'ForAllValues:StringEquals', 'api://AzureADTokenExchange'],
+      ['gcp', 'Gcp', 'ForAllValues:StringLike', 'https://iam.googleapis.com/projects/*/locations/global/workloadIdentityPools/ltm-waiq-*/providers/ltm-waiq-aws']]) {
+      const job = projects.find(p => p.id.startsWith(`Waiq${Name}ConnectorScan`));
+      const je = job?.Properties.Environment || {};
+      check(je.Image === 'aws/codebuild/amazonlinux-x86_64-standard:5.0' && je.PrivilegedMode === false && Number(job?.Properties.TimeoutInMinutes) <= 30, `the ${cloud} scan job is missing, privileged or long`);
+      const spec = String(job?.Properties.Source?.BuildSpec);
+      check(job?.Properties.Source?.Type === 'S3' && spec.includes(`python3 connector-${cloud}.py`), `the ${cloud} scan job does not run connector-${cloud}.py from its S3 source`);
+      check(cloud === 'azure' ? /azure-cli-\d+\.\d+\.\d+/.test(spec) : /google-cloud-cli-\d+\.\d+\.\d+/.test(spec), `the ${cloud} scan job does not install a pinned CLI version`);
+      check(job?.Properties.LogsConfig?.CloudWatchLogs?.GroupName?.Ref === project?.Properties.LogsConfig?.CloudWatchLogs?.GroupName?.Ref, `the ${cloud} scan job does not log to the scan log group`);
+      const roleId = job?.Properties.ServiceRole?.['Fn::GetAtt']?.[0];
+      fedRoleIds.push(roleId);
+      const role = resources.find(r => r.Type === 'AWS::IAM::Role' && r.id === roleId);
+      const tr = [].concat(role?.Properties.AssumeRolePolicyDocument?.Statement || []);
+      check(roleId !== scanRoleId && tr.length === 1 && tr[0].Principal?.Service === 'codebuild.amazonaws.com' && !!tr[0].Condition?.StringEquals?.['aws:SourceAccount'], `the ${cloud} scan role must be its own, trusted by CodeBuild in this account only`);
+      const g = grantsTo(roleId);
+      const sts = g.filter(st => st.Effect === 'Allow' && actionsOf(st).some(a => /^sts:/.test(a)));
+      const c = sts[0]?.Condition || {};
+      check(sts.length === 1 && actionsOf(sts[0]).join() === 'sts:GetWebIdentityToken'
+        && JSON.stringify(c[audienceOp]?.['sts:IdentityTokenAudience']) === JSON.stringify([audience]) && c.Null?.['sts:IdentityTokenAudience'] === 'false'
+        && Number(c.NumericLessThanEquals?.['sts:DurationSeconds']) <= 1800 && c.StringEquals?.['sts:SigningAlgorithm'] === 'RS256',
+        `the ${cloud} scan role may get tokens other than RS256, 30 minutes at most, for ${audience}`);
+      check(g.some(st => st.Effect === 'Deny' && actionsOf(st).includes('sts:AssumeRole') && st.Resource === '*'), `the ${cloud} scan role is not denied every sts:AssumeRole`);
+      check(tableGrants(g) === expect({ 'dynamodb:GetItem': ['job'], 'dynamodb:DeleteItem': ['job'], 'dynamodb:UpdateItem': ['scan'], 'dynamodb:PutItem': ['bundle'] }), `the ${cloud} scan job's table grants are ${tableGrants(g)}`);
+    }
+    const tokenGrants = everyGrant.filter(({ st }) => st.Effect === 'Allow' && actionsOf(st).some(a => /^sts:(GetWebIdentityToken|\*)$/.test(a)));
+    check(tokenGrants.length === 2 && tokenGrants.every(t => fedRoleIds.some(id => t.roles.includes(id))), 'only the Azure and Google Cloud scan jobs may get federated tokens');
     check(scanFns.length === 1, `expected one scan API function, found ${scanFns.length}`);
     const fn = scanFns[0];
     const fenv = fn?.Properties.Environment?.Variables || {};
-    check(['WAIQ_SCAN_TABLE', 'WAIQ_SCAN_PROJECT', 'WAIQ_SCAN_PRINCIPAL', 'REPORTS_BUCKET', 'ADMIN_GROUP'].every(k => !!fenv[k]) && 'SUPER_ADMIN_EMAILS' in fenv, 'the scan API lacks its settings or the accelerator access check');
+    check(['WAIQ_SCAN_TABLE', 'WAIQ_SCAN_PROJECT', 'WAIQ_SCAN_PRINCIPAL', 'WAIQ_AZURE_SCAN_PROJECT', 'WAIQ_AZURE_SCAN_PRINCIPAL', 'WAIQ_GCP_SCAN_PROJECT', 'WAIQ_GCP_SCAN_PRINCIPAL', 'REPORTS_BUCKET', 'ADMIN_GROUP'].every(k => !!fenv[k]) && 'SUPER_ADMIN_EMAILS' in fenv, 'the scan API lacks its settings or the accelerator access check');
     const apiGrants = grantsTo(fn?.Properties.Role?.['Fn::GetAtt']?.[0] || '-');
     check(tableGrants(apiGrants) === expect({ 'dynamodb:GetItem': ['auth', 'scan', 'bundle'], 'dynamodb:PutItem': ['auth', 'scan', 'job'], 'dynamodb:UpdateItem': ['auth', 'scan'], 'dynamodb:DeleteItem': ['job', 'bundle'] }), `the scan API's table grants are ${tableGrants(apiGrants)}`);
     check(!apiGrants.some(st => st.Effect === 'Allow' && actionsOf(st).some(a => /^(sts|kms):/.test(a))), 'the scan API may assume roles or use the signing key');
     const builds = apiGrants.filter(st => actionsOf(st).some(a => /^codebuild:/.test(a)));
-    check(builds.length === 1 && actionsOf(builds[0]).sort().join() === 'codebuild:BatchGetBuilds,codebuild:StartBuild' && /WaiqConnectorScan/.test(JSON.stringify(builds[0].Resource)), 'the scan API may do more than start and read builds of the scan job');
+    const buildTargets = [].concat(builds[0]?.Resource || []).map(r => JSON.stringify(r));
+    check(builds.length === 1 && actionsOf(builds[0]).sort().join() === 'codebuild:BatchGetBuilds,codebuild:StartBuild' && buildTargets.length === 3
+      && ['WaiqConnectorScan', 'WaiqAzureConnectorScan', 'WaiqGcpConnectorScan'].every(n => buildTargets.some(r => r.includes(n))), `the scan API may do more than start and read builds of the three scan jobs: ${buildTargets.join(' ')}`);
+    const iamGrants = apiGrants.filter(st => st.Effect === 'Allow' && actionsOf(st).some(a => /^iam:/.test(a)));
+    check(iamGrants.length === 1 && actionsOf(iamGrants[0]).join() === 'iam:GetOutboundWebIdentityFederationInfo', 'the scan API may do more in IAM than read the federation issuer');
     const verifiers = everyGrant.filter(({ st }) => actionsOf(st).includes('kms:GetPublicKey'));
     check(verifiers.length === 2 && verifiers.every(v => /evaluatewellarchitectediq|wellarchitectediqreport/.test(v.roles)), 'only scoring and reports may read the connector public key');
     check(withKey.length === 3 && ['evaluatewellarchitectediq', 'wellarchitectediqreport', 'wellarchitectediqscan'].every(n => withKey.some(f => f.id.toLowerCase().startsWith(n))), `the connector key reaches ${withKey.map(f => f.id).join(', ')}`);
