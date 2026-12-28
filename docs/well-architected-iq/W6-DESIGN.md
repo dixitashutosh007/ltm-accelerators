@@ -136,6 +136,7 @@ Nothing before the build starts. Two steps come later, when W6a is ready to run:
 
 1. **Provide an AWS sandbox account**, with no client or production data, for the first live scan. The W3 run sheet already describes one, and the same account serves both.
 2. **Approve the backend deployment.** The new scan job, role and key change the platform's AWS resources, and they go through the normal pull request and CI. They need LTM's AWS account to accept the new stack.
+3. **For Azure and Google Cloud scans (W6b), turn on outbound identity federation** in LTM's AWS account, once: `aws iam enable-outbound-web-identity-federation`, or IAM > Account settings in the console (section 13, M1). Until then the page offers AWS live scans only.
 
 ## 11. W6a: decisions while building (27 Dec 2026)
 
@@ -251,3 +252,45 @@ Taken under W-D20 for the Azure and Google Cloud connectors. Each provider state
 - Azure: the authorisation names the tenant (hashed, as in the bundle). The scan names the app (client) id the setup script printed.
 - Google Cloud: the authorisation names the organisation (hashed). The scan names the project number, the pool and provider ids, and the service account the setup script printed.
 - Projects outside an organisation stay on the offline collector, because the scope hash of the collector's project list cannot be checked before the scan.
+
+## 14. W6b as built (28 Dec 2026)
+
+**Switched off by default, as W6a.** Nothing below is deployed without `LTM_WAIQ_LIVE_SCANS=enabled`. With it, Azure and Google Cloud are offered only once LTM's outbound identity federation is on: the scan API reads the issuer with `iam:GetOutboundWebIdentityFederationInfo` (once an hour, or every five minutes while it is off), and the page lists a cloud only when the API reports it available.
+
+**Two changes from section 13, taken while building (W-D20).**
+- **A scan role per cloud.** Each of the Azure and Google Cloud jobs has its own CodeBuild role, and that role's ARN is the token's subject. The client's trust therefore names a role that can do one thing: get an RS256 token of at most 30 minutes for that one cloud's audience. Neither role may assume any role (an explicit deny), and the AWS scan role may get no token. A token obtained for Azure cannot be presented to a client's Google Cloud provider, or the reverse.
+- **LTM names the Google Cloud pool and provider.** The authorisation fixes the pool id (`ltm-waiq-` and the same eight hex digits as the service account) and the provider id (`ltm-waiq-aws`). The script prints the project number and the service account only, and the service checks the service account's name against the authorisation.
+
+**What is added to the scan stack.**
+
+| Resource | Settings |
+|---|---|
+| Azure and Google Cloud scan projects | CodeBuild, as the AWS project (Amazon Linux 2023 standard image 5.0, small, not privileged, 30-minute timeouts, at most 5 builds at once, the same log group). The install phase adds the Azure CLI 2.94.1 with the Resource Graph extension, or gcloud 596.0.2, from the vendor's signed repository |
+| Their roles | Trusted by CodeBuild for LTM's account only. `sts:GetWebIdentityToken` only with `sts:SigningAlgorithm` RS256, `sts:DurationSeconds` at most 1,800, and an audience that is `api://AzureADTokenExchange` (Azure) or matches `https://iam.googleapis.com/projects/*/locations/global/workloadIdentityPools/ltm-waiq-*/providers/ltm-waiq-aws` (Google Cloud), with a Null condition so an audience must be named (CLM-WAF-330). Signing and table grants as the AWS role |
+| Job source | The same S3 asset, which now holds the three collectors, the three scan jobs and the shared module `waiq_connector.py`. A test fails if a scan job imports a module the asset leaves out |
+| Scan API | May also start and read builds of the two new projects, and read the federation issuer. Nothing else in IAM |
+
+**What the table holds, in addition.**
+
+| Item | Holds |
+|---|---|
+| `auth#<id>` for Azure | As for AWS, but the tenant hash in place of the account hash, and the app's display name, LTM's issuer and the Azure scan role in place of the external ID and role name |
+| `auth#<id>` for Google Cloud | The organisation hash, the service account's id, LTM's issuer and the Google Cloud scan role |
+| `job#<id>` | Azure: the tenant id and app (client) id. Google Cloud: the organisation id, project number, pool and provider ids and the service account. These identifiers are held on the job item only, deleted when the job ends (two hours at most), so the scan job can sign in |
+| `scan#<id>` | As for AWS, with `access.method` "federated", a keyed hash of the app id or service account, and `accessEndedAt`, when the job signed the CLI out |
+
+**The flow.**
+1. The consultant chooses the cloud (when more than one is in scope and available) and records the authorisation with the tenant id or the organisation id. The service returns a setup script and a teardown script, written for that authorisation.
+2. The client reads the script and runs it: in Azure Cloud Shell as a Global Administrator with elevated access, or in Cloud Shell with `ORGANIZATION_ID` and `PROJECT_ID` set. No secret, password, certificate or key is created. The script prints the ids to send back.
+3. The consultant enters the ids and runs the scan. The service checks the tenant or organisation against the authorisation's hash, and the Google Cloud service account's name, then starts that cloud's build.
+4. The build (`connector-azure.py` or `connector-gcp.py`) gets one token, signs its CLI in within a folder of its own (`az login --service-principal --federated-token`, retried while Entra answers AADSTS70021; or `gcloud auth login --cred-file` with an external account configuration that impersonates the service account), runs the collector with `--connector` and no AWS setting in its environment, signs the CLI out, deletes the folder and the token, checks the scope, signs and stores the bundle and the record, and deletes its job.
+5. The page loads the signed bundle as for AWS, then the receipt and the teardown record ("the client ran the teardown script").
+
+**Tests.**
+- Both scan jobs run end to end against stand-ins for the AWS CLI (the table, KMS and the token) and for the Azure CLI or gcloud, which check the sign-in against the client's trust: LTM's issuer, the scan role as subject and the cloud's audience. The tests check the token request (RS256, 1,800 seconds, the audience, the Regional endpoint), that every collector call was made signed in as the client's identity with no AWS credential in reach, that the sign-in is removed when the job ends, the wrong-scope and refused-trust paths, the retry while a credential propagates, and that nothing identifying reaches the record.
+- The AWS job keeps its 13 tests unchanged after moving to the shared module.
+- The scan API tests cover availability, both setup scripts (checked with `bash -n`, and against the published access files), the checks before a scan, and the real Azure job between the API's writes and reads.
+- The browser test runs the Azure flow with the real API handler behind it, and a second checks that Azure and Google Cloud are not offered while federation is off.
+- The backend checks assert the new projects, roles, token conditions and API grants, with live scans on and off.
+
+**Still to do for W6b.** The first live Azure and Google Cloud scans, against LTM sandbox tenants, once outbound identity federation is on (section 10). They also confirm two things the tests cannot: that the CLIs install from the vendors' repositories on the CodeBuild image, and that the CodeBuild image's AWS CLI has `sts get-web-identity-token` (if it does not, the job stops with "could not get its sign-in token (CliError)", and the build installs a newer AWS CLI). The network allowlist for the scan builds is W6c.

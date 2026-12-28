@@ -175,7 +175,7 @@ for (const cloud of ['azure', 'gcp'] as const) {
     });
 
     it('refuses a job that does not name the identity to sign in as', () => {
-      const r = runScan(cloud, { job: cloud === 'azure' ? { clientId: 'not-a-guid' } : { serviceAccount: 'someone@gmail.com' } });
+      const r = runScan(cloud, { job: cloud === 'azure' ? { clientId: 'not-a-guid' } : { serviceAccount: 'someone@example.com' } });
       expect(record(r).reason).toMatch(/does not name/);
       expect(r.calls.filter(c => c.cli === 'sts get-web-identity-token')).toEqual([]);
     });

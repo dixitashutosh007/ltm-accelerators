@@ -167,7 +167,7 @@ describe('well-architected-iq-scan: a Google Cloud authorisation and its setup s
     const a = await authorised('gcp');
     expect((await startGcp(a, { organizationId: '555' })).body.error).toBe('wrong_organization');
     expect((await startGcp(a, { serviceAccount: 'ltm-waiq-scan-00000000@contoso-security.iam.gserviceaccount.com' })).body.error).toBe('wrong_identity');
-    expect((await startGcp(a, { serviceAccount: 'someone@gmail.com' })).status).toBe(400);
+    expect((await startGcp(a, { serviceAccount: 'someone@example.com' })).status).toBe(400);
     expect((await startGcp(a, { projectNumber: 'my-project' })).status).toBe(400);
     expect((await startAzure(a)).status).toBe(404);
     const r = await startGcp(a);
