@@ -2,10 +2,10 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.7.0",
-    "releaseId": "COSTIQ-2.9.0-PREVIEW",
+    "masterVersion": "9.8.0",
+    "releaseId": "COSTIQ-2.10.0-PREVIEW",
     "releaseStatus": "approved",
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-28",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
     "methodologyOwner": "Infrastructure Technology Advisory",
@@ -9520,32 +9520,32 @@
     {
       "id": "ADP-109",
       "section": "Cloud & SaaS Economics",
-      "prompt": "What share of cloud spend can be assigned to an owning team, product or service through tags, accounts or projects, and how is spend that cannot be assigned handled?",
-      "intent": "Cloud cost that cannot be assigned to an owner cannot be managed or charged back. Closes the Allocation gap of the coverage review.",
+      "prompt": "What share of cloud spend can be assigned to an owning team, product or service, through tags, accounts, projects or agreed rules for splitting shared costs?",
+      "intent": "Cloud cost that cannot be assigned to an owner cannot be managed or charged back. Closes the Allocation gap of the coverage review. Its levels are those FinOps IQ uses (methodology 9.8.0), so the two tools rate a client the same way.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches how this works today, not the intended future state.",
       "required": false,
       "adaptiveTrigger": null,
       "costDimension": "Cloud Economics",
       "valueDimension": null,
-      "evidenceImplication": "Validate with: the tagging or account policy, the share of spend assigned in the latest month, and how unassigned spend is reported.",
+      "evidenceImplication": "Validate with: the share of spend assigned in the latest month, the tagging or account policy, and the rules for splitting shared costs.",
       "findingImplication": "Cloud cost allocation",
       "options": [
         {
           "id": "GT90",
-          "label": "More than 90% is assigned; unassigned spend is reported and fixed each month."
+          "label": "More than 90% of cloud spend is assigned to an owner."
         },
         {
-          "id": "70_90",
-          "label": "70% to 90% is assigned; unassigned spend is reported but not always fixed."
+          "id": "85_90",
+          "label": "85% to 90% is assigned."
         },
         {
-          "id": "40_70",
-          "label": "40% to 70% is assigned; the rest sits in shared or untagged spend."
+          "id": "70_85",
+          "label": "70% to 85% is assigned."
         },
         {
-          "id": "LT40",
-          "label": "Under 40% is assigned; most cloud spend is seen only by account or invoice."
+          "id": "LT70",
+          "label": "Under 70% is assigned."
         },
         {
           "id": "NOT_MEASURED",
@@ -9562,20 +9562,20 @@
         ],
         "defaultMap": {
           "GT90": 100,
-          "70_90": 80,
-          "40_70": 60,
-          "LT40": 40,
+          "85_90": 80,
+          "70_85": 60,
+          "LT70": 40,
           "NOT_MEASURED": 20,
           "UNKNOWN": 20
         },
         "weightTier": "important",
-        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 9.7.0 (23 Dec 2026, coverage), drafted from the coverage review (COVERAGE-REVIEW-9.5.md, C3) and accepted as drafted by the product owner. The topic follows a FinOps Framework capability (Allocation); the answer levels and thresholds are LTM's and are not taken from the framework."
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at 20 under the equal model; under Gravitas an unknown answer on this non-critical question is left out of the score. Methodology 9.8.0 (28 Dec 2026): the levels follow FinOps IQ threshold THR-FIN-01 (more than 90 / 85 to 90 / below 85%, adapted from the FinOps Foundation sample goals), by the product owner's decision to align the two tools; Cost IQ keeps this one question and FinOps IQ keeps the depth (BOUNDARY.md). FinOps IQ treats everything below 85% as one level; Cost IQ splits it at 70%, the lowest published sample goal. The scores per level are an LTM convention."
       },
       "active": true,
-      "version": 1,
+      "version": 2,
       "findingIds": [],
       "recommendationIds": [],
-      "questionDesignVersion": "9.7",
+      "questionDesignVersion": "9.8",
       "answerGuidance": "Answer for the public cloud estate in scope as it is run today.",
       "applicableWhen": {
         "questionId": "CORE-01",
@@ -9589,7 +9589,7 @@
       "id": "ADP-110",
       "section": "Cloud & SaaS Economics",
       "prompt": "How are unexpected rises in cloud cost found and handled?",
-      "intent": "Late detection lets an unexpected rise run for weeks. Closes the Anomaly Management gap of the coverage review.",
+      "intent": "Late detection lets an unexpected rise run for weeks. Closes the Anomaly Management gap of the coverage review. Its levels are those FinOps IQ uses (methodology 9.8.0), so the two tools rate a client the same way.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches how this works today, not the intended future state.",
       "required": false,
@@ -9600,20 +9600,20 @@
       "findingImplication": "Cloud cost anomalies",
       "options": [
         {
-          "id": "AUTOMATED",
-          "label": "Automated alerts by service or team flag unexpected rises within a day or two; owners investigate and record the cause."
+          "id": "AUTOMATED_ALL",
+          "label": "Automated detection covers all accounts; alerts go to the owning team and are looked at within one business day."
         },
         {
-          "id": "REVIEWED",
-          "label": "Spend is reviewed weekly or monthly against forecast, and unusual rises are investigated."
+          "id": "AUTOMATED_MAJOR",
+          "label": "Automated detection covers the major accounts, and alerts are reviewed at least weekly."
+        },
+        {
+          "id": "STATIC_ALERTS",
+          "label": "Only fixed budget or threshold alerts are set."
         },
         {
           "id": "INVOICE",
-          "label": "Unexpected rises are usually found when the monthly invoice arrives."
-        },
-        {
-          "id": "LATE",
-          "label": "Rises are often found only at quarter end or in the budget review."
+          "label": "Unexpected rises are usually found when the invoice arrives."
         },
         {
           "id": "NONE",
@@ -9629,21 +9629,21 @@
           "COST-03"
         ],
         "defaultMap": {
-          "AUTOMATED": 100,
-          "REVIEWED": 80,
-          "INVOICE": 60,
-          "LATE": 40,
+          "AUTOMATED_ALL": 100,
+          "AUTOMATED_MAJOR": 80,
+          "STATIC_ALERTS": 60,
+          "INVOICE": 40,
           "NONE": 20,
           "UNKNOWN": 20
         },
         "weightTier": "supporting",
-        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 9.7.0 (23 Dec 2026, coverage), drafted from the coverage review (COVERAGE-REVIEW-9.5.md, C3) and accepted as drafted by the product owner. The topic follows a FinOps Framework capability (Anomaly Management); the answer levels and thresholds are LTM's and are not taken from the framework."
+        "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at 20 under the equal model; under Gravitas an unknown answer on this non-critical question is left out of the score. Methodology 9.8.0 (28 Dec 2026): the levels follow FinOps IQ threshold THR-FIN-06 (an LTM heuristic, not a published benchmark), by the product owner's decision to align the two tools; Cost IQ keeps this one question and FinOps IQ keeps the depth (BOUNDARY.md). No routine check is added below \"found on the invoice\". The scores per level are an LTM convention."
       },
       "active": true,
-      "version": 1,
+      "version": 2,
       "findingIds": [],
       "recommendationIds": [],
-      "questionDesignVersion": "9.7",
+      "questionDesignVersion": "9.8",
       "answerGuidance": "Answer for the public cloud estate in scope as it is run today.",
       "applicableWhen": {
         "questionId": "CORE-01",
@@ -11524,7 +11524,7 @@
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.7.0 (23 Dec 2026, coverage): Platform & Data is a default focus area; ADP-62, ADP-59, ADP-45, ADP-102, ADP-67 and ADP-82 are critical, on the critical curve, so every dimension has a critical question; ADP-109 (cloud cost allocation) and ADP-110 (unexpected cloud cost rises) added; ADP-23, CORE-44, ADP-38 and ADP-29 retired, ADP-108 replaces ADP-29, and ADP-06 and ADP-11 raise findings without scoring. Decided by the product owner from COVERAGE-PROPOSAL-9.7.0.md.",
+    "lastChange": "9.8.0 (28 Dec 2026, FinOps IQ alignment): ADP-109 and ADP-110 use the levels FinOps IQ uses, by the product owner's decision of 28 Dec 2026. ADP-109 follows THR-FIN-01 (more than 90 / 85 to 90 / 70 to 85 / under 70%) and asks about the share alone, including agreed rules for splitting shared costs. ADP-110 follows THR-FIN-06 (automated on all accounts and looked at within one business day / automated on major accounts and reviewed weekly / fixed budget alerts only / found on the invoice / no routine check). Answer IDs whose meaning changed are new; a draft holding an old one has that answer removed on resume, in the open. Nothing else changes. Previous: 9.7.0 (23 Dec 2026, coverage): Platform & Data is a default focus area; ADP-62, ADP-59, ADP-45, ADP-102, ADP-67 and ADP-82 are critical, on the critical curve, so every dimension has a critical question; ADP-109 (cloud cost allocation) and ADP-110 (unexpected cloud cost rises) added; ADP-23, CORE-44, ADP-38 and ADP-29 retired, ADP-108 replaces ADP-29, and ADP-06 and ADP-11 raise findings without scoring. Decided by the product owner from COVERAGE-PROPOSAL-9.7.0.md.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",

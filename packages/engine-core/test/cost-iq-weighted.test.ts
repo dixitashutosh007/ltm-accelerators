@@ -64,7 +64,7 @@ describe('Cost IQ 9.0.0: the weighted model as configured', () => {
       expect(m.factor, m.id).toBeLessThanOrEqual(1.5);
       for (const id of m.questions) expect(Q.get(id)?.scoring?.weightTier, `${m.id} ${id}`).toBeTruthy();
     }
-    expect(cfg.manifest).toMatchObject({ masterVersion: '9.7.0', releaseId: 'COSTIQ-2.9.0-PREVIEW' });
+    expect(cfg.manifest).toMatchObject({ masterVersion: '9.8.0', releaseId: 'COSTIQ-2.10.0-PREVIEW' });
   });
 
   // 104 from 9.7.0: four scored questions retired, ADP-06 and ADP-11 raise findings without scoring, three questions added.
