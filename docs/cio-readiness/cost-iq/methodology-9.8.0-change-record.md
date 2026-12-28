@@ -68,3 +68,6 @@ Claude-run, local, on the branch:
 - `check:repo`, `validate:costiq`, `test:costiq`, `test:reports`, `check:backend` and `check:costiq-report-links`.
 
 GitHub Actions CI runs on the pull request. There is no deployment or production check before approval and merge.
+
+## 8. After merge (28 Dec 2026)
+Pull request 185 merged on 28 Dec 2026 (merge commit `bcc44f3`), and CI on `main` passed. The owner ran the production smoke test that day and reported it passed. The live page matched `main` at `bcc44f3`. See `RELEASE-DECISION.md`.
