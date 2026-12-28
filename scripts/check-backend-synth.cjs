@@ -300,6 +300,46 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
     const verifiers = everyGrant.filter(({ st }) => actionsOf(st).includes('kms:GetPublicKey'));
     check(verifiers.length === 2 && verifiers.every(v => /evaluatewellarchitectediq|wellarchitectediqreport/.test(v.roles)), 'only scoring and reports may read the connector public key');
     check(withKey.length === 3 && ['evaluatewellarchitectediq', 'wellarchitectediqreport', 'wellarchitectediqscan'].every(n => withKey.some(f => f.id.toLowerCase().startsWith(n))), `the connector key reaches ${withKey.map(f => f.id).join(', ')}`);
+    // W6c-3 (W6C-REVIEW V27): the scan builds run in private subnets of their own VPC, with HTTPS and DNS out only, LTM's
+    // services through endpoints, one NAT gateway, and a DNS Firewall that answers only the allowed domains.
+    const vpcs = resources.filter(r => r.Type === 'AWS::EC2::VPC');
+    check(vpcs.length === 1, `expected one scan VPC, found ${vpcs.length}`);
+    check(resources.filter(r => r.Type === 'AWS::EC2::NatGateway').length === 1, 'the scan VPC should have one NAT gateway');
+    const sgIds = new Set();
+    for (const p of projects) {
+      const vc = p.Properties.VpcConfig || {};
+      check(!!vc.VpcId && [].concat(vc.Subnets || []).length >= 2 && [].concat(vc.SecurityGroupIds || []).length === 1, `${p.id} does not run in the scan VPC's private subnets`);
+      for (const g of [].concat(vc.SecurityGroupIds || [])) sgIds.add(g?.['Fn::GetAtt']?.[0]);
+      for (const sn of [].concat(vc.Subnets || [])) {
+        const subnet = resources.find(r => r.Type === 'AWS::EC2::Subnet' && r.id === sn?.Ref);
+        check(subnet?.Properties.MapPublicIpOnLaunch !== true, `${p.id} runs in a public subnet`);
+      }
+    }
+    check(sgIds.size === 1, 'the three scan jobs should share one security group');
+    const sg = resources.find(r => r.Type === 'AWS::EC2::SecurityGroup' && sgIds.has(r.id));
+    const egress = [].concat(sg?.Properties.SecurityGroupEgress || []);
+    check(!(sg?.Properties.SecurityGroupIngress || []).length && egress.length === 3
+      && egress.some(e => e.CidrIp === '0.0.0.0/0' && e.IpProtocol === 'tcp' && e.FromPort === 443 && e.ToPort === 443)
+      && egress.filter(e => e.CidrIp !== '0.0.0.0/0' && e.FromPort === 53 && e.ToPort === 53).length === 2,
+      'the scan builds may send only HTTPS out, and DNS to the VPC resolver, and receive nothing');
+    const endpoints = resources.filter(r => r.Type === 'AWS::EC2::VPCEndpoint').map(r => JSON.stringify(r.Properties.ServiceName));
+    for (const svc of ['sts', 'kms', 'logs', 's3', 'dynamodb']) check(endpoints.some(e => new RegExp(`\\.${svc}["\\\\]`).test(e)), `the scan VPC has no ${svc} endpoint`);
+    const groups = resources.filter(r => r.Type === 'AWS::Route53Resolver::FirewallRuleGroup');
+    check(groups.length === 1, 'expected one DNS Firewall rule group for the scan VPC');
+    const rules = [].concat(groups[0]?.Properties.FirewallRules || []).sort((a, b) => a.Priority - b.Priority);
+    const listOf = rule => resources.find(r => r.Type === 'AWS::Route53Resolver::FirewallDomainList' && r.id === rule?.FirewallDomainListId?.['Fn::GetAtt']?.[0]);
+    const allowed = [].concat(listOf(rules[0])?.Properties.Domains || []);
+    const catchAll = rules[rules.length - 1];
+    const blocking = process.env.LTM_WAIQ_DNS_FIREWALL === 'block';
+    check(rules.length === 2 && rules[0].Action === 'ALLOW' && JSON.stringify(listOf(catchAll)?.Properties.Domains) === '["*"]'
+      && catchAll.Action === (blocking ? 'BLOCK' : 'ALERT') && (!blocking || catchAll.BlockResponse === 'NXDOMAIN'),
+      `the DNS Firewall must allow the list, then ${blocking ? 'block' : 'alert on'} every other domain`);
+    for (const d of ['*.amazonaws.com', 'login.microsoftonline.com', 'management.azure.com', 'graph.microsoft.com', 'sts.googleapis.com', 'iamcredentials.googleapis.com', 'cloudasset.googleapis.com'])
+      check(allowed.includes(d), `the DNS Firewall allow list lacks ${d}`);
+    check(!allowed.includes('*') && !allowed.includes('*.com') && !allowed.includes('*.googleapis.com') && !allowed.includes('*.windows.net'), 'the DNS Firewall allow list is too wide');
+    const assoc = resources.filter(r => r.Type === 'AWS::Route53Resolver::FirewallRuleGroupAssociation');
+    check(assoc.length === 1 && assoc[0].Properties.VpcId?.Ref === vpcs[0]?.id && assoc[0].Properties.FirewallRuleGroupId?.['Fn::GetAtt']?.[0] === groups[0]?.id, 'the DNS Firewall is not associated with the scan VPC');
+    check(resources.some(r => r.Type === 'AWS::Route53Resolver::ResolverQueryLoggingConfigAssociation' && r.Properties.ResourceId?.Ref === vpcs[0]?.id), 'the scan VPC has no DNS query log');
     const table = scanTables[0];
     check(scanTables.length === 1 && table.Properties.TimeToLiveSpecification?.AttributeName === 'expiresAt' && table.Properties.TimeToLiveSpecification?.Enabled === true
       && table.Properties.DeletionProtectionEnabled === true && table.DeletionPolicy === 'Retain' && table.Properties.PointInTimeRecoverySpecification?.PointInTimeRecoveryEnabled === true

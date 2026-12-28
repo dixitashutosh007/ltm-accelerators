@@ -12,6 +12,8 @@ import { Function as LambdaFunction, type IFunction } from 'aws-cdk-lib/aws-lamb
 import { Table, AttributeType, BillingMode } from 'aws-cdk-lib/aws-dynamodb';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
+import { Vpc, SubnetType, SecurityGroup, Peer, Port, GatewayVpcEndpointAwsService, InterfaceVpcEndpointAwsService } from 'aws-cdk-lib/aws-ec2';
+import { CfnFirewallDomainList, CfnFirewallRuleGroup, CfnFirewallRuleGroupAssociation, CfnResolverQueryLoggingConfig, CfnResolverQueryLoggingConfigAssociation } from 'aws-cdk-lib/aws-route53resolver';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { evaluateFinOpsIqFunction } from './functions/evaluate-finops-iq/resource';
@@ -41,7 +43,7 @@ import { wellArchitectedIqScanFunction } from './functions/well-architected-iq-s
 import {
   ADMIN_GROUP, API_GATEWAY_CORS_ORIGINS, API_BURST_LIMIT, API_RATE_LIMIT, KEEP_LEGACY_API,
   REGION, REPORTS_BUCKET, SUPER_ADMIN_EMAILS, SIGNUP_ALLOWED_DOMAINS, SIGNUP_ALLOWED_EMAILS, PROTECTED_DOMAINS,
-  COST_IQ_RELEASE_ENVIRONMENT, COST_IQ_DRAFT_RELEASE_USERS, COST_IQ_CLIENT_EDITIONS, WAIQ_LIVE_SCANS
+  COST_IQ_RELEASE_ENVIRONMENT, COST_IQ_DRAFT_RELEASE_USERS, COST_IQ_CLIENT_EDITIONS, WAIQ_LIVE_SCANS, WAIQ_DNS_FIREWALL_BLOCK
 } from './config';
 
 export const backend = defineBackend({
@@ -406,6 +408,64 @@ if (WAIQ_LIVE_SCANS) {
     path: fileURLToPath(new URL('../Accelerators/assets/well-architected-iq/collectors', import.meta.url)),
     exclude: ['*', '!collect-aws.py', '!connector-aws.py', '!collect-azure.py', '!connector-azure.py', '!collect-gcp.py', '!connector-gcp.py', '!waiq_connector.py']
   });
+  // The scan builds' network (W6c-3, W6C-REVIEW V27). The builds run in private subnets of their own VPC. They reach
+  // LTM's own AWS services through endpoints (S3 and DynamoDB gateway endpoints; STS, KMS and CloudWatch Logs interface
+  // endpoints), and everything else through one NAT gateway, on HTTPS only. Route 53 Resolver DNS Firewall answers only
+  // the domains the three jobs need: the client's AWS endpoints, the Azure and Google Cloud sign-in and API hosts, and the
+  // package hosts the federated builds install their CLIs from. Anything else is logged (ALERT) until the sandbox scans
+  // have confirmed the list, then refused (LTM_WAIQ_DNS_FIREWALL=block). DNS Firewall filters names, not addresses: a
+  // process that connects straight to an IP address passes it, so the main control stays that the build holds only the
+  // client's read-only sign-in.
+  const scanVpc = new Vpc(scanStack, 'WaiqScanVpc', {
+    maxAzs: 2,
+    natGateways: 1,
+    subnetConfiguration: [
+      { name: 'nat', subnetType: SubnetType.PUBLIC, cidrMask: 28 },
+      { name: 'scan', subnetType: SubnetType.PRIVATE_WITH_EGRESS, cidrMask: 24 }
+    ],
+    gatewayEndpoints: { S3: { service: GatewayVpcEndpointAwsService.S3 }, DynamoDB: { service: GatewayVpcEndpointAwsService.DYNAMODB } }
+  });
+  const scanSg = new SecurityGroup(scanStack, 'WaiqScanBuilds', { vpc: scanVpc, allowAllOutbound: false, description: 'LTM Well-Architected IQ scan builds: HTTPS and DNS out, nothing in' });
+  scanSg.addEgressRule(Peer.anyIpv4(), Port.tcp(443), 'HTTPS to the endpoints and, through the NAT gateway, the allowed hosts');
+  scanSg.addEgressRule(Peer.ipv4(scanVpc.vpcCidrBlock), Port.udp(53), 'DNS to the VPC resolver');
+  scanSg.addEgressRule(Peer.ipv4(scanVpc.vpcCidrBlock), Port.tcp(53), 'DNS to the VPC resolver');
+  const endpointSg = new SecurityGroup(scanStack, 'WaiqScanEndpoints', { vpc: scanVpc, allowAllOutbound: false, description: 'LTM Well-Architected IQ scan endpoints: HTTPS from the scan builds only' });
+  endpointSg.addIngressRule(scanSg, Port.tcp(443), 'HTTPS from the scan builds');
+  for (const [id, service] of [['Sts', InterfaceVpcEndpointAwsService.STS], ['Kms', InterfaceVpcEndpointAwsService.KMS], ['Logs', InterfaceVpcEndpointAwsService.CLOUDWATCH_LOGS]] as const)
+    scanVpc.addInterfaceEndpoint(`WaiqScan${id}Endpoint`, { service, privateDnsEnabled: true, open: false, securityGroups: [endpointSg], subnets: { subnetType: SubnetType.PRIVATE_WITH_EGRESS } });
+  const ALLOWED_DOMAINS = [
+    // AWS: LTM's own services and the client's regional endpoints (the AWS collector reads every enabled Region), and
+    // the Amazon Linux 2023 package repositories, which are served from S3.
+    '*.amazonaws.com', '*.api.aws', 'cdn.amazonlinux.com',
+    // Azure: Entra sign-in, Azure Resource Manager, Microsoft Graph; the Azure CLI package and its Resource Graph extension.
+    'login.microsoftonline.com', 'management.azure.com', 'graph.microsoft.com', 'packages.microsoft.com', 'aka.ms', 'azcliextensionsync.blob.core.windows.net',
+    // Google Cloud: token exchange and impersonation, and the APIs collect-gcp.py calls; the gcloud package repository.
+    'sts.googleapis.com', 'iamcredentials.googleapis.com', 'oauth2.googleapis.com', 'www.googleapis.com', 'cloudresourcemanager.googleapis.com',
+    'orgpolicy.googleapis.com', 'cloudasset.googleapis.com', 'compute.googleapis.com', 'sqladmin.googleapis.com', 'iam.googleapis.com',
+    'secretmanager.googleapis.com', 'logging.googleapis.com', 'monitoring.googleapis.com', 'cloudkms.googleapis.com', 'container.googleapis.com',
+    'cloudbilling.googleapis.com', 'billingbudgets.googleapis.com', 'packages.cloud.google.com'
+  ];
+  const allowList = new CfnFirewallDomainList(scanStack, 'WaiqScanAllowedDomains', { name: 'ltm-waiq-scan-allowed', domains: ALLOWED_DOMAINS });
+  const everything = new CfnFirewallDomainList(scanStack, 'WaiqScanEveryDomain', { name: 'ltm-waiq-scan-everything', domains: ['*'] });
+  const firewall = new CfnFirewallRuleGroup(scanStack, 'WaiqScanDnsFirewall', {
+    name: 'ltm-waiq-scan',
+    firewallRules: [
+      // A provider's host often answers with a CNAME to its CDN or traffic manager: the allowed name is trusted, not its chain.
+      { priority: 100, firewallDomainListId: allowList.attrId, action: 'ALLOW', firewallDomainRedirectionAction: 'TRUST_REDIRECTION_DOMAIN' },
+      WAIQ_DNS_FIREWALL_BLOCK
+        ? { priority: 200, firewallDomainListId: everything.attrId, action: 'BLOCK', blockResponse: 'NXDOMAIN' }
+        : { priority: 200, firewallDomainListId: everything.attrId, action: 'ALERT' }
+    ]
+  });
+  new CfnFirewallRuleGroupAssociation(scanStack, 'WaiqScanDnsFirewallAssociation', {
+    firewallRuleGroupId: firewall.attrId, vpcId: scanVpc.vpcId, priority: 101, name: 'ltm-waiq-scan', mutationProtection: 'DISABLED'
+  });
+  // The resolver's query log, where the ALERT rule's matches show which names the list is missing.
+  const dnsLogs = new LogGroup(scanStack, 'WaiqScanDnsQueries', { retention: RetentionDays.THREE_MONTHS, removalPolicy: RemovalPolicy.RETAIN });
+  const queryLog = new CfnResolverQueryLoggingConfig(scanStack, 'WaiqScanDnsQueryLog', { name: 'ltm-waiq-scan', destinationArn: dnsLogs.logGroupArn });
+  new CfnResolverQueryLoggingConfigAssociation(scanStack, 'WaiqScanDnsQueryLogAssociation', { resolverQueryLogConfigId: queryLog.attrId, resourceId: scanVpc.vpcId });
+  const inVpc = { vpc: scanVpc, subnetSelection: { subnetType: SubnetType.PRIVATE_WITH_EGRESS }, securityGroups: [scanSg] };
+
   // Each project has a fixed name, so each scan role's trust can name the one project that may use it (W6c V14; CLM-WAF-356).
   const scanRegion = Stack.of(scanStack).region;
   const projectNames = { aws: `${Stack.of(scanStack).stackName}-waiq-aws-scan`, azure: `${Stack.of(scanStack).stackName}-waiq-azure-scan`, gcp: `${Stack.of(scanStack).stackName}-waiq-gcp-scan` };
@@ -432,6 +492,7 @@ if (WAIQ_LIVE_SCANS) {
     role: scanRole,
     source: Source.s3({ bucket: jobSource.bucket, path: jobSource.s3ObjectKey }),
     environment: { buildImage: LinuxBuildImage.AMAZON_LINUX_2023_5, computeType: ComputeType.SMALL, privileged: false },
+    ...inVpc,
     environmentVariables: { WAIQ_TABLE: { value: scanTable.tableName }, WAIQ_SIGNING_KEY_ARN: { value: signingKey.keyArn } },
     buildSpec: BuildSpec.fromObject({ version: '0.2', phases: { build: { commands: ['python3 connector-aws.py'] } } }),
     timeout: Duration.minutes(30),
@@ -489,6 +550,7 @@ if (WAIQ_LIVE_SCANS) {
       role,
       source: Source.s3({ bucket: jobSource.bucket, path: jobSource.s3ObjectKey }),
       environment: { buildImage: LinuxBuildImage.AMAZON_LINUX_2023_5, computeType: ComputeType.SMALL, privileged: false },
+      ...inVpc,
       environmentVariables: { WAIQ_TABLE: { value: scanTable.tableName }, WAIQ_SIGNING_KEY_ARN: { value: signingKey.keyArn }, ...(cloud === 'gcp' ? { CLOUDSDK_SKIP_PY_COMPILATION: { value: '1' } } : {}) },
       buildSpec: BuildSpec.fromObject({ version: '0.2', phases: { install: { commands: [...install[cloud]] }, build: { commands: [`python3 connector-${cloud}.py`] } } }),
       // Install, up to 15 minutes of sign-in and assignment waits, and the collector's 25 (W6c V13).
