@@ -103,6 +103,8 @@ Results saved under 9.0.0 name no method and keep their wording; banks before 9.
 
 **Coverage release (methodology 9.7.0, release 2.9.0 approved 25 Dec 2026).** From `COVERAGE-PROPOSAL-9.7.0.md`: Platform & Data is a default area, every dimension has a critical question (full critical curve), two cloud questions are added (cost allocation and unexpected cost rises), four overlapping questions are retired and two no longer score. Scores change. See `methodology-9.7.0-change-record.md`.
 
+**FinOps IQ alignment (methodology 9.8.0, release 2.10.0 approved 28 Dec 2026).** ADP-109 and ADP-110 use FinOps IQ's levels (THR-FIN-01, THR-FIN-06); answer IDs whose meaning changed are new, and a resumed draft drops an answer that is no longer an option, naming it. See `methodology-9.8.0-change-record.md`.
+
 ## 6. Step 4: every released bank archived automatically (done; engine 11.2.0)
 
 - **What each assessment records.** It already recorded what it needs. Each stored calculation names the methodology version (questions, answers and scoring, which are one bank since step 1), the engine version (which covers the report code) and the other component versions (`versions` and `completion` on the calculation).

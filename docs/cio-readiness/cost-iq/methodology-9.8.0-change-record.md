@@ -3,7 +3,9 @@
 **Date:** 28 Dec 2026. **Decided by:** the product owner ("Align both", 28 Dec 2026), on the overlap the 9.7.0 advisory review found (`ADVISORY-REVIEW-9.7.0.md`, point 1; `methodology-9.7.0-change-record.md`, section 7). This is LTM-internal work; no practice-lead validation is recorded.
 
 ## 1. Release status
-**Release:** `COSTIQ-2.10.0-PREVIEW`, status `DRAFT_PENDING_PRACTICE_LEAD`. Production serves it only to pilot users (`COST_IQ_DRAFT_RELEASE_USERS`) until the product owner records the release decision. As a governed change, it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
+**Release:** `COSTIQ-2.10.0-PREVIEW`, status `APPROVED` (product owner, 28 Dec 2026).
+
+**Approved by the product owner on 28 Dec 2026** ("Approve release 2.10.0"): Sales Preview, consultant-led use, as for 2.0.0 to 2.9.0. The manifest records the approver as "Product owner"; no individual is named. No practice-lead validation is recorded, and the owner accepted that risk (`RELEASE-DECISION.md`). The approved 9.8.0 bank was archived by the build (`archive/master-9.8.0.json`, sha256 pinned in `cost-iq-bank-archive.test.ts`). As a governed change, it needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request.
 
 ## 2. Versions
 | Component | 2.9.0 release | 2.10.0 release |

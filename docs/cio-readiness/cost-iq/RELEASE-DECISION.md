@@ -1,5 +1,24 @@
 # Cost IQ release decision
 
+## COSTIQ-2.10.0-PREVIEW (28 Dec 2026)
+**Release label:** `COSTIQ-2.10.0-PREVIEW`, status `APPROVED`. It uses methodology `9.8.0` (FinOps IQ alignment), calibration `7.6.0`, gates `7.1.0`, consultant inputs `1.3.0` and engine `11.5.0`, and has 142 questions and 18 dimensions. It replaces `COSTIQ-2.9.0-PREVIEW` (methodology `9.7.0`).
+
+**Classification:** Sales Preview, for consultant-led use, as for 2.0.0 to 2.9.0. No new release status is added.
+
+**Authority:** the product owner, by the decision "Approve release 2.10.0" of 28 Dec 2026. The manifest records the approver as "Product owner"; no individual is named.
+
+**Approval and validation, stated separately:**
+- **Product-owner approval:** recorded (this decision).
+- **Practice-lead methodology validation:** not recorded. This covers methodology `9.8.0`, including the new levels of ADP-109 and ADP-110. The 9.7.0 advisory review is AI advice, not validation. Nothing may describe Cost IQ as validated by a practice lead.
+
+**Accepted risk:** the product owner releases methodology 9.8.0 without a recorded practice-lead methodology validation, and accepts that risk. ADP-110's levels follow FinOps IQ's THR-FIN-06, an LTM heuristic, not a published benchmark.
+
+**Conditions of use:** the conditions of COSTIQ-2.0.0-PREVIEW below, with their amendments of 15, 17 and 23 Dec 2026, apply unchanged.
+
+**What changes:** the full record is `methodology-9.8.0-change-record.md`. ADP-109 and ADP-110 use FinOps IQ's levels, and `BOUNDARY.md` records the exception to the decision of 3 Nov 2026. Answer IDs whose meaning changed are new: the engine refuses an old one by name, and a resumed draft removes it and names the question. An assessment completed under 9.7.0 keeps its released result. The reference clients' scores do not change. The approved 9.8.0 bank is archived automatically.
+
+**Governance:** governed files (bank, archive, lock, manifest). The change needs the owner's `COSTIQ-ADVISORY-REVIEW` and `COSTIQ-OWNER-DECISION` comments on its pull request. Assurance level: owner-approved, AI-advised; not independently reviewed.
+
 ## COSTIQ-2.9.0-PREVIEW (25 Dec 2026)
 **Release label:** `COSTIQ-2.9.0-PREVIEW`, status `APPROVED`. It uses methodology `9.7.0` (coverage), calibration `7.6.0`, gates `7.1.0`, consultant inputs `1.3.0` and engine `11.5.0`, and has 142 questions and 18 dimensions. It replaces `COSTIQ-2.8.0-PREVIEW` (methodology `9.6.0`).
 
