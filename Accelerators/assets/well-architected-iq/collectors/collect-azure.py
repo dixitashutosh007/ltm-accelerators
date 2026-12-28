@@ -31,7 +31,7 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-azure", "version": "0.3.0", "rulesVersion": "0.5.0"}
+COLLECTOR = {"name": "waiq-collect-azure", "version": "0.4.0", "rulesVersion": "0.5.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "show", "query", "get")
 DENIED = {"AuthorizationFailed", "Forbidden", "Authorization_RequestDenied", "AccessDenied", "InsufficientAccountPermissions",
@@ -551,6 +551,9 @@ def main(argv=None):
     ap.add_argument("--engagement-key", help="the key the LTM consultant gave you; it links this file to the review without revealing the scope id")
     ap.add_argument("--dry-run", action="store_true", help="list every call and query it would make, then stop without calling Azure")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
+    # LTM's live connector (W6b) runs this same script and labels its bundle; the scan job then signs it. A bundle labelled
+    # this way without LTM's signature is refused by the server, so the option gives a client nothing.
+    ap.add_argument("--connector", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     # Tag keys go into a query, so only plain characters are kept.
     tags = [t for t in (re.sub(r"[^a-z0-9_.-]", "", t.strip().lower()) for t in a.owner_tags.split(",")) if t]
@@ -599,7 +602,7 @@ def main(argv=None):
     billing = grant([s["status"] for s in signals if s["rule"] in BILLING])
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
-        "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "azure",
+        "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "connector" if a.connector else "client", "cloud": "azure",
         "scope": {"kind": "tenant", "hash": scope_hash(tenant, a.engagement_key), "regions": locations},
         "permissions": {"base": base, "billing": billing},
         "signals": signals,

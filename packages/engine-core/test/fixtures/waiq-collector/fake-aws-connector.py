@@ -8,6 +8,7 @@ to fake-aws.py, which answers from WAIQ_FIXTURE.
 
 WAIQ_DDB      the scan table: a JSON file {"table": name, "items": {pk: DynamoDB-typed item}}
 WAIQ_STS      JSON {"externalId": "...", "withoutExternalId": false, "refuse": false, "expiration": "...Z"}
+WAIQ_WIT      JSON {"refuse": false}: sts get-web-identity-token (W6b), with WAIQ_ISSUER and WAIQ_SCAN_ROLE as iss and sub
 WAIQ_KMS_PEM  the private key standing in for LTM's KMS key; WAIQ_KMS_KEY_ID its key ARN
 """
 import json, os, subprocess, sys
@@ -57,7 +58,7 @@ def reply(obj):
 
 
 o = opts(rest)
-if service not in ("dynamodb", "kms") and (service, op) != ("sts", "assume-role"):
+if service not in ("dynamodb", "kms") and (service, op) not in (("sts", "assume-role"), ("sts", "get-web-identity-token")):
     # The collector's own calls: log the identity, then answer as the collector tests do.
     with open(os.environ["WAIQ_CALLLOG"], "a") as f:
         f.write(json.dumps({"cli": "%s %s" % (service, op), "identity": identity(), "containerCredentials": "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI" in os.environ}) + "\n")
@@ -65,7 +66,10 @@ if service not in ("dynamodb", "kms") and (service, op) != ("sts", "assume-role"
     sys.exit(subprocess.run([sys.executable, os.path.join(HERE, "fake-aws.py")] + argv, env=env).returncode)
 
 logged = {"cli": "%s %s" % (service, op), "identity": identity(), "containerCredentials": "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI" in os.environ}
-if service == "sts":
+if (service, op) == ("sts", "get-web-identity-token"):
+    logged.update({"audience": o.get("audience"), "signingAlgorithm": o.get("signing-algorithm"), "durationSeconds": o.get("duration-seconds"),
+                   "region": o.get("region"), "endpoint": o.get("endpoint-url")})
+elif service == "sts":
     logged["externalId"] = o.get("external-id")
     logged["durationSeconds"] = o.get("duration-seconds")
     logged["sessionName"] = o.get("role-session-name")
@@ -83,6 +87,17 @@ if (service, op) == ("sts", "assume-role"):
     reply({"Credentials": {"AccessKeyId": "ASIACLIENTEXAMPLE", "SecretAccessKey": "client-secret", "SessionToken": "client-token",
                            "Expiration": cfg.get("expiration", "2026-12-20T10:00:00+00:00")},
            "AssumedRoleUser": {"AssumedRoleId": "AROAEXAMPLE:" + o.get("role-session-name", ""), "Arn": "arn:aws:sts::123456789012:assumed-role/x/y"}})
+
+if (service, op) == ("sts", "get-web-identity-token"):
+    # Outbound identity federation (W6b): an unsigned stand-in JWT with the claims AWS STS puts in a real one.
+    import base64, datetime
+    if json.loads(os.environ.get("WAIQ_WIT", "{}")).get("refuse"):
+        fail("OutboundWebIdentityFederationDisabledException")
+    t0 = datetime.datetime.strptime(os.environ["WAIQ_NOW"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    iat = int(t0.timestamp())
+    claims = {"iss": os.environ["WAIQ_ISSUER"], "aud": o["audience"], "sub": os.environ["WAIQ_SCAN_ROLE"], "iat": iat, "exp": iat + int(o.get("duration-seconds", "300"))}
+    enc = lambda x: base64.urlsafe_b64encode(json.dumps(x).encode()).decode().rstrip("=")
+    reply({"WebIdentityToken": "%s.%s.c2ln" % (enc({"alg": o.get("signing-algorithm"), "typ": "JWT"}), enc(claims)), "Expiration": iat + int(o.get("duration-seconds", "300"))})
 
 if (service, op) == ("kms", "sign"):
     if o.get("key-id") != os.environ["WAIQ_KMS_KEY_ID"] or o.get("message-type") != "RAW" or o.get("signing-algorithm") != "ECDSA_SHA_256":
