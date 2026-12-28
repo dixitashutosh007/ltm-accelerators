@@ -218,3 +218,36 @@ Taken under W-D20 while building the AWS connector. Each provider statement is a
 - The backend checks assert each IAM grant above, so a wider grant fails CI.
 
 **Still to do for W6a.** The first live scan, against LTM's AWS sandbox with live scans switched on (section 10), which also completes E8.
+
+## 13. W6b: decisions before building (28 Dec 2026)
+
+Taken under W-D20 for the Azure and Google Cloud connectors. Each provider statement is a verified claim, CLM-WAF-328 to 341. Where this section differs from the Azure and Google Cloud rows of section 3, this section applies.
+
+**M1. One token for both clouds: AWS outbound identity federation.**
+- The scan job asks AWS STS for a signed token (GetWebIdentityToken). Its subject is LTM's scan role ARN, and its issuer is the URL AWS gives LTM's account (CLM-WAF-324, 328, 329). The client's Azure and Google Cloud setup trusts that issuer and that subject only, so LTM holds no secret for either cloud.
+- The token is signed with RS256, the one algorithm both clouds accept (Entra supports only RS256 issuers; Google accepts RS256 or ES256; CLM-WAF-331, 338). It lasts 30 minutes, which covers the collector's 20-minute budget.
+- The scan role may ask for tokens only with RS256, at most 30 minutes, and only for the Entra audience `api://AzureADTokenExchange` or a Google workload identity provider (CLM-WAF-330).
+- **Owner step, once:** outbound identity federation is an account setting (CLM-WAF-328). The owner turns it on in LTM's AWS account when switching live scans on (section 10). The deployment does not change account settings by itself. Until it is on, the page offers Azure and Google Cloud scans as unavailable, and AWS scans work as before.
+
+**M2. Azure: an app registration in the client's tenant.**
+- The client runs a setup script in Azure Cloud Shell. It creates an app registration named `ltm-waiq-scan-…` with one federated credential: LTM's issuer, LTM's scan role ARN as subject, audience `api://AzureADTokenExchange` (CLM-WAF-325, 331).
+- The app gets the collector's custom reader role (from `azure-read-access.json`) on the tenant root management group, and the Microsoft Graph application permission Policy.Read.All with admin consent for the sign-in checks. Security Reader, which the offline collector uses, covers only a signed-in user, and the scan app signs in without one (CLM-WAF-332 to 334).
+- The scan job signs the Azure CLI in with `az login --service-principal --federated-token` and the tenant and app ids (CLM-WAF-335). A new federated credential can take minutes to propagate (CLM-WAF-331), so a sign-in refused just after setup is retried for up to five minutes.
+- Teardown: a script deletes the role assignment and the app, which removes its credential and consent.
+
+**M3. Google Cloud: impersonating a key-less service account.**
+- The client runs a setup script in Cloud Shell, in a project they choose. It creates a workload identity pool and an OIDC provider that trusts LTM's issuer, maps `google.subject=assertion.sub`, and accepts only tokens whose subject is LTM's scan role ARN (CLM-WAF-326, 338, 339).
+- Google recommends granting roles to the federated principal directly, but the Organizations API does not support federation, and Cloud Storage supports it only for some buckets (CLM-WAF-340). The collector lists organisations and buckets. The script therefore creates a service account with no keys, grants it the collector's roles (from `gcp-read-access.json`) on the organisation, and lets only LTM's federated principal impersonate it (roles/iam.workloadIdentityUser). Service accounts are not subject to federation limits.
+- The scan job signs gcloud in with a credential configuration file that points at the token (`gcloud auth login --cred-file`, CLM-WAF-338).
+- Teardown: a script deletes the provider, the pool and the service account, and removes its organisation roles.
+
+**M4. The scan job.**
+- One CodeBuild project per cloud, each installing its CLI at a pinned version from the vendor's signed package repository: Azure CLI 2.94.1 with the Resource Graph extension, and gcloud 596.0.2 (CLM-WAF-336, 337, 341). The pins are reviewed each quarter with those claims, because Google keeps package versions for a year.
+- The job code shared with the AWS job (table access, signing, the audit record) moves into one module, so the three jobs cannot drift apart.
+- As for AWS: the collector runs with no AWS credentials in its environment, holding only the client's signed-in CLI. The job checks that the bundle is for the authorised tenant or organisation, signs it, and records only error codes.
+- Unlike the AWS external ID check, there is no "without the trust" test to run. The trust names LTM's role in the client's own setup, and the job checks the scope instead.
+
+**M5. Authorisation and scope.**
+- Azure: the authorisation names the tenant (hashed, as in the bundle). The scan names the app (client) id the setup script printed.
+- Google Cloud: the authorisation names the organisation (hashed). The scan names the project number, the pool and provider ids, and the service account the setup script printed.
+- Projects outside an organisation stay on the offline collector, because the scope hash of the collector's project list cannot be checked before the scan.
