@@ -395,7 +395,8 @@ if (WAIQ_LIVE_SCANS) {
     partitionKey: { name: 'pk', type: AttributeType.STRING },
     billingMode: BillingMode.PAY_PER_REQUEST,
     timeToLiveAttribute: 'expiresAt',
-    pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
+    // Backups keep deleted job and bundle items for 7 days, the shortest window that still covers a restore (W6c V4; CLM-WAF-355).
+    pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true, recoveryPeriodInDays: 7 },
     deletionProtection: true,
     removalPolicy: RemovalPolicy.RETAIN
   });
@@ -405,8 +406,14 @@ if (WAIQ_LIVE_SCANS) {
     path: fileURLToPath(new URL('../Accelerators/assets/well-architected-iq/collectors', import.meta.url)),
     exclude: ['*', '!collect-aws.py', '!connector-aws.py', '!collect-azure.py', '!connector-azure.py', '!collect-gcp.py', '!connector-gcp.py', '!waiq_connector.py']
   });
+  // Each project has a fixed name, so each scan role's trust can name the one project that may use it (W6c V14; CLM-WAF-356).
+  const scanRegion = Stack.of(scanStack).region;
+  const projectNames = { aws: `${Stack.of(scanStack).stackName}-waiq-aws-scan`, azure: `${Stack.of(scanStack).stackName}-waiq-azure-scan`, gcp: `${Stack.of(scanStack).stackName}-waiq-gcp-scan` };
+  const onlyProject = (cloud: keyof typeof projectNames) => new ServicePrincipal('codebuild.amazonaws.com').withConditions({
+    StringEquals: { 'aws:SourceAccount': scanAccount, 'aws:SourceArn': `arn:aws:codebuild:${scanRegion}:${scanAccount}:project/${projectNames[cloud]}` }
+  });
   const scanRole = new Role(scanStack, 'WaiqScanRole', {
-    assumedBy: new ServicePrincipal('codebuild.amazonaws.com').withConditions({ StringEquals: { 'aws:SourceAccount': scanAccount } }),
+    assumedBy: onlyProject('aws'),
     description: "LTM Well-Architected IQ scan job: assumes a client's ltm-waiq-scan role for one hour at most (W6a)"
   });
   const items = (...kinds: string[]) => ({ 'ForAllValues:StringLike': { 'dynamodb:LeadingKeys': kinds.map(k => `${k}#*`) } });
@@ -420,6 +427,7 @@ if (WAIQ_LIVE_SCANS) {
   scanRole.addToPolicy(new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [scanTable.tableArn], conditions: items('scan') }));
   scanRole.addToPolicy(new PolicyStatement({ actions: ['dynamodb:PutItem'], resources: [scanTable.tableArn], conditions: items('bundle') }));
   const scanProject = new Project(scanStack, 'WaiqConnectorScan', {
+    projectName: projectNames.aws,
     description: 'LTM Well-Architected IQ live connector: one build per scan (W6a)',
     role: scanRole,
     source: Source.s3({ bucket: jobSource.bucket, path: jobSource.s3ObjectKey }),
@@ -437,12 +445,15 @@ if (WAIQ_LIVE_SCANS) {
   const GCLOUD_VERSION = '596.0.2';
   const install = {
     azure: [
+      // Fails fast if the image's AWS CLI predates outbound identity federation (W6c V18).
+      'aws sts get-web-identity-token help > /dev/null',
       'rpm --import https://packages.microsoft.com/keys/microsoft.asc',
       'dnf install -y https://packages.microsoft.com/config/rhel/9.0/packages-microsoft-prod.rpm',
       `dnf install -y azure-cli-${AZURE_CLI_VERSION}`,
       'az extension add --name resource-graph --only-show-errors'
     ],
     gcp: [
+      'aws sts get-web-identity-token help > /dev/null',
       "printf '[google-cloud-cli]\\nname=Google Cloud CLI\\nbaseurl=https://packages.cloud.google.com/yum/repos/cloud-sdk-el9-x86_64\\nenabled=1\\ngpgcheck=1\\nrepo_gpgcheck=0\\ngpgkey=https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg\\n' > /etc/yum.repos.d/google-cloud-sdk.repo",
       'dnf install -y libxcrypt-compat',
       `dnf install -y google-cloud-cli-${GCLOUD_VERSION}`
@@ -455,12 +466,14 @@ if (WAIQ_LIVE_SCANS) {
   const federatedJobs = (['azure', 'gcp'] as const).map(cloud => {
     const Name = cloud === 'azure' ? 'Azure' : 'Gcp';
     const role = new Role(scanStack, `Waiq${Name}ScanRole`, {
-      assumedBy: new ServicePrincipal('codebuild.amazonaws.com').withConditions({ StringEquals: { 'aws:SourceAccount': scanAccount } }),
+      assumedBy: onlyProject(cloud),
       description: `LTM Well-Architected IQ ${cloud === 'azure' ? 'Azure' : 'Google Cloud'} scan job: signs in with a federated token, assumes no role (W6b)`
     });
     role.addToPolicy(new PolicyStatement({
       actions: ['sts:GetWebIdentityToken'], resources: ['*'],
-      conditions: { ...audiences[cloud], Null: { 'sts:IdentityTokenAudience': 'false' }, NumericLessThanEquals: { 'sts:DurationSeconds': 1800 }, StringEquals: { 'sts:SigningAlgorithm': 'RS256' } }
+      // AWSIdentity: the token's subject is always this role's ARN, the subject the client trusts (W6c V14; CLM-WAF-357).
+      conditions: { ...audiences[cloud], Null: { 'sts:IdentityTokenAudience': 'false' }, NumericLessThanEquals: { 'sts:DurationSeconds': 1800 },
+        StringEquals: { 'sts:SigningAlgorithm': 'RS256', 'sts:SubjectMode': 'AWSIdentity' } }
     }));
     role.addToPolicy(new PolicyStatement({ effect: Effect.DENY, actions: ['sts:AssumeRole'], resources: ['*'] }));
     role.addToPolicy(new PolicyStatement({
@@ -471,13 +484,15 @@ if (WAIQ_LIVE_SCANS) {
     role.addToPolicy(new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [scanTable.tableArn], conditions: items('scan') }));
     role.addToPolicy(new PolicyStatement({ actions: ['dynamodb:PutItem'], resources: [scanTable.tableArn], conditions: items('bundle') }));
     const project = new Project(scanStack, `Waiq${Name}ConnectorScan`, {
+      projectName: projectNames[cloud],
       description: `LTM Well-Architected IQ live connector for ${cloud === 'azure' ? 'Azure' : 'Google Cloud'}: one build per scan (W6b)`,
       role,
       source: Source.s3({ bucket: jobSource.bucket, path: jobSource.s3ObjectKey }),
       environment: { buildImage: LinuxBuildImage.AMAZON_LINUX_2023_5, computeType: ComputeType.SMALL, privileged: false },
       environmentVariables: { WAIQ_TABLE: { value: scanTable.tableName }, WAIQ_SIGNING_KEY_ARN: { value: signingKey.keyArn }, ...(cloud === 'gcp' ? { CLOUDSDK_SKIP_PY_COMPILATION: { value: '1' } } : {}) },
       buildSpec: BuildSpec.fromObject({ version: '0.2', phases: { install: { commands: [...install[cloud]] }, build: { commands: [`python3 connector-${cloud}.py`] } } }),
-      timeout: Duration.minutes(30),
+      // Install, up to 15 minutes of sign-in and assignment waits, and the collector's 25 (W6c V13).
+      timeout: Duration.minutes(45),
       queuedTimeout: Duration.minutes(30),
       concurrentBuildLimit: 5,
       logging: { cloudWatch: { logGroup: scanLogs } }

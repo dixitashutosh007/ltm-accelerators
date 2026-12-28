@@ -23,7 +23,7 @@ import { questionPlan, bundleDigest, connectorSigningInput } from '../../package
 import { handler as scanHandler, setScanDeps } from '../../amplify/functions/well-architected-iq-scan/handler';
 import { memoryScanStore } from '../../amplify/functions/well-architected-iq-scan/store';
 import { setPublicKeyReader } from '../../amplify/functions/_shared/waiq-connector-keys';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, sign, createHash } from 'node:crypto';
 
 const EMAIL = 'consultant@ltm.com';
 let scored: Array<{ query: Record<string, string>; body: any; status: number; data: any }>;
@@ -48,6 +48,14 @@ test.beforeEach(async ({ context, world }) => {
   await signedIn(context, { email: EMAIL, token: makeIdToken(EMAIL), role: 'super_admin', permissions: {} });
 });
 
+/** The signed Live scan authorisation form (W6c V22): its reference, and the file, whose digest the page works out itself. */
+const SIGNED_FORM = Buffer.from('Live scan authorisation, signed by the client (test file)\n');
+const SIGNED_FORM_SHA = createHash('sha256').update(SIGNED_FORM).digest('hex');
+async function signedForm(page: Page) {
+  await page.getByLabel('Reference of the signed Live scan authorisation form').fill('LTM-WAIQ-AUTH-0042');
+  await page.getByLabel(/The signed form \(it stays on this device/).setInputFiles({ name: 'authorisation.pdf', mimeType: 'application/pdf', buffer: SIGNED_FORM });
+  await expect(page.getByLabel('SHA-256 of the signed form')).toHaveValue(SIGNED_FORM_SHA);
+}
 async function setUp(page: Page, o: { mode: 'executive' | 'workshop'; scope?: 'estate' | 'workload'; clouds: string[]; client?: string; aiUse?: string }) {
   await page.goto('/well-architected-iq');
   await expect(page.getByRole('heading', { level: 1, name: 'Well-Architected IQ' })).toBeVisible();
@@ -372,8 +380,15 @@ test('W6a live scan: authorise, give the client the setup file, run the scan, lo
     await page.getByLabel('Include the billing checks').check();
     await page.getByLabel('The client has seen the read-only permissions the setup file grants').check();
     await page.getByLabel('The client has seen the data handling statement').check();
+    // W6c V22, V24: the signed form's reference and digest (the file stays in the browser), and the restricted-client question.
+    await signedForm(page);
+    await page.getByLabel(/Is the client, or any entity/).selectOption('yes');
+    await page.getByRole('button', { name: 'Record authorisation' }).click();
+    await expect(page.locator('#live-errors')).toContainText('Live scans are not offered for this client');
+    await page.getByLabel(/Is the client, or any entity/).selectOption('no');
     await page.getByRole('button', { name: 'Record authorisation' }).click();
     await expect(page.locator('.live-scan')).toContainText('0 of 5 scans used, billing checks included');
+    expect([...store.items.values()].find(i => i.kind === 'authorisation')).toMatchObject({ signedForm: { reference: 'LTM-WAIQ-AUTH-0042', sha256: SIGNED_FORM_SHA }, restriction: { answer: 'no' } });
     // Step 2: the setup file trusts LTM's scan role, with this authorisation's external ID.
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download setup file' }).click()]);
     const template = JSON.parse(readFileSync(await file.path(), 'utf8'));
@@ -398,7 +413,7 @@ test('W6a live scan: authorise, give the client the setup file, run the scan, lo
     await store.update('scan#' + scanId, { status: 'complete', startedAt: '2026-12-20T09:00:05Z', finishedAt: '2026-12-20T09:12:00Z', precheck: 'refused without the external ID',
       accessGrantedAt: '2026-12-20T09:00:06Z', accessExpiresAt: '2026-12-20T10:00:06Z', collector: 'ltm-waiq-collect-aws 0.4.0', permissions: b.permissions,
       counts: { collected: 25, partial: 0, 'not-permitted': 0, 'not-enabled': 0, error: 0 }, rulesRun: b.signals.map((s: any) => s.rule), calls: [], digest: b.digest, bundleHeld: true });
-    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify(b), expiresAt: 1 });
+    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify(b), expiresAt: Math.floor(Date.now() / 1000) + 86400 });
     await expect(page.locator('#live-status')).toHaveText('Scan complete.', { timeout: 20_000 });
     await expect(page.locator('.cloud-card .bundles')).toContainText(`AWS: collected 2026-12-20 by LTM's connector (scan ${scanId.slice(0, 8)}; its signature is checked when scored), 25 of 25 checks read`);
     // The page collected the bundle, so the server holds it no longer.
@@ -407,8 +422,8 @@ test('W6a live scan: authorise, give the client the setup file, run the scan, lo
     const [receipt] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download scan receipt' }).click()]);
     expect(JSON.parse(readFileSync(await receipt.path(), 'utf8'))).toMatchObject({ format: 'waiq-scan-receipt', scan: { scanId, status: 'complete' }, access: { checkWithoutExternalId: 'refused without the external ID' } });
     await page.getByRole('button', { name: 'Record that the client deleted the stack' }).click();
-    await expect(page.locator('.live-scan')).toContainText('The client confirmed the setup stack was deleted');
-    expect(store.items.get('scan#' + scanId)!.teardownConfirmedAt).toBeTruthy();
+    await expect(page.locator('.live-scan')).toContainText('The client reported that the teardown was done');
+    expect(store.items.get('scan#' + scanId)!.teardownReportedByClientAt).toBeTruthy();
     await axe(page, 'live scan complete');
     // Scored on the server, which checks the signature.
     await answerAll(page);
@@ -451,7 +466,8 @@ test('W6b live scan of Azure: choose the cloud, authorise, give the client the s
     await choice.selectOption('azure');
     await expect(page.getByRole('heading', { name: 'Live scan of Microsoft Azure by LTM (optional)' })).toBeFocused();
     await page.locator('.live-scan summary', { hasText: 'Data handling statement' }).click();
-    await expect(page.locator('.live-scan')).toContainText('the app\'s federated credential trusts only tokens from LTM\'s scan job');
+    await expect(page.locator('.live-scan')).toContainText('Azure access tokens it obtains with it can stay valid for up to 90 minutes after issue');
+    await expect(page.locator('.live-scan')).toContainText('The Azure activity log records the setup\'s role assignment, not the scan\'s reads');
     await expect(page.locator('.live-scan')).toContainText('AWS Mumbai (ap-south-1), India');
     await axe(page, 'Azure live scan authorisation');
     await page.getByLabel('Microsoft Entra tenant id the client authorised').fill(TENANT);
@@ -459,6 +475,9 @@ test('W6b live scan of Azure: choose the cloud, authorise, give the client the s
     await page.getByLabel("Client authoriser's role").fill('Head of Cloud Security');
     await page.getByLabel('The client has seen the read-only permissions the setup script grants').check();
     await page.getByLabel('The client has seen the data handling statement').check();
+    await page.getByLabel(/The authoriser can authorise access to every subscription in the tenant/).check();
+    await signedForm(page);
+    await page.getByLabel(/Is the client, or any entity/).selectOption('no');
     await page.getByRole('button', { name: 'Record authorisation' }).click();
     await expect(page.locator('.live-scan')).toContainText('0 of 5 scans used, billing checks not included');
     await expect(page.getByLabel('Cloud to scan')).toHaveCount(0);
@@ -490,7 +509,7 @@ test('W6b live scan of Azure: choose the cloud, authorise, give the client the s
     await store.update('scan#' + scanId, { status: 'complete', startedAt: '2026-12-20T09:00:05Z', finishedAt: '2026-12-20T09:10:00Z', precheck: "federated sign-in as the client's app; no secret held",
       accessGrantedAt: '2026-12-20T09:00:40Z', accessExpiresAt: '2026-12-20T09:30:05Z', accessEndedAt: '2026-12-20T09:09:58Z', collector: 'waiq-collect-azure 0.4.0', permissions: b.permissions,
       counts: { collected: b.signals.length, partial: 0, 'not-permitted': 0, 'not-enabled': 0, error: 0 }, rulesRun: b.signals.map((s: any) => s.rule), calls: [], digest: b.digest, bundleHeld: true });
-    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify(b), expiresAt: 1 });
+    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify(b), expiresAt: Math.floor(Date.now() / 1000) + 86400 });
     await expect(page.locator('#live-status')).toHaveText('Scan complete.', { timeout: 20_000 });
     await expect(page.locator('.cloud-card .bundles')).toContainText(`Microsoft Azure: collected 2026-12-20 by LTM's connector (scan ${scanId.slice(0, 8)}`);
     expect(store.items.has('bundle#' + scanId)).toBe(false);
@@ -499,7 +518,7 @@ test('W6b live scan of Azure: choose the cloud, authorise, give the client the s
     expect(rc).toMatchObject({ scope: { cloud: 'azure', kind: 'tenant' }, access: { method: 'federated', signIn: expect.stringContaining('no secret held') }, accessEnded: { signedOutAt: '2026-12-20T09:09:58Z' } });
     expect(JSON.stringify(rc)).not.toContain(TENANT);
     await page.getByRole('button', { name: 'Record that the client ran the teardown' }).click();
-    await expect(page.locator('.live-scan')).toContainText('The client confirmed the teardown script was run');
+    await expect(page.locator('.live-scan')).toContainText('The client reported that the teardown was done');
     await axe(page, 'Azure live scan complete');
     await answerAll(page);
     await score(page);

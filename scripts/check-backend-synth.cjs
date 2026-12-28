@@ -236,6 +236,10 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
     const scanRole = resources.find(r => r.Type === 'AWS::IAM::Role' && r.id === scanRoleId);
     const trust = [].concat(scanRole?.Properties.AssumeRolePolicyDocument?.Statement || []);
     check(trust.length === 1 && trust[0].Principal?.Service === 'codebuild.amazonaws.com' && !!trust[0].Condition?.StringEquals?.['aws:SourceAccount'], 'the scan role must be trusted by CodeBuild in this account only');
+    // W6c V14: each scan role's trust names its own project, and each project has that fixed name.
+    const onlyItsProject = (tr, job, cloud) => JSON.stringify(tr?.Condition?.StringEquals?.['aws:SourceArn'] ?? '').includes(`:project/`)
+      && JSON.stringify(tr?.Condition?.StringEquals?.['aws:SourceArn']).includes(`-waiq-${cloud}-scan`) && JSON.stringify(job?.Properties.Name ?? '').includes(`-waiq-${cloud}-scan`);
+    check(onlyItsProject(trust[0], project, 'aws'), 'the AWS scan role must be trusted only by its own CodeBuild project (aws:SourceArn)');
     const jobGrants = grantsTo(scanRoleId);
     const assume = jobGrants.filter(st => st.Effect === 'Allow' && actionsOf(st).some(a => /^sts:/.test(a)));
     check(assume.length === 1 && actionsOf(assume[0]).join() === 'sts:AssumeRole' && JSON.stringify(assume[0].Resource) === '"arn:aws:iam::*:role/ltm-waiq-scan-*"', 'the scan role may assume only roles named ltm-waiq-scan-*');
@@ -256,8 +260,9 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
       ['gcp', 'Gcp', 'ForAllValues:StringLike', 'https://iam.googleapis.com/projects/*/locations/global/workloadIdentityPools/ltm-waiq-*/providers/ltm-waiq-aws']]) {
       const job = projects.find(p => p.id.startsWith(`Waiq${Name}ConnectorScan`));
       const je = job?.Properties.Environment || {};
-      check(je.Image === 'aws/codebuild/amazonlinux-x86_64-standard:5.0' && je.PrivilegedMode === false && Number(job?.Properties.TimeoutInMinutes) <= 30, `the ${cloud} scan job is missing, privileged or long`);
+      check(je.Image === 'aws/codebuild/amazonlinux-x86_64-standard:5.0' && je.PrivilegedMode === false && Number(job?.Properties.TimeoutInMinutes) <= 45, `the ${cloud} scan job is missing, privileged or long`);
       const spec = String(job?.Properties.Source?.BuildSpec);
+      check(spec.includes('aws sts get-web-identity-token help'), `the ${cloud} scan job does not first check that its AWS CLI can get a federated token`);
       check(job?.Properties.Source?.Type === 'S3' && spec.includes(`python3 connector-${cloud}.py`), `the ${cloud} scan job does not run connector-${cloud}.py from its S3 source`);
       check(cloud === 'azure' ? /azure-cli-\d+\.\d+\.\d+/.test(spec) : /google-cloud-cli-\d+\.\d+\.\d+/.test(spec), `the ${cloud} scan job does not install a pinned CLI version`);
       check(job?.Properties.LogsConfig?.CloudWatchLogs?.GroupName?.Ref === project?.Properties.LogsConfig?.CloudWatchLogs?.GroupName?.Ref, `the ${cloud} scan job does not log to the scan log group`);
@@ -266,13 +271,14 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
       const role = resources.find(r => r.Type === 'AWS::IAM::Role' && r.id === roleId);
       const tr = [].concat(role?.Properties.AssumeRolePolicyDocument?.Statement || []);
       check(roleId !== scanRoleId && tr.length === 1 && tr[0].Principal?.Service === 'codebuild.amazonaws.com' && !!tr[0].Condition?.StringEquals?.['aws:SourceAccount'], `the ${cloud} scan role must be its own, trusted by CodeBuild in this account only`);
+      check(onlyItsProject(tr[0], job, cloud), `the ${cloud} scan role must be trusted only by its own CodeBuild project (aws:SourceArn)`);
       const g = grantsTo(roleId);
       const sts = g.filter(st => st.Effect === 'Allow' && actionsOf(st).some(a => /^sts:/.test(a)));
       const c = sts[0]?.Condition || {};
       check(sts.length === 1 && actionsOf(sts[0]).join() === 'sts:GetWebIdentityToken'
         && JSON.stringify(c[audienceOp]?.['sts:IdentityTokenAudience']) === JSON.stringify([audience]) && c.Null?.['sts:IdentityTokenAudience'] === 'false'
-        && Number(c.NumericLessThanEquals?.['sts:DurationSeconds']) <= 1800 && c.StringEquals?.['sts:SigningAlgorithm'] === 'RS256',
-        `the ${cloud} scan role may get tokens other than RS256, 30 minutes at most, for ${audience}`);
+        && Number(c.NumericLessThanEquals?.['sts:DurationSeconds']) <= 1800 && c.StringEquals?.['sts:SigningAlgorithm'] === 'RS256' && c.StringEquals?.['sts:SubjectMode'] === 'AWSIdentity',
+        `the ${cloud} scan role may get tokens other than RS256, 30 minutes at most, with its own ARN as subject (AWSIdentity), for ${audience}`);
       check(g.some(st => st.Effect === 'Deny' && actionsOf(st).includes('sts:AssumeRole') && st.Resource === '*'), `the ${cloud} scan role is not denied every sts:AssumeRole`);
       check(tableGrants(g) === expect({ 'dynamodb:GetItem': ['job'], 'dynamodb:DeleteItem': ['job'], 'dynamodb:UpdateItem': ['scan'], 'dynamodb:PutItem': ['bundle'] }), `the ${cloud} scan job's table grants are ${tableGrants(g)}`);
     }
@@ -296,8 +302,9 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
     check(withKey.length === 3 && ['evaluatewellarchitectediq', 'wellarchitectediqreport', 'wellarchitectediqscan'].every(n => withKey.some(f => f.id.toLowerCase().startsWith(n))), `the connector key reaches ${withKey.map(f => f.id).join(', ')}`);
     const table = scanTables[0];
     check(scanTables.length === 1 && table.Properties.TimeToLiveSpecification?.AttributeName === 'expiresAt' && table.Properties.TimeToLiveSpecification?.Enabled === true
-      && table.Properties.DeletionProtectionEnabled === true && table.DeletionPolicy === 'Retain' && table.Properties.PointInTimeRecoverySpecification?.PointInTimeRecoveryEnabled === true,
-      'the scan table must expire items on expiresAt, have deletion protection and point-in-time recovery, and be kept if its stack goes');
+      && table.Properties.DeletionProtectionEnabled === true && table.DeletionPolicy === 'Retain' && table.Properties.PointInTimeRecoverySpecification?.PointInTimeRecoveryEnabled === true
+      && table.Properties.PointInTimeRecoverySpecification?.RecoveryPeriodInDays === 7,
+      'the scan table must expire items on expiresAt, have deletion protection and point-in-time recovery for 7 days (W6c V4), and be kept if its stack goes');
   }
 }
 

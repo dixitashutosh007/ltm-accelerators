@@ -9,13 +9,18 @@
  *   POST {action: 'authorise'}  records the client's authorisation; returns its external ID, role name and setup file
  *   POST {action: 'start'}      checks the authorisation, the account and the role, then starts the scan job
  *   POST {action: 'collected'}  deletes the held bundle once the page has it
- *   POST {action: 'teardown'}   records that the client confirmed the setup stack was deleted
+ *   POST {action: 'teardown'}   records that the client reported the setup removed (not verified by LTM)
  *
  * Only LTM consultants may authorise, start or follow a scan, and only their own. No credential reaches this service: the
  * scan job assumes the client's role, or signs in with LTM's federated token, in its own build. The client's account,
- * tenant or organisation id is never stored, only its keyed hash, the same hash the collector writes into the bundle
- * (practice review D5), so the job can check the bundle's scope. The ids a scan job needs to sign in are kept on its job
- * item only, which is deleted when the job ends (two hours at most).
+ * tenant or organisation id is never kept in the scan or authorisation record, only its keyed hash, the same hash the
+ * collector writes into the bundle (practice review D5), so the job can check the bundle's scope. The ids a scan job needs
+ * to sign in are kept on its job item only, which is deleted when the job ends (two hours at most); the table's
+ * point-in-time backups keep deleted items for 7 days (W6c V4).
+ *
+ * An authorisation needs the reference and SHA-256 digest of the client's signed Live scan authorisation form, and an
+ * answer to the restricted-client question: "yes" or "not known" refuses live scans unless a clearance is recorded
+ * (W6c V22, V24).
  *
  * Azure and Google Cloud are offered only once outbound identity federation is on in LTM's AWS account (W6-DESIGN M1):
  * the service reads LTM's issuer with iam:GetOutboundWebIdentityFederationInfo.
@@ -34,7 +39,11 @@ import { azureSetupScript, azureTeardownScript, gcpSetupScript, gcpTeardownScrip
 /** The client's authorisation is valid for 14 days from the date the client gave it (W6-DESIGN section 5). */
 export const AUTHORISATION_DAYS = 14;
 export const MAX_SCANS_PER_AUTHORISATION = 5;
-/** Authorisations and scan records are kept for the platform's audit retention: 24 months (Cost IQ OD-7). */
+/**
+ * Authorisations and scan records are kept for the platform's audit retention, 24 months after the last change (Cost IQ
+ * PLAN CD2; docs/platform/ACCESS-AND-SESSIONS-PLAN.md, owner decision of 5 Nov 2026), as evidence of what the client
+ * authorised and what LTM did. The purpose and period are on counsel's list (W6C-REVIEW section 4).
+ */
 export const RETENTION_DAYS = 730;
 export const BUNDLE_HOURS = 24;
 const JOB_HOURS = 2;
@@ -117,6 +126,9 @@ const ROLE_ARN = /^arn:aws:iam::(\d{12}):role\/(ltm-waiq-scan-[0-9a-f]{8})$/;
 const REGION = /^(af|ap|ca|eu|il|me|mx|sa|us)-[a-z]+-\d$/;
 const CONTROL = /[\u0000-\u001f\u007f]/g;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const REFERENCE = /^[A-Za-z0-9][A-Za-z0-9._\/-]{0,63}$/;
+const SHA256 = /^[0-9a-f]{64}$/;
+const RESTRICTED = ['no', 'yes', 'unknown'];
 const ORGANIZATION = /^\d{1,20}$/;
 const PROJECT_NUMBER = /^\d{6,20}$/;
 /** The service account the Google Cloud setup script creates: ltm-waiq-scan- and eight hex digits, in the client's project. */
@@ -145,11 +157,18 @@ function permissionsUsed(rules: string[]) {
   return rules.map(id => ({ rule: id, actions: [...new Set((byId.get(id)?.calls ?? []).flatMap(c => String(c.action).split(/[,\s]+/).filter(Boolean)))].sort() }));
 }
 
-const SCAN_FIELDS = ['scanId', 'cloud', 'status', 'requestedAt', 'startedAt', 'finishedAt', 'reason', 'precheck', 'accessGrantedAt', 'accessExpiresAt', 'accessEndedAt',
-  'collector', 'permissions', 'counts', 'digest', 'bundleHeld', 'collectedAt', 'teardownConfirmedAt'] as const;
+const SCAN_FIELDS = ['scanId', 'cloud', 'status', 'requestedAt', 'startedAt', 'finishedAt', 'reason', 'precheck', 'accessGrantedAt', 'ltmTokenExpiresAt', 'accessExpiresAt',
+  'accessEndedAt', 'collector', 'permissions', 'counts', 'digest', 'bundleHeld', 'collectedAt', 'teardownReportedByClientAt'] as const;
 export function scanView(rec: Item) {
   return Object.fromEntries(SCAN_FIELDS.filter(k => rec[k] !== undefined).map(k => [k, rec[k]]));
 }
+
+/** How long access can last after the scan, per cloud (W6c V6; CLM-WAF-319, 342, 348, 349). */
+const EXPIRY_BASIS: Record<string, string> = {
+  aws: "the role session's end; revoking the role's sessions denies it sooner",
+  azure: 'the end of the scan plus 90 minutes: Azure access tokens already issued stay valid until they expire, up to 90 minutes after issue',
+  gcp: 'the end of the scan plus 30 minutes: Google access tokens already issued cannot be revoked and last 30 minutes'
+};
 
 /** The client's scan receipt: the audit record's fields (W6-DESIGN section 6), nothing more. */
 export function receipt(rec: Item) {
@@ -158,16 +177,21 @@ export function receipt(rec: Item) {
     format: 'waiq-scan-receipt', version: 1,
     scan: { scanId: rec.scanId, authorisationId: rec.authorisationId, requestedAt: rec.requestedAt, startedAt: rec.startedAt ?? null, finishedAt: rec.finishedAt ?? null, status: rec.status, reason: rec.reason ?? null },
     runBy: rec.runBy,
-    authorisation: { authoriserRole: a.authoriserRole, authorisedOn: a.authorisedOn, validUntil: a.validUntil, billing: rec.billingAuthorised === true },
+    authorisation: { authoriserRole: a.authoriserRole, authorisedOn: a.authorisedOn, validUntil: a.validUntil, billing: rec.billingAuthorised === true,
+      signedForm: a.signedForm ?? null },
     scope: { cloud: rec.cloud, kind: rec.scopeKind, hash: rec.scopeHash },
     access: {
       method: access.method, roleReference: access.roleRef, ...(access.method === 'assume-role' ? { checkWithoutExternalId: rec.precheck ?? null } : { signIn: rec.precheck ?? null }),
-      grantedAt: rec.accessGrantedAt ?? null, expiresAt: rec.accessExpiresAt ?? null, maxSessionSeconds: access.maxSessionSeconds
+      grantedAt: rec.accessGrantedAt ?? null, ltmTokenExpiresAt: rec.ltmTokenExpiresAt ?? rec.accessExpiresAt ?? null, expiresAt: rec.accessExpiresAt ?? null,
+      expiryBasis: EXPIRY_BASIS[String(rec.cloud ?? 'aws')] ?? null, maxSessionSeconds: access.maxSessionSeconds
     },
+    // What the client can match in its own logs (W6c V26).
+    correlation: access.correlation ?? null,
     permissionsUsed: permissionsUsed(Array.isArray(rec.rulesRun) ? rec.rulesRun as string[] : []),
     calls: Array.isArray(rec.calls) ? rec.calls : [],
     outcome: { collector: rec.collector ?? null, permissions: rec.permissions ?? null, counts: rec.counts ?? null, digest: rec.digest ?? null, signingKey: rec.signingKey || null },
-    accessEnded: { sessionExpiresAt: rec.accessExpiresAt ?? null, ...(rec.accessEndedAt ? { signedOutAt: rec.accessEndedAt } : {}), teardownConfirmedAt: rec.teardownConfirmedAt ?? null },
+    accessEnded: { sessionExpiresAt: rec.accessExpiresAt ?? null, ...(rec.accessEndedAt ? { signedOutAt: rec.accessEndedAt } : {}),
+      teardownReportedByClientAt: rec.teardownReportedByClientAt ?? null, teardownNote: 'reported by the client to the LTM consultant; not verified by LTM' },
     bundle: { heldUntilCollected: rec.status === 'complete', collectedAt: rec.collectedAt ?? null, heldAtMostHours: BUNDLE_HOURS }
   };
 }
@@ -212,7 +236,18 @@ async function authorise(d: ScanDeps, b: any, me: { user: string; role: string }
   if (!isDate(b.authorisedOn)) errors.push('authorisedOn: the date the client authorised the scan (YYYY-MM-DD)');
   if (typeof b.billing !== 'boolean') errors.push('billing: whether the client authorised the billing checks');
   if (b.confirmations?.permissions !== true || b.confirmations?.dataHandling !== true) errors.push('confirmations: confirm that the client has seen the permission file and the data handling statement');
+  if (cloud !== 'aws' && b.confirmations?.scope !== true)
+    errors.push(`confirmations.scope: confirm that the authoriser can authorise access to every ${cloud === 'azure' ? 'subscription in the tenant' : 'folder and project in the organisation'}, and that none belongs to an entity live scans are not offered for`);
+  const form = b.signedForm ?? {};
+  if (typeof form.reference !== 'string' || !REFERENCE.test(form.reference.trim()) || typeof form.sha256 !== 'string' || !SHA256.test(form.sha256.trim().toLowerCase()))
+    errors.push('signedForm: the reference of the Live scan authorisation form the client signed, and the SHA-256 digest of the signed file');
+  if (!RESTRICTED.includes(b.restricted)) errors.push('restricted: whether the client, or any entity in scope, is one live scans are not offered for (no, yes or unknown)');
   if (errors.length) return reply(400, { ok: false, error: 'invalid_authorisation', message: 'The authorisation is incomplete.', details: errors });
+  const clearance = typeof b.clearanceReference === 'string' && REFERENCE.test(b.clearanceReference.trim()) ? b.clearanceReference.trim() : null;
+  if (b.restricted !== 'no' && !clearance)
+    return fail(409, 'restricted_client', b.restricted === 'yes'
+      ? 'Live scans are not offered for this client: use the collector script, which the client runs and reviews. A clearance from counsel or the regulator, recorded with its reference, lifts this.'
+      : 'Find out whether the client, or any entity in scope, is one live scans are not offered for. Until then, use the collector script.');
   const now = d.now(), today = iso(now).slice(0, 10);
   const given = new Date(b.authorisedOn + 'T00:00:00Z');
   // A day ahead is allowed: the consultant may be ahead of UTC.
@@ -225,7 +260,9 @@ async function authorise(d: ScanDeps, b: any, me: { user: string; role: string }
   const base = {
     pk: 'auth#' + authorisationId, kind: 'authorisation', authorisationId, cloud, scopeKind: sc.kind, scopeHash: scopeHash(sc.id, b.engagementKey),
     authoriser: { name, role }, authorisedOn: b.authorisedOn, validUntil, billing: b.billing,
-    confirmations: { permissionsShown: true, dataHandlingShown: true }, recordedAt: iso(now), recordedBy: me,
+    signedForm: { reference: form.reference.trim(), sha256: form.sha256.trim().toLowerCase() },
+    restriction: { answer: b.restricted, ...(clearance ? { clearanceReference: clearance } : {}) },
+    confirmations: { permissionsShown: true, dataHandlingShown: true, ...(cloud !== 'aws' ? { scopeAuthority: true } : {}) }, recordedAt: iso(now), recordedBy: me,
     scans: 0, expiresAt: epoch(addDays(now, RETENTION_DAYS))
   };
   const name8 = 'ltm-waiq-scan-' + randomBytes(4).toString('hex');
@@ -241,7 +278,8 @@ async function authorise(d: ScanDeps, b: any, me: { user: string; role: string }
 /** An authorisation as the page sees it: what the setup file needs, the file itself and the teardown steps. */
 function authorisationView(d: ScanDeps, a: Item) {
   if (a.cloud === 'azure' || a.cloud === 'gcp') {
-    const input = { authorisationId: String(a.authorisationId), identityName: String(a.identityName), issuer: String(a.issuer), subject: String(a.subject), billing: a.billing === true, validUntil: String(a.validUntil) };
+    const input = { authorisationId: String(a.authorisationId), identityName: String(a.identityName), issuer: String(a.issuer), subject: String(a.subject), billing: a.billing === true, validUntil: String(a.validUntil),
+      authorisedOn: String(a.authorisedOn ?? ''), reference: String((a.signedForm as Item | undefined)?.reference ?? '') };
     const azure = a.cloud === 'azure';
     return {
       cloud: a.cloud, ...input, scansUsed: Number(a.scans ?? 0), scansAllowed: MAX_SCANS_PER_AUTHORISATION,
@@ -251,7 +289,8 @@ function authorisationView(d: ScanDeps, a: Item) {
       teardown: azure ? AZURE_TEARDOWN : GCP_TEARDOWN
     };
   }
-  const input = { authorisationId: String(a.authorisationId), roleName: String(a.roleName), externalId: String(a.externalId), principalArn: d.principalArn, billing: a.billing === true, validUntil: String(a.validUntil) };
+  const input = { authorisationId: String(a.authorisationId), roleName: String(a.roleName), externalId: String(a.externalId), principalArn: d.principalArn, billing: a.billing === true, validUntil: String(a.validUntil),
+    authorisedOn: String(a.authorisedOn ?? ''), reference: String((a.signedForm as Item | undefined)?.reference ?? '') };
   return { cloud: 'aws', ...input, scansUsed: Number(a.scans ?? 0), scansAllowed: MAX_SCANS_PER_AUTHORISATION, template: setupTemplate(input), teardown: TEARDOWN };
 }
 
@@ -282,7 +321,8 @@ async function start(d: ScanDeps, b: any, me: { user: string; role: string }) {
   const roleArn = arn[0];
   return queue(d, auth, me, now, d.builds,
     { roleArn, externalId: auth.externalId, engagementKey: b.engagementKey, homeRegion },
-    { method: 'assume-role', roleRef: scopeHash(roleArn, b.engagementKey), maxSessionSeconds: 3600 });
+    { method: 'assume-role', roleRef: scopeHash(roleArn, b.engagementKey), maxSessionSeconds: 3600 },
+    (scanId: string) => ({ principalArn: d.principalArn, roleSessionName: 'ltm-waiq-' + scanId.slice(0, 8) }));
 }
 
 /** An Azure or Google Cloud scan: the ids the client's setup script printed, checked against the authorisation. */
@@ -318,12 +358,15 @@ async function startFederated(d: ScanDeps, b: any, me: { user: string; role: str
   const fields = cloud === 'azure' ? jobIds : { ...jobIds, poolId: gcpPoolId(String(auth.identityName)), providerId: GCP_PROVIDER_ID };
   const ref = String(cloud === 'azure' ? ids.clientId : ids.serviceAccount);
   return queue(d, auth, me, now, job.builds, { cloud, ...fields, engagementKey: b.engagementKey },
-    { method: 'federated', roleRef: scopeHash(ref, b.engagementKey), maxSessionSeconds: 1800 });
+    { method: 'federated', roleRef: scopeHash(ref, b.engagementKey), maxSessionSeconds: 1800 },
+    () => ({ issuer: auth.issuer, subject: auth.subject }));
 }
 
 /** Records the job and the scan, then starts the build. The job item alone holds what the build needs to sign in. */
-async function queue(d: ScanDeps, auth: Item, me: { user: string; role: string }, now: Date, builds: ScanBuilds, job: Item, access: Item) {
+async function queue(d: ScanDeps, auth: Item, me: { user: string; role: string }, now: Date, builds: ScanBuilds, job: Item, access0: Item,
+  correlation: (scanId: string) => Item) {
   const scanId = randomUUID();
+  const access = { ...access0, correlation: correlation(scanId) };
   await d.store.create({
     pk: 'job#' + scanId, ...job, scopeHash: auth.scopeHash, billing: auth.billing === true,
     expiresAt: epoch(new Date(now.getTime() + JOB_HOURS * 3_600_000))
@@ -331,7 +374,7 @@ async function queue(d: ScanDeps, auth: Item, me: { user: string; role: string }
   await d.store.create({
     pk: 'scan#' + scanId, kind: 'scan', scanId, authorisationId: auth.authorisationId, cloud: auth.cloud ?? 'aws', scopeKind: auth.scopeKind, scopeHash: auth.scopeHash,
     status: 'queued', requestedAt: iso(now), runBy: me,
-    authorisation: { authoriserRole: (auth.authoriser as Item).role, authorisedOn: auth.authorisedOn, validUntil: auth.validUntil },
+    authorisation: { authoriserRole: (auth.authoriser as Item).role, authorisedOn: auth.authorisedOn, validUntil: auth.validUntil, ...(auth.signedForm ? { signedForm: auth.signedForm } : {}) },
     billingAuthorised: auth.billing === true, access,
     signingKey: d.signingKeyArn, bundleHeld: false, expiresAt: epoch(addDays(now, RETENTION_DAYS))
   });
@@ -366,7 +409,9 @@ async function status(d: ScanDeps, scanId: unknown, me: { user: string }) {
   const data: Item = { scan: scanView(rec) };
   if (rec.status === 'complete' && rec.bundleHeld === true) {
     const held = await d.store.get('bundle#' + scanId);
-    if (held && typeof held.bundle === 'string') data.bundle = JSON.parse(held.bundle);
+    // DynamoDB removes expired items only within a few days (CLM-WAF-354): a bundle past its 24 hours is not served.
+    const fresh = held && (typeof held.expiresAt !== 'number' || held.expiresAt >= epoch(d.now()));
+    if (held && fresh && typeof held.bundle === 'string') data.bundle = JSON.parse(held.bundle);
     else (data.scan as Item).bundleHeld = false;   // past its 24 hours
   }
   if (rec.status === 'complete' || rec.status === 'failed') data.receipt = receipt(rec);
@@ -384,10 +429,10 @@ async function collected(d: ScanDeps, b: any, me: { user: string }) {
 async function teardown(d: ScanDeps, b: any, me: { user: string }) {
   const rec = await ownScan(d, b.scanId, me.user);
   if (!rec) return fail(404, 'scan_not_found', 'No scan you started has that id.');
-  if (b.confirmed !== true) return fail(400, 'invalid_teardown', 'confirmed: true once the client has deleted the setup stack.');
-  const at = typeof rec.teardownConfirmedAt === 'string' ? rec.teardownConfirmedAt : iso(d.now());
-  if (!rec.teardownConfirmedAt) await d.store.update('scan#' + b.scanId, { teardownConfirmedAt: at });
-  return reply(200, { ok: true, data: { scanId: b.scanId, teardownConfirmedAt: at } });
+  if (b.confirmed !== true) return fail(400, 'invalid_teardown', 'confirmed: true once the client reports that it ran the teardown.');
+  const at = typeof rec.teardownReportedByClientAt === 'string' ? rec.teardownReportedByClientAt : iso(d.now());
+  if (!rec.teardownReportedByClientAt) await d.store.update('scan#' + b.scanId, { teardownReportedByClientAt: at });
+  return reply(200, { ok: true, data: { scanId: b.scanId, teardownReportedByClientAt: at } });
 }
 
 const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {

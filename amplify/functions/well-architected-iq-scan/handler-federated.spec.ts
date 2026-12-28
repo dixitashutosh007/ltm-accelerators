@@ -60,7 +60,8 @@ async function call(e: any) {
 }
 const authorisation = (cloud: 'azure' | 'gcp', over: Record<string, unknown> = {}) => ({
   action: 'authorise', cloud, ...(cloud === 'azure' ? { tenantId: TENANT } : { organizationId: ORG }), engagementKey: ENGAGEMENT,
-  authoriser: { name: 'Priya Shah', role: 'Head of Cloud Security' }, authorisedOn: '2026-12-19', billing: true, confirmations: { permissions: true, dataHandling: true }, ...over
+  authoriser: { name: 'Priya Shah', role: 'Head of Cloud Security' }, authorisedOn: '2026-12-19', billing: true, confirmations: { permissions: true, dataHandling: true, scope: true },
+  signedForm: { reference: 'LTM-WAIQ-AUTH-0042', sha256: 'a'.repeat(64) }, restricted: 'no', ...over
 });
 async function authorised(cloud: 'azure' | 'gcp', over: Record<string, unknown> = {}) {
   const r = await call(event('POST', { body: authorisation(cloud, over) }));
@@ -74,6 +75,21 @@ const startGcp = (a: any, over: Record<string, unknown> = {}) =>
   call(event('POST', { body: { action: 'start', cloud: 'gcp', authorisationId: a.authorisationId, organizationId: ORG, projectNumber: PROJECT_NUMBER, serviceAccount: saOf(a), engagementKey: ENGAGEMENT, ...over } }));
 const NEVER = [TENANT, APP, ORG, PROJECT_NUMBER, 'contoso-security', ENGAGEMENT];
 const leaks = (o: unknown) => NEVER.filter(s => JSON.stringify(o).includes(s));
+
+
+/** Runs a setup or teardown script against the stand-in az or gcloud (fake-setup-cli.py), keeping its state between runs. */
+function runSetup(tool: 'az' | 'gcloud', script: string, state: string, fail: Record<string, number> = {}) {
+  const bin = mkdtempSync(join(tmpdir(), 'waiq-setup-'));
+  copyFileSync(join(FX, 'fake-setup-cli.py'), join(bin, tool));
+  writeFileSync(join(bin, 'sleep'), '#!/bin/sh\nexit 0\n');   // the scripts' retry waits
+  for (const f of [tool, 'sleep']) chmodSync(join(bin, f), 0o755);
+  const log = join(bin, 'calls.log');
+  const p = spawnSync('bash', ['-s'], { input: script, encoding: 'utf8', env: { PATH: `${bin}:${process.env.PATH}`, WAIQ_SETUP_STATE: state, WAIQ_SETUP_LOG: log,
+    WAIQ_SETUP_FAIL: JSON.stringify(fail), ORGANIZATION_ID: ORG, PROJECT_ID: 'contoso-security', HOME: bin } });
+  const calls = (() => { try { return readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l)); } catch { return []; } })();
+  rmSync(bin, { recursive: true, force: true });
+  return { status: p.status, stdout: p.stdout, stderr: p.stderr, calls };
+}
 
 describe('well-architected-iq-scan: Azure and Google Cloud are offered once federation is on', () => {
   it('reports each cloud as available only with LTM\'s issuer and the cloud\'s scan job', async () => {
@@ -125,6 +141,37 @@ describe('well-architected-iq-scan: an Azure authorisation and its setup script'
     expect(a.teardownScript).toMatch(/az role assignment delete[\s\S]*az ad app delete/);
     const again = await call(event('GET', { query: { authorisation: a.authorisationId } }));
     expect(again.body.data.setupScript).toBe(s);
+    // W6c V23: the administrator who runs it sees the authorisation, where LTM processes and that names can be personal data.
+    expect(s).toMatch(/signed form LTM-WAIQ-AUTH-0042[\s\S]*AWS Mumbai \(ap-south-1\), India[\s\S]*personal data/);
+    // W6c V10: the setup ends with the command that removes the administrator's elevated access, as Microsoft advises.
+    expect(s).toContain(`echo '  az role assignment delete --assignee "$(az ad signed-in-user show --query id --output tsv)" --role "User Access Administrator" --scope "/"'`);
+    expect(a.teardownScript).toContain('Now remove your elevated access');
+  });
+  it('requires the authoriser to confirm they can authorise every subscription in the tenant (W6c V21)', async () => {
+    const r = await call(event('POST', { body: authorisation('azure', { confirmations: { permissions: true, dataHandling: true } }) }));
+    expect(r.status).toBe(400);
+    expect(r.body.details.join(' ')).toMatch(/confirmations\.scope.*every subscription in the tenant/);
+    const a = await authorised('azure');
+    expect(store.items.get('auth#' + a.authorisationId)).toMatchObject({ confirmations: { scopeAuthority: true } });
+  });
+  it('writes an Azure setup script that can be run again, and retries a role assignment not yet visible (W6c V10)', async () => {
+    const a = await authorised('azure');
+    const state = join(mkdtempSync(join(tmpdir(), 'waiq-state-')), 'state.json');
+    const first = runSetup('az', a.setupScript, state, { assign: 2 });
+    expect(first.status, first.stderr).toBe(0);
+    expect(first.calls.filter(c => c.kind === 'create').map(c => c.what)).toEqual(['app', 'sp', 'federated-credential', 'role-definition']);
+    expect(first.calls.filter(c => c.kind === 'refused')).toHaveLength(2);
+    expect(first.calls.filter(c => c.kind === 'grant')).toEqual([expect.objectContaining({ role: 'LTM Well-Architected IQ Reader', scope: '/providers/Microsoft.Management/managementGroups/72f988bf-86f1-41af-91ab-2d7cd011db47' })]);
+    expect(first.stdout).toMatch(/App \(client\) id: 3f2e1d0c/);
+    // The elevation removal is printed for the administrator to run, not run by the script.
+    expect(first.stdout).toContain('--assignee "$(az ad signed-in-user show --query id --output tsv)"');
+    expect(first.calls.filter(c => c.argv?.[1] === 'signed-in-user')).toEqual([]);
+    const second = runSetup('az', a.setupScript, state);
+    expect(second.status, second.stderr).toBe(0);
+    expect(second.calls.filter(c => c.kind === 'create')).toEqual([]);
+    const down = runSetup('az', a.teardownScript, state);
+    expect(down.status, down.stderr).toBe(0);
+    expect(down.calls.map(c => c.kind)).toEqual(expect.arrayContaining(['revoke', 'delete']));
   });
   it('checks the tenant and the app id before it starts the Azure scan job', async () => {
     const a = await authorised('azure');
@@ -162,6 +209,30 @@ describe('well-architected-iq-scan: a Google Cloud authorisation and its setup s
     expect(spawnSync('bash', ['-n'], { input: a.teardownScript }).status).toBe(0);
     expect(a.teardownScript).toMatch(/remove-iam-policy-binding[\s\S]*service-accounts delete[\s\S]*workload-identity-pools delete/);
     expect((await authorised('gcp', { billing: true })).setupScript).toContain('roles/billing.viewer');
+  });
+  it('writes a Google Cloud setup script whose grants end with the authorisation, that retries and can be run again (W6c V9, V17)', async () => {
+    const a = await authorised('gcp', { billing: true });
+    expect(a.setupScript).toMatch(/Workload Identity Pool Admin[\s\S]*Service\s*#?\s*Account Admin[\s\S]*Service Usage Admin/);
+    expect(a.setupScript).toContain('cloudbilling.googleapis.com billingbudgets.googleapis.com');
+    const state = join(mkdtempSync(join(tmpdir(), 'waiq-state-')), 'state.json');
+    const first = runSetup('gcloud', a.setupScript, state, { 'sa-binding': 2 });
+    expect(first.status, first.stderr).toBe(0);
+    expect(first.calls.filter(c => c.kind === 'create').map(c => c.what)).toEqual(['pool', 'provider', 'service-account', 'custom-role']);
+    expect(first.calls.filter(c => c.kind === 'refused')).toHaveLength(2);
+    const grants = first.calls.filter(c => c.kind === 'grant');
+    expect(grants.length).toBe(gcpReadAccess().roles.length + 2);
+    for (const g of grants) expect(g.condition).toBe(`expression=request.time < timestamp("${a.validUntil}"),title=${a.poolId},description=Ends with LTM authorisation`);
+    const second = runSetup('gcloud', a.setupScript, state);
+    expect(second.status, second.stderr).toBe(0);
+    expect(second.calls.filter(c => c.kind === 'create')).toEqual([]);
+    const down = runSetup('gcloud', a.teardownScript, state);
+    expect(down.status, down.stderr).toBe(0);
+    expect(down.calls.filter(c => c.kind === 'revoke').every(c => c.all === true)).toBe(true);
+    expect(down.stdout).toMatch(/remove-iam-policy-binding BILLING_ACCOUNT_ID .*roles\/billing.viewer/);
+    // A pool the teardown deleted is restored, not created again, if the client sets up again within 30 days.
+    const again = runSetup('gcloud', a.setupScript, state);
+    expect(again.status, again.stderr).toBe(0);
+    expect(again.calls.filter(c => c.kind === 'undelete').map(c => c.what)).toEqual(['pool']);
   });
   it('checks the organisation and the service account before it starts the Google Cloud scan job', async () => {
     const a = await authorised('gcp');
@@ -209,13 +280,18 @@ describe('well-architected-iq-scan: with the real Azure scan job between the API
     expect(store.items.has('job#' + scanId)).toBe(false);
 
     const r = await call(event('GET', { query: { scan: scanId } }));
-    expect(r.body.data.scan).toMatchObject({ cloud: 'azure', status: 'complete', accessExpiresAt: '2026-12-20T09:30:00Z', accessEndedAt: '2026-12-20T09:00:00Z' });
+    // W6c V6: LTM's token ends at 09:30, but Azure access tokens issued during the scan can last 90 minutes after it.
+    expect(r.body.data.scan).toMatchObject({ cloud: 'azure', status: 'complete', ltmTokenExpiresAt: '2026-12-20T09:30:00Z', accessExpiresAt: '2026-12-20T10:30:00Z', accessEndedAt: '2026-12-20T09:00:00Z' });
     const keys = [{ keyId: KEY_ARN, spki: pair.publicKey.export({ format: 'der', type: 'spki' }).toString('base64') }];
     expect(checkBundle(r.body.data.bundle, 'b', ['azure'], '2026-12-21', { connectorKeys: keys })).toEqual([]);
     const rc = r.body.data.receipt;
     expect(rc.scope).toMatchObject({ cloud: 'azure', kind: 'tenant' });
     expect(rc.access).toMatchObject({ method: 'federated', signIn: expect.stringMatching(/no secret held/), maxSessionSeconds: 1800 });
     expect(rc.access).not.toHaveProperty('checkWithoutExternalId');
+    expect(rc.access).toMatchObject({ ltmTokenExpiresAt: '2026-12-20T09:30:00Z', expiresAt: '2026-12-20T10:30:00Z', expiryBasis: expect.stringMatching(/90 minutes/) });
+    // What the client can find in its Entra sign-in logs: LTM's issuer and subject, which its own trust names (W6c V26).
+    expect(rc.correlation).toEqual({ issuer: expect.stringMatching(/tokens\.sts\.global\.api\.aws$/), subject: expect.stringMatching(/^arn:aws:iam::/) });
+    expect(rc.authorisation.signedForm).toEqual({ reference: 'LTM-WAIQ-AUTH-0042', sha256: 'a'.repeat(64) });
     expect(rc.accessEnded.signedOutAt).toBe('2026-12-20T09:00:00Z');
     expect(leaks(rc)).toEqual([]);
   }, 60_000);

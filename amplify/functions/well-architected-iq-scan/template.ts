@@ -11,14 +11,29 @@
  */
 import { awsReadPolicy, awsBillingPolicy } from '../../../packages/engine-core/src/accelerators/well-architected-iq';
 
-export interface TemplateInput { authorisationId: string; roleName: string; externalId: string; principalArn: string; billing: boolean; validUntil: string }
+export interface TemplateInput { authorisationId: string; roleName: string; externalId: string; principalArn: string; billing: boolean; validUntil: string; authorisedOn?: string; reference?: string }
+
+/**
+ * The stack's description: what the administrator who deploys it is told (W6c V23, V26). CloudFormation allows 1,024 bytes.
+ * Only generated or pattern-checked values are written into it.
+ */
+export function templateDescription(a: TemplateInput) {
+  const until = a.validUntil.slice(0, 10);
+  const ref = a.reference && /^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$/.test(a.reference) ? ` (signed form ${a.reference})` : '';
+  const on = a.authorisedOn && /^\d{4}-\d{2}-\d{2}$/.test(a.authorisedOn) ? `, given on ${a.authorisedOn}` : '';
+  const account = /^arn:aws:iam::(\d{12}):/.exec(a.principalArn)?.[1] ?? 'LTM';
+  return `LTM Well-Architected IQ live scan, authorisation ${a.authorisationId}${on}${ref}, valid to ${until}, at most five scans. `
+    + `Creates one read-only role that only LTM's scan role in AWS account ${account} may assume, with this engagement's external ID, for one hour at a time. `
+    + `Before each scan LTM tries once without the external ID, to prove the trust requires it: CloudTrail shows that attempt as denied. `
+    + `LTM's job, in AWS Mumbai (ap-south-1), India, reads the configuration, including names and identity details that can be personal data, `
+    + `reduces it in memory to counts and yes/no facts, and keeps none of it. Delete this stack when the scan is done: that deletes the role.`;
+}
 
 export function setupTemplate(a: TemplateInput) {
   const until = a.validUntil.slice(0, 10);
   return {
     AWSTemplateFormatVersion: '2010-09-09',
-    Description: `LTM Well-Architected IQ live scan, authorisation ${a.authorisationId} (valid to ${until}). Creates one read-only role that `
-      + `LTM's scan job may assume with this engagement's external ID, for one hour at a time. Delete this stack when the scan is done: that deletes the role.`,
+    Description: templateDescription(a),
     Resources: {
       LtmWaiqScanRole: {
         Type: 'AWS::IAM::Role',

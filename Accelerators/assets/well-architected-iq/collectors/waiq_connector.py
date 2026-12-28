@@ -157,6 +157,9 @@ def begin(table, scan_id):
     job = table.get("job#" + scan_id)
     if not job:
         raise Stop("The scan's job was not found; start the scan again.")
+    # DynamoDB removes expired items only within a few days (CLM-WAF-354): an expired job is refused here.
+    if int(job.get("expiresAt") or 0) and int(job["expiresAt"]) < epoch(now()):
+        raise Stop("The scan's job has expired; start the scan again.")
     try:
         table.update("scan#" + scan_id, {"status": "running", "startedAt": iso(now())}, expect_status="queued")
     except AwsError as e:
