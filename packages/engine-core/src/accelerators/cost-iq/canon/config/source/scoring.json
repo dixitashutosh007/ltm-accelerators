@@ -2172,29 +2172,29 @@
       ],
       "defaultMap": {
         "GT90": 100,
-        "70_90": 80,
-        "40_70": 60,
-        "LT40": 40,
+        "85_90": 80,
+        "70_85": 60,
+        "LT70": 40,
         "NOT_MEASURED": 20,
         "UNKNOWN": 20
       },
       "weightTier": "important",
-      "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 9.7.0 (23 Dec 2026, coverage), drafted from the coverage review (COVERAGE-REVIEW-9.5.md, C3) and accepted as drafted by the product owner. The topic follows a FinOps Framework capability (Allocation); the answer levels and thresholds are LTM's and are not taken from the framework."
+      "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at 20 under the equal model; under Gravitas an unknown answer on this non-critical question is left out of the score. Methodology 9.8.0 (28 Dec 2026): the levels follow FinOps IQ threshold THR-FIN-01 (more than 90 / 85 to 90 / below 85%, adapted from the FinOps Foundation sample goals), by the product owner's decision to align the two tools; Cost IQ keeps this one question and FinOps IQ keeps the depth (BOUNDARY.md). FinOps IQ treats everything below 85% as one level; Cost IQ splits it at 70%, the lowest published sample goal. The scores per level are an LTM convention."
     },
     "ADP-110": {
       "dimensionIds": [
         "COST-03"
       ],
       "defaultMap": {
-        "AUTOMATED": 100,
-        "REVIEWED": 80,
-        "INVOICE": 60,
-        "LATE": 40,
+        "AUTOMATED_ALL": 100,
+        "AUTOMATED_MAJOR": 80,
+        "STATIC_ALERTS": 60,
+        "INVOICE": 40,
         "NONE": 20,
         "UNKNOWN": 20
       },
       "weightTier": "supporting",
-      "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at the lowest level (20), the same floor as the rest of the bank; the steps are an LTM convention, not a benchmark. Methodology 9.7.0 (23 Dec 2026, coverage), drafted from the coverage review (COVERAGE-REVIEW-9.5.md, C3) and accepted as drafted by the product owner. The topic follows a FinOps Framework capability (Anomaly Management); the answer levels and thresholds are LTM's and are not taken from the framework."
+      "basis": "Ordered scale, best to worst, five levels scored 100/80/60/40/20, with \"We do not know\" at 20 under the equal model; under Gravitas an unknown answer on this non-critical question is left out of the score. Methodology 9.8.0 (28 Dec 2026): the levels follow FinOps IQ threshold THR-FIN-06 (an LTM heuristic, not a published benchmark), by the product owner's decision to align the two tools; Cost IQ keeps this one question and FinOps IQ keeps the depth (BOUNDARY.md). No routine check is added below \"found on the invoice\". The scores per level are an LTM convention."
     }
   }
 }

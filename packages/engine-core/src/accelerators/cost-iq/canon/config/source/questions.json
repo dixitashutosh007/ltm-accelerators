@@ -7741,32 +7741,32 @@
     {
       "id": "ADP-109",
       "section": "Cloud & SaaS Economics",
-      "prompt": "What share of cloud spend can be assigned to an owning team, product or service through tags, accounts or projects, and how is spend that cannot be assigned handled?",
-      "intent": "Cloud cost that cannot be assigned to an owner cannot be managed or charged back. Closes the Allocation gap of the coverage review.",
+      "prompt": "What share of cloud spend can be assigned to an owning team, product or service, through tags, accounts, projects or agreed rules for splitting shared costs?",
+      "intent": "Cloud cost that cannot be assigned to an owner cannot be managed or charged back. Closes the Allocation gap of the coverage review. Its levels are those FinOps IQ uses (methodology 9.8.0), so the two tools rate a client the same way.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches how this works today, not the intended future state.",
       "required": false,
       "adaptiveTrigger": null,
       "costDimension": "Cloud Economics",
       "valueDimension": null,
-      "evidenceImplication": "Validate with: the tagging or account policy, the share of spend assigned in the latest month, and how unassigned spend is reported.",
+      "evidenceImplication": "Validate with: the share of spend assigned in the latest month, the tagging or account policy, and the rules for splitting shared costs.",
       "findingImplication": "Cloud cost allocation",
       "options": [
         {
           "id": "GT90",
-          "label": "More than 90% is assigned; unassigned spend is reported and fixed each month."
+          "label": "More than 90% of cloud spend is assigned to an owner."
         },
         {
-          "id": "70_90",
-          "label": "70% to 90% is assigned; unassigned spend is reported but not always fixed."
+          "id": "85_90",
+          "label": "85% to 90% is assigned."
         },
         {
-          "id": "40_70",
-          "label": "40% to 70% is assigned; the rest sits in shared or untagged spend."
+          "id": "70_85",
+          "label": "70% to 85% is assigned."
         },
         {
-          "id": "LT40",
-          "label": "Under 40% is assigned; most cloud spend is seen only by account or invoice."
+          "id": "LT70",
+          "label": "Under 70% is assigned."
         },
         {
           "id": "NOT_MEASURED",
@@ -7779,10 +7779,10 @@
       ],
       "scoring": "see scoring.json",
       "active": true,
-      "version": 1,
+      "version": 2,
       "findingIds": [],
       "recommendationIds": [],
-      "questionDesignVersion": "9.7",
+      "questionDesignVersion": "9.8",
       "answerGuidance": "Answer for the public cloud estate in scope as it is run today.",
       "applicableWhen": {
         "questionId": "CORE-01",
@@ -7796,7 +7796,7 @@
       "id": "ADP-110",
       "section": "Cloud & SaaS Economics",
       "prompt": "How are unexpected rises in cloud cost found and handled?",
-      "intent": "Late detection lets an unexpected rise run for weeks. Closes the Anomaly Management gap of the coverage review.",
+      "intent": "Late detection lets an unexpected rise run for weeks. Closes the Anomaly Management gap of the coverage review. Its levels are those FinOps IQ uses (methodology 9.8.0), so the two tools rate a client the same way.",
       "interaction": "single-select",
       "answerDesign": "Select the description that matches how this works today, not the intended future state.",
       "required": false,
@@ -7807,20 +7807,20 @@
       "findingImplication": "Cloud cost anomalies",
       "options": [
         {
-          "id": "AUTOMATED",
-          "label": "Automated alerts by service or team flag unexpected rises within a day or two; owners investigate and record the cause."
+          "id": "AUTOMATED_ALL",
+          "label": "Automated detection covers all accounts; alerts go to the owning team and are looked at within one business day."
         },
         {
-          "id": "REVIEWED",
-          "label": "Spend is reviewed weekly or monthly against forecast, and unusual rises are investigated."
+          "id": "AUTOMATED_MAJOR",
+          "label": "Automated detection covers the major accounts, and alerts are reviewed at least weekly."
+        },
+        {
+          "id": "STATIC_ALERTS",
+          "label": "Only fixed budget or threshold alerts are set."
         },
         {
           "id": "INVOICE",
-          "label": "Unexpected rises are usually found when the monthly invoice arrives."
-        },
-        {
-          "id": "LATE",
-          "label": "Rises are often found only at quarter end or in the budget review."
+          "label": "Unexpected rises are usually found when the invoice arrives."
         },
         {
           "id": "NONE",
@@ -7833,10 +7833,10 @@
       ],
       "scoring": "see scoring.json",
       "active": true,
-      "version": 1,
+      "version": 2,
       "findingIds": [],
       "recommendationIds": [],
-      "questionDesignVersion": "9.7",
+      "questionDesignVersion": "9.8",
       "answerGuidance": "Answer for the public cloud estate in scope as it is run today.",
       "applicableWhen": {
         "questionId": "CORE-01",
