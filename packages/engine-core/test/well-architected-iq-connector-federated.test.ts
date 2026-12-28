@@ -95,6 +95,7 @@ function runScan(cloud: Cloud, o: { job?: Record<string, unknown>; trust?: Recor
 }
 const record = (r: Run) => r.items[`scan#${SCAN}`];
 const bundleOf = (r: Run) => JSON.parse(r.items[`bundle#${SCAN}`].bundle) as Bundle;
+const lastIndex = (xs: any[], f: (c: any) => boolean) => { for (let i = xs.length - 1; i >= 0; i--) if (f(xs[i])) return i; return -1; };
 const SECRETS = [JOB_TENANT, TENANT, APP, ORG, PROJECT_NUMBER, SA, 'ltm-waiq-1a2b3c4d', ENGAGEMENT, ISSUER, SCAN_ROLE, 'eyJ'];
 
 for (const cloud of ['azure', 'gcp'] as const) {
@@ -135,7 +136,7 @@ for (const cloud of ['azure', 'gcp'] as const) {
 
     it("removes the CLI's sign-in and its folder when the job ends", () => {
       const out = cloud === 'azure' ? 'logout' : 'auth revoke';
-      const last = ok.calls.findLastIndex(c => c.tool === cliName);
+      const last = lastIndex(ok.calls, c => c.tool === cliName);
       expect(ok.calls[last].cli).toBe(out);
       expect(ok.calls.filter(c => c.cli === out)).toHaveLength(1);
       expect(ok.folders.filter(f => existsSync(join(tmpdir(), f, cloud === 'azure' ? 'azure' : 'gcloud')))).toEqual([]);
@@ -155,7 +156,7 @@ for (const cloud of ['azure', 'gcp'] as const) {
       expect(record(r)).toMatchObject({ status: 'failed' });
       expect(record(r).reason).toMatch(/different (tenant|organisation)/);
       expect(r.items[`bundle#${SCAN}`]).toBeUndefined();
-      expect(r.calls[r.calls.findLastIndex(c => c.tool === cliName)].cli).toBe(cloud === 'azure' ? 'logout' : 'auth revoke');
+      expect(r.calls[lastIndex(r.calls, c => c.tool === cliName)].cli).toBe(cloud === 'azure' ? 'logout' : 'auth revoke');
     });
 
     it("stops, reading nothing, when the client's trust does not accept LTM's token", () => {

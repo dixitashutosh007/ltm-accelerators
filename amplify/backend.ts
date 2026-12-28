@@ -370,9 +370,15 @@ route('/api/well-architected-iq/report', [HttpMethod.POST], integrations.wellArc
  *     collect-aws.py from an S3 asset. Its role may assume only roles named ltm-waiq-scan-* in other accounts, never one in
  *     LTM's own (role chaining caps the session at one hour, CLM-WAF-318), sign with the key, and touch only the job, scan
  *     and bundle items it needs. The outbound network allowlist is deferred to W6c.
+ *   - The Azure and Google Cloud scan jobs (W6b, section 13): a CodeBuild project each, with its own role. Neither may
+ *     assume any role; each may only ask AWS outbound identity federation for an RS256 token of 30 minutes at most, for
+ *     its own cloud's audience (CLM-WAF-330), sign with the key, and touch the same scan table items. The role's ARN is
+ *     the token's subject, which the client's federated credential or provider trusts, and nothing else does.
+ *     The Azure CLI and gcloud are installed at pinned versions in each build (reviewed quarterly, W6-DESIGN M4).
  *   - The scan table: authorisations and scan records (24 months), jobs (deleted when the job ends) and signed bundles
  *     (deleted when collected, 24 hours at most), all expired by time to live.
- *   - The scan API, consultants only (checked in the service): GET and POST /api/well-architected-iq/scan.
+ *   - The scan API, consultants only (checked in the service): GET and POST /api/well-architected-iq/scan. It reads LTM's
+ *     federation issuer (iam:GetOutboundWebIdentityFederationInfo) and offers Azure and Google Cloud only once it is on.
  * ------------------------------------------------------------------ */
 if (WAIQ_LIVE_SCANS) {
   // Present when switched on; the optional key in defineBackend loses its type, so it is given the type of any other function.
@@ -397,7 +403,7 @@ if (WAIQ_LIVE_SCANS) {
   // The job runs the published files, unchanged: the collector the client can read, and the scan job beside it.
   const jobSource = new Asset(scanStack, 'WaiqConnectorSource', {
     path: fileURLToPath(new URL('../Accelerators/assets/well-architected-iq/collectors', import.meta.url)),
-    exclude: ['*', '!collect-aws.py', '!connector-aws.py', '!waiq_connector.py']
+    exclude: ['*', '!collect-aws.py', '!connector-aws.py', '!collect-azure.py', '!connector-azure.py', '!collect-gcp.py', '!connector-gcp.py', '!waiq_connector.py']
   });
   const scanRole = new Role(scanStack, 'WaiqScanRole', {
     assumedBy: new ServicePrincipal('codebuild.amazonaws.com').withConditions({ StringEquals: { 'aws:SourceAccount': scanAccount } }),
@@ -426,17 +432,75 @@ if (WAIQ_LIVE_SCANS) {
     logging: { cloudWatch: { logGroup: scanLogs } }
   });
 
+  // The Azure and Google Cloud scan jobs (W6b): sign in with LTM's federated token, never assume a role.
+  const AZURE_CLI_VERSION = '2.94.1';
+  const GCLOUD_VERSION = '596.0.2';
+  const install = {
+    azure: [
+      'rpm --import https://packages.microsoft.com/keys/microsoft.asc',
+      'dnf install -y https://packages.microsoft.com/config/rhel/9.0/packages-microsoft-prod.rpm',
+      `dnf install -y azure-cli-${AZURE_CLI_VERSION}`,
+      'az extension add --name resource-graph --only-show-errors'
+    ],
+    gcp: [
+      "printf '[google-cloud-cli]\\nname=Google Cloud CLI\\nbaseurl=https://packages.cloud.google.com/yum/repos/cloud-sdk-el9-x86_64\\nenabled=1\\ngpgcheck=1\\nrepo_gpgcheck=0\\ngpgkey=https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg\\n' > /etc/yum.repos.d/google-cloud-sdk.repo",
+      'dnf install -y libxcrypt-compat',
+      `dnf install -y google-cloud-cli-${GCLOUD_VERSION}`
+    ]
+  } as const;
+  const audiences = {
+    azure: { 'ForAllValues:StringEquals': { 'sts:IdentityTokenAudience': ['api://AzureADTokenExchange'] } },
+    gcp: { 'ForAllValues:StringLike': { 'sts:IdentityTokenAudience': ['https://iam.googleapis.com/projects/*/locations/global/workloadIdentityPools/ltm-waiq-*/providers/ltm-waiq-aws'] } }
+  } as const;
+  const federatedJobs = (['azure', 'gcp'] as const).map(cloud => {
+    const Name = cloud === 'azure' ? 'Azure' : 'Gcp';
+    const role = new Role(scanStack, `Waiq${Name}ScanRole`, {
+      assumedBy: new ServicePrincipal('codebuild.amazonaws.com').withConditions({ StringEquals: { 'aws:SourceAccount': scanAccount } }),
+      description: `LTM Well-Architected IQ ${cloud === 'azure' ? 'Azure' : 'Google Cloud'} scan job: signs in with a federated token, assumes no role (W6b)`
+    });
+    role.addToPolicy(new PolicyStatement({
+      actions: ['sts:GetWebIdentityToken'], resources: ['*'],
+      conditions: { ...audiences[cloud], Null: { 'sts:IdentityTokenAudience': 'false' }, NumericLessThanEquals: { 'sts:DurationSeconds': 1800 }, StringEquals: { 'sts:SigningAlgorithm': 'RS256' } }
+    }));
+    role.addToPolicy(new PolicyStatement({ effect: Effect.DENY, actions: ['sts:AssumeRole'], resources: ['*'] }));
+    role.addToPolicy(new PolicyStatement({
+      actions: ['kms:Sign'], resources: [signingKey.keyArn],
+      conditions: { StringEquals: { 'kms:SigningAlgorithm': 'ECDSA_SHA_256', 'kms:MessageType': 'RAW' } }
+    }));
+    role.addToPolicy(new PolicyStatement({ actions: ['dynamodb:GetItem', 'dynamodb:DeleteItem'], resources: [scanTable.tableArn], conditions: items('job') }));
+    role.addToPolicy(new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [scanTable.tableArn], conditions: items('scan') }));
+    role.addToPolicy(new PolicyStatement({ actions: ['dynamodb:PutItem'], resources: [scanTable.tableArn], conditions: items('bundle') }));
+    const project = new Project(scanStack, `Waiq${Name}ConnectorScan`, {
+      description: `LTM Well-Architected IQ live connector for ${cloud === 'azure' ? 'Azure' : 'Google Cloud'}: one build per scan (W6b)`,
+      role,
+      source: Source.s3({ bucket: jobSource.bucket, path: jobSource.s3ObjectKey }),
+      environment: { buildImage: LinuxBuildImage.AMAZON_LINUX_2023_5, computeType: ComputeType.SMALL, privileged: false },
+      environmentVariables: { WAIQ_TABLE: { value: scanTable.tableName }, WAIQ_SIGNING_KEY_ARN: { value: signingKey.keyArn }, ...(cloud === 'gcp' ? { CLOUDSDK_SKIP_PY_COMPILATION: { value: '1' } } : {}) },
+      buildSpec: BuildSpec.fromObject({ version: '0.2', phases: { install: { commands: [...install[cloud]] }, build: { commands: [`python3 connector-${cloud}.py`] } } }),
+      timeout: Duration.minutes(30),
+      queuedTimeout: Duration.minutes(30),
+      concurrentBuildLimit: 5,
+      logging: { cloudWatch: { logGroup: scanLogs } }
+    });
+    return { cloud, role, project };
+  });
+
   // The scan API: the platform's accelerator access check, then consultants only.
   for (const [k, v] of Object.entries({
     WAIQ_SCAN_TABLE: scanTable.tableName, WAIQ_SCAN_PROJECT: scanProject.projectName, WAIQ_SCAN_PRINCIPAL: scanRole.roleArn, WAIQ_SIGNING_KEY_ARN: signingKey.keyArn,
     REPORTS_BUCKET, SUPER_ADMIN_EMAILS, ADMIN_GROUP, ALLOWED_DOMAINS: SIGNUP_ALLOWED_DOMAINS, ALLOWED_EMAILS: SIGNUP_ALLOWED_EMAILS, PROTECTED_DOMAINS
   })) scanFn.addEnvironment(k, v);
+  for (const j of federatedJobs) {
+    scanFn.addEnvironment(`WAIQ_${j.cloud.toUpperCase()}_SCAN_PROJECT`, j.project.projectName);
+    scanFn.addEnvironment(`WAIQ_${j.cloud.toUpperCase()}_SCAN_PRINCIPAL`, j.role.roleArn);
+  }
   const scanLambda = scanFn.resources.lambda;
   scanLambda.addToRolePolicy(new PolicyStatement({
     actions: ['s3:GetObject'],
     resources: [`arn:aws:s3:::${REPORTS_BUCKET}/config/rbac-permissions.json`, `arn:aws:s3:::${REPORTS_BUCKET}/config/domain-rules.json`]
   }));
-  scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['codebuild:StartBuild', 'codebuild:BatchGetBuilds'], resources: [scanProject.projectArn] }));
+  scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['codebuild:StartBuild', 'codebuild:BatchGetBuilds'], resources: [scanProject.projectArn, ...federatedJobs.map(j => j.project.projectArn)] }));
+  scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['iam:GetOutboundWebIdentityFederationInfo'], resources: ['*'] }));
   scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['dynamodb:GetItem'], resources: [scanTable.tableArn], conditions: items('auth', 'scan', 'bundle') }));
   scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['dynamodb:PutItem'], resources: [scanTable.tableArn], conditions: items('auth', 'scan', 'job') }));
   scanLambda.addToRolePolicy(new PolicyStatement({ actions: ['dynamodb:UpdateItem'], resources: [scanTable.tableArn], conditions: items('auth', 'scan') }));
