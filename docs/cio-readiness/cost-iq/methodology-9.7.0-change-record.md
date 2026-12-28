@@ -78,5 +78,5 @@ GitHub Actions CI runs on the pull request. There is no deployment or production
 
 **Open point from the review: overlap with FinOps IQ.** ADP-109 and ADP-110 cover topics that the owner decision of 3 Nov 2026 (`BOUNDARY.md`, PLAN.md CD4) moved to FinOps IQ.
 - ADP-109's bands (40/70/90%) differ from FinOps IQ's allocation threshold THR-FIN-01 (70/85/over 90%), so one client can be rated differently in the two tools.
-- This needs an owner decision: keep the questions and record a boundary exception, align them with FinOps IQ, or remove them in a later methodology.
+- **Decided 28 Dec 2026:** the product owner chose to align both with FinOps IQ, in methodology 9.8.0 (`methodology-9.8.0-change-record.md`). The 9.7.0 bank is unchanged and stays archived.
 

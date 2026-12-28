@@ -260,8 +260,12 @@ async function resumeAssessment(id){
     // so they are removed here, in the open, and the consultant is told which; they are saved without them on the next save.
     const goneQ=(RETIRED.questions||[]).filter(q=>Object.prototype.hasOwnProperty.call(answers,q)),goneA=(RETIRED.areas||[]).filter(a=>selectedAreas.includes(a));
     goneQ.forEach(q=>{delete answers[q];delete subjective[q]});selectedAreas=selectedAreas.filter(a=>!goneA.includes(a));
+    // Methodology 9.8.0: a single-choice answer that is no longer one of the question's options (its levels changed) is removed the same way, and named.
+    const byQ=new Map(allQuestions.map(q=>[q.id,q])),goneO=Object.keys(answers).filter(id=>{const q=byQ.get(id),a=answers[id];return!!q&&q.interaction==='single-select'&&Array.isArray(q.options)&&q.options.length>0&&typeof a==='string'&&a!=='UNKNOWN'&&!q.options.some(o=>o.id===a)});
+    goneO.forEach(q=>{delete answers[q];delete subjective[q]});
     questions=selectQuestions(selectedAreas);
-    if(goneQ.length||goneA.length)notify('This draft was started under an earlier version of the methodology. Removed because they are no longer asked: '+[goneQ.length?'answers to '+goneQ.join(', '):'',goneA.length?'focus area '+goneA.join(', '):''].filter(Boolean).join('; ')+'.');
+    if(goneQ.length||goneA.length)notify('This draft was started under an earlier version of the methodology. Removed because they are no longer asked: '+[goneQ.length?'answers to '+goneQ.join(', '):'',goneA.length?'focus area '+goneA.join(', '):''].filter(Boolean).join('; ')+'.'+(goneO.length?' Removed because the answer choices changed, so please answer again: '+goneO.join(', ')+'.':''));
+    else if(goneO.length)notify('This draft was started under an earlier version of the methodology. Removed because the answer choices changed, so please answer again: '+goneO.join(', ')+'.');
     const secs=sections();const first=secs.findIndex(s=>vq().filter(q=>q.section===s).some(q=>answers[q.id]===undefined));sectionIndex=first<0?Math.max(0,secs.length-1):first;renderAssessment();persistStatus('Assessment resumed');showSpendCheck();
   }catch(e){notify('Could not resume this assessment: '+e.message)}
 }
