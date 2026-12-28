@@ -3,7 +3,7 @@
 
 Sign-in commands are checked against the token from the stand-in AWS CLI: az login takes it as --federated-token;
 gcloud auth login reads it through the credential configuration's token file. A sign-in that matches the client's
-setup (WAIQ_FED: {"app", "tenant", "audience", "serviceAccount", "propagating": n, "refuse": bool}) writes login.json in
+setup (WAIQ_FED: {"app", "tenant", "audience", "serviceAccount", "propagating": n, "unassigned": n, "refuse": bool}) writes login.json in
 the CLI's own folder (AZURE_CONFIG_DIR or CLOUDSDK_CONFIG); sign-out removes it.
 
 Every other call is the collector's: it is logged to WAIQ_CALLLOG with whether the CLI was signed in and whether any AWS
@@ -55,7 +55,10 @@ if tool == "az" and argv[:1] == ["login"]:
     left = int(open(counter).read()) if os.path.exists(counter) else cfg.get("propagating", 0)
     if left > 0:
         open(counter, "w").write(str(left - 1))
-        sys.stderr.write("ERROR: AADSTS70021: No matching federated identity record found for presented assertion. Assertion Issuer: '%s'.\n" % c.get("iss"))
+        if cfg.get("propagatingCode") == "AADSTS700016":
+            sys.stderr.write("ERROR: AADSTS700016: Application with identifier '%s' was not found in the directory.\n" % opt("--username"))
+        else:
+            sys.stderr.write("ERROR: AADSTS70021: No matching federated identity record found for presented assertion. Assertion Issuer: '%s'.\n" % c.get("iss"))
         sys.exit(1)
     if cfg.get("refuse") or not trusted(c) or opt("--username") != cfg["app"] or opt("--tenant") != cfg["tenant"]:
         sys.stderr.write("ERROR: AADSTS700213: No matching federated identity record found for presented assertion subject '%s'.\n" % c.get("sub"))
@@ -80,6 +83,15 @@ if (tool == "az" and argv[:1] == ["logout"]) or (tool == "gcloud" and argv[:2] =
     sys.exit(0)
 
 who = json.load(open(os.path.join(folder, "login.json")))["as"] if folder and os.path.exists(os.path.join(folder, "login.json")) else None
+if tool == "az" and argv[:2] == ["account", "list"]:
+    # The connector's check that the role assignment applies: "unassigned": n answers no subscription n times.
+    log({"cli": "account list", "signedInAs": who})
+    counter = os.path.join(os.path.dirname(os.environ["WAIQ_CALLLOG"]), "unassigned")
+    left = int(open(counter).read()) if os.path.exists(counter) else cfg.get("unassigned", 0)
+    if left > 0:
+        open(counter, "w").write(str(left - 1))
+    print(0 if who is None or left > 0 else cfg.get("subscriptions", 2))
+    sys.exit(0)
 words = [a for a in argv if not a.startswith("-")][:3]
 log({"cli": " ".join(words), "signedInAs": who})
 if who is None:

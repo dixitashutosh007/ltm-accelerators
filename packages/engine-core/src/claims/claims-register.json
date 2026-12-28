@@ -26050,6 +26050,438 @@
         "found": [],
         "outcome": "none"
       }
+    },
+    {
+      "id": "CLM-WAF-342",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "By default the Microsoft identity platform gives an access token a random lifetime between 60 and 90 minutes (75 minutes on average).",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens",
+        "title": "Access tokens in the Microsoft identity platform",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V6, V7: Azure access obtained with LTM's 30-minute token can stay valid for up to 90 minutes after issue; the receipt records that upper bound.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-343",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The Azure activity log records subscription-level control plane events; it does not typically capture read operations.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log",
+        "title": "Activity log in Azure Monitor",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V7: the page says the activity log records the setup's role assignment, not the scan's reads.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-344",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Microsoft Entra keeps sign-in logs for 7 days on Entra ID Free and 30 days on Entra ID P1 or P2.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention",
+        "title": "Microsoft Entra data retention",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V7: the page tells the client how long Entra keeps the service principal sign-ins.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-345",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "A Global Administrator who elevates access to manage all Azure subscriptions and management groups should remove the elevated access once the changes at root scope are made; with the Azure CLI it is removed with az role assignment delete for the User Access Administrator role at scope \"/\".",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin",
+        "title": "Elevate access to manage all Azure subscriptions and management groups",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V10: the setup and teardown scripts end with the removal command.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-346",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "When Azure role assignments are added or removed it can take up to 10 minutes for the change to take effect, including for assignments at management group scope.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting",
+        "title": "Troubleshoot Azure RBAC",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V7, V11: the page says to wait 10 minutes after setup, and that removing the role stops reads within about 10 minutes; the scan job waits up to 10 minutes for subscriptions to be visible.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-347",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "In Google Cloud, Data Access audit logs, which record API calls that read resource configuration or metadata, are disabled by default except for BigQuery; Admin Activity audit logs are always written.",
+      "source": {
+        "url": "https://docs.cloud.google.com/logging/docs/audit",
+        "title": "Cloud Audit Logs overview",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V7: the page says the scan's reads are logged only if the client has turned on Data Access audit logs.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-348",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "gcloud auth revoke does not revoke a service account's token on the server, because service account tokens are not revocable; it removes the credential from the local configuration.",
+      "source": {
+        "url": "https://docs.cloud.google.com/sdk/gcloud/reference/auth/revoke",
+        "title": "gcloud auth revoke",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V7: the page says the job discards its copy of the token but cannot revoke it.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-349",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "An access token issued by impersonating a service account has a default lifetime of 1 hour, and the requested lifetime can be set; a workload identity federation credential configuration sets it with --service-account-token-lifetime-seconds, which defaults to one hour when not provided.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-providers",
+        "title": "Configure Workload Identity Federation with other identity providers",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V6: the scan job's credential configuration asks for 1,800-second tokens, so Google Cloud access lasts at most 30 minutes after the last token is issued. Also read: IAM Credentials generateAccessToken reference (default 1 hour).",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-350",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "After a Google Cloud service account is created, it might be necessary to wait 60 seconds or more before using it.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/service-accounts-create",
+        "title": "Create service accounts",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). Internal, W6c V9: the setup script retries the service account bindings.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-351",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "IAM conditions in Google Cloud can use the request.time attribute, the timestamp of the request, so that a role binding applies only before a given time.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/conditions-attribute-reference",
+        "title": "Attribute reference for IAM Conditions",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V17: the setup script's grants end on their own at the authorisation's end.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-352",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Configuring workload identity federation with another identity provider uses the Workload Identity Pool Admin and Service Account Admin roles on the project that holds the pool and service account.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-providers",
+        "title": "Configure Workload Identity Federation with other identity providers",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V9: the Google Cloud setup script names these roles.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-353",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "CloudTrail event history gives a viewable, searchable and immutable record of the past 90 days of management events in each AWS Region; keeping events longer needs a trail.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html",
+        "title": "Working with CloudTrail event history",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). W6c V26: the AWS page text states the 90 days.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-354",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "DynamoDB deletes items whose TTL has passed automatically, typically within a few days of their expiration time; expired items can still be read until then.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+        "title": "Using time to live (TTL) in DynamoDB",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). Internal, W6c V3: the scan API refuses a job or bundle whose expiry has passed instead of relying on TTL.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-355",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "DynamoDB point-in-time recovery keeps continuous backups for a recovery period that can be set between 1 and 35 days.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/PointInTimeRecovery_Howitworks.html",
+        "title": "Point-in-time recovery for DynamoDB",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). Internal, W6c V4: the scan table's recovery period is set to 7 days.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-356",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS CodeBuild recommends the aws:SourceArn and aws:SourceAccount condition keys to limit cross-service access, with aws:SourceArn when only one resource should be associated.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/cross-service-confused-deputy-prevention.html",
+        "title": "Cross-service confused deputy prevention",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). Internal, W6c V14: each scan role's trust names its CodeBuild project.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-357",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The sts:SubjectMode condition key restricts which identity AWS STS places in an outbound web identity token's sub claim; AWSIdentity selects the ARN of the IAM principal that requested the token, and is the effective mode when a request omits SubjectMode.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound_policies.html",
+        "title": "IAM policies for outbound identity federation",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-28",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6c, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review W6c",
+      "lastReviewed": "2026-12-28",
+      "nextReview": "2027-03-28",
+      "notes": "Fetched from the official source on 28 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6c). Internal, W6c V14: both federated scan roles may get tokens only in AWSIdentity mode, so the subject is always the role ARN the client trusts.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-28",
+        "found": [],
+        "outcome": "none"
+      }
     }
   ]
 }

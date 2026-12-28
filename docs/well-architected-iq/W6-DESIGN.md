@@ -64,7 +64,8 @@ The page gives the client the exact setup files. These are the W3 access files p
 
 Before the **Run scan** button is enabled, the consultant records:
 - the client's authoriser (role, not personal data beyond a name), the date, the cloud, the scope, and whether billing is included;
-- confirmation that the client has seen the permission file and the data handling statement (section 7).
+- confirmation that the client has seen the permission file and the data handling statement (section 7);
+- from W6c: the reference and SHA-256 digest of the client's signed [Live scan authorisation](LIVE-SCAN-AUTHORISATION.md) form; the answer to the restricted-client question (a "yes" or "not known" refuses live scans unless a clearance is recorded); and, for Azure and Google Cloud, confirmation that the authoriser can authorise the whole tenant or organisation (section 15).
 
 The authorisation is valid for 14 days. A scan outside that window, or wider than the recorded scope, is refused. Only users with the consultant role can run scans.
 
@@ -91,11 +92,12 @@ The log never holds credentials, tokens, resource names or metrics. The client g
 - A live scan moves temporary credentials (in memory, inside the scan job) and returns a bundle of aggregates.
 - Well-Architected IQ stores no assessment server-side today. Each request is evaluated and answered, and the answers and bundles stay in the consultant's browser.
 - What persists on LTM's side is the audit record of section 6, which holds no client data beyond hashed scope and counts. The signed bundle is held only until the consultant's page collects it, and for at most 24 hours (section 11).
+- **Corrected in W6c (V1):** the scan job reads the raw configuration in LTM's account, in memory, before reducing it to aggregates. That configuration includes names, tags and identity details that can be personal data. The offline collector does the reduction inside the client's cloud; the live connector does it in Mumbai. For EU and UK clients this is processing by LTM as a processor and a transfer to India, which needs processor terms, SCCs or the UK IDTA, and a transfer impact assessment before live scans are offered to them (W6C-REVIEW V2, counsel's list).
 
 **The decision (L3).**
 - Keep the platform in AWS Mumbai (ap-south-1). The scan job runs there.
 - State the transfer plainly in the data handling statement the client sees before authorising a scan. Configuration aggregates are processed in India for the duration of the scan. The bundle is held for at most 24 hours until the consultant collects it, nothing else but the audit record is stored, and the bundle can be inspected.
-- For Saudi government entities, critical national infrastructure, and any client whose contracts or regulator restrict processing outside the country, live scans are off by default. They use the offline collector and review the bundle before sending it.
+- For Saudi government entities, critical national infrastructure, and any client whose contracts or regulator restrict processing outside the country, live scans are off by default. They use the offline collector and review the bundle before sending it. **W6c (V24)** widens this to government entities, critical national infrastructure and regulated financial institutions in Saudi Arabia, the UAE and Qatar, and makes it a gate: a required question before an authorisation is recorded.
 
 **Why.**
 - The bundle is minimised by design: hashed identifiers, no contents, no billing lines.
@@ -294,3 +296,70 @@ Taken under W-D20 for the Azure and Google Cloud connectors. Each provider state
 - The backend checks assert the new projects, roles, token conditions and API grants, with live scans on and off.
 
 **Still to do for W6b.** The first live Azure and Google Cloud scans, against LTM sandbox tenants, once outbound identity federation is on (section 10). They also confirm two things the tests cannot: that the CLIs install from the vendors' repositories on the CodeBuild image, and that the CodeBuild image's AWS CLI has `sts get-web-identity-token` (if it does not, the job stops with "could not get its sign-in token (CliError)", and the build installs a newer AWS CLI). The network allowlist for the scan builds is W6c.
+
+## 15. W6c: review fixes as built (28 Dec 2026)
+
+The practice-lead review, and the decisions V1 to V27, are in [W6C-REVIEW.md](W6C-REVIEW.md). W6c-2 built V1, V3 to V11, V13, V14, V17 to V24 and V26. The network allowlist (V27) is W6c-3.
+
+**What the client is told.**
+- The page, setup headers and teardown steps now say:
+  - that the job reads the raw configuration in Mumbai;
+  - how long access tokens can outlast LTM's 30-minute token (Azure up to 90 minutes, Google Cloud 30, CLM-WAF-342, 349);
+  - that sign-out does not revoke tokens already issued (CLM-WAF-348);
+  - that removing an Azure role takes up to 10 minutes (CLM-WAF-346);
+  - which logs record what:
+    - the activity log does not record reads (CLM-WAF-343);
+    - Entra sign-in log retention (CLM-WAF-344);
+    - Data Access audit logs are off by default (CLM-WAF-347);
+    - CloudTrail event history covers 90 days (CLM-WAF-353).
+- The AWS setup file discloses the deliberate attempt without the external ID.
+- The setup file's description and the scripts' headers carry the authorisation summary and the data handling statement (V23).
+
+**What LTM records.**
+- The authorisation holds the signed form's reference and digest, the restricted-client answer and any clearance, and the scope confirmation.
+- The scan record and receipt hold:
+  - `ltmTokenExpiresAt` (LTM's own token);
+  - `accessExpiresAt`, an upper bound: the end of the scan plus 90 minutes for Azure, or 30 for Google Cloud, whose credential configuration now asks for 1,800-second tokens;
+  - `expiryBasis`;
+  - correlation details the client can match in its logs (LTM's principal and session name, or issuer and subject);
+  - `teardownReportedByClientAt`, labelled as not verified by LTM.
+
+**Retention schedule.**
+
+| Item | Purpose | Kept |
+|---|---|---|
+| Authorisation (authoriser's name and role, date, signed form reference and digest, hashed scope) | Evidence of what the client authorised | 24 months after the last change (platform audit retention; purpose and period on counsel's list) |
+| Scan record and receipt fields | Evidence of what LTM did | 24 months |
+| Job item (the ids the job signs in with) | Running the scan | Deleted when the job ends; refused after two hours |
+| Signed bundle | Hand-over to the consultant's page | Deleted when collected; not served after 24 hours (V3, CLM-WAF-354) |
+| Scan job logs | Operations; hold no identifiers | One year |
+| Point-in-time backups of the table | Restore after an operational fault | 7 days (V4, CLM-WAF-355) |
+
+**Setup scripts.**
+- Both scripts can be run again: each step checks for what an earlier run made.
+- A step a new identity may not yet see is retried six times, 20 seconds apart (CLM-WAF-350).
+- The Azure script prints, and does not run, the command that removes the administrator's elevated access (CLM-WAF-345).
+- The Google Cloud script:
+  - names the project roles it needs (CLM-WAF-352);
+  - restores a pool or custom role an earlier teardown deleted;
+  - ends every grant with an IAM condition at the authorisation's end (CLM-WAF-351);
+  - enables the billing APIs when billing is authorised.
+- The teardown scripts tolerate what is already gone. The Google Cloud teardown removes conditional bindings with `--all` and prints the billing viewer removal.
+- Tests run each script twice against stand-in CLIs, with refusals, then the teardown, then the setup again.
+
+**Scan jobs.**
+- The Azure job retries AADSTS700016 as well as AADSTS70021.
+- Until the app sees a subscription, it signs in again with a fresh LTM token, for up to 10 minutes. If the app still sees none, it stops without reading.
+- Every job refuses a job item past its expiry.
+
+**Infrastructure.**
+- Each CodeBuild project has a fixed name, derived from its stack, and each scan role's trust names its own project with `aws:SourceArn` (CLM-WAF-356).
+- Both token statements require `sts:SubjectMode: AWSIdentity` (CLM-WAF-357).
+- The federated builds:
+  - check first that the image's AWS CLI has `sts get-web-identity-token`;
+  - may run for 45 minutes.
+- The scan table's point-in-time recovery keeps 7 days.
+- The synth check asserts all of this.
+
+**Left for later** (W6C-REVIEW): fixed scan role names (V15); a per-authorisation Entra audience (V16, sandbox); token warm-up (V12, sandbox); per-cloud images in ECR and a pinned Resource Graph extension (V18); teardown recorded per authorisation (V20); management-group scope (V21).
+
