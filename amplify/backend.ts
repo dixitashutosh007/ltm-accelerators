@@ -397,7 +397,7 @@ if (WAIQ_LIVE_SCANS) {
   // The job runs the published files, unchanged: the collector the client can read, and the scan job beside it.
   const jobSource = new Asset(scanStack, 'WaiqConnectorSource', {
     path: fileURLToPath(new URL('../Accelerators/assets/well-architected-iq/collectors', import.meta.url)),
-    exclude: ['*', '!collect-aws.py', '!connector-aws.py']
+    exclude: ['*', '!collect-aws.py', '!connector-aws.py', '!waiq_connector.py']
   });
   const scanRole = new Role(scanStack, 'WaiqScanRole', {
     assumedBy: new ServicePrincipal('codebuild.amazonaws.com').withConditions({ StringEquals: { 'aws:SourceAccount': scanAccount } }),
