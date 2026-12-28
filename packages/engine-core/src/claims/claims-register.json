@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "claims": [
     {
       "id": "CLM-SOV-001",
@@ -2019,19 +2019,19 @@
       ],
       "kind": "obligation",
       "jurisdiction": "UK",
-      "statement": "PRA SS2/21 expects firms to keep an outsourcing register, assess materiality and concentration risk, secure access, audit and information rights in material outsourcing agreements, and maintain exit plans for material outsourcing.",
+      "statement": "PRA SS2/21 expects firms to keep records of their outsourcing arrangements (4.15), determine the materiality of every outsourcing and third-party arrangement (5.1-5.6), set out outsourcing in written agreements (chapter 6), secure access, audit and information rights (chapter 8), and keep exit plans that cover stressed exits and are documented and tested as far as possible (10.10).",
       "source": {
         "url": "https://www.bankofengland.co.uk/-/media/boe/files/prudential-regulation/supervisory-statement/2024/ss221-november-2024-update.pdf",
         "title": "PRA SS2/21 (November 2024 update)",
-        "article": "Chapters on register, materiality, contracts, exit"
+        "article": "4.15; 5.1-5.6; chapters 6, 8; 10.10"
       },
-      "verification": "P",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-27",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
+      "lastReviewed": "2026-12-27",
       "nextReview": "2027-10-14",
-      "notes": "Chapter numbers not re-read this session. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Re-read 2026-12-27 at the primary text (W5e source reads, owner decision W-D20). Key terms checked in the PDF: 'keep appropriate records of their outsourcing arrangements' (4.15); 'determine the materiality of every outsourcing and third party arrangement' (5.1); 'cover stressed exits and be appropriately documented and tested as far as possible' (10.10). Earlier notes: Chapter numbers not re-read this session. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
     },
     {
       "id": "CLM-SOV-090",
@@ -2706,22 +2706,22 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US",
-      "statement": "The Gramm-Leach-Bliley Act (15 U.S.C. § 6801 ff.) requires financial institutions to safeguard customer information; for non-bank financial institutions under FTC jurisdiction the FTC Safeguards Rule (16 CFR Part 314) sets the requirements, while banks follow the banking agencies' guidelines.",
+      "statement": "Under 15 U.S.C. 6801(b) each federal agency or authority named in section 6805(a) sets safeguarding standards for the financial institutions under its jurisdiction; for non-bank financial institutions under FTC jurisdiction these are the FTC Safeguards Rule (16 CFR Part 314), which implements sections 501 and 505(b)(2) of the GLBA.",
       "source": {
-        "url": "https://www.law.cornell.edu/uscode/text/15/6801",
-        "title": "15 U.S.C. § 6801",
-        "article": "§ 6801(b)",
+        "url": "https://www.govinfo.gov/link/uscode/15/6801?link-type=html",
+        "title": "15 U.S.C. 6801 (govinfo)",
+        "article": "6801(b)",
         "secondaryUrls": [
-          "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314"
+          "https://www.govinfo.gov/link/cfr/16/314?link-type=xml&year=mostrecent"
         ]
       },
-      "verification": "P",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-27",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
+      "lastReviewed": "2026-12-27",
       "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. The FTC rule's scope (16 CFR 314.1(b)) was read at govinfo on 25 Dec 2026 (CLM-SOV-312)."
+      "notes": "Re-read 2026-12-27 at the primary text (W5e source reads, owner decision W-D20). Read at govinfo (US Code) and the 1 Jan 2026 CFR edition of Part 314 (314.1(a)). Earlier notes: Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. The FTC rule's scope (16 CFR 314.1(b)) was read at govinfo on 25 Dec 2026 (CLM-SOV-312)."
     },
     {
       "id": "CLM-SOV-118",
@@ -2731,23 +2731,19 @@
       ],
       "kind": "obligation",
       "jurisdiction": "US",
-      "statement": "FTC Safeguards Rule 16 CFR 314.4: encrypt all customer information at rest and in transit over external networks, or use approved compensating controls (314.4(c)(3)); oversee service providers (314.4(f)); notify the FTC within 30 days of discovering a notification event involving unencrypted information of at least 500 consumers (314.4(j), effective 13 May 2024).",
+      "statement": "FTC Safeguards Rule 16 CFR 314.4 (CFR edition of 1 January 2026): encrypt all customer information in transit over external networks and at rest, or use compensating controls approved by the Qualified Individual (314.4(c)(3)); oversee service providers (314.4(f)); notify the FTC as soon as possible and no later than 30 days after discovering a notification event involving the information of at least 500 consumers (314.4(j)).",
       "source": {
-        "url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314/section-314.4",
-        "title": "16 CFR 314.4",
-        "article": "314.4(c)(3), (f), (j)",
-        "secondaryUrls": [
-          "https://www.hunton.com/privacy-and-cybersecurity-law-blog/ftc-amends-safeguards-rule-to-require-certain-financial-institutions-to-report-data-security-breaches",
-          "https://barclaydamon.com/alerts/ftc-amends-safeguards-rule-to-require-reporting-of-data-security-breaches-to-the-ftc"
-        ]
+        "url": "https://www.govinfo.gov/link/cfr/16/314?link-type=xml&year=mostrecent",
+        "title": "16 CFR Part 314 (govinfo, edition of 1 January 2026)",
+        "article": "314.4(c)(3), (f), (j)"
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-27",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
+      "lastReviewed": "2026-12-27",
       "nextReview": "2027-10-14",
-      "notes": "Settles the S1 UNSOURCED item at S level; one source cites 314.2(m) and 314.5 for the notification definitions. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Re-read 2026-12-27 at the primary text (W5e source reads, owner decision W-D20). The effective date of 314.4(j) was dropped from the statement because the CFR text does not state it. Earlier notes: Settles the S1 UNSOURCED item at S level; one source cites 314.2(m) and 314.5 for the notification definitions. Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
     },
     {
       "id": "CLM-SOV-119",
@@ -2779,22 +2775,19 @@
       ],
       "kind": "regulation",
       "jurisdiction": "US-NY",
-      "statement": "23 NYCRR Part 500 applies to entities licensed or authorised by the New York Department of Financial Services; the Second Amendment was finalised on 1 November 2023 with phased compliance dates.",
+      "statement": "23 NYCRR Part 500 applies to covered entities: any person operating under a license, registration, charter or similar authorisation under the New York Banking Law, Insurance Law or Financial Services Law (500.1). The second amendment took effect on 1 November 2023 and its transitional periods ran up to two years (500.22(c)-(e)), so all its requirements have applied since 1 November 2025.",
       "source": {
-        "url": "https://www.dfs.ny.gov/industry_guidance/cybersecurity",
-        "title": "NYDFS Cybersecurity Regulation (23 NYCRR Part 500)",
-        "article": "Part 500",
-        "secondaryUrls": [
-          "https://debevoise.com/insights/publications/2023/11/a-summary-of-the-final-amendments-to-the-nydfs"
-        ]
+        "url": "https://www.dfs.ny.gov/cybersecurity/23-NYCRR-Part-500",
+        "title": "23 NYCRR Part 500 (as amended), New York DFS",
+        "article": "500.1(e); 500.21(b); 500.22(c)-(e)"
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-27",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
+      "lastReviewed": "2026-12-27",
       "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "notes": "Re-read 2026-12-27 at the primary text (W5e source reads, owner decision W-D20). Read in the DFS PDF of the regulation. Earlier notes: Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
     },
     {
       "id": "CLM-SOV-121",
@@ -25255,6 +25248,405 @@
         "found": [],
         "outcome": "none"
       }
+    },
+    {
+      "id": "CLM-WAF-316",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "A role that a third party assumes on behalf of its customers should require an external ID in its trust policy: the third party generates a unique external ID for each customer and gives it in every request to assume the role, which protects against the confused deputy problem. AWS does not treat the external ID as a secret.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
+        "title": "AWS IAM User Guide: Access to AWS accounts owned by third parties",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). Used by the live connector's setup (W6-DESIGN section 3): one external ID per engagement and account, generated by LTM.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-317",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS advises a third party, when a customer gives it a role ARN, to test whether it can assume the role both with and without the correct external ID, and not to store the role ARN until the trust policy requires the external ID.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
+        "title": "AWS IAM User Guide: Access to AWS accounts owned by third parties",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). The scan job refuses a role that it can assume without the external ID (W6a).",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-318",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Role chaining, using one role's session to assume another role, limits the new session to at most one hour, whatever maximum session duration the role allows; outside role chaining, AssumeRole sessions last from 15 minutes up to the role's maximum of 1 to 12 hours.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+        "title": "AWS STS API Reference: AssumeRole",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). The scan job runs under its own role, so its session in the client's account is chained and lasts at most one hour.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [
+          "deprecated"
+        ],
+        "outcome": "not_applicable",
+        "note": "The deprecation concerns the PackedPolicySize response field, not role sessions."
+      }
+    },
+    {
+      "id": "CLM-WAF-319",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Revoking a role's active sessions in IAM attaches an inline policy that denies every action to credentials issued for the role before that time; sessions started afterwards are not affected.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html",
+        "title": "AWS IAM User Guide: Revoke IAM role temporary security credentials",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). Named in the client's teardown checklist as the way to end a session before it expires.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-320",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Deleting an AWS CloudFormation stack deletes all the resources in it, unless a deletion policy retains them.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cfn-console-delete-stack.html",
+        "title": "AWS CloudFormation User Guide: Delete a stack from the CloudFormation console",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). The setup template creates only the scan role and its policies, with no deletion policy, so deleting the stack removes them.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-321",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "The CodeBuild Amazon Linux 2023 standard 5.0 image installs the AWS CLI version 2 and Python 3, with Python 3.11 as the default version.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/aws/aws-codebuild-docker-images/master/al/x86_64/standard/5.0/Dockerfile",
+        "title": "AWS CodeBuild Docker images: Amazon Linux standard 5.0 image definition (official AWS repository)",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). The image definition is in AWS's official CodeBuild images repository, which the CodeBuild User Guide links from its list of images. Internal: the scan job's runtime (W6-DESIGN L2 as revised).",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-322",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS KMS signs messages of up to 4,096 bytes; with an ECC_NIST_P256 key and ECDSA_SHA_256 the signature is a DER-encoded ECDSA signature (ANSI X9.62-2005, RFC 3279).",
+      "source": {
+        "url": "https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html",
+        "title": "AWS KMS API Reference: Sign",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). Internal: how the scan job signs a connector bundle (W6-DESIGN L6).",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-323",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "AWS KMS GetPublicKey returns the public key of an asymmetric KMS key as a DER-encoded X.509 SubjectPublicKeyInfo, so that signatures can be verified outside AWS KMS.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/kms/latest/APIReference/API_GetPublicKey.html",
+        "title": "AWS KMS API Reference: GetPublicKey",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). Internal: the scoring and report services verify connector bundles with the public key (W6-DESIGN L6).",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [
+          "deprecated"
+        ],
+        "outcome": "not_applicable",
+        "note": "The deprecation concerns the CustomerMasterKeySpec response field, replaced by KeySpec."
+      }
+    },
+    {
+      "id": "CLM-WAF-324",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "IAM outbound identity federation lets an AWS workload get a short-lived, signed JSON Web Token from AWS STS (GetWebIdentityToken) whose subject is the requesting IAM principal; an external service verifies it with the keys AWS publishes for the account's issuer.",
+      "source": {
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound.html",
+        "title": "AWS IAM User Guide: Federating AWS identities to external services",
+        "publisher": "AWS"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). For W6b: how the scan role signs in to Azure and Google Cloud with no secret.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [
+          "preview"
+        ],
+        "outcome": "not_applicable",
+        "note": "The preview concerns agent and workload identity (JWT-SVID tokens), not outbound identity federation."
+      }
+    },
+    {
+      "id": "CLM-WAF-325",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "A federated identity credential on a Microsoft Entra app registration trusts tokens from an external identity provider; the token's issuer, subject and audience must match the credential's values, case-sensitively, for the exchange to be authorised.",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation",
+        "title": "Microsoft Entra Workload ID: Workload identity federation",
+        "publisher": "Microsoft"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). For W6b: the client's app registration trusts LTM's AWS issuer and scan role.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-326",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "Google Cloud Workload Identity Federation can trust AWS identities, either AWS IAM credentials verified with GetCallerIdentity or tokens from AWS outbound identity federation; an attribute condition can limit which AWS roles may obtain Google Cloud tokens, and Google recommends granting access directly to the federated principal.",
+      "source": {
+        "url": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds",
+        "title": "Google Cloud IAM: Configure Workload Identity Federation with AWS or Azure",
+        "publisher": "Google"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": true,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). For W6b: the client's workload identity pool trusts LTM's AWS account and scan role.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-WAF-327",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "provider",
+      "jurisdiction": "global",
+      "statement": "OCI's JWT-to-UPST token exchange lets an identity from an external identity provider obtain a short-lived OCI session token, but it needs an identity propagation trust and an OAuth client application configured in the tenancy's identity domain, and the exchange is called with that application's client credentials.",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/Identity/api-getstarted/json_web_token_exchange.htm",
+        "title": "OCI IAM: Token Exchange Grant Type, exchanging a JSON Web Token for a UPST",
+        "publisher": "Oracle"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "volatile": true,
+      "clientVisible": false,
+      "owner": "product owner (W6a, owner decision W-D20: Claude decides, counsel reviews at launch, 27 Dec 2026); practice-lead review in W6c",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 27 Dec 2026; the statement was checked against the page text, and the page was scanned for retirement, preview and rename notices (W6a). Internal: why OCI stays on the offline collector in W6 (W6-DESIGN L5): the exchange needs a client application's credentials held by LTM.",
+      "noticeCheck": {
+        "checkedOn": "2026-12-27",
+        "found": [],
+        "outcome": "none"
+      }
+    },
+    {
+      "id": "CLM-SOV-322",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "SEC Regulation S-P as amended in 2024 (17 CFR 248.30) requires covered institutions (brokers or dealers, investment companies, and investment advisers or transfer agents registered with the SEC or another appropriate regulatory agency) to keep a response program to detect, respond to and recover from unauthorised access to customer information (248.30(a)(3)); to notify affected individuals as soon as practicable and no later than 30 days after becoming aware of the incident (248.30(a)(4)(iii)); and to oversee service providers, which must notify the institution no later than 72 hours after becoming aware of a breach (248.30(a)(5)(i)). Compliance was due 18 months after publication on 3 June 2024 for larger entities and 24 months for smaller ones.",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/FR-2024-06-03/html/2024-11116.htm",
+        "title": "Regulation S-P: Privacy of Consumer Financial Information and Safeguarding Customer Information (89 FR 47688)",
+        "publisher": "US Securities and Exchange Commission (Federal Register)",
+        "article": "248.30(a)(3), (a)(4)(iii), (a)(5)(i); section II.F"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 2026-12-27 (W5e, owner decision W-D20). Read in the Federal Register text at govinfo; sec.gov refuses automated readers that do not give contact details, so it was not used. Key terms checked: 'no later than 72 hours after becoming aware'; 'not later than 30 days'; '18-month compliance period ... 24-month compliance period'."
+    },
+    {
+      "id": "CLM-SOV-323",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "The ECB Guide on outsourcing cloud services to cloud service providers (July 2025) does not lay down legally binding requirements and is addressed to institutions directly supervised by ECB Banking Supervision. As good practice it expects backup data and systems to be considered for physically and logically segregated storage and restoration to be tested (2.2.1), business continuity to address an extreme scenario where some or all cloud services are unavailable (2.2.1), abrupt discontinuation of a provider's services for critical or important functions not to cause disruption beyond the maximum tolerable downtime or data loss (2.2.2), and exit plans to be reviewed and tested, at a minimum through an in-depth desktop review and a walkthrough (2.4.3).",
+      "source": {
+        "url": "https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.supervisory_guides202507.en.pdf",
+        "title": "ECB Guide on outsourcing cloud services to cloud service providers",
+        "publisher": "European Central Bank (Banking Supervision)",
+        "article": "1.2; 2.2.1; 2.2.2; 2.4.3"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 2026-12-27 (W5e, owner decision W-D20). Key terms checked in the PDF: 'does not lay down legally binding requirements'; 'physically and logically segregated'; 'maximum tolerable downtime or data loss'; 'in-depth desktop review'. Published 16 July 2025 (ECB press release)."
+    },
+    {
+      "id": "CLM-SOV-324",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "UK",
+      "statement": "The PRA Rulebook Operational Resilience Part applies to every CRR firm (1.1). A firm must identify its important business services (2.1), set an impact tolerance for each (2.2), identify and document the people, processes, technology, facilities and information needed to deliver each (4.1), carry out regular scenario testing of its ability to remain within impact tolerance in a severe but plausible disruption (5.1), and have its management body approve the important business services and impact tolerances (7.1-7.2).",
+      "source": {
+        "url": "https://www.prarulebook.co.uk/pra-rules/operational-resilience",
+        "title": "PRA Rulebook: Operational Resilience",
+        "publisher": "Prudential Regulation Authority",
+        "article": "1.1; 2.1; 2.2; 4.1; 5.1; 7.1; 7.2"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-27",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-27",
+      "nextReview": "2027-03-27",
+      "notes": "Fetched from the official source on 2026-12-27 (W5e, owner decision W-D20). Read at prarulebook.co.uk (rules in force from 31 March 2022). Solvency II firms have a separate Operational Resilience Part, not read here."
     }
   ]
 }

@@ -11,6 +11,8 @@
  * listed to complete, and the server refuses the client view until they are answered.
  * W4: the Reports card downloads the report (consultant or client edition), the backlog CSV and the statement of work
  * draft from POST /api/well-architected-iq/report, which scores the answers again and checks the report first.
+ * W6a: where live scans are switched on, a consultant can have LTM's connector read an AWS account instead of the client
+ * running the script (GET and POST /api/well-architected-iq/scan); the signed bundle it returns is loaded like a file.
  */
 (function () {
   'use strict';
@@ -18,6 +20,9 @@
   var API = window.LTM_API;
   var EVALUATE = '/api/evaluate/well-architected-iq';
   var REPORT = '/api/well-architected-iq/report';
+  var SCAN = '/api/well-architected-iq/scan';
+  // Live scans (W6a) show only when the backend deploys them (runtime config, from the Amplify outputs).
+  var LIVE_ON = !!(((window.LTM_CONFIG || {}).features || {}).wellArchitectedIqLiveScans);
   var LOGO_BYTES = 100000;
   var FILE_FORMAT = 'ltm-well-architected-iq-assessment';
   var CLOUDS = { aws: 'AWS', azure: 'Microsoft Azure', gcp: 'Google Cloud', oci: 'Oracle Cloud (OCI)' };
@@ -213,11 +218,13 @@
       loaded.length ? h('ul', { class: 'plain bundles' }, loaded.map(function (c) {
         var b = state.bundles[c];
         var n = b.signals.length, got = b.signals.filter(function (x) { return x.status === 'collected' || x.status === 'partial'; }).length;
-        return h('li', null, CLOUDS[c] + ': collected ' + b.collectedAt.slice(0, 10) + ', ' + got + ' of ' + n + ' checks read, permissions ' + b.permissions.base + ', billing ' + b.permissions.billing.replace('-', ' ') + '. ',
+        var by = b.collectedBy === 'connector' && b.signature ? ' by LTM\'s connector (scan ' + String(b.signature.scanId).slice(0, 8) + '; its signature is checked when scored)' : '';
+        return h('li', null, CLOUDS[c] + ': collected ' + b.collectedAt.slice(0, 10) + by + ', ' + got + ' of ' + n + ' checks read, permissions ' + b.permissions.base + ', billing ' + b.permissions.billing.replace('-', ' ') + '. ',
           h('button', { type: 'button', class: 'btn small', onclick: function () { delete state.bundles[c]; state.cloud = null; render('cloud-h'); } }, 'Remove'));
       })) : null,
       h('label', { class: 'btn small', for: 'load-bundle' }, 'Load collector file'), input,
-      h('div', { id: 'bundle-errors' }));
+      h('div', { id: 'bundle-errors' }),
+      liveSection());
   }
   function loadBundle(e) {
     var file = e.target.files && e.target.files[0];
@@ -242,13 +249,196 @@
     };
     reader.readAsText(file);
   }
+  /* ------------------------------ live scans (W6a) ----------------------------- */
+  /**
+   * LTM's live connector for AWS (W6-DESIGN.md section 11), for consultants where the backend deploys it. The consultant
+   * records the client's authorisation, gives the client the setup file (a CloudFormation template for one read-only role),
+   * runs the scan with the role the client sends back, and the signed bundle is loaded as a collector file would be. No
+   * credential passes through the page: the scan job assumes the client's role itself, and the server checks the signature.
+   */
+  var live = { config: null, auth: null, loadingAuth: false, scan: null, receipt: null, polls: 0 };
+  var POLL_MS = 5000, MAX_POLLS = 720;
+  async function liveCall(method, path, body) {
+    busy++;
+    try {
+      var res = await API.fetch(path, method === 'GET' ? { method: 'GET' } : { method: 'POST', body: JSON.stringify(body) });
+      var json = await res.json().catch(function () { return {}; });
+      return { status: res.status, body: json };
+    } catch (e) { return { status: 0, body: {} }; }
+    finally { busy--; }
+  }
+  async function liveConfig() {
+    if (!LIVE_ON) return;
+    var r = await liveCall('GET', SCAN);
+    live.config = r.status === 200 && r.body.ok ? r.body.data : null;
+  }
+  function saveJson(name, data) {
+    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }));
+    var a = h('a', { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  }
+  /** Redraws the cloud data card in place, so the rest of the page (answers being typed, focus) is left alone. */
+  function refreshCloudCard(moveFocus) {
+    var old = document.querySelector('.cloud-card');
+    if (!old || !state) return;
+    var hadFocus = old.contains(document.activeElement);
+    old.replaceWith(cloudDataCard());
+    var el = (moveFocus || hadFocus) && document.getElementById('live-h');
+    if (el) el.focus({ preventScroll: true });
+  }
+  function liveStatus(text) {
+    var el = document.getElementById('live-status');
+    if (el) el.textContent = text;
+  }
+  function liveErrors(title, items) {
+    var box = document.getElementById('live-errors');
+    if (!box) return;
+    clear(box);
+    if (items && items.length) { box.appendChild(errorList(title, items)); box.querySelector('.errors').focus(); }
+  }
+  var STATUS_TEXT = { queued: 'Waiting for the scan job to start…', running: 'Reading the account. A scan takes up to 20 minutes; keep this page open.', complete: 'Scan complete.', failed: 'The scan failed.' };
+  function liveSection() {
+    if (!LIVE_ON || !live.config || !live.config.canScan || state.setup.clouds.indexOf('aws') < 0) return null;
+    var saved = state.liveScan && state.liveScan.authorisationId;
+    if (live.auth && live.auth.authorisationId !== saved) { live.auth = null; live.scan = null; live.receipt = null; }
+    if (saved && !live.auth && !live.loadingAuth) {
+      live.loadingAuth = true;
+      liveCall('GET', SCAN + '?authorisation=' + encodeURIComponent(saved)).then(function (r) {
+        live.loadingAuth = false;
+        if (r.status === 200 && r.body.ok) { live.auth = r.body.data; refreshCloudCard(false); }
+        else if (r.status === 404) { state.liveScan = null; refreshCloudCard(false); }
+      });
+    }
+    return h('section', { class: 'live-scan', 'aria-labelledby': 'live-h' },
+      h('h3', { id: 'live-h', tabindex: '-1' }, 'Live scan of AWS by LTM (optional)'),
+      h('p', { class: 'small' }, 'Instead of running the script, the client can let LTM\'s connector read the account. The client creates one read-only role from a setup file; LTM\'s scan job assumes it with this engagement\'s external ID, for one hour at most, runs the same collector and signs what it collected. No credential passes through this page.'),
+      h('details', null, h('summary', null, 'Data handling statement for the client'),
+        h('ul', { class: 'small' },
+          h('li', null, 'What LTM reads: counts and yes/no facts about the account\'s configuration, through the read-only role. No resource names, identifiers, tag values, data or billing items leave the account, and the account id is hashed.'),
+          h('li', null, 'Where: LTM\'s scan job runs in AWS Mumbai (ap-south-1), India. The configuration aggregates are processed there for the duration of the scan.'),
+          h('li', null, 'What LTM keeps: a record of the scan (who ran it and when, the hashed scope, the checks run, how each call ended, the outcome counts and when access ended) for 24 months, and the signed result for at most 24 hours until the consultant collects it. No credential is stored.'),
+          h('li', null, 'Your control: the role trusts only LTM\'s scan job, and only with this engagement\'s external ID. Each session lasts one hour at most. Delete the stack to remove the role, or revoke its sessions to end access at once. CloudTrail in your account records every call.'),
+          h('li', null, 'Not for: government entities in Saudi Arabia, critical national infrastructure, or a client whose contracts or regulator restrict processing outside the country. Use the collector script instead, and review its file before sending it.'))),
+      live.auth ? liveAuthorised() : liveAuthoriseForm(),
+      h('div', { id: 'live-errors' }),
+      h('p', { id: 'live-status', class: 'small', role: 'status' }, live.scan ? (STATUS_TEXT[live.scan.status] || '') + (live.scan.reason ? ' ' + live.scan.reason : '') : ''),
+      live.receipt ? liveDone() : null);
+  }
+  function liveAuthoriseForm() {
+    var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var field = function (id, label, input) { return h('div', { class: 'field' }, h('label', { for: id }, label), input); };
+    var form = h('form', { id: 'live-authorise', novalidate: true },
+      h('p', { class: 'small' }, 'Step 1. Record the client\'s authorisation. It is valid for ' + live.config.authorisationDays + ' days from the date the client gave it, for this account only, and allows ' + live.config.maxScansPerAuthorisation + ' scans.'),
+      field('live-account', 'AWS account id the client authorised (12 digits)', h('input', { type: 'text', id: 'live-account', inputmode: 'numeric', autocomplete: 'off', maxlength: '12', pattern: '[0-9]{12}' })),
+      field('live-auth-name', 'Client authoriser\'s name', h('input', { type: 'text', id: 'live-auth-name', autocomplete: 'off', maxlength: '100' })),
+      field('live-auth-role', 'Client authoriser\'s role', h('input', { type: 'text', id: 'live-auth-role', autocomplete: 'off', maxlength: '100' })),
+      field('live-auth-date', 'Date the client authorised the scan', h('input', { type: 'date', id: 'live-auth-date', value: today })),
+      h('label', { class: 'small' }, h('input', { type: 'checkbox', id: 'live-billing' }), ' Include the billing checks (the client grants the optional billing permissions too)'),
+      h('label', { class: 'small' }, h('input', { type: 'checkbox', id: 'live-confirm-permissions' }), ' The client has seen the read-only permissions the setup file grants'),
+      h('label', { class: 'small' }, h('input', { type: 'checkbox', id: 'live-confirm-data' }), ' The client has seen the data handling statement'),
+      h('button', { type: 'submit', class: 'btn small' }, 'Record authorisation'));
+    form.onsubmit = async function (e) {
+      e.preventDefault();
+      var v = function (id) { return document.getElementById(id); };
+      var r = await liveCall('POST', SCAN, {
+        action: 'authorise', cloud: 'aws', accountId: v('live-account').value.replace(/\s/g, ''), engagementKey: engagementKey(),
+        authoriser: { name: v('live-auth-name').value, role: v('live-auth-role').value }, authorisedOn: v('live-auth-date').value,
+        billing: v('live-billing').checked, confirmations: { permissions: v('live-confirm-permissions').checked, dataHandling: v('live-confirm-data').checked }
+      });
+      if (r.status !== 200 || !r.body.ok) return liveErrors('The authorisation was not recorded', r.body.details || [r.body.message || 'Check your connection and try again.']);
+      live.auth = r.body.data;
+      state.liveScan = { authorisationId: r.body.data.authorisationId };
+      refreshCloudCard(true);
+      announce('Authorisation recorded. Download the setup file for the client. Save the assessment to keep the authorisation with it.');
+    };
+    return form;
+  }
+  function liveAuthorised() {
+    var a = live.auth;
+    var role = h('input', { type: 'text', id: 'live-role-arn', autocomplete: 'off', placeholder: 'arn:aws:iam::123456789012:role/' + a.roleName, value: live.roleArn || '' });
+    var region = h('input', { type: 'text', id: 'live-region', autocomplete: 'off', placeholder: 'us-east-1', value: live.region || '' });
+    var running = live.scan && (live.scan.status === 'queued' || live.scan.status === 'running');
+    return h('div', null,
+      h('p', { class: 'small' }, 'Authorisation recorded: valid to ' + a.validUntil.slice(0, 10) + ', ' + a.scansUsed + ' of ' + a.scansAllowed + ' scans used, billing checks ' + (a.billing ? 'included' : 'not included') + '. ',
+        h('button', { type: 'button', class: 'btn small', onclick: function () { state.liveScan = null; live.auth = null; live.scan = null; live.receipt = null; refreshCloudCard(true); } }, 'Record another authorisation')),
+      h('p', { class: 'small' }, 'Step 2. The client creates the read-only role. ',
+        h('button', { type: 'button', class: 'btn small', onclick: function () { saveJson('ltm-waiq-setup-' + a.roleName + '.json', a.template); } }, 'Download setup file')),
+      h('ol', { class: 'small' },
+        h('li', null, 'In the authorised account, the client creates a CloudFormation stack from the setup file. It creates one IAM role, ' + a.roleName + ', so CloudFormation asks them to acknowledge that it creates IAM resources with custom names.'),
+        h('li', null, 'When the stack is complete, the client sends you its RoleArn output.')),
+      h('details', null, h('summary', null, 'Teardown, for the client'), h('ol', { class: 'small' }, a.teardown.map(function (s) { return h('li', null, s); }))),
+      h('p', { class: 'small' }, 'Step 3. Run the scan.'),
+      h('div', { class: 'field' }, h('label', { for: 'live-role-arn' }, 'Role ARN from the stack\'s outputs'), role),
+      h('div', { class: 'field' }, h('label', { for: 'live-region' }, 'Home Region of the account (optional; default us-east-1)'), region),
+      h('button', { type: 'button', class: 'btn small', id: 'live-run', disabled: running || a.scansUsed >= a.scansAllowed, onclick: function () { runScan(role.value, region.value); } }, running ? 'Scan running…' : 'Run scan'));
+  }
+  async function runScan(roleArn, region) {
+    live.roleArn = roleArn.trim(); live.region = region.trim();
+    liveErrors('', []);
+    var r = await liveCall('POST', SCAN, { action: 'start', authorisationId: live.auth.authorisationId, roleArn: live.roleArn, engagementKey: engagementKey(), homeRegion: live.region });
+    if (r.status !== 200 || !r.body.ok) return liveErrors('The scan was not started', [r.body.message || 'Check your connection and try again.']);
+    live.scan = { scanId: r.body.data.scanId, status: 'queued' };
+    live.receipt = null;
+    live.auth.scansUsed++;
+    live.polls = 0;
+    refreshCloudCard(true);
+    announce('Scan started. ' + STATUS_TEXT.queued);
+    setTimeout(pollScan, POLL_MS);
+  }
+  async function pollScan() {
+    if (!live.scan) return;
+    var id = live.scan.scanId;
+    var r = await liveCall('GET', SCAN + '?scan=' + encodeURIComponent(id));
+    if (!live.scan || live.scan.scanId !== id) return;
+    if (r.status === 200 && r.body.ok) {
+      var was = live.scan.status;
+      live.scan = r.body.data.scan;
+      if (live.scan.status === 'complete' || live.scan.status === 'failed') return finishScan(r.body.data);
+      if (live.scan.status !== was) liveStatus(STATUS_TEXT[live.scan.status] || '');
+    }
+    if (++live.polls >= MAX_POLLS) return liveStatus('The scan has not finished after an hour. Check again later from this page.');
+    setTimeout(pollScan, POLL_MS);
+  }
+  async function finishScan(data) {
+    live.receipt = data.receipt || null;
+    if (live.scan.status === 'complete' && data.bundle) {
+      state.bundles = state.bundles || {};
+      state.bundles.aws = data.bundle;
+      state.cloud = null;
+      // The page has the bundle: the server deletes its copy.
+      await liveCall('POST', SCAN, { action: 'collected', scanId: live.scan.scanId });
+      live.scan.bundleHeld = false;
+    }
+    // A scan ends while the consultant may be answering questions: redraw only the cloud data card, and move focus only
+    // if it was in the card.
+    refreshCloudCard(false);
+    announce(live.scan.status === 'complete' ? (data.bundle ? 'Scan complete. The signed cloud data for AWS is loaded; score the assessment to see it beside the questions.' : 'Scan complete, but its result is no longer held. Run the scan again.') : 'The scan failed. ' + (live.scan.reason || ''));
+  }
+  function liveDone() {
+    var r = live.receipt;
+    var ended = r.accessEnded && r.accessEnded.teardownConfirmedAt;
+    return h('div', null,
+      h('p', { class: 'small' }, 'Scan ' + r.scan.scanId.slice(0, 8) + (r.scan.status === 'complete' ? ': ' + (r.outcome.counts ? r.outcome.counts.collected + ' checks collected, ' + r.outcome.counts['not-permitted'] + ' not permitted' : '') + '; access ' + (r.access.expiresAt ? 'expires ' + r.access.expiresAt.replace('T', ' ').replace('Z', ' UTC') : 'was not granted') + '.' : '. ' + (r.scan.reason || '')),
+        ' ', h('button', { type: 'button', class: 'btn small', onclick: function () { saveJson('ltm-waiq-scan-receipt-' + r.scan.scanId.slice(0, 8) + '.json', r); } }, 'Download scan receipt')),
+      ended ? h('p', { class: 'small' }, 'The client confirmed the setup stack was deleted (' + ended.slice(0, 10) + ').')
+        : h('p', { class: 'small' }, 'Once the client has deleted the setup stack: ', h('button', { type: 'button', class: 'btn small', onclick: async function () {
+          var res = await liveCall('POST', SCAN, { action: 'teardown', scanId: r.scan.scanId, confirmed: true });
+          if (res.status === 200 && res.body.ok) { r.accessEnded.teardownConfirmedAt = res.body.data.teardownConfirmedAt; refreshCloudCard(true); announce('Teardown recorded.'); }
+          else liveErrors('Teardown was not recorded', [res.body.message || 'Check your connection and try again.']);
+        } }, 'Record that the client deleted the stack')));
+  }
+
   function cloudDataResult(r) {
     var cd = r.cloudData;
     if (!cd) return null;
     var multi = r.clouds.length > 1;
     return h('section', { class: 'card', 'aria-labelledby': 'cloud-result-h' },
       h('h2', { id: 'cloud-result-h' }, 'Cloud data (consultant only)'),
-      h('ul', { class: 'small plain' }, cd.bundles.map(function (b) { return h('li', null, CLOUDS[b.cloud] + ': collected ' + b.collectedAt.slice(0, 10) + ' (' + b.ageDays + ' days before the assessment)' + (b.stale ? ', too old to use' : '') + '; permissions ' + b.permissions.base + '.'); })),
+      h('ul', { class: 'small plain' }, cd.bundles.map(function (b) {
+        var by = b.collectedBy === 'connector' ? ' by LTM\'s connector, signature verified (scan ' + String(b.scanId || '').slice(0, 8) + ')' : ' by the client, with LTM\'s script';
+        return h('li', null, CLOUDS[b.cloud] + ': collected ' + b.collectedAt.slice(0, 10) + by + ' (' + b.ageDays + ' days before the assessment)' + (b.stale ? ', too old to use' : '') + '; permissions ' + b.permissions.base + '.');
+      })),
       cd.notes.length ? h('ul', { class: 'notices plain' }, cd.notes.map(function (n) { return h('li', { class: 'notice' }, n); })) : null,
       h('h3', null, 'Answers above what the cloud data allows (' + cd.disagreements.length + ')'),
       cd.disagreements.length ? h('ul', { class: 'small' }, cd.disagreements.map(function (d) { return h('li', null, controlName(d.control) + (multi ? ' (' + CLOUDS[d.cloud] + ')' : '') + ': ' + d.text); }))
@@ -846,7 +1036,7 @@
   /* ------------------------------ save and load ----------------------------- */
 
   function saveFile() {
-    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, preparedBy: state.preparedBy || '', reviewedBy: state.reviewedBy || '', logo: state.logo || null, setup: state.setup, answers: state.answers, bundles: state.bundles || {}, engagementKey: state.engagementKey || null };
+    var data = { format: FILE_FORMAT, catalogueVersion: schema.catalogueVersion, savedAt: new Date().toISOString(), client: state.client, preparedBy: state.preparedBy || '', reviewedBy: state.reviewedBy || '', logo: state.logo || null, setup: state.setup, answers: state.answers, bundles: state.bundles || {}, engagementKey: state.engagementKey || null, liveScan: state.liveScan || null };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -865,7 +1055,8 @@
       try {
         var data = JSON.parse(String(reader.result));
         if (!data || data.format !== FILE_FORMAT || !data.setup || !data.answers) throw new Error('not an assessment file');
-        state = { client: data.client || '', preparedBy: typeof data.preparedBy === 'string' ? data.preparedBy.slice(0, 120) : '', reviewedBy: typeof data.reviewedBy === 'string' ? data.reviewedBy.slice(0, 120) : '', logo: typeof data.logo === 'string' && /^data:image\/(png|jpeg);base64,/.test(data.logo) ? data.logo : null, setup: data.setup, answers: data.answers, bundles: data.bundles || {}, engagementKey: typeof data.engagementKey === 'string' && /^[0-9a-f]{24}$/.test(data.engagementKey) ? data.engagementKey : null, cloud: null, step: null, result: null, view: 'consultant', errors: null };
+        state = { client: data.client || '', preparedBy: typeof data.preparedBy === 'string' ? data.preparedBy.slice(0, 120) : '', reviewedBy: typeof data.reviewedBy === 'string' ? data.reviewedBy.slice(0, 120) : '', logo: typeof data.logo === 'string' && /^data:image\/(png|jpeg);base64,/.test(data.logo) ? data.logo : null, setup: data.setup, answers: data.answers, bundles: data.bundles || {}, engagementKey: typeof data.engagementKey === 'string' && /^[0-9a-f]{24}$/.test(data.engagementKey) ? data.engagementKey : null,
+          liveScan: data.liveScan && /^[0-9a-f-]{36}$/.test(String(data.liveScan.authorisationId)) ? { authorisationId: data.liveScan.authorisationId } : null, cloud: null, step: null, result: null, view: 'consultant', errors: null };
         state.step = pillarsAsked()[0].id;
         render('step-h');
         announce('Assessment loaded' + (data.catalogueVersion !== schema.catalogueVersion ? '; it was saved with catalogue ' + data.catalogueVersion + ', so check the answers' : '') + '.');
@@ -891,6 +1082,8 @@
       return;
     }
     render();
+    // Not awaited: the page does not wait for the scan service. The section appears on the cloud data card once it answers.
+    liveConfig().then(function () { if (live.config && live.config.canScan) refreshCloudCard(false); });
   }
   // For browser tests: the page state, and whether scoring is in flight.
   window.WELL_ARCHITECTED_IQ = { state: function () { return state; }, busy: function () { return busy > 0; } };

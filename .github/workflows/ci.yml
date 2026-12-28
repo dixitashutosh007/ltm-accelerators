@@ -53,9 +53,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Synthesize with the legacy API (current cutover state)
+      # The legacy API has been off by default since 24 Oct 2026, so both runs leave it off. The first deploys Well-Architected
+      # IQ live scans (W6a), the second checks that none of their parts exist when they are switched off (the default).
+      - name: Synthesize with Well-Architected IQ live scans on
         run: npm run check:backend
-      - name: Synthesize without the legacy API (post-cutover state)
+        env:
+          LTM_WAIQ_LIVE_SCANS: 'enabled'
+      - name: Synthesize as deployed by default (legacy API and live scans off)
         run: npm run check:backend
         env:
           LTM_KEEP_LEGACY_API: 'false'

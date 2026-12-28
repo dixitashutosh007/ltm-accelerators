@@ -10,13 +10,14 @@
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { mkdtempSync, copyFileSync, chmodSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import register from '../src/claims/claims-register.json' with { type: 'json' };
 import {
   catalogue, evaluateWellArchitectedIq, parseWellArchitectedIqInput, questionPlan, clientView,
-  COLLECTOR_RULES, awsReadPolicy, awsBillingPolicy, azureReadAccess, gcpReadAccess, ociReadPolicy, bundleDigest, checkBundle, rangeOf, RULE,
+  COLLECTOR_RULES, awsReadPolicy, awsBillingPolicy, azureReadAccess, gcpReadAccess, ociReadPolicy, bundleDigest, checkBundle, rangeOf, RULE, connectorSigningInput,
   type Answer, type WaiqInput, type WaiqSetup, type WaiqResult, type Bundle
 } from '../src/accelerators/well-architected-iq';
 
@@ -151,6 +152,80 @@ describe('AWS collector (W3a)', () => {
 });
 
 /* ------------------------------- bundle checks ------------------------------ */
+
+describe('connector bundles (W6a)', () => {
+  // A stand-in for LTM's KMS key: the same curve and algorithm (ECC_NIST_P256, ECDSA_SHA_256, DER signatures; CLM-WAF-322).
+  const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const other = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const KEY_ID = 'arn:aws:kms:ap-south-1:000000000000:key/11111111-2222-3333-4444-555555555555';
+  const spki = (k: typeof pair) => k.publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
+  const KEYS = [{ keyId: KEY_ID, spki: spki(pair) }];
+  const SCAN = '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0';
+  function signed(base: Bundle, signer = pair, scanId = SCAN): Bundle {
+    const b: any = JSON.parse(JSON.stringify(base));
+    delete b.log;
+    b.collectedBy = 'connector';
+    b.digest = bundleDigest(b);
+    const value = sign('sha256', Buffer.from(connectorSigningInput(scanId, b.digest), 'utf8'), signer.privateKey).toString('base64');
+    b.signature = { format: 'waiq-connector-signature', version: 1, scanId, keyId: KEY_ID, algorithm: 'ECDSA_SHA_256', value };
+    return b;
+  }
+  it('the collector labels a connector run, and the label is inside the digest', () => {
+    const run = runCollector(join(FX, 'good.json'), ['--connector']);
+    expect(run.bundle.collectedBy).toBe('connector');
+    expect(bundleDigest(run.bundle)).toBe(run.bundle.digest);
+    expect(run.bundle.digest).not.toBe(good.bundle.digest);
+    // Unsigned, it is refused: the label alone gives a client nothing.
+    expect(checkBundle(run.bundle, 'b', ['aws'], DATE, { connectorKeys: KEYS }).join(' ')).toMatch(/must carry its signature/);
+  });
+  it('accepts a bundle signed by the trusted key, and shows who collected it', () => {
+    const b = signed(good.bundle);
+    expect(checkBundle(b, 'b', ['aws'], DATE, { connectorKeys: KEYS })).toEqual([]);
+    const parsed = parseWellArchitectedIqInput({ setup: { mode: 'executive', scope: 'estate', clouds: ['aws'], aiUse: 'none' }, answers: {}, assessedOn: DATE, bundles: [b] }, { connectorKeys: KEYS });
+    expect(parsed.ok).toBe(true);
+    const r = evaluateWellArchitectedIq({ setup: { mode: 'executive', scope: 'estate', clouds: ['aws'], aiUse: 'none' }, answers: {}, assessedOn: DATE, bundles: [b] } as WaiqInput);
+    expect(r.cloudData!.bundles[0]).toMatchObject({ collectedBy: 'connector', scanId: SCAN });
+    const c = evaluateWellArchitectedIq({ setup: { mode: 'executive', scope: 'estate', clouds: ['aws'], aiUse: 'none' }, answers: {}, assessedOn: DATE, bundles: [good.bundle] } as WaiqInput);
+    expect(c.cloudData!.bundles[0].collectedBy).toBe('client');
+    expect(c.cloudData!.bundles[0].scanId).toBeUndefined();
+  });
+  it('refuses a connector bundle when no key is configured, or another key signed it', () => {
+    expect(checkBundle(signed(good.bundle), 'b', ['aws'], DATE).join(' ')).toMatch(/live scans are not switched on/);
+    expect(checkBundle(signed(good.bundle, other), 'b', ['aws'], DATE, { connectorKeys: KEYS }).join(' ')).toMatch(/does not verify/);
+    const b: any = signed(good.bundle);
+    b.signature.keyId = 'arn:aws:kms:ap-south-1:000000000000:key/someone-else';
+    expect(checkBundle(b, 'b', ['aws'], DATE, { connectorKeys: KEYS }).join(' ')).toMatch(/not the key of LTM's connector/);
+  });
+  it('refuses a signed bundle changed afterwards, even with its digest recomputed', () => {
+    const b: any = signed(good.bundle);
+    const s = b.signals.find((x: any) => x.metrics && Object.keys(x.metrics).length);
+    const k = Object.keys(s.metrics)[0];
+    s.metrics[k] = typeof s.metrics[k] === 'boolean' ? !s.metrics[k] : s.metrics[k] + 1;
+    expect(checkBundle(b, 'b', ['aws'], DATE, { connectorKeys: KEYS }).join(' ')).toMatch(/digest: does not match/);
+    b.digest = bundleDigest(b);
+    expect(checkBundle(b, 'b', ['aws'], DATE, { connectorKeys: KEYS }).join(' ')).toMatch(/signature: does not verify/);
+  });
+  it('refuses a signature moved to another scan id, and a client bundle that carries one', () => {
+    const b: any = signed(good.bundle);
+    b.signature.scanId = '00000000-0000-0000-0000-000000000000';
+    expect(checkBundle(b, 'b', ['aws'], DATE, { connectorKeys: KEYS }).join(' ')).toMatch(/does not verify/);
+    const c: any = JSON.parse(JSON.stringify(good.bundle));
+    c.signature = signed(good.bundle).signature;
+    expect(checkBundle(c, 'b', ['aws'], DATE, { connectorKeys: KEYS }).join(' ')).toMatch(/only a bundle from LTM's connector carries a signature/);
+  });
+  it('refuses a malformed signature without trying to verify it', () => {
+    for (const [field, value] of [['algorithm', 'RSASSA_PSS_SHA_256'], ['version', 2], ['value', 'not base64!'], ['scanId', 'x'], ['extra', 1]] as const) {
+      const b: any = signed(good.bundle);
+      b.signature[field] = value;
+      expect(checkBundle(b, 'b', ['aws'], DATE, { connectorKeys: KEYS }).length, field).toBeGreaterThan(0);
+    }
+  });
+  it('keeps the signature out of the digest, so signing does not change what was collected', () => {
+    const b = signed(good.bundle);
+    const { signature: _s, ...unsigned } = b;
+    expect(bundleDigest(unsigned as Bundle)).toBe(b.digest);
+  });
+});
 
 describe('bundle checks (W3a)', () => {
   const setup: WaiqSetup = { mode: 'workshop', scope: 'estate', clouds: ['aws'], aiUse: 'production' };

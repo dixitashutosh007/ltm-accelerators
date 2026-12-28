@@ -247,7 +247,7 @@ function overlayBlocks(c: Ctx): Block[] {
   blocks.push({ kind: 'list', small: true, items: ov.regimes.map(g => [strong(g.name), ` (${marketName(g.market)}${g.pending ? '; not yet applicable' : g.binding ? '' : '; guidance or industry standard'}): `,
     g.pending ? g.reason
       : g.basis === 'assumed' ? `applied and marked assumed because ${g.assumedBecause.join(' and ')}.`
-      : !g.sectorWide ? 'selected by the set-up answers.' : `applies to the sector in this market. ${g.reason}`] ) });
+      : !g.sectorWide ? `selected by the set-up answers. ${g.reason}` : `applies to the sector in this market. ${g.reason}`] ) });
   const yesNo: Record<string, string> = { yes: 'yes', no: 'no', unknown: 'not known' };
   const setupMarkets = new Set(ov.markets);
   const setupText = [
@@ -915,7 +915,9 @@ function cloudDataAppendix(c: Ctx): ReportSection | null {
   const cd = c.full.cloudData;
   if (!cd) return null;
   const blocks: Block[] = [{ kind: 'callout', tone: 'info', segs: ['Consultant edition only (decision H9). Cloud data never changes a score; a check is evidence only once verified against a test account.'] }];
-  blocks.push({ kind: 'table', small: true, head: ['Cloud', 'Read on', 'Status'], widths: [80, 80, '*'], rows: cd.bundles.map((b: any) => [[cloudName(b.cloud)], [ref(String(b.collectedAt ?? '').slice(0, 10))], [b.stale ? 'Older than the age limit: shown, not used' : 'Used']]) });
+  // Who collected it (W6a): the client with LTM's script, or LTM's live connector, whose signature the server verified.
+  const by = (b: any) => b.collectedBy === 'connector' ? `LTM's connector, signature verified (scan ${String(b.scanId ?? '').slice(0, 8)})` : "The client, with LTM's script";
+  blocks.push({ kind: 'table', small: true, head: ['Cloud', 'Read on', 'Collected by', 'Status'], widths: [70, 60, '*', 120], rows: cd.bundles.map((b: any) => [[cloudName(b.cloud)], [ref(String(b.collectedAt ?? '').slice(0, 10))], [by(b)], [b.stale ? 'Older than the age limit: shown, not used' : 'Used']]) });
   if (cd.disagreements.length) blocks.push({ kind: 'subheading', text: 'Where the cloud data allows less than the answer' }, { kind: 'list', small: true, items: cd.disagreements.map(d => [`${d.control} on ${cloudName(d.cloud)}: `, d.text]) });
   if (cd.overrides.length) blocks.push({ kind: 'subheading', text: 'Answers that depart from the cloud data' }, { kind: 'list', small: true, items: cd.overrides.map(o => [`${o.control} on ${cloudName(o.cloud)}: `, o.reason]) });
   if (cd.notes.length) blocks.push({ kind: 'subheading', text: 'Notes' }, { kind: 'list', small: true, items: cd.notes.map(n => [n]) });

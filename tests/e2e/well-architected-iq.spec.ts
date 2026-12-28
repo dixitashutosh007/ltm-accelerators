@@ -19,7 +19,11 @@ import { readFileSync } from 'node:fs';
 import { handler as scoreHandler } from '../../amplify/functions/evaluate-well-architected-iq/handler';
 import { handler as reportHandler } from '../../amplify/functions/well-architected-iq-report/handler';
 import { setPermissionSource } from '../../amplify/functions/_shared/access';
-import { questionPlan } from '../../packages/engine-core/src/accelerators/well-architected-iq';
+import { questionPlan, bundleDigest, connectorSigningInput } from '../../packages/engine-core/src/accelerators/well-architected-iq';
+import { handler as scanHandler, setScanDeps } from '../../amplify/functions/well-architected-iq-scan/handler';
+import { memoryScanStore } from '../../amplify/functions/well-architected-iq-scan/store';
+import { setPublicKeyReader } from '../../amplify/functions/_shared/waiq-connector-keys';
+import { generateKeyPairSync, sign } from 'node:crypto';
 
 const EMAIL = 'consultant@ltm.com';
 let scored: Array<{ query: Record<string, string>; body: any; status: number; data: any }>;
@@ -336,6 +340,95 @@ test('W3a cloud data: load a collector file, see it beside the questions, give a
   expect(client.query.view).toBe('client');
   expect(JSON.stringify(client.data)).not.toContain('Cloud data');
   expect(world.pageErrors).toEqual([]);
+});
+
+test('W6a live scan: authorise, give the client the setup file, run the scan, load the signed result, receipt and teardown', async ({ page, context, world }) => {
+  test.setTimeout(120_000);
+  // Live scans switched on in the runtime config, and a consultant's token (the scan API is for consultants only).
+  await context.route(/\/assets\/runtime-config\.js$/, route => route.fulfill({ contentType: 'application/javascript',
+    body: `window.LTM_CONFIG=${JSON.stringify({ apiBase: 'https://test.execute-api.ap-south-1.amazonaws.com', cognito: { region: 'ap-south-1', userPoolId: 'ap-south-1_test', clientId: 'test-client' }, features: { wellArchitectedIqLiveScans: true } })};` }));
+  await signedIn(context, { email: EMAIL, token: makeIdToken(EMAIL, 3600, { 'cognito:groups': ['Consultant'] }), role: 'super_admin', permissions: {} });
+  const PRINCIPAL = 'arn:aws:iam::000000000000:role/amplify-ltm-WaiqScanRole-ABC123';
+  const KEY_ARN = 'arn:aws:kms:ap-south-1:000000000000:key/11111111-2222-3333-4444-555555555555';
+  const store = memoryScanStore();
+  const startedScans: string[] = [];
+  setScanDeps({ store, builds: { async start(id) { startedScans.push(id); return 'build:' + id; }, async status() { return 'IN_PROGRESS'; } }, now: () => new Date(), principalArn: PRINCIPAL, signingKeyArn: KEY_ARN });
+  const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  process.env.WAIQ_SIGNING_KEY_ARN = KEY_ARN;
+  setPublicKeyReader(async keyId => ({ keyId, spki: new Uint8Array(pair.publicKey.export({ format: 'der', type: 'spki' })), keySpec: 'ECC_NIST_P256', keyUsage: 'SIGN_VERIFY', signingAlgorithms: ['ECDSA_SHA_256'] }));
+  for (const method of ['GET', 'POST']) world.on(method, '/api/well-architected-iq/scan', req => lambda(scanHandler, req));
+  try {
+    await setUp(page, { mode: 'executive', clouds: ['AWS'] });
+    await expect(page.getByRole('heading', { name: 'Live scan of AWS by LTM (optional)' })).toBeVisible();
+    await page.locator('.live-scan summary', { hasText: 'Data handling statement' }).click();
+    await expect(page.locator('.live-scan')).toContainText('AWS Mumbai (ap-south-1), India');
+    await axe(page, 'live scan authorisation');
+    // Step 1: the authorisation, refused until it is complete.
+    await page.getByRole('button', { name: 'Record authorisation' }).click();
+    await expect(page.locator('#live-errors')).toContainText('The authorisation was not recorded');
+    await page.getByLabel('AWS account id the client authorised (12 digits)').fill('123456789012');
+    await page.getByLabel("Client authoriser's name").fill('Priya Shah');
+    await page.getByLabel("Client authoriser's role").fill('Head of Cloud Security');
+    await page.getByLabel('Include the billing checks').check();
+    await page.getByLabel('The client has seen the read-only permissions the setup file grants').check();
+    await page.getByLabel('The client has seen the data handling statement').check();
+    await page.getByRole('button', { name: 'Record authorisation' }).click();
+    await expect(page.locator('.live-scan')).toContainText('0 of 5 scans used, billing checks included');
+    // Step 2: the setup file trusts LTM's scan role, with this authorisation's external ID.
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download setup file' }).click()]);
+    const template = JSON.parse(readFileSync(await file.path(), 'utf8'));
+    const role = template.Resources.LtmWaiqScanRole.Properties;
+    const auth = [...store.items.values()].find(i => i.kind === 'authorisation')!;
+    expect(role.RoleName).toBe(auth.roleName);
+    expect(role.AssumeRolePolicyDocument.Statement[0]).toMatchObject({ Principal: { AWS: PRINCIPAL }, Condition: { StringEquals: { 'sts:ExternalId': auth.externalId } } });
+    expect(JSON.stringify([...store.items.values()])).not.toContain('123456789012');
+    // The authorisation is saved with the assessment.
+    expect(await page.evaluate('window.WELL_ARCHITECTED_IQ.state().liveScan.authorisationId')).toBe(auth.authorisationId);
+    // Step 3: run the scan; the stand-in job completes it with a signed bundle.
+    await page.getByLabel("Role ARN from the stack's outputs").fill(`arn:aws:iam::123456789012:role/${auth.roleName}`);
+    await page.getByRole('button', { name: 'Run scan' }).click();
+    await expect.poll(() => startedScans.length).toBe(1);
+    const scanId = startedScans[0];
+    await expect(page.getByRole('button', { name: 'Scan running…' })).toBeDisabled();
+    const b: any = JSON.parse(readFileSync('packages/engine-core/test/fixtures/waiq-collector/bundle-poor.json', 'utf8'));
+    delete b.log;
+    b.collectedBy = 'connector';
+    b.digest = bundleDigest(b);
+    b.signature = { format: 'waiq-connector-signature', version: 1, scanId, keyId: KEY_ARN, algorithm: 'ECDSA_SHA_256', value: sign('sha256', Buffer.from(connectorSigningInput(scanId, b.digest)), pair.privateKey).toString('base64') };
+    await store.update('scan#' + scanId, { status: 'complete', startedAt: '2026-12-20T09:00:05Z', finishedAt: '2026-12-20T09:12:00Z', precheck: 'refused without the external ID',
+      accessGrantedAt: '2026-12-20T09:00:06Z', accessExpiresAt: '2026-12-20T10:00:06Z', collector: 'ltm-waiq-collect-aws 0.4.0', permissions: b.permissions,
+      counts: { collected: 25, partial: 0, 'not-permitted': 0, 'not-enabled': 0, error: 0 }, rulesRun: b.signals.map((s: any) => s.rule), calls: [], digest: b.digest, bundleHeld: true });
+    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify(b), expiresAt: 1 });
+    await expect(page.locator('#live-status')).toHaveText('Scan complete.', { timeout: 20_000 });
+    await expect(page.locator('.cloud-card .bundles')).toContainText(`AWS: collected 2026-12-20 by LTM's connector (scan ${scanId.slice(0, 8)}; its signature is checked when scored), 25 of 25 checks read`);
+    // The page collected the bundle, so the server holds it no longer.
+    expect(store.items.has('bundle#' + scanId)).toBe(false);
+    expect(store.items.get('scan#' + scanId)).toMatchObject({ bundleHeld: false });
+    const [receipt] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download scan receipt' }).click()]);
+    expect(JSON.parse(readFileSync(await receipt.path(), 'utf8'))).toMatchObject({ format: 'waiq-scan-receipt', scan: { scanId, status: 'complete' }, access: { checkWithoutExternalId: 'refused without the external ID' } });
+    await page.getByRole('button', { name: 'Record that the client deleted the stack' }).click();
+    await expect(page.locator('.live-scan')).toContainText('The client confirmed the setup stack was deleted');
+    expect(store.items.get('scan#' + scanId)!.teardownConfirmedAt).toBeTruthy();
+    await axe(page, 'live scan complete');
+    // Scored on the server, which checks the signature.
+    await answerAll(page);
+    await score(page);
+    expect(scored.at(-1)!.status).toBe(200);
+    expect(scored.at(-1)!.body.bundles[0].signature.scanId).toBe(scanId);
+    await expect(page.locator('section', { has: page.locator('#cloud-result-h') })).toContainText(`AWS: collected 2026-12-20 by LTM's connector, signature verified (scan ${scanId.slice(0, 8)})`);
+    expect(world.pageErrors).toEqual([]);
+  } finally {
+    setScanDeps(null);
+    setPublicKeyReader(null);
+    delete process.env.WAIQ_SIGNING_KEY_ARN;
+  }
+});
+
+test('W6a live scan: not shown where live scans are off', async ({ page, world }) => {
+  await setUp(page, { mode: 'executive', clouds: ['AWS'] });
+  await expect(page.getByRole('heading', { name: 'Cloud data (optional)' })).toBeVisible();
+  await expect(page.locator('.live-scan')).toHaveCount(0);
+  expect(world.calls.filter(c => c.includes('/api/well-architected-iq/scan'))).toEqual([]);
 });
 
 test('W3b cloud data: AWS and Azure collector files together, each shown against its own cloud', async ({ page, world }) => {

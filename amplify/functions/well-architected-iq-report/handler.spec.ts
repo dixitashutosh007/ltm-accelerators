@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { handler } from './handler';
+import { setPublicKeyReader } from '../_shared/waiq-connector-keys';
 import { setPermissionSource, setDomainStore } from '../_shared/access';
 import { questionPlan } from '../../../packages/engine-core/src/accelerators/well-architected-iq';
 
@@ -101,5 +102,17 @@ describe('well-architected-iq-report', () => {
   it('refuses callers without access to the accelerator', async () => {
     granted = ['sovereign-iq'];
     try { expect((await call(event(partial))).statusCode).toBe(403); } finally { granted = ['well-architected-iq']; }
+  });
+});
+
+describe('well-architected-iq-report: connector bundles (W6a)', () => {
+  it('answers 503 when the connector key cannot be read, rather than refuse the bundle', async () => {
+    process.env.WAIQ_SIGNING_KEY_ARN = 'arn:aws:kms:ap-south-1:000000000000:key/k1';
+    setPublicKeyReader(async () => { throw new Error('throttled'); });
+    try {
+      const r = await call(event({ ...partial, setup: { ...setup, clouds: ['aws'] }, bundles: [{ collectedBy: 'connector' }] }));
+      expect(r.statusCode).toBe(503);
+      expect(json(r).error).toBe('signature_check_unavailable');
+    } finally { delete process.env.WAIQ_SIGNING_KEY_ARN; setPublicKeyReader(null); }
   });
 });

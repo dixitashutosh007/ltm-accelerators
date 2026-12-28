@@ -27,7 +27,7 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-aws", "version": "0.3.0", "rulesVersion": "0.5.0"}
+COLLECTOR = {"name": "waiq-collect-aws", "version": "0.4.0", "rulesVersion": "0.5.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("describe-", "list-", "get-", "batch-get-", "lookup-")
 DENIED = {"AccessDenied", "AccessDeniedException", "UnauthorizedOperation", "UnauthorizedException", "AuthorizationError",
@@ -685,6 +685,9 @@ def main(argv=None):
     ap.add_argument("--engagement-key", help="the key the LTM consultant gave you; it links this file to the review without revealing the scope id")
     ap.add_argument("--dry-run", action="store_true", help="list every call it would make, then stop without calling AWS")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
+    # LTM's live connector (W6a) runs this same script and labels its bundle; the scan job then signs it. A bundle labelled
+    # this way without LTM's signature is refused by the server, so the option gives a client nothing.
+    ap.add_argument("--connector", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.list_calls:
         print(json.dumps(CALLS, indent=2))
@@ -715,7 +718,7 @@ def main(argv=None):
     billing = grant([s["status"] for s in signals if s["rule"] in BILLING])
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
-        "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "aws",
+        "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "connector" if a.connector else "client", "cloud": "aws",
         "scope": {"kind": "account", "hash": scope_hash(account, a.engagement_key), "regions": len(regions)},
         "permissions": {"base": base, "billing": billing},
         "signals": signals,
