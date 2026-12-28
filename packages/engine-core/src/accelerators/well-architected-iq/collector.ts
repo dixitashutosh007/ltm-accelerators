@@ -6,7 +6,7 @@
  * bundle's shape and digest, and turns each collected signal into the range of levels the cloud data allows, using
  * collector-rules.json. Signals never change a score here; evaluate.ts decides what they may do.
  */
-import { createHash } from 'node:crypto';
+import { createHash, createPublicKey, verify as verifySignature, type KeyObject } from 'node:crypto';
 import collectorRules from './collector-rules.json' with { type: 'json' };
 import { CLOUDS } from './catalogue';
 
@@ -40,12 +40,28 @@ export const SCOPE_KINDS = ['account', 'organization', 'tenant', 'subscription',
 export const PERMISSION_STATES = ['granted', 'partial', 'denied', 'not-requested'] as const;
 
 export interface BundleSignal { rule: string; status: SignalStatus; metrics?: Record<string, number | boolean>; reason?: string }
+/**
+ * LTM's live connector signs what it collected (W6a, W6-DESIGN L6 and section 11): the scan job signs the scan id and the
+ * bundle digest with an asymmetric KMS key (ECC_NIST_P256, ECDSA_SHA_256; CLM-WAF-322). The signature sits outside the
+ * digest, as the log does.
+ */
+export interface ConnectorSignature {
+  format: 'waiq-connector-signature'; version: 1; scanId: string; keyId: string; algorithm: 'ECDSA_SHA_256';
+  /** The DER-encoded ECDSA signature, base64. */
+  value: string;
+}
+/** A key the server trusts for connector bundles: the KMS key ARN and its public key, base64 DER SubjectPublicKeyInfo (CLM-WAF-323). */
+export interface ConnectorKey { keyId: string; spki: string }
+export const SIGNATURE_FORMAT = 'waiq-connector-signature';
+/** The exact text the scan job signs (connector-aws.py writes the same). */
+export const connectorSigningInput = (scanId: string, digest: string) => `${SIGNATURE_FORMAT}:v1\n${scanId}\n${digest}`;
 export interface Bundle {
   format: 'waiq-bundle';
   formatVersion: number;
   collector: { name: string; version: string; rulesVersion: string };
   collectedAt: string;
-  collectedBy: 'client';
+  /** client: the client ran the script; connector: LTM's live connector ran it, and the bundle carries LTM's signature. */
+  collectedBy: 'client' | 'connector';
   cloud: Cloud;
   scope: { kind: typeof SCOPE_KINDS[number]; hash: string; regions: number };
   permissions: { base: typeof PERMISSION_STATES[number]; billing: typeof PERMISSION_STATES[number] };
@@ -53,6 +69,8 @@ export interface Bundle {
   digest: string;
   /** What was called and how it ended; not covered by the digest, and dropped by the page before sending. */
   log?: unknown;
+  /** Only on a connector bundle; not covered by the digest (it signs it). */
+  signature?: ConnectorSignature;
 }
 
 /** Canonical JSON: keys sorted, no spaces. The Python collectors write the same form (json.dumps sort_keys, compact). */
@@ -63,9 +81,9 @@ export function canonical(v: unknown): string {
   }
   return JSON.stringify(v);
 }
-/** The digest covers everything the engine reads; the log is left out. */
-export function bundleDigest(b: Omit<Bundle, 'digest' | 'log'> | Bundle): string {
-  const { digest: _d, log: _l, ...rest } = b as Bundle;
+/** The digest covers everything the engine reads; the log and the connector's signature are left out. */
+export function bundleDigest(b: Omit<Bundle, 'digest' | 'log' | 'signature'> | Bundle): string {
+  const { digest: _d, log: _l, signature: _s, ...rest } = b as Bundle;
   return createHash('sha256').update(canonical(rest), 'utf8').digest('hex');
 }
 
@@ -75,19 +93,48 @@ const keysOnly = (o: Record<string, any>, allowed: string[], path: string, error
 };
 const daysBetween = (from: string, to: string) => Math.floor((Date.parse(to) - Date.parse(from.slice(0, 10))) / 86_400_000);
 
-/** Checks one bundle. Returns the problems found; none means it may be used. */
-export function checkBundle(b: unknown, path: string, clouds: readonly string[], assessedOn: string): string[] {
+const keyObjects = new Map<string, KeyObject>();
+const publicKeyOf = (k: ConnectorKey) => {
+  let key = keyObjects.get(k.spki);
+  if (!key) keyObjects.set(k.spki, key = createPublicKey({ key: Buffer.from(k.spki, 'base64'), format: 'der', type: 'spki' }));
+  return key;
+};
+/** A connector bundle must carry a signature, by a key the server trusts, over its scan id and digest. */
+function checkSignature(b: Record<string, any>, path: string, keys: readonly ConnectorKey[]): string[] {
+  const s = b.signature;
+  if (!isObject(s)) return [`${path}.signature: a bundle from LTM's connector must carry its signature`];
+  const errors: string[] = [];
+  keysOnly(s, ['format', 'version', 'scanId', 'keyId', 'algorithm', 'value'], `${path}.signature`, errors);
+  if (s.format !== SIGNATURE_FORMAT || s.version !== 1 || s.algorithm !== 'ECDSA_SHA_256') errors.push(`${path}.signature: expected a version 1 ECDSA_SHA_256 connector signature`);
+  if (typeof s.scanId !== 'string' || !/^[0-9a-f-]{36}$/.test(s.scanId)) errors.push(`${path}.signature.scanId: expected a scan id`);
+  if (typeof s.keyId !== 'string' || !s.keyId || s.keyId.length > 256) errors.push(`${path}.signature.keyId: expected the signing key's id`);
+  if (typeof s.value !== 'string' || !/^[A-Za-z0-9+/]{40,200}={0,2}$/.test(s.value)) errors.push(`${path}.signature.value: expected a base64 signature`);
+  if (errors.length) return errors;
+  const key = keys.find(k => k.keyId === s.keyId);
+  if (!key) return [keys.length ? `${path}.signature.keyId: not the key of LTM's connector` : `${path}.signature: connector bundles cannot be checked here, because live scans are not switched on`];
+  let ok = false;
+  try { ok = verifySignature('sha256', Buffer.from(connectorSigningInput(s.scanId, b.digest), 'utf8'), publicKeyOf(key), Buffer.from(s.value, 'base64')); }
+  catch { ok = false; }
+  return ok ? [] : [`${path}.signature: does not verify; the bundle was changed after LTM's connector collected it`];
+}
+
+/**
+ * Checks one bundle. Returns the problems found; none means it may be used. A connector bundle is accepted only with a
+ * signature that verifies against one of connectorKeys (W6a); a client bundle carries none.
+ */
+export function checkBundle(b: unknown, path: string, clouds: readonly string[], assessedOn: string, opts: { connectorKeys?: readonly ConnectorKey[] } = {}): string[] {
   const errors: string[] = [];
   if (!isObject(b)) return [`${path}: expected a collector bundle`];
   if (new TextEncoder().encode(JSON.stringify({ ...b, log: undefined })).length > COLLECTOR_RULES.maxBundleBytes) return [`${path}: larger than ${COLLECTOR_RULES.maxBundleBytes} bytes`];
-  keysOnly(b, ['format', 'formatVersion', 'collector', 'collectedAt', 'collectedBy', 'cloud', 'scope', 'permissions', 'signals', 'digest', 'log'], path, errors);
+  keysOnly(b, ['format', 'formatVersion', 'collector', 'collectedAt', 'collectedBy', 'cloud', 'scope', 'permissions', 'signals', 'digest', 'log', 'signature'], path, errors);
   if (b.format !== 'waiq-bundle' || b.formatVersion !== COLLECTOR_RULES.formatVersion) errors.push(`${path}: not a Well-Architected IQ bundle of format version ${COLLECTOR_RULES.formatVersion}`);
   if (!isObject(b.collector) || typeof b.collector.name !== 'string' || typeof b.collector.version !== 'string' || b.collector.rulesVersion !== COLLECTOR_RULES.rulesVersion) {
     errors.push(`${path}.collector: expected a collector built for rules ${COLLECTOR_RULES.rulesVersion}; download the current script and run it again`);
   }
   if (typeof b.collectedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(b.collectedAt) || isNaN(Date.parse(b.collectedAt))) errors.push(`${path}.collectedAt: expected a UTC time (YYYY-MM-DDThh:mm:ssZ)`);
   else if (-daysBetween(b.collectedAt, assessedOn) > COLLECTOR_RULES.maxFutureDays) errors.push(`${path}.collectedAt: later than the assessment date`);
-  if (b.collectedBy !== 'client') errors.push(`${path}.collectedBy: expected client`);
+  if (b.collectedBy !== 'client' && b.collectedBy !== 'connector') errors.push(`${path}.collectedBy: expected client or connector`);
+  else if (b.collectedBy === 'client' && b.signature !== undefined) errors.push(`${path}.signature: only a bundle from LTM's connector carries a signature`);
   if (!clouds.includes(b.cloud)) errors.push(`${path}.cloud: not a cloud in scope`);
   if (!isObject(b.scope) || !(SCOPE_KINDS as readonly string[]).includes(b.scope.kind) || typeof b.scope.hash !== 'string' || !/^[0-9a-f]{16}$/.test(b.scope.hash) || !(Number.isInteger(b.scope.regions) && b.scope.regions >= 0 && b.scope.regions <= 100)) {
     errors.push(`${path}.scope: expected kind, a 16-character hash and a count of regions`);
@@ -120,6 +167,7 @@ export function checkBundle(b: unknown, path: string, clouds: readonly string[],
   });
   if (typeof b.digest !== 'string' || !/^[0-9a-f]{64}$/.test(b.digest)) errors.push(`${path}.digest: expected a SHA-256 digest`);
   else if (!errors.length && bundleDigest(b as Bundle) !== b.digest) errors.push(`${path}.digest: does not match the content; the bundle was changed after it was collected`);
+  if (!errors.length && b.collectedBy === 'connector') errors.push(...checkSignature(b, path, opts.connectorKeys ?? []));
   return errors;
 }
 
@@ -164,7 +212,13 @@ export interface SignalView {
   min: number | null; max: number | null;
   verified: boolean; stale: boolean; caveat: string;
 }
-export interface BundleView { cloud: Cloud; collector: string; collectedAt: string; ageDays: number; stale: boolean; scopeKind: string; regions: number; permissions: Bundle['permissions'] }
+export interface BundleView {
+  cloud: Cloud; collector: string; collectedAt: string; ageDays: number; stale: boolean; scopeKind: string; regions: number; permissions: Bundle['permissions'];
+  /** Who ran the collector; a connector bundle's signature was verified when the request was checked. */
+  collectedBy: Bundle['collectedBy'];
+  /** The live scan that produced a connector bundle. */
+  scanId?: string;
+}
 export interface CloudRange { min: number; max: number; rules: string[]; texts: string[]; verified: boolean }
 export interface CloudData {
   bundles: BundleView[];
@@ -188,7 +242,8 @@ export function readCloudData(bundles: Bundle[], assessedOn: string, verified: (
   for (const b of bundles) {
     const ageDays = ageInDays(b.collectedAt, assessedOn);
     const stale = ageDays > COLLECTOR_RULES.maxAgeDays;
-    views.push({ cloud: b.cloud, collector: `${b.collector.name} ${b.collector.version}`, collectedAt: b.collectedAt, ageDays, stale, scopeKind: b.scope.kind, regions: b.scope.regions, permissions: b.permissions });
+    views.push({ cloud: b.cloud, collector: `${b.collector.name} ${b.collector.version}`, collectedAt: b.collectedAt, ageDays, stale, scopeKind: b.scope.kind, regions: b.scope.regions, permissions: b.permissions,
+      collectedBy: b.collectedBy, ...(b.collectedBy === 'connector' && b.signature ? { scanId: b.signature.scanId } : {}) });
     for (const s of b.signals) {
       const rule = RULE.get(s.rule)!;
       const read = (s.status === 'collected' || s.status === 'partial') && !!s.metrics;

@@ -2,6 +2,7 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda
 import { corsHeaders } from '../_shared/http';
 import { clientView, evaluateWellArchitectedIq, parseWellArchitectedIqInput, LIMITS } from '../../../packages/engine-core/src/accelerators/well-architected-iq';
 import { withAcceleratorAccess } from '../_shared/access';
+import { connectorKeysFor } from '../_shared/waiq-connector-keys';
 
 // Per-request CORS headers (origin allowlist). Lambda handles one request at a time, so this module-level value is safe.
 let CORS_HEADERS: Record<string, string> = corsHeaders();
@@ -29,7 +30,14 @@ const serve = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResu
     } catch {
       return reply(400, { ok: false, error: 'Request body is not valid JSON.' });
     }
-    const parsed = parseWellArchitectedIqInput({ ...body, assessedOn: new Date().toISOString().slice(0, 10) }, { bodyBytes: bytes });
+    // A bundle from LTM's live connector is checked against the connector's public key (W6a).
+    let connectorKeys;
+    try { connectorKeys = await connectorKeysFor(body); }
+    catch (err: any) {
+      console.error('[EvaluateWellArchitectedIq] connector key unavailable:', err?.name);
+      return reply(503, { ok: false, error: 'signature_check_unavailable', message: "The live scan's signature could not be checked. Please try again." });
+    }
+    const parsed = parseWellArchitectedIqInput({ ...body, assessedOn: new Date().toISOString().slice(0, 10) }, { bodyBytes: bytes, connectorKeys });
     if (!parsed.ok) return reply(400, { ok: false, error: 'Invalid assessment payload.', details: parsed.errors.slice(0, 20) });
     const scored = evaluateWellArchitectedIq(parsed.value);
     if (event.queryStringParameters?.view !== 'client') return reply(200, { ok: true, data: scored });

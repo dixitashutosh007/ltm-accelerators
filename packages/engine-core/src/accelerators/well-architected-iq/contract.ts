@@ -16,7 +16,7 @@ import {
   AI_USES, INDUSTRIES, REGIONS, QUESTION, questionPlan, followUpsAsked,
   type WaiqInput, type WaiqSetup, type AnswerCore, type Cloud
 } from './evaluate';
-import { checkBundle, readCloudData, type Bundle } from './collector';
+import { checkBundle, readCloudData, type Bundle, type ConnectorKey } from './collector';
 import { BFSI, UNKNOWN_SUPERVISOR } from './overlay';
 
 export type WaiqParseResult = { ok: true; value: WaiqInput } | { ok: false; errors: string[] };
@@ -131,7 +131,7 @@ function checkCloudData(body: any, setup: WaiqSetup, asked: Set<string>, errors:
   }
 }
 
-export function parseWellArchitectedIqInput(body: unknown, opts: { bodyBytes?: number; verifiedRules?: string[] } = {}): WaiqParseResult {
+export function parseWellArchitectedIqInput(body: unknown, opts: { bodyBytes?: number; verifiedRules?: string[]; connectorKeys?: readonly ConnectorKey[] } = {}): WaiqParseResult {
   const errors: string[] = [];
   const size = opts.bodyBytes ?? new TextEncoder().encode(JSON.stringify(body ?? null)).length;
   if (size > LIMITS.bodyBytes) return { ok: false, errors: [`request: larger than ${LIMITS.bodyBytes} bytes`] };
@@ -146,7 +146,7 @@ export function parseWellArchitectedIqInput(body: unknown, opts: { bodyBytes?: n
     const before = errors.length;
     if (!Array.isArray(body.bundles) || body.bundles.length > CLOUDS.length) errors.push(`bundles: expected a list of at most ${CLOUDS.length} collector bundles`);
     else {
-      body.bundles.forEach((b: unknown, i: number) => errors.push(...checkBundle(b, `bundles[${i}]`, (body.setup as WaiqSetup).clouds, body.assessedOn)));
+      body.bundles.forEach((b: unknown, i: number) => errors.push(...checkBundle(b, `bundles[${i}]`, (body.setup as WaiqSetup).clouds, body.assessedOn, { connectorKeys: opts.connectorKeys })));
       const cl = body.bundles.map((b: any) => b?.cloud);
       if (new Set(cl).size !== cl.length) errors.push('bundles: one bundle per cloud');
     }

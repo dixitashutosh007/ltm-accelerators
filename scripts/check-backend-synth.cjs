@@ -8,6 +8,7 @@
  *   - no Lambda IAM policy grants "*" resources
  *   - every Cost IQ function keeps its logs for one year, never indefinitely
  *   - every function bundles successfully (synthesis fails otherwise)
+ *   - Well-Architected IQ live scans exist only when LTM_WAIQ_LIVE_SCANS=enabled, and then within the design's limits
  *
  * Run: npm run check:backend   (takes a few minutes: it bundles every Lambda)
  */
@@ -20,7 +21,7 @@ const root = path.resolve(__dirname, '..');
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ltm-synth-'));
 const legacy = process.env.LTM_KEEP_LEGACY_API;
 
-console.log(`Synthesizing backend into ${outDir} (LTM_KEEP_LEGACY_API=${legacy ?? 'true'}) ...`);
+console.log(`Synthesizing backend into ${outDir} (LTM_KEEP_LEGACY_API=${legacy ?? 'false'}, LTM_WAIQ_LIVE_SCANS=${process.env.LTM_WAIQ_LIVE_SCANS ?? 'disabled'}) ...`);
 execFileSync(process.execPath, [require.resolve('tsx/cli'), 'amplify/backend.ts'], {
   cwd: root,
   stdio: ['ignore', 'ignore', 'inherit'],
@@ -188,6 +189,81 @@ if (legacyApi && String(legacy).toLowerCase() !== 'true') {
   }
 }
 
+// Well-Architected IQ live scans (W6a, W6-DESIGN.md section 11). Off unless LTM_WAIQ_LIVE_SCANS=enabled (amplify/config.ts): then
+// none of the live connector exists. On, its parts have the limits the design sets: only the scan job signs, and it may assume
+// only ltm-waiq-scan-* roles outside LTM's account; each role touches only the kinds of scan table item it needs; scoring and
+// reports may read the public key, nothing more.
+{
+  const on = process.env.LTM_WAIQ_LIVE_SCANS === 'enabled';
+  const scanRoutes = ofType('AWS::ApiGatewayV2::Route').map(r => r.Properties.RouteKey).filter(k => /\/api\/well-architected-iq\/scan/.test(k)).sort();
+  const projects = ofType('AWS::CodeBuild::Project');
+  const signingKeys = ofType('AWS::KMS::Key').filter(k => k.Properties.KeyUsage === 'SIGN_VERIFY');
+  const scanFns = ofType('AWS::Lambda::Function').filter(f => /^wellarchitectediqscanlambda/i.test(f.id));
+  const withKey = ofType('AWS::Lambda::Function').filter(f => 'WAIQ_SIGNING_KEY_ARN' in (f.Properties.Environment?.Variables || {}));
+  const scanTables = ofType('AWS::DynamoDB::Table').filter(t => /^WaiqScans/.test(t.id));
+  const actionsOf = st => [].concat(st.Action || []);
+  const grantsTo = logicalId => ofType('AWS::IAM::Policy').filter(p => JSON.stringify(p.Properties.Roles || []).includes(logicalId)).flatMap(p => [].concat(p.Properties.PolicyDocument?.Statement || []));
+  const everyGrant = ofType('AWS::IAM::Policy').flatMap(p => [].concat(p.Properties.PolicyDocument?.Statement || []).map(st => ({ roles: JSON.stringify(p.Properties.Roles || []), st })));
+  // Scan table grants by action, each listing the item kinds (dynamodb:LeadingKeys) it may touch.
+  const tableGrants = sts => {
+    const out = {};
+    for (const st of sts.filter(s => s.Effect === 'Allow' && actionsOf(s).some(a => /^dynamodb:/.test(a)))) {
+      const kinds = [].concat(st.Condition?.['ForAllValues:StringLike']?.['dynamodb:LeadingKeys'] || []);
+      check(kinds.length > 0, `a scan table grant (${actionsOf(st).join(',')}) names no item kind`);
+      for (const a of actionsOf(st)) out[a] = [...(out[a] || []), ...kinds].sort();
+    }
+    return JSON.stringify(Object.fromEntries(Object.entries(out).sort()));
+  };
+  const expect = o => JSON.stringify(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.map(x => `${x}#*`).sort()]).sort()));
+  if (!on) {
+    check(scanRoutes.length === 0, `live scan routes exist with live scans off: ${scanRoutes.join(', ')}`);
+    check(projects.length + signingKeys.length + scanFns.length + scanTables.length === 0, 'live scan resources exist with live scans off');
+    check(withKey.length === 0, `functions carry the connector key with live scans off: ${withKey.map(f => f.id).join(', ')}`);
+  } else {
+    check(JSON.stringify(scanRoutes) === JSON.stringify(['GET /api/well-architected-iq/scan', 'POST /api/well-architected-iq/scan']), `live scan routes are ${scanRoutes.join(', ') || 'missing'}`);
+    const stage = ofType('AWS::ApiGatewayV2::Stage').find(s => s.Properties.ApiId?.Ref === advisory?.id);
+    check((stage?.Properties.RouteSettings?.['POST /api/well-architected-iq/scan']?.ThrottlingRateLimit ?? 99) <= 2, 'starting a live scan is not on the tight throttle');
+    check(signingKeys.length === 1 && signingKeys[0].Properties.KeySpec === 'ECC_NIST_P256' && signingKeys[0].DeletionPolicy === 'Retain', 'expected one ECC_NIST_P256 signing key, kept if its stack goes');
+    check(projects.length === 1, `expected one scan job (CodeBuild project), found ${projects.length}`);
+    const project = projects[0];
+    const env = project?.Properties.Environment || {};
+    check(env.Image === 'aws/codebuild/amazonlinux-x86_64-standard:5.0' && env.PrivilegedMode === false, `the scan job runs ${env.Image}${env.PrivilegedMode ? ', privileged' : ''}`);
+    check(Number(project?.Properties.TimeoutInMinutes) <= 30, `the scan job may run ${project?.Properties.TimeoutInMinutes} minutes`);
+    check(project?.Properties.Source?.Type === 'S3' && /python3 connector-aws\.py/.test(String(project?.Properties.Source?.BuildSpec)), 'the scan job does not run connector-aws.py from its S3 source');
+    const jobLogs = resources.find(r => r.Type === 'AWS::Logs::LogGroup' && r.id === project?.Properties.LogsConfig?.CloudWatchLogs?.GroupName?.Ref);
+    check(jobLogs?.Properties.RetentionInDays === 365, 'the scan job must keep its logs for one year');
+    const scanRoleId = project?.Properties.ServiceRole?.['Fn::GetAtt']?.[0];
+    const scanRole = resources.find(r => r.Type === 'AWS::IAM::Role' && r.id === scanRoleId);
+    const trust = [].concat(scanRole?.Properties.AssumeRolePolicyDocument?.Statement || []);
+    check(trust.length === 1 && trust[0].Principal?.Service === 'codebuild.amazonaws.com' && !!trust[0].Condition?.StringEquals?.['aws:SourceAccount'], 'the scan role must be trusted by CodeBuild in this account only');
+    const jobGrants = grantsTo(scanRoleId);
+    const assume = jobGrants.filter(st => st.Effect === 'Allow' && actionsOf(st).some(a => /^sts:/.test(a)));
+    check(assume.length === 1 && actionsOf(assume[0]).join() === 'sts:AssumeRole' && JSON.stringify(assume[0].Resource) === '"arn:aws:iam::*:role/ltm-waiq-scan-*"', 'the scan role may assume only roles named ltm-waiq-scan-*');
+    check(jobGrants.some(st => st.Effect === 'Deny' && actionsOf(st).includes('sts:AssumeRole') && /AWS::AccountId/.test(JSON.stringify(st.Resource)) && /:role\/\*/.test(JSON.stringify(st.Resource))), "the scan role is not denied the roles in LTM's own account");
+    const signers = everyGrant.filter(({ st }) => st.Effect === 'Allow' && actionsOf(st).some(a => /^kms:(Sign|\*)$/.test(a)));
+    check(signers.length === 1 && signers[0].roles.includes(scanRoleId), `only the scan job may sign; found ${signers.length} grant(s)`);
+    const cond = signers[0]?.st.Condition?.StringEquals || {};
+    check(cond['kms:SigningAlgorithm'] === 'ECDSA_SHA_256' && cond['kms:MessageType'] === 'RAW', 'the scan job may sign other than RAW messages with ECDSA_SHA_256');
+    check(tableGrants(jobGrants) === expect({ 'dynamodb:GetItem': ['job'], 'dynamodb:DeleteItem': ['job'], 'dynamodb:UpdateItem': ['scan'], 'dynamodb:PutItem': ['bundle'] }), `the scan job's table grants are ${tableGrants(jobGrants)}`);
+    check(scanFns.length === 1, `expected one scan API function, found ${scanFns.length}`);
+    const fn = scanFns[0];
+    const fenv = fn?.Properties.Environment?.Variables || {};
+    check(['WAIQ_SCAN_TABLE', 'WAIQ_SCAN_PROJECT', 'WAIQ_SCAN_PRINCIPAL', 'REPORTS_BUCKET', 'ADMIN_GROUP'].every(k => !!fenv[k]) && 'SUPER_ADMIN_EMAILS' in fenv, 'the scan API lacks its settings or the accelerator access check');
+    const apiGrants = grantsTo(fn?.Properties.Role?.['Fn::GetAtt']?.[0] || '-');
+    check(tableGrants(apiGrants) === expect({ 'dynamodb:GetItem': ['auth', 'scan', 'bundle'], 'dynamodb:PutItem': ['auth', 'scan', 'job'], 'dynamodb:UpdateItem': ['auth', 'scan'], 'dynamodb:DeleteItem': ['job', 'bundle'] }), `the scan API's table grants are ${tableGrants(apiGrants)}`);
+    check(!apiGrants.some(st => st.Effect === 'Allow' && actionsOf(st).some(a => /^(sts|kms):/.test(a))), 'the scan API may assume roles or use the signing key');
+    const builds = apiGrants.filter(st => actionsOf(st).some(a => /^codebuild:/.test(a)));
+    check(builds.length === 1 && actionsOf(builds[0]).sort().join() === 'codebuild:BatchGetBuilds,codebuild:StartBuild' && /WaiqConnectorScan/.test(JSON.stringify(builds[0].Resource)), 'the scan API may do more than start and read builds of the scan job');
+    const verifiers = everyGrant.filter(({ st }) => actionsOf(st).includes('kms:GetPublicKey'));
+    check(verifiers.length === 2 && verifiers.every(v => /evaluatewellarchitectediq|wellarchitectediqreport/.test(v.roles)), 'only scoring and reports may read the connector public key');
+    check(withKey.length === 3 && ['evaluatewellarchitectediq', 'wellarchitectediqreport', 'wellarchitectediqscan'].every(n => withKey.some(f => f.id.toLowerCase().startsWith(n))), `the connector key reaches ${withKey.map(f => f.id).join(', ')}`);
+    const table = scanTables[0];
+    check(scanTables.length === 1 && table.Properties.TimeToLiveSpecification?.AttributeName === 'expiresAt' && table.Properties.TimeToLiveSpecification?.Enabled === true
+      && table.Properties.DeletionProtectionEnabled === true && table.DeletionPolicy === 'Retain' && table.Properties.PointInTimeRecoverySpecification?.PointInTimeRecoveryEnabled === true,
+      'the scan table must expire items on expiresAt, have deletion protection and point-in-time recovery, and be kept if its stack goes');
+  }
+}
+
 // FinOps Value Case and the FinOps IQ v2 engine are retired (22 Oct 2026): no route for either on any API.
 {
   const retired = ofType('AWS::ApiGatewayV2::Route').filter(r => /finops-value-case|\/api\/evaluate\/finops-iq$/.test(r.Properties.RouteKey)).map(r => r.Properties.RouteKey);
@@ -339,7 +415,8 @@ check(attl?.attributeName === 'expiresAt' && attl?.enabled === true || attl?.Att
     .some(st => st.Effect === 'Allow' && /ssm:GetParameters/.test([].concat(st.Action).join(',')) && JSON.stringify(st.Resource).includes(String(param?.Properties.Name || '-').replace(/^\//, ''))));
   check(ssmGrant, 'the narrative worker cannot read the table-name parameter');
 }
-for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative', 'evaluate-well-architected-iq', 'well-architected-iq-report']) {
+for (const fn of ['evaluate-finops-iq', 'manage-finops-assessment', 'finops-iq-report', 'evaluate-sovereign-iq', 'manage-sovereign-assessment', 'sovereign-iq-report', 'sovereign-iq-narrative', 'evaluate-well-architected-iq', 'well-architected-iq-report',
+  ...(process.env.LTM_WAIQ_LIVE_SCANS === 'enabled' ? ['well-architected-iq-scan'] : [])]) {
   const groups = ofType('AWS::Logs::LogGroup').filter(g => JSON.stringify(g.Properties.LogGroupName ?? '').includes(fn) || g.id.toLowerCase().includes(fn.replace(/-/g, '')));
   check(groups.length > 0 && groups.every(g => g.Properties.RetentionInDays === 365), `${fn} log group must keep logs for one year (found ${groups.map(g => g.Properties.RetentionInDays).join(', ') || 'none'})`);
 }

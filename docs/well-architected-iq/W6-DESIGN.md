@@ -1,6 +1,6 @@
 # Well-Architected IQ W6: live connectors, design
 
-**Date:** 27 Dec 2026. **Status:** decisions L1 to L10 below are taken by Claude under owner decision W-D20 (PROPOSAL section 11), using the recommended options; the owner can override any of them. L3 settles W-D11 (data residency) for W6. Nothing is built yet.
+**Date:** 27 Dec 2026. **Status:** decisions L1 to L10 below are taken by Claude under owner decision W-D20 (PROPOSAL section 11), using the recommended options; the owner can override any of them. L3 settles W-D11 (data residency) for W6. **W6a in build** (section 11 records what changed while building, including L2).
 **Plan:** [PROPOSAL.md](PROPOSAL.md), phase W6 and section 7. **Builds on:** the W3 bundle format and collectors ([W3-DESIGN.md](W3-DESIGN.md)).
 
 W6 lets a consultant scan a client's cloud from the product, using temporary read-only access the client grants and can revoke. The offline collector (W3) stays as the default for clients who issue no access at all, which is common in BFSI and the public sector.
@@ -54,9 +54,9 @@ The page gives the client the exact setup files. These are the W3 access files p
 ## 4. The scan job
 
 - **Same rules, same output.** The job runs the W3 collector scripts unchanged (`collect-aws.py`, `collect-azure.py`, `collect-gcp.py`), with the providers' CLIs, in a container. One implementation of each rule serves both routes, so a fix reaches both, and the client's security team can read the same scripts whether they run them or LTM does.
-- **Isolated per scan.** Each scan is its own short-lived container task with no persistent disk, receiving the temporary credentials in memory. AWS Lambda's 15-minute limit is shorter than the collectors' 20-minute budget, so the job runs as an ECS Fargate task.
+- **Isolated per scan.** Each scan is its own short-lived build container with no persistent disk, holding the temporary credentials in memory. AWS Lambda's 15-minute limit is shorter than the collectors' 20-minute budget, so the job runs as an AWS CodeBuild build (L2, revised in section 11).
 - **Narrow identity.** LTM's scan role may only assume roles that carry the engagement's ExternalId, and federate to Azure and Google. It can read nothing in LTM's own account except the signing key it uses.
-- **Network.** The task reaches only the providers' API endpoints, through a domain allowlist.
+- **Network.** The task reaches only the providers' API endpoints, through a domain allowlist. Deferred to W6c (section 11).
 - **Signed result.** The job signs the bundle's digest with an asymmetric KMS key. The engine verifies the signature, which closes the gap W3 recorded: a client-collected bundle can be edited before upload, but a connector bundle cannot be edited without breaking the signature.
 - **Time and retries.** As W3: paced calls, backoff, a 20-minute budget, and "not collected" with a reason for anything not reached.
 
@@ -90,16 +90,16 @@ The log never holds credentials, tokens, resource names or metrics. The client g
 **What moves.**
 - A live scan moves temporary credentials (in memory, inside the scan job) and returns a bundle of aggregates.
 - Well-Architected IQ stores no assessment server-side today. Each request is evaluated and answered, and the answers and bundles stay in the consultant's browser.
-- What persists on LTM's side is the audit record of section 6, which holds no client data beyond hashed scope and counts.
+- What persists on LTM's side is the audit record of section 6, which holds no client data beyond hashed scope and counts. The signed bundle is held only until the consultant's page collects it, and for at most 24 hours (section 11).
 
 **The decision (L3).**
 - Keep the platform in AWS Mumbai (ap-south-1). The scan job runs there.
-- State the transfer plainly in the data handling statement the client sees before authorising a scan. Configuration aggregates are processed in India for the duration of the scan, nothing but the audit record is stored, and the bundle can be inspected.
+- State the transfer plainly in the data handling statement the client sees before authorising a scan. Configuration aggregates are processed in India for the duration of the scan. The bundle is held for at most 24 hours until the consultant collects it, nothing else but the audit record is stored, and the bundle can be inspected.
 - For Saudi government entities, critical national infrastructure, and any client whose contracts or regulator restrict processing outside the country, live scans are off by default. They use the offline collector and review the bundle before sending it.
 
 **Why.**
 - The bundle is minimised by design: hashed identifiers, no contents, no billing lines.
-- Nothing is stored except the audit record.
+- Nothing is stored except the audit record, and the bundle for at most 24 hours.
 - In-country scan runners in the EU, the US and the Gulf add cost and operations for a risk that minimisation already reduces.
 
 **Revisit when:**
@@ -113,8 +113,8 @@ The design keeps the scan job region-independent, so a regional runner can be ad
 | # | Topic | Options | Taken |
 |---|---|---|---|
 | L1 | Implementation | (a) run the W3 scripts in a container; (b) rewrite the rules with provider SDKs in TypeScript | **(a)**: one rule implementation, and the client can read the code |
-| L2 | Where the job runs | (a) ECS Fargate task per scan; (b) Lambda | **(a)**: the 20-minute budget exceeds Lambda's limit |
-| L3 | Data residency (W-D11) | (a) Mumbai, disclosed, nothing stored but the audit record, live scans off by default for restricted clients; (b) in-country runners per region now | **(a)**, revisited on the triggers in section 7 |
+| L2 | Where the job runs | (a) ECS Fargate task per scan; (b) Lambda; (c) CodeBuild build per scan | **(c)**, revised while building (section 11): the managed image already has the AWS CLI and Python, so there is no image to build; the 20-minute budget exceeds Lambda's limit |
+| L3 | Data residency (W-D11) | (a) Mumbai, disclosed, nothing stored but the audit record (and the bundle for at most 24 hours until collected), live scans off by default for restricted clients; (b) in-country runners per region now | **(a)**, revisited on the triggers in section 7 |
 | L4 | Access model | (a) role trust or federation only, no client secrets; (b) accept short-lived secrets entered in the page | **(a)** |
 | L5 | OCI | (a) offline collector only for W6, live later; (b) temporary API key entered in the page | **(a)**: (b) would make LTM hold a client key, against L4 |
 | L6 | Bundle trust | (a) KMS-signed connector bundles, labelled as such; (b) unsigned, same label as client bundles | **(a)** |
@@ -125,7 +125,7 @@ The design keeps the scan job region-independent, so a regional runner can be ad
 
 ## 9. Order of build
 
-1. **W6a: AWS.** Claims for section 3; the scan role, ExternalId flow and setup files; the Fargate job running `collect-aws.py`; signing; engine check of connector bundles; the authorisation record; the audit log and receipt; page flow. Tests use a stubbed STS and a recorded collector run. The first live run is against LTM's AWS sandbox (E8).
+1. **W6a: AWS.** Claims for section 3; the scan role, ExternalId flow and setup files; the CodeBuild job running `collect-aws.py`; signing; engine check of connector bundles; the authorisation record; the audit log and receipt; page flow. Tests use a stubbed STS and a recorded collector run. The first live run is against LTM's AWS sandbox (E8).
 2. **W6b: Azure and Google Cloud** through federation from the same scan role, with their setup and teardown templates.
 3. **W6c: practice review** by the cloud and sovereignty leads, then fixes.
 4. **OCI** stays on the offline collector until a federation route without a held key is confirmed (L5).
@@ -136,3 +136,85 @@ Nothing before the build starts. Two steps come later, when W6a is ready to run:
 
 1. **Provide an AWS sandbox account**, with no client or production data, for the first live scan. The W3 run sheet already describes one, and the same account serves both.
 2. **Approve the backend deployment.** The new scan job, role and key change the platform's AWS resources, and they go through the normal pull request and CI. They need LTM's AWS account to accept the new stack.
+
+## 11. W6a: decisions while building (27 Dec 2026)
+
+Taken under W-D20 while building the AWS connector. Each provider statement is a verified claim, CLM-WAF-316 to 327.
+
+**L2 revised: the scan job runs as an AWS CodeBuild build, not an ECS Fargate task.**
+- CodeBuild's managed Amazon Linux 2023 image already has the AWS CLI version 2 and Python 3 (CLM-WAF-321). There is no container image to build, patch or store, and the platform's Amplify deployment cannot be relied on to build one.
+- Each scan is a fresh build container. The timeout is set to 30 minutes, above the collector's 20-minute budget. Billing is per build minute, so idle cost is nil, and no VPC is needed.
+- The network allowlist in section 4 is deferred to W6c, because it needs a VPC with a NAT gateway and a DNS firewall. Until then:
+  - the collector calls only read verbs on AWS endpoints, which the test suite enforces;
+  - the collector process holds only the client's one-hour, read-only session, and never LTM's own credentials.
+
+**Access checks in the scan job.**
+- Before scanning, the job tries to assume the client's role without the external ID, as AWS advises (CLM-WAF-317). If that works, it stops and reports that the trust policy must require the external ID.
+- The external ID is generated by LTM, one per engagement and account, as AWS recommends (CLM-WAF-316).
+- The job assumes the client's role from its own role. That is role chaining, so the session lasts at most one hour (CLM-WAF-318). The setup template also sets the role's maximum session to one hour.
+- LTM's scan role may assume only roles named `ltm-waiq-scan-…`, and none in LTM's own account.
+
+**Setup and teardown.**
+- The client deploys a CloudFormation template that the scan service builds and the page downloads. It holds the read-only policy, the optional billing policy, a trust policy for LTM's scan role, and the engagement's external ID. The service builds it from the same functions that write `aws-read-policy.json`, so the policy has one source.
+- Deleting the stack removes the role and its policies (CLM-WAF-320).
+- To end a session before it expires, the client revokes the role's active sessions in IAM (CLM-WAF-319). Otherwise the session ends on its own within the hour.
+
+**Bundle hand-over.**
+- The page cannot receive the bundle directly from the build. The signed bundle is therefore held in the scan record until the consultant's page collects it, and for at most 24 hours.
+- The bundle is deleted when the page collects it, or when the 24 hours run out. The data handling statement in section 7 says so.
+
+**Signing.**
+- The job signs `scan id + bundle digest` with an asymmetric KMS key (ECC_NIST_P256, ECDSA_SHA_256; CLM-WAF-322).
+- The scoring and report services verify the signature with the key's public half (CLM-WAF-323).
+- A connector bundle whose signature does not verify is refused, as a client bundle whose digest does not match is.
+
+**Switched off until the owner turns it on.**
+- Live scans need `LTM_WAIQ_LIVE_SCANS=enabled` at deployment. Without it, the platform deploys none of the scan resources, and the page offers only the offline collector.
+- This keeps the first deployment of the scan role, key and project a deliberate step, taken when the AWS sandbox (section 10) is ready.
+
+**W6b approach confirmed from the sources.**
+- **Azure:** the client creates an app registration in their own tenant, with a federated identity credential that trusts LTM's AWS issuer and scan role (CLM-WAF-324, 325). No outside app needs consent in the client's tenant, and deleting the app ends access.
+- **Google Cloud:** the client's workload identity pool trusts LTM's AWS account, with an attribute condition naming the scan role (CLM-WAF-326).
+- **OCI:** L5 stands. OCI's token exchange needs a client application's credentials, which LTM would have to hold (CLM-WAF-327).
+
+## 12. W6a as built (27 Dec 2026)
+
+**Switched off by default.** Everything below is deployed only when `LTM_WAIQ_LIVE_SCANS=enabled` at deployment. Without it there is no scan stack, function or route, the page shows no live scan section, and the scoring and report services refuse connector bundles ("live scans are not switched on"). CI synthesizes the backend both ways and checks each.
+
+**What is deployed (stack `WellArchitectedIqScanStack`).**
+
+| Resource | Settings |
+|---|---|
+| Signing key | KMS, ECC_NIST_P256, sign and verify, retained if the stack is deleted |
+| Scan table | DynamoDB, one key `pk`, on demand, point-in-time recovery, deletion protection, retained, expiry on `expiresAt` |
+| Scan project | CodeBuild, Amazon Linux 2023 standard image 5.0, small, not privileged, 30-minute build and queue timeouts, at most 5 builds at once. Its source is the two scripts `collect-aws.py` and `connector-aws.py`, nothing else |
+| Scan role | Trusted by CodeBuild for LTM's account only. It may assume roles named `ltm-waiq-scan-*` in other accounts, and is denied every role in LTM's own account. It may sign with the key (ECDSA_SHA_256, raw messages only) and touch only its own item kinds in the table |
+| Scan API | `GET` and `POST /api/well-architected-iq/scan`, consultants only; `POST` is rate-limited like the other write routes. It may start and read builds of the scan project and touch only its item kinds; it holds no STS or KMS permission |
+| Scoring and report services | May read the signing key's public half, to verify connector bundles |
+| Logs | One year, as for the other services |
+
+**What the table holds.** Each kind of item is limited by IAM to the role that needs it.
+
+| Item | Holds | Kept |
+|---|---|---|
+| `auth#<id>` | The authorisation: authoriser's name and role, date, billing, the external ID and role name, the scope hash (not the account id), who recorded it, and the number of scans used | 24 months |
+| `scan#<id>` | The audit record of section 6 | 24 months |
+| `job#<id>` | What the scan job needs: the role ARN, the external ID, the engagement key, the scope hash, billing and home Region | Deleted by the job when it ends; expires after 2 hours in any case |
+| `bundle#<id>` | The signed bundle | Deleted when the page collects it; expires after 24 hours in any case |
+
+**The flow.**
+1. The consultant records the client's authorisation on the page. It is valid for 14 days including the day it was given, for one account, and allows 5 scans. The service returns the external ID (`ltm-waiq-` and 32 random hex characters), the role name (`ltm-waiq-scan-` and 8) and the setup file.
+2. The client creates a CloudFormation stack from the setup file in the authorised account and sends back the role ARN.
+3. The consultant runs the scan. The service checks the role ARN against the authorisation (account and role name), records the scan, and starts a build.
+4. The build (`connector-aws.py`) reads its job, tries the role without the external ID and stops if that works, assumes the role with it for one hour, runs `collect-aws.py --connector` with only the client's session in its environment, checks that the bundle is for the authorised account, signs it, and stores it with the audit record. It then deletes its job.
+5. The page polls the scan, loads the signed bundle as it would a collector file, and tells the service, which deletes its copy. The consultant downloads the receipt, and records teardown once the client has deleted the stack.
+
+**What is recorded about provider errors.** Only error codes, never provider messages, which can name accounts or resources.
+
+**Tests.**
+- The scan job runs end to end against a stand-in AWS CLI that records every call and the identity it was made with. The tests check the calls (900 seconds without the external ID, then one hour with it), that the collector made its calls with the client's session only and the job's own calls with LTM's role only, that nothing identifying leaks into the record, the failure paths, and that the result verifies.
+- The scan API runs with an in-memory table, and once with the real scan job between its writes and reads.
+- The page runs the whole flow in a browser test, with the real API handler behind it.
+- The backend checks assert each IAM grant above, so a wider grant fails CI.
+
+**Still to do for W6a.** The first live scan, against LTM's AWS sandbox with live scans switched on (section 10), which also completes E8.
