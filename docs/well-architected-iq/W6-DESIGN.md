@@ -363,3 +363,32 @@ The practice-lead review, and the decisions V1 to V27, are in [W6C-REVIEW.md](W6
 
 **Left for later** (W6C-REVIEW): fixed scan role names (V15); a per-authorisation Entra audience (V16, sandbox); token warm-up (V12, sandbox); per-cloud images in ECR and a pinned Resource Graph extension (V18); teardown recorded per authorisation (V20); management-group scope (V21).
 
+## 16. W6c-3: the scan network as built (28 Dec 2026)
+
+W6C-REVIEW V27, finding C2. The three scan builds (AWS, Azure, Google Cloud) now run in a VPC of their own, deployed only with live scans:
+
+| Part | As built |
+|---|---|
+| Subnets | Two Availability Zones. Private subnets (/24) for the builds; small public subnets (/28) only for the NAT gateway. |
+| Way out | One NAT gateway. The builds' security group allows HTTPS (TCP 443) out, and DNS to the VPC resolver; nothing in. |
+| LTM's own services | S3 and DynamoDB gateway endpoints; STS, KMS and CloudWatch Logs interface endpoints with private DNS, reachable only from the builds' security group. |
+| Names | Route 53 Resolver DNS Firewall, one rule group on the VPC. Rule 100 allows the list below (trusting a provider's CNAME chain); rule 200 matches every other domain. |
+| Mode | ALERT by default: the query passes and is logged. `LTM_WAIQ_DNS_FIREWALL=block` makes rule 200 answer NXDOMAIN. |
+| Query log | Resolver query logging to the log group `WaiqScanDnsQueries`, kept three months. |
+
+Allow list (`ALLOWED_DOMAINS` in `amplify/backend.ts`):
+
+- **AWS:** `*.amazonaws.com`, `*.api.aws` (the client's regional endpoints and LTM's own services), `cdn.amazonlinux.com`.
+- **Azure:** `login.microsoftonline.com`, `management.azure.com`, `graph.microsoft.com`, `packages.microsoft.com`, `aka.ms`, `azcliextensionsync.blob.core.windows.net`.
+- **Google Cloud:** `sts`, `iamcredentials`, `oauth2`, `www`, `cloudresourcemanager`, `orgpolicy`, `cloudasset`, `compute`, `sqladmin`, `iam`, `secretmanager`, `logging`, `monitoring`, `cloudkms`, `container`, `cloudbilling` and `billingbudgets` `.googleapis.com`, and `packages.cloud.google.com`.
+
+Limits, recorded rather than hidden:
+
+- DNS Firewall filters names. A process that connects straight to an IP address is not stopped by it, and the NAT gateway allows any HTTPS destination. The main control stays that a build holds only the client's read-only sign-in and LTM's signing permission. Filtering by address or TLS name (AWS Network Firewall) is recorded for later (V27).
+- `*.amazonaws.com` covers every AWS customer's endpoints, including S3 buckets in other accounts. The AWS job needs the client's endpoints in every enabled Region, so the name cannot be narrower; the scan role's permissions are what limit it.
+- The list is checked against the jobs' code, not yet against a scan. ALERT mode is how the first sandbox scans confirm it (W6C-REVIEW section 5).
+
+Cost while live scans are enabled: one NAT gateway, three interface endpoints in two Availability Zones, DNS Firewall queries and the query log. LTM's estimate is about USD 90–100 a month in Mumbai; none of it is deployed while live scans are off.
+
+Checked by `scripts/check-backend-synth.cjs`: one VPC and one NAT gateway; every scan project in the private subnets with the one security group; HTTPS-only egress and DNS to the VPC; the five endpoints; the rule group's allow-then-alert (or block) order, the required names and no catch-all in the allow list; the association with the scan VPC; and the query log.
+

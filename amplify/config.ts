@@ -94,3 +94,9 @@ export const COST_IQ_CLIENT_EDITIONS = env('LTM_COST_IQ_CLIENT_EDITIONS', 'disab
  * the first scan of LTM's own sandbox account has passed; not kept in the repository.
  */
 export const WAIQ_LIVE_SCANS = env('LTM_WAIQ_LIVE_SCANS', 'disabled') === 'enabled';
+/**
+ * Well-Architected IQ W6c-3: what the scan builds' DNS Firewall does with a query outside the allow list. ALERT (the
+ * default) lets it through and logs it, so the first sandbox scans can confirm the list; LTM_WAIQ_DNS_FIREWALL=block
+ * refuses it (NXDOMAIN). Switch to block once the sandbox scans' query logs show no alerts (W6C-REVIEW V27).
+ */
+export const WAIQ_DNS_FIREWALL_BLOCK = env('LTM_WAIQ_DNS_FIREWALL', 'alert') === 'block';

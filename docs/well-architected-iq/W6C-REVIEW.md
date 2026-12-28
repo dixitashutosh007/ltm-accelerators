@@ -7,7 +7,7 @@
 - the CodeBuild projects and LTM's scan roles;
 - the page's live scan flow and data handling statement.
 
-**Status:** decisions V1 to V27 taken by Claude under W-D20 (27 Dec 2026), with the reason for each. The owner can override any of them. Counsel review remains the gate for launch, not for building (section 4). **W6c-2 built 28 Dec 2026** (W6-DESIGN section 15); W6c-3, the network allowlist, follows.
+**Status:** decisions V1 to V27 taken by Claude under W-D20 (27 Dec 2026), with the reason for each. The owner can override any of them. Counsel review remains the gate for launch, not for building (section 4). **W6c-2 built 28 Dec 2026** (W6-DESIGN section 15). **W6c-3 built 28 Dec 2026** (W6-DESIGN section 16), in ALERT mode; switching to BLOCK is a sandbox check (section 5).
 
 **Reviewers.** Two practice-lead agents, each on its own domain, advising the owner and not signing off. Their reports are filed in `reviews/w6c/`:
 
@@ -122,3 +122,4 @@ Added to the counsel pack:
   - that the billing APIs take their quota from the setup project (V19).
 - After teardown, check that no app, service principal, role, pool, service account or binding remains.
 - Run the DNS Firewall in ALERT mode and set the allow list from its query log before switching to BLOCK (V27).
+- Read the scan VPC's DNS query log (log group `WaiqScanDnsQueries`) for ALERT matches from each cloud's scan. Add any name the jobs need to `ALLOWED_DOMAINS` in `amplify/backend.ts`; the likeliest gaps are the hosts `aka.ms` redirects to during `az extension add`, and Google API hosts for services the client uses that collect-gcp.py reaches through Cloud Asset Inventory. Then set `LTM_WAIQ_DNS_FIREWALL=block` and run each cloud's scan again.
