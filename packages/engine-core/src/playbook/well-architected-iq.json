@@ -8120,6 +8120,132 @@
       "owner": "W5b BFSI overlay (draft, 25 Dec 2026); W5d practice-lead review fixes accepted by the product owner (\"Accept all defaults\", 25 Dec 2026)",
       "lastReviewed": "2026-12-25",
       "nextReview": "2027-06-25"
+    },
+    {
+      "id": "PB.WAF.HC-01.any.platform",
+      "control": "WAF.HC-01",
+      "platform": "any",
+      "level": "platform",
+      "action": "Inventory regulated health data in the cloud and keep it reconciled",
+      "approach": "List systems of record, copies, analytics stores and integrations holding health data; tag each resource; map the flows and processors; reconcile with the cloud quarterly and feed the risk analysis and impact assessments",
+      "options": [
+        {
+          "name": "Health data inventory with locations, flows, processors and legal basis",
+          "kind": "practice"
+        },
+        {
+          "name": "Sensitive-data discovery: Amazon Macie, Microsoft Purview, Google Cloud Sensitive Data Protection, OCI Data Safe",
+          "kind": "native"
+        },
+        {
+          "name": "Resource tags or labels marking stores that hold health data",
+          "kind": "native"
+        }
+      ],
+      "verification": "Every store holding health data found by discovery is tagged and in the inventory; at level 4, new stores are blocked until listed",
+      "effort": "M",
+      "ownerRole": "Data protection officer, with the chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-326",
+        "CLM-SOV-333",
+        "CLM-SOV-334"
+      ],
+      "owner": "W7b healthcare overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-06-29"
+    },
+    {
+      "id": "PB.WAF.HC-02.any.platform",
+      "control": "WAF.HC-02",
+      "platform": "any",
+      "level": "platform",
+      "action": "Put the required agreement in place for every service that handles health data, and keep health-data accounts on covered services",
+      "approach": "List the providers and services handling health data, check each provider's covered-service list for its business associate agreement or processor terms, and restrict health-data accounts to those services by policy",
+      "options": [
+        {
+          "name": "Register of agreements with the services each covers",
+          "kind": "practice"
+        },
+        {
+          "name": "Service allow-lists for health-data accounts: AWS Organizations service control policies, Azure Policy, Google Cloud Organization Policy, OCI policies",
+          "kind": "native"
+        }
+      ],
+      "verification": "Each service used in a health-data account appears on a recorded agreement's covered list; uncovered services are denied or raise an alert",
+      "effort": "S",
+      "ownerRole": "Privacy officer, with procurement",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-329",
+        "CLM-SOV-004"
+      ],
+      "owner": "W7b healthcare overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-06-29"
+    },
+    {
+      "id": "PB.WAF.HC-03.any.platform",
+      "control": "WAF.HC-03",
+      "platform": "any",
+      "level": "platform",
+      "action": "Build each regime's breach criteria and deadlines into the incident process and exercise them",
+      "approach": "Map the breach criteria and deadlines for each regime in scope, name the decision-maker, include breaches reported by providers and business associates, prepare notice templates, and exercise a supplier breach yearly",
+      "options": [
+        {
+          "name": "Breach decision matrix per regime, with the earliest deadline first",
+          "kind": "practice"
+        },
+        {
+          "name": "Yearly exercise of a cloud or supplier breach of health data",
+          "kind": "practice"
+        }
+      ],
+      "verification": "The matrix names the decision-maker and covers each regime in scope; at level 4, the last exercise reached the notification decision within the earliest deadline",
+      "effort": "S",
+      "ownerRole": "Privacy officer, with the chief information security officer",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-330",
+        "CLM-SOV-007",
+        "CLM-SOV-031"
+      ],
+      "owner": "W7b healthcare overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-06-29"
+    },
+    {
+      "id": "PB.WAF.HC-04.any.platform",
+      "control": "WAF.HC-04",
+      "platform": "any",
+      "level": "platform",
+      "action": "Write emergency mode plans for clinical systems with clinicians and test restoration",
+      "approach": "Agree which clinical systems are critical and their recovery objectives with clinical leads, write the emergency mode operation plan for each (what runs, the manual fallback, how health data stays protected), and test restoration yearly",
+      "options": [
+        {
+          "name": "Emergency mode operation plan per clinical system, signed by the clinical lead",
+          "kind": "practice"
+        },
+        {
+          "name": "Restoration tests against the agreed objectives, recorded",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Each critical clinical system has a signed plan and a restoration test in the last 12 months that met its objectives",
+      "effort": "M",
+      "ownerRole": "Chief clinical information officer, with the head of IT operations",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-327",
+        "CLM-SOV-336"
+      ],
+      "owner": "W7b healthcare overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-06-29"
     }
   ]
 }

@@ -406,6 +406,6 @@ describe('W5c report: compliance view, executive version, backlog column, gates'
     const gcc = (regions: WaiqSetup['regions'] & {}) => run(cycle(base({ industry: 'bfsi', regions }))).notices.find(n => n.id === 'gcc-not-covered')?.text;
     expect(gcc(['sa', 'ae', 'qa', 'mea-other'])).toBe('Sovereign IQ does not yet cover the United Arab Emirates, Qatar and other Middle East and Africa jurisdictions. Take local legal advice for these markets.');
     expect(gcc(['sa'])).toBeUndefined();
-    expect(run(cycle(base({ industry: 'healthcare', regions: ['sa'] }))).notices.find(n => n.id === 'gcc-not-covered')!.text).toMatch(/^Sovereign IQ does not yet cover Saudi Arabia\./);
+    expect(run(cycle(base({ industry: 'public-sector', regions: ['sa'] }))).notices.find(n => n.id === 'gcc-not-covered')!.text).toMatch(/^Sovereign IQ does not yet cover Saudi Arabia\./);
   });
 });

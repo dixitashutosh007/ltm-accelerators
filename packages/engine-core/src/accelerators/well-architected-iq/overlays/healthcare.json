@@ -1,0 +1,1159 @@
+{
+  "overlayVersion": "0.1.0",
+  "status": "draft",
+  "statusAsOf": "2026-12-29",
+  "note": "W7b (W7-DESIGN.md, decisions U1-U14 taken under W-D20, 29 Dec 2026). Regimes are records in the shared Sovereign IQ registry (T1), except the NHS Data Security and Protection Toolkit, the European Health Data Space Regulation and the proposed HIPAA Security Rule amendments, which are held here. Mappings say a control helps meet a clause, never that it meets it (principle 3). A 'full' fit means the control's level-3 anchor addresses every element of the cited clause, within the cloud estate assessed (X10). Severity rises only for an answered regime, a binding unconditional clause and a full fit (X5, U5); a contractual or assurance standard such as the DSPT never raises it. HIPAA implementation specifications marked Addressable are mapped as partial fits, because the rule lets the firm document an equivalent measure. Draft until counsel's review of the regulatory text (T10, U13).",
+  "industry": "healthcare",
+  "name": "Healthcare",
+  "regions": [
+    "us",
+    "eu",
+    "uk",
+    "sa",
+    "ae",
+    "qa"
+  ],
+  "setup": {
+    "intro": "Used to choose the regimes. Leave a question blank, or choose Not known, and every regime it selects is applied and marked as assumed.",
+    "questions": [
+      {
+        "id": "entityTypes",
+        "label": "Organisation type",
+        "kind": "multiple",
+        "because": "the organisation type was not given",
+        "report": "organisation type",
+        "options": [
+          {
+            "id": "provider",
+            "label": "Healthcare provider (hospital, clinic, care provider)"
+          },
+          {
+            "id": "payer",
+            "label": "Health plan or payer"
+          },
+          {
+            "id": "lifeSciences",
+            "label": "Pharmaceutical, life sciences or medical devices"
+          },
+          {
+            "id": "healthTech",
+            "label": "Health technology or services supplier to healthcare"
+          },
+          {
+            "id": "other",
+            "label": "Other"
+          }
+        ]
+      },
+      {
+        "id": "hipaaRole",
+        "label": "United States: is the organisation a HIPAA covered entity or business associate?",
+        "kind": "single",
+        "market": "us",
+        "because": "whether the organisation is a HIPAA covered entity or business associate is not known",
+        "report": "HIPAA role",
+        "reportStyle": "lower",
+        "options": [
+          {
+            "id": "covered",
+            "label": "Covered entity"
+          },
+          {
+            "id": "associate",
+            "label": "Business associate"
+          },
+          {
+            "id": "neither",
+            "label": "Neither"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      {
+        "id": "nis2Size",
+        "label": "European Union: is the organisation medium-sized or larger (50 or more staff, or annual turnover and balance sheet above EUR 10 million)?",
+        "kind": "single",
+        "market": "eu",
+        "because": "whether the organisation is medium-sized or larger is not known",
+        "report": "NIS2 size",
+        "reportStyle": "lower",
+        "options": [
+          {
+            "id": "mediumLarge",
+            "label": "Medium-sized or larger"
+          },
+          {
+            "id": "small",
+            "label": "Small or micro"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      {
+        "id": "nhsData",
+        "label": "United Kingdom: does the organisation have access to NHS patient data or systems?",
+        "kind": "single",
+        "market": "uk",
+        "because": "access to NHS patient data or systems is not known",
+        "report": "NHS patient data or systems",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      {
+        "id": "ncaScope",
+        "label": "Saudi Arabia: is the organisation a government entity or critical national infrastructure in the NCA's scope?",
+        "kind": "single",
+        "market": "sa",
+        "because": "whether the organisation is in the NCA's scope is not known",
+        "report": "NCA scope",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      }
+    ]
+  },
+  "regimes": [
+    {
+      "regime": "US_HIPAA",
+      "market": "us",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {
+        "hipaaRole": [
+          "covered",
+          "associate"
+        ]
+      },
+      "reason": "The HIPAA Security Rule and Breach Notification Rule bind covered entities and their business associates that hold electronic protected health information.",
+      "claims": [
+        "CLM-SOV-325",
+        "CLM-SOV-331"
+      ]
+    },
+    {
+      "regime": "US_HIPAA_SR_PROPOSED",
+      "market": "us",
+      "source": "overlay",
+      "binding": false,
+      "appliesWhen": {
+        "hipaaRole": [
+          "covered",
+          "associate"
+        ]
+      },
+      "pending": true,
+      "reason": "Proposed on 6 January 2025 and not finalised: shown so the review can plan for it, never used to raise a target or severity.",
+      "name": "Proposed HIPAA Security Rule amendments (January 2025)",
+      "citation": {
+        "text": "Federal Register document 2024-30983 [CLM-SOV-332]",
+        "url": "https://www.federalregister.gov/documents/2025/01/06/2024-30983/hipaa-security-rule-to-strengthen-the-cybersecurity-of-electronic-protected-health-information"
+      },
+      "claims": [
+        "CLM-SOV-332"
+      ]
+    },
+    {
+      "regime": "EU_GDPR",
+      "market": "eu",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {},
+      "reason": "Health data is a special category under GDPR Art. 9, so every organisation processing it in the EU carries its conditions and safeguards.",
+      "claims": [
+        "CLM-SOV-333",
+        "CLM-SOV-334"
+      ]
+    },
+    {
+      "regime": "EU_NIS2",
+      "market": "eu",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {
+        "entityTypes": [
+          "provider",
+          "lifeSciences"
+        ],
+        "nis2Size": [
+          "mediumLarge"
+        ]
+      },
+      "reason": "Healthcare providers, medicinal-product research and pharmaceutical manufacturing are NIS2 Annex I health-sector entities when they are medium-sized or larger, as transposed by each member state.",
+      "claims": [
+        "CLM-SOV-335",
+        "CLM-SOV-336",
+        "CLM-SOV-020"
+      ]
+    },
+    {
+      "regime": "EU_EHDS",
+      "market": "eu",
+      "source": "overlay",
+      "binding": false,
+      "appliesWhen": {},
+      "pending": true,
+      "reason": "Applies from 26 March 2027, with its electronic health record rules in stages from 2029 and 2031: shown so the review can plan for it, never used to raise a target or severity.",
+      "name": "European Health Data Space Regulation",
+      "citation": {
+        "text": "Regulation (EU) 2025/327 [CLM-SOV-337]",
+        "url": "https://eur-lex.europa.eu/eli/reg/2025/327/oj"
+      },
+      "claims": [
+        "CLM-SOV-337"
+      ]
+    },
+    {
+      "regime": "UK_GDPR",
+      "market": "uk",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {},
+      "reason": "UK data protection law applies to every organisation processing health data in the UK; its special-category conditions were not read in this edition (see not assessed).",
+      "claims": [
+        "CLM-SOV-083"
+      ]
+    },
+    {
+      "regime": "UK_DSPT",
+      "market": "uk",
+      "source": "overlay",
+      "binding": false,
+      "appliesWhen": {
+        "nhsData": [
+          "yes"
+        ]
+      },
+      "reason": "Organisations with access to NHS patient data and systems must complete the toolkit; it is an assurance standard set by NHS England, not a statute.",
+      "name": "NHS Data Security and Protection Toolkit",
+      "citation": {
+        "text": "NHS England, Data Security and Protection Toolkit [CLM-SOV-338]",
+        "url": "https://www.dsptoolkit.nhs.uk/"
+      },
+      "claims": [
+        "CLM-SOV-338"
+      ]
+    },
+    {
+      "regime": "SA_NCA_ECC",
+      "market": "sa",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {
+        "ncaScope": [
+          "yes"
+        ]
+      },
+      "reason": "NCA controls apply to Saudi government entities, including public hospitals, and private-sector critical national infrastructure.",
+      "claims": [
+        "CLM-SOV-292"
+      ]
+    },
+    {
+      "regime": "SA_NCA_CCC",
+      "market": "sa",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {
+        "ncaScope": [
+          "yes"
+        ]
+      },
+      "reason": "NCA cloud controls apply to in-scope tenants using cloud services.",
+      "claims": [
+        "CLM-SOV-290"
+      ]
+    }
+  ],
+  "notAssessed": [
+    {
+      "market": "us",
+      "what": "State health privacy laws (for example Washington's My Health My Data Act) and the HIPAA Privacy Rule's use and disclosure rules",
+      "reason": "Not read for this edition; the overlay covers the Security and Breach Notification Rules that shape cloud posture"
+    },
+    {
+      "market": "us",
+      "what": "HITRUST CSF and other certification schemes",
+      "reason": "Certification frameworks under licence, cited by name only (U12); they are not regulation"
+    },
+    {
+      "market": "eu",
+      "what": "Member-state health-data rules made under GDPR Art. 9(4) and national NIS2 transpositions",
+      "reason": "National law varies; take local advice"
+    },
+    {
+      "market": "uk",
+      "what": "UK GDPR Art. 9 and the Data Protection Act 2018 Schedule 1 health conditions; the NIS Regulations 2018 health sector",
+      "reason": "legislation.gov.uk serves an automated-access challenge, so these texts could not be read at source"
+    },
+    {
+      "market": "sa",
+      "what": "Personal Data Protection Law and its implementing and transfer regulations; Ministry of Health and Saudi Health Council data rules",
+      "reason": "The SDAIA sites did not respond to automated reads; take local advice"
+    },
+    {
+      "market": "ae",
+      "what": "Federal Law No. 2 of 2019 on the use of ICT in health fields (including its local storage rule); Department of Health Abu Dhabi and Dubai Health Authority standards; the UAE Personal Data Protection Law",
+      "reason": "The UAE legislation portal refuses automated reads and the health authorities' pages are script-only, so the texts could not be read at source"
+    },
+    {
+      "market": "qa",
+      "what": "Law No. 13 of 2016 on personal data privacy and Ministry of Public Health rules",
+      "reason": "The Qatar legal portal and the ministry's pages could not be read at source"
+    },
+    {
+      "market": "mea-other",
+      "what": "Health-data rules in other Middle East and Africa markets",
+      "reason": "Outside the six markets in W-D4"
+    }
+  ],
+  "mappings": [
+    {
+      "control": "HC-01",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.308(a)(1)(ii)(A)",
+      "helps": "An accurate and thorough risk analysis needs to know where electronic protected health information is held and how it moves",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-326"
+      ]
+    },
+    {
+      "control": "SEC-01",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.308(a)(1)(ii)(A)-(B)",
+      "helps": "Risk analysis and risk management for electronic protected health information, measured across the estate",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-326"
+      ]
+    },
+    {
+      "control": "SEC-09",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.312(b); 164.308(a)(1)(ii)(D)",
+      "helps": "Audit controls that record and examine activity in systems holding electronic protected health information, and regular review of the records",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-328",
+        "CLM-SOV-326"
+      ]
+    },
+    {
+      "control": "SEC-02",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.312(a)(2)(i), 164.312(d)",
+      "helps": "Unique user identification and verification that a person seeking access is the one claimed",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-328"
+      ]
+    },
+    {
+      "control": "SEC-03",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.312(a)(1)",
+      "helps": "Access to electronic protected health information only for people and software granted access rights",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-328"
+      ]
+    },
+    {
+      "control": "SEC-07",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.312(a)(2)(iv), 164.312(e)(2)(ii)",
+      "helps": "Encryption of electronic protected health information at rest and in transit (Addressable: implemented, or an equivalent measure documented)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-328",
+        "CLM-SOV-325"
+      ]
+    },
+    {
+      "control": "REL-03",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.308(a)(7)(ii)(A)",
+      "helps": "A data backup plan that creates and keeps retrievable exact copies of electronic protected health information",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-327"
+      ]
+    },
+    {
+      "control": "REL-04",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.308(a)(7)(ii)(B), (D)",
+      "helps": "A disaster recovery plan to restore lost data, with the plans tested and revised (testing is Addressable)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-327"
+      ]
+    },
+    {
+      "control": "REL-01",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.308(a)(7)(ii)(E)",
+      "helps": "An assessment of how critical each application and its data are, to set contingency priorities (Addressable)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-327"
+      ]
+    },
+    {
+      "control": "HC-04",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.308(a)(7)(ii)(C)",
+      "helps": "An emergency mode operation plan that keeps critical processes running while protecting electronic protected health information",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-327"
+      ]
+    },
+    {
+      "control": "HC-02",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.308(b), 164.314(a)(2)",
+      "helps": "A business associate contract, flowed down to subcontractors, for every service that creates, receives, maintains or transmits electronic protected health information",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-329"
+      ]
+    },
+    {
+      "control": "OPS-02",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.308(b)",
+      "helps": "Supplier responsibilities for electronic protected health information set in contracts",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-329"
+      ]
+    },
+    {
+      "control": "HC-03",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.404(b), 164.410(b)",
+      "helps": "Notice of a breach of unsecured protected health information within 60 days of discovery, and business associates' notice to the covered entity",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-330"
+      ]
+    },
+    {
+      "control": "SEC-10",
+      "regime": "US_HIPAA",
+      "clause": "45 CFR 164.404(b)",
+      "helps": "The breach notification deadline built into the incident playbook",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-330"
+      ]
+    },
+    {
+      "control": "HC-01",
+      "regime": "EU_GDPR",
+      "clause": "Art. 9(1)-(3); Art. 30",
+      "helps": "Knowing where health data is processed, so the Art. 9(2) condition and the Art. 9(3) safeguards are applied and recorded",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-333",
+        "CLM-SOV-005"
+      ]
+    },
+    {
+      "control": "HC-01",
+      "regime": "EU_GDPR",
+      "clause": "Art. 35(3)(b)",
+      "helps": "A data protection impact assessment before processing health data on a large scale",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-334"
+      ]
+    },
+    {
+      "control": "SEC-06",
+      "regime": "EU_GDPR",
+      "clause": "Art. 9(1)",
+      "helps": "Health data classified as a special category, with controls set by the classification",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-333"
+      ]
+    },
+    {
+      "control": "SEC-07",
+      "regime": "EU_GDPR",
+      "clause": "Art. 32(1)(a)",
+      "helps": "Encryption of personal data as an appropriate security measure",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-006"
+      ]
+    },
+    {
+      "control": "HC-02",
+      "regime": "EU_GDPR",
+      "clause": "Art. 28(2)-(4)",
+      "helps": "Processor contracts with the Art. 28(3) terms for every cloud service processing health data, and sub-processors only with authorisation and the same obligations",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-004"
+      ]
+    },
+    {
+      "control": "HC-03",
+      "regime": "EU_GDPR",
+      "clause": "Art. 33(1)",
+      "helps": "Notice of a personal data breach to the supervisory authority within 72 hours where feasible",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-007"
+      ]
+    },
+    {
+      "control": "SEC-10",
+      "regime": "EU_GDPR",
+      "clause": "Art. 33(1)",
+      "helps": "The 72-hour breach notification deadline built into the incident playbook",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-007"
+      ]
+    },
+    {
+      "control": "REL-03",
+      "regime": "EU_NIS2",
+      "clause": "Art. 21(2)(c)",
+      "helps": "Business continuity, including backup management",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-336"
+      ]
+    },
+    {
+      "control": "REL-04",
+      "regime": "EU_NIS2",
+      "clause": "Art. 21(2)(c)",
+      "helps": "Business continuity, including disaster recovery and crisis management",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-336"
+      ]
+    },
+    {
+      "control": "OPS-02",
+      "regime": "EU_NIS2",
+      "clause": "Art. 21(2)(d)",
+      "helps": "Supply chain security, covering relationships with direct suppliers and service providers",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-336",
+        "CLM-SOV-030"
+      ]
+    },
+    {
+      "control": "SEC-08",
+      "regime": "EU_NIS2",
+      "clause": "Art. 21(2)(e)",
+      "helps": "Security in maintenance, including vulnerability handling",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-336"
+      ]
+    },
+    {
+      "control": "SEC-07",
+      "regime": "EU_NIS2",
+      "clause": "Art. 21(2)(h)",
+      "helps": "Policies on cryptography and, where appropriate, encryption",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-336",
+        "CLM-SOV-030"
+      ]
+    },
+    {
+      "control": "SEC-03",
+      "regime": "EU_NIS2",
+      "clause": "Art. 21(2)(i)",
+      "helps": "Access control policies and asset management",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-336"
+      ]
+    },
+    {
+      "control": "SEC-02",
+      "regime": "EU_NIS2",
+      "clause": "Art. 21(2)(j)",
+      "helps": "Multi-factor or continuous authentication where appropriate",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-336"
+      ]
+    },
+    {
+      "control": "SEC-10",
+      "regime": "EU_NIS2",
+      "clause": "Art. 23(4)",
+      "helps": "An early warning within 24 hours, an incident notification within 72 hours and a final report within one month",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-031"
+      ]
+    },
+    {
+      "control": "HC-03",
+      "regime": "EU_NIS2",
+      "clause": "Art. 23(4)",
+      "helps": "The NIS2 reporting deadlines alongside the GDPR and other breach deadlines",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-031"
+      ]
+    },
+    {
+      "control": "HC-01",
+      "regime": "UK_GDPR",
+      "clause": "UK GDPR Art. 30",
+      "helps": "Records of processing activities that show where health data is processed",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-083"
+      ]
+    },
+    {
+      "control": "HC-02",
+      "regime": "UK_GDPR",
+      "clause": "UK GDPR Art. 28",
+      "helps": "Processor contracts for every cloud service processing health data",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-083"
+      ]
+    },
+    {
+      "control": "SEC-07",
+      "regime": "UK_GDPR",
+      "clause": "UK GDPR Art. 32",
+      "helps": "Security of processing, including encryption as appropriate",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-083"
+      ]
+    },
+    {
+      "control": "HC-03",
+      "regime": "UK_GDPR",
+      "clause": "UK GDPR Art. 33",
+      "helps": "Notice of a personal data breach to the ICO within 72 hours where feasible",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-083"
+      ]
+    },
+    {
+      "control": "SEC-01",
+      "regime": "UK_DSPT",
+      "clause": "Toolkit self-assessment",
+      "helps": "A measured security baseline supports the toolkit's assurance; the assertions are not mapped one by one in this edition",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-338"
+      ]
+    },
+    {
+      "control": "HC-01",
+      "regime": "UK_DSPT",
+      "clause": "Toolkit self-assessment",
+      "helps": "Knowing where NHS patient data sits in the cloud supports the toolkit's data security assurance",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-338"
+      ]
+    },
+    {
+      "control": "SEC-01",
+      "regime": "SA_NCA_ECC",
+      "clause": "ECC-2:2024",
+      "helps": "Applicability recorded: the NCA's minimum cybersecurity controls apply to in-scope entities; the controls are not mapped one by one in this edition",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-292"
+      ]
+    },
+    {
+      "control": "SEC-01",
+      "regime": "SA_NCA_CCC",
+      "clause": "CCC-2:2024",
+      "helps": "Applicability recorded: the NCA's cloud cybersecurity controls apply to in-scope cloud tenants, in addition to the ECC; the controls are not mapped one by one in this edition",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-290"
+      ]
+    },
+    {
+      "control": "SEC-06",
+      "regime": "SA_NCA_CCC",
+      "clause": "CCC-2:2024 Annex D",
+      "helps": "Data localisation, now set by the National Data Management Office rather than the CCC",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-291"
+      ]
+    }
+  ],
+  "targets": [],
+  "dependencies": [],
+  "effortMultiMarket": {
+    "HC-03": "M"
+  },
+  "controls": [
+    {
+      "control": {
+        "id": "HC-01",
+        "pillar": "SEC",
+        "area": "Health data inventory",
+        "title": "Regulated health data in the cloud is inventoried, with its locations, flows and processors recorded",
+        "statement": "Every cloud store, service and integration that holds or moves regulated health data (electronic protected health information, special-category health data, NHS patient data) is recorded with its location, the flows in and out, the processors involved, and the legal basis or assessment that covers it.",
+        "whyItMatters": "Health-data duties (risk analysis, impact assessments, records of processing, local-storage rules) all start from knowing where the data is; an unrecorded copy in an analytics account or a test environment is where breaches and audit findings come from.",
+        "scope": "estate",
+        "weight": 2,
+        "executive": [
+          "estate"
+        ],
+        "maturity": [
+          {
+            "level": 0,
+            "anchor": "Where regulated health data sits in the cloud is not recorded"
+          },
+          {
+            "level": 1,
+            "anchor": "Known systems of record are listed, but copies, analytics stores and integrations are not"
+          },
+          {
+            "level": 2,
+            "anchor": "An inventory covers systems of record, copies and integrations, with their cloud locations and processors"
+          },
+          {
+            "level": 3,
+            "anchor": "Plus flows in and out are mapped, each store is tagged in the cloud, and the inventory is reconciled with the cloud at least quarterly and feeds the risk analysis and impact assessments"
+          },
+          {
+            "level": 4,
+            "anchor": "Plus discovery tooling finds untagged health data automatically, and new stores cannot go live without an inventory entry"
+          }
+        ],
+        "evidence": {
+          "automated": {},
+          "documents": [
+            "Health data inventory or data map; records of processing; latest risk analysis or DPIA that uses it"
+          ]
+        },
+        "claims": [
+          "CLM-SOV-326",
+          "CLM-SOV-333",
+          "CLM-SOV-334"
+        ]
+      },
+      "question": {
+        "id": "HC-01-Q1",
+        "control": "HC-01",
+        "modes": [
+          "workshop",
+          "executive"
+        ],
+        "scope": "estate",
+        "type": "objective",
+        "text": "How is regulated health data in the cloud inventoried?",
+        "options": [
+          {
+            "id": "o0",
+            "label": "Where regulated health data sits in the cloud is not recorded",
+            "maturity": 0
+          },
+          {
+            "id": "o1",
+            "label": "Known systems of record are listed, but copies, analytics stores and integrations are not",
+            "maturity": 1
+          },
+          {
+            "id": "o2",
+            "label": "An inventory covers systems of record, copies and integrations, with their cloud locations and processors",
+            "maturity": 2
+          },
+          {
+            "id": "o3",
+            "label": "Plus flows in and out are mapped, each store is tagged in the cloud, and the inventory is reconciled with the cloud at least quarterly and feeds the risk analysis and impact assessments",
+            "maturity": 3
+          },
+          {
+            "id": "o4",
+            "label": "Plus discovery tooling finds untagged health data automatically, and new stores cannot go live without an inventory entry",
+            "maturity": 4
+          }
+        ],
+        "unknown": true,
+        "prefill": false
+      },
+      "delivery": {
+        "control": "HC-01",
+        "gap": "Regulated health data in the cloud is not fully inventoried with its locations, flows and processors",
+        "action": "Build an inventory of every cloud store, copy and integration holding regulated health data, tag the resources, map the flows, and reconcile it with the cloud each quarter",
+        "ownerRole": "Data protection officer, with the chief information security officer",
+        "effort": "M",
+        "dependsOn": [],
+        "milestone": "The inventory covers systems of record, copies and integrations, and is reconciled with the cloud",
+        "kpi": "Share of cloud stores holding health data that are tagged and in the inventory",
+        "risk": "The inventory covers systems of record but misses copies made for analytics and testing",
+        "decision": "Name the owner of the health data inventory and how often it is reconciled",
+        "offering": "OFF.CLOUD.DISCOVERY",
+        "unknownAction": "Find out which cloud accounts and services hold regulated health data today"
+      }
+    },
+    {
+      "control": {
+        "id": "HC-02",
+        "pillar": "OPS",
+        "area": "Health data agreements",
+        "title": "Every cloud service that handles regulated health data is covered by the required agreement",
+        "statement": "Each cloud provider, SaaS service and supplier that creates, receives, stores or transmits regulated health data has the agreement the law requires (a HIPAA business associate agreement, a GDPR Art. 28 processor contract), with the obligations flowed down to its subcontractors, and only services covered by an agreement are used for that data.",
+        "whyItMatters": "The provider's agreement usually covers named services only; a team that turns on an uncovered service for health data has put the data outside the contract, whatever the security settings.",
+        "scope": "estate",
+        "weight": 2,
+        "executive": [
+          "estate"
+        ],
+        "maturity": [
+          {
+            "level": 0,
+            "anchor": "Agreements with cloud and SaaS providers handling health data are not checked"
+          },
+          {
+            "level": 1,
+            "anchor": "Agreements are signed with the main cloud providers only"
+          },
+          {
+            "level": 2,
+            "anchor": "Every provider, SaaS service and supplier handling health data has the required agreement, recorded with the services it covers"
+          },
+          {
+            "level": 3,
+            "anchor": "Plus the agreements flow obligations down to subcontractors, and the use of services not covered by an agreement is prevented or detected for health-data accounts"
+          },
+          {
+            "level": 4,
+            "anchor": "Plus coverage is reviewed whenever a provider changes its covered-service list or a new service is adopted, with exceptions approved by the privacy officer"
+          }
+        ],
+        "evidence": {
+          "automated": {},
+          "documents": [
+            "Business associate agreements or processor contracts; provider covered-service lists; policy restricting health-data accounts to covered services"
+          ]
+        },
+        "claims": [
+          "CLM-SOV-329",
+          "CLM-SOV-004"
+        ]
+      },
+      "question": {
+        "id": "HC-02-Q1",
+        "control": "HC-02",
+        "modes": [
+          "workshop",
+          "executive"
+        ],
+        "scope": "estate",
+        "type": "objective",
+        "text": "Which cloud services that handle regulated health data are covered by the required agreement?",
+        "options": [
+          {
+            "id": "o0",
+            "label": "Agreements with cloud and SaaS providers handling health data are not checked",
+            "maturity": 0
+          },
+          {
+            "id": "o1",
+            "label": "Agreements are signed with the main cloud providers only",
+            "maturity": 1
+          },
+          {
+            "id": "o2",
+            "label": "Every provider, SaaS service and supplier handling health data has the required agreement, recorded with the services it covers",
+            "maturity": 2
+          },
+          {
+            "id": "o3",
+            "label": "Plus the agreements flow obligations down to subcontractors, and the use of services not covered by an agreement is prevented or detected for health-data accounts",
+            "maturity": 3
+          },
+          {
+            "id": "o4",
+            "label": "Plus coverage is reviewed whenever a provider changes its covered-service list or a new service is adopted, with exceptions approved by the privacy officer",
+            "maturity": 4
+          }
+        ],
+        "unknown": true,
+        "prefill": false
+      },
+      "delivery": {
+        "control": "HC-02",
+        "gap": "Some cloud services that handle regulated health data are not covered by the required agreement",
+        "action": "List every provider and service that handles regulated health data, put the required agreement in place with its covered services recorded, and restrict health-data accounts to covered services",
+        "ownerRole": "Privacy officer, with procurement",
+        "effort": "S",
+        "dependsOn": [
+          "HC-01"
+        ],
+        "interimAction": "Check the main cloud providers' agreements and covered-service lists against the services in use for health data",
+        "milestone": "Every service handling health data is covered by a recorded agreement, and uncovered services are blocked or detected",
+        "kpi": "Share of services handling health data that are covered by an agreement",
+        "risk": "A new managed service is adopted for health data before anyone checks the provider's covered-service list",
+        "decision": "Decide whether uncovered services are blocked by policy or detected and approved case by case",
+        "offering": "OFF.OPS.READINESS",
+        "unknownAction": "Find out which agreements are in place with the cloud and SaaS providers that handle health data"
+      }
+    },
+    {
+      "control": {
+        "id": "HC-03",
+        "pillar": "SEC",
+        "area": "Health data breach notice",
+        "title": "Breaches of regulated health data are assessed and notified within each regime's deadline",
+        "statement": "The incident process decides quickly whether a security incident is a reportable breach of health data, under each regime that applies, and notifies regulators, individuals and covered entities within the deadlines, including breaches at a cloud provider or business associate.",
+        "whyItMatters": "Health-data breach deadlines differ by regime (72 hours under GDPR, 24 and 72 hours under NIS2, 60 days under HIPAA) and run from discovery; an incident team that knows the technical response but not the deadlines misses them.",
+        "scope": "estate",
+        "weight": 2,
+        "executive": [],
+        "maturity": [
+          {
+            "level": 0,
+            "anchor": "Breaches of health data are not assessed against notification rules"
+          },
+          {
+            "level": 1,
+            "anchor": "Notification is decided case by case, without written criteria"
+          },
+          {
+            "level": 2,
+            "anchor": "Each regime's breach criteria and deadlines are written into the incident process, with a named decision-maker"
+          },
+          {
+            "level": 3,
+            "anchor": "Plus the decision is made in time for the earliest deadline, breaches reported by providers and business associates are included, and notice templates are ready"
+          },
+          {
+            "level": 4,
+            "anchor": "Plus the process is exercised at least yearly with a cloud or supplier breach, with timings measured"
+          }
+        ],
+        "evidence": {
+          "automated": {},
+          "documents": [
+            "Breach assessment procedure; notification templates; exercise records; register of breaches and decisions"
+          ]
+        },
+        "claims": [
+          "CLM-SOV-330",
+          "CLM-SOV-007",
+          "CLM-SOV-031"
+        ]
+      },
+      "question": {
+        "id": "HC-03-Q1",
+        "control": "HC-03",
+        "modes": [
+          "workshop"
+        ],
+        "scope": "estate",
+        "type": "objective",
+        "text": "How are breaches of regulated health data assessed and notified?",
+        "options": [
+          {
+            "id": "o0",
+            "label": "Breaches of health data are not assessed against notification rules",
+            "maturity": 0
+          },
+          {
+            "id": "o1",
+            "label": "Notification is decided case by case, without written criteria",
+            "maturity": 1
+          },
+          {
+            "id": "o2",
+            "label": "Each regime's breach criteria and deadlines are written into the incident process, with a named decision-maker",
+            "maturity": 2
+          },
+          {
+            "id": "o3",
+            "label": "Plus the decision is made in time for the earliest deadline, breaches reported by providers and business associates are included, and notice templates are ready",
+            "maturity": 3
+          },
+          {
+            "id": "o4",
+            "label": "Plus the process is exercised at least yearly with a cloud or supplier breach, with timings measured",
+            "maturity": 4
+          }
+        ],
+        "unknown": true,
+        "prefill": false
+      },
+      "delivery": {
+        "control": "HC-03",
+        "gap": "Breaches of regulated health data are not assessed and notified against each regime's deadline",
+        "action": "Write each regime's breach criteria and deadlines into the incident process, name the decision-maker, prepare notice templates, and exercise a provider or supplier breach yearly",
+        "ownerRole": "Privacy officer, with the chief information security officer",
+        "effort": "S",
+        "dependsOn": [],
+        "milestone": "Breach criteria, deadlines, decision-maker and templates are in the incident process and exercised",
+        "kpi": "Time from discovery to the notification decision in the last exercise",
+        "risk": "The criteria sit in a privacy policy the incident team does not use",
+        "decision": "Name the person who decides whether a health-data incident is notifiable",
+        "offering": "OFF.OPS.OBSERVABILITY",
+        "unknownAction": "Find out how health-data incidents are assessed for notification today"
+      }
+    },
+    {
+      "control": {
+        "id": "HC-04",
+        "pillar": "REL",
+        "area": "Clinical continuity",
+        "title": "Clinical and patient-facing systems in the cloud can run in emergency mode and are restored to tested objectives",
+        "statement": "Systems that clinical care or patient access depend on have an emergency mode operation plan (what runs, on what, and how health data stays protected while degraded), recovery objectives set with clinical leads, and restoration tested against them.",
+        "whyItMatters": "When a clinical system is down, care continues on paper or a reduced service; without a plan made with clinicians, the fallback is improvised and health data protections are the first thing dropped.",
+        "scope": "estate",
+        "weight": 2,
+        "executive": [
+          "estate"
+        ],
+        "maturity": [
+          {
+            "level": 0,
+            "anchor": "Clinical systems in the cloud have no emergency mode plan"
+          },
+          {
+            "level": 1,
+            "anchor": "Fallback procedures exist for some clinical systems but are not linked to the cloud recovery plans"
+          },
+          {
+            "level": 2,
+            "anchor": "Clinical systems have emergency mode plans and recovery objectives agreed with clinical leads"
+          },
+          {
+            "level": 3,
+            "anchor": "Plus restoration of each clinical system is tested against its objectives at least yearly, with health data protected in emergency mode"
+          },
+          {
+            "level": 4,
+            "anchor": "Plus emergency mode is exercised with clinical staff, including the loss of a cloud region or provider service, and lessons applied"
+          }
+        ],
+        "evidence": {
+          "automated": {},
+          "documents": [
+            "Emergency mode operation plans; recovery objectives signed by clinical leads; restoration test records"
+          ]
+        },
+        "claims": [
+          "CLM-SOV-327",
+          "CLM-SOV-336"
+        ]
+      },
+      "question": {
+        "id": "HC-04-Q1",
+        "control": "HC-04",
+        "modes": [
+          "workshop",
+          "executive"
+        ],
+        "scope": "estate",
+        "type": "objective",
+        "text": "How do clinical and patient-facing systems in the cloud keep running and recover when the cloud fails?",
+        "options": [
+          {
+            "id": "o0",
+            "label": "Clinical systems in the cloud have no emergency mode plan",
+            "maturity": 0
+          },
+          {
+            "id": "o1",
+            "label": "Fallback procedures exist for some clinical systems but are not linked to the cloud recovery plans",
+            "maturity": 1
+          },
+          {
+            "id": "o2",
+            "label": "Clinical systems have emergency mode plans and recovery objectives agreed with clinical leads",
+            "maturity": 2
+          },
+          {
+            "id": "o3",
+            "label": "Plus restoration of each clinical system is tested against its objectives at least yearly, with health data protected in emergency mode",
+            "maturity": 3
+          },
+          {
+            "id": "o4",
+            "label": "Plus emergency mode is exercised with clinical staff, including the loss of a cloud region or provider service, and lessons applied",
+            "maturity": 4
+          }
+        ],
+        "unknown": true,
+        "prefill": false
+      },
+      "delivery": {
+        "control": "HC-04",
+        "gap": "Clinical systems in the cloud lack an emergency mode plan and tested restoration",
+        "action": "Agree recovery objectives for clinical systems with clinical leads, write emergency mode operation plans that keep health data protected, and test restoration yearly",
+        "ownerRole": "Chief clinical information officer, with the head of IT operations",
+        "effort": "M",
+        "dependsOn": [
+          "REL-01"
+        ],
+        "interimAction": "List the clinical systems in the cloud and the paper or manual fallback for each",
+        "milestone": "Clinical systems have emergency mode plans and a restoration test that met their objectives",
+        "kpi": "Share of clinical systems with an emergency mode plan and a restoration test in the last 12 months",
+        "risk": "Plans are written by IT without clinicians and do not match how care continues",
+        "decision": "Decide which clinical systems are critical and their recovery objectives",
+        "offering": "OFF.RES.ASSESS",
+        "unknownAction": "Find out which clinical systems run in the cloud and what happens when they fail"
+      }
+    }
+  ],
+  "notices": {
+    "applied": "The healthcare overlay is applied for {markets}. It marks findings with the clauses they relate to and adds {controls} controls. Scores are not changed. A control that helps meet a clause does not by itself meet it.",
+    "assumed": "Some regimes are applied and marked assumed because a set-up answer was not given or does not settle scope: {regimes}. Confirm the answers to narrow the list. An assumed regime never raises severity.",
+    "notAssessed": "Not assessed in this edition: {items}. Take local advice for these.",
+    "draft": "The healthcare overlay is a draft awaiting review of its regulatory text; client editions are internal pilots until it is released."
+  }
+}

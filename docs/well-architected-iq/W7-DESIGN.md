@@ -72,3 +72,26 @@ The contract accepts `setup.<industry>` only for that industry, and checks each 
 - **BFSI.** Migrated to the new format. Every golden file, the 2,639 tests and the 19 browser tests pass unchanged, apart from the page-schema test, which now reads the question list.
 - **Not built in W7a.** The shared regional layer (U3) is built with the first overlay that uses it (W7b), so its format is tested against real mappings.
 
+
+## 7. W7b healthcare as built (29 Dec 2026)
+
+- **Set-up questions.** Organisation type (provider, payer, life sciences, health technology, other); and one question per market: HIPAA role (US), NIS2 size (EU), access to NHS patient data or systems (UK), NCA scope (Saudi Arabia). A blank or Not known answer applies the regimes it selects and marks them assumed.
+- **Regimes.**
+
+  | Market | Regime | Held in | Binding | Applies when |
+  |---|---|---|---|---|
+  | US | HIPAA Security and Breach Notification Rules | registry (`US_HIPAA`) | yes | covered entity or business associate |
+  | US | Proposed Security Rule amendments (Jan 2025) | overlay, pending | no | as HIPAA |
+  | EU | GDPR (Art. 9, 28, 32, 33, 35) | registry | yes | always |
+  | EU | NIS2 (Annex I health sector, Art. 21(2), 23(4)) | registry | yes | provider or life sciences, and medium-sized or larger |
+  | EU | European Health Data Space Regulation | overlay, pending | no | always (applies from 26 Mar 2027) |
+  | UK | UK GDPR | registry | yes | always |
+  | UK | NHS Data Security and Protection Toolkit | overlay | no (assurance standard) | access to NHS patient data or systems |
+  | SA | NCA ECC and CCC | registry | yes | in the NCA's scope |
+
+  The UAE and Qatar are recorded and listed as not assessed: their health-data laws could not be read at source (U11).
+- **Controls.** HC-01 health data inventory (SEC), HC-02 agreements for every service handling health data (OPS), HC-03 health-data breach notice (SEC), HC-04 clinical continuity (REL). Unscored (U4), with delivery records, playbook entries and offerings like the BFSI controls.
+- **Mappings.** 39 mappings, no raised targets. HIPAA implementation specifications marked Addressable are mapped as partial fits, because the rule lets an organisation document an equivalent measure. Full fits that raise severity for an answered HIPAA, GDPR or NIS2 regime: SEC-02, SEC-09, REL-03, HC-02, HC-03, HC-04, SEC-10 (NIS2 Art. 23(4)).
+- **Claims.** CLM-SOV-325 to 338 added, each read at source on 29 Dec 2026 (45 CFR Part 164, the Federal Register, GDPR, NIS2, EHDS, the DSPT site); the two status claims (proposed HIPAA rule, DSPT) are volatile with a 90-day review. CLM-SOV-004, 005, 006 and 030 re-read at the Official Journal text and raised from P to V.
+- **Scenarios.** WS31 US hospital, WS32 EU pharmaceutical manufacturer with NIS2 size not answered, WS33 UK provider with NHS data in executive mode; golden outputs added, all earlier goldens unchanged.
+- **Shared regional layer (U3), deferred.** Healthcare repeats BFSI's three NCA mappings; nothing else is shared yet. The layer is built in W7c, when manufacturing is the third overlay to use the NCA controls, so the format is set by three real users rather than two.

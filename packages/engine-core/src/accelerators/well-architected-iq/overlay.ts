@@ -12,6 +12,7 @@
  * - "Supervisor not known", and no supervisor named for a market, apply every regime for that market, marked as assumed (T6).
  */
 import bfsiData from './overlays/bfsi.json' with { type: 'json' };
+import healthcareData from './overlays/healthcare.json' with { type: 'json' };
 import registry from '../sovereign-iq/registry/regimes.json' with { type: 'json' };
 import claimsRegister from '../../claims/claims-register.json' with { type: 'json' };
 import type { WaiqControl, WaiqQuestion } from './catalogue';
@@ -99,7 +100,8 @@ export interface Overlay {
 export type OverlaySetup = Record<string, string | string[] | undefined>;
 
 export const BFSI: Overlay = bfsiData as unknown as Overlay;
-export const OVERLAYS: Overlay[] = [BFSI];
+export const HEALTHCARE: Overlay = healthcareData as unknown as Overlay;
+export const OVERLAYS: Overlay[] = [BFSI, HEALTHCARE];
 export const UNKNOWN_SUPERVISOR = 'unknown';
 /** A set-up answer is in a list: a single answer, or any of a multiple answer. */
 const answerIn = (a: string | string[] | undefined, values: string[]) => (Array.isArray(a) ? a.some(v => values.includes(v)) : a !== undefined && values.includes(a));

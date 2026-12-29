@@ -3467,6 +3467,292 @@
           "BFSI-03-Q1"
         ]
       }
+    },
+    {
+      "industry": "healthcare",
+      "name": "Healthcare",
+      "status": "draft",
+      "assessedRegions": [
+        "us",
+        "eu",
+        "uk",
+        "sa"
+      ],
+      "setup": {
+        "intro": "Used to choose the regimes. Leave a question blank, or choose Not known, and every regime it selects is applied and marked as assumed.",
+        "questions": [
+          {
+            "id": "entityTypes",
+            "label": "Organisation type",
+            "kind": "multiple",
+            "options": [
+              {
+                "id": "provider",
+                "label": "Healthcare provider (hospital, clinic, care provider)"
+              },
+              {
+                "id": "payer",
+                "label": "Health plan or payer"
+              },
+              {
+                "id": "lifeSciences",
+                "label": "Pharmaceutical, life sciences or medical devices"
+              },
+              {
+                "id": "healthTech",
+                "label": "Health technology or services supplier to healthcare"
+              },
+              {
+                "id": "other",
+                "label": "Other"
+              }
+            ]
+          },
+          {
+            "id": "hipaaRole",
+            "label": "United States: is the organisation a HIPAA covered entity or business associate?",
+            "kind": "single",
+            "market": "us",
+            "options": [
+              {
+                "id": "covered",
+                "label": "Covered entity"
+              },
+              {
+                "id": "associate",
+                "label": "Business associate"
+              },
+              {
+                "id": "neither",
+                "label": "Neither"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          },
+          {
+            "id": "nis2Size",
+            "label": "European Union: is the organisation medium-sized or larger (50 or more staff, or annual turnover and balance sheet above EUR 10 million)?",
+            "kind": "single",
+            "market": "eu",
+            "options": [
+              {
+                "id": "mediumLarge",
+                "label": "Medium-sized or larger"
+              },
+              {
+                "id": "small",
+                "label": "Small or micro"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          },
+          {
+            "id": "nhsData",
+            "label": "United Kingdom: does the organisation have access to NHS patient data or systems?",
+            "kind": "single",
+            "market": "uk",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          },
+          {
+            "id": "ncaScope",
+            "label": "Saudi Arabia: is the organisation a government entity or critical national infrastructure in the NCA's scope?",
+            "kind": "single",
+            "market": "sa",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "HC-01",
+          "pillar": "SEC",
+          "area": "Health data inventory",
+          "title": "Regulated health data in the cloud is inventoried, with its locations, flows and processors recorded",
+          "statement": "Every cloud store, service and integration that holds or moves regulated health data (electronic protected health information, special-category health data, NHS patient data) is recorded with its location, the flows in and out, the processors involved, and the legal basis or assessment that covers it."
+        },
+        {
+          "id": "HC-02",
+          "pillar": "OPS",
+          "area": "Health data agreements",
+          "title": "Every cloud service that handles regulated health data is covered by the required agreement",
+          "statement": "Each cloud provider, SaaS service and supplier that creates, receives, stores or transmits regulated health data has the agreement the law requires (a HIPAA business associate agreement, a GDPR Art. 28 processor contract), with the obligations flowed down to its subcontractors, and only services covered by an agreement are used for that data."
+        },
+        {
+          "id": "HC-03",
+          "pillar": "SEC",
+          "area": "Health data breach notice",
+          "title": "Breaches of regulated health data are assessed and notified within each regime's deadline",
+          "statement": "The incident process decides quickly whether a security incident is a reportable breach of health data, under each regime that applies, and notifies regulators, individuals and covered entities within the deadlines, including breaches at a cloud provider or business associate."
+        },
+        {
+          "id": "HC-04",
+          "pillar": "REL",
+          "area": "Clinical continuity",
+          "title": "Clinical and patient-facing systems in the cloud can run in emergency mode and are restored to tested objectives",
+          "statement": "Systems that clinical care or patient access depend on have an emergency mode operation plan (what runs, on what, and how health data stays protected while degraded), recovery objectives set with clinical leads, and restoration tested against them."
+        }
+      ],
+      "questions": [
+        {
+          "id": "HC-01-Q1",
+          "control": "HC-01",
+          "type": "objective",
+          "text": "How is regulated health data in the cloud inventoried?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "Where regulated health data sits in the cloud is not recorded"
+            },
+            {
+              "id": "o1",
+              "label": "Known systems of record are listed, but copies, analytics stores and integrations are not"
+            },
+            {
+              "id": "o2",
+              "label": "An inventory covers systems of record, copies and integrations, with their cloud locations and processors"
+            },
+            {
+              "id": "o3",
+              "label": "Plus flows in and out are mapped, each store is tagged in the cloud, and the inventory is reconciled with the cloud at least quarterly and feeds the risk analysis and impact assessments"
+            },
+            {
+              "id": "o4",
+              "label": "Plus discovery tooling finds untagged health data automatically, and new stores cannot go live without an inventory entry"
+            }
+          ]
+        },
+        {
+          "id": "HC-02-Q1",
+          "control": "HC-02",
+          "type": "objective",
+          "text": "Which cloud services that handle regulated health data are covered by the required agreement?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "Agreements with cloud and SaaS providers handling health data are not checked"
+            },
+            {
+              "id": "o1",
+              "label": "Agreements are signed with the main cloud providers only"
+            },
+            {
+              "id": "o2",
+              "label": "Every provider, SaaS service and supplier handling health data has the required agreement, recorded with the services it covers"
+            },
+            {
+              "id": "o3",
+              "label": "Plus the agreements flow obligations down to subcontractors, and the use of services not covered by an agreement is prevented or detected for health-data accounts"
+            },
+            {
+              "id": "o4",
+              "label": "Plus coverage is reviewed whenever a provider changes its covered-service list or a new service is adopted, with exceptions approved by the privacy officer"
+            }
+          ]
+        },
+        {
+          "id": "HC-03-Q1",
+          "control": "HC-03",
+          "type": "objective",
+          "text": "How are breaches of regulated health data assessed and notified?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "Breaches of health data are not assessed against notification rules"
+            },
+            {
+              "id": "o1",
+              "label": "Notification is decided case by case, without written criteria"
+            },
+            {
+              "id": "o2",
+              "label": "Each regime's breach criteria and deadlines are written into the incident process, with a named decision-maker"
+            },
+            {
+              "id": "o3",
+              "label": "Plus the decision is made in time for the earliest deadline, breaches reported by providers and business associates are included, and notice templates are ready"
+            },
+            {
+              "id": "o4",
+              "label": "Plus the process is exercised at least yearly with a cloud or supplier breach, with timings measured"
+            }
+          ]
+        },
+        {
+          "id": "HC-04-Q1",
+          "control": "HC-04",
+          "type": "objective",
+          "text": "How do clinical and patient-facing systems in the cloud keep running and recover when the cloud fails?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "Clinical systems in the cloud have no emergency mode plan"
+            },
+            {
+              "id": "o1",
+              "label": "Fallback procedures exist for some clinical systems but are not linked to the cloud recovery plans"
+            },
+            {
+              "id": "o2",
+              "label": "Clinical systems have emergency mode plans and recovery objectives agreed with clinical leads"
+            },
+            {
+              "id": "o3",
+              "label": "Plus restoration of each clinical system is tested against its objectives at least yearly, with health data protected in emergency mode"
+            },
+            {
+              "id": "o4",
+              "label": "Plus emergency mode is exercised with clinical staff, including the loss of a cloud region or provider service, and lessons applied"
+            }
+          ]
+        }
+      ],
+      "plans": {
+        "executive/estate": [
+          "HC-01-Q1",
+          "HC-02-Q1",
+          "HC-04-Q1"
+        ],
+        "executive/workload": [],
+        "workshop/estate": [
+          "HC-01-Q1",
+          "HC-02-Q1",
+          "HC-03-Q1",
+          "HC-04-Q1"
+        ],
+        "workshop/workload": []
+      }
     }
   ]
 }
