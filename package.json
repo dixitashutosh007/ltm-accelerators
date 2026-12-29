@@ -4,6 +4,9 @@
   "description": "LTM Vantage — Responsible Advisory: enterprise advisory accelerators with headless scoring engines and role-based access control",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "test:engine": "vitest run",
     "dev": "tsx scripts/dev-server.ts",
