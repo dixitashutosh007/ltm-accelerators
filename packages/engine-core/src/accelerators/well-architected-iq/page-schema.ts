@@ -43,13 +43,14 @@ export function pageSchema() {
     // W5: an overlay's set-up answers are asked only for its industry; its questions join the plan when it applies
     // (the industry, and at least one region it assesses). Same rules as the catalogue: scope, then mode.
     overlays: OVERLAYS.map(o => ({
-      industry: o.industry, status: o.status, assessedRegions: assessedRegions(o),
+      industry: o.industry, name: o.name, status: o.status, assessedRegions: assessedRegions(o),
+      // W7 U2: the overlay's own set-up questions, in order; a per-market question gains 'Not known' for every market.
       setup: {
-        entityTypes: o.setup.entityTypes,
-        supervisors: [...o.setup.supervisors, { id: UNKNOWN_SUPERVISOR, label: 'Not known', market: 'all' }],
-        cardData: o.setup.cardData,
-        secRegistrant: o.setup.secRegistrant,
-        doraScope: o.setup.doraScope
+        intro: o.setup.intro,
+        questions: o.setup.questions.map(q => ({
+          id: q.id, label: q.label, kind: q.kind, ...(q.hint ? { hint: q.hint } : {}), ...(q.market ? { market: q.market } : {}), ...(q.perMarket ? { perMarket: true } : {}),
+          options: q.perMarket ? [...q.options, { id: UNKNOWN_SUPERVISOR, label: 'Not known', market: 'all' }] : q.options
+        }))
       },
       controls: o.controls.map(({ control: c }) => ({ id: c.id, pillar: c.pillar, area: c.area, title: c.title, statement: c.statement })),
       questions: o.controls.map(({ question: q }) => ({ id: q.id, control: q.control, type: q.type, text: q.text, options: q.type === 'objective' ? q.options.map(x => ({ id: x.id, label: x.label })) : [] })),

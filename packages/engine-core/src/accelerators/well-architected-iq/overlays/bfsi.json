@@ -4,6 +4,7 @@
   "statusAsOf": "2026-12-25",
   "note": "W5b, revised in W5d-2 (W5-DESIGN.md, decisions T1-T12 accepted 23 Dec 2026; W5D-REVIEW.md, decisions X1-X16 accepted 25 Dec 2026). Regimes are records in the shared Sovereign IQ registry (T1), except PCI DSS, an industry standard, and the US banking incident notice rule, which are held here. Mappings say a control helps meet a clause, never that it meets it (principle 3). A 'full' fit means the control's level-3 anchor addresses every element of the cited clause, within the cloud estate assessed (X10); 'partial' means it addresses part of it. Severity rises (T8) only for a clause that binds, binds without a condition the set-up does not ask, and has a full fit or is marked as the control's core clause ('raises'), and only when the set-up answers select the regime (X5). Draft until counsel's review of the regulatory text (T10).",
   "industry": "bfsi",
+  "name": "Banking, financial services and insurance",
   "regions": [
     "eu",
     "uk",
@@ -13,133 +14,180 @@
     "qa"
   ],
   "setup": {
-    "entityTypes": [
+    "intro": "Used to choose the regimes. Leave a question blank, or choose Not known, and every regime for the market is applied and marked as assumed.",
+    "questions": [
       {
-        "id": "bank",
-        "label": "Bank or credit institution"
+        "id": "entityTypes",
+        "label": "Entity type",
+        "kind": "multiple",
+        "because": "the entity type was not given",
+        "report": "entity type",
+        "options": [
+          {
+            "id": "bank",
+            "label": "Bank or credit institution"
+          },
+          {
+            "id": "insurer",
+            "label": "Insurer or reinsurer"
+          },
+          {
+            "id": "investment",
+            "label": "Investment firm or asset manager"
+          },
+          {
+            "id": "payment",
+            "label": "Payment or e-money institution"
+          },
+          {
+            "id": "fmi",
+            "label": "Market infrastructure"
+          },
+          {
+            "id": "other",
+            "label": "Other financial entity"
+          }
+        ]
       },
       {
-        "id": "insurer",
-        "label": "Insurer or reinsurer"
+        "id": "supervisors",
+        "label": "Supervisors",
+        "kind": "multiple",
+        "perMarket": true,
+        "hint": "Only the supervisors of the markets ticked above are shown.",
+        "because": "the supervisor is not known",
+        "becauseNone": "no supervisor was named for this market",
+        "report": "supervisors",
+        "options": [
+          {
+            "id": "ecb_nca",
+            "label": "ECB or a national competent authority",
+            "market": "eu"
+          },
+          {
+            "id": "pra",
+            "label": "Prudential Regulation Authority",
+            "market": "uk"
+          },
+          {
+            "id": "fca",
+            "label": "Financial Conduct Authority",
+            "market": "uk"
+          },
+          {
+            "id": "nydfs",
+            "label": "New York Department of Financial Services",
+            "market": "us"
+          },
+          {
+            "id": "us_banking",
+            "label": "OCC, Federal Reserve or FDIC",
+            "market": "us"
+          },
+          {
+            "id": "sec",
+            "label": "SEC (broker-dealer, adviser or exchange)",
+            "market": "us"
+          },
+          {
+            "id": "ftc",
+            "label": "Federal Trade Commission (non-bank financial institutions)",
+            "market": "us"
+          },
+          {
+            "id": "sama",
+            "label": "Saudi Central Bank (SAMA)",
+            "market": "sa"
+          },
+          {
+            "id": "nca_cni",
+            "label": "NCA scope: Saudi government entity or critical national infrastructure",
+            "market": "sa"
+          },
+          {
+            "id": "cbuae",
+            "label": "Central Bank of the UAE",
+            "market": "ae"
+          },
+          {
+            "id": "qcb",
+            "label": "Qatar Central Bank",
+            "market": "qa"
+          }
+        ]
       },
       {
-        "id": "investment",
-        "label": "Investment firm or asset manager"
+        "id": "cardData",
+        "label": "Card data in the cloud",
+        "kind": "single",
+        "because": "card data in the cloud is not known",
+        "report": "card data in the cloud",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
       },
       {
-        "id": "payment",
-        "label": "Payment or e-money institution"
+        "id": "secRegistrant",
+        "label": "United States: is the firm an SEC registrant (listed, or files Exchange Act reports)?",
+        "kind": "single",
+        "market": "us",
+        "because": "whether the firm is an SEC registrant is not known",
+        "report": "SEC registrant",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes: listed, or files Exchange Act reports"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
       },
       {
-        "id": "fmi",
-        "label": "Market infrastructure"
-      },
-      {
-        "id": "other",
-        "label": "Other financial entity"
-      }
-    ],
-    "supervisors": [
-      {
-        "id": "ecb_nca",
-        "label": "ECB or a national competent authority",
-        "market": "eu"
-      },
-      {
-        "id": "pra",
-        "label": "Prudential Regulation Authority",
-        "market": "uk"
-      },
-      {
-        "id": "fca",
-        "label": "Financial Conduct Authority",
-        "market": "uk"
-      },
-      {
-        "id": "nydfs",
-        "label": "New York Department of Financial Services",
-        "market": "us"
-      },
-      {
-        "id": "us_banking",
-        "label": "OCC, Federal Reserve or FDIC",
-        "market": "us"
-      },
-      {
-        "id": "sec",
-        "label": "SEC (broker-dealer, adviser or exchange)",
-        "market": "us"
-      },
-      {
-        "id": "ftc",
-        "label": "Federal Trade Commission (non-bank financial institutions)",
-        "market": "us"
-      },
-      {
-        "id": "sama",
-        "label": "Saudi Central Bank (SAMA)",
-        "market": "sa"
-      },
-      {
-        "id": "nca_cni",
-        "label": "NCA scope: Saudi government entity or critical national infrastructure",
-        "market": "sa"
-      },
-      {
-        "id": "cbuae",
-        "label": "Central Bank of the UAE",
-        "market": "ae"
-      },
-      {
-        "id": "qcb",
-        "label": "Qatar Central Bank",
-        "market": "qa"
-      }
-    ],
-    "cardData": [
-      {
-        "id": "yes",
-        "label": "Yes"
-      },
-      {
-        "id": "no",
-        "label": "No"
-      },
-      {
-        "id": "unknown",
-        "label": "Not known"
-      }
-    ],
-    "secRegistrant": [
-      {
-        "id": "yes",
-        "label": "Yes: listed, or files Exchange Act reports"
-      },
-      {
-        "id": "no",
-        "label": "No"
-      },
-      {
-        "id": "unknown",
-        "label": "Not known"
-      }
-    ],
-    "doraScope": [
-      {
-        "id": "full",
-        "label": "Full DORA framework"
-      },
-      {
-        "id": "simplified",
-        "label": "Simplified framework (DORA Art. 16)"
-      },
-      {
-        "id": "micro",
-        "label": "Microenterprise"
-      },
-      {
-        "id": "unknown",
-        "label": "Not known"
+        "id": "doraScope",
+        "label": "European Union: which DORA framework applies?",
+        "kind": "single",
+        "market": "eu",
+        "because": "",
+        "report": "DORA framework",
+        "reportStyle": "lower",
+        "notGiven": "not given, so the full framework is assumed",
+        "options": [
+          {
+            "id": "full",
+            "label": "Full DORA framework"
+          },
+          {
+            "id": "simplified",
+            "label": "Simplified framework (DORA Art. 16)"
+          },
+          {
+            "id": "micro",
+            "label": "Microenterprise"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
       }
     ]
   },
@@ -156,9 +204,11 @@
         "CLM-SOV-034"
       ],
       "assumeIfOnly": {
-        "entityTypes": [
-          "other"
-        ],
+        "answers": {
+          "entityTypes": [
+            "other"
+          ]
+        },
         "because": "the entity type 'other' may fall outside DORA Art. 2"
       }
     },
@@ -197,9 +247,11 @@
         "CLM-SOV-086"
       ],
       "assumeIfOnly": {
-        "supervisors": [
-          "fca"
-        ],
+        "answers": {
+          "supervisors": [
+            "fca"
+          ]
+        },
         "because": "only the FCA was named; confirm the firm is in SYSC 15A scope"
       }
     },

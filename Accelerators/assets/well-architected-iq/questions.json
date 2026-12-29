@@ -3093,6 +3093,7 @@
   "overlays": [
     {
       "industry": "bfsi",
+      "name": "Banking, financial services and insurance",
       "status": "draft",
       "assessedRegions": [
         "eu",
@@ -3101,138 +3102,170 @@
         "sa"
       ],
       "setup": {
-        "entityTypes": [
+        "intro": "Used to choose the regimes. Leave a question blank, or choose Not known, and every regime for the market is applied and marked as assumed.",
+        "questions": [
           {
-            "id": "bank",
-            "label": "Bank or credit institution"
+            "id": "entityTypes",
+            "label": "Entity type",
+            "kind": "multiple",
+            "options": [
+              {
+                "id": "bank",
+                "label": "Bank or credit institution"
+              },
+              {
+                "id": "insurer",
+                "label": "Insurer or reinsurer"
+              },
+              {
+                "id": "investment",
+                "label": "Investment firm or asset manager"
+              },
+              {
+                "id": "payment",
+                "label": "Payment or e-money institution"
+              },
+              {
+                "id": "fmi",
+                "label": "Market infrastructure"
+              },
+              {
+                "id": "other",
+                "label": "Other financial entity"
+              }
+            ]
           },
           {
-            "id": "insurer",
-            "label": "Insurer or reinsurer"
+            "id": "supervisors",
+            "label": "Supervisors",
+            "kind": "multiple",
+            "hint": "Only the supervisors of the markets ticked above are shown.",
+            "perMarket": true,
+            "options": [
+              {
+                "id": "ecb_nca",
+                "label": "ECB or a national competent authority",
+                "market": "eu"
+              },
+              {
+                "id": "pra",
+                "label": "Prudential Regulation Authority",
+                "market": "uk"
+              },
+              {
+                "id": "fca",
+                "label": "Financial Conduct Authority",
+                "market": "uk"
+              },
+              {
+                "id": "nydfs",
+                "label": "New York Department of Financial Services",
+                "market": "us"
+              },
+              {
+                "id": "us_banking",
+                "label": "OCC, Federal Reserve or FDIC",
+                "market": "us"
+              },
+              {
+                "id": "sec",
+                "label": "SEC (broker-dealer, adviser or exchange)",
+                "market": "us"
+              },
+              {
+                "id": "ftc",
+                "label": "Federal Trade Commission (non-bank financial institutions)",
+                "market": "us"
+              },
+              {
+                "id": "sama",
+                "label": "Saudi Central Bank (SAMA)",
+                "market": "sa"
+              },
+              {
+                "id": "nca_cni",
+                "label": "NCA scope: Saudi government entity or critical national infrastructure",
+                "market": "sa"
+              },
+              {
+                "id": "cbuae",
+                "label": "Central Bank of the UAE",
+                "market": "ae"
+              },
+              {
+                "id": "qcb",
+                "label": "Qatar Central Bank",
+                "market": "qa"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known",
+                "market": "all"
+              }
+            ]
           },
           {
-            "id": "investment",
-            "label": "Investment firm or asset manager"
+            "id": "cardData",
+            "label": "Card data in the cloud",
+            "kind": "single",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
           },
           {
-            "id": "payment",
-            "label": "Payment or e-money institution"
+            "id": "secRegistrant",
+            "label": "United States: is the firm an SEC registrant (listed, or files Exchange Act reports)?",
+            "kind": "single",
+            "market": "us",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes: listed, or files Exchange Act reports"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
           },
           {
-            "id": "fmi",
-            "label": "Market infrastructure"
-          },
-          {
-            "id": "other",
-            "label": "Other financial entity"
-          }
-        ],
-        "supervisors": [
-          {
-            "id": "ecb_nca",
-            "label": "ECB or a national competent authority",
-            "market": "eu"
-          },
-          {
-            "id": "pra",
-            "label": "Prudential Regulation Authority",
-            "market": "uk"
-          },
-          {
-            "id": "fca",
-            "label": "Financial Conduct Authority",
-            "market": "uk"
-          },
-          {
-            "id": "nydfs",
-            "label": "New York Department of Financial Services",
-            "market": "us"
-          },
-          {
-            "id": "us_banking",
-            "label": "OCC, Federal Reserve or FDIC",
-            "market": "us"
-          },
-          {
-            "id": "sec",
-            "label": "SEC (broker-dealer, adviser or exchange)",
-            "market": "us"
-          },
-          {
-            "id": "ftc",
-            "label": "Federal Trade Commission (non-bank financial institutions)",
-            "market": "us"
-          },
-          {
-            "id": "sama",
-            "label": "Saudi Central Bank (SAMA)",
-            "market": "sa"
-          },
-          {
-            "id": "nca_cni",
-            "label": "NCA scope: Saudi government entity or critical national infrastructure",
-            "market": "sa"
-          },
-          {
-            "id": "cbuae",
-            "label": "Central Bank of the UAE",
-            "market": "ae"
-          },
-          {
-            "id": "qcb",
-            "label": "Qatar Central Bank",
-            "market": "qa"
-          },
-          {
-            "id": "unknown",
-            "label": "Not known",
-            "market": "all"
-          }
-        ],
-        "cardData": [
-          {
-            "id": "yes",
-            "label": "Yes"
-          },
-          {
-            "id": "no",
-            "label": "No"
-          },
-          {
-            "id": "unknown",
-            "label": "Not known"
-          }
-        ],
-        "secRegistrant": [
-          {
-            "id": "yes",
-            "label": "Yes: listed, or files Exchange Act reports"
-          },
-          {
-            "id": "no",
-            "label": "No"
-          },
-          {
-            "id": "unknown",
-            "label": "Not known"
-          }
-        ],
-        "doraScope": [
-          {
-            "id": "full",
-            "label": "Full DORA framework"
-          },
-          {
-            "id": "simplified",
-            "label": "Simplified framework (DORA Art. 16)"
-          },
-          {
-            "id": "micro",
-            "label": "Microenterprise"
-          },
-          {
-            "id": "unknown",
-            "label": "Not known"
+            "id": "doraScope",
+            "label": "European Union: which DORA framework applies?",
+            "kind": "single",
+            "market": "eu",
+            "options": [
+              {
+                "id": "full",
+                "label": "Full DORA framework"
+              },
+              {
+                "id": "simplified",
+                "label": "Simplified framework (DORA Art. 16)"
+              },
+              {
+                "id": "micro",
+                "label": "Microenterprise"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
           }
         ]
       },

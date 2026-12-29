@@ -45,6 +45,8 @@ export interface Answer extends AnswerCore {
   /** Follow-up id -> option id. Never scored. */
   followUps?: Record<string, string>;
 }
+/** Industries whose overlay answers the set-up can carry (W7 U2). */
+export type OverlayIndustry = 'bfsi' | 'healthcare' | 'fmcg-rcg' | 'media-entertainment' | 'manufacturing';
 export interface WaiqSetup {
   mode: Mode;
   scope: Scope;
@@ -53,8 +55,12 @@ export interface WaiqSetup {
   aiUse: AiUse;
   industry?: Industry;
   regions?: Region[];
-  /** The BFSI overlay's set-up answers (W5-DESIGN section 5); allowed only when industry is bfsi. */
+  /** An overlay's set-up answers, under its industry id (W5-DESIGN section 5, W7 U2); allowed only for that industry. */
   bfsi?: OverlaySetup;
+  healthcare?: OverlaySetup;
+  'fmcg-rcg'?: OverlaySetup;
+  'media-entertainment'?: OverlaySetup;
+  manufacturing?: OverlaySetup;
 }
 export interface WaiqInput {
   setup: WaiqSetup;
@@ -954,7 +960,7 @@ export function evaluateWellArchitectedIq(input: WaiqInput, opts: { verifiedRule
       regimes: ov.regimes,
       targets: [...ov.targets].filter(([id]) => plan.asked.some(c => c.id === id)).map(([control, t]) => ({ control, from: targetOf(control), to: t.level, by: t.by.map(b => ({ regime: b.regime, clause: b.clause, reason: b.reason })) })),
       controls: plan.asked.filter(c => isOverlay(c.id)).map(c => c.id),
-      setup: setup.bfsi ?? {},
+      setup: (setup[ov.overlay.industry as OverlayIndustry] as OverlaySetup | undefined) ?? {},
       notAssessed: ov.notAssessed
     } : null
   };
