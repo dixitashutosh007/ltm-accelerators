@@ -41,7 +41,7 @@ const VERSION_LOCK_FILES = [
   'indicative-ranges.json', 'consultant-inputs.json', 'non-cloud-levers.json', 'cio-context.json', 'delivery-library.json', 'published-references.json',
   // engine
   'canon/costiq-engine-v10.cjs', 'evaluate.cjs', 'input-contract.cjs', 'evidence-gate.cjs', 'indicative.ts', 'non-cloud-levers.ts', 'cio-context.cjs',
-  'calculation.ts', 'release.cjs', 'report.ts', 'plausibility.ts', 'reconciliation.ts', 'spend-check.ts', '../../report/model.ts'
+  'calculation.ts', 'release.cjs', 'report.ts', 'plausibility.ts', 'reconciliation.ts', 'spend-check.ts', 'business-case.ts', '../../report/model.ts'
 ];
 /** A path relative to the Cost IQ folder, as a repository path ('../../report/model.ts' → packages/engine-core/src/report/model.ts). */
 function costIqPath(rel) {

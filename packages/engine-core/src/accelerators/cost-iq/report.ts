@@ -24,6 +24,7 @@ import finopsRegistry from '../finops-iq/registry/capabilities.json' with { type
 import references from './published-references.json' with { type: 'json' };
 import CONSULTANT_INPUTS from './consultant-inputs.json' with { type: 'json' };
 import { applyEvidenceGate, type EvidenceGate } from './evidence-gate.cjs';
+import { businessCaseFigures, type BusinessCase } from './business-case';
 import { evaluateIndicative, indicativeFigures, INDICATIVE_LIBRARY, type IndicativeResult, type FindingSizingInputs } from './indicative';
 import { plausibilityChecks, spendShareOfRevenue } from './plausibility';
 import { reconciledFor, RECONCILIATION_SCHEMA, type Reconciliation } from './reconciliation';
@@ -104,6 +105,8 @@ export interface CostIqCalculationContext {
     plausibility: ReturnType<typeof plausibilityChecks>;
     delivery: { version: string; packages: any[]; resolved?: Record<string, any> };
   } | null;
+  /** E1 (29 Dec 2026): the business case per lever, as recorded with the calculation; null on earlier revisions. */
+  businessCase?: BusinessCase | null;
 }
 
 export interface CostIqReportOptions {
@@ -388,6 +391,7 @@ export function resolveCostIqField(i: CostIqReportInput, field: string): number 
   const ans = /^answers\[([\w-]+)\]$/.exec(field);
   if (ans) { const v = Number(i.answers[ans[1]]); return Number.isFinite(v) ? v : undefined; }
   if (i.nonCloud && /^(levers\[|total\.)/.test(field)) return nonCloudFigures(i.nonCloud).get(field);
+  if (field.startsWith('case.')) return i.calculation?.businessCase ? businessCaseFigures(i.calculation.businessCase).get(field) : undefined;
   if (field.startsWith('indicative.')) return indicativeFigures(indicativeFor(i)).get(field);
   const f = /^finops\.(.+)$/.exec(field);
   if (f && i.finops) {
@@ -428,6 +432,48 @@ const hasMoney = (c: Ctx) => !!c.rec.totals.economic && (c.rec.totals.economic.l
 const noAmountCell = (c: Ctx): Seg[] => [c.b1 ? 'No amount: exact annual spend not recorded' : 'No spend band given'];
 /** B-1: why a calculation made under 10.8.0 or later shows no amount (the full report's value notes). */
 const noAmountWhy = (c: Ctx) => (c.ind.basis?.spend === 'band' ? 'only a spend band was given' : 'the exact annual technology spend in scope was not recorded');
+/**
+ * E1 (29 Dec 2026): the business case per lever, read from the stored calculation. Every sized lever is shown with its evidence
+ * status; the totals add up only the levers in the evidence-supported total. Without the client's own rate, the effort only.
+ * Not in the two-page brief.
+ */
+const EVIDENCE_WORD: Record<string, string> = { hypothesis: 'Hypothesis', partial: 'Evidence partly supplied', supplied: 'Evidence supplied' };
+function caseBlocks(c: Ctx): Block[] {
+  const b = c.i.calculation?.businessCase;
+  if (c.brief || !b || !b.lines.length) return [];
+  const ASM = [...IND_ASM, 'A-21'];
+  const m = (f: string, v: number) => traced(f, v, 'currency', [], ASM, b.currency);
+  const range = (p: string, lo: number | null, hi: number | null): Seg[] => lo == null || hi == null ? ['Not computable'] : lo === hi ? [m(`${p}Low`, lo)] : [m(`${p}Low`, lo), ' to ', m(`${p}High`, hi)];
+  const months = (f: string, v: number) => traced(f, v, 'months', [], ['A-21']);
+  const lever = (fid: string) => upperFirst((c.ind.lines.find(l => l.findingId === fid)?.lever ?? fid).split(';')[0]);
+  const name = (l: BusinessCase['lines'][number]): Seg[] => [strong(lever(l.findingId)), '\n', ref(`Finding ${findingNo(c, l.findingId)}`), '\n', ref(EVIDENCE_WORD[l.evidenceStatus] + (l.inTotal ? '' : ', not in the totals'))];
+  const effort = (l: BusinessCase['lines'][number]): Seg[] => !l.recommendationId ? ['No recommended step addresses it']
+    : l.sharedWith ? [ref(`${l.recommendationId}, the same step as Finding ${findingNo(c, l.sharedWith)}, costed there`)]
+    : [ref(`${l.recommendationId}, ${TYPE_LABEL[l.offeringType!].toLowerCase()} step, ${l.effortFteWeeks![0]} to ${l.effortFteWeeks![1]} FTE-weeks`)];
+  const run = (l: BusinessCase['lines'][number]) => range(`case.lines[${l.findingId}].run`, l.runLow, l.runHigh);
+  const blocks: Block[] = [{ kind: 'subheading', text: 'Business case by lever' }];
+  if (b.rated) {
+    const pay = (l: BusinessCase['lines'][number]): Seg[] => { const p = `case.lines[${l.findingId}]`;
+      return l.paybackBest == null ? ['Not within three years'] : l.paybackWorst == null ? ['from ', months(`${p}.paybackBest`, l.paybackBest), '; not within three years at worst'] : l.paybackBest === l.paybackWorst ? [months(`${p}.paybackBest`, l.paybackBest)] : [months(`${p}.paybackBest`, l.paybackBest), ' to ', months(`${p}.paybackWorst`, l.paybackWorst)]; };
+    const rows: Seg[][][] = b.lines.map(l => { const p = `case.lines[${l.findingId}]`; return [name(l), effort(l), l.recommendationId ? range(`${p}.oneOff`, l.oneOffLow, l.oneOffHigh) : ['None'], run(l), l.recommendationId ? pay(l) : ['Not computable'], l.recommendationId ? range(`${p}.net3`, l.net3Low, l.net3High) : ['Not computable']]; });
+    rows.push([[strong('Total, evidence-supported levers only')], [b.total.findingIds.length ? ref(b.total.findingIds.map(f => `Finding ${findingNo(c, f)}`).join(', ')) : 'None yet: no lever has its evidence supplied'],
+      range('case.total.oneOff', b.total.oneOffLow, b.total.oneOffHigh), range('case.total.run', b.total.runLow, b.total.runHigh), [''], range('case.total.net3', b.total.net3Low, b.total.net3High)]);
+    blocks.push({ kind: 'table', head: ['Lever', 'First step and effort', 'One-off cost', 'Run-rate saving a year', 'Payback', 'Net over three years'], widths: ['*', 95, 70, 75, 60, 80], small: true, rows });
+    blocks.push({ kind: 'paragraph', style: 'small', segs: [
+      'One-off cost is the effort in LTM\'s delivery plan for the first recommended step, at the client\'s own cost of one FTE-month (',
+      traced('case.ratePerFteMonth', b.ratePerFteMonth!, 'currency', [], ['A-21'], b.currency), '). ',
+      ref(`Year one earns ${Math.round(b.phasing.yearOne * 100)}% of the run rate and years two and three all of it; ${Math.round(b.phasing.running * 100)}% of the one-off cost recurs each year (A-21). `),
+      'Payback runs from the best case (high saving, low cost) to the worst. ',
+      ...(b.lines.some(l => l.offeringType === 'advisory' && !l.sharedWith) ? ['An advisory step is costed on its own: the cost of making the change it recommends is agreed once the saving is measured, so its payback is optimistic. '] : []),
+      'Levers that are still hypotheses are shown but not added to the totals. Planning figures, not a commitment; external fees, tools and contract penalties are excluded.'
+    ] });
+  } else {
+    blocks.push({ kind: 'table', head: ['Lever', 'First step and effort', 'Run-rate saving a year'], widths: ['*', 160, 110], small: true, rows: b.lines.map(l => [name(l), effort(l), run(l)]) });
+    blocks.push({ kind: 'paragraph', style: 'small', segs: [`No one-off cost, payback or net over three years is shown. ${b.notRated} The consultant records the client's own cost with the measured figures.`] });
+  }
+  return blocks;
+}
+
 /** The number a reader uses for a finding (its position in the report). */
 const findingNo = (c: Ctx, id: string) => orderedFindings(c.findings).findIndex(f => f.id === id) + 1;
 /** Sentence case for a catalogue title, keeping an acronym's capitals ("SaaS usage", not "saaS usage"). */
@@ -572,7 +618,8 @@ function valueSection(c: Ctx): ReportSection | null {
     if (T.practical) rows.push([[strong(c.rec.coverage.complete ? 'Practical estimate' : 'Practical estimate, provisional')], c.rec.coverage.complete ? [ref(c.b2 ? 'A separate view, not added to the rows above: every counted finding has its evidence supplied and a feasibility rating' : 'Every counted finding has its evidence supplied and a feasibility rating')] : [...(c.b2 ? [ref('A separate view, not added to the rows above. ')] : []), upperFirst('only findings with evidence supplied and a rating: '), ...coverageSegs(c)], shareRange('indicative.practical', T.practical.shareLow, T.practical.shareHigh), hasMoney(c) ? moneyRange(c, 'indicative.practical', T.practical.low, T.practical.high) : noAmountCell(c)]);
     blocks.push({ kind: 'table', head: ['Finding', 'Lever', 'Share of spend in scope', 'Indicative range a year'], widths: ['*', 130, 80, 110], small: true, rows });
   }
-  blocks.push(...valueCharts(c));
+  // E1: the business case per lever follows the charts.
+  blocks.push(...valueCharts(c), ...caseBlocks(c));
   const notes: Seg[] = [];
   // B-1: the exact spend behind the amounts; with none recorded there is no amount, so the band's edges are not shown as money.
   if (c.b1) { if (r.spend && r.lines.length && hasMoney(c)) notes.push('Exact annual technology spend in scope used: ', traced('indicative.spend.low', r.spend.low, 'currency', [], IND_ASM, r.currency), ', as recorded by the consultant. '); }
@@ -1342,6 +1389,7 @@ function assumptions(c: Ctx): ReportSection {
   );
   if (c.ind.lines.some(l => l.confidence != null)) list.push({ id: 'A-15', what: 'Where a range sits', value: 'Each finding\'s planning rate is split in half: the lower half when the answers that raised it are partly weak, the upper half when they are as weak as the scale allows. Don\'t know sizes at the middle, so not knowing does not enlarge the money', basis: 'LTM heuristic (production plan 2.2), for calibration by the practice lead', confidence: 'Low', ifWrong: 'Each range moves within its planning rate; the rate itself does not change' });
   if (c.ind.lines.some(l => l.baseKind === 'recorded') || c.ind.notSized.some(n => n.reason.startsWith('base-'))) list.push({ id: 'A-19', what: 'Data-platform base', value: `The data-platform finding is sized only on the annual spend on consumption-priced data platforms the consultant records, in the reporting currency, and only on the part Cost IQ owns (all of it when contracted directly, none when it is on the cloud bill FinOps IQ sizes, the direct share when mixed). Without that figure no range is given; the general data category is never used in its place. The LTM planning rate is unchanged${c.b1 ? '. The range is in money only when the exact annual technology spend in scope is also recorded; otherwise it is the owned amount\'s share of the spend in scope, set against the spend band, with no amount' : ''}`, basis: `Correction C1 (30 Nov 2026); the amount is client input recorded by the consultant, not verified by LTM${c.b1 ? '. Amounts only with the exact spend: owner decision of 13 Dec 2026' : ''}`, confidence: 'Low', ifWrong: 'The range moves in proportion to the recorded amount; an amount that includes spend FinOps IQ also sizes would count it twice' });
+  if (c.i.calculation?.businessCase?.lines.length) list.push({ id: 'A-21', what: 'Business case by lever', value: 'Each sized lever is costed by the effort of the first recommended step that addresses it (LTM delivery library, FTE-weeks), at the client\'s own cost of one FTE-month; a step serving several levers is costed once. Year one earns a quarter of the run rate and years two and three all of it, and a fifth of the one-off cost recurs each year: the rule the measured licence lever uses (A-09), read from that lever. The totals add up only the levers whose evidence is supplied. Without the client\'s own rate, only the effort is shown', basis: 'LTM heuristic, the phasing copied from the FinOps IQ licence lever pending calibration on delivered work; product owner decision of 29 Dec 2026', confidence: 'Low', ifWrong: 'The one-off cost scales with the effort and the rate; the payback and net move with both and with the phasing' });
   if (c.ind.lines.length) list.push({ id: 'A-18', what: 'Hypothesis or evidence-supported', value: 'Each finding names the evidence needed before it can be measured. A range is a hypothesis until the consultant records every named item as supplied by the client; only those ranges enter the evidence-supported figure. Evidence supplied is not evidence verified: LTM does not audit it. A range with all its evidence supplied is still an indicative estimate, not a measured saving. The consultant\'s marker on an answer (document seen, checked against data) sets confidence but does not count as the named evidence', basis: 'Design rule (value-model fix VM1, 30 Nov 2026); the evidence is client-supplied and not audited by LTM', confidence: 'High', ifWrong: 'A range could be presented as supported before its evidence exists' });
   if (c.rec.totals.practical || c.rec.coverage.rated || c.rec.coverage.evidenceSupplied) list.push({ id: 'A-16', what: 'Practical value', value: `The consultant rates each sized finding for what contracts, regulation, dependencies and change capacity allow: ${Object.entries(inputsOf(c).feasibility.labels).map(([k, v]) => `${(v as string).toLowerCase()} keeps ${Math.round((inputsOf(c).feasibility.factors as Record<string, number>)[k] * 100)}%`).join('; ')} of the range. A finding enters the practical estimate only when its named evidence is supplied and it is rated; others are left out, and the estimate is provisional until every counted finding has both. It remains an estimate, not a measured saving`, basis: 'Consultant judgement on LTM factors (production plan 2.4)', confidence: 'Low', ifWrong: 'The practical value moves with each rating; the economic range does not change' });
   if (c.i.result.weighting?.method === 'spend-split') list.push(scoringOf(c.i).unboundedSpend
