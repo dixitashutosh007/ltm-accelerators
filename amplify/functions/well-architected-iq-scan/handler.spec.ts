@@ -53,12 +53,13 @@ async function call(e: any) {
 }
 const authorisation = (over: Record<string, unknown> = {}) => ({
   action: 'authorise', cloud: 'aws', accountId: ACCOUNT, engagementKey: ENGAGEMENT, authoriser: { name: 'Priya Shah', role: 'Head of Cloud Security' },
-  authorisedOn: '2026-12-19', billing: true, confirmations: { permissions: true, dataHandling: true }, ...over
+  authorisedOn: '2026-12-19', billing: true, confirmations: { permissions: true, dataHandling: true },
+  signedForm: { reference: 'LTM-WAIQ-AUTH-0042', sha256: 'a'.repeat(64) }, restricted: 'no', ...over
 });
 async function authorised(over: Record<string, unknown> = {}) {
   const r = await call(event('POST', { body: authorisation(over) }));
   expect(r.status, JSON.stringify(r.body)).toBe(200);
-  return r.body.data as { authorisationId: string; externalId: string; roleName: string; validUntil: string };
+  return r.body.data as { authorisationId: string; externalId: string; roleName: string; validUntil: string; template: { Description: string } };
 }
 const roleOf = (a: { roleName: string }, account = ACCOUNT) => `arn:aws:iam::${account}:role/${a.roleName}`;
 async function started_(a: { authorisationId: string; roleName: string }, over: Record<string, unknown> = {}) {
@@ -104,6 +105,27 @@ describe('well-architected-iq-scan: the client authorisation (W6-DESIGN section 
     expect((await call(event('POST', { body: authorisation({ authorisedOn: '2026-12-01' }) }))).body.error).toBe('authorisation_expired');
     expect((await call(event('POST', { body: authorisation({ cloud: 'azure' }) }))).body.error).toBe('cloud_not_available');
     expect(AUTHORISATION_DAYS).toBe(14);
+  });
+  it('needs the signed authorisation form: its reference and the SHA-256 of the signed file (W6c V22)', async () => {
+    for (const signedForm of [undefined, { reference: 'LTM-1' }, { reference: 'bad ref; rm -rf', sha256: 'a'.repeat(64) }, { reference: 'LTM-1', sha256: 'xyz' }]) {
+      const r = await call(event('POST', { body: authorisation({ signedForm }) }));
+      expect(r.status).toBe(400);
+      expect(r.body.details.join(' ')).toMatch(/signedForm/);
+    }
+    const a = await authorised({ signedForm: { reference: 'LTM-WAIQ-AUTH-0042', sha256: 'AB'.repeat(32) } });
+    expect(store.items.get('auth#' + a.authorisationId)).toMatchObject({ signedForm: { reference: 'LTM-WAIQ-AUTH-0042', sha256: 'ab'.repeat(32) } });
+    // The administrator who deploys the setup file sees what was authorised, where LTM processes, and the deliberate denied attempt.
+    expect(a.template.Description).toMatch(/signed form LTM-WAIQ-AUTH-0042.*valid to.*denied.*Mumbai \(ap-south-1\), India.*personal data/s);
+    expect(Buffer.byteLength(a.template.Description)).toBeLessThanOrEqual(1024);
+  });
+  it('refuses a restricted client, or one not known, unless a clearance is recorded (W6c V24)', async () => {
+    expect((await call(event('POST', { body: authorisation({ restricted: undefined }) }))).body.details.join(' ')).toMatch(/restricted/);
+    const yes = await call(event('POST', { body: authorisation({ restricted: 'yes' }) }));
+    expect(yes).toMatchObject({ status: 409, body: { error: 'restricted_client' } });
+    expect(yes.body.message).toMatch(/collector script/);
+    expect((await call(event('POST', { body: authorisation({ restricted: 'unknown' }) }))).body.error).toBe('restricted_client');
+    const cleared = await authorised({ restricted: 'yes', clearanceReference: 'COUNSEL-2027-007' });
+    expect(store.items.get('auth#' + cleared.authorisationId)).toMatchObject({ restriction: { answer: 'yes', clearanceReference: 'COUNSEL-2027-007' } });
   });
 });
 
@@ -183,7 +205,7 @@ describe('well-architected-iq-scan: progress, hand-over and receipt', () => {
       accessGrantedAt: '2026-12-20T09:00:06Z', accessExpiresAt: '2026-12-20T10:00:06Z', collector: 'ltm-waiq-collect-aws 0.4.0', permissions: { base: 'granted', billing: 'granted' },
       counts: { collected: 30, partial: 1, 'not-permitted': 0, 'not-enabled': 2, error: 0 }, rulesRun: ['AWS-SEC-02', 'AWS-COST-01'], calls: [{ rule: 'AWS-SEC-02', call: 'iam list-users', outcome: 'ok', count: 1 }],
       digest: 'd'.repeat(64), bundleHeld: true });
-    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify({ format: 'waiq-bundle', digest: 'd'.repeat(64) }), expiresAt: 1 });
+    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify({ format: 'waiq-bundle', digest: 'd'.repeat(64) }), expiresAt: NOW.getTime() / 1000 + 24 * 3600 });
     const r = await status(scanId);
     expect(r.body.data.bundle).toEqual({ format: 'waiq-bundle', digest: 'd'.repeat(64) });
     const rc = r.body.data.receipt;
@@ -203,14 +225,23 @@ describe('well-architected-iq-scan: progress, hand-over and receipt', () => {
     await store.update('scan#' + scanId, { status: 'complete', bundleHeld: true });
     expect((await status(scanId)).body.data.scan.bundleHeld).toBe(false);
   });
+  it('does not serve a bundle whose expiry has passed, though DynamoDB has not yet removed it (W6c V3)', async () => {
+    const { scanId } = await scan();
+    await store.update('scan#' + scanId, { status: 'complete', bundleHeld: true });
+    await store.create({ pk: 'bundle#' + scanId, bundle: JSON.stringify({ format: 'waiq-bundle' }), expiresAt: NOW.getTime() / 1000 - 1 });
+    const r = await status(scanId);
+    expect(r.body.data.bundle).toBeUndefined();
+    expect(r.body.data.scan.bundleHeld).toBe(false);
+  });
   it('records the client\'s teardown once, and only when confirmed', async () => {
     const { scanId } = await scan();
     expect((await call(event('POST', { body: { action: 'teardown', scanId } }))).status).toBe(400);
     const first = await call(event('POST', { body: { action: 'teardown', scanId, confirmed: true } }));
     clock = new Date('2026-12-21T09:00:00Z');
     const again = await call(event('POST', { body: { action: 'teardown', scanId, confirmed: true } }));
-    expect(again.body.data.teardownConfirmedAt).toBe(first.body.data.teardownConfirmedAt);
-    expect(receipt(store.items.get('scan#' + scanId)!).accessEnded.teardownConfirmedAt).toBe('2026-12-20T09:00:00Z');
+    expect(again.body.data.teardownReportedByClientAt).toBe(first.body.data.teardownReportedByClientAt);
+    const ended = receipt(store.items.get('scan#' + scanId)!).accessEnded;
+    expect(ended).toMatchObject({ teardownReportedByClientAt: '2026-12-20T09:00:00Z', teardownNote: expect.stringMatching(/not verified by LTM/) });
     expect((await call(event('POST', { sub: 'sub-other', body: { action: 'teardown', scanId, confirmed: true } }))).status).toBe(404);
   });
 });

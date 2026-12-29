@@ -17,7 +17,9 @@ scan. It is published beside the collector so that the client's security team ca
   5. Checks that the bundle is for the organisation the client authorised, signs its digest with LTM's KMS key, and
      leaves the signed bundle in the scan table for the consultant's page to collect (deleted when collected, at most
      24 hours).
-  6. Revokes gcloud's sign-in and deletes its folder and the token, then records the outcome as the AWS job does.
+  6. Removes gcloud's sign-in and deletes its folder and the token, then records the outcome as the AWS job does.
+     gcloud cannot revoke a service account's token on the server (CLM-WAF-348): the configuration asks for tokens that
+     last 30 minutes (CLM-WAF-349), so the record gives the end of the scan plus 30 minutes as when access expires.
 
 Python 3 standard library, the AWS CLI and gcloud only; the code the three scan jobs share is in waiq_connector.py
 beside this file. Design: LTM Well-Architected IQ W6-DESIGN.md, sections 11 and 13.
@@ -29,12 +31,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import timedelta
 
 from waiq_connector import Stop, begin, collect, finish, iso, now, run, web_identity_token, without_aws
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SA = re.compile(r"^ltm-waiq-scan-[0-9a-f]{8}@[a-z][a-z0-9-]{4,28}[a-z0-9]\.iam\.gserviceaccount\.com$")
 ID = re.compile(r"^[a-z0-9-]{4,32}$")
+ACCESS_TOKEN_SECONDS = 1800
 
 
 def provider_name(job):
@@ -52,6 +56,8 @@ def credential_config(job, token_file):
         "token_url": "https://sts.googleapis.com/v1/token",
         "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken" % job["serviceAccount"],
         "credential_source": {"file": token_file, "format": {"type": "text"}},
+        # Google's access tokens last an hour unless the configuration asks for less (CLM-WAF-349).
+        "service_account_impersonation": {"token_lifetime_seconds": ACCESS_TOKEN_SECONDS},
     }
 
 
@@ -93,7 +99,8 @@ def scan(table, scan_id, key_arn):
         raise Stop("The collector could not start in the client's organisation: reading it was refused. Check the service account's roles on the organisation.")
     finish(table, scan_id, key_arn, bundle, job, "gcp",
            {"precheck": "federated sign-in impersonating the client's service account; no key held", "accessGrantedAt": iso(granted),
-            "accessExpiresAt": token_expires, "accessEndedAt": iso(ended)}, work,
+            "ltmTokenExpiresAt": token_expires, "accessExpiresAt": iso(ended + timedelta(seconds=ACCESS_TOKEN_SECONDS)),
+            "accessEndedAt": iso(ended)}, work,
            "The scan read a different organisation from the one the client authorised, so the bundle was discarded.")
 
 

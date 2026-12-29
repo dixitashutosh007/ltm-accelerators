@@ -26,12 +26,17 @@ export interface FederatedInput {
   subject: string;
   billing: boolean;
   validUntil: string;
+  /** The date the client authorised the scan, and the reference of the signed authorisation form (W6c V22, V23). */
+  authorisedOn?: string;
+  reference?: string;
 }
 
 export const GRAPH_APP_ID = '00000003-0000-0000-c000-000000000000';
 /** Microsoft Graph application permission Policy.Read.All (CLM-WAF-334). */
 export const POLICY_READ_ALL = '246dd0d5-5bd0-4def-940b-0421030a5b68';
 export const ENTRA_AUDIENCE = 'api://AzureADTokenExchange';
+/** Printed, not run, so the administrator removes the elevated access knowingly (CLM-WAF-345). */
+const ELEVATION_REMOVAL = `echo '  az role assignment delete --assignee "$(az ad signed-in-user show --query id --output tsv)" --role "User Access Administrator" --scope "/"'`;
 export const GCP_PROVIDER_ID = 'ltm-waiq-aws';
 export const GCP_LOG_SINKS_ROLE = 'ltmWaiqLogSinksReader';
 
@@ -48,17 +53,40 @@ const dq = (v: string) => {
 };
 const check = (a: FederatedInput) => {
   if (!/^ltm-waiq-scan-[0-9a-f]{8}$/.test(a.identityName)) throw new Error('identity name');
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(a.validUntil)) throw new Error('validUntil');
   if (!/^https:\/\/[a-z0-9-]+\.tokens\.sts\.global\.api\.aws$/.test(a.issuer)) throw new Error('issuer');
   if (!/^arn:aws:iam::\d{12}:role\/[\w+=,.@-]{1,64}$/.test(a.subject) || a.subject.length > 127) throw new Error('subject');
 };
-const header = (cloud: string, a: FederatedInput, what: string[]) => [
+/**
+ * What the administrator who runs the setup is told about the authorisation and the data (W6c V23): the person who
+ * executes the consent sees what was authorised. Only generated or pattern-checked values are written into it.
+ */
+export function authorisationSummary(a: { authorisationId: string; validUntil: string; authorisedOn?: string; reference?: string }, account: string) {
+  const ref = a.reference && /^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$/.test(a.reference) ? a.reference : null;
+  const on = a.authorisedOn && /^\d{4}-\d{2}-\d{2}$/.test(a.authorisedOn) ? a.authorisedOn : null;
+  return [
+    `Authorisation ${a.authorisationId}${on ? `, given on ${on}` : ''}${ref ? ` (signed form ${ref})` : ''}, valid to ${a.validUntil.slice(0, 10)}, for at most five scans.`,
+    `What LTM does with this access: LTM's scan job, in AWS Mumbai (ap-south-1), India, reads the ${account}'s configuration`,
+    'read-only. That includes resource names, tags and identity details such as user names, which can be personal data. The job',
+    'reduces them in memory to counts and yes/no facts and keeps none of them; the result holds no resource names, identifiers,',
+    'tag values, data contents or billing line items. LTM keeps the authorisation and a record of each scan for 24 months.',
+    'The data handling statement the LTM consultant showed you gives the details.'
+  ];
+}
+
+const header = (cloud: string, account: string, a: FederatedInput, what: string[]) => [
   '#!/usr/bin/env bash',
-  `# LTM Well-Architected IQ live scan: ${cloud} setup, authorisation ${a.authorisationId} (valid to ${a.validUntil.slice(0, 10)}).`,
+  `# LTM Well-Architected IQ live scan: ${cloud} setup.`,
+  '#',
+  ...authorisationSummary(a, account).map(l => '# ' + l),
   '#',
   ...what.map(l => '# ' + l),
   '#',
   '# Read it before you run it. It makes no change other than those listed, and creates no secret, password, certificate or key.',
+  '# It can be run again: each step checks for what an earlier run made.',
   'set -euo pipefail',
+  '# A new identity or role can take a minute or more to be visible (CLM-WAF-350): retry a step six times, 20 seconds apart.',
+  'retry() { for i in 1 2 3 4 5 6; do "$@" && return 0; [ "$i" = 6 ] && return 1; sleep 20; done; }',
   ''
 ];
 
@@ -71,31 +99,39 @@ export function azureSetupScript(a: FederatedInput) {
   const credential = { name: 'ltm-well-architected-iq', issuer: a.issuer, subject: a.subject, audiences: [ENTRA_AUDIENCE],
     description: `LTM Well-Architected IQ scan job, authorisation ${a.authorisationId}` };
   return [
-    ...header('Microsoft Azure', a, [
+    ...header('Microsoft Azure', 'tenant', a, [
       'Run it in Azure Cloud Shell (Bash), or with the Azure CLI, signed in to the tenant to be reviewed as a Global Administrator',
-      'who has elevated access to manage all subscriptions (needed once, to assign a role at the tenant root management group).',
+      'who has elevated access to manage all subscriptions (needed to assign a role at the tenant root management group). The',
+      'script ends by printing the command that removes the elevated access: Microsoft advises removing it once the change is',
+      'made (CLM-WAF-345).',
       'It creates:',
       `  - an app registration "${a.identityName}" and its service principal, with one federated credential: it trusts tokens`,
       "    from LTM's AWS account only, for LTM's scan role only, with the audience " + ENTRA_AUDIENCE + ';',
       `  - the custom role "${role.Name}" (read-only, no log or telemetry reads), if the tenant does not have it yet, assigned to`,
-      '    the app at the tenant root management group;',
-      '  - the Microsoft Graph application permission Policy.Read.All, with admin consent, to read conditional access policies.',
-      'It prints the tenant id and the app id: give both to the LTM consultant.'
+      '    the app at the tenant root management group, so it covers every subscription in the tenant;',
+      "  - the Microsoft Graph application permission Policy.Read.All, with admin consent. It lets the app read all of the tenant's",
+      '    Entra policies; the scan uses it for the conditional access and security defaults checks.',
+      'It prints the tenant id and the app id: give both to the LTM consultant. Start the scan 10 minutes after it finishes: Azure',
+      'can take that long to apply a role assignment (CLM-WAF-346).'
     ]),
     'TENANT="$(az account show --query tenantId --output tsv)"',
     'SCOPE="/providers/Microsoft.Management/managementGroups/${TENANT}"',
     'WORK="$(mktemp -d)"',
     'trap \'rm -rf "$WORK"\' EXIT',
     '',
-    '# 1. The app registration and its service principal.',
-    `APP="$(az ad app create --display-name ${q(a.identityName)} --sign-in-audience AzureADMyOrg --query appId --output tsv)"`,
-    'SP="$(az ad sp create --id "$APP" --query id --output tsv)"',
+    '# 1. The app registration and its service principal (kept if an earlier run made them).',
+    `APP="$(az ad app list --display-name ${q(a.identityName)} --query "[0].appId" --output tsv)"`,
+    `[ -n "$APP" ] || APP="$(az ad app create --display-name ${q(a.identityName)} --sign-in-audience AzureADMyOrg --query appId --output tsv)"`,
+    'SP="$(az ad sp show --id "$APP" --query id --output tsv 2>/dev/null || true)"',
+    '[ -n "$SP" ] || SP="$(retry az ad sp create --id "$APP" --query id --output tsv)"',
     '',
     "# 2. The federated credential: LTM's issuer, LTM's scan role, one audience.",
     `cat > "$WORK/credential.json" <<'JSON'`,
     JSON.stringify(credential, null, 2),
     'JSON',
-    'az ad app federated-credential create --id "$APP" --parameters "@$WORK/credential.json" --output none',
+    `if ! az ad app federated-credential show --id "$APP" --federated-credential-id ${q(credential.name)} --output none 2>/dev/null; then`,
+    '  retry az ad app federated-credential create --id "$APP" --parameters "@$WORK/credential.json" --output none',
+    'fi',
     '',
     '# 3. The read-only custom role, at the tenant root management group.',
     `ROLE_NAME=${dq(role.Name)}`,
@@ -106,20 +142,22 @@ export function azureSetupScript(a: FederatedInput) {
     '  sed -i "s/<tenant-id>/${TENANT}/" "$WORK/role.json"',
     '  az role definition create --role-definition "@$WORK/role.json" --output none',
     'fi',
-    'for i in 1 2 3 4 5 6; do   # a new service principal and role can take a minute to be visible',
-    '  az role assignment create --assignee-object-id "$SP" --assignee-principal-type ServicePrincipal --role "$ROLE_NAME" --scope "$SCOPE" --output none && break',
-    '  [ "$i" = 6 ] && exit 1; sleep 20',
-    'done',
+    'retry az role assignment create --assignee-object-id "$SP" --assignee-principal-type ServicePrincipal --role "$ROLE_NAME" --scope "$SCOPE" --output none',
     '',
     '# 4. Microsoft Graph Policy.Read.All, for the conditional access check (without it, that check is recorded as not permitted).',
-    `az ad app permission add --id "$APP" --api ${GRAPH_APP_ID} --api-permissions ${POLICY_READ_ALL}=Role --output none`,
-    'az ad app permission admin-consent --id "$APP" || echo "Admin consent was not granted: the conditional access check will be recorded as not permitted."',
+    `az ad app permission add --id "$APP" --api ${GRAPH_APP_ID} --api-permissions ${POLICY_READ_ALL}=Role --output none 2>/dev/null || true`,
+    'retry az ad app permission admin-consent --id "$APP" || echo "Admin consent was not granted: the conditional access check will be recorded as not permitted."',
     '',
     'echo',
     'echo "Done. Give these to the LTM consultant:"',
     'echo "  Tenant id:       $TENANT"',
     'echo "  App (client) id: $APP"',
     ...(a.billing ? ['echo "The custom role already allows the budget and cost alert reads you authorised."'] : []),
+    'echo "Start the scan in 10 minutes: Azure can take that long to apply the role assignment."',
+    'echo',
+    'echo "Now remove your elevated access (Microsoft advises it once the change at root scope is made):"',
+    ELEVATION_REMOVAL,
+    'echo "or in the portal: Microsoft Entra ID, Properties, Access management for Azure resources: No."',
     ''
   ].join('\n');
 }
@@ -131,7 +169,8 @@ export function azureTeardownScript(a: Pick<FederatedInput, 'authorisationId' | 
     '#!/usr/bin/env bash',
     `# LTM Well-Architected IQ live scan: Microsoft Azure teardown, authorisation ${a.authorisationId}.`,
     "# Removes LTM's access: the role assignment, then the app registration (which deletes its service principal and its",
-    '# federated credential), then the custom role if nothing else uses it. Run it as the administrator who ran the setup.',
+    '# federated credential), then the custom role if nothing else uses it. Run it as a Global Administrator with elevated',
+    '# access, as for the setup (removing a role at the tenant root management group needs it), and remove the elevation after.',
     'set -euo pipefail',
     'TENANT="$(az account show --query tenantId --output tsv)"',
     'SCOPE="/providers/Microsoft.Management/managementGroups/${TENANT}"',
@@ -145,6 +184,10 @@ export function azureTeardownScript(a: Pick<FederatedInput, 'authorisationId' | 
     'fi',
     `az role definition delete --name ${dq(role)} --scope "$SCOPE" --custom-role-only true 2>/dev/null \\`,
     '  && echo "The custom role is deleted." || echo "The custom role is kept: another assignment still uses it, or it was already deleted."',
+    'echo "Azure access tokens already issued to the app stay valid until they expire, up to 90 minutes after issue (CLM-WAF-342)."',
+    'echo',
+    'echo "Now remove your elevated access:"',
+    ELEVATION_REMOVAL,
     ''
   ].join('\n');
 }
@@ -153,14 +196,21 @@ export function azureTeardownScript(a: Pick<FederatedInput, 'authorisationId' | 
 
 export function gcpPoolId(identityName: string) { return 'ltm-waiq-' + identityName.slice(-8); }
 
+/** The IAM condition that ends a grant on its own when the authorisation ends (W6c V17; CLM-WAF-351). */
+export function gcpCondition(a: Pick<FederatedInput, 'identityName' | 'validUntil'>) {
+  return `expression=request.time < timestamp("${a.validUntil}"),title=${gcpPoolId(a.identityName)},description=Ends with LTM authorisation`;
+}
+
 export function gcpSetupScript(a: FederatedInput) {
   check(a);
   const access = gcpReadAccess();
   const pool = gcpPoolId(a.identityName);
+  const until = a.validUntil.slice(0, 10);
   return [
-    ...header('Google Cloud', a, [
-      'Run it in Cloud Shell, or with gcloud, as someone who can administer IAM for the organisation to be reviewed',
-      '(Organization Administrator, with Organization Role Administrator for the custom role). Set two values first:',
+    ...header('Google Cloud', 'organisation', a, [
+      'Run it in Cloud Shell, or with gcloud, as someone who holds, on the organisation to be reviewed, Organization Administrator',
+      'and Organization Role Administrator (for the custom role), and on the project below, Workload Identity Pool Admin, Service',
+      'Account Admin and Service Usage Admin, or Owner (CLM-WAF-352). Set two values first:',
       '  ORGANIZATION_ID  the numeric id of the organisation to be reviewed',
       '  PROJECT_ID       a project in it to hold the workload identity pool and the service account (a security tooling project)',
       'It creates, in that project:',
@@ -168,7 +218,9 @@ export function gcpSetupScript(a: FederatedInput) {
       "    only, and only those whose subject is LTM's scan role;",
       `  - a service account "${a.identityName}" with no key, which that one federated identity may impersonate;`,
       'and grants that service account, on the organisation, the viewer roles in gcp-read-access.json and a custom role that',
-      'lists log sinks (not log entries). It prints the project number and the service account: give both to the LTM consultant.'
+      'lists log sinks (not log entries). It covers every folder and project in the organisation.',
+      `Every grant carries an IAM condition that ends it on its own at the end of ${until} (UTC), when the authorisation ends.`,
+      'It prints the project number and the service account: give both to the LTM consultant.'
     ]),
     ': "${ORGANIZATION_ID:?Set ORGANIZATION_ID to the numeric id of the organisation to be reviewed}"',
     ': "${PROJECT_ID:?Set PROJECT_ID to the project that will hold the pool and the service account}"',
@@ -178,27 +230,44 @@ export function gcpSetupScript(a: FederatedInput) {
     `SA_ID=${q(a.identityName)}`,
     'SA="${SA_ID}@${PROJECT_ID}.iam.gserviceaccount.com"',
     `SUBJECT=${q(a.subject)}`,
+    `CONDITION='${gcpCondition(a)}'`,
     '',
-    '# 1. The APIs the sign-in uses.',
-    'gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com cloudasset.googleapis.com --project "$PROJECT_ID"',
+    `# 1. The APIs the sign-in uses${a.billing ? ', and the billing APIs: the service account\'s project carries their quota' : ''}.`,
+    `gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com cloudasset.googleapis.com${a.billing ? ' cloudbilling.googleapis.com billingbudgets.googleapis.com' : ''} --project "$PROJECT_ID"`,
     '',
-    "# 2. The pool and the provider: LTM's issuer, and LTM's scan role as the only subject accepted.",
-    `gcloud iam workload-identity-pools create "$POOL" --project "$PROJECT_ID" --location global --display-name "LTM Well-Architected IQ" --description ${dq('LTM Well-Architected IQ authorisation ' + a.authorisationId)}`,
-    `gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" --project "$PROJECT_ID" --location global --workload-identity-pool "$POOL" \\`,
-    `  --issuer-uri ${q(a.issuer)} --attribute-mapping "google.subject=assertion.sub" --attribute-condition "assertion.sub == '\${SUBJECT}'"`,
+    "# 2. The pool and the provider: LTM's issuer, and LTM's scan role as the only subject accepted. A pool deleted by an",
+    '#    earlier teardown is kept, disabled, for 30 days: it is restored rather than created again.',
+    'STATE="$(gcloud iam workload-identity-pools describe "$POOL" --project "$PROJECT_ID" --location global --format="value(state)" 2>/dev/null || true)"',
+    'if [ "$STATE" = DELETED ]; then',
+    '  gcloud iam workload-identity-pools undelete "$POOL" --project "$PROJECT_ID" --location global --quiet',
+    'elif [ -z "$STATE" ]; then',
+    `  gcloud iam workload-identity-pools create "$POOL" --project "$PROJECT_ID" --location global --display-name "LTM Well-Architected IQ" --description ${dq('LTM Well-Architected IQ authorisation ' + a.authorisationId)}`,
+    'fi',
+    'STATE="$(gcloud iam workload-identity-pools providers describe "$PROVIDER" --project "$PROJECT_ID" --location global --workload-identity-pool "$POOL" --format="value(state)" 2>/dev/null || true)"',
+    'if [ "$STATE" = DELETED ]; then',
+    '  gcloud iam workload-identity-pools providers undelete "$PROVIDER" --project "$PROJECT_ID" --location global --workload-identity-pool "$POOL" --quiet',
+    'elif [ -z "$STATE" ]; then',
+    `  gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" --project "$PROJECT_ID" --location global --workload-identity-pool "$POOL" \\`,
+    `    --issuer-uri ${q(a.issuer)} --attribute-mapping "google.subject=assertion.sub" --attribute-condition "assertion.sub == '\${SUBJECT}'"`,
+    'fi',
     '',
-    '# 3. The service account, with no key, and the one identity that may impersonate it.',
-    'gcloud iam service-accounts create "$SA_ID" --project "$PROJECT_ID" --display-name "LTM Well-Architected IQ scan (no key)"',
-    'gcloud iam service-accounts add-iam-policy-binding "$SA" --project "$PROJECT_ID" --role roles/iam.workloadIdentityUser \\',
-    '  --member "principal://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL}/subject/${SUBJECT}"',
+    '# 3. The service account, with no key, and the one identity that may impersonate it, until the authorisation ends.',
+    'gcloud iam service-accounts describe "$SA" --project "$PROJECT_ID" >/dev/null 2>&1 \\',
+    '  || gcloud iam service-accounts create "$SA_ID" --project "$PROJECT_ID" --display-name "LTM Well-Architected IQ scan (no key)"',
+    'retry gcloud iam service-accounts add-iam-policy-binding "$SA" --project "$PROJECT_ID" --role roles/iam.workloadIdentityUser \\',
+    '  --member "principal://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL}/subject/${SUBJECT}" \\',
+    '  --condition "$CONDITION" --quiet >/dev/null',
     '',
-    '# 4. Read-only roles on the organisation.',
-    `if ! gcloud iam roles describe ${GCP_LOG_SINKS_ROLE} --organization "$ORGANIZATION_ID" >/dev/null 2>&1; then`,
+    '# 4. Read-only roles on the organisation, until the authorisation ends.',
+    `DELETED="$(gcloud iam roles describe ${GCP_LOG_SINKS_ROLE} --organization "$ORGANIZATION_ID" --format="value(deleted)" 2>/dev/null || echo missing)"`,
+    'if [ "$DELETED" = missing ]; then',
     `  gcloud iam roles create ${GCP_LOG_SINKS_ROLE} --organization "$ORGANIZATION_ID" --title ${dq(access.customRole.title)} \\`,
     `    --stage GA --permissions ${access.customRole.includedPermissions.join(',')}`,
+    'elif [ "$DELETED" = True ]; then',
+    `  gcloud iam roles undelete ${GCP_LOG_SINKS_ROLE} --organization "$ORGANIZATION_ID"`,
     'fi',
     `for ROLE in ${access.roles.join(' ')} "organizations/\${ORGANIZATION_ID}/roles/${GCP_LOG_SINKS_ROLE}"; do`,
-    '  gcloud organizations add-iam-policy-binding "$ORGANIZATION_ID" --member "serviceAccount:${SA}" --role "$ROLE" --condition None --quiet >/dev/null',
+    '  retry gcloud organizations add-iam-policy-binding "$ORGANIZATION_ID" --member "serviceAccount:${SA}" --role "$ROLE" --condition "$CONDITION" --quiet >/dev/null',
     'done',
     '',
     'echo',
@@ -206,8 +275,8 @@ export function gcpSetupScript(a: FederatedInput) {
     'echo "  Organisation id: $ORGANIZATION_ID"',
     'echo "  Project number:  $PROJECT_NUMBER"',
     'echo "  Service account: $SA"',
-    ...(a.billing ? ['echo "For the billing checks you authorised, also grant roles/billing.viewer on each billing account:"',
-      'echo "  gcloud billing accounts add-iam-policy-binding BILLING_ACCOUNT_ID --member serviceAccount:${SA} --role roles/billing.viewer"'] : []),
+    ...(a.billing ? ['echo "For the billing checks you authorised, also grant roles/billing.viewer on each billing account, until the authorisation ends:"',
+      'echo "  gcloud billing accounts add-iam-policy-binding BILLING_ACCOUNT_ID --member serviceAccount:${SA} --role roles/billing.viewer --condition \x27${CONDITION}\x27"'] : []),
     ''
   ].join('\n');
 }
@@ -220,28 +289,32 @@ export function gcpTeardownScript(a: Pick<FederatedInput, 'authorisationId' | 'i
     `# LTM Well-Architected IQ live scan: Google Cloud teardown, authorisation ${a.authorisationId}.`,
     "# Removes LTM's access: the organisation role bindings, the service account and the workload identity pool (with its",
     '# provider). Set ORGANIZATION_ID and PROJECT_ID as for the setup. A deleted pool is kept, disabled, for 30 days and then removed.',
+    '# It can be run again: each step skips what is already gone.',
     'set -euo pipefail',
     ': "${ORGANIZATION_ID:?Set ORGANIZATION_ID}"',
     ': "${PROJECT_ID:?Set PROJECT_ID}"',
     `SA="${a.identityName}@\${PROJECT_ID}.iam.gserviceaccount.com"`,
     `for ROLE in ${access.roles.join(' ')} "organizations/\${ORGANIZATION_ID}/roles/${GCP_LOG_SINKS_ROLE}"; do`,
-    '  gcloud organizations remove-iam-policy-binding "$ORGANIZATION_ID" --member "serviceAccount:${SA}" --role "$ROLE" --condition None --quiet >/dev/null 2>&1 || true',
+    '  gcloud organizations remove-iam-policy-binding "$ORGANIZATION_ID" --member "serviceAccount:${SA}" --role "$ROLE" --all --quiet >/dev/null 2>&1 || true',
     'done',
-    'gcloud iam service-accounts delete "$SA" --project "$PROJECT_ID" --quiet',
-    `gcloud iam workload-identity-pools delete ${q(gcpPoolId(a.identityName))} --project "$PROJECT_ID" --location global --quiet`,
+    'gcloud iam service-accounts delete "$SA" --project "$PROJECT_ID" --quiet 2>/dev/null || echo "The service account was already deleted."',
+    `gcloud iam workload-identity-pools delete ${q(gcpPoolId(a.identityName))} --project "$PROJECT_ID" --location global --quiet 2>/dev/null || echo "The pool was already deleted."`,
     'echo "The service account and the pool are deleted: LTM can no longer sign in to this organisation."',
+    'echo "A Google access token already issued stays valid until it expires, at most 30 minutes after issue (CLM-WAF-348, 349)."',
+    'echo "If you granted roles/billing.viewer for the billing checks, remove it on each billing account:"',
+    'echo "  gcloud billing accounts remove-iam-policy-binding BILLING_ACCOUNT_ID --member serviceAccount:${SA} --role roles/billing.viewer --all"',
     `echo "The custom role ${GCP_LOG_SINKS_ROLE} is kept for other reviews; delete it with: gcloud iam roles delete ${GCP_LOG_SINKS_ROLE} --organization \\$ORGANIZATION_ID"`,
     ''
   ].join('\n');
 }
 
 export const AZURE_TEARDOWN = [
-  "Run the teardown script as the administrator who ran the setup. It deletes the role assignment and the app registration, so LTM can no longer sign in to the tenant.",
-  "To end access before the sign-in expires (30 minutes at most), delete the app registration first: Entra then refuses LTM's token.",
-  'Tell the LTM consultant once it is done, so the scan record shows that access was removed.'
+  'Run the teardown script as a Global Administrator with elevated access, as for the setup. It deletes the role assignment and the app registration, so LTM can no longer sign in to the tenant; then remove the elevated access.',
+  'Deleting the app registration stops any new sign-in at once. Azure access tokens already issued to the app stay valid until they expire, up to 90 minutes after issue (CLM-WAF-342), and removing the role assignment stops Azure Resource Manager reads within about 10 minutes (CLM-WAF-346).',
+  'Tell the LTM consultant once it is done, so the scan record shows that the client reported the teardown.'
 ];
 export const GCP_TEARDOWN = [
-  'Run the teardown script with the same ORGANIZATION_ID and PROJECT_ID. It removes the role bindings, the service account and the workload identity pool, so LTM can no longer sign in.',
-  "To end access sooner, delete the service account first: it can then no longer be impersonated. LTM's scan job also revokes its own sign-in when each scan ends.",
-  'Tell the LTM consultant once it is done, so the scan record shows that access was removed.'
+  'Run the teardown script with the same ORGANIZATION_ID and PROJECT_ID. It removes the role bindings, the service account and the workload identity pool, so LTM can no longer sign in. The grants also end on their own when the authorisation ends.',
+  "Deleting the service account stops any further use at once. A Google access token already issued stays valid until it expires, at most 30 minutes after issue: LTM's scan job discards its copy when each scan ends, but Google does not let it revoke the token (CLM-WAF-348).",
+  'Tell the LTM consultant once it is done, so the scan record shows that the client reported the teardown.'
 ];

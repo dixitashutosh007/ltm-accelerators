@@ -63,7 +63,7 @@ const TRUST: Record<Cloud, Record<string, unknown>> = {
 };
 
 interface Run { status: number | null; stderr: string; items: Record<string, any>; calls: any[]; folders: string[] }
-function runScan(cloud: Cloud, o: { job?: Record<string, unknown>; trust?: Record<string, unknown>; wit?: Record<string, unknown> } = {}): Run {
+function runScan(cloud: Cloud, o: { job?: Record<string, unknown>; trust?: Record<string, unknown>; wit?: Record<string, unknown>; env?: Record<string, string> } = {}): Run {
   const dir = mkdtempSync(join(tmpdir(), 'waiq-fed-'));
   copyFileSync(join(FX, 'fake-aws-connector.py'), join(dir, 'aws'));
   const cli = cloud === 'azure' ? 'az' : 'gcloud';
@@ -81,7 +81,8 @@ function runScan(cloud: Cloud, o: { job?: Record<string, unknown>; trust?: Recor
     WAIQ_FIXTURE: join(FX, cloud === 'azure' ? 'azure-good.json' : 'gcp-good.json'), WAIQ_CALLLOG: join(dir, 'calls.log'), WAIQ_NOW: NOW,
     WAIQ_DDB: join(dir, 'ddb.json'), WAIQ_KMS_PEM: join(dir, 'key.pem'), WAIQ_KMS_KEY_ID: KEY_ID, WAIQ_ISSUER: ISSUER, WAIQ_SCAN_ROLE: SCAN_ROLE,
     WAIQ_FED: JSON.stringify({ ...TRUST[cloud], ...o.trust }), WAIQ_WIT: JSON.stringify(o.wit ?? {}), WAIQ_PROPAGATION_WAIT: '0',
-    AWS_CONTAINER_CREDENTIALS_RELATIVE_URI: '/v2/credentials/ltm-build', AWS_REGION: 'ap-south-1', AWS_DEFAULT_REGION: 'ap-south-1'
+    AWS_CONTAINER_CREDENTIALS_RELATIVE_URI: '/v2/credentials/ltm-build', AWS_REGION: 'ap-south-1', AWS_DEFAULT_REGION: 'ap-south-1',
+    ...o.env
   });
   const p = spawnSync('python3', [join(COLLECTORS, `connector-${cloud}.py`)], { env, encoding: 'utf8', timeout: 120_000 });
   const db = JSON.parse(readFileSync(join(dir, 'ddb.json'), 'utf8'));
@@ -125,8 +126,11 @@ for (const cloud of ['azure', 'gcp'] as const) {
       expect(login[0].awsInReach).toBe(false);
       if (cloud === 'azure') expect(login[0]).toMatchObject({ username: APP, tenant: JOB_TENANT, servicePrincipal: true });
       else expect(login[0].config).toMatchObject({ type: 'external_account', audience: GCP_AUDIENCE.replace('https:', ''), token_url: 'https://sts.googleapis.com/v1/token',
-        subject_token_type: 'urn:ietf:params:oauth:token-type:jwt', service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${SA}:generateAccessToken` });
-      expect(record(ok)).toMatchObject({ status: 'complete', accessGrantedAt: NOW, accessExpiresAt: '2026-12-20T09:30:00Z' });
+        subject_token_type: 'urn:ietf:params:oauth:token-type:jwt', service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${SA}:generateAccessToken`,
+        service_account_impersonation: { token_lifetime_seconds: 1800 } });
+      // W6c V6: LTM's token lasts 30 minutes, but the cloud's access tokens can outlast it: 90 minutes (Azure), 30 (Google Cloud).
+      expect(record(ok)).toMatchObject({ status: 'complete', accessGrantedAt: NOW, ltmTokenExpiresAt: '2026-12-20T09:30:00Z',
+        accessExpiresAt: cloud === 'azure' ? '2026-12-20T10:30:00Z' : '2026-12-20T09:30:00Z' });
     });
 
     it("makes every collector call signed in as the client's identity, with no AWS credential in reach", () => {
@@ -174,6 +178,13 @@ for (const cloud of ['azure', 'gcp'] as const) {
       expect(r.calls.filter(c => c.tool === cliName)).toEqual([]);
     });
 
+    it('refuses a job past its expiry, which DynamoDB may not have removed yet (W6c V3)', () => {
+      const r = runScan(cloud, { job: { expiresAt: Date.parse(NOW) / 1000 - 1 } });
+      expect(record(r)).toMatchObject({ status: 'failed' });
+      expect(record(r).reason).toMatch(/job has expired/);
+      expect(r.calls.filter(c => c.cli === 'sts get-web-identity-token')).toEqual([]);
+    });
+
     it('refuses a job that does not name the identity to sign in as', () => {
       const r = runScan(cloud, { job: cloud === 'azure' ? { clientId: 'not-a-guid' } : { serviceAccount: 'someone@example.com' } });
       expect(record(r).reason).toMatch(/does not name/);
@@ -182,12 +193,36 @@ for (const cloud of ['azure', 'gcp'] as const) {
   });
 }
 
-describe('Azure live connector: a new federated credential still propagating', { timeout: 60_000 }, () => {
+describe('Azure live connector: a new app, credential or role assignment still propagating', { timeout: 60_000 }, () => {
   it('retries the sign-in while Entra answers AADSTS70021, then scans', () => {
     const r = runScan('azure', { trust: { propagating: 2 } });
     expect(r.status, r.stderr).toBe(0);
     expect(r.calls.filter(c => c.cli === 'login')).toHaveLength(3);
     expect(record(r).status).toBe('complete');
+  });
+
+  it('also retries AADSTS700016, an app the directory does not show yet (W6c V11)', () => {
+    const r = runScan('azure', { trust: { propagating: 1, propagatingCode: 'AADSTS700016' } });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.calls.filter(c => c.cli === 'login')).toHaveLength(2);
+  });
+
+  it('signs in again, with a fresh token, until the app sees a subscription, then scans (W6c V11)', () => {
+    const r = runScan('azure', { trust: { unassigned: 2 } });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.calls.filter(c => c.cli === 'login')).toHaveLength(3);
+    expect(r.calls.filter(c => c.cli === 'sts get-web-identity-token')).toHaveLength(3);
+    const firstCollectorCall = r.calls.findIndex(c => c.tool === 'az' && !['login', 'logout', 'account list'].includes(c.cli));
+    expect(lastIndex(r.calls, c => c.cli === 'account list')).toBeLessThan(firstCollectorCall);
+    expect(record(r).status).toBe('complete');
+  });
+
+  it('stops, reading nothing, if the app still sees no subscription when the wait ends', () => {
+    const r = runScan('azure', { trust: { unassigned: 99 }, env: { WAIQ_ASSIGNMENT_SECONDS: '0' } });
+    expect(record(r)).toMatchObject({ status: 'failed' });
+    expect(record(r).reason).toMatch(/can see no subscription/);
+    expect(r.calls.filter(c => c.tool === 'az' && !['login', 'logout', 'account list'].includes(c.cli))).toEqual([]);
+    expect(r.calls[lastIndex(r.calls, c => c.tool === 'az')].cli).toBe('logout');
   });
 });
 
