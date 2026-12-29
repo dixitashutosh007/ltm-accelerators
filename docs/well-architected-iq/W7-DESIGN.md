@@ -94,4 +94,26 @@ The contract accepts `setup.<industry>` only for that industry, and checks each 
 - **Mappings.** 39 mappings, no raised targets. HIPAA implementation specifications marked Addressable are mapped as partial fits, because the rule lets an organisation document an equivalent measure. Full fits that raise severity for an answered HIPAA, GDPR or NIS2 regime: SEC-02, SEC-09, REL-03, HC-02, HC-03, HC-04, SEC-10 (NIS2 Art. 23(4)).
 - **Claims.** CLM-SOV-325 to 338 added, each read at source on 29 Dec 2026 (45 CFR Part 164, the Federal Register, GDPR, NIS2, EHDS, the DSPT site); the two status claims (proposed HIPAA rule, DSPT) are volatile with a 90-day review. CLM-SOV-004, 005, 006 and 030 re-read at the Official Journal text and raised from P to V.
 - **Scenarios.** WS31 US hospital, WS32 EU pharmaceutical manufacturer with NIS2 size not answered, WS33 UK provider with NHS data in executive mode; golden outputs added, all earlier goldens unchanged.
-- **Shared regional layer (U3), deferred.** Healthcare repeats BFSI's three NCA mappings; nothing else is shared yet. The layer is built in W7c, when manufacturing is the third overlay to use the NCA controls, so the format is set by three real users rather than two.
+- **Shared regional layer (U3).** Deferred to W7c, when manufacturing became the third overlay to use the NCA controls; healthcare now takes its NIS2 and NCA mappings from it (section 8), with unchanged results.
+
+## 8. W7c manufacturing and the shared regional layer as built (29 Dec 2026)
+
+- **Shared regional layer (U3).** `overlays/shared/regional.json` holds the clause mappings of cross-sector regimes in sections: `eu-nis2-measures` (NIS2 Art. 21(2) and 23(4)), `sa-nca-ecc` and `sa-nca-ccc`. An overlay lists the sections it applies in `includes` and still declares each regime itself (market, `appliesWhen`, reason), because who is in scope differs by industry. Sections are merged into the overlay's mappings at load; a mapping with the same control, regime and clause is kept once. The validator checks that an included section exists, is listed once and maps a regime the overlay declares. Healthcare moved its NIS2 and NCA mappings to the layer; its golden outputs are unchanged. BFSI keeps its own mappings until its next review (U3); GDPR and the other privacy laws join the layer with FMCG and RCG (W7d), their first second user.
+- **Set-up questions.** OT connected to the cloud (all markets); products with digital elements, NIS2 sector and NIS2 size (EU); defence supplier handling FCI or CUI (US); NCA scope (Saudi Arabia).
+- **Regimes.**
+
+  | Market | Regime | Held in | Binding | Applies when |
+  |---|---|---|---|---|
+  | EU | NIS2 (Annex II manufacturing, chemicals and food sectors) | registry | yes | NIS2 sector, and medium-sized or larger |
+  | EU | Cyber Resilience Act | registry (`EU_CRA`) | yes; Annex I mapped as not yet binding until 11 Dec 2027 | places products with digital elements on the EU market |
+  | UK | Cyber Security and Resilience Bill | registry, pending | no | always (awaiting Royal Assent; the NIS Regulations 2018 do not list manufacturing) |
+  | US | CMMC (32 CFR Part 170) | overlay | yes | defence supplier |
+  | all | NIST SP 800-82 Rev. 3 | overlay | no (guidance) | always |
+  | SA | NCA ECC, CCC and OTCC-1:2022 | registry (ECC, CCC); overlay (OTCC) | yes | in the NCA's scope |
+
+  IEC 62443 is listed as not assessed (licensed, U12). The UAE and Qatar are recorded and listed as not assessed.
+- **Controls.** MFG-01 OT-to-cloud boundary (SEC), MFG-02 remote access to plant systems (SEC), MFG-03 connected-product security and CRA reporting (OPS), MFG-04 plant recovery and production without the cloud (REL). Unscored, with delivery records and playbook entries. The OT-to-cloud mapping is dropped when the set-up says OT is not connected to the cloud (`notWhen`).
+- **Severity.** Full fits that can raise severity for an answered regime: MFG-03 (CRA Art. 14 reporting) and MFG-02 (OTCC 2-2-1-7), plus the shared NIS2 Art. 23(4) mapping. CRA Annex I mappings are `binding: false` until 11 December 2027; NIST SP 800-82 never raises.
+- **Claims.** CLM-SOV-339 to 348 read at source on 29 Dec 2026 (CRA and NIS2 at the Official Journal, 32 CFR Part 170 at govinfo, the DFARS rule through the Federal Register API, NIST SP 800-82 at csrc.nist.gov, OTCC-1:2022 at nca.gov.sa). CLM-SOV-064, 065 (CRA dates and Art. 14) and 020 (NIS2 Art. 2(1)) re-read and raised from S to V. The CMMC phase-in and NIST SP 800-82 claims are volatile (90-day review).
+- **Scenarios.** WS34 EU machinery maker with connected products, WS35 Saudi petrochemical plant in executive mode, WS36 US defence supplier with OT not connected to the cloud; golden outputs added, earlier goldens unchanged.
+- **For W7f.** Whether MFG-01 should be marked not applicable, rather than only losing its mappings, when OT is not connected to the cloud.

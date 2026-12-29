@@ -3753,6 +3753,300 @@
         ],
         "workshop/workload": []
       }
+    },
+    {
+      "industry": "manufacturing",
+      "name": "Manufacturing",
+      "status": "draft",
+      "assessedRegions": [
+        "us",
+        "eu",
+        "uk",
+        "sa"
+      ],
+      "setup": {
+        "intro": "Used to choose the regimes. Leave a question blank, or choose Not known, and every regime it selects is applied and marked as assumed.",
+        "questions": [
+          {
+            "id": "otCloud",
+            "label": "Are plant or operational technology (OT) systems connected to the cloud, directly or through a gateway?",
+            "kind": "single",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          },
+          {
+            "id": "digitalProducts",
+            "label": "European Union: does the firm place connected products or software (products with digital elements) on the EU market?",
+            "kind": "single",
+            "market": "eu",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          },
+          {
+            "id": "nis2Sector",
+            "label": "European Union: does the firm manufacture in a NIS2 sector (medical devices, computer and electronic products, electrical equipment, machinery, motor vehicles, other transport equipment, chemicals or food)?",
+            "kind": "single",
+            "market": "eu",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          },
+          {
+            "id": "nis2Size",
+            "label": "European Union: is the firm medium-sized or larger (50 or more staff, or annual turnover and balance sheet above EUR 10 million)?",
+            "kind": "single",
+            "market": "eu",
+            "options": [
+              {
+                "id": "mediumLarge",
+                "label": "Medium-sized or larger"
+              },
+              {
+                "id": "small",
+                "label": "Small or micro"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          },
+          {
+            "id": "defenceSupplier",
+            "label": "United States: does the firm hold or bid for Department of Defense contracts that involve Federal Contract Information or Controlled Unclassified Information?",
+            "kind": "single",
+            "market": "us",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          },
+          {
+            "id": "ncaScope",
+            "label": "Saudi Arabia: is the firm a government entity or critical national infrastructure in the NCA's scope?",
+            "kind": "single",
+            "market": "sa",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes"
+              },
+              {
+                "id": "no",
+                "label": "No"
+              },
+              {
+                "id": "unknown",
+                "label": "Not known"
+              }
+            ]
+          }
+        ]
+      },
+      "controls": [
+        {
+          "id": "MFG-01",
+          "pillar": "SEC",
+          "area": "OT to cloud boundary",
+          "title": "Connections between plant (OT) networks and the cloud cross a controlled boundary",
+          "statement": "Plant and operational technology networks reach the cloud only through a defined boundary (an industrial DMZ, gateways or data diodes), with outbound-only or brokered connections, no direct path from the corporate network or the internet into OT, and the boundary's traffic logged."
+        },
+        {
+          "id": "MFG-02",
+          "pillar": "SEC",
+          "area": "Remote access to plant systems",
+          "title": "Remote access to plant systems, by staff and suppliers, is approved, time-limited, multi-factor and recorded",
+          "statement": "Remote access to OT, including supplier and machine-builder access through cloud services, is granted only when justified, through one managed access path with multi-factor authentication and encryption, for a defined period and least privilege, with sessions monitored and recorded."
+        },
+        {
+          "id": "MFG-03",
+          "pillar": "OPS",
+          "area": "Connected-product security",
+          "title": "The cloud services behind connected products handle vulnerabilities and report them within the deadlines",
+          "statement": "For products with digital elements, the cloud back ends and update services are covered by product security: a software bill of materials, vulnerability handling and secure update distribution, and a process that reports actively exploited vulnerabilities and severe incidents within the regulatory deadlines."
+        },
+        {
+          "id": "MFG-04",
+          "pillar": "REL",
+          "area": "Plant recovery",
+          "title": "Plant systems can be restored from protected backups, and production continues when the cloud is unreachable",
+          "statement": "Configuration and engineering files of plant systems are backed up to a protected copy out of reach of plant and cloud administrators, restoration is tested, and production that depends on cloud services has a defined way to continue when the cloud or the link to it fails."
+        }
+      ],
+      "questions": [
+        {
+          "id": "MFG-01-Q1",
+          "control": "MFG-01",
+          "type": "objective",
+          "text": "How do plant and OT networks connect to the cloud?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "OT connections to the cloud are not known or not controlled"
+            },
+            {
+              "id": "o1",
+              "label": "Known connections exist, but some pass directly between OT and the cloud or the corporate network"
+            },
+            {
+              "id": "o2",
+              "label": "All OT connections to the cloud pass through a defined boundary (industrial DMZ or gateway) that allows only approved flows"
+            },
+            {
+              "id": "o3",
+              "label": "Plus connections are outbound-only or brokered, no direct corporate or internet path reaches OT, machine-to-machine traffic passes proxies or gateways, and boundary traffic is logged and monitored"
+            },
+            {
+              "id": "o4",
+              "label": "Plus the boundary is tested at least yearly, new OT-to-cloud flows need security approval, and one-way transfer is used where only data leaves the plant"
+            }
+          ]
+        },
+        {
+          "id": "MFG-02-Q1",
+          "control": "MFG-02",
+          "type": "objective",
+          "text": "How is remote access to plant systems controlled?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "Remote access to plant systems is not controlled or not known"
+            },
+            {
+              "id": "o1",
+              "label": "Remote access is allowed, but through several tools or with standing accounts"
+            },
+            {
+              "id": "o2",
+              "label": "Remote access goes through one managed path with multi-factor authentication"
+            },
+            {
+              "id": "o3",
+              "label": "Plus access is approved for each need, time-limited and least-privilege, and sessions are monitored and recorded, for suppliers as well as staff"
+            },
+            {
+              "id": "o4",
+              "label": "Plus recordings are reviewed, unused supplier access is removed automatically, and the access path is tested at least yearly"
+            }
+          ]
+        },
+        {
+          "id": "MFG-03-Q1",
+          "control": "MFG-03",
+          "type": "objective",
+          "text": "How are vulnerabilities in connected products and their cloud services handled and reported?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "The cloud services behind connected products are not covered by product security"
+            },
+            {
+              "id": "o1",
+              "label": "Vulnerabilities are fixed when found, without a defined handling or reporting process"
+            },
+            {
+              "id": "o2",
+              "label": "A vulnerability handling process covers the products and their cloud back ends, with a disclosure policy and a contact for reports"
+            },
+            {
+              "id": "o3",
+              "label": "Plus software bills of materials are kept for the products and their cloud services, updates are distributed securely, and a named person reports exploited vulnerabilities and severe incidents within 24 hours"
+            },
+            {
+              "id": "o4",
+              "label": "Plus the reporting route is exercised at least yearly, and vulnerability handling performance is measured against the support period"
+            }
+          ]
+        },
+        {
+          "id": "MFG-04-Q1",
+          "control": "MFG-04",
+          "type": "objective",
+          "text": "How are plant systems restored, and what happens to production when the cloud is unreachable?",
+          "options": [
+            {
+              "id": "o0",
+              "label": "Plant system configurations are not backed up, or production depends on the cloud with no fallback"
+            },
+            {
+              "id": "o1",
+              "label": "Some plant configurations are backed up, without protection or restore tests"
+            },
+            {
+              "id": "o2",
+              "label": "Configuration and engineering files of all critical plant systems are backed up, and production that depends on the cloud has a documented fallback"
+            },
+            {
+              "id": "o3",
+              "label": "Plus a protected offline or retention-locked copy exists, restoration has been tested in the last 12 months, and the fallback has been tested by cutting the cloud link"
+            },
+            {
+              "id": "o4",
+              "label": "Plus recovery of a whole line is exercised with plant staff, with timings measured against the recovery objectives"
+            }
+          ]
+        }
+      ],
+      "plans": {
+        "executive/estate": [
+          "MFG-01-Q1",
+          "MFG-03-Q1",
+          "MFG-04-Q1"
+        ],
+        "executive/workload": [],
+        "workshop/estate": [
+          "MFG-01-Q1",
+          "MFG-02-Q1",
+          "MFG-03-Q1",
+          "MFG-04-Q1"
+        ],
+        "workshop/workload": []
+      }
     }
   ]
 }

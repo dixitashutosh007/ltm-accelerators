@@ -1,0 +1,138 @@
+{
+  "note": "W7 U3 (W7-DESIGN.md): clause mappings of cross-sector regimes, held once and applied through each industry overlay that lists the section in its includes. The overlay declares the regime itself (who is in scope differs by industry); the section holds only the mappings. Fits and claims follow the overlay rules (principle 3, X10). BFSI keeps its own mappings until its next review (U3).",
+  "sections": [
+    {
+      "id": "eu-nis2-measures",
+      "regime": "EU_NIS2",
+      "title": "NIS2 cybersecurity risk-management measures (Art. 21(2)) and incident reporting (Art. 23(4))",
+      "mappings": [
+        {
+          "control": "REL-03",
+          "regime": "EU_NIS2",
+          "clause": "Art. 21(2)(c)",
+          "helps": "Business continuity, including backup management",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-336"
+          ]
+        },
+        {
+          "control": "REL-04",
+          "regime": "EU_NIS2",
+          "clause": "Art. 21(2)(c)",
+          "helps": "Business continuity, including disaster recovery and crisis management",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-336"
+          ]
+        },
+        {
+          "control": "OPS-02",
+          "regime": "EU_NIS2",
+          "clause": "Art. 21(2)(d)",
+          "helps": "Supply chain security, covering relationships with direct suppliers and service providers",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-336",
+            "CLM-SOV-030"
+          ]
+        },
+        {
+          "control": "SEC-08",
+          "regime": "EU_NIS2",
+          "clause": "Art. 21(2)(e)",
+          "helps": "Security in maintenance, including vulnerability handling",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-336"
+          ]
+        },
+        {
+          "control": "SEC-07",
+          "regime": "EU_NIS2",
+          "clause": "Art. 21(2)(h)",
+          "helps": "Policies on cryptography and, where appropriate, encryption",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-336",
+            "CLM-SOV-030"
+          ]
+        },
+        {
+          "control": "SEC-03",
+          "regime": "EU_NIS2",
+          "clause": "Art. 21(2)(i)",
+          "helps": "Access control policies and asset management",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-336"
+          ]
+        },
+        {
+          "control": "SEC-02",
+          "regime": "EU_NIS2",
+          "clause": "Art. 21(2)(j)",
+          "helps": "Multi-factor or continuous authentication where appropriate",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-336"
+          ]
+        },
+        {
+          "control": "SEC-10",
+          "regime": "EU_NIS2",
+          "clause": "Art. 23(4)",
+          "helps": "An early warning within 24 hours, an incident notification within 72 hours and a final report within one month",
+          "fit": "full",
+          "claims": [
+            "CLM-SOV-031"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sa-nca-ecc",
+      "regime": "SA_NCA_ECC",
+      "title": "NCA Essential Cybersecurity Controls: applicability",
+      "mappings": [
+        {
+          "control": "SEC-01",
+          "regime": "SA_NCA_ECC",
+          "clause": "ECC-2:2024",
+          "helps": "Applicability recorded: the NCA's minimum cybersecurity controls apply to in-scope entities; the controls are not mapped one by one in this edition",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-292"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sa-nca-ccc",
+      "regime": "SA_NCA_CCC",
+      "title": "NCA Cloud Cybersecurity Controls: applicability and data localisation",
+      "mappings": [
+        {
+          "control": "SEC-01",
+          "regime": "SA_NCA_CCC",
+          "clause": "CCC-2:2024",
+          "helps": "Applicability recorded: the NCA's cloud cybersecurity controls apply to in-scope cloud tenants, in addition to the ECC; the controls are not mapped one by one in this edition",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-290"
+          ]
+        },
+        {
+          "control": "SEC-06",
+          "regime": "SA_NCA_CCC",
+          "clause": "CCC-2:2024 Annex D",
+          "helps": "Data localisation, now set by the National Data Management Office rather than the CCC",
+          "fit": "partial",
+          "claims": [
+            "CLM-SOV-291"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,8 @@
  */
 import bfsiData from './overlays/bfsi.json' with { type: 'json' };
 import healthcareData from './overlays/healthcare.json' with { type: 'json' };
+import manufacturingData from './overlays/manufacturing.json' with { type: 'json' };
+import sharedData from './overlays/shared/regional.json' with { type: 'json' };
 import registry from '../sovereign-iq/registry/regimes.json' with { type: 'json' };
 import claimsRegister from '../../claims/claims-register.json' with { type: 'json' };
 import type { WaiqControl, WaiqQuestion } from './catalogue';
@@ -90,6 +92,8 @@ export interface Overlay {
   effortMultiMarket: Record<string, 'S' | 'M' | 'L'>;
   regimes: OverlayRegime[];
   notAssessed: Array<{ market: string; what: string; reason: string }>;
+  /** Shared regional sections (W7 U3) whose mappings the overlay applies; merged into `mappings` at load. */
+  includes?: string[];
   mappings: OverlayMapping[];
   targets: OverlayTarget[];
   controls: OverlayControl[];
@@ -99,9 +103,22 @@ export interface Overlay {
 /** The overlay's own set-up answers, recorded in setup.<industry id> and asked only for its industry (W5-DESIGN section 5, W7 U2). */
 export type OverlaySetup = Record<string, string | string[] | undefined>;
 
-export const BFSI: Overlay = bfsiData as unknown as Overlay;
-export const HEALTHCARE: Overlay = healthcareData as unknown as Overlay;
-export const OVERLAYS: Overlay[] = [BFSI, HEALTHCARE];
+/** A shared regional section (W7 U3): the clause mappings of one cross-sector regime, held once for every overlay that includes it.
+ *  The overlay still declares the regime itself (market, appliesWhen, reason), because who is in scope differs by industry. */
+export interface SharedSection { id: string; regime: string; title: string; mappings: OverlayMapping[] }
+export const SHARED_SECTIONS: SharedSection[] = (sharedData as unknown as { sections: SharedSection[] }).sections;
+const mappingKey = (m: OverlayMapping) => `${m.control}|${m.regime}|${m.clause}`;
+/** Merges the included shared sections into the overlay's mappings; a mapping already present (same control, regime and clause) is kept once. */
+export function withShared(data: unknown): Overlay {
+  const o = data as Overlay;
+  const seen = new Set(o.mappings.map(mappingKey));
+  const shared = (o.includes ?? []).flatMap(id => SHARED_SECTIONS.find(x => x.id === id)?.mappings ?? []).filter(m => !seen.has(mappingKey(m)) && (seen.add(mappingKey(m)), true));
+  return { ...o, mappings: [...o.mappings, ...shared] };
+}
+export const BFSI: Overlay = withShared(bfsiData);
+export const HEALTHCARE: Overlay = withShared(healthcareData);
+export const MANUFACTURING: Overlay = withShared(manufacturingData);
+export const OVERLAYS: Overlay[] = [BFSI, HEALTHCARE, MANUFACTURING];
 export const UNKNOWN_SUPERVISOR = 'unknown';
 /** A set-up answer is in a list: a single answer, or any of a multiple answer. */
 const answerIn = (a: string | string[] | undefined, values: string[]) => (Array.isArray(a) ? a.some(v => values.includes(v)) : a !== undefined && values.includes(a));
@@ -253,6 +270,14 @@ export function validateOverlay(o: Overlay, ctx: {
   if (o.status === 'released' && o.signOff?.version !== o.overlayVersion) out.push('status released needs a sign-off for this version (T10)');
   for (const r of o.regions) if (!ctx.regions.includes(r)) out.push(`regions: unknown region ${r}`);
   if (!o.name?.trim()) out.push('name: required');
+  const included = new Set<string>();
+  for (const id of o.includes ?? []) {
+    const sec = SHARED_SECTIONS.find(x => x.id === id);
+    if (included.has(id)) out.push(`includes: ${id} listed twice`);
+    included.add(id);
+    if (!sec) out.push(`includes: unknown shared section ${id}`);
+    else if (!o.regimes.some(r => r.regime === sec.regime)) out.push(`includes: ${id} maps ${sec.regime}, which the overlay does not declare`);
+  }
   const Q = new Map<string, SetupQuestion>();
   for (const q of o.setup.questions) {
     const at = `setup.${q.id}`;

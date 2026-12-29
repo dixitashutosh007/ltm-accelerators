@@ -1,5 +1,5 @@
 /**
- * Well-Architected IQ reference scenarios WS1-WS33 (WS25-WS30: the BFSI overlay, W5c; WS31-WS33: the healthcare overlay, W7b) (W2 design, calibration and scenario review), shared by the engine
+ * Well-Architected IQ reference scenarios WS1-WS36 (WS25-WS30: the BFSI overlay, W5c; WS31-WS33: the healthcare overlay, W7b; WS34-WS36: manufacturing, W7c) (W2 design, calibration and scenario review), shared by the engine
  * tests (golden outputs) and the W4 report tests.
  */
 import { QUESTION, questionPlan, type Answer, type WaiqInput, type WaiqSetup } from '../../src/accelerators/well-architected-iq';
@@ -44,6 +44,13 @@ export const HEALTHCARE_SCENARIOS: Record<string, WaiqInput> = {
   'WS31 US hospital, HIPAA covered entity': cycle({ ...BANK, industry: 'healthcare', regions: ['us'], healthcare: { entityTypes: ['provider'], hipaaRole: 'covered' } }),
   'WS32 EU pharmaceutical manufacturer, NIS2 size not answered': cycle({ ...BANK, clouds: ['aws', 'azure'], industry: 'healthcare', regions: ['eu'], healthcare: { entityTypes: ['lifeSciences'] } }),
   'WS33 UK provider with NHS patient data, executive brief': cycle({ ...BANK, mode: 'executive', industry: 'healthcare', regions: ['uk'], healthcare: { entityTypes: ['provider'], nhsData: 'yes' } })
+};
+
+/** W7c reference scenarios for the manufacturing overlay (W7-DESIGN U7): an EU machinery maker, a Saudi plant in the NCA's scope and a US defence supplier. */
+export const MANUFACTURING_SCENARIOS: Record<string, WaiqInput> = {
+  'WS34 EU machinery maker with connected products, OT linked to the cloud': cycle({ ...BANK, clouds: ['aws', 'azure'], industry: 'manufacturing', regions: ['eu'], manufacturing: { otCloud: 'yes', digitalProducts: 'yes', nis2Sector: 'yes', nis2Size: 'mediumLarge' } }),
+  'WS35 Saudi petrochemical plant in the NCA scope, executive brief': cycle({ ...BANK, mode: 'executive', industry: 'manufacturing', regions: ['sa'], manufacturing: { otCloud: 'yes', ncaScope: 'yes' } }),
+  'WS36 US defence supplier, OT not connected to the cloud': cycle({ ...BANK, industry: 'manufacturing', regions: ['us'], manufacturing: { otCloud: 'no', defenceSupplier: 'yes' } })
 };
 
 export const MIXED = [2, 3, 1, 4, 0, 2, 3, 2];
@@ -128,6 +135,7 @@ export const SCENARIOS: Record<string, WaiqInput> = {
       'SUS-01-Q1': at(qid, 0), 'SUS-02-Q1': at(qid, 1), 'SUS-03-Q1': at(qid, 1), 'SUS-04-Q1': at(qid, 0), 'SUS-05-Q1': at(qid, 0), 'AIR-08-Q1': at(qid, 0)
     } as Record<string, Answer>)[qid] ?? at(qid, 2))),
   ...BFSI_SCENARIOS,
-  ...HEALTHCARE_SCENARIOS
+  ...HEALTHCARE_SCENARIOS,
+  ...MANUFACTURING_SCENARIOS
 };
 

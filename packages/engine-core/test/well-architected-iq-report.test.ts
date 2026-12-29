@@ -190,8 +190,8 @@ describe('Well-Architected IQ report: rules', () => {
   it('routes to FinOps IQ, Resilience IQ, Sovereign IQ and Modernization IQ only when their conditions hold (C4, C6, J12)', () => {
     for (const r of Object.values(RESULTS)) {
       const cost = r.pillars.find(p => p.id === 'COST')!;
-      // Recorded overlays, applied (W5) or not.
-      const ov = [...r.coverage.overlaysNotApplied, ...(r.overlay?.applied ? [{ kind: 'industry' as const, value: r.overlay.id }] : [])];
+      // Recorded overlays, applied (W5) or not; the markets an overlay is applied in are recorded regions too (W7c: manufacturing is not a regulated industry, so its markets alone route).
+      const ov = [...r.coverage.overlaysNotApplied, ...(r.overlay?.applied ? [{ kind: 'industry' as const, value: r.overlay.id }, ...r.overlay.markets.map(m => ({ kind: 'region' as const, value: m }))] : [])];
       expect(r.delivery.routes.some(x => x.id === 'REF.FINOPS_IQ')).toBe(!!(cost.rated && cost.score !== null && cost.score < 2));
       expect(r.delivery.routes.some(x => x.id === 'REF.RESILIENCE_IQ')).toBe(r.findings.some(f => ['REL-01', 'REL-03', 'REL-04', 'REL-10', 'REL-11', 'REL-12'].includes(f.control)));
       expect(r.delivery.routes.some(x => x.id === 'REF.SOVEREIGN_IQ')).toBe(ov.some(o => o.kind === 'region' || ['bfsi', 'healthcare', 'public-sector'].includes(o.value)));

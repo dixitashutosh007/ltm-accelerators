@@ -457,13 +457,13 @@
           "https://advisera.com/nis2/essential-and-important-entities/"
         ]
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-29",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the Official Journal copy (publications.europa.eu, CELEX) on 29 Dec 2026 for the W7c manufacturing overlay: NIS2 Art. 2(1) confirms the statement; raised to V."
     },
     {
       "id": "CLM-SOV-021",
@@ -1472,13 +1472,13 @@
           "https://www.pwc.ch/en/insights/regulation/eu-cyber-resilience-act.html"
         ]
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-29",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the Official Journal copy (publications.europa.eu, CELEX) on 29 Dec 2026 for the W7c manufacturing overlay: CRA Art. 69(3) and 71(2) confirms the statement; raised to V."
     },
     {
       "id": "CLM-SOV-065",
@@ -1496,13 +1496,13 @@
           "https://www.ecija.com/en/news-and-insights/cyber-resilience-act-obligations-to-report-vulnerabilities-and-incidents-from-september-2026/"
         ]
       },
-      "verification": "S",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-29",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the Official Journal copy (publications.europa.eu, CELEX) on 29 Dec 2026 for the W7c manufacturing overlay: CRA Art. 14(1)-(4) confirms the statement; raised to V."
     },
     {
       "id": "CLM-SOV-066",
@@ -26804,6 +26804,243 @@
       "nextReview": "2027-03-29",
       "notes": "Read at dsptoolkit.nhs.uk (home and About pages) on 29 Dec 2026 for the W7b healthcare overlay. The toolkit's assertions and the CAF-aligned profiles were not read one by one (served to a script-running browser), so it is mapped at the level of the toolkit, not by assertion. A contractual and assurance standard, not a statute: it never raises severity (U5). Volatile: the publication deadline and the CAF-aligned version change yearly. Counsel review pending (T10, U13).",
       "volatile": true
+    },
+    {
+      "id": "CLM-SOV-339",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "Cyber Resilience Act Art. 3(1)-(2): a product with digital elements is a software or hardware product together with its remote data processing solutions, meaning data processing at a distance whose software the manufacturer designs or is responsible for and without which the product could not perform one of its functions. A connected product's cloud back end is therefore part of the product.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
+        "title": "Regulation (EU) 2024/2847 (Cyber Resilience Act), OJ L, 20.11.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R2847"
+        ],
+        "article": "Art. 3(1), 3(2)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (Official Journal copy, publications.europa.eu, CELEX 32024R2847) on 29 Dec 2026 for the W7c manufacturing overlay of Well-Architected IQ (W7-DESIGN U7). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-340",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "Cyber Resilience Act Art. 13 and Annex I: from 11 December 2027, manufacturers design, develop and produce products with digital elements to the essential cybersecurity requirements of Annex I Part I (among them no known exploitable vulnerabilities, secure-by-default configuration, security updates, access control, encryption of data at rest and in transit, and logging of relevant internal activity), assess and document their cybersecurity risks, and handle vulnerabilities for the support period under Annex I Part II (a software bill of materials, remediation without delay through security updates, regular security testing, a coordinated vulnerability disclosure policy and secure distribution of updates).",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj",
+        "title": "Regulation (EU) 2024/2847 (Cyber Resilience Act), OJ L, 20.11.2024",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32024R2847"
+        ],
+        "article": "Art. 13(1)-(3), (8); Annex I Parts I and II; Art. 71(2)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (Official Journal copy, publications.europa.eu, CELEX 32024R2847) on 29 Dec 2026 for the W7c manufacturing overlay of Well-Architected IQ (W7-DESIGN U7). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-341",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "threshold",
+      "jurisdiction": "EU",
+      "statement": "NIS2 Annex II (other critical sectors) includes the manufacture, production and distribution of chemicals (point 3), the production, processing and distribution of food by businesses engaged in wholesale distribution and industrial production and processing (point 4), and manufacturing (point 5): medical devices and in vitro diagnostic devices, computer, electronic and optical products, electrical equipment, machinery and equipment n.e.c., motor vehicles, trailers and semi-trailers, and other transport equipment (NACE Rev. 2 divisions 26 to 30).",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
+        "title": "Directive (EU) 2022/2555 (NIS2)",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32022L2555"
+        ],
+        "article": "Annex II, points 3-5"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (Official Journal copy, publications.europa.eu, CELEX 32022L2555) on 29 Dec 2026 for the W7c manufacturing overlay of Well-Architected IQ (W7-DESIGN U7). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-342",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "CMMC, 32 CFR 170.3 and 170.14: the CMMC Program applies to Department of Defense contractors and subcontractors that will process, store or transmit Federal Contract Information (FCI) or Controlled Unclassified Information (CUI) on contractor information systems. Level 1 uses the safeguarding requirements of 48 CFR 52.204-21, Level 2 the requirements of NIST SP 800-171 Rev. 2, and Level 3 selected requirements of NIST SP 800-172; the contracting office sets the level for each contract.",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title32-vol1/xml/CFR-2025-title32-vol1-part170.xml",
+        "title": "32 CFR Part 170, Cybersecurity Maturity Model Certification (CMMC) Program, Code of Federal Regulations, revised as of 1 July 2025",
+        "publisher": "Office of the Federal Register (govinfo)",
+        "article": "170.3(a), (c); 170.5(b); 170.14(a), (c)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 July 2025; the Federal Register lists no amendment to Part 170 since) on 29 Dec 2026 for the W7c manufacturing overlay of Well-Architected IQ (W7-DESIGN U7). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-343",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "CMMC, 32 CFR 170.16(c)(2): a contractor may use a cloud service to process, store or transmit CUI only if the cloud offering is FedRAMP Authorized at the Moderate (or higher) baseline or meets security requirements equivalent to it; the contractor's own infrastructure connecting to the cloud is in the assessment scope, and the cloud provider's customer responsibility matrix is documented or referred to in the contractor's system security plan. The same conditions appear for Level 2 certification assessments (170.17).",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title32-vol1/xml/CFR-2025-title32-vol1-part170.xml",
+        "title": "32 CFR Part 170, Cybersecurity Maturity Model Certification (CMMC) Program, Code of Federal Regulations, revised as of 1 July 2025",
+        "publisher": "Office of the Federal Register (govinfo)",
+        "article": "170.16(c)(2); 170.17"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 July 2025; the Federal Register lists no amendment to Part 170 since) on 29 Dec 2026 for the W7c manufacturing overlay of Well-Architected IQ (W7-DESIGN U7). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-344",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "date",
+      "jurisdiction": "US",
+      "statement": "CMMC requirements enter DoD contracts in four phases (32 CFR 170.3(e)). Phase 1 began when the DFARS acquisition rule (Federal Register document 2025-17359, published 10 September 2025) took effect on 10 November 2025: Level 1 or Level 2 self-assessment as a condition of award. Phase 2 began one year later, on 10 November 2026, adding Level 2 certification by a third-party assessor for applicable contracts; Phases 3 and 4 follow at yearly intervals.",
+      "source": {
+        "url": "https://www.federalregister.gov/documents/2025/09/10/2025-17359/defense-federal-acquisition-regulation-supplement-assessing-contractor-implementation-of",
+        "title": "Federal Register, DFARS: Assessing Contractor Implementation of Cybersecurity Requirements (DFARS Case 2019-D041), final rule",
+        "publisher": "Office of the Federal Register",
+        "secondaryUrls": [
+          "https://www.govinfo.gov/content/pkg/CFR-2025-title32-vol1/xml/CFR-2025-title32-vol1-part170.xml"
+        ],
+        "article": "Document 2025-17359; 32 CFR 170.3(e)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-03-29",
+      "notes": "Phases read at 32 CFR 170.3(e) (CFR revised as of 1 July 2025, govinfo.gov); the DFARS rule's publication and effective dates read through the Federal Register API on 29 Dec 2026, which lists no later CMMC rule. Volatile: DoD may change the phase-in. Counsel review pending (T10, U13).",
+      "volatile": true
+    },
+    {
+      "id": "CLM-SOV-345",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "framework",
+      "jurisdiction": "US",
+      "statement": "NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security (September 2023), gives guidance on securing operational technology (industrial control systems, building automation and similar systems that monitor or control physical processes) while meeting their performance, reliability and safety requirements, with typical topologies, threats and recommended countermeasures. It is guidance, not regulation; NIST published an initial public draft of Revision 4 with comments due 30 November 2026.",
+      "source": {
+        "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+        "title": "NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security",
+        "publisher": "National Institute of Standards and Technology",
+        "article": "Publication page and abstract"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-03-29",
+      "notes": "Read at csrc.nist.gov (publication page, abstract and planning note) on 29 Dec 2026 for the W7c manufacturing overlay. The guide's sections were not mapped one by one. A standard: it never raises severity (U5). Volatile: Revision 4 is in draft. Counsel review pending (T10, U13).",
+      "volatile": true
+    },
+    {
+      "id": "CLM-SOV-346",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "NCA Operational Technology Cybersecurity Controls (OTCC-1:2022) apply to industrial control systems in critical facilities owned or operated by Saudi government organisations, and by private-sector organisations owning, operating or hosting critical national infrastructure, whether in the Kingdom or abroad. Compliance with the Essential Cybersecurity Controls is a mandatory prerequisite, and controls apply at the level set for each facility; NCA encourages other organisations to use them.",
+      "source": {
+        "url": "https://nca.gov.sa/otcc_en.pdf",
+        "title": "National Cybersecurity Authority, Operational Technology Cybersecurity Controls (OTCC-1:2022)",
+        "publisher": "National Cybersecurity Authority",
+        "article": "Scope of work; statement of applicability; implementation and compliance"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (the English PDF linked from nca.gov.sa/en/regulatory-documents/controls-list/otcc/, page last updated 29 Oct 2025) on 29 Dec 2026 for the W7c manufacturing overlay of Well-Architected IQ (W7-DESIGN U7). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-347",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "OTCC-1:2022 2-2-1-7 and 2-4-1: remote access to OT/ICS networks is restricted and enabled only when justified, after a risk assessment, through a trusted multi-factor authenticated and encrypted channel, for a defined period with limited privilege, and monitored and recorded. The OT/ICS environment is segmented from other networks; direct communication between the corporate zone and OT/ICS zones is prevented, with required connections through a hardened jump host in a DMZ, proxies for machine-to-machine traffic and dedicated gateways.",
+      "source": {
+        "url": "https://nca.gov.sa/otcc_en.pdf",
+        "title": "National Cybersecurity Authority, Operational Technology Cybersecurity Controls (OTCC-1:2022)",
+        "publisher": "National Cybersecurity Authority",
+        "article": "2-2-1-7; 2-4-1-1, 2-4-1-9 to 2-4-1-12"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (the English PDF linked from nca.gov.sa/en/regulatory-documents/controls-list/otcc/, page last updated 29 Oct 2025) on 29 Dec 2026 for the W7c manufacturing overlay of Well-Architected IQ (W7-DESIGN U7). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-348",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "SA",
+      "statement": "OTCC-1:2022 2-8-1: backups of all OT/ICS assets are stored in centralised and offline locations, include critical configuration and engineering files, run periodically according to each asset's classification and risk, and are protected in access, storage and transfer against damage, change or unauthorised access.",
+      "source": {
+        "url": "https://nca.gov.sa/otcc_en.pdf",
+        "title": "National Cybersecurity Authority, Operational Technology Cybersecurity Controls (OTCC-1:2022)",
+        "publisher": "National Cybersecurity Authority",
+        "article": "2-8-1-1 to 2-8-1-4"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (the English PDF linked from nca.gov.sa/en/regulatory-documents/controls-list/otcc/, page last updated 29 Oct 2025) on 29 Dec 2026 for the W7c manufacturing overlay of Well-Architected IQ (W7-DESIGN U7). Paraphrased; counsel review pending before external use (T10, U13)."
     }
   ]
 }
