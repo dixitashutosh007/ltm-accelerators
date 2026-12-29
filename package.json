@@ -72,7 +72,7 @@
     "aws-cdk-lib": "^2.279.0",
     "chart.js": "4.6.1",
     "constructs": "^10.4.0",
-    "html2pdf.js": "0.10.1",
+    "html2pdf.js": "0.14.0",
     "jspdf": "2.5.1",
     "jspdf-autotable": "3.8.2",
     "pdfjs-dist": "5.7.284",
