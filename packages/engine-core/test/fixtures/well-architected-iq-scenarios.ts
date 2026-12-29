@@ -1,5 +1,5 @@
 /**
- * Well-Architected IQ reference scenarios WS1-WS29 (WS25-WS29: the BFSI overlay, W5c) (W2 design, calibration and scenario review), shared by the engine
+ * Well-Architected IQ reference scenarios WS1-WS33 (WS25-WS30: the BFSI overlay, W5c; WS31-WS33: the healthcare overlay, W7b) (W2 design, calibration and scenario review), shared by the engine
  * tests (golden outputs) and the W4 report tests.
  */
 import { QUESTION, questionPlan, type Answer, type WaiqInput, type WaiqSetup } from '../../src/accelerators/well-architected-iq';
@@ -37,6 +37,13 @@ export const BFSI_SCENARIOS: Record<string, WaiqInput> = {
   'WS30 EU bank, penetration testing and incident reporting at level 1': build(
     { ...BANK, industry: 'bfsi', regions: ['eu'], bfsi: { entityTypes: ['bank'], supervisors: ['ecb_nca'], cardData: 'no', doraScope: 'full' } },
     qid => at(qid, qid === 'BFSI-03-Q1' || qid === 'BFSI-05-Q1' ? 1 : 3))
+};
+
+/** W7b reference scenarios for the healthcare overlay (W7-DESIGN U6): a US hospital, an EU pharmaceutical firm and a UK provider with NHS data. */
+export const HEALTHCARE_SCENARIOS: Record<string, WaiqInput> = {
+  'WS31 US hospital, HIPAA covered entity': cycle({ ...BANK, industry: 'healthcare', regions: ['us'], healthcare: { entityTypes: ['provider'], hipaaRole: 'covered' } }),
+  'WS32 EU pharmaceutical manufacturer, NIS2 size not answered': cycle({ ...BANK, clouds: ['aws', 'azure'], industry: 'healthcare', regions: ['eu'], healthcare: { entityTypes: ['lifeSciences'] } }),
+  'WS33 UK provider with NHS patient data, executive brief': cycle({ ...BANK, mode: 'executive', industry: 'healthcare', regions: ['uk'], healthcare: { entityTypes: ['provider'], nhsData: 'yes' } })
 };
 
 export const MIXED = [2, 3, 1, 4, 0, 2, 3, 2];
@@ -120,6 +127,7 @@ export const SCENARIOS: Record<string, WaiqInput> = {
       'COST-05-Q1': at(qid, 0), 'COST-06-Q1': at(qid, 1), 'COST-07-Q1': at(qid, 3), 'COST-08-Q1': at(qid, 1), 'COST-09-Q1': at(qid, 1),
       'SUS-01-Q1': at(qid, 0), 'SUS-02-Q1': at(qid, 1), 'SUS-03-Q1': at(qid, 1), 'SUS-04-Q1': at(qid, 0), 'SUS-05-Q1': at(qid, 0), 'AIR-08-Q1': at(qid, 0)
     } as Record<string, Answer>)[qid] ?? at(qid, 2))),
-  ...BFSI_SCENARIOS
+  ...BFSI_SCENARIOS,
+  ...HEALTHCARE_SCENARIOS
 };
 

@@ -156,6 +156,39 @@ test('W5b BFSI overlay: the set-up asks entity type, supervisors and card data; 
   expect(world.pageErrors).toEqual([]);
 });
 
+test('W7b healthcare overlay: the set-up asks the organisation type and the HIPAA role, shown only for the US; the overlay is applied on the server', async ({ page, world }) => {
+  test.setTimeout(60_000);
+  await page.goto('/well-architected-iq');
+  await page.getByLabel('Client organisation').fill('Example Hospital');
+  await page.getByRole('radio', { name: 'Executive' }).check();
+  await page.getByRole('checkbox', { name: 'AWS' }).check();
+  await expect(page.locator('#healthcare-setup')).toBeHidden();
+  await page.getByLabel('Industry').selectOption('healthcare');
+  await expect(page.locator('#healthcare-setup')).toBeVisible();
+  await expect(page.locator('#bfsi-setup')).toBeHidden();
+  await expect(page.getByText('United States: is the organisation a HIPAA covered entity')).toBeHidden();
+  await page.getByRole('checkbox', { name: 'United States' }).check();
+  await expect(page.getByText('United States: is the organisation a HIPAA covered entity')).toBeVisible();
+  await expect(page.getByText('United Kingdom: does the organisation have access to NHS patient data')).toBeHidden();
+  await page.getByRole('checkbox', { name: 'Healthcare provider (hospital, clinic, care provider)' }).check();
+  await page.getByRole('radio', { name: 'Covered entity' }).check();
+  await axe(page, 'set-up with healthcare');
+  await page.getByRole('button', { name: 'Start assessment' }).click();
+  await expect(page.locator('#step-h')).toBeFocused();
+  await answerAll(page);
+  await score(page);
+  const sent = scored.at(-1)!;
+  expect(sent.status).toBe(200);
+  expect(sent.body.setup).toMatchObject({ industry: 'healthcare', regions: ['us'], healthcare: { entityTypes: ['provider'], hipaaRole: 'covered' } });
+  expect(sent.body.setup.bfsi).toBeUndefined();
+  const plan = questionPlan(sent.body.setup).questions.map(q => q.id);
+  expect(plan).toEqual(expect.arrayContaining(['HC-01-Q1', 'HC-02-Q1', 'HC-04-Q1']));
+  expect(sent.data.overlay).toMatchObject({ id: 'healthcare', applied: true, markets: ['us'] });
+  await expect(page.getByText(/Overlay applied: .*HIPAA/)).toBeVisible();
+  await axe(page, 'result with healthcare');
+  expect(world.pageErrors).toEqual([]);
+});
+
 test('workshop: the REL-04 follow-up appears after option o2 and raises the recovery capability gap', async ({ page }) => {
   test.setTimeout(60_000);
   await setUp(page, { mode: 'workshop', clouds: ['AWS'] });

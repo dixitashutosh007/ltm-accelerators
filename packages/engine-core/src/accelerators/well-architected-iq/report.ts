@@ -24,7 +24,7 @@ import { clientView } from './client-view';
 import { catalogue } from './catalogue';
 import { WAIQ_OFFERINGS, WAIQ_PLAYBOOK, WAIQ_DELIVERY, playbookControl } from './delivery';
 import { planId, fullFixStart, type PlanItem } from './plan';
-import { overlayFor, notWhenExcludes, type OverlayMapping } from './overlay';
+import { OVERLAYS, overlayFor, notWhenExcludes, type OverlayMapping } from './overlay';
 
 /** The working name in one place, so a rename is one change (H12). */
 export const PRODUCT = 'Well-Architected IQ';
@@ -39,7 +39,7 @@ const OFFERING_CLAIM = 'CLM-WAF-015';
 export const PILOT_MARK = 'Internal pilot – not for issue';
 const N: any = (RULES as any).notices;
 /** Overlay controls (W5), named like catalogue controls in the report. */
-const OVERLAY_CATALOGUE = ['bfsi'].flatMap(i => overlayFor(i)?.controls.map(c => c.control) ?? []);
+const OVERLAY_CATALOGUE = OVERLAYS.flatMap(o => o.controls.map(c => c.control));
 
 export interface WaiqReportOptions {
   client: string;
@@ -71,7 +71,7 @@ const CONTROL = new Map([...catalogue.controls, ...OVERLAY_CATALOGUE].map(x => [
 const inSentence = (t: string) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 const TITLE = new Map([...catalogue.controls, ...OVERLAY_CATALOGUE].map(x => [x.id, inSentence(x.title)]));
 /** Client text: bracketed codes go; a bare control ID that is part of the sentence becomes the control's name. */
-const clientText = (t: string) => String(t ?? '').replace(CODES, '').replace(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR|BFSI)-\d{2}\b/g, id => TITLE.get(id) ?? 'another control');
+const clientText = (t: string) => String(t ?? '').replace(CODES, '').replace(/\b(?:OPS|SEC|REL|PERF|COST|SUS|AUTO|AIR|BFSI|HC|MFG|RCG|ME)-\d{2}\b/g, id => TITLE.get(id) ?? 'another control');
 const eng = (c: Ctx, t: string) => (c.client ? clientText(t) : String(t ?? ''));
 /** A control's name for works-well lines and appendices: the catalogue title. */
 const label = (c: Ctx, f: { control?: string; id?: string; title: string }) => (c.client ? f.title : `${f.title} (${f.control ?? f.id})`);

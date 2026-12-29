@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "claims": [
     {
       "id": "CLM-SOV-001",
@@ -88,13 +88,13 @@
         "title": "GDPR",
         "article": "Art. 28(2)-(4)"
       },
-      "verification": "P",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-29",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the Official Journal copy (publications.europa.eu, CELEX) on 29 Dec 2026 for the W7b healthcare overlay: GDPR Art. 28 text confirms the statement; raised to V."
     },
     {
       "id": "CLM-SOV-005",
@@ -109,13 +109,13 @@
         "title": "GDPR",
         "article": "Art. 30"
       },
-      "verification": "P",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-29",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the Official Journal copy (publications.europa.eu, CELEX) on 29 Dec 2026 for the W7b healthcare overlay: GDPR Art. 30 text confirms the statement; raised to V."
     },
     {
       "id": "CLM-SOV-006",
@@ -130,13 +130,13 @@
         "title": "GDPR",
         "article": "Art. 32(1)(a)"
       },
-      "verification": "P",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-29",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the Official Journal copy (publications.europa.eu, CELEX) on 29 Dec 2026 for the W7b healthcare overlay: GDPR Art. 32 text confirms the statement; raised to V."
     },
     {
       "id": "CLM-SOV-007",
@@ -695,13 +695,13 @@
         "title": "NIS2",
         "article": "Art. 21(2)(d), (h)"
       },
-      "verification": "P",
-      "checkedOn": "2026-10-14",
+      "verification": "V",
+      "checkedOn": "2026-12-29",
       "clientVisible": true,
       "owner": "sovereignty-compliance-lead (agent); approver: product owner",
-      "lastReviewed": "2026-10-14",
-      "nextReview": "2027-10-14",
-      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text."
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Direct fetches of official sites (EUR-Lex, legislation.gov.uk, eCFR, regulators) are blocked from this environment; checked through web-search results that quote or link the official text. Re-read at the Official Journal copy (publications.europa.eu, CELEX) on 29 Dec 2026 for the W7b healthcare overlay: NIS2 Art. 21(2) text confirms the statement; raised to V."
     },
     {
       "id": "CLM-SOV-031",
@@ -26482,6 +26482,328 @@
         "found": [],
         "outcome": "none"
       }
+    },
+    {
+      "id": "CLM-SOV-325",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "HIPAA Security Rule, 45 CFR 164.306: covered entities and business associates protect the confidentiality, integrity and availability of the electronic protected health information they create, receive, maintain or transmit. An implementation specification marked Required must be implemented; one marked Addressable must be assessed as to whether it is reasonable and appropriate, and implemented or an equivalent measure documented (164.306(d)).",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/xml/CFR-2025-title45-vol2-part164.xml",
+        "title": "45 CFR Part 164 (Security and Privacy), Code of Federal Regulations, revised as of 1 October 2025",
+        "article": "164.306(a), (d)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 October 2025, compared with the 2024 edition: the cited sections are unchanged) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-326",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "HIPAA Security Rule, 45 CFR 164.308(a)(1): the security management process requires an accurate and thorough risk analysis of electronic protected health information, risk management to a reasonable and appropriate level, and regular review of information system activity such as audit logs and access reports (all Required).",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/xml/CFR-2025-title45-vol2-part164.xml",
+        "title": "45 CFR Part 164 (Security and Privacy), Code of Federal Regulations, revised as of 1 October 2025",
+        "article": "164.308(a)(1)(ii)(A), (B), (D)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 October 2025, compared with the 2024 edition: the cited sections are unchanged) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-327",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "HIPAA Security Rule, 45 CFR 164.308(a)(7): the contingency plan requires a data backup plan with retrievable exact copies, a disaster recovery plan to restore any loss of data, and an emergency mode operation plan (all Required); periodic testing and revision of the plans, and an analysis of the criticality of applications and data, are Addressable.",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/xml/CFR-2025-title45-vol2-part164.xml",
+        "title": "45 CFR Part 164 (Security and Privacy), Code of Federal Regulations, revised as of 1 October 2025",
+        "article": "164.308(a)(7)(ii)(A)-(E)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 October 2025, compared with the 2024 edition: the cited sections are unchanged) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-328",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "HIPAA Security Rule, 45 CFR 164.312: access control requires unique user identification and an emergency access procedure (Required), with automatic logoff and encryption of stored electronic protected health information Addressable; audit controls must record and examine activity in systems holding it (164.312(b)); person or entity authentication is required (164.312(d)); transmission security, including encryption in transit, is Addressable (164.312(e)).",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/xml/CFR-2025-title45-vol2-part164.xml",
+        "title": "45 CFR Part 164 (Security and Privacy), Code of Federal Regulations, revised as of 1 October 2025",
+        "article": "164.312(a)-(e)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 October 2025, compared with the 2024 edition: the cited sections are unchanged) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-329",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "HIPAA Security Rule, 45 CFR 164.308(b) and 164.314(a): a covered entity may let a business associate, and a business associate a subcontractor, handle electronic protected health information only under a written contract or other arrangement in which the recipient agrees to the Security Rule's requirements and to report security incidents, including breaches of unsecured protected health information.",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/xml/CFR-2025-title45-vol2-part164.xml",
+        "title": "45 CFR Part 164 (Security and Privacy), Code of Federal Regulations, revised as of 1 October 2025",
+        "article": "164.308(b), 164.314(a)(2)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 October 2025, compared with the 2024 edition: the cited sections are unchanged) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-330",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "HIPAA Breach Notification Rule: a covered entity notifies affected individuals without unreasonable delay and no later than 60 calendar days after discovering a breach of unsecured protected health information (45 CFR 164.404(b)); a business associate notifies the covered entity within the same limit (164.410(b)). A breach counts as discovered on the first day it is known, or would have been known with reasonable diligence.",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/xml/CFR-2025-title45-vol2-part164.xml",
+        "title": "45 CFR Part 164 (Security and Privacy), Code of Federal Regulations, revised as of 1 October 2025",
+        "article": "164.404(a)(2), (b); 164.410(b)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 October 2025, compared with the 2024 edition: the cited sections are unchanged) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-331",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "US",
+      "statement": "HIPAA Security Rule, 45 CFR 164.316(b)(2)(i): the policies, procedures and records the Security Rule requires are retained for six years from their creation or the date they were last in effect, whichever is later.",
+      "source": {
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/xml/CFR-2025-title45-vol2-part164.xml",
+        "title": "45 CFR Part 164 (Security and Privacy), Code of Federal Regulations, revised as of 1 October 2025",
+        "article": "164.316(b)(2)(i)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (govinfo.gov, CFR annual edition revised as of 1 October 2025, compared with the 2024 edition: the cited sections are unchanged) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-332",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "date",
+      "jurisdiction": "US",
+      "statement": "HHS proposed amendments to the HIPAA Security Rule on 6 January 2025 (Federal Register document 2024-30983, 'HIPAA Security Rule To Strengthen the Cybersecurity of Electronic Protected Health Information'). The Federal Register lists no final rule on it as of 29 December 2026; the proposals are not in force, and the current rule is the text in 45 CFR 164.302-318.",
+      "source": {
+        "url": "https://www.federalregister.gov/documents/2025/01/06/2024-30983/hipaa-security-rule-to-strengthen-the-cybersecurity-of-electronic-protected-health-information",
+        "title": "Federal Register, HIPAA Security Rule To Strengthen the Cybersecurity of Electronic Protected Health Information (proposed rule)",
+        "publisher": "Office of the Federal Register",
+        "article": "Document 2024-30983"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-03-29",
+      "notes": "Status read through the Federal Register API (documents by HHS matching 'HIPAA Security Rule', newest first) on 29 Dec 2026 for the W7b healthcare overlay: the proposed rule appears with no later final rule. Volatile: a final rule would change the healthcare overlay's US mappings. Counsel review pending (T10, U13).",
+      "volatile": true
+    },
+    {
+      "id": "CLM-SOV-333",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "GDPR Art. 9(1) prohibits processing data concerning health and other special categories unless an Art. 9(2) condition applies, such as (h) medical diagnosis and the provision or management of health or social care, under Union or Member State law or a contract with a health professional and subject to the professional-secrecy safeguards in Art. 9(3). Art. 4(15) defines data concerning health as personal data on a person's physical or mental health, including the provision of health care services, that reveal their health status.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+        "title": "Regulation (EU) 2016/679 (GDPR)",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32016R0679"
+        ],
+        "article": "Art. 4(15), 9(1)-(3)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (Official Journal copy, publications.europa.eu, CELEX 32016R0679) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-334",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "GDPR Art. 35: a controller carries out a data protection impact assessment before processing likely to result in a high risk; Art. 35(3)(b) requires one in particular for processing on a large scale of special categories of data under Art. 9(1), such as health data.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+        "title": "Regulation (EU) 2016/679 (GDPR)",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32016R0679"
+        ],
+        "article": "Art. 35(1), 35(3)(b)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (Official Journal copy, publications.europa.eu, CELEX 32016R0679) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-335",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "threshold",
+      "jurisdiction": "EU",
+      "statement": "NIS2 Annex I, sector 5 (Health): healthcare providers as defined in Directive 2011/24/EU, EU reference laboratories, entities carrying out research and development of medicinal products, entities manufacturing basic pharmaceutical products and preparations (NACE C21), and manufacturers of medical devices on the public health emergency critical devices list.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
+        "title": "Directive (EU) 2022/2555 (NIS2)",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32022L2555"
+        ],
+        "article": "Annex I, point 5"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (Official Journal copy, publications.europa.eu, CELEX 32022L2555) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-336",
+      "accelerators": [
+        "well-architected-iq",
+        "sovereign-iq"
+      ],
+      "kind": "obligation",
+      "jurisdiction": "EU",
+      "statement": "NIS2 Art. 21(2): cybersecurity risk-management measures follow an all-hazards approach and include at least policies on risk analysis and information system security; incident handling; business continuity, such as backup management and disaster recovery, and crisis management; supply chain security; security in acquisition, development and maintenance, including vulnerability handling; assessing the effectiveness of the measures; cyber hygiene and training; cryptography and, where appropriate, encryption; human resources security, access control and asset management; and multi-factor or continuous authentication where appropriate.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
+        "title": "Directive (EU) 2022/2555 (NIS2)",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32022L2555"
+        ],
+        "article": "Art. 21(2)(a)-(j)"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (Official Journal copy, publications.europa.eu, CELEX 32022L2555) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-337",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "date",
+      "jurisdiction": "EU",
+      "statement": "The European Health Data Space Regulation, Regulation (EU) 2025/327, applies from 26 March 2027 (Art. 105), with its rules on priority categories of electronic health data and electronic health record systems applying in stages from 26 March 2029 and 26 March 2031.",
+      "source": {
+        "url": "https://eur-lex.europa.eu/eli/reg/2025/327/oj",
+        "title": "Regulation (EU) 2025/327 (European Health Data Space), OJ L, 5.3.2025",
+        "publisher": "Official Journal of the European Union",
+        "secondaryUrls": [
+          "https://publications.europa.eu/resource/celex/32025R0327"
+        ],
+        "article": "Art. 105"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-12-29",
+      "notes": "Read at the official text (Official Journal copy, publications.europa.eu, CELEX 32025R0327) on 29 Dec 2026 for the W7b healthcare overlay of Well-Architected IQ (W7-DESIGN U6). Paraphrased; counsel review pending before external use (T10, U13)."
+    },
+    {
+      "id": "CLM-SOV-338",
+      "accelerators": [
+        "well-architected-iq"
+      ],
+      "kind": "framework",
+      "jurisdiction": "UK",
+      "statement": "The NHS Data Security and Protection Toolkit (DSPT) is an online self-assessment of cyber security, data protection and information governance. All organisations that have access to NHS patient data and systems must use it to provide assurance that appropriate data security measures are in place. Organisations completing the version aligned to the NCSC Cyber Assessment Framework publish an interim assessment and improvement plan by 31 December 2026.",
+      "source": {
+        "url": "https://www.dsptoolkit.nhs.uk/",
+        "title": "NHS England, Data Security and Protection Toolkit",
+        "publisher": "NHS England",
+        "article": "Home page; About the toolkit"
+      },
+      "verification": "V",
+      "checkedOn": "2026-12-29",
+      "clientVisible": true,
+      "owner": "sovereignty-compliance-lead (agent); approver: product owner",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-03-29",
+      "notes": "Read at dsptoolkit.nhs.uk (home and About pages) on 29 Dec 2026 for the W7b healthcare overlay. The toolkit's assertions and the CAF-aligned profiles were not read one by one (served to a script-running browser), so it is mapped at the level of the toolkit, not by assertion. A contractual and assurance standard, not a statute: it never raises severity (U5). Volatile: the publication deadline and the CAF-aligned version change yearly. Counsel review pending (T10, U13).",
+      "volatile": true
     }
   ]
 }
