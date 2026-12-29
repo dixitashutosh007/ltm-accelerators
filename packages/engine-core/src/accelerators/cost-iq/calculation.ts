@@ -29,6 +29,7 @@ import { evaluateNonCloud, parseNonCloudEvidence, type NonCloudResult } from './
 import { COST_IQ_SUMMARY_SCHEMA, type CostIqSummary } from '../finops-iq/v3/cost-iq-summary';
 import type { IndicativeResult } from './indicative';
 import { reconciledFor } from './reconciliation';
+import { evaluateBusinessCase, type BusinessCase, type CaseStep } from './business-case';
 import type { CostIqComponentVersions, CostIqRelease } from './release.cjs';
 
 export const CALCULATION_SCHEMA = 'cost-iq-calculation/1';
@@ -87,6 +88,8 @@ export interface CostIqCalculation {
     indicative: IndicativeResult;
     nonCloud: NonCloudResult | null;
     finops: CostIqSummary | null;
+    /** E1 (29 Dec 2026): the business case per lever. Absent on revisions made before it existed; the report then shows none. */
+    businessCase?: BusinessCase;
   };
   /** SHA-256 of everything above, in a stable key order. */
   digest: string;
@@ -160,7 +163,21 @@ export function buildCalculation(record: CalculationRecord, ctx: {
   const recommended = new Set<string>((Array.isArray(raw.recommendations) ? raw.recommendations : []).map((r: any) => String(r.id)));
   const indicative = indicativeFor({ result, answers, selectedAreas: [], scope: { shown: 0, answered: 0 }, assessmentDate: '', currency: currency ?? undefined, finops, nonCloud });
   // WP2.2 (B-2): a sizing that does not reconcile is not stored; the completion or revision fails instead (fail closed).
-  reconciledFor(indicative, result.findings, (inputs as any).evidence.confidence);
+  const reconciliation = reconciledFor(indicative, result.findings, (inputs as any).evidence.confidence);
+  const delivered = deliveryContext(recommended, result.findings.map(f => f.id), finops);
+  // E1: the first recommended step that addresses each finding, with the effort of its workstreams, as this calculation records it.
+  const stepFor = (fid: string): CaseStep | null => {
+    const f = result.findings.find(x => x.id === fid);
+    for (const id of (f?.recommendationIds ?? []).filter(r => recommended.has(r))) {
+      const pk: any = delivered.resolved[id] ?? delivered.packages.find((x: any) => x.recommendationId === id);
+      if (!pk || !Array.isArray(pk.workstreams)) continue;
+      const effort = (pk.workstreams as any[]).reduce<[number, number]>((s, w) => [s[0] + w.effortFteWeeks[0], s[1] + w.effortFteWeeks[1]], [0, 0]);
+      return { recommendationId: id, offeringType: pk.offeringType, effortFteWeeks: [Math.round(effort[0] * 10) / 10, Math.round(effort[1] * 10) / 10] };
+    }
+    return null;
+  };
+  const rate = evidence?.ok && evidence.value.internalRatePerFteMonth ? { perFteMonth: evidence.value.internalRatePerFteMonth, currency: evidence.value.currency } : null;
+  const businessCase = evaluateBusinessCase(indicative, reconciliation, stepFor, rate);
   const body: Omit<CostIqCalculation, 'digest'> = {
     schema: CALCULATION_SCHEMA, assessmentId: record.assessmentId, revision: ctx.revision, previousRevision: ctx.previousRevision,
     basis: ctx.basis, reason: ctx.reason, createdAt: ctx.createdAt, createdBy: ctx.createdBy,
@@ -177,11 +194,11 @@ export function buildCalculation(record: CalculationRecord, ctx: {
       references: { version: (references as any).version, spendToRevenue: (references as any).spendToRevenue },
       benchmark: spendShareOfRevenue(answers),
       plausibility: plausibilityChecks(answers),
-      delivery: deliveryContext(recommended, result.findings.map(f => f.id), finops)
+      delivery: delivered
     })),
     calculation: JSON.parse(JSON.stringify({
       findings: result.findings.map(f => ({ id: f.id, consultant: f.consultant ?? {} })),
-      opportunities: result.opportunities, indicative, nonCloud, finops
+      opportunities: result.opportunities, indicative, nonCloud, finops, businessCase
     }))
   };
   return { ...body, digest: contentDigest(body) };
@@ -345,7 +362,8 @@ export function reportInputFromCalculation(record: CalculationRecord, calc: Cost
   });
   const context: CostIqCalculationContext = {
     revision: calc.revision, basis: calc.basis, createdAt: calc.createdAt, versions: calc.versions, completion: calc.completion,
-    indicative: calc.calculation.indicative, parameters: calc.parameters, report: (calc.report ?? null) as CostIqCalculationContext['report']
+    indicative: calc.calculation.indicative, parameters: calc.parameters, report: (calc.report ?? null) as CostIqCalculationContext['report'],
+    businessCase: calc.calculation.businessCase ?? null
   };
   return {
     result: { ...raw, findings, opportunities: calc.calculation.opportunities as CostIqResult['opportunities'] },
