@@ -143,7 +143,9 @@
     if (state.setup.cloudShares) setup.cloudShares = state.setup.cloudShares;
     if (state.setup.industry) setup.industry = state.setup.industry;
     if (state.setup.regions && state.setup.regions.length) setup.regions = state.setup.regions.slice();
-    if (state.setup.bfsi && state.setup.industry === 'bfsi') setup.bfsi = state.setup.bfsi;
+    // W7 U2: an overlay's set-up answers travel under its industry id.
+    var ind = state.setup.industry;
+    if (ind && state.setup[ind] && (schema.overlays || []).some(function (o) { return o.industry === ind; })) setup[ind] = state.setup[ind];
     var body = { setup: setup, answers: out };
     var bundles = Object.keys(state.bundles || {}).filter(function (c) { return state.setup.clouds.indexOf(c) >= 0; }).map(function (c) { return state.bundles[c]; });
     if (bundles.length) body.bundles = bundles;
@@ -597,27 +599,24 @@
         return h('label', null, h('input', { type: 'radio', name: name, value: k, checked: k === checked }), typeof map[k] === 'string' ? map[k] : map[k].label);
       }));
     };
-    /** The BFSI overlay's set-up answers (W5): asked only for that industry, never scored. */
-    var bfsiSetup = function () {
-      var o = (schema.overlays || []).filter(function (x) { return x.industry === 'bfsi'; })[0];
-      if (!o) return null;
-      var map = function (xs) { var m = {}; xs.forEach(function (x) { m[x.id] = x.label; }); return m; };
-      return h('fieldset', { id: 'bfsi-setup', hidden: true }, h('legend', null, 'Banking, financial services and insurance'),
-        h('p', { class: 'hint small' }, 'Used to choose the regimes. Leave a question blank, or choose Not known, and every regime for the market is applied and marked as assumed.'),
-        h('p', { class: 'small' }, 'Entity type'), checks('bfsiEntity', map(o.setup.entityTypes)),
-        h('p', { class: 'small' }, 'Supervisors'), h('p', { class: 'hint small' }, 'Only the supervisors of the markets ticked above are shown.'),
-        // W5d X16: each supervisor carries its market, so the list follows the markets ticked.
-        h('div', { class: 'choice-row', id: 'bfsi-supervisors' }, o.setup.supervisors.map(function (x) {
-          return h('label', { 'data-market': x.market || '' }, h('input', { type: 'checkbox', name: 'bfsiSupervisor', value: x.id }), x.label);
-        })),
-        bfsiRadios('Card data in the cloud', 'bfsiCard', o.setup.cardData),
-        o.setup.secRegistrant ? bfsiRadios('United States: is the firm an SEC registrant (listed, or files Exchange Act reports)?', 'bfsiSecRegistrant', o.setup.secRegistrant, 'us') : null,
-        o.setup.doraScope ? bfsiRadios('European Union: which DORA framework applies?', 'bfsiDoraScope', o.setup.doraScope, 'eu') : null);
-    };
-    var bfsiRadios = function (label, name, options, market) {
-      return h('div', { 'data-market': market || '' }, h('p', { class: 'small' }, label), h('div', { class: 'choice-row' }, [{ id: '', label: 'Not answered' }].concat(options).map(function (x) {
-        return h('label', null, h('input', { type: 'radio', name: name, value: x.id, checked: x.id === '' }), x.label);
-      })));
+    /** An overlay's own set-up answers (W5, W7 U2): asked only for its industry, never scored. */
+    var overlaySetup = function (o) {
+      var name = function (q) { return 'ov-' + o.industry + '-' + q.id; };
+      return h('fieldset', { id: o.industry + '-setup', 'data-overlay': o.industry, hidden: true }, h('legend', null, o.name),
+        h('p', { class: 'hint small' }, o.setup.intro),
+        o.setup.questions.map(function (q) {
+          if (q.kind === 'multiple') {
+            // W5d X16: a per-market option carries its market, so the list follows the markets ticked.
+            return h('div', null, h('p', { class: 'small' }, q.label), q.hint ? h('p', { class: 'hint small' }, q.hint) : null,
+              h('div', { class: 'choice-row', id: q.perMarket ? o.industry + '-' + q.id : null }, q.options.map(function (x) {
+                return h('label', { 'data-market': q.perMarket ? (x.market || '') : '' }, h('input', { type: 'checkbox', name: name(q), value: x.id }), x.label);
+              })));
+          }
+          return h('div', { 'data-market': q.market || '' }, h('p', { class: 'small' }, q.label), q.hint ? h('p', { class: 'hint small' }, q.hint) : null,
+            h('div', { class: 'choice-row' }, [{ id: '', label: 'Not answered' }].concat(q.options).map(function (x) {
+              return h('label', null, h('input', { type: 'radio', name: name(q), value: x.id, checked: x.id === '' }), x.label);
+            })));
+        }));
     };
     var checks = function (name, map) {
       return h('div', { class: 'choice-row' }, Object.keys(map).map(function (k) { return h('label', null, h('input', { type: 'checkbox', name: name, value: k }), map[k]); }));
@@ -641,18 +640,20 @@
           return h('label', { title: o.effect }, h('input', { type: 'radio', name: 'aiUse', value: o.id, checked: o.id === 'production' }), o.label);
         }))),
       h('div', { class: 'field' }, h('label', { for: 'industry' }, 'Industry'),
-        h('p', { class: 'hint' }, 'Banking, financial services and insurance applies an overlay in the EU, the UK, the US and Saudi Arabia (draft). Other industries are recorded only.'),
-        h('select', { id: 'industry', name: 'industry', onchange: function (e) { var b = document.getElementById('bfsi-setup'); if (b) b.hidden = e.target.value !== 'bfsi'; } },
+        h('p', { class: 'hint' }, overlayHint()),
+        h('select', { id: 'industry', name: 'industry', onchange: function (e) {
+          Array.prototype.forEach.call(form.querySelectorAll('fieldset[data-overlay]'), function (f) { f.hidden = f.getAttribute('data-overlay') !== e.target.value; });
+        } },
           h('option', { value: '' }, 'Not recorded'), Object.keys(INDUSTRY).map(function (k) { return h('option', { value: k }, INDUSTRY[k]); }))),
-      h('fieldset', { onchange: function () { syncBfsiMarkets(form); } }, h('legend', null, 'Markets'), checks('regions', REGION)),
-      bfsiSetup(),
+      h('fieldset', { onchange: function () { syncOverlayMarkets(form); } }, h('legend', null, 'Markets'), checks('regions', REGION)),
+      (schema.overlays || []).map(overlaySetup),
       h('div', { id: 'setup-errors' }),
       h('div', { class: 'actions' },
         h('button', { type: 'submit', class: 'btn primary' }, 'Start assessment'),
         h('label', { class: 'btn', for: 'load-file' }, 'Load from file'),
         h('input', { type: 'file', id: 'load-file', accept: 'application/json,.json', class: 'visually-hidden', onchange: loadFile }))
     ]);
-    syncBfsiMarkets(form);
+    syncOverlayMarkets(form);
     append(app, [
       h('h1', { id: 'setup-h', tabindex: '-1' }, 'Well-Architected IQ'),
       h('p', { class: 'muted' }, 'Cloud posture review across AWS, Microsoft Azure, Google Cloud and Oracle Cloud: eight pillars, scored 0 to 4 with a separate confidence rating. Catalogue ' + schema.catalogueVersion + ' (' + schema.catalogueStatus + ').'),
@@ -688,7 +689,7 @@
       preparedBy: String(fd.get('preparedBy') || '').trim(),
       reviewedBy: String(fd.get('reviewedBy') || '').trim(),
       logo: null,
-      setup: { mode: fd.get('mode'), scope: fd.get('scope'), clouds: clouds, aiUse: fd.get('aiUse'), cloudShares: shares, industry: fd.get('industry') || null, regions: fd.getAll('regions'), bfsi: bfsiOf(fd) },
+      setup: overlayAnswers(fd, { mode: fd.get('mode'), scope: fd.get('scope'), clouds: clouds, aiUse: fd.get('aiUse'), cloudShares: shares, industry: fd.get('industry') || null, regions: fd.getAll('regions') }),
       answers: {}, step: null, result: null, view: 'consultant', errors: null
     };
     state.step = pillarsAsked()[0].id;
@@ -696,24 +697,38 @@
     announce('Assessment started: ' + asked().length + ' questions.');
   }
 
-  /** The BFSI set-up answers from the form; empty answers are left out (the server applies every regime and says so). */
-  function bfsiOf(fd) {
-    if (fd.get('industry') !== 'bfsi') return null;
-    var sup = fd.getAll('bfsiSupervisor');
-    if (sup.indexOf('unknown') >= 0) sup = ['unknown'];
-    var b = {};
-    if (fd.getAll('bfsiEntity').length) b.entityTypes = fd.getAll('bfsiEntity');
-    if (sup.length) b.supervisors = sup;
-    if (fd.get('bfsiCard')) b.cardData = fd.get('bfsiCard');
-    if (fd.get('bfsiSecRegistrant')) b.secRegistrant = fd.get('bfsiSecRegistrant');
-    if (fd.get('bfsiDoraScope')) b.doraScope = fd.get('bfsiDoraScope');
-    return b;
+  /** Which overlays apply where, for the industry hint (W7 U2). */
+  function overlayHint() {
+    var SHORT = { eu: 'the EU', uk: 'the UK', us: 'the US', sa: 'Saudi Arabia', ae: 'the UAE', qa: 'Qatar' };
+    var parts = (schema.overlays || []).map(function (o) {
+      var r = o.assessedRegions.map(function (m) { return SHORT[m] || m; });
+      var where = r.length > 1 ? r.slice(0, -1).join(', ') + ' and ' + r[r.length - 1] : r.join('');
+      return o.name + ' applies an overlay in ' + where + ' (' + o.status + ').';
+    });
+    return parts.concat(['Other industries are recorded only.']).join(' ');
   }
 
-  /** Shows the BFSI supervisors and questions of the ticked markets only; a hidden answer is cleared (W5d X16). */
-  function syncBfsiMarkets(form) {
+  /** The chosen industry's overlay answers from the form, under its id; empty answers are left out (the server applies every regime and says so). */
+  function overlayAnswers(fd, setup) {
+    var o = (schema.overlays || []).filter(function (x) { return x.industry === setup.industry; })[0];
+    if (!o) return setup;
+    var b = {};
+    o.setup.questions.forEach(function (q) {
+      var n = 'ov-' + o.industry + '-' + q.id;
+      if (q.kind === 'multiple') {
+        var v = fd.getAll(n);
+        if (q.perMarket && v.indexOf('unknown') >= 0) v = ['unknown'];
+        if (v.length) b[q.id] = v;
+      } else if (fd.get(n)) b[q.id] = fd.get(n);
+    });
+    setup[o.industry] = b;
+    return setup;
+  }
+
+  /** Shows an overlay's per-market options and questions for the ticked markets only; a hidden answer is cleared (W5d X16). */
+  function syncOverlayMarkets(form) {
     var ticked = Array.prototype.map.call(form.querySelectorAll('input[name="regions"]:checked'), function (x) { return x.value; });
-    Array.prototype.forEach.call(form.querySelectorAll('#bfsi-setup [data-market]'), function (el) {
+    Array.prototype.forEach.call(form.querySelectorAll('fieldset[data-overlay] [data-market]'), function (el) {
       var m = el.getAttribute('data-market');
       var show = !m || m === 'all' || ticked.indexOf(m) >= 0;
       el.hidden = !show;

@@ -17,7 +17,7 @@ import {
   type WaiqInput, type WaiqSetup, type AnswerCore, type Cloud
 } from './evaluate';
 import { checkBundle, readCloudData, type Bundle, type ConnectorKey } from './collector';
-import { BFSI, UNKNOWN_SUPERVISOR } from './overlay';
+import { OVERLAYS, UNKNOWN_SUPERVISOR, type Overlay } from './overlay';
 
 export type WaiqParseResult = { ok: true; value: WaiqInput } | { ok: false; errors: string[] };
 
@@ -36,7 +36,7 @@ function checkKeys(o: Record<string, any>, allowed: string[], path: string, erro
 function checkSetup(s: unknown, errors: string[]): s is WaiqSetup {
   if (!isObject(s)) { errors.push('setup: expected an object with mode, scope, clouds and aiUse'); return false; }
   const before = errors.length;
-  checkKeys(s, ['mode', 'scope', 'clouds', 'cloudShares', 'aiUse', 'industry', 'regions', 'bfsi'], 'setup', errors);
+  checkKeys(s, ['mode', 'scope', 'clouds', 'cloudShares', 'aiUse', 'industry', 'regions', ...OVERLAYS.map(o => o.industry)], 'setup', errors);
   if (!MODES.includes(s.mode)) errors.push(`setup.mode: expected one of ${list(MODES)}`);
   if (!SCOPES.includes(s.scope)) errors.push(`setup.scope: expected one of ${list(SCOPES)}`);
   if (!AI_USES.includes(s.aiUse)) errors.push(`setup.aiUse: expected one of ${list(AI_USES)}`);
@@ -55,26 +55,25 @@ function checkSetup(s: unknown, errors: string[]): s is WaiqSetup {
   if (s.regions !== undefined && !(Array.isArray(s.regions) && s.regions.every((r: any) => (REGIONS as readonly string[]).includes(r)) && new Set(s.regions).size === s.regions.length)) {
     errors.push(`setup.regions: expected a list without repeats from ${list(REGIONS)}`);
   }
-  if (s.bfsi !== undefined) checkOverlaySetup(s, errors);
+  for (const o of OVERLAYS) if (s[o.industry] !== undefined) checkOverlaySetup(o, s, errors);
   return errors.length === before;
 }
 
-/** The BFSI overlay's set-up answers (W5-DESIGN section 5): asked only for the industry, never scored. */
-function checkOverlaySetup(s: Record<string, any>, errors: string[]) {
-  const b = s.bfsi;
-  if (s.industry !== BFSI.industry) { errors.push('setup.bfsi: given only when industry is bfsi'); return; }
-  if (!isObject(b)) { errors.push('setup.bfsi: expected an object with entityTypes, supervisors, cardData, secRegistrant and doraScope'); return; }
-  checkKeys(b, ['entityTypes', 'supervisors', 'cardData', 'secRegistrant', 'doraScope'], 'setup.bfsi', errors);
-  const ids = (xs: Array<{ id: string }>) => xs.map(x => x.id);
-  const listOf = (v: unknown, allowed: string[], path: string) => {
-    if (v === undefined) return;
+/** An overlay's own set-up answers (W5-DESIGN section 5, W7 U2): given only for its industry, never scored. */
+function checkOverlaySetup(o: Overlay, s: Record<string, any>, errors: string[]) {
+  const id = o.industry, b = s[id], at = `setup.${id}`;
+  if (s.industry !== id) { errors.push(`${at}: given only when industry is ${id}`); return; }
+  const qs = o.setup.questions;
+  if (!isObject(b)) { errors.push(`${at}: expected an object with ${list(qs.map(q => q.id))}`); return; }
+  checkKeys(b, qs.map(q => q.id), at, errors);
+  for (const q of qs) {
+    const v = b[q.id], path = `${at}.${q.id}`;
+    if (v === undefined) continue;
+    const allowed = [...q.options.map(x => x.id), ...(q.perMarket ? [UNKNOWN_SUPERVISOR] : [])];
+    if (q.kind === 'single') { if (!allowed.includes(v)) errors.push(`${path}: expected one of ${list(allowed)}`); continue; }
     if (!(Array.isArray(v) && v.length > 0 && v.every(x => allowed.includes(x)) && new Set(v).size === v.length)) errors.push(`${path}: expected one or more of ${list(allowed)}, without repeats`);
-  };
-  listOf(b.entityTypes, ids(BFSI.setup.entityTypes), 'setup.bfsi.entityTypes');
-  listOf(b.supervisors, [...ids(BFSI.setup.supervisors), UNKNOWN_SUPERVISOR], 'setup.bfsi.supervisors');
-  if (Array.isArray(b.supervisors) && b.supervisors.includes(UNKNOWN_SUPERVISOR) && b.supervisors.length > 1) errors.push(`setup.bfsi.supervisors: '${UNKNOWN_SUPERVISOR}' stands alone`);
-  for (const k of ['cardData', 'secRegistrant', 'doraScope'] as const)
-    if (b[k] !== undefined && !ids(BFSI.setup[k]).includes(b[k])) errors.push(`setup.bfsi.${k}: expected one of ${list(ids(BFSI.setup[k]))}`);
+    else if (q.perMarket && v.includes(UNKNOWN_SUPERVISOR) && v.length > 1) errors.push(`${path}: '${UNKNOWN_SUPERVISOR}' stands alone`);
+  }
 }
 
 function checkCore(q: any, a: unknown, path: string, errors: string[], allowFollowUps: boolean, allowByCloud: boolean) {

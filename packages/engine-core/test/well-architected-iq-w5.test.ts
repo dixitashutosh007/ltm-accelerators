@@ -55,6 +55,30 @@ describe('W5b overlay file', () => {
     expect(out).toMatch(/target SEC-12 \(EU_DORA\): no mapping cites the clause/);
   });
 
+  it('W7a: checks the overlay\'s own set-up questions and the answers regimes, mappings and targets name (U2)', () => {
+    const controls = new Map(catalogue.controls.map(c => [c.id, { pillar: c.pillar }]));
+    const offerings = new Map(WAIQ_OFFERINGS.offerings.map(o => [o.id, o.type]));
+    const bad = structuredClone(BFSI);
+    bad.regimes.find(r => r.regime === 'UK_PRA_SS2_21')!.appliesWhen = { supervisors: ['sama'], licence: ['x'] };
+    bad.regimes.find(r => r.regime === 'PCI_DSS')!.appliesWhen = { cardData: ['maybe'] };
+    bad.mappings.find(m => m.notWhen)!.notWhen = { doraScope: ['tiny'] };
+    bad.setup.questions.push({ ...bad.setup.questions[0] }, { id: 'region', label: 'x', kind: 'single', market: 'jp', because: '', report: 'x', options: [{ id: 'a', label: 'A' }] });
+    const out = validateOverlay(bad, { controls, baseTarget: targetOf, pillars: catalogue.pillars.map(p => p.id), offerings, regions: REGIONS }).join('\n');
+    expect(out).toMatch(/UK_PRA_SS2_21: supervisors sama belongs to sa, not uk/);
+    expect(out).toMatch(/UK_PRA_SS2_21: appliesWhen names unknown set-up question licence/);
+    expect(out).toMatch(/PCI_DSS: unknown card data in the cloud answer maybe/);
+    expect(out).toMatch(/unknown DORA framework answer tiny/);
+    expect(out).toMatch(/setup\.entityTypes: listed twice/);
+    expect(out).toMatch(/setup\.region: market jp is not an overlay region/);
+  });
+
+  it('W7a: a regime asked only for one market keeps its notWhen answers and reads them from setup.<industry>', () => {
+    const eu = resolveOverlay({ ...base({ industry: 'bfsi', regions: ['eu'] }), bfsi: { entityTypes: ['bank'], supervisors: ['ecb_nca'], cardData: 'no', doraScope: 'simplified' } } as WaiqSetup)!;
+    const full = resolveOverlay({ ...base({ industry: 'bfsi', regions: ['eu'] }), bfsi: { entityTypes: ['bank'], supervisors: ['ecb_nca'], cardData: 'no', doraScope: 'full' } } as WaiqSetup)!;
+    const count = (r: typeof eu) => [...r.mappings.values()].flat().length;
+    expect(count(eu)).toBeLessThan(count(full));
+  });
+
   it('cites only shared-registry records (T1), and the new ones are held for Well-Architected IQ only', () => {
     const reg = new Map(((registry as any).regimes as any[]).map(r => [r.id, r]));
     for (const r of BFSI.regimes.filter(x => x.source === 'registry')) {
@@ -235,7 +259,11 @@ describe('W5b contract, client view and page data', () => {
   it('gives the page the overlay set-up and plans that match the server for every mode and scope', () => {
     const o = (pageSchema() as any).overlays.find((x: any) => x.industry === 'bfsi');
     expect(o.assessedRegions).toEqual(['eu', 'uk', 'us', 'sa']);
-    expect(o.setup.supervisors.at(-1)).toEqual({ id: 'unknown', label: 'Not known', market: 'all' });
+    // W7 U2: the overlay's own questions, in order; the per-market question ends with 'Not known'.
+    expect(o.name).toBe('Banking, financial services and insurance');
+    expect(o.setup.questions.map((q: any) => q.id)).toEqual(['entityTypes', 'supervisors', 'cardData', 'secRegistrant', 'doraScope']);
+    expect(o.setup.questions.find((q: any) => q.id === 'supervisors').options.at(-1)).toEqual({ id: 'unknown', label: 'Not known', market: 'all' });
+    expect(o.setup.questions.filter((q: any) => q.market).map((q: any) => [q.id, q.market])).toEqual([['secRegistrant', 'us'], ['doraScope', 'eu']]);
     for (const mode of ['executive', 'workshop'] as const) for (const scope of ['estate', 'workload'] as const) {
       const server = questionPlan(base({ mode, scope, industry: 'bfsi', regions: ['eu'] })).questions.map(q => q.id).filter(id => id.startsWith('BFSI'));
       expect(o.plans[`${mode}/${scope}`], `${mode}/${scope}`).toEqual(server);

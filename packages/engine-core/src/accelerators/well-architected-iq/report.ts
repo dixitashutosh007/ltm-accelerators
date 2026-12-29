@@ -24,7 +24,7 @@ import { clientView } from './client-view';
 import { catalogue } from './catalogue';
 import { WAIQ_OFFERINGS, WAIQ_PLAYBOOK, WAIQ_DELIVERY, playbookControl } from './delivery';
 import { planId, fullFixStart, type PlanItem } from './plan';
-import { overlayFor, type OverlayMapping } from './overlay';
+import { overlayFor, notWhenExcludes, type OverlayMapping } from './overlay';
 
 /** The working name in one place, so a rename is one change (H12). */
 export const PRODUCT = 'Well-Architected IQ';
@@ -188,7 +188,7 @@ const COVERAGE_NOTICES = ['coverage', 'gcc-not-covered', 'overlays-not-applied',
 
 /* ------------------------------ compliance view ----------------------------- */
 
-const OVERLAY_NAME = (id: string) => (id === 'bfsi' ? 'banking, financial services and insurance' : id);
+const OVERLAY_NAME = (id: string) => { const n = overlayFor(id)?.name; return n ? n.charAt(0).toLowerCase() + n.slice(1) : id; };
 const SEVERITY_POINTS: Record<string, number> = { Critical: 4, High: 3, Medium: 2, Low: 1 };
 const marketName = (m: string) => (m === 'all' ? 'all markets' : REGION_LABELS[m as keyof typeof REGION_LABELS] ?? m);
 const MarketName = (m: string) => inSentenceCap(marketName(m));
@@ -206,8 +206,7 @@ function overlayRows(r: WaiqResult): OverlayMapping[] {
   if (!o) return [];
   const regimes = new Set(r.overlay!.regimes.map(g => g.regime));
   const asked = new Set(r.controls.map(x => x.id));
-  const dora = r.overlay!.setup.doraScope;
-  return o.mappings.filter(m => regimes.has(m.regime) && asked.has(m.control) && !(dora && m.notWhen?.doraScope?.includes(dora)));
+  return o.mappings.filter(m => regimes.has(m.regime) && asked.has(m.control) && !notWhenExcludes(m.notWhen, r.overlay!.setup));
 }
 /** The clauses a finding relates to, as one cell or CSV field. */
 const regulatoryText = (f: Finding | undefined) => uniq((f?.regulatory ?? []).map(x => x.clause)).join('; ');
@@ -250,13 +249,15 @@ function overlayBlocks(c: Ctx): Block[] {
       : !g.sectorWide ? `selected by the set-up answers. ${g.reason}` : `applies to the sector in this market. ${g.reason}`] ) });
   const yesNo: Record<string, string> = { yes: 'yes', no: 'no', unknown: 'not known' };
   const setupMarkets = new Set(ov.markets);
-  const setupText = [
-    ov.setup.entityTypes?.length ? `entity type ${ov.setup.entityTypes.map(e => o.setup.entityTypes.find(x => x.id === e)?.label ?? e).join(', ')}` : 'entity type not given',
-    ov.setup.supervisors?.length ? `supervisors ${ov.setup.supervisors.map(s => (s === 'unknown' ? 'not known' : o.setup.supervisors.find(x => x.id === s)?.label ?? s)).join(', ')}` : 'supervisors not given',
-    `card data in the cloud ${yesNo[ov.setup.cardData ?? ''] ?? 'not given'}`,
-    ...(setupMarkets.has('us') ? [`SEC registrant ${yesNo[ov.setup.secRegistrant ?? ''] ?? 'not given'}`] : []),
-    ...(setupMarkets.has('eu') ? [`DORA framework ${ov.setup.doraScope && ov.setup.doraScope !== 'unknown' ? (o.setup.doraScope.find(x => x.id === ov.setup.doraScope)?.label ?? ov.setup.doraScope).toLowerCase() : 'not given, so the full framework is assumed'}`] : [])
-  ];
+  // W7 U2: each of the overlay's own questions, in its order; a market-specific question only for its market.
+  const setupText = o.setup.questions.filter(q => !q.market || setupMarkets.has(q.market)).map(q => {
+    const a = ov.setup[q.id], notGiven = q.notGiven ?? 'not given';
+    const label = (v: string) => (v === 'unknown' ? 'not known' : q.options.find(x => x.id === v)?.label ?? v);
+    if (q.kind === 'multiple') return Array.isArray(a) && a.length ? `${q.report} ${a.map(label).join(', ')}` : `${q.report} ${notGiven}`;
+    const v = typeof a === 'string' ? a : '';
+    if (q.reportStyle === 'yes-no') return `${q.report} ${yesNo[v] ?? notGiven}`;
+    return `${q.report} ${v && v !== 'unknown' ? label(v).toLowerCase() : notGiven}`;
+  });
   blocks.push({ kind: 'paragraph', style: 'small', segs: [`Set-up answers: ${setupText.join('; ')}.`] });
   if (ov.targets.length) blocks.push({ kind: 'paragraph', style: 'small', segs: ['Raised targets: ', ov.targets.map(t => `${c.client ? TITLE.get(t.control) : `${TITLE.get(t.control)} (${t.control})`} from ${t.from} to ${t.to} (${uniq(t.by.map(b => b.clause)).join('; ')})`).join('; '), '.'] });
   const rows = overlayRows(r);
