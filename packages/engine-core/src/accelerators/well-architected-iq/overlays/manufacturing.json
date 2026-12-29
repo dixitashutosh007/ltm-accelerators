@@ -1,0 +1,960 @@
+{
+  "overlayVersion": "0.1.0",
+  "status": "draft",
+  "statusAsOf": "2026-12-29",
+  "note": "W7c (W7-DESIGN.md, decisions U1-U14 taken under W-D20, 29 Dec 2026). Regimes are records in the shared Sovereign IQ registry (T1), except CMMC, the NCA Operational Technology Cybersecurity Controls and NIST SP 800-82, which are held here. NIS2 and NCA mappings come from the shared regional sections (U3). Mappings say a control helps meet a clause, never that it meets it (principle 3). A 'full' fit means the control's level-3 anchor addresses every element of the cited clause, within the cloud estate assessed (X10). Severity rises only for an answered regime, a binding unconditional clause and a full fit (X5, U5); NIST SP 800-82 and IEC 62443 never raise it. The CRA's product requirements apply from 11 December 2027 and are mapped as not yet binding; its reporting duties apply from 11 September 2026. Draft until counsel's review of the regulatory text (T10, U13).",
+  "industry": "manufacturing",
+  "name": "Manufacturing",
+  "regions": [
+    "us",
+    "eu",
+    "uk",
+    "sa",
+    "ae",
+    "qa"
+  ],
+  "setup": {
+    "intro": "Used to choose the regimes. Leave a question blank, or choose Not known, and every regime it selects is applied and marked as assumed.",
+    "questions": [
+      {
+        "id": "otCloud",
+        "label": "Are plant or operational technology (OT) systems connected to the cloud, directly or through a gateway?",
+        "kind": "single",
+        "because": "whether OT systems are connected to the cloud is not known",
+        "report": "OT connected to the cloud",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      {
+        "id": "digitalProducts",
+        "label": "European Union: does the firm place connected products or software (products with digital elements) on the EU market?",
+        "kind": "single",
+        "market": "eu",
+        "because": "whether the firm places products with digital elements on the EU market is not known",
+        "report": "products with digital elements",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      {
+        "id": "nis2Sector",
+        "label": "European Union: does the firm manufacture in a NIS2 sector (medical devices, computer and electronic products, electrical equipment, machinery, motor vehicles, other transport equipment, chemicals or food)?",
+        "kind": "single",
+        "market": "eu",
+        "because": "whether the firm manufactures in a NIS2 sector is not known",
+        "report": "NIS2 sector",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      {
+        "id": "nis2Size",
+        "label": "European Union: is the firm medium-sized or larger (50 or more staff, or annual turnover and balance sheet above EUR 10 million)?",
+        "kind": "single",
+        "market": "eu",
+        "because": "whether the firm is medium-sized or larger is not known",
+        "report": "NIS2 size",
+        "reportStyle": "lower",
+        "options": [
+          {
+            "id": "mediumLarge",
+            "label": "Medium-sized or larger"
+          },
+          {
+            "id": "small",
+            "label": "Small or micro"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      {
+        "id": "defenceSupplier",
+        "label": "United States: does the firm hold or bid for Department of Defense contracts that involve Federal Contract Information or Controlled Unclassified Information?",
+        "kind": "single",
+        "market": "us",
+        "because": "whether the firm is a defence supplier handling FCI or CUI is not known",
+        "report": "defence supplier",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      },
+      {
+        "id": "ncaScope",
+        "label": "Saudi Arabia: is the firm a government entity or critical national infrastructure in the NCA's scope?",
+        "kind": "single",
+        "market": "sa",
+        "because": "whether the firm is in the NCA's scope is not known",
+        "report": "NCA scope",
+        "reportStyle": "yes-no",
+        "options": [
+          {
+            "id": "yes",
+            "label": "Yes"
+          },
+          {
+            "id": "no",
+            "label": "No"
+          },
+          {
+            "id": "unknown",
+            "label": "Not known"
+          }
+        ]
+      }
+    ]
+  },
+  "regimes": [
+    {
+      "regime": "EU_NIS2",
+      "market": "eu",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {
+        "nis2Sector": [
+          "yes"
+        ],
+        "nis2Size": [
+          "mediumLarge"
+        ]
+      },
+      "reason": "Manufacturers in the NIS2 Annex II sectors are in scope when they are medium-sized or larger, as transposed by each member state.",
+      "claims": [
+        "CLM-SOV-341",
+        "CLM-SOV-020",
+        "CLM-SOV-336"
+      ]
+    },
+    {
+      "regime": "EU_CRA",
+      "market": "eu",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {
+        "digitalProducts": [
+          "yes"
+        ]
+      },
+      "reason": "Manufacturers of products with digital elements, including the products' cloud back ends, report actively exploited vulnerabilities and severe incidents from 11 September 2026; the product requirements apply from 11 December 2027.",
+      "claims": [
+        "CLM-SOV-064",
+        "CLM-SOV-339"
+      ]
+    },
+    {
+      "regime": "UK_CSR_BILL",
+      "market": "uk",
+      "source": "registry",
+      "binding": false,
+      "appliesWhen": {},
+      "pending": true,
+      "reason": "Awaiting Royal Assent; whether manufacturers come into scope depends on its final text and the regulations made under it, which were not read for this edition. The NIS Regulations 2018 do not list manufacturing.",
+      "claims": [
+        "CLM-SOV-096"
+      ]
+    },
+    {
+      "regime": "US_CMMC",
+      "market": "us",
+      "source": "overlay",
+      "binding": true,
+      "appliesWhen": {
+        "defenceSupplier": [
+          "yes"
+        ]
+      },
+      "reason": "Defence contractors and subcontractors handling Federal Contract Information or Controlled Unclassified Information need the CMMC level their contracts set, phased into contracts since 10 November 2025.",
+      "name": "Cybersecurity Maturity Model Certification (CMMC)",
+      "citation": {
+        "text": "32 CFR Part 170 [CLM-SOV-342]",
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title32-vol1/xml/CFR-2025-title32-vol1-part170.xml"
+      },
+      "claims": [
+        "CLM-SOV-342",
+        "CLM-SOV-344"
+      ]
+    },
+    {
+      "regime": "NIST_SP_800_82",
+      "market": "all",
+      "source": "overlay",
+      "binding": false,
+      "appliesWhen": {},
+      "reason": "NIST's guide to operational technology security, used as the reference for OT security in every market; guidance, never used to raise a target or severity.",
+      "name": "NIST SP 800-82 Rev. 3, Guide to Operational Technology Security",
+      "citation": {
+        "text": "NIST SP 800-82 Rev. 3 [CLM-SOV-345]",
+        "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final"
+      },
+      "claims": [
+        "CLM-SOV-345"
+      ]
+    },
+    {
+      "regime": "SA_NCA_ECC",
+      "market": "sa",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {
+        "ncaScope": [
+          "yes"
+        ]
+      },
+      "reason": "NCA controls apply to Saudi government entities and private-sector critical national infrastructure, and are a prerequisite for the OT controls.",
+      "claims": [
+        "CLM-SOV-292"
+      ]
+    },
+    {
+      "regime": "SA_NCA_CCC",
+      "market": "sa",
+      "source": "registry",
+      "binding": true,
+      "appliesWhen": {
+        "ncaScope": [
+          "yes"
+        ]
+      },
+      "reason": "NCA cloud controls apply to in-scope tenants using cloud services.",
+      "claims": [
+        "CLM-SOV-290"
+      ]
+    },
+    {
+      "regime": "SA_NCA_OTCC",
+      "market": "sa",
+      "source": "overlay",
+      "binding": true,
+      "appliesWhen": {
+        "ncaScope": [
+          "yes"
+        ]
+      },
+      "reason": "The NCA's OT controls apply to industrial control systems in critical facilities of in-scope organisations, at the level set for each facility.",
+      "name": "NCA Operational Technology Cybersecurity Controls (OTCC-1:2022)",
+      "citation": {
+        "text": "OTCC-1:2022 [CLM-SOV-346]",
+        "url": "https://nca.gov.sa/en/regulatory-documents/controls-list/otcc/"
+      },
+      "claims": [
+        "CLM-SOV-346"
+      ]
+    }
+  ],
+  "notAssessed": [
+    {
+      "market": "us",
+      "what": "Other federal and state OT rules (for example TSA pipeline directives and chemical-facility rules) and DFARS 252.204-7012 incident reporting",
+      "reason": "Not read for this edition"
+    },
+    {
+      "market": "eu",
+      "what": "National NIS2 transpositions, the Machinery Regulation and sector product rules with cybersecurity requirements",
+      "reason": "National law and product rules vary; take local advice"
+    },
+    {
+      "market": "uk",
+      "what": "The Cyber Security and Resilience Bill's provisions and the Product Security and Telecommunications Infrastructure Act 2022",
+      "reason": "legislation.gov.uk serves an automated-access challenge, so these texts could not be read at source; the Bill is shown as pending"
+    },
+    {
+      "market": "all",
+      "what": "IEC 62443 series (industrial automation and control systems security)",
+      "reason": "A licensed standard, cited by number only (U12); not mapped"
+    },
+    {
+      "market": "ae",
+      "what": "UAE critical infrastructure and OT security requirements",
+      "reason": "Not read at source for this edition; take local advice"
+    },
+    {
+      "market": "qa",
+      "what": "Qatar National Information Assurance Standard and OT requirements",
+      "reason": "Not read at source for this edition; take local advice"
+    },
+    {
+      "market": "mea-other",
+      "what": "OT and critical infrastructure rules in other Middle East and Africa markets",
+      "reason": "Outside the six markets in W-D4"
+    }
+  ],
+  "includes": [
+    "eu-nis2-measures",
+    "sa-nca-ecc",
+    "sa-nca-ccc"
+  ],
+  "mappings": [
+    {
+      "control": "MFG-03",
+      "regime": "EU_CRA",
+      "clause": "Art. 14(1)-(4)",
+      "helps": "Reports of actively exploited vulnerabilities and severe incidents in a product, its cloud back end included: early warning within 24 hours, notification within 72 hours, then a final report",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-065",
+        "CLM-SOV-339"
+      ]
+    },
+    {
+      "control": "SEC-10",
+      "regime": "EU_CRA",
+      "clause": "Art. 14(2), (4)",
+      "helps": "The CRA's 24-hour and 72-hour product reporting deadlines built into the incident playbook",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-065"
+      ]
+    },
+    {
+      "control": "MFG-03",
+      "regime": "EU_CRA",
+      "clause": "Annex I Part II (1), (2), (5), (7)",
+      "helps": "A software bill of materials, remediation through security updates, a coordinated vulnerability disclosure policy and secure update distribution (applies from 11 December 2027)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-340"
+      ],
+      "binding": false
+    },
+    {
+      "control": "SEC-11",
+      "regime": "EU_CRA",
+      "clause": "Annex I Part II (1), (3)",
+      "helps": "A software bill of materials and regular security testing of the product (applies from 11 December 2027)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-340"
+      ],
+      "binding": false
+    },
+    {
+      "control": "SEC-08",
+      "regime": "EU_CRA",
+      "clause": "Annex I Part I (2)(a), (c)",
+      "helps": "No known exploitable vulnerabilities, and vulnerabilities addressed through security updates, for the product's cloud back end (applies from 11 December 2027)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-340",
+        "CLM-SOV-339"
+      ],
+      "binding": false
+    },
+    {
+      "control": "SEC-02",
+      "regime": "EU_CRA",
+      "clause": "Annex I Part I (2)(d)",
+      "helps": "Protection from unauthorised access to the product and its cloud back end through authentication and access management (applies from 11 December 2027)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-340",
+        "CLM-SOV-339"
+      ],
+      "binding": false
+    },
+    {
+      "control": "SEC-07",
+      "regime": "EU_CRA",
+      "clause": "Annex I Part I (2)(e)",
+      "helps": "Encryption of the product's data at rest and in transit (applies from 11 December 2027)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-340"
+      ],
+      "binding": false
+    },
+    {
+      "control": "SEC-09",
+      "regime": "EU_CRA",
+      "clause": "Annex I Part I (2)(l)",
+      "helps": "Recording and monitoring of relevant internal activity, including access to data and functions (applies from 11 December 2027)",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-340"
+      ],
+      "binding": false
+    },
+    {
+      "control": "SEC-06",
+      "regime": "US_CMMC",
+      "clause": "32 CFR 170.16(c)(2)(i)-(ii)",
+      "helps": "Controlled Unclassified Information held only in cloud services authorised at FedRAMP Moderate or equivalent, enforced through permitted locations",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-343"
+      ]
+    },
+    {
+      "control": "OPS-02",
+      "regime": "US_CMMC",
+      "clause": "32 CFR 170.16(c)(2)(iii)",
+      "helps": "The cloud provider's customer responsibility matrix documented in the system security plan",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-343"
+      ]
+    },
+    {
+      "control": "SEC-01",
+      "regime": "US_CMMC",
+      "clause": "32 CFR 170.14(c)",
+      "helps": "A measured security baseline supports the NIST SP 800-171 requirements the contract's CMMC level sets; the requirements are not mapped one by one in this edition",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-342"
+      ]
+    },
+    {
+      "control": "MFG-01",
+      "regime": "NIST_SP_800_82",
+      "clause": "SP 800-82 Rev. 3",
+      "helps": "The guide's OT architecture and countermeasures for connections between OT and other networks; its sections are not mapped one by one in this edition",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-345"
+      ],
+      "notWhen": {
+        "otCloud": [
+          "no"
+        ]
+      }
+    },
+    {
+      "control": "MFG-02",
+      "regime": "NIST_SP_800_82",
+      "clause": "SP 800-82 Rev. 3",
+      "helps": "The guide's countermeasures for remote access to OT",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-345"
+      ]
+    },
+    {
+      "control": "MFG-04",
+      "regime": "NIST_SP_800_82",
+      "clause": "SP 800-82 Rev. 3",
+      "helps": "The guide's recovery and continuity measures for OT",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-345"
+      ]
+    },
+    {
+      "control": "MFG-01",
+      "regime": "SA_NCA_OTCC",
+      "clause": "OTCC 2-4-1-1, 2-4-1-9 to 2-4-1-12",
+      "helps": "OT segmented from other networks, with no direct corporate-to-OT traffic: connections through a hardened DMZ jump host, proxies and dedicated gateways",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-347"
+      ]
+    },
+    {
+      "control": "MFG-02",
+      "regime": "SA_NCA_OTCC",
+      "clause": "OTCC 2-2-1-7",
+      "helps": "Remote access to OT enabled only when justified and risk-assessed, multi-factor authenticated, encrypted, time-limited, least-privilege, and monitored and recorded",
+      "fit": "full",
+      "claims": [
+        "CLM-SOV-347"
+      ]
+    },
+    {
+      "control": "MFG-04",
+      "regime": "SA_NCA_OTCC",
+      "clause": "OTCC 2-8-1",
+      "helps": "Backups of OT assets, including configuration and engineering files, held centrally and offline and protected",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-348"
+      ]
+    },
+    {
+      "control": "REL-03",
+      "regime": "SA_NCA_OTCC",
+      "clause": "OTCC 2-8-1-1, 2-8-1-4",
+      "helps": "Centralised, offline and protected backups extended to OT assets",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-348"
+      ]
+    },
+    {
+      "control": "SEC-01",
+      "regime": "SA_NCA_OTCC",
+      "clause": "OTCC-1:2022",
+      "helps": "Applicability recorded: the OT controls apply to industrial control systems in critical facilities, at the level set for each; they are not mapped one by one in this edition",
+      "fit": "partial",
+      "claims": [
+        "CLM-SOV-346"
+      ]
+    }
+  ],
+  "targets": [],
+  "dependencies": [],
+  "effortMultiMarket": {},
+  "controls": [
+    {
+      "control": {
+        "id": "MFG-01",
+        "pillar": "SEC",
+        "area": "OT to cloud boundary",
+        "title": "Connections between plant (OT) networks and the cloud cross a controlled boundary",
+        "statement": "Plant and operational technology networks reach the cloud only through a defined boundary (an industrial DMZ, gateways or data diodes), with outbound-only or brokered connections, no direct path from the corporate network or the internet into OT, and the boundary's traffic logged.",
+        "whyItMatters": "Cloud analytics, historians and remote monitoring are the new paths into the plant; a flat connection from a cloud account to a controller turns a cloud credential leak into a production stoppage or a safety incident.",
+        "scope": "estate",
+        "weight": 2,
+        "executive": [
+          "estate"
+        ],
+        "maturity": [
+          {
+            "level": 0,
+            "anchor": "OT connections to the cloud are not known or not controlled"
+          },
+          {
+            "level": 1,
+            "anchor": "Known connections exist, but some pass directly between OT and the cloud or the corporate network"
+          },
+          {
+            "level": 2,
+            "anchor": "All OT connections to the cloud pass through a defined boundary (industrial DMZ or gateway) that allows only approved flows"
+          },
+          {
+            "level": 3,
+            "anchor": "Plus connections are outbound-only or brokered, no direct corporate or internet path reaches OT, machine-to-machine traffic passes proxies or gateways, and boundary traffic is logged and monitored"
+          },
+          {
+            "level": 4,
+            "anchor": "Plus the boundary is tested at least yearly, new OT-to-cloud flows need security approval, and one-way transfer is used where only data leaves the plant"
+          }
+        ],
+        "evidence": {
+          "automated": {},
+          "documents": [
+            "OT network diagram with zones and conduits; list of OT-to-cloud flows; boundary rules; monitoring records"
+          ]
+        },
+        "claims": [
+          "CLM-SOV-347",
+          "CLM-SOV-345"
+        ]
+      },
+      "question": {
+        "id": "MFG-01-Q1",
+        "control": "MFG-01",
+        "modes": [
+          "workshop",
+          "executive"
+        ],
+        "scope": "estate",
+        "type": "objective",
+        "text": "How do plant and OT networks connect to the cloud?",
+        "options": [
+          {
+            "id": "o0",
+            "label": "OT connections to the cloud are not known or not controlled",
+            "maturity": 0
+          },
+          {
+            "id": "o1",
+            "label": "Known connections exist, but some pass directly between OT and the cloud or the corporate network",
+            "maturity": 1
+          },
+          {
+            "id": "o2",
+            "label": "All OT connections to the cloud pass through a defined boundary (industrial DMZ or gateway) that allows only approved flows",
+            "maturity": 2
+          },
+          {
+            "id": "o3",
+            "label": "Plus connections are outbound-only or brokered, no direct corporate or internet path reaches OT, machine-to-machine traffic passes proxies or gateways, and boundary traffic is logged and monitored",
+            "maturity": 3
+          },
+          {
+            "id": "o4",
+            "label": "Plus the boundary is tested at least yearly, new OT-to-cloud flows need security approval, and one-way transfer is used where only data leaves the plant",
+            "maturity": 4
+          }
+        ],
+        "unknown": true,
+        "prefill": false
+      },
+      "delivery": {
+        "control": "MFG-01",
+        "gap": "Connections between OT networks and the cloud do not all cross a controlled boundary",
+        "action": "Map every OT-to-cloud flow, route all of them through an industrial DMZ or gateway with outbound-only or brokered connections, remove direct paths, and monitor the boundary",
+        "ownerRole": "Head of OT security, with the plant engineering lead",
+        "effort": "M",
+        "dependsOn": [],
+        "interimAction": "List the OT-to-cloud connections, including vendor gateways, and close any that are not needed",
+        "milestone": "Every OT-to-cloud flow passes through the boundary and is logged",
+        "kpi": "Share of OT-to-cloud flows that pass through the controlled boundary",
+        "risk": "Vendor-installed gateways connect plant equipment to the vendor's cloud outside the boundary",
+        "decision": "Decide which OT data may leave the plant and through which boundary",
+        "offering": "OFF.SEC.POSTURE",
+        "unknownAction": "Find out which plant systems connect to the cloud today, and how"
+      }
+    },
+    {
+      "control": {
+        "id": "MFG-02",
+        "pillar": "SEC",
+        "area": "Remote access to plant systems",
+        "title": "Remote access to plant systems, by staff and suppliers, is approved, time-limited, multi-factor and recorded",
+        "statement": "Remote access to OT, including supplier and machine-builder access through cloud services, is granted only when justified, through one managed access path with multi-factor authentication and encryption, for a defined period and least privilege, with sessions monitored and recorded.",
+        "whyItMatters": "Remote support tools and supplier connections are the commonest way into plants; a permanent supplier login over a cloud remote-access service bypasses every other boundary.",
+        "scope": "estate",
+        "weight": 2,
+        "executive": [],
+        "maturity": [
+          {
+            "level": 0,
+            "anchor": "Remote access to plant systems is not controlled or not known"
+          },
+          {
+            "level": 1,
+            "anchor": "Remote access is allowed, but through several tools or with standing accounts"
+          },
+          {
+            "level": 2,
+            "anchor": "Remote access goes through one managed path with multi-factor authentication"
+          },
+          {
+            "level": 3,
+            "anchor": "Plus access is approved for each need, time-limited and least-privilege, and sessions are monitored and recorded, for suppliers as well as staff"
+          },
+          {
+            "level": 4,
+            "anchor": "Plus recordings are reviewed, unused supplier access is removed automatically, and the access path is tested at least yearly"
+          }
+        ],
+        "evidence": {
+          "automated": {},
+          "documents": [
+            "Remote access procedure; list of remote access tools and accounts; session records"
+          ]
+        },
+        "claims": [
+          "CLM-SOV-347"
+        ]
+      },
+      "question": {
+        "id": "MFG-02-Q1",
+        "control": "MFG-02",
+        "modes": [
+          "workshop"
+        ],
+        "scope": "estate",
+        "type": "objective",
+        "text": "How is remote access to plant systems controlled?",
+        "options": [
+          {
+            "id": "o0",
+            "label": "Remote access to plant systems is not controlled or not known",
+            "maturity": 0
+          },
+          {
+            "id": "o1",
+            "label": "Remote access is allowed, but through several tools or with standing accounts",
+            "maturity": 1
+          },
+          {
+            "id": "o2",
+            "label": "Remote access goes through one managed path with multi-factor authentication",
+            "maturity": 2
+          },
+          {
+            "id": "o3",
+            "label": "Plus access is approved for each need, time-limited and least-privilege, and sessions are monitored and recorded, for suppliers as well as staff",
+            "maturity": 3
+          },
+          {
+            "id": "o4",
+            "label": "Plus recordings are reviewed, unused supplier access is removed automatically, and the access path is tested at least yearly",
+            "maturity": 4
+          }
+        ],
+        "unknown": true,
+        "prefill": false
+      },
+      "delivery": {
+        "control": "MFG-02",
+        "gap": "Remote access to plant systems is not approved, time-limited, multi-factor and recorded",
+        "action": "Move all remote access to plant systems onto one managed path with multi-factor authentication, approve each session, limit it in time and privilege, and record it",
+        "ownerRole": "Head of OT security",
+        "effort": "S",
+        "dependsOn": [],
+        "milestone": "All staff and supplier remote access to OT uses the managed path and is recorded",
+        "kpi": "Share of remote OT sessions in the last quarter that were approved and recorded",
+        "risk": "Machine builders keep their own remote tools outside the managed path",
+        "decision": "Decide which suppliers may reach plant systems remotely and on what terms",
+        "offering": "OFF.SEC.POSTURE",
+        "unknownAction": "Find out which remote access tools and supplier accounts reach plant systems"
+      }
+    },
+    {
+      "control": {
+        "id": "MFG-03",
+        "pillar": "OPS",
+        "area": "Connected-product security",
+        "title": "The cloud services behind connected products handle vulnerabilities and report them within the deadlines",
+        "statement": "For products with digital elements, the cloud back ends and update services are covered by product security: a software bill of materials, vulnerability handling and secure update distribution, and a process that reports actively exploited vulnerabilities and severe incidents within the regulatory deadlines.",
+        "whyItMatters": "Under the Cyber Resilience Act a connected product's cloud back end is part of the product, and reporting runs from hours, not days; a product team without a reporting route misses the deadline even when the fix is quick.",
+        "scope": "estate",
+        "weight": 2,
+        "executive": [
+          "estate"
+        ],
+        "maturity": [
+          {
+            "level": 0,
+            "anchor": "The cloud services behind connected products are not covered by product security"
+          },
+          {
+            "level": 1,
+            "anchor": "Vulnerabilities are fixed when found, without a defined handling or reporting process"
+          },
+          {
+            "level": 2,
+            "anchor": "A vulnerability handling process covers the products and their cloud back ends, with a disclosure policy and a contact for reports"
+          },
+          {
+            "level": 3,
+            "anchor": "Plus software bills of materials are kept for the products and their cloud services, updates are distributed securely, and a named person reports exploited vulnerabilities and severe incidents within 24 hours"
+          },
+          {
+            "level": 4,
+            "anchor": "Plus the reporting route is exercised at least yearly, and vulnerability handling performance is measured against the support period"
+          }
+        ],
+        "evidence": {
+          "automated": {},
+          "documents": [
+            "Vulnerability handling and disclosure policy; software bills of materials; reporting procedure and exercise records"
+          ]
+        },
+        "claims": [
+          "CLM-SOV-065",
+          "CLM-SOV-339",
+          "CLM-SOV-340"
+        ]
+      },
+      "question": {
+        "id": "MFG-03-Q1",
+        "control": "MFG-03",
+        "modes": [
+          "workshop",
+          "executive"
+        ],
+        "scope": "estate",
+        "type": "objective",
+        "text": "How are vulnerabilities in connected products and their cloud services handled and reported?",
+        "options": [
+          {
+            "id": "o0",
+            "label": "The cloud services behind connected products are not covered by product security",
+            "maturity": 0
+          },
+          {
+            "id": "o1",
+            "label": "Vulnerabilities are fixed when found, without a defined handling or reporting process",
+            "maturity": 1
+          },
+          {
+            "id": "o2",
+            "label": "A vulnerability handling process covers the products and their cloud back ends, with a disclosure policy and a contact for reports",
+            "maturity": 2
+          },
+          {
+            "id": "o3",
+            "label": "Plus software bills of materials are kept for the products and their cloud services, updates are distributed securely, and a named person reports exploited vulnerabilities and severe incidents within 24 hours",
+            "maturity": 3
+          },
+          {
+            "id": "o4",
+            "label": "Plus the reporting route is exercised at least yearly, and vulnerability handling performance is measured against the support period",
+            "maturity": 4
+          }
+        ],
+        "unknown": true,
+        "prefill": false
+      },
+      "delivery": {
+        "control": "MFG-03",
+        "gap": "The cloud services behind connected products do not handle and report vulnerabilities within the deadlines",
+        "action": "Bring product cloud back ends into vulnerability handling, keep software bills of materials, secure the update service, and set up a 24-hour reporting route with a named person",
+        "ownerRole": "Head of product security",
+        "effort": "M",
+        "dependsOn": [],
+        "interimAction": "List the connected products and their cloud services, and name who would report an exploited vulnerability",
+        "milestone": "A reporting route exists and the products' cloud services are in vulnerability handling",
+        "kpi": "Time from awareness to early warning in the last reporting exercise",
+        "risk": "Reporting is owned by legal or compliance teams who learn of exploited vulnerabilities too late",
+        "decision": "Name the person who decides and submits product vulnerability reports",
+        "offering": "OFF.AUTO.PLATFORM",
+        "unknownAction": "Find out which products have digital elements and which cloud services they depend on"
+      }
+    },
+    {
+      "control": {
+        "id": "MFG-04",
+        "pillar": "REL",
+        "area": "Plant recovery",
+        "title": "Plant systems can be restored from protected backups, and production continues when the cloud is unreachable",
+        "statement": "Configuration and engineering files of plant systems are backed up to a protected copy out of reach of plant and cloud administrators, restoration is tested, and production that depends on cloud services has a defined way to continue when the cloud or the link to it fails.",
+        "whyItMatters": "Ransomware recovery in plants fails on missing controller programs and engineering files, not on servers; and a production line that stops when the internet link drops has made the cloud a single point of failure.",
+        "scope": "estate",
+        "weight": 2,
+        "executive": [
+          "estate"
+        ],
+        "maturity": [
+          {
+            "level": 0,
+            "anchor": "Plant system configurations are not backed up, or production depends on the cloud with no fallback"
+          },
+          {
+            "level": 1,
+            "anchor": "Some plant configurations are backed up, without protection or restore tests"
+          },
+          {
+            "level": 2,
+            "anchor": "Configuration and engineering files of all critical plant systems are backed up, and production that depends on the cloud has a documented fallback"
+          },
+          {
+            "level": 3,
+            "anchor": "Plus a protected offline or retention-locked copy exists, restoration has been tested in the last 12 months, and the fallback has been tested by cutting the cloud link"
+          },
+          {
+            "level": 4,
+            "anchor": "Plus recovery of a whole line is exercised with plant staff, with timings measured against the recovery objectives"
+          }
+        ],
+        "evidence": {
+          "automated": {},
+          "documents": [
+            "Backup scope for plant systems; restore test records; cloud-dependency fallback plans"
+          ]
+        },
+        "claims": [
+          "CLM-SOV-348",
+          "CLM-SOV-345"
+        ]
+      },
+      "question": {
+        "id": "MFG-04-Q1",
+        "control": "MFG-04",
+        "modes": [
+          "workshop",
+          "executive"
+        ],
+        "scope": "estate",
+        "type": "objective",
+        "text": "How are plant systems restored, and what happens to production when the cloud is unreachable?",
+        "options": [
+          {
+            "id": "o0",
+            "label": "Plant system configurations are not backed up, or production depends on the cloud with no fallback",
+            "maturity": 0
+          },
+          {
+            "id": "o1",
+            "label": "Some plant configurations are backed up, without protection or restore tests",
+            "maturity": 1
+          },
+          {
+            "id": "o2",
+            "label": "Configuration and engineering files of all critical plant systems are backed up, and production that depends on the cloud has a documented fallback",
+            "maturity": 2
+          },
+          {
+            "id": "o3",
+            "label": "Plus a protected offline or retention-locked copy exists, restoration has been tested in the last 12 months, and the fallback has been tested by cutting the cloud link",
+            "maturity": 3
+          },
+          {
+            "id": "o4",
+            "label": "Plus recovery of a whole line is exercised with plant staff, with timings measured against the recovery objectives",
+            "maturity": 4
+          }
+        ],
+        "unknown": true,
+        "prefill": false
+      },
+      "delivery": {
+        "control": "MFG-04",
+        "gap": "Plant systems cannot be restored from protected backups, or production stops when the cloud is unreachable",
+        "action": "Back up configuration and engineering files of critical plant systems to a protected offline copy, test restoration, and give cloud-dependent production a tested fallback",
+        "ownerRole": "Plant engineering lead, with the head of IT operations",
+        "effort": "M",
+        "dependsOn": [
+          "REL-03"
+        ],
+        "interimAction": "List the critical plant systems and where their configuration and engineering files are kept today",
+        "milestone": "Critical plant systems have protected backups, a restore test and a tested fallback",
+        "kpi": "Share of critical plant systems with a restore test in the last 12 months",
+        "risk": "Backups exclude controller programs held on engineering laptops",
+        "decision": "Decide which production steps must continue when the cloud is unreachable",
+        "offering": "OFF.RES.IMPLEMENT",
+        "unknownAction": "Find out how plant configurations are backed up and which production steps need the cloud"
+      }
+    }
+  ],
+  "notices": {
+    "applied": "The manufacturing overlay is applied for {markets}. It marks findings with the clauses they relate to and adds {controls} controls. Scores are not changed. A control that helps meet a clause does not by itself meet it.",
+    "assumed": "Some regimes are applied and marked assumed because a set-up answer was not given or does not settle scope: {regimes}. Confirm the answers to narrow the list. An assumed regime never raises severity.",
+    "notAssessed": "Not assessed in this edition: {items}. Take local advice for these.",
+    "draft": "The manufacturing overlay is a draft awaiting review of its regulatory text; client editions are internal pilots until it is released."
+  }
+}

@@ -8246,6 +8246,138 @@
       "owner": "W7b healthcare overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
       "lastReviewed": "2026-12-29",
       "nextReview": "2027-06-29"
+    },
+    {
+      "id": "PB.WAF.MFG-01.any.platform",
+      "control": "WAF.MFG-01",
+      "platform": "any",
+      "level": "platform",
+      "action": "Route every OT-to-cloud connection through a controlled boundary",
+      "approach": "Map the OT-to-cloud flows, including vendor gateways; place an industrial DMZ or gateway between OT and the cloud; make connections outbound-only or brokered; remove direct corporate and internet paths; log and monitor boundary traffic",
+      "options": [
+        {
+          "name": "Zone and conduit model for the plant, with the OT-to-cloud flows listed",
+          "kind": "practice"
+        },
+        {
+          "name": "Industrial DMZ with brokered or outbound-only connections to the cloud",
+          "kind": "practice"
+        },
+        {
+          "name": "One-way transfer (data diode) where data only leaves the plant",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Every OT-to-cloud flow in the list passes through the boundary and appears in its logs; at level 4, the last boundary test found no direct path",
+      "effort": "M",
+      "ownerRole": "Head of OT security, with the plant engineering lead",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-347",
+        "CLM-SOV-345"
+      ],
+      "owner": "W7c manufacturing overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-06-29"
+    },
+    {
+      "id": "PB.WAF.MFG-02.any.platform",
+      "control": "WAF.MFG-02",
+      "platform": "any",
+      "level": "platform",
+      "action": "Put all remote access to plant systems on one managed, recorded path",
+      "approach": "Inventory remote access tools and supplier accounts; move access to one path with multi-factor authentication; approve each session for a defined time and privilege; record and monitor sessions; remove standing supplier accounts",
+      "options": [
+        {
+          "name": "Privileged remote access gateway with session approval and recording",
+          "kind": "practice"
+        },
+        {
+          "name": "Supplier access agreements naming the access path and conditions",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Remote sessions in the last quarter all used the managed path, were approved and were recorded; no standing supplier accounts remain",
+      "effort": "S",
+      "ownerRole": "Head of OT security",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-347"
+      ],
+      "owner": "W7c manufacturing overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-06-29"
+    },
+    {
+      "id": "PB.WAF.MFG-03.any.platform",
+      "control": "WAF.MFG-03",
+      "platform": "any",
+      "level": "platform",
+      "action": "Bring connected products' cloud services into vulnerability handling and set up 24-hour reporting",
+      "approach": "List products with digital elements and their cloud back ends and update services; keep software bills of materials; run vulnerability handling with a disclosure policy and a reporting contact; secure update distribution; name the person who reports exploited vulnerabilities and severe incidents, and exercise the route",
+      "options": [
+        {
+          "name": "Software bill of materials in a machine-readable format for each product and its cloud services",
+          "kind": "practice"
+        },
+        {
+          "name": "Coordinated vulnerability disclosure policy with a public reporting contact",
+          "kind": "practice"
+        },
+        {
+          "name": "Signed, integrity-checked update distribution",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Each product's cloud services are in the vulnerability handling scope with a current software bill of materials; the last reporting exercise met 24 hours to early warning",
+      "effort": "M",
+      "ownerRole": "Head of product security",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-065",
+        "CLM-SOV-339",
+        "CLM-SOV-340"
+      ],
+      "owner": "W7c manufacturing overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-06-29"
+    },
+    {
+      "id": "PB.WAF.MFG-04.any.platform",
+      "control": "WAF.MFG-04",
+      "platform": "any",
+      "level": "platform",
+      "action": "Protect plant configuration backups and give cloud-dependent production a tested fallback",
+      "approach": "Back up controller programs, configuration and engineering files of critical plant systems to a protected offline or retention-locked copy; test restoration; define and test how cloud-dependent production continues when the cloud link fails",
+      "options": [
+        {
+          "name": "Offline or retention-locked copies of OT configuration and engineering files",
+          "kind": "practice"
+        },
+        {
+          "name": "Edge processing or local buffering so production continues without the cloud link",
+          "kind": "practice"
+        },
+        {
+          "name": "Yearly restore and link-loss test per critical line",
+          "kind": "practice"
+        }
+      ],
+      "verification": "Critical plant systems have a protected copy and a restore test in the last 12 months, and the last link-loss test kept production running",
+      "effort": "M",
+      "ownerRole": "Plant engineering lead, with the head of IT operations",
+      "confirmRegionalAvailability": false,
+      "confidence": "Medium",
+      "claimIds": [
+        "CLM-SOV-348",
+        "CLM-SOV-345"
+      ],
+      "owner": "W7c manufacturing overlay (draft, 29 Dec 2026; W7-DESIGN decisions taken under W-D20)",
+      "lastReviewed": "2026-12-29",
+      "nextReview": "2027-06-29"
     }
   ]
 }

@@ -8,7 +8,7 @@ import {
   catalogue, evaluateWellArchitectedIq, parseWellArchitectedIqInput, questionPlan, clientView, pageSchema, targetOf,
   REGIONS, WAIQ_OFFERINGS, WAIQ_PLAYBOOK, type WaiqInput, type WaiqSetup, type WaiqResult
 } from '../src/accelerators/well-architected-iq';
-import { HEALTHCARE, OVERLAYS, validateOverlay, resolveOverlay, overlayControlIds, VERDICT_WORDS } from '../src/accelerators/well-architected-iq/overlay';
+import { HEALTHCARE, MANUFACTURING, OVERLAYS, SHARED_SECTIONS, withShared, validateOverlay, resolveOverlay, overlayControlIds, VERDICT_WORDS } from '../src/accelerators/well-architected-iq/overlay';
 import { SCENARIOS, build } from './fixtures/well-architected-iq-scenarios';
 
 const DATE = '2026-12-29';
@@ -23,7 +23,7 @@ const regimes = (s: WaiqSetup) => resolveOverlay(s)!.regimes.map(g => `${g.regim
 describe('W7b healthcare overlay', () => {
   it('passes every overlay check against the catalogue, the shared registry, the claims register and the offerings', () => {
     expect(validateOverlay(HEALTHCARE, ctx())).toEqual([]);
-    expect(OVERLAYS.map(o => o.industry)).toEqual(['bfsi', 'healthcare']);
+    expect(OVERLAYS.map(o => o.industry)).toEqual(['bfsi', 'healthcare', 'manufacturing']);
   });
 
   it('brings regimes into scope from its own set-up answers (U6)', () => {
@@ -96,5 +96,68 @@ describe('W7b healthcare overlay', () => {
     const c = clientView(run({ setup, answers } as WaiqInput));
     expect(JSON.stringify(c.overlay)).not.toMatch(/"claims"/);
     expect(JSON.stringify(c.findings.map(f => f.regulatory ?? []))).not.toMatch(/"claims"/);
+  });
+});
+
+describe('W7 shared regional layer (U3)', () => {
+  it('holds each section\'s mappings for its own regime only, and applies a section once', () => {
+    for (const sec of SHARED_SECTIONS) for (const m of sec.mappings) expect(m.regime, `${sec.id} ${m.control}`).toBe(sec.regime);
+    const nis2 = SHARED_SECTIONS.find(x => x.id === 'eu-nis2-measures')!;
+    for (const o of [HEALTHCARE, MANUFACTURING]) for (const m of nis2.mappings)
+      expect(o.mappings.filter(x => x.control === m.control && x.regime === m.regime && x.clause === m.clause).length, `${o.industry} ${m.control}`).toBe(1);
+    // A section listed twice, or repeated by an own mapping, is still applied once; the validator reports the repeat.
+    const twice = withShared({ ...HEALTHCARE, mappings: HEALTHCARE.mappings.filter(m => m.regime !== 'EU_NIS2' || m.control === 'HC-03'), includes: ['eu-nis2-measures', 'eu-nis2-measures'] });
+    expect(twice.mappings.filter(m => m.regime === 'EU_NIS2').length).toBe(nis2.mappings.length + 1);
+    expect(validateOverlay(twice, ctx())).toContain('includes: eu-nis2-measures listed twice');
+    expect(validateOverlay({ ...HEALTHCARE, includes: ['nowhere'] }, ctx())).toContain('includes: unknown shared section nowhere');
+    expect(validateOverlay({ ...HEALTHCARE, regimes: HEALTHCARE.regimes.filter(r => r.regime !== 'SA_NCA_CCC') }, ctx()))
+      .toContain('includes: sa-nca-ccc maps SA_NCA_CCC, which the overlay does not declare');
+  });
+});
+
+describe('W7c manufacturing overlay', () => {
+  it('passes every overlay check', () => {
+    expect(validateOverlay(MANUFACTURING, ctx())).toEqual([]);
+  });
+
+  it('brings regimes into scope from its own set-up answers (U7)', () => {
+    const m = (h: Record<string, string>, regions: WaiqSetup['regions']) => regimes(base({ industry: 'manufacturing', regions, manufacturing: h }));
+    expect(m({ digitalProducts: 'yes', nis2Sector: 'yes', nis2Size: 'mediumLarge', otCloud: 'yes' }, ['eu'])).toEqual(['EU_NIS2:answered', 'EU_CRA:answered', 'NIST_SP_800_82:answered']);
+    expect(m({ digitalProducts: 'no', nis2Sector: 'no' }, ['eu'])).toEqual(['NIST_SP_800_82:answered']);
+    expect(m({}, ['eu'])).toEqual(['EU_NIS2:assumed', 'EU_CRA:assumed', 'NIST_SP_800_82:answered']);
+    expect(m({ defenceSupplier: 'yes' }, ['us'])).toEqual(['US_CMMC:answered', 'NIST_SP_800_82:answered']);
+    expect(m({ defenceSupplier: 'no' }, ['us'])).toEqual(['NIST_SP_800_82:answered']);
+    expect(m({}, ['uk'])).toEqual(['UK_CSR_BILL:answered', 'NIST_SP_800_82:answered']);
+    expect(m({ ncaScope: 'yes' }, ['sa'])).toEqual(['NIST_SP_800_82:answered', 'SA_NCA_ECC:answered', 'SA_NCA_CCC:answered', 'SA_NCA_OTCC:answered']);
+  });
+
+  it('drops the OT-to-cloud boundary mapping when OT is not connected to the cloud', () => {
+    const on = resolveOverlay(base({ industry: 'manufacturing', regions: ['us'], manufacturing: { otCloud: 'yes' } }))!;
+    const off = resolveOverlay(base({ industry: 'manufacturing', regions: ['us'], manufacturing: { otCloud: 'no' } }))!;
+    expect((on.mappings.get('MFG-01') ?? []).map(m => m.regime)).toEqual(['NIST_SP_800_82']);
+    expect(off.mappings.get('MFG-01') ?? []).toEqual([]);
+  });
+
+  it('never raises severity from guidance, pending regimes or CRA clauses not yet in force (U5)', () => {
+    for (const mp of MANUFACTURING.mappings) {
+      const r = MANUFACTURING.regimes.find(x => x.regime === mp.regime)!;
+      if (r.pending || !r.binding || mp.binding === false) expect(mp.raises ?? false, `${mp.control} ${mp.regime}`).toBe(false);
+      if (/11 December 2027/.test(mp.helps)) expect(mp.binding, `${mp.control} ${mp.clause}`).toBe(false);
+      expect(VERDICT_WORDS.test(mp.helps)).toBe(false);
+    }
+  });
+
+  it('keeps every score identical with and without the overlay (U4), and asks its controls', () => {
+    const answers = SCENARIOS[Object.keys(SCENARIOS)[0]].answers;
+    const setup = base({ industry: 'manufacturing', regions: ['us', 'eu', 'uk', 'sa'], manufacturing: { otCloud: 'yes', digitalProducts: 'yes', nis2Sector: 'yes', nis2Size: 'mediumLarge', defenceSupplier: 'yes', ncaScope: 'yes' } });
+    const plan = questionPlan(setup).questions.map(q => q.id);
+    expect(plan.filter(q => q.startsWith('MFG-'))).toEqual(['MFG-01-Q1', 'MFG-02-Q1', 'MFG-03-Q1', 'MFG-04-Q1']);
+    const mfg = Object.fromEntries(plan.filter(q => q.startsWith('MFG-')).map(q => [q, { value: 'o1' }]));
+    const withOv = run({ setup, answers: { ...answers, ...mfg } } as WaiqInput);
+    const plain = run({ setup: base({ regions: ['us', 'eu', 'uk', 'sa'] }), answers } as WaiqInput);
+    const s = (r: WaiqResult) => ({ overall: r.overall.score, pillars: r.pillars.map(p => [p.id, p.score, p.confidence?.value ?? null]) });
+    expect(s(withOv)).toEqual(s(plain));
+    expect(withOv.overlay).toMatchObject({ id: 'manufacturing', applied: true });
+    for (const id of overlayControlIds(MANUFACTURING)) expect(WAIQ_PLAYBOOK.entries.filter(e => e.control === `WAF.${id}`).length, id).toBeGreaterThan(0);
   });
 });

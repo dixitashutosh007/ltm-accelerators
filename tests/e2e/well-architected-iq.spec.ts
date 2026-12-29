@@ -189,6 +189,35 @@ test('W7b healthcare overlay: the set-up asks the organisation type and the HIPA
   expect(world.pageErrors).toEqual([]);
 });
 
+test('W7c manufacturing overlay: the US defence-supplier question shows only for the US; CMMC is applied on the server', async ({ page, world }) => {
+  test.setTimeout(60_000);
+  await page.goto('/well-architected-iq');
+  await page.getByLabel('Client organisation').fill('Example Manufacturer');
+  await page.getByRole('radio', { name: 'Executive' }).check();
+  await page.getByRole('checkbox', { name: 'AWS' }).check();
+  await page.getByLabel('Industry').selectOption('manufacturing');
+  await expect(page.locator('#manufacturing-setup')).toBeVisible();
+  await expect(page.locator('#healthcare-setup')).toBeHidden();
+  const defence = page.locator('#manufacturing-setup [data-market="us"]', { hasText: 'Department of Defense' });
+  await expect(defence).toBeHidden();
+  await page.getByRole('checkbox', { name: 'United States' }).check();
+  await expect(defence).toBeVisible();
+  await defence.getByRole('radio', { name: 'Yes', exact: true }).check();
+  await page.locator('#manufacturing-setup div, #manufacturing-setup fieldset', { hasText: 'Are plant or operational technology' }).last().getByRole('radio', { name: 'No', exact: true }).check();
+  await axe(page, 'set-up with manufacturing');
+  await page.getByRole('button', { name: 'Start assessment' }).click();
+  await expect(page.locator('#step-h')).toBeFocused();
+  await answerAll(page);
+  await score(page);
+  const sent = scored.at(-1)!;
+  expect(sent.status).toBe(200);
+  expect(sent.body.setup).toMatchObject({ industry: 'manufacturing', regions: ['us'], manufacturing: { defenceSupplier: 'yes', otCloud: 'no' } });
+  expect(sent.data.overlay).toMatchObject({ id: 'manufacturing', applied: true, markets: ['us'] });
+  await expect(page.getByText(/Overlay applied: .*CMMC/)).toBeVisible();
+  await axe(page, 'result with manufacturing');
+  expect(world.pageErrors).toEqual([]);
+});
+
 test('workshop: the REL-04 follow-up appears after option o2 and raises the recovery capability gap', async ({ page }) => {
   test.setTimeout(60_000);
   await setUp(page, { mode: 'workshop', clouds: ['AWS'] });
