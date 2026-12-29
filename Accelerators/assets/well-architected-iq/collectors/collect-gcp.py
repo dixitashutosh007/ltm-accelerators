@@ -27,7 +27,7 @@ import subprocess
 import sys
 import time
 
-COLLECTOR = {"name": "waiq-collect-gcp", "version": "0.3.0", "rulesVersion": "0.5.0"}
+COLLECTOR = {"name": "waiq-collect-gcp", "version": "0.4.0", "rulesVersion": "0.5.0"}
 FORMAT_VERSION = 1
 READ_VERBS = ("list", "describe", "search-all-resources", "search-all-iam-policies", "get-iam-policy")
 DENIED = ("PERMISSION_DENIED", "does not have permission", "403", "UNAUTHENTICATED", "SERVICE_DISABLED")
@@ -548,6 +548,9 @@ def main(argv=None):
     ap.add_argument("--engagement-key", help="the key the LTM consultant gave you; it links this file to the review without revealing the scope id")
     ap.add_argument("--dry-run", action="store_true", help="list every call it would make, then stop without calling Google Cloud")
     ap.add_argument("--list-calls", action="store_true", help=argparse.SUPPRESS)
+    # LTM's live connector (W6b) runs this same script and labels its bundle; the scan job then signs it. A bundle labelled
+    # this way without LTM's signature is refused by the server, so the option gives a client nothing.
+    ap.add_argument("--connector", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.list_calls:
         print(json.dumps(CALLS, indent=2))
@@ -593,7 +596,7 @@ def main(argv=None):
     scope_id = "organizations/" + org if org else ",".join(sorted(projects))
     bundle = {
         "format": "waiq-bundle", "formatVersion": FORMAT_VERSION, "collector": COLLECTOR,
-        "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "client", "cloud": "gcp",
+        "collectedAt": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "collectedBy": "connector" if a.connector else "client", "cloud": "gcp",
         "scope": {"kind": "organization" if org else "project", "hash": scope_hash(scope_id, a.engagement_key), "regions": 0},
         "permissions": {"base": base, "billing": billing},
         "signals": signals,

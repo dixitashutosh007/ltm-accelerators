@@ -26,11 +26,11 @@ describe('D1 the release this build carries', () => {
     });
   });
 
-  // Methodology 9.7.0: approved by the product owner on 25 Dec 2026 (Sales Preview, as 2.0.0 to 2.8.0 were); no individual is named.
-  it('is the Sales Preview release COSTIQ-2.9.0-PREVIEW: approved by the product owner, methodology 9.7.0, 142 questions', () => {
+  // Methodology 9.8.0: approved by the product owner on 28 Dec 2026 (Sales Preview, as 2.0.0 to 2.9.0 were); no individual is named.
+  it('is the Sales Preview release COSTIQ-2.10.0-PREVIEW: approved by the product owner, methodology 9.8.0, 142 questions', () => {
     const master = require('../src/accelerators/cost-iq/canon/config/master-v6.6.json');
-    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.9.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '9.7.0' }, baseline: { questions: 142 } });
-    expect(MANIFEST.approval).toMatchObject({ approvedBy: 'Product owner', approvedOn: '2026-12-25', decision: 'APPROVED' });
+    expect(MANIFEST).toMatchObject({ releaseId: 'COSTIQ-2.10.0-PREVIEW', status: 'APPROVED', methodology: { masterVersion: '9.8.0' }, baseline: { questions: 142 } });
+    expect(MANIFEST.approval).toMatchObject({ approvedBy: 'Product owner', approvedOn: '2026-12-28', decision: 'APPROVED' });
     expect(master.manifest).toMatchObject({ releaseId: MANIFEST.releaseId, masterVersion: MANIFEST.methodology.masterVersion, releaseStatus: 'approved' });
     expect(master.questions).toHaveLength(142);
   });

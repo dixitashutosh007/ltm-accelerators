@@ -4,6 +4,8 @@
 
 **Owner decision applied (3 Nov 2026, PLAN.md CD4):** Cost IQ keeps the whole estate. FIN-01 to FIN-12 and cloud-practice depth move to FinOps IQ. Cost IQ shows one waste/value figure per estate, shared with FinOps IQ, never a second one.
 
+**Exception (owner decision, 28 Dec 2026):** Cost IQ keeps two light cloud questions, ADP-109 (cost allocation) and ADP-110 (unexpected cost rises), added in methodology 9.7.0. Since 9.8.0 they use FinOps IQ's levels (THR-FIN-01 and THR-FIN-06), so both tools rate a client the same way, and a test fails if the two drift apart (`cost-iq-9.8.0-finops-align.test.ts`). They raise no finding and carry no waste figure, so the single-figure rule is unaffected. FinOps IQ keeps the depth (`methodology-9.8.0-change-record.md`).
+
 **Short names used below.** `M` = `packages/engine-core/src/accelerators/cost-iq/canon/config/master-v6.6.json`. `O` = `.../canon/config/finops-overlay-v7.1.0.json`. `CAL` = `.../finding-activation-calibration-v7.1.1.json`. `GATES` = `.../opportunity-recommendation-gates-v7.1.0.json`. `PAGE` = `Accelerators/cost-iq-v10.html` (current line numbers, after CQ1). `QB` = `packages/engine-core/src/accelerators/finops-iq/v3/question-bank.json` (FinOps IQ question IDs are unique keys). `DESIGN` = `docs/cio-readiness/finops-iq/design/DESIGN.md`. `VAL` = `docs/cio-readiness/cost-iq/VALIDATION.md`.
 
 **How I verified.** I read the files above and ran the real engine function `scoreQuestion` (in `canon/costiq-engine-v10.cjs`) over every question to see which ones can return a score. I did not run the page in a browser. Statements about external frameworks and published figures are carried from VAL section 16 (checked 3 Nov 2026) and not re-fetched; this document makes no new external claim.

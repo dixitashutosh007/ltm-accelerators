@@ -13,10 +13,10 @@
   "manifest": {
     "product": "Cost IQ",
     "schemaVersion": "1.2",
-    "masterVersion": "9.7.0",
-    "releaseId": "COSTIQ-2.9.0-PREVIEW",
+    "masterVersion": "9.8.0",
+    "releaseId": "COSTIQ-2.10.0-PREVIEW",
     "releaseStatus": "approved",
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-28",
     "author": "LTM Cost IQ Methodology",
     "canonicalSource": "master-config.json",
     "methodologyOwner": "Infrastructure Technology Advisory",
@@ -1633,7 +1633,7 @@
   "audit": {
     "created": "2026-09-14",
     "notes": "v6.3 tranche 2 reviewed CORE-12 to CORE-22. Locked methodology decisions: CIO hypothesis comparison, hybrid financial/evidence model, visible Cost IQ and Value IQ with independent confidence, formal separation of economic vs practical opportunity, and illustrative savings ranges requiring evidence validation.",
-    "lastChange": "9.7.0 (23 Dec 2026, coverage): Platform & Data is a default focus area; ADP-62, ADP-59, ADP-45, ADP-102, ADP-67 and ADP-82 are critical, on the critical curve, so every dimension has a critical question; ADP-109 (cloud cost allocation) and ADP-110 (unexpected cloud cost rises) added; ADP-23, CORE-44, ADP-38 and ADP-29 retired, ADP-108 replaces ADP-29, and ADP-06 and ADP-11 raise findings without scoring. Decided by the product owner from COVERAGE-PROPOSAL-9.7.0.md.",
+    "lastChange": "9.8.0 (28 Dec 2026, FinOps IQ alignment): ADP-109 and ADP-110 use the levels FinOps IQ uses, by the product owner's decision of 28 Dec 2026. ADP-109 follows THR-FIN-01 (more than 90 / 85 to 90 / 70 to 85 / under 70%) and asks about the share alone, including agreed rules for splitting shared costs. ADP-110 follows THR-FIN-06 (automated on all accounts and looked at within one business day / automated on major accounts and reviewed weekly / fixed budget alerts only / found on the invoice / no routine check). Answer IDs whose meaning changed are new; a draft holding an old one has that answer removed on resume, in the open. Nothing else changes. Previous: 9.7.0 (23 Dec 2026, coverage): Platform & Data is a default focus area; ADP-62, ADP-59, ADP-45, ADP-102, ADP-67 and ADP-82 are critical, on the critical curve, so every dimension has a critical question; ADP-109 (cloud cost allocation) and ADP-110 (unexpected cloud cost rises) added; ADP-23, CORE-44, ADP-38 and ADP-29 retired, ADP-108 replaces ADP-29, and ADP-06 and ADP-11 raise findings without scoring. Decided by the product owner from COVERAGE-PROPOSAL-9.7.0.md.",
     "changeNotes": [
       "CORE-23 remains a non-scored environment scope trigger.",
       "CORE-24 redesigned around real cloud spend-change response behavior.",
